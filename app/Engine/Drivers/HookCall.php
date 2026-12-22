@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Shell\BackgroundedAnswer;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\ToolUse;
 use Carbon\CarbonInterface;
@@ -202,6 +203,18 @@ final readonly class HookCall
     private function isAboutSubagent(): bool
     {
         return self::driverId($this->payload[self::SUBAGENT_ID] ?? null)->isDefined();
+    }
+
+    /**
+     * Whether the driver answered that it moved the tool's command to the background: a background task id in a
+     * structured answer, or the words of a plain one.
+     */
+    public function isMovedToBackground(): bool
+    {
+        $response = $this->payload[self::TOOL_RESPONSE] ?? null;
+        $taskId = is_array($response) ? ($response['backgroundTaskId'] ?? null) : null;
+
+        return (is_string($taskId) && $taskId !== '') || BackgroundedAnswer::isIn($this->responseText()->getOrElse(''));
     }
 
     /**

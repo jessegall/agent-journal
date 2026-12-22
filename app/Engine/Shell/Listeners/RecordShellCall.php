@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Shell\BackgroundedAnswer;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Contracts\ProcessReader;
@@ -51,11 +50,9 @@ final readonly class RecordShellCall
      */
     private function finish(HookCalled $call, ShellCall $shell): void
     {
-        $isBackgrounded = BackgroundedAnswer::isIn($call->response->getOrElse(''));
-
         foreach ($this->runs->requestFor($call) as $requestId) {
             foreach ($this->processes->findByToolCall($call->runId, $requestId) as $process) {
-                $this->commands->dispatch($isBackgrounded
+                $this->commands->dispatch($call->isMovedToBackground
                     ? new MoveProcessToBackgroundCommand($process->id, $shell->command)
                     : new FinishProcessCommand($process->id, FinishProcessData::new(output: $shell->output)));
             }

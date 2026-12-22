@@ -43,6 +43,7 @@ final readonly class HookCalled implements DriverRunEvent
      * @param  Option<string>  $loadedSkill  the name of the skill the driver itself loads with the call
      * @param  bool  $isSubagentRequest  whether the agent asks its driver for a subagent with the call
      * @param  Option<NativeSubagentMessageData>  $subagentMessage  what the agent and a native child of it wrote each other
+     * @param  bool  $isMovedToBackground  whether the driver moved the tool's shell command to the background
      */
     public function __construct(
         public string $runId,
@@ -67,6 +68,7 @@ final readonly class HookCalled implements DriverRunEvent
         public Option $loadedSkill = new None(),
         public bool $isSubagentRequest = false,
         public Option $subagentMessage = new None(),
+        public bool $isMovedToBackground = false,
     ) {}
 
     /**

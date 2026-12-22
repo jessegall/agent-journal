@@ -138,6 +138,7 @@ final class DriverRunHookCall extends ChildModel
             loadedSkill: $call->loadedSkill(),
             isSubagentRequest: $call->isSubagentRequest(),
             subagentMessage: $run->subagentMessageOf($call->payload),
+            isMovedToBackground: $call->isMovedToBackground(),
         ));
 
         return $hookCall;

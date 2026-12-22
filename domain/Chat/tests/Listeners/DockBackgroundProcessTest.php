@@ -82,7 +82,7 @@ final class DockBackgroundProcessTest extends EngineTestCase
 
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
 
-        $this->finishShellCommand($run->id, 'call-2', 'Command running in background with ID: b2');
+        $this->finishShellCommand($run->id, 'call-2', ['stdout' => '', 'backgroundTaskId' => 'b2']);
 
         $this->assertSame(1, DockItem::query()->openIn($chatId)->count());
     }
@@ -106,16 +106,18 @@ final class DockBackgroundProcessTest extends EngineTestCase
     }
 
     /**
-     * Records the shell tool of the run finishing with the answer.
+     * Records the shell tool of the run finishing with the answer, as text or as a driver's structured answer.
+     *
+     * @param  string|array<string, string>  $answer
      */
-    private function finishShellCommand(string $runId, string $toolUseId, string $answer): void
+    private function finishShellCommand(string $runId, string $toolUseId, string|array $answer): void
     {
         $call = new HookCall(
             'PostToolUse',
             ['tool_use_id' => $toolUseId, 'tool_response' => $answer],
             ToolType::Shell,
             toolName: new Some('Bash'),
-            shellCall: new Some(new ShellCall('sleep', new Some($answer))),
+            shellCall: new Some(new ShellCall('sleep', new Some(is_string($answer) ? $answer : ''))),
         );
 
         $recorded = $call->withHookId((string) Str::ulid());
