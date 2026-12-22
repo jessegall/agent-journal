@@ -105,14 +105,14 @@ relay_shown_text() {
     local origin
     origin=$(read_origin) || return 0
     jq '{textId: .message_id, index: .index, words: .delta}' "$1/payload" > "$1/shown" 2> /dev/null || return 0
-    send_shown_text "$origin" "$1/shown"
+    send_shown_text "$origin" "$1/shown" || :
 }
 
-# Sends a piece of text to the journal; one that does not arrive is left out: send_shown_text <origin> <file>
+# Sends a piece of text to the journal, failing when it does not arrive: send_shown_text <origin> <file>
 send_shown_text() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --max-time 3 \
         --connect-timeout 1 --max-redirs 0 --header 'Content-Type: application/json' --data-binary "@$2" \
-        --output /dev/null "$1/run-texts" || :
+        --fail --output /dev/null "$1/run-texts"
 }
 
 # Claude Code shows a longer text its agent writes between two tools and tells no hook of it. It keeps only a summary, as a
@@ -137,9 +137,9 @@ relay_kept_texts() {
     printf '%s\n' "$texts" | while IFS= read -r text; do
         id=$(printf '%s\n' "$text" | jq -r '.textId')
         ! grep -qxF -- "$id" "$told" || continue
-        printf '%s\n' "$id" >> "$told"
         printf '%s\n' "$text" > "$1.kept"
-        send_shown_text "$origin" "$1.kept"
+        # A text counts as told only once it arrived; one that did not goes again with the next hook.
+        ! send_shown_text "$origin" "$1.kept" || printf '%s\n' "$id" >> "$told"
     done
 }
 

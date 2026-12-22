@@ -60,9 +60,15 @@ start_command() {
     esac
 }
 
+# What the command printed goes to the journal every two seconds, only when it grew since it last went.
 post_output_while_running() {
+    local sent size
+    sent=-1
     while kill -0 "$4" 2> /dev/null; do
-        post_output "$1" "$2" "$3" "$5"
+        size=$(wc -c < "$5" 2> /dev/null | tr -d ' ')
+        if [ "${size:-0}" != "$sent" ]; then
+            post_output "$1" "$2" "$3" "$5" && sent=${size:-0}
+        fi
         sleep 2
     done
 }
