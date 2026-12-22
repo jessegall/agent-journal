@@ -11,8 +11,8 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Models\IntegrationAccount;
 
-#[Handles(StopAllowingAllActionsInChatCommand::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[Handles(StopAllowingAllActionsInChatCommand::class)]
 final readonly class StopAllowingAllActionsInChatHandler extends CommandHandler
 {
     /**
