@@ -7,6 +7,9 @@ return [
 
     'domain.description' => 'Packages you approve to an exact release, switched on per project.',
     'domain.title' => 'Plugins',
+
+    // ----------[ Refused ]----------
+
     'refused.checkout_elsewhere' => 'That checkout is not one of this project\'s.',
     'refused.grant_moved' => 'The project\'s access changed meanwhile (now :revision). Look again.',
     'refused.not_approved' => 'Release :version is not approved yet.',
