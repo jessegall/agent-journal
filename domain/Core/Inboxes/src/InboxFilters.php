@@ -35,6 +35,15 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * The inboxes the actor may see, the newest first: those it is a member of, and every one for the owner of the
+     * journal.
+     */
+    public static function visibleTo(Actor $actor): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->visibleTo($actor));
+    }
+
+    /**
      * The inboxes the actor takes part in, and does not only read along.
      */
     public static function writableBy(Actor $actor): self

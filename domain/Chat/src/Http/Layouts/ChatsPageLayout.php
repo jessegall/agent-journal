@@ -84,7 +84,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         $actor = $this->current->actor();
         $favoriteIds = ChatPreferences::favoriteIds($actor);
-        $inboxes = InboxFilters::forActor($actor)->prioritizingIds($favoriteIds);
+        $inboxes = InboxFilters::visibleTo($actor)->prioritizingIds($favoriteIds);
         $filters = $this->narrowed($inboxes)->withMembers()->withUnreadCount($actor);
 
         $page = $this->inboxes->findMany($filters, new Paginated(self::PAGE_SIZE));
@@ -113,7 +113,7 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         $actor = $this->current->actor();
         $favoriteIds = ChatPreferences::favoriteIds($actor);
-        $inboxes = InboxFilters::forActor($actor)->matchingIds($favoriteIds);
+        $inboxes = InboxFilters::visibleTo($actor)->matchingIds($favoriteIds);
         $filters = $this->narrowed($inboxes);
         $favoriteCount = $this->inboxes->findMany($filters, new Paginated(1))->total();
 
@@ -167,7 +167,8 @@ abstract class ChatsPageLayout extends ListPageLayout
 
     /**
      * Draws an inbox as a chat list item with its label, its agent, how many of its messages the viewer has not read and
-     * whether it is one of the viewer's favorites.
+     * whether it is one of the viewer's favorites. A chat of others, which the owner of the journal reads along in, is
+     * marked so and counts nothing unread.
      *
      * @param  InboxContract  $record
      * @return ChatListItemData
@@ -178,18 +179,30 @@ abstract class ChatsPageLayout extends ListPageLayout
         $href = route('chats.show', $record->id);
         $isFavorite = $this->isFavorite($record);
         $favoriteRoute = $isFavorite ? 'chats.unfavorite' : 'chats.favorite';
+        $isTheirs = $this->isTheirs($record);
+        $unreadCount = $isTheirs ? $record->unreadCount() : 0;
+        $othersMark = __('chat.list.others_mark');
 
         $item = ChatListItemData::from([
             'key' => $record->id,
             'label' => $record->label,
-            'count' => $record->unreadCount(),
+            'count' => $unreadCount,
             'agent' => Option::fromArraysValue($this->agents, $record->id),
             'href' => $href,
             'isFavorite' => $isFavorite,
             'favoriteHref' => route($favoriteRoute, $record->id),
+            'lineType' => Option::when(! $isTheirs, $othersMark),
         ]);
 
         return $item->withContextMenu(MenuReferenceData::to(ChatMenu::class, $record->id));
+    }
+
+    /**
+     * Whether the viewer is a member of the chat, and does not see it only as the owner of the journal.
+     */
+    private function isTheirs(InboxContract $chat): bool
+    {
+        return in_array($this->current->actor()->actorId(), $chat->memberActorIds(), true);
     }
 
     /**

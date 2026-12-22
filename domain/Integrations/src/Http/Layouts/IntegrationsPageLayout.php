@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Layouts;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
@@ -36,7 +38,8 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * Every integration account of every service, newest number first: the list every integrations page shows.
+ * The integration accounts the viewer may see, newest number first: the list every integrations page shows. A user sees
+ * their own, and the owner of the journal every user's, each with whose it is.
  *
  * @extends ListPageLayout<IntegrationAccount>
  */
@@ -54,6 +57,9 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Hidden, FromContainer(IntegrationRegistry::class)]
     public IntegrationRegistry $services;
 
+    #[Hidden, FromContainer(CurrentActor::class)]
+    public CurrentActor $current;
+
     /**
      * {@inheritDoc}
      */
@@ -69,7 +75,7 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(IntegrationAccount::query()->newestNumberFirst());
+        return new ListQuery($this->visibleAccounts()->newestNumberFirst());
     }
 
     /**
@@ -128,8 +134,8 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingLine(): Option
     {
-        $connected = IntegrationAccount::query()->withStatus(IntegrationAccountStatus::Connected)->count();
-        $waiting = IntegrationAccount::query()->withStatus(IntegrationAccountStatus::Waiting)->count();
+        $connected = $this->visibleAccounts()->withStatus(IntegrationAccountStatus::Connected)->count();
+        $waiting = $this->visibleAccounts()->withStatus(IntegrationAccountStatus::Waiting)->count();
 
         return new Some(__('integrations.landing.line', [
             'connected' => $connected,
@@ -143,8 +149,8 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingSections(): array
     {
-        $waiting = self::accountLinesWith(IntegrationAccountStatus::Waiting);
-        $connected = self::accountLinesWith(IntegrationAccountStatus::Connected);
+        $waiting = $this->accountLinesWith(IntegrationAccountStatus::Waiting);
+        $connected = $this->accountLinesWith(IntegrationAccountStatus::Connected);
 
         return [
             ReaderSectionData::counted(__('integrations.landing.needs_you'), $waiting),
@@ -211,15 +217,25 @@ abstract class IntegrationsPageLayout extends ListPageLayout
     }
 
     /**
-     * The accounts in the status, newest first, as lines of the landing page.
+     * The accounts in the status the viewer may see, newest first, as lines of the landing page.
      *
      * @param  IntegrationAccountStatus  $status
      * @return list<ReaderLineData>
      */
-    private static function accountLinesWith(IntegrationAccountStatus $status): array
+    private function accountLinesWith(IntegrationAccountStatus $status): array
     {
-        $accounts = IntegrationAccount::query()->withStatus($status)->newestNumberFirst()->get();
+        $accounts = $this->visibleAccounts()->withStatus($status)->newestNumberFirst()->get();
 
         return $accounts->map(self::accountLineOf(...))->values()->all();
+    }
+
+    /**
+     * The accounts the viewer may see.
+     *
+     * @return ModelQuery<IntegrationAccount>
+     */
+    private function visibleAccounts(): ModelQuery
+    {
+        return IntegrationAccount::query()->visibleTo($this->current->actor());
     }
 }

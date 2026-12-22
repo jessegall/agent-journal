@@ -14,14 +14,21 @@ import type { ChatLayoutData } from "@generated/types/chat";
 /**
  * The chat page's frame: the header with the chats you have open, what is pinned below it, the conversation in the
  * reading width, and the chat's child pages in the panel beside it. The list of chats opens from the open chat's tab.
- * A record a text links to opens beside the chat too, in the tab its sort of record has there.
+ * A record a text links to opens beside the chat too, in the tab its sort of record has there. Alone, only the
+ * conversation shows: the header, the notice, the pins and the panel come in once it is no longer.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    layout: ChatLayoutData;
-}>();
+const props = withDefaults(
+    defineProps<{
+        layout: ChatLayoutData;
+        isAlone?: boolean;
+    }>(),
+    {
+        isAlone: false,
+    },
+);
 
 // ----------[ State ]----------
 
@@ -68,19 +75,25 @@ function openSwitcherFromKeyboard(): void {
     <div class="flex h-full min-h-0 flex-col" data-chat-page @click="openBesideChat">
         <PagePanelLayout :panel="layout.panel">
             <template #default="{ panel }">
-                <ChatHeader
-                    :layout="shownLayout"
-                    :panel="panel"
-                    @close-tab="close"
-                    @move-tab="move"
-                    @open-switcher="openSwitcher"
-                />
-                <template v-if="layout.offlineNotice">
-                    <NoticeBar :text="layout.offlineNotice">
-                        <CopyableText v-if="layout.offlineCommand" :text="layout.offlineCommand" />
-                    </NoticeBar>
-                </template>
-                <slot name="pins" />
+                <div
+                    class="flex flex-col transition-opacity duration-[600ms]"
+                    :class="isAlone ? 'invisible opacity-0' : 'opacity-100'"
+                    data-chat-surroundings
+                >
+                    <ChatHeader
+                        :layout="shownLayout"
+                        :panel="panel"
+                        @close-tab="close"
+                        @move-tab="move"
+                        @open-switcher="openSwitcher"
+                    />
+                    <template v-if="layout.offlineNotice">
+                        <NoticeBar :text="layout.offlineNotice">
+                            <CopyableText v-if="layout.offlineCommand" :text="layout.offlineCommand" />
+                        </NoticeBar>
+                    </template>
+                    <slot name="pins" />
+                </div>
                 <div
                     class="@container relative mx-auto flex min-h-0 w-full max-w-190 flex-1 flex-col transition-opacity"
                     :class="{ 'opacity-40 delay-200': isOpening }"
@@ -89,7 +102,7 @@ function openSwitcherFromKeyboard(): void {
                     <slot />
                 </div>
             </template>
-            <template #panel><slot name="panel" /></template>
+            <template #panel><slot v-if="!isAlone" name="panel" /></template>
         </PagePanelLayout>
         <ChatSwitcher v-model:open="isSwitcherOpen" :anchor="switcherAnchor" :current-key="layout.currentKey" />
     </div>

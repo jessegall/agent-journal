@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { ref, useTemplateRef } from "vue";
 import ChatPins from "../../components/pin/ChatPins.vue";
 import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
@@ -9,7 +9,7 @@ import type { ChatShowPage } from "@generated/types/chat";
 
 /**
  * One chat: the tabs of the viewer's chats, its conversation, and the open panel's page beside it, drawn by the component
- * that panel names with what its page sends.
+ * that panel names with what its page sends. While the start of its agent plays alone, nothing stands around it.
  */
 
 // ----------[ Setup ]----------
@@ -40,14 +40,21 @@ defineOptions({
 // ----------[ State ]----------
 
 const conversationView = useTemplateRef<InstanceType<typeof ChatConversation>>("conversationView");
+const isStartAlone = ref(false);
 
 // ----------[ Composables ]----------
 
 const { openArrival, allowOpening } = useArrivalPanel(() => props.layout);
+
+// ----------[ Methods ]----------
+
+function followStartShow(isAlone: boolean): void {
+    isStartAlone.value = isAlone;
+}
 </script>
 
 <template>
-    <ChatPageLayout :layout="layout">
+    <ChatPageLayout :layout="layout" :is-alone="isStartAlone">
         <template #pins>
             <ChatPins :pins="pins ?? []" :chat-key="conversation.key" @emptied="conversationView?.focusMessageBox()" />
         </template>
@@ -66,6 +73,7 @@ const { openArrival, allowOpening } = useArrivalPanel(() => props.layout);
             :dock="dock"
             @arrive="openArrival"
             @send="allowOpening"
+            @start-show="followStartShow"
         />
         <template v-if="layout.panel.component" #panel>
             <component

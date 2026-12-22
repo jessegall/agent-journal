@@ -183,6 +183,7 @@ use Tests\Architecture\Validators\Domains\ScriptWordValidator;
 use Tests\Architecture\Validators\Domains\SingleDomainUseValidator;
 use Tests\Architecture\Validators\Domains\StoreContractValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
+use Tests\Architecture\Validators\Domains\SubjectWordValidator;
 use Tests\Architecture\Validators\Domains\ToolCommandValidator;
 use Tests\Architecture\Validators\Domains\ToolDataValidator;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
@@ -670,6 +671,7 @@ final class CodeValidatorRegistry
         DomainRequirementValidator::class,
         OptionalDomainValidator::class,
         RequiredDomainUseValidator::class,
+        SubjectWordValidator::class,
         StoreContractValidator::class,
         HandlerCommandFirstValidator::class,
         CommandReturnValidator::class,

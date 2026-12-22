@@ -39,6 +39,7 @@ import {
     update as updateMessage,
 } from "@generated/routes/chats/messages";
 import { useDialog } from "@shared/useDialog";
+import type { AgentStartsData } from "@generated/types/agents";
 import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
@@ -119,6 +120,7 @@ defineOptions({
 const emit = defineEmits<{
     arrive: [entries: ChatEntryData[]];
     send: [];
+    startShow: [isAlone: boolean];
 }>();
 
 const SCROLL_BUFFER = 600;
@@ -166,13 +168,18 @@ const {
     isInSight: areStartsInSight,
 } = useShownStarts(
     () => props.agentStarts,
-    () => thought.value !== "" || reply.value.length > 0,
+    isAnswering,
     () => props.conversation.key,
     entriesBox,
     startsBlock,
 );
 
-const { shown: startShown, isShowing: isStartShowing, isFading: isStartFading } = useStartShow(() => shownStarts.value);
+const {
+    shown: startShown,
+    isShowing: isStartShowing,
+    isAlone: isStartAlone,
+    isFading: isStartFading,
+} = useStartShow(startsToShow, () => props.conversation.key);
 const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
 const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(() => props.conversation.key, scrollToMessage);
@@ -254,6 +261,7 @@ watch(
 
 watch(newestViewerMessageId, forgetPending);
 watch([arrivedIds, () => form.processing], tellOfArrivals);
+watch(isStartAlone, tellOfStartShow, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
@@ -272,6 +280,21 @@ onBeforeUnmount(() => {
 });
 
 // ----------[ Methods ]----------
+
+/** Whether the agent has begun to think or answer. */
+function isAnswering(): boolean {
+    return thought.value !== "" || reply.value.length > 0;
+}
+
+/** The first start of the chat's agent, which plays from the first frame until the agent answers. */
+function startsToShow(): AgentStartsData | null {
+    return isAnswering() ? null : (props.agentStarts ?? null);
+}
+
+/** Tells the page whether the start show stands alone, so it hides what stands around the chat too. */
+function tellOfStartShow(isAlone: boolean): void {
+    emit("startShow", isAlone);
+}
 
 function newestEntryIdOf(): string | undefined {
     return shownEntries.value.at(-1)?.id;
@@ -803,8 +826,8 @@ defineExpose({
         </template>
         <div
             ref="messageLog"
-            class="chat-scroll relative min-h-0 flex-1 overflow-y-auto"
-            :class="{ invisible: isStartShowing }"
+            class="chat-scroll relative min-h-0 flex-1 overflow-y-auto transition-opacity duration-[600ms]"
+            :class="isStartAlone ? 'invisible opacity-0' : 'opacity-100'"
             role="log"
             aria-live="off"
             :aria-label="conversation.title"
@@ -919,16 +942,18 @@ defineExpose({
         <template v-if="startShown">
             <div
                 class="absolute inset-0 flex items-center justify-center px-[clamp(12px,4%,24px)] transition-opacity duration-[600ms]"
-                :class="isStartFading ? 'opacity-0' : 'opacity-100'"
+                :class="isStartFading ? 'pointer-events-none opacity-0' : 'opacity-100'"
                 data-chat-start-show
             >
                 <div class="w-full max-w-[460px]"><AgentStarts :starts="startShown" /></div>
             </div>
         </template>
         <div
-            v-show="!isStartShowing"
-            class="relative flex flex-col gap-1.5"
-            :class="agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5'"
+            class="relative flex flex-col gap-1.5 transition-opacity duration-[600ms]"
+            :class="[
+                agentBar || agentMenu ? 'pb-1.5' : 'pb-3.5',
+                isStartAlone ? 'invisible opacity-0' : 'opacity-100',
+            ]"
             data-chat-footer
         >
             <template v-if="!isFollowing && !isBlank">
