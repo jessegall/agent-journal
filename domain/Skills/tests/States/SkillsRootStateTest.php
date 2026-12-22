@@ -95,7 +95,7 @@ final class SkillsRootStateTest extends EngineTestCase
         $readInSecond = $this->usesUntilHeld($agent);
 
         $this->assertTrue($readInFirst->isEmpty());
-        $this->assertSame(4, $heldInSecond->get());
+        $this->assertSame(6, $heldInSecond->get());
         $this->assertTrue($readInSecond->isEmpty());
     }
 
@@ -106,7 +106,7 @@ final class SkillsRootStateTest extends EngineTestCase
         ActorFrame::query()->forActor($agent->actorId())->forTypes(['skills.root'])->update(['data' => json_encode([
             'requiredSkillIds' => ['01JSKILLAAAAAAAAAAAAAAAAAA'],
             'readSkillIds' => [],
-            'toolUses' => 3,
+            'toolUses' => 5,
         ])]);
 
         $migration = require base_path('domain/Skills/database/migrations/2026_12_24_120000_split_skills_frames.php');
@@ -137,14 +137,14 @@ final class SkillsRootStateTest extends EngineTestCase
     }
 
     /**
-     * The use of a writing tool at which the agent is held, counting from one; none when five uses pass.
+     * The use of a writing tool at which the agent is held, counting from one; none when seven uses pass.
      *
      * @param  Actor  $agent
      * @return Option<int>
      */
     private function usesUntilHeld(Actor $agent): Option
     {
-        foreach (range(1, 5) as $use) {
+        foreach (range(1, 7) as $use) {
             $isHeld = $this->tool($agent, ToolType::Write)->is(HookDecision::Deny);
 
             if ($isHeld) {

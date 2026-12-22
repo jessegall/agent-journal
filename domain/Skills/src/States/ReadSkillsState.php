@@ -12,11 +12,13 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
 use App\Engine\States\Concerns\CountsToolUses;
+use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Skills\Events\SkillDeleted;
 use Domain\Skills\Events\SkillRead;
+use Generator;
 use Override;
 
 /**
@@ -29,11 +31,21 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     use CountsToolUses;
 
     /**
+     * From how few tool uses left the agent is told of them again.
+     */
+    private const int USES_LEFT_TOLD = 2;
+
+    /**
      * The required skills the agent has not read yet.
      *
      * @var list<string>
      */
     public array $unreadIds = [];
+
+    /**
+     * Whether the agent was told what to read; after that it only sees the tool uses it has left.
+     */
+    public bool $isAnnounced = false;
 
     public function __construct(private readonly Settings $settings) {}
 
@@ -43,9 +55,9 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     #[Override]
     public function behaviours(): array
     {
-        $limit = $this->settings->numberOf(SkillsRootState::TOOL_USES_BEFORE_READING);
+        $refusal = __('skills.prompts.read_first', ['skills' => $this->namedSkills()]);
 
-        return [new ToolUseCountdown($this, $limit, __('skills.prompts.read_first'))];
+        return [new ToolUseCountdown($this, $this->limit(), $refusal)];
     }
 
     /**
@@ -57,6 +69,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
         if ($incoming instanceof self) {
             $this->unreadIds = $incoming->unreadIds;
             $this->toolUses = 0;
+            $this->isAnnounced = false;
         }
     }
 
@@ -94,6 +107,35 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
         return [];
     }
 
+    /**
+     * Tells the agent once what to read and within how many tool uses, and then only when it has two or fewer left.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, ContextLine>
+     */
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    public function onToolFinished(HookCall $call): Generator
+    {
+        if (! $this->isCounting()) {
+            return;
+        }
+
+        $usesLeft = max(0, $this->limit() - $this->toolUses);
+        $values = ['skills' => $this->namedSkills(), 'left' => $usesLeft];
+
+        if (! $this->isAnnounced) {
+            $this->isAnnounced = true;
+
+            yield new ContextLine(__('skills.prompts.read_within', $values));
+
+            return;
+        }
+
+        if ($usesLeft <= self::USES_LEFT_TOLD) {
+            yield new ContextLine(__('skills.prompts.read_uses_left', $values));
+        }
+    }
+
     // ----------[ Events ]----------
 
     /**
@@ -125,6 +167,22 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * How many tools the agent may use before it has to read the skills.
+     */
+    private function limit(): int
+    {
+        return $this->settings->numberOf(SkillsRootState::TOOL_USES_BEFORE_READING);
+    }
+
+    /**
+     * The ids of the skills to read, as the agent gives them to its tool.
+     */
+    private function namedSkills(): string
+    {
+        return implode(', ', $this->unreadIds);
+    }
 
     /**
      * Lets go of the skill.

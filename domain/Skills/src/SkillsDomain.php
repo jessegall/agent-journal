@@ -152,7 +152,7 @@ final readonly class SkillsDomain implements Domain
                 SkillsRootState::TOOL_USES_BEFORE_READING,
                 __('skills.settings.label'),
                 __('skills.settings.description'),
-                3,
+                5,
                 __('skills.settings.unit'),
             ),
         ];

@@ -30,7 +30,7 @@ final class ReadSkillsStateTest extends EngineTestCase
     use ReadsOverview;
     use SeedsAccounts;
 
-    public function test_an_unread_required_skill_holds_writing_tools_after_three_uses_until_it_is_read(): void
+    public function test_an_unread_required_skill_holds_writing_tools_after_five_uses_until_it_is_read(): void
     {
         $user = $this->actor();
         $agent = $this->agent();
@@ -52,6 +52,8 @@ final class ReadSkillsStateTest extends EngineTestCase
             $this->tool($agent, ToolType::Write),
             $this->tool($agent, ToolType::Shell),
             $this->tool($agent, ToolType::Write),
+            $this->tool($agent, ToolType::Shell),
+            $this->tool($agent, ToolType::Write),
         ];
 
         $held = $this->tool($agent, ToolType::Write);
@@ -65,6 +67,51 @@ final class ReadSkillsStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $held);
         $this->assertNotSame(HookDecision::Deny, $reading);
         $this->assertNotSame(HookDecision::Deny, $afterReading);
+    }
+
+    public function test_the_agent_is_told_what_to_read_and_then_of_its_last_tool_uses(): void
+    {
+        $this->actor();
+
+        $agent = $this->agent();
+
+        $skill = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: '# Messages',
+                    isRequired: true,
+                ),
+            ),
+        );
+
+        $this->openSession($agent);
+
+        $announced = $this->finishedTool($agent);
+
+        $this->readOverviewAs($agent);
+
+        $lines = [];
+
+        foreach (range(1, 5) as $use) {
+            $this->tool($agent, ToolType::Write);
+
+            $lines[$use] = $this->finishedTool($agent);
+        }
+
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+
+        $told = static fn (string $prompt, int $left): string => __("skills.prompts.{$prompt}", [
+            'skills' => $skill->id,
+            'left' => $left,
+        ]);
+
+        $this->assertStringContainsString($told('read_within', 5), $announced);
+        $this->assertStringNotContainsString($skill->id, $lines[2]);
+        $this->assertStringContainsString($told('read_uses_left', 2), $lines[3]);
+        $this->assertStringContainsString($told('read_uses_left', 0), $lines[5]);
+        $this->assertStringNotContainsString($skill->id, $this->finishedTool($agent));
     }
 
     public function test_a_skill_that_is_not_required_holds_nothing(): void
@@ -84,7 +131,7 @@ final class ReadSkillsStateTest extends EngineTestCase
 
         $decisions = [];
 
-        foreach (range(1, 5) as $use) {
+        foreach (range(1, 7) as $use) {
             $decisions[] = $this->tool($agent, ToolType::Write);
         }
 
@@ -145,9 +192,21 @@ final class ReadSkillsStateTest extends EngineTestCase
     }
 
     /**
-     * Starts a new session of the agent and gives the journal's answer.
+     * Starts a new session of the agent, which reads its overview, and gives the journal's answer.
      */
     private function beginSession(Actor $agent): HookResponse
+    {
+        $response = $this->openSession($agent);
+
+        $this->readOverviewAs($agent);
+
+        return $response;
+    }
+
+    /**
+     * Starts a new session of the agent and gives the journal's answer.
+     */
+    private function openSession(Actor $agent): HookResponse
     {
         $call = new HookCall(
             'SessionStart',
@@ -157,22 +216,18 @@ final class ReadSkillsStateTest extends EngineTestCase
             toolSummary: None::create(),
         );
 
-        $response = $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
-
-        $this->readOverviewAs($agent);
-
-        return $response;
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
     }
 
     /**
-     * The use of a writing tool at which the agent is held, counting from one; none when five uses pass.
+     * The use of a writing tool at which the agent is held, counting from one; none when seven uses pass.
      *
      * @param  Actor  $agent
      * @return Option<int>
      */
     private function usesUntilHeld(Actor $agent): Option
     {
-        foreach (range(1, 5) as $use) {
+        foreach (range(1, 7) as $use) {
             $isHeld = $this->tool($agent, ToolType::Write)->is(HookDecision::Deny);
 
             if ($isHeld) {
@@ -206,5 +261,24 @@ final class ReadSkillsStateTest extends EngineTestCase
         );
 
         return $this->dispatch(new ListenHookCommand($agent->actorId(), $call))->decision;
+    }
+
+    /**
+     * What the agent is told once it used a writing tool.
+     */
+    private function finishedTool(Actor $agent): string
+    {
+        $call = new HookCall(
+            'PostToolUse',
+            [],
+            ToolType::Write,
+            toolName: new Some('Tool'),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
+
+        $listen = fn (): HookResponse => $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+
+        return $this->asActor($agent, $listen)->context->getOrElse('');
     }
 }
