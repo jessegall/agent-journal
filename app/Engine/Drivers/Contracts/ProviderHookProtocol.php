@@ -83,6 +83,15 @@ interface ProviderHookProtocol
     public function pathInSubagentWorktree(string $path): string;
 
     /**
+     * The driver's own id of the native child whose worktree holds the file; none for a file in no such worktree, and
+     * always none for a driver that makes none.
+     *
+     * @param  string  $path
+     * @return Option<string>
+     */
+    public function subagentOfWorktree(string $path): Option;
+
+    /**
      * What the hook script prints and exits with to give the driver the answer; a stream it prints nothing on is left
      * out.
      *

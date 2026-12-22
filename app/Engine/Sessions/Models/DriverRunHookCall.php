@@ -60,6 +60,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
+ * @method static \App\Engine\Domains\ModelQuery<static> subagentStartsAndStopsNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsAndFinishes()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsNewestFirst()
@@ -343,6 +344,19 @@ final class DriverRunHookCall extends ChildModel
     protected function toolRequestsNewestFirst(Builder $query): void
     {
         $query->where('event', HookType::ToolRequested->value)->orderByDesc('number');
+    }
+
+    /**
+     * Limits the query to the calls that report a native child's start or stop, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function subagentStartsAndStopsNewestFirst(Builder $query): void
+    {
+        $events = [HookType::SubagentStarted->value, HookType::SubagentStopped->value];
+
+        $query->whereIn('event', $events)->orderByDesc('number');
     }
 
     /**

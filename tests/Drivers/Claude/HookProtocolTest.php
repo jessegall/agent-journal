@@ -54,6 +54,18 @@ final class HookProtocolTest extends EngineTestCase
         ], $reply);
     }
 
+    public function test_a_file_in_the_worktree_of_a_native_child_names_that_child_whole_or_from_the_project(): void
+    {
+        $hooks = new HookProtocol();
+        $whole = '/projects/site/.claude/worktrees/agent-a1b2/app/x.md';
+
+        $this->assertSame('a1b2', $hooks->subagentOfWorktree($whole)->get());
+        $this->assertSame('a1b2', $hooks->subagentOfWorktree('.claude/worktrees/agent-a1b2/app/x.md')->get());
+        $this->assertSame('app/x.md', $hooks->pathInSubagentWorktree('.claude/worktrees/agent-a1b2/app/x.md'));
+        $this->assertTrue($hooks->subagentOfWorktree('.claude/worktrees/menus/app/x.md')->isEmpty());
+        $this->assertTrue($hooks->subagentOfWorktree('/projects/site/app/x.md')->isEmpty());
+    }
+
     public function test_a_stop_ends_the_turn_with_its_reason(): void
     {
         $hooks = new HookProtocol();

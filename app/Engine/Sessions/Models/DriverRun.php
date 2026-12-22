@@ -141,6 +141,11 @@ final class DriverRun extends RootModel
     private const int SUBAGENT_NAME_LIMIT = 120;
 
     /**
+     * The most starts and stops of native children read to know which still run.
+     */
+    private const int SUBAGENT_EVENTS_LIMIT = 200;
+
+    /**
      * The hook calls that keep a turn open, beside a stop the journal refused; isTurnOpen and the inTurn scope both read
      * them, so the two agree.
      *
@@ -769,15 +774,19 @@ final class DriverRun extends RootModel
 
     /**
      * The newest changes the agent itself made to files in the run's working folder, the newest first, each named by its path from that folder:
-     * without what the agent wrote elsewhere, such as in a temporary folder, or in the journal's own folder. A run without
-     * a working folder gives them all.
+     * without what the agent wrote elsewhere, such as in a temporary folder, or in the journal's own folder, and
+     * without what it wrote in the worktree of a native child that no longer runs. A run without a working folder
+     * gives them all.
      *
      * @param  int  $limit
      * @return list<DriverRunFileChangeResource>
      */
     public function newestProjectFileChanges(int $limit): array
     {
-        return $this->projectFileChangesOf($this->getNewestFileChangesByAgent($limit), $this->pathInProject(...));
+        $runningIds = $this->runningSubagentIds();
+        $current = $this->getNewestFileChangesByAgent($limit)->reject($this->isInLeftWorktree(?, $runningIds));
+
+        return $this->projectFileChangesOf($current, $this->pathInProject(...));
     }
 
     /**
@@ -1071,6 +1080,47 @@ final class DriverRun extends RootModel
             ->reject(static fn (DriverRunFileChangeResource $change): bool => self::isOutsideProject($change->path))
             ->values()
             ->all();
+    }
+
+    /**
+     * The driver's own ids of the native children of the run that started and did not stop yet.
+     *
+     * @return list<string>
+     */
+    private function runningSubagentIds(): array
+    {
+        $calls = $this->hookCalls()->subagentStartsAndStopsNewestFirst()->limit(self::SUBAGENT_EVENTS_LIMIT)->get();
+        $isRunningById = [];
+
+        foreach ($calls->reverse() as $call) {
+            foreach ($this->nativeSubagentOf($call->payload) as $seen) {
+                $isRunningById[$seen->occurrence] = $seen->isStarted;
+            }
+        }
+
+        $running = array_filter($isRunningById);
+        $runningIds = [];
+
+        foreach (array_keys($running) as $id) {
+            $runningIds[] = (string) $id;
+        }
+
+        return $runningIds;
+    }
+
+    /**
+     * Whether the change lies in the worktree of a native child that is not among the running ones: a child that
+     * stopped, or one of an earlier run whose worktree is gone.
+     *
+     * @param  DriverRunFileChange  $change
+     * @param  list<string>  $runningIds
+     * @return bool
+     */
+    private function isInLeftWorktree(DriverRunFileChange $change, array $runningIds): bool
+    {
+        $childId = $this->hooks()->subagentOfWorktree($change->path);
+
+        return $childId->filterNot(in_array(?, $runningIds, true))->isDefined();
     }
 
     /**

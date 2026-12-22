@@ -146,6 +146,43 @@ final class ChatFileEditsPageTest extends EngineTestCase
                 ->where('items.0.path', 'command.md'));
     }
 
+    public function test_a_change_in_the_worktree_of_a_subagent_shows_only_while_that_subagent_runs(): void
+    {
+        $actor = $this->actor();
+        $host = $this->host();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+        $runId = $this->startChatRun($host, $chat->id, driver: TerminalDriver::class);
+        $worktrees = self::RUN_FOLDER.'/.claude/worktrees';
+
+        $this->play($runId, 'claude', 'subagent start', 'a1b2');
+
+        $changes = [
+            new FileChangeData('app/current.md', FileChangeType::Update, 1, 0, []),
+            new FileChangeData("{$worktrees}/agent-a1b2/app/live.md", FileChangeType::Update, 1, 0, []),
+            new FileChangeData('.claude/worktrees/agent-c3d4/app/gone.md', FileChangeType::Update, 1, 0, []),
+        ];
+
+        foreach ($changes as $change) {
+            $this->travel(1)->seconds();
+
+            $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
+        }
+
+        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('items', 2)
+                ->where('items.0.path', 'app/current.md')
+                ->where('items.1.displayPath', 'app/live.md')
+                ->where('items.1.copy', 'agent-a1b2'));
+
+        $this->play($runId, 'claude', 'subagent stop', 'a1b2');
+
+        $this->get(route('chats.file-edits', ['inbox' => $chat->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('items', 1)
+                ->where('items.0.path', 'app/current.md'));
+    }
+
     public function test_the_context_a_subagent_reports_is_not_that_of_the_agent(): void
     {
         $actor = $this->actor();
