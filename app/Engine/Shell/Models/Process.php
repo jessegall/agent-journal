@@ -198,16 +198,16 @@ final class Process extends RootModel
     }
 
     /**
-     * Marks the running shell command as background work under the name, as its driver moved it there; a process that
-     * is background work already, or ended, stays as it is.
+     * Marks the running shell command as background work named by its command, as its driver moved it there; a process
+     * that is background work already, or ended, stays as it is.
      */
-    public function moveToBackground(string $name): void
+    public function moveToBackground(): void
     {
         if ($this->name->isDefined() || $this->status !== ProcessStatus::Running) {
             return;
         }
 
-        $this->name = mb_strimwidth($name, 0, self::NAME_CHARACTERS_LIMIT, '…');
+        $this->name = mb_strimwidth($this->command, 0, self::NAME_CHARACTERS_LIMIT, '…');
 
         $this->save();
 

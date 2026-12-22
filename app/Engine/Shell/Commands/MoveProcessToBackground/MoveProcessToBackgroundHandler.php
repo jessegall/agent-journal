@@ -14,8 +14,8 @@ final readonly class MoveProcessToBackgroundHandler extends CommandHandler
     /**
      * Moves the running shell command to the background.
      */
-    public function handle(MoveProcessToBackgroundCommand $command, Process $process): void
+    public function handle(Process $process): void
     {
-        $process->moveToBackground($command->name);
+        $process->moveToBackground();
     }
 }

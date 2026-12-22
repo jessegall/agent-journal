@@ -10,7 +10,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Shell\Models\Process;
 
 /**
- * Marks a shell command its driver moved to the background as background work under a name, so it shows as a started
+ * Marks a shell command its driver moved to the background as background work named by its command, so it shows as a started
  * process does and its end is waited for.
  *
  * @extends Command<null>
@@ -21,6 +21,5 @@ final readonly class MoveProcessToBackgroundCommand extends Command
     public function __construct(
         #[Target(Process::class)]
         public string $processId,
-        public string $name,
     ) {}
 }
