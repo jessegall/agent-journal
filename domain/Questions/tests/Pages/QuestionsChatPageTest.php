@@ -31,21 +31,23 @@ final class QuestionsChatPageTest extends EngineTestCase
 
         $this->question();
 
+        $address = route('chats.questions.show', ['inbox' => $chat->id, 'record' => $question->id]);
+
         $this->get(
             route('chats.questions', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(QuestionsChatPage::class)->key)
-            ->has('items', 1)
-            ->where('items.0.key', $question->id)
-            ->where('items.0.href', route('chats.questions.show', ['inbox' => $chat->id, 'record' => $question->id]))
-            ->where('items.0.group.key', QuestionStatus::Open->value)
-            ->where('items.0.number', $question->number));
+            ->has('items.items', 1)
+            ->where('items.items.0.key', $question->id)
+            ->where('items.items.0.href', $address)
+            ->where('items.items.0.group.key', QuestionStatus::Open->value)
+            ->where('items.items.0.number', $question->number));
 
         $this->get(
             route('chats.questions', ['inbox' => $other->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items', 1)
-            ->where('items.0.key', fn (string $key) => $key !== $question->id));
+            ->has('items.items', 1)
+            ->where('items.items.0.key', fn (string $key) => $key !== $question->id));
     }
 
     public function test_an_answered_question_stands_folded_below_the_open_ones(): void
@@ -59,11 +61,11 @@ final class QuestionsChatPageTest extends EngineTestCase
         $this->get(
             route('chats.questions', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('items.0.key', $open->id)
-            ->where('items.0.group.isFolded', false)
-            ->where('items.1.key', $answered->id)
-            ->where('items.1.group.isFolded', true)
-            ->where('items.1.line', null));
+            ->where('items.items.0.key', $open->id)
+            ->where('items.items.0.group.isFolded', false)
+            ->where('items.items.1.key', $answered->id)
+            ->where('items.items.1.group.isFolded', true)
+            ->where('items.items.1.line', null));
     }
 
     public function test_the_panel_is_read_again_when_a_question_changes(): void
@@ -83,6 +85,6 @@ final class QuestionsChatPageTest extends EngineTestCase
         $this->get(
             route('chats.questions', ['inbox' => $chat->id]),
         )->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items', 0));
+            ->has('items.items', 0));
     }
 }

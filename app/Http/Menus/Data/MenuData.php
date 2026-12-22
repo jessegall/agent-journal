@@ -7,6 +7,7 @@ namespace App\Http\Menus\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderSettingData;
 use App\Http\Menus\Exceptions\MenuRefused;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -15,7 +16,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * A menu the server fills: its key, what it is about, its groups in order, the forms its items open, and the moment its
- * subject was written, which it shows first in the viewer's own time.
+ * subject was written, which it shows first in the viewer's own time. The menu of a setting has its values instead.
  */
 #[TypeScript]
 final class MenuData extends JournalData
@@ -28,6 +29,7 @@ final class MenuData extends JournalData
      * @param  string|Optional  $at
      * @param  string|Optional  $heading  what it is about, in full
      * @param  string|Optional  $source  where that comes from, shown below it
+     * @param  ReaderSettingData|Optional  $setting  the setting whose values it offers
      */
     public function __construct(
         public readonly string $key,
@@ -39,6 +41,7 @@ final class MenuData extends JournalData
         public readonly string|Optional $at = new Optional(),
         public readonly string|Optional $heading = new Optional(),
         public readonly string|Optional $source = new Optional(),
+        public readonly ReaderSettingData|Optional $setting = new Optional(),
     ) {}
 
     /**
@@ -53,6 +56,14 @@ final class MenuData extends JournalData
     public static function forSubject(string $key, string $subject, array $groups, array $forms = []): self
     {
         return new self($key, $subject, $groups, $forms);
+    }
+
+    /**
+     * The menu of a setting of the subject, which offers its values.
+     */
+    public static function ofSetting(string $key, string $subject, ReaderSettingData $setting): self
+    {
+        return new self($key, $subject, groups: [], forms: [], setting: $setting);
     }
 
     /**

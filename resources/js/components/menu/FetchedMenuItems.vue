@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { usePage } from "@inertiajs/vue3";
-import { computed, ref, useTemplateRef } from "vue";
+import { computed, onMounted, ref, useTemplateRef } from "vue";
 import MenuDataGroups from "@components/menu/MenuDataGroups.vue";
 import MenuLoadingItems from "@components/menu/MenuLoadingItems.vue";
 import MenuNotice from "@components/menu/MenuNotice.vue";
@@ -54,6 +54,10 @@ const found = computed(() => {
         })),
     };
 });
+
+// ----------[ Lifecycle ]----------
+
+onMounted(read);
 
 // ----------[ Methods ]----------
 

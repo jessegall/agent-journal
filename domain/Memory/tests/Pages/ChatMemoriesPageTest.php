@@ -38,10 +38,10 @@ final class ChatMemoriesPageTest extends EngineTestCase
 
         $this->get(route('chats.memories', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatMemoriesPage::class)->key)
-            ->has('items', 2)
-            ->where('items.0.label', 'Heavy')
-            ->where('items.0.href', $address)
-            ->where('items.1.label', 'Light'));
+            ->has('items.items', 2)
+            ->where('items.items.0.label', 'Heavy')
+            ->where('items.items.0.href', $address)
+            ->where('items.items.1.label', 'Light'));
 
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.backHref', route('chats.memories', ['inbox' => $chatId]))
@@ -62,10 +62,10 @@ final class ChatMemoriesPageTest extends EngineTestCase
         $this->post($makePermanent)->assertRedirect();
 
         $this->get(route('chats.memories', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('items.0.label', 'For good')
-            ->where('items.0.group.label', MemoryStatus::Permanent->label())
-            ->where('items.0.line', null)
-            ->where('items.1.label', 'Heavy'));
+            ->where('items.items.0.label', 'For good')
+            ->where('items.items.0.group.label', MemoryStatus::Permanent->label())
+            ->where('items.items.0.line', null)
+            ->where('items.items.1.label', 'Heavy'));
 
         $this->post($this->actionOf($memory->refresh(), 'memory.actions.let_fade'))->assertRedirect();
 

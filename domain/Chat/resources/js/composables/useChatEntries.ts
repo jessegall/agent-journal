@@ -1,6 +1,7 @@
 import { http, router } from "@inertiajs/vue3";
 import { onScopeDispose, ref, shallowRef, toRaw, watch, type Ref, type ShallowRef } from "vue";
 import type { HttpRequestConfig } from "@inertiajs/core";
+import { requestedNames } from "@shared/automaticRequests";
 import { joinChanges, joinEntries } from "../chatEntries";
 import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
@@ -12,8 +13,6 @@ interface ChatEntryProps {
 
 /** The header in which a read of the newest entries says how far the page holds them, so only what changed comes. */
 export const CHANGE_CURSOR_HEADER = "Journal-Chat-Change-Cursor";
-
-const PARTIAL_DATA_HEADER = "X-Inertia-Partial-Data";
 
 const NEWEST_ENTRIES = "newestEntries";
 
@@ -89,9 +88,7 @@ export function useChatEntries(props: ChatEntryProps): {
     }
 
     function withChangeCursor(config: HttpRequestConfig): HttpRequestConfig {
-        const requested = String(config.headers?.[PARTIAL_DATA_HEADER] ?? "").split(",");
-
-        if (changeCursor === null || !requested.includes(NEWEST_ENTRIES)) return config;
+        if (changeCursor === null || !requestedNames(config).includes(NEWEST_ENTRIES)) return config;
 
         return { ...config, headers: { ...config.headers, [CHANGE_CURSOR_HEADER]: changeCursor } };
     }

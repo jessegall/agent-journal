@@ -1284,6 +1284,7 @@ readonly forms: CreationFormData[],
 readonly at?: string,
 readonly heading?: string,
 readonly source?: string,
+readonly setting?: ReaderSettingData,
 };
 export type MenuDetailsData = {
 type: string,
@@ -1607,7 +1608,7 @@ export type PaginatedDataCollection<TKey, TValue> = LengthAwarePaginator<TKey, T
 export type PanelItemData = {
 readonly group: ListItemGroupData | null,
 readonly note: string | null,
-readonly settings: ReaderSettingData[],
+readonly settings: PanelItemSettingData[],
 readonly number: number | null,
 readonly facts: string | null,
 readonly key: string,
@@ -1622,6 +1623,18 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+};
+export type PanelItemSettingData = {
+readonly title: string,
+readonly mark: ReaderMark,
+readonly label: string,
+readonly level: number,
+readonly menu: MenuReferenceData,
+};
+export type PanelListData = {
+readonly items: PanelItemData[],
+readonly olderCounts: Record<string, number>,
+readonly pager: ListPagePagerData | null,
 };
 export type PasswordSetupPage = {
 passwordLabel: string,

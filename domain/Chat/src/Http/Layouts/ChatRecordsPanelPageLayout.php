@@ -7,13 +7,12 @@ namespace Domain\Chat\Http\Layouts;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\Events\LinkEvent;
 use App\Http\Attributes\DataResolver;
-use App\Http\Data\PanelItemData;
+use App\Http\Data\PanelListData;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Http\Resolvers\PanelRecordItemsDataResolver;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
@@ -26,12 +25,9 @@ abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
 {
     /**
      * The records of the tab's type the chat used.
-     *
-     * @var list<PanelItemData>
      */
     #[Computed]
-    #[DataCollectionOf(PanelItemData::class)]
-    public LiveProp|array $items {
+    public LiveProp|PanelListData $items {
         get => DataResolver::liveReadOf($this->recordItems->resolve(...), [
             ...ChatPageLayout::CONVERSATION_EVENTS,
             LinkEvent::class,

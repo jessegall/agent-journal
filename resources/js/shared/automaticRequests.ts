@@ -76,7 +76,7 @@ export function markedIfLive(config: HttpRequestConfig): HttpRequestConfig {
 /**
  * The props a partial reload asks for; none for any other request.
  */
-function requestedNames(config: HttpRequestConfig): string[] {
+export function requestedNames(config: HttpRequestConfig): string[] {
     const names = String(config.headers?.[PARTIAL_DATA_HEADER] ?? "");
 
     return names.split(",").filter(Boolean);

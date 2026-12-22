@@ -4,8 +4,8 @@ import { computed } from "vue";
 import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
 import PanelItemIcon from "@components/list/PanelItemIcon.vue";
+import PanelItemSetting from "@components/list/PanelItemSetting.vue";
 import type { PanelItemData } from "@/generated/types/core";
-import SettingMenu from "@components/reader/SettingMenu.vue";
 import { useShownPaths } from "@shared/shownPath";
 import type { PanelListPart, PanelListSize } from "@shared/usePanelListView";
 
@@ -36,11 +36,7 @@ const { shown } = useShownPaths();
 
 const hasLine = computed(() => props.item.line !== null && props.parts.includes("line"));
 const hasEnded = computed(() => props.item.group?.isFolded === true);
-
-const shownSettings = computed(() =>
-    props.item.settings.filter(({ mark }) => mark !== null && props.parts.includes(mark)),
-);
-
+const shownSettings = computed(() => props.item.settings.filter(({ mark }) => props.parts.includes(mark)));
 const settingsWidth = computed(() => `${shownSettings.value.length * SETTING_WIDTHS[props.size]}px`);
 
 const noteWhileMenuShows = computed(() => {
@@ -109,10 +105,9 @@ const settingsPlace = computed(() =>
         </component>
         <template v-if="shownSettings.length > 0">
             <div class="absolute top-1/2 z-1 flex -translate-y-1/2" :class="settingsPlace">
-                <SettingMenu
+                <PanelItemSetting
                     v-for="setting in shownSettings"
                     :key="setting.title"
-                    mark-only
                     :size="size"
                     :setting="setting"
                     :subject="shown(item.label)"

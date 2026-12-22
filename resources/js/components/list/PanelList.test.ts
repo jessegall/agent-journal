@@ -7,10 +7,12 @@ import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
 import { panelHosted, panelViewOptions } from "@shared/testing/panelHost";
 
 let url = "/list";
+const reload = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell }, url }),
-    router: { on: () => () => undefined },
+    router: { on: () => () => undefined, reload },
+    http: { onRequest: () => () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 
@@ -44,11 +46,11 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
 }
 
 function settingOf(mark: "priority" | "complexity"): PanelItemData["settings"][number] {
-    return { title: mark, mark, choices: [] };
+    return { title: mark, mark, label: "High", level: 30, menu: { mark: `records.${mark}/one` } };
 }
 
-function draw(items: PanelItemData[]) {
-    return mount(PanelList, { props: { items }, attachTo: document.body });
+function draw(items: PanelItemData[], olderCounts: Record<string, number> = {}) {
+    return mount(PanelList, { props: { items, olderCounts }, attachTo: document.body });
 }
 
 function keysOf(view: ReturnType<typeof draw>): (string | undefined)[] {
@@ -58,6 +60,7 @@ function keysOf(view: ReturnType<typeof draw>): (string | undefined)[] {
 beforeEach(() => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame"] });
     url = `/list/${Math.random()}`;
+    reload.mockReset();
 });
 
 afterEach(() => {
@@ -101,14 +104,24 @@ it("opens the fold while nothing else is there", () => {
     expect(keysOf(draw([itemIn(COMPLETED, "one")]))).toEqual(["one"]);
 });
 
-it("shows a long group in parts", async () => {
-    const view = draw(Array.from({ length: 25 }, (_, index) => itemIn(COMPLETED, `item-${index}`)));
+it("counts the older items of a group and reads them once they are asked for", async () => {
+    const view = draw([itemIn(STARTED, "one"), itemIn(COMPLETED, "two")], { completed: 3 });
+    const heads = view.findAll("[data-list-group]");
 
-    expect(keysOf(view)).toHaveLength(20);
+    expect(heads.map((head) => head.get("[data-list-group-count]").text())).toEqual(["1", "4"]);
+    expect(view.find("[data-panel-list-older]").exists()).toBe(false);
+
+    await heads[1].trigger("click");
+    expect(reload).not.toHaveBeenCalled();
 
     await view.get("[data-panel-list-older]").trigger("click");
+    expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["items"], preserveErrors: true });
 
-    expect(keysOf(view)).toHaveLength(25);
+    const items = ["two", "three", "four", "five"].map((key) => itemIn(COMPLETED, key));
+    await view.setProps({ items: [itemIn(STARTED, "one"), ...items], olderCounts: {} });
+
+    expect(keysOf(view)).toEqual(["one", "two", "three", "four", "five"]);
+    expect(view.find("[data-panel-list-older]").exists()).toBe(false);
 });
 
 it("lets an item rest in its old group for a moment after its status changed", async () => {
@@ -142,7 +155,7 @@ it("selects and focuses the item it was left by", async () => {
 it("draws every list in the size the user chose, with the parts chosen for that size", async () => {
     localStorage.setItem("panel-list-size", "compact");
     const item = { ...itemIn(STARTED, "one"), line: "Two minutes ago" };
-    const view = mount(panelHosted(PanelList), { props: { items: [item] }, attachTo: document.body });
+    const view = mount(panelHosted(PanelList), { props: { items: [item], olderCounts: {} }, attachTo: document.body });
     await nextTick();
 
     expect(view.text()).not.toContain("Two minutes ago");
@@ -166,7 +179,7 @@ it("draws every list in the size the user chose, with the parts chosen for that 
 
 it("offers the priority and the complexity only where an item has them, and hides what is switched off", async () => {
     const item = { ...itemIn(STARTED, "one"), note: "7", settings: [settingOf("complexity"), settingOf("priority")] };
-    const view = mount(panelHosted(PanelList), { props: { items: [item] }, attachTo: document.body });
+    const view = mount(panelHosted(PanelList), { props: { items: [item], olderCounts: {} }, attachTo: document.body });
     await nextTick();
 
     expect(panelViewOptions().map((option) => option.label)).toEqual(["Size, in every list", "Priority", "Complexity"]);
@@ -180,7 +193,7 @@ it("offers the priority and the complexity only where an item has them, and hide
 
 it("keeps a title on one line, with the whole title under the pointer", () => {
     const view = mount(panelHosted(PanelList), {
-        props: { items: [itemIn(STARTED, "one")] },
+        props: { items: [itemIn(STARTED, "one")], olderCounts: {} },
         attachTo: document.body,
     });
 

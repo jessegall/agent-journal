@@ -1,9 +1,9 @@
 import { router, usePage } from "@inertiajs/vue3";
-import { onMounted, ref, shallowRef, useId } from "vue";
+import { ref, shallowRef, useId } from "vue";
 import type { MenuData, MenuReplyData } from "@/generated/types/core";
 
 /**
- * The menu of a mark, read when its place shows it, such as a submenu. A reply to another opening is never taken.
+ * The menu of a mark, which its place reads when it shows it, such as a submenu. A reply to another opening is never taken.
  */
 export function useFetchedMenu(mark: () => string) {
     const page = usePage<{ menuReply?: MenuReplyData }>();
@@ -11,8 +11,6 @@ export function useFetchedMenu(mark: () => string) {
     const id = useId();
     const status = ref<"loading" | "ready" | "failed">("loading");
     let openings = 0;
-
-    onMounted(read);
 
     function read(): void {
         const opening = `fetched-${id}-${++openings}`;

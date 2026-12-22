@@ -34,12 +34,4 @@ describe("SettingMenu", () => {
 
         expect(choose).toHaveBeenCalledWith(setting.choices[1]!.action);
     });
-
-    it("is its mark alone on a line, and names whose it is", () => {
-        const view = mount(SettingMenu, { props: { setting, markOnly: true, subject: "Fix the bell" } });
-
-        expect(view.get("button").text()).toBe("");
-        expect(view.get("button").attributes("aria-label")).toBe("Priority of Fix the bell: High");
-        expect(view.get("[data-level-mark]").attributes("data-level-mark")).toBe("30");
-    });
 });

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import ListPager from "@components/list/ListPager.vue";
 import ChatRecordsPanel from "./ChatRecordsPanel.vue";
-import type { ChatPanelData, ChatSubagentsData } from "@generated/types/chat";
+import type { ChatPanelData } from "@generated/types/chat";
+import type { PanelListData } from "@generated/types/core";
 
 /**
  * The panel beside a chat that lists the agents started in it, a page at a time.
@@ -11,7 +12,7 @@ import type { ChatPanelData, ChatSubagentsData } from "@generated/types/chat";
 
 defineProps<{
     panel: ChatPanelData;
-    items?: ChatSubagentsData;
+    items: PanelListData;
 }>();
 
 defineOptions({
@@ -20,8 +21,8 @@ defineOptions({
 </script>
 
 <template>
-    <ChatRecordsPanel :panel="panel" :items="items?.items" />
-    <template v-if="items">
+    <ChatRecordsPanel :panel="panel" :items="items" />
+    <template v-if="items.pager">
         <ListPager v-bind="items.pager" :only="['items']" preserve-state />
     </template>
 </template>
