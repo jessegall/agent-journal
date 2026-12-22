@@ -158,7 +158,10 @@ final readonly class DeprecatedUseValidator extends CodeValidator
             return false;
         }
 
-        return array_any($type->implements, static fn (Name $contract) => $contract->toString() === self::DOMAIN_CONTRACT);
+        return array_any(
+            $type->implements,
+            static fn (Name $contract) => $contract->toString() === self::DOMAIN_CONTRACT,
+        );
     }
 
     /**

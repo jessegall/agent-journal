@@ -199,7 +199,10 @@ final readonly class OptionalInterfaceScan extends CodeValidator
 
                 $findings = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(OptionalInterfaceScan::class, $folders) as $path => $lines) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    OptionalInterfaceScan::class,
+                    $folders,
+                ) as $path => $lines) {
                     foreach ($lines as $line) {
                         $findings[] = "{$path}:{$line}";
                     }

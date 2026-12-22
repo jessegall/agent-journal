@@ -214,7 +214,11 @@ final class RelationFindReader
             foreach ($group->attrs as $attribute) {
                 $key = $attribute->args[0]->value ?? null;
 
-                if (self::isNamed($attribute->name, Generated::class) && $key instanceof String_ && $key->value === self::GENERATED_KEY) {
+                if (
+                    self::isNamed($attribute->name, Generated::class)
+                    && $key instanceof String_
+                    && $key->value === self::GENERATED_KEY
+                ) {
                     return true;
                 }
             }

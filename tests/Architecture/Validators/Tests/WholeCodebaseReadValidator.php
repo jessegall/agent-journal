@@ -231,7 +231,11 @@ final readonly class WholeCodebaseReadValidator extends CodeValidator
         $names = [];
 
         foreach ($method->params as $parameter) {
-            if (self::isTree($parameter->type) && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            if (
+                self::isTree($parameter->type)
+                && $parameter->var instanceof Variable
+                && is_string($parameter->var->name)
+            ) {
                 $names[] = "\${$parameter->var->name}";
             }
         }

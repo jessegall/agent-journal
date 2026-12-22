@@ -69,8 +69,12 @@ final class RecordAgentSessionTest extends EngineTestCase
         $othersRun = $this->runWith($other, StreamJsonDriver::class);
         $codexRun = $this->runWith($actor, ExecDriver::class);
 
-        $this->assertTrue(DriverRun::query()->findOrFail($othersRun)->imageForSession($actor, StreamJsonDriver::class)->isEmpty());
-        $this->assertTrue(DriverRun::query()->findOrFail($codexRun)->imageForSession($actor, StreamJsonDriver::class)->isEmpty());
+        $this->assertTrue(
+            DriverRun::query()->findOrFail($othersRun)->imageForSession($actor, StreamJsonDriver::class)->isEmpty(),
+        );
+        $this->assertTrue(
+            DriverRun::query()->findOrFail($codexRun)->imageForSession($actor, StreamJsonDriver::class)->isEmpty(),
+        );
     }
 
     public function test_neither_command_is_found_by_its_name_from_a_page(): void

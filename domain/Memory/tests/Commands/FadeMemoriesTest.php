@@ -51,7 +51,9 @@ final class FadeMemoriesTest extends EngineTestCase
 
         $this->asActor(
             $actor,
-            fn () => $this->dispatch(new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(status: MemoryStatus::Permanent))),
+            fn () => $this->dispatch(
+                new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(status: MemoryStatus::Permanent)),
+            ),
         );
 
         $this->dispatch(new FadeMemoriesCommand($actor->actorId()));

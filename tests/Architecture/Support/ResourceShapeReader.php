@@ -277,8 +277,11 @@ final readonly class ResourceShapeReader
      * @param  DocumentNameResolver  $names
      * @return ResourceProperty
      */
-    private static function columnPropertyOf(string $column, TypeNode $type, DocumentNameResolver $names): ResourceProperty
-    {
+    private static function columnPropertyOf(
+        string $column,
+        TypeNode $type,
+        DocumentNameResolver $names,
+    ): ResourceProperty {
         $name = Str::camel($column);
         $option = self::optionValueOf($type);
         $plain = $option ?? $type;

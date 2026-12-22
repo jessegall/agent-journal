@@ -31,7 +31,8 @@ final class NullAttributeReader
 
         foreach ($class->getProperties() as $property) {
             foreach ($property->props as $declared) {
-                $isAttributes = $declared->name->toString() === self::ATTRIBUTES && $declared->default instanceof Array_;
+                $isAttributes = $declared->name->toString() === self::ATTRIBUTES
+                    && $declared->default instanceof Array_;
 
                 if ($isAttributes) {
                     array_push($items, ...self::nullItemsOf($declared->default));

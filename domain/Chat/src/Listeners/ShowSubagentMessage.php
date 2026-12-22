@@ -38,7 +38,9 @@ final readonly class ShowSubagentMessage
         foreach ($this->chatOf($created) as $chatId) {
             $this->current->actingAs(
                 $created->parentActorId,
-                fn (): mixed => $this->commands->dispatch(new CreateSubagentMarkCommand($chatId, $created->subagentMessageId)),
+                fn (): mixed => $this->commands->dispatch(
+                    new CreateSubagentMarkCommand($chatId, $created->subagentMessageId),
+                ),
             );
         }
     }
@@ -53,7 +55,9 @@ final readonly class ShowSubagentMessage
     {
         return InboxSubject::inboxIdOf($created->subject)
             ->filter($this->inboxes->exists(...))
-            ->filterNot(fn (string $inboxId): bool => $this->agents->findMany(AgentFilters::givenWorkIn($inboxId))->isNotEmpty())
+            ->filterNot(fn (string $inboxId): bool => $this->agents->findMany(
+                AgentFilters::givenWorkIn($inboxId),
+            )->isNotEmpty())
             ->orElse($this->userChat->of($this->actors->actorOf($created->parentActorId)));
     }
 }

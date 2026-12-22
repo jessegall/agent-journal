@@ -114,7 +114,11 @@ final readonly class HandedPieceValidator extends CodeValidator
         $types = [];
 
         foreach ($method->params as $parameter) {
-            if ($parameter->type instanceof Name && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            if (
+                $parameter->type instanceof Name
+                && $parameter->var instanceof Variable
+                && is_string($parameter->var->name)
+            ) {
                 $types[$parameter->var->name] = $parameter->type->getLast();
             }
         }

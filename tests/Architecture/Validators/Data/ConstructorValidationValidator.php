@@ -103,7 +103,10 @@ final readonly class ConstructorValidationValidator extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ConstructorValidationValidator::class, $folders) as $locations) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    ConstructorValidationValidator::class,
+                    $folders,
+                ) as $locations) {
                     array_push($found, ...$locations);
                 }
 

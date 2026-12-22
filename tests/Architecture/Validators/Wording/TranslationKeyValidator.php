@@ -245,7 +245,11 @@ final readonly class TranslationKeyValidator extends CodeValidator
             }
         }
 
-        foreach (array_diff_key($positions[self::KNOWN], $positions[self::TRANSLATED], $positions[self::NAMED]) as $key => $position) {
+        foreach (array_diff_key(
+            $positions[self::KNOWN],
+            $positions[self::TRANSLATED],
+            $positions[self::NAMED],
+        ) as $key => $position) {
             $isUnderPrefix = array_any(array_keys($positions[self::PREFIX]), str_starts_with($key, ?));
 
             if (! $isUnderPrefix) {

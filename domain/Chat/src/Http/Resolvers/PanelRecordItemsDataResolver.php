@@ -64,7 +64,9 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
             }
         }
 
-        return new Collection($items)->sortBy(static fn (PanelItemData $item): int => $item->groupPosition())->values()->all();
+        return new Collection($items)->sortBy(
+            static fn (PanelItemData $item): int => $item->groupPosition(),
+        )->values()->all();
     }
 
     /**

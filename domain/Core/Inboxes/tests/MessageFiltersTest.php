@@ -148,7 +148,10 @@ final class MessageFiltersTest extends EngineTestCase
             RelationNotSelected::class,
         );
 
-        $this->assertThrows(fn () => $inboxes->findOrFailById($inbox->id)->joinedAtOf($strangerId), RelationNotSelected::class);
+        $this->assertThrows(
+            fn () => $inboxes->findOrFailById($inbox->id)->joinedAtOf($strangerId),
+            RelationNotSelected::class,
+        );
     }
 
     public function test_headers_are_read_without_the_text_of_the_messages(): void
@@ -230,7 +233,9 @@ final class MessageFiltersTest extends EngineTestCase
 
         $filters = MessageFilters::inInbox($inbox->id);
 
-        $condition = Option::fromValue($inboxes->findMessages($filters->withDelivery($viewer)->only($message->id))->first())
+        $condition = Option::fromValue(
+            $inboxes->findMessages($filters->withDelivery($viewer)->only($message->id))->first(),
+        )
             ->get()
             ->awaitsOthers();
 

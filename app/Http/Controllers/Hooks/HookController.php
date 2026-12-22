@@ -174,7 +174,10 @@ final readonly class HookController
         HookResponse $response,
         array $reply,
     ): array {
-        if (! $run->type->is(DriverRunType::Terminal) || ! $this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT)) {
+        if (
+            ! $run->type->is(DriverRunType::Terminal)
+            || ! $this->settings->switchOf(ProviderHookProtocol::SHOW_CONTEXT)
+        ) {
             return $reply;
         }
 

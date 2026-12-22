@@ -68,7 +68,9 @@ final class WeighMemoriesStateTest extends EngineTestCase
 
         $this->asActor(
             $agent,
-            fn () => $this->dispatch(new UpdateMemoryCommand($permanent->id, UpdateMemoryData::new(status: MemoryStatus::Permanent))),
+            fn () => $this->dispatch(
+                new UpdateMemoryCommand($permanent->id, UpdateMemoryData::new(status: MemoryStatus::Permanent)),
+            ),
         );
 
         $this->hook($agent, 'UserPromptSubmit', ['journal_context_percent' => 55]);

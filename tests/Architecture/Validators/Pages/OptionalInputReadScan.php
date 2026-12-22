@@ -98,7 +98,8 @@ final readonly class OptionalInputReadScan extends CodeValidator
             return false;
         }
 
-        return self::isPresenceValidation($validation->cond) || self::isEmptyInputValidation($validation->cond, $inputVariables);
+        return self::isPresenceValidation($validation->cond)
+            || self::isEmptyInputValidation($validation->cond, $inputVariables);
     }
 
     /**
@@ -287,7 +288,10 @@ final readonly class OptionalInputReadScan extends CodeValidator
             {
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(OptionalInputReadScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    OptionalInputReadScan::class,
+                    $folders,
+                ) as $path => $results) {
                     foreach ($results as $result) {
                         $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
                     }

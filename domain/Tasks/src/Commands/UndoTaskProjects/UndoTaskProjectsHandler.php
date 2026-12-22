@@ -23,7 +23,9 @@ final readonly class UndoTaskProjectsHandler extends CommandHandler
     {
         $this->access->assertIsUser($actor);
 
-        $tasks = Task::query()->whereKey(array_keys($choice->task_changes))->lowestNumberFirst()->lockForUpdate()->get();
+        $tasks = Task::query()->whereKey(
+            array_keys($choice->task_changes),
+        )->lowestNumberFirst()->lockForUpdate()->get();
 
         foreach ($tasks->filter($choice->stillHolds(...)) as $task) {
             $task->forgetProject();

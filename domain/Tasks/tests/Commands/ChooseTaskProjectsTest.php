@@ -25,8 +25,10 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
 use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
+#[CommandTest(ChooseTaskProjectsCommand::class)]
 final class ChooseTaskProjectsTest extends EngineTestCase
 {
     use SeedsNativeHosts;

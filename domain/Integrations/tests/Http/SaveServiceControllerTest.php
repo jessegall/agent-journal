@@ -39,7 +39,10 @@ final class SaveServiceControllerTest extends EngineTestCase
         $this->assertSame('My weather', $account->service_name);
         $this->assertSame(['forecast'], array_column($account->describedDefinition()->actions, 'key'));
         $this->assertTrue($account->secret_reference->isDefined());
-        $this->assertStringNotContainsString(self::WEATHER_KEY, json_encode($account->getAttributes(), JSON_THROW_ON_ERROR));
+        $this->assertStringNotContainsString(
+            self::WEATHER_KEY,
+            json_encode($account->getAttributes(), JSON_THROW_ON_ERROR),
+        );
     }
 
     public function test_a_service_without_any_action_and_one_whose_draft_is_gone_are_refused(): void

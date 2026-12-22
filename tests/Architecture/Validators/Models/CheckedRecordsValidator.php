@@ -247,7 +247,9 @@ final readonly class CheckedRecordsValidator extends CodeValidator
     {
         $reflector = ParsedFile::reflectionOf($model);
 
-        return $method === HandedReadReader::QUERY || ! $reflector->hasMethod($method) || ! $reflector->method($method)->isStatic();
+        return $method === HandedReadReader::QUERY
+            || ! $reflector->hasMethod($method)
+            || ! $reflector->method($method)->isStatic();
     }
 
     /**
@@ -294,7 +296,8 @@ final readonly class CheckedRecordsValidator extends CodeValidator
      */
     private static function isCallBesideQuery(Node $node): bool
     {
-        $isCall = ($node instanceof MethodCall || $node instanceof StaticCall) && ! $node->isPartialFunctionApplication();
+        $isCall = ($node instanceof MethodCall || $node instanceof StaticCall)
+            && ! $node->isPartialFunctionApplication();
         $isQueryStep = $node instanceof MethodCall && NodeIndex::findFirst($node->var, self::startsModelQuery(...)) !== null;
 
         return $isCall && ! $isQueryStep;
@@ -360,7 +363,8 @@ final readonly class CheckedRecordsValidator extends CodeValidator
             return in_array($type->toLowerString(), ['array', 'iterable'], true);
         }
 
-        return $type instanceof Name && ParsedFile::matchesType(DomainDependencyReader::fullNameOf($type), Collection::class);
+        return $type instanceof Name
+            && ParsedFile::matchesType(DomainDependencyReader::fullNameOf($type), Collection::class);
     }
 
     /**

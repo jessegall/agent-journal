@@ -112,7 +112,8 @@ final readonly class ModelStepReader
         ];
 
         $name = $method->name->toString();
-        $isCall = static fn (MethodCall|StaticCall $call): bool => $call->name instanceof Identifier && $call->name->toString() === $name;
+        $isCall = static fn (MethodCall|StaticCall $call): bool => $call->name instanceof Identifier
+            && $call->name->toString() === $name;
 
         return array_values(array_filter($calls, $isCall));
     }

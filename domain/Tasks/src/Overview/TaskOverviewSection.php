@@ -81,7 +81,9 @@ final readonly class TaskOverviewSection implements OverviewSection
     {
         $lines = [];
 
-        foreach ($this->holders->startedByParentOf($actor->actorId())->limit(self::PARENT_TASKS_LIMIT)->get() as $task) {
+        foreach ($this->holders->startedByParentOf($actor->actorId())->limit(
+            self::PARENT_TASKS_LIMIT,
+        )->get() as $task) {
             $lines[] = __('tasks.overview.of_parent', [
                 'number' => $task->number,
                 'title' => $task->title,

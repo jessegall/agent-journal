@@ -41,7 +41,8 @@ final class StateQuestionReader
                 ? $assign->var->name
                 : '';
 
-            $isJoined = $assign instanceof Assign && ($assign->expr instanceof BooleanAnd || $assign->expr instanceof BooleanOr);
+            $isJoined = $assign instanceof Assign
+                && ($assign->expr instanceof BooleanAnd || $assign->expr instanceof BooleanOr);
 
             if ($isJoined && preg_match(self::QUESTION_NAME, $name) === 1 && self::readsThis($assign->expr)) {
                 $found[] = [$statement, $assign, $name];

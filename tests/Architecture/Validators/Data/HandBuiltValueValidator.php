@@ -191,9 +191,17 @@ final readonly class HandBuiltValueValidator extends CodeValidator
                 'parent',
             ], true);
 
-            $spreads = array_filter($new->args, static fn (Node $argument): bool => $argument instanceof Node\Arg && $argument->unpack) !== [];
+            $spreads = array_filter(
+                $new->args,
+                static fn (Node $argument): bool => $argument instanceof Node\Arg && $argument->unpack,
+            ) !== [];
 
-            if ($isNamed && ! $spreads && ! $new->isPartialFunctionApplication() && ! self::isInConstantExpression($new)) {
+            if (
+                $isNamed
+                && ! $spreads
+                && ! $new->isPartialFunctionApplication()
+                && ! self::isInConstantExpression($new)
+            ) {
                 $name = $new->class->getAttribute('resolvedName', $new->class)->toString();
 
                 $facts[] = [
@@ -250,7 +258,12 @@ final readonly class HandBuiltValueValidator extends CodeValidator
     public static function isInConstantExpression(New_ $new): bool
     {
         for ($parent = $new->getAttribute('parent'); $parent instanceof Node; $parent = $parent->getAttribute('parent')) {
-            if ($parent instanceof Param || $parent instanceof Node\Const_ || $parent instanceof Node\PropertyItem || $parent instanceof Node\Attribute) {
+            if (
+                $parent instanceof Param
+                || $parent instanceof Node\Const_
+                || $parent instanceof Node\PropertyItem
+                || $parent instanceof Node\Attribute
+            ) {
                 return true;
             }
 

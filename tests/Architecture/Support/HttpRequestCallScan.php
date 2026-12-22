@@ -145,7 +145,10 @@ final readonly class HttpRequestCallScan
      */
     private static function requestMakersOf(ClassLike $class): array
     {
-        $makers = array_filter($class->getMethods(), fn (ClassMethod $method) => self::isClientType($method->returnType));
+        $makers = array_filter(
+            $class->getMethods(),
+            fn (ClassMethod $method) => self::isClientType($method->returnType),
+        );
 
         return array_values(array_map(fn (ClassMethod $method) => $method->name->toString(), $makers));
     }

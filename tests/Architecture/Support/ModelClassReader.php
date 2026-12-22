@@ -57,7 +57,9 @@ final class ModelClassReader
      */
     public static function in(ParsedFile $file): array
     {
-        return array_values(array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isModel(...)));
+        return array_values(
+            array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isModel(...)),
+        );
     }
 
     /**

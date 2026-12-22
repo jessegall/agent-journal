@@ -146,7 +146,10 @@ final readonly class PageDataResolverNameScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(PageDataResolverNameScan::class, $folders) as $findings) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    PageDataResolverNameScan::class,
+                    $folders,
+                ) as $findings) {
                     array_push($found, ...$findings);
                 }
 

@@ -74,7 +74,9 @@ final class EagerPageValueReader
      */
     private static function isEager(Param|Property $property): bool
     {
-        return self::isSentValue($property) && ! self::isLazyOrScalar($property->type) && ! self::isScalarOption($property);
+        return self::isSentValue($property)
+            && ! self::isLazyOrScalar($property->type)
+            && ! self::isScalarOption($property);
     }
 
     /**

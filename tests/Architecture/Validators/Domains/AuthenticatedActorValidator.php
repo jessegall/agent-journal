@@ -183,7 +183,8 @@ final readonly class AuthenticatedActorValidator extends CodeValidator
                 && $call->var->name->name === self::CURRENT_PROPERTY,
         );
 
-        return $calls === [] || array_any($calls, static fn (MethodCall $call): bool => ! $call->name instanceof Identifier
+        return $calls === []
+            || array_any($calls, static fn (MethodCall $call): bool => ! $call->name instanceof Identifier
             || $call->name->name !== self::ACTING_AS);
     }
 

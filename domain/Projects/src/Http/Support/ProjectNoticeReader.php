@@ -32,7 +32,9 @@ final readonly class ProjectNoticeReader
      */
     public function noticesOf(Project $project): array
     {
-        $missing = $project->storages->filter(static fn (ProjectStorage $storage): bool => $storage->status->isReconnectable());
+        $missing = $project->storages->filter(
+            static fn (ProjectStorage $storage): bool => $storage->status->isReconnectable(),
+        );
         $waiting = $project->storages->filter(static fn (ProjectStorage $storage): bool => $storage->awaitsAccess());
 
         return [

@@ -185,7 +185,10 @@ final readonly class StatementSpacing
     {
         $first = $expression;
 
-        while (($first instanceof Expr\MethodCall || $first instanceof Expr\NullsafeMethodCall) && $first->var instanceof Expr\CallLike) {
+        while (
+            ($first instanceof Expr\MethodCall || $first instanceof Expr\NullsafeMethodCall)
+            && $first->var instanceof Expr\CallLike
+        ) {
             $first = $first->var;
         }
 
@@ -267,8 +270,13 @@ final readonly class StatementSpacing
      */
     private static function isBody(Node $node): bool
     {
-        $isFunction = $node instanceof Stmt\ClassMethod || $node instanceof Stmt\Function_ || $node instanceof Expr\Closure;
-        $isLoop = $node instanceof Stmt\Foreach_ || $node instanceof Stmt\For_ || $node instanceof Stmt\While_ || $node instanceof Stmt\Do_;
+        $isFunction = $node instanceof Stmt\ClassMethod
+            || $node instanceof Stmt\Function_
+            || $node instanceof Expr\Closure;
+        $isLoop = $node instanceof Stmt\Foreach_
+            || $node instanceof Stmt\For_
+            || $node instanceof Stmt\While_
+            || $node instanceof Stmt\Do_;
         $isChoice = $node instanceof Stmt\If_ || $node instanceof Stmt\ElseIf_ || $node instanceof Stmt\Else_;
         $isAttempt = $node instanceof Stmt\TryCatch || $node instanceof Stmt\Catch_ || $node instanceof Stmt\Finally_;
 

@@ -198,7 +198,11 @@ final readonly class HookProtocol extends JsonHookProtocol
         }
 
         return $this->identityOf($hook, new Some($hook->agentId()->getOrElse($recipient)))->map(
-            static fn (NativeSubagentIdentity $child): NativeSubagentMessage => new NativeSubagentMessage($child, $isByChild, $words),
+            static fn (NativeSubagentIdentity $child): NativeSubagentMessage => new NativeSubagentMessage(
+                $child,
+                $isByChild,
+                $words,
+            ),
         );
     }
 

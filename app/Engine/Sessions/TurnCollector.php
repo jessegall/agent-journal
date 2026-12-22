@@ -279,7 +279,10 @@ final class TurnCollector implements DriverListener
         $filled = array_filter($texts, static fn (string $text): bool => Option::fromValue($text)->isDefined());
 
         if ($this->hasJustAnswered) {
-            $filled = array_diff($filled, $this->finalText->map(trim(...))->map(static fn (string $text): array => [$text])->getOrElse([]));
+            $filled = array_diff(
+                $filled,
+                $this->finalText->map(trim(...))->map(static fn (string $text): array => [$text])->getOrElse([]),
+            );
         }
 
         return array_values(array_unique($filled));

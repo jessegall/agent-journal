@@ -134,7 +134,9 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     {
         $unwritten = array_diff_key($tagged->replies, $writtenReplies);
         $words = array_map(
-            static fn (TaggedReplyBody $reply, int|string $position): string => $named[$position]->isDefined() ? $reply->body : $reply->written,
+            static fn (TaggedReplyBody $reply, int|string $position): string => $named[$position]->isDefined()
+                ? $reply->body
+                : $reply->written,
             $unwritten,
             array_keys($unwritten),
         );
@@ -181,10 +183,14 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
      */
     private static function messagesNamedBy(array $replies): array
     {
-        $inboxIds = array_values(array_unique(array_map(static fn (TaggedReplyBody $reply): string => $reply->inboxId, $replies)));
+        $inboxIds = array_values(
+            array_unique(array_map(static fn (TaggedReplyBody $reply): string => $reply->inboxId, $replies)),
+        );
         $inboxes = $inboxIds === [] ? collect() : Inbox::query()->whereKey($inboxIds)->get()->keyBy('id');
 
-        return array_map(static fn (TaggedReplyBody $reply): Option => Option::fromValue($inboxes->get($reply->inboxId))->flatMap(
+        return array_map(static fn (TaggedReplyBody $reply): Option => Option::fromValue(
+            $inboxes->get($reply->inboxId),
+        )->flatMap(
             static fn (Inbox $found): Option => Option::fromValue($found->getMessages([$reply->messageId])->first()),
         ), $replies);
     }

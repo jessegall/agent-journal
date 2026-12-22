@@ -58,7 +58,10 @@ final class TurnQueueTest extends EngineTestCase
 
     public function test_a_turn_that_fails_lets_the_next_one_in(): void
     {
-        $this->assertThrows(fn () => $this->runTurn(static fn () => throw new RuntimeException()), RuntimeException::class);
+        $this->assertThrows(
+            fn () => $this->runTurn(static fn () => throw new RuntimeException()),
+            RuntimeException::class,
+        );
 
         $this->assertFalse($this->lockOfAnotherWorker()->isTaken(self::AGENT));
     }

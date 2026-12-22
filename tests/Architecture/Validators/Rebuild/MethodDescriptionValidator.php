@@ -192,7 +192,9 @@ final readonly class MethodDescriptionValidator extends CodeValidator
     {
         $described = array_filter($type->getMethods(), self::isDescribed(...));
 
-        return array_values(array_map(static fn (ClassMethod $method): string => $method->name->toString(), $described));
+        return array_values(
+            array_map(static fn (ClassMethod $method): string => $method->name->toString(), $described),
+        );
     }
 
     /**
@@ -299,7 +301,10 @@ final readonly class MethodDescriptionValidator extends CodeValidator
             return false;
         }
 
-        return array_any($type->implements, static fn (Name $contract) => $contract->toString() === DeprecatedUseValidator::DOMAIN_CONTRACT);
+        return array_any(
+            $type->implements,
+            static fn (Name $contract) => $contract->toString() === DeprecatedUseValidator::DOMAIN_CONTRACT,
+        );
     }
 
     /**

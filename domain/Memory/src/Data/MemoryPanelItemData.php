@@ -28,7 +28,12 @@ final class MemoryPanelItemData extends PanelItemData
     public static function fromMemory(Memory $memory): PanelItemData
     {
         $status = $memory->status;
-        $group = ListItemGroupData::ofStatus($status, $status->label(), self::GROUP_ORDER, $status->is(MemoryStatus::Faded));
+        $group = ListItemGroupData::ofStatus(
+            $status,
+            $status->label(),
+            self::GROUP_ORDER,
+            $status->is(MemoryStatus::Faded),
+        );
 
         $item = self::atRoute($memory->id, $memory->text, Icon::Bulb, 'memories.show')
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($memory)))

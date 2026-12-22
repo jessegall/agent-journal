@@ -110,7 +110,9 @@ final class GuessedStatusReader
         }
 
         foreach ($class->getMethod('__construct')->params ?? [] as $parameter) {
-            $isSource = $parameter->isPromoted() && self::isSourceType($parameter->type) && $parameter->var instanceof Variable;
+            $isSource = $parameter->isPromoted()
+                && self::isSourceType($parameter->type)
+                && $parameter->var instanceof Variable;
 
             if ($isSource && is_string($parameter->var->name)) {
                 $sources[] = $parameter->var->name;
@@ -311,7 +313,8 @@ final class GuessedStatusReader
      */
     private function isInstanceCall(Node $node): bool
     {
-        $isOnObject = ($node instanceof MethodCall || $node instanceof NullsafeMethodCall) && self::isTheObject($node->var);
+        $isOnObject = ($node instanceof MethodCall || $node instanceof NullsafeMethodCall)
+            && self::isTheObject($node->var);
 
         $isOnClass = $node instanceof StaticCall && $node->class instanceof Name
             && in_array($node->class->toLowerString(), self::PROJECT_CLASSES, true);
@@ -340,9 +343,15 @@ final class GuessedStatusReader
 
         foreach ($this->methods as $method) {
             foreach (NodeIndex::find($method->stmts ?? [], $this->isInstanceCall(...)) as $call) {
-                $isCall = $call instanceof MethodCall || $call instanceof NullsafeMethodCall || $call instanceof StaticCall;
+                $isCall = $call instanceof MethodCall
+                    || $call instanceof NullsafeMethodCall
+                    || $call instanceof StaticCall;
 
-                if ($isCall && strtolower(self::identifierOf($call)) === $name && ! $call->isPartialFunctionApplication()) {
+                if (
+                    $isCall
+                    && strtolower(self::identifierOf($call)) === $name
+                    && ! $call->isPartialFunctionApplication()
+                ) {
                     $calls[] = $call;
                 }
             }
@@ -363,7 +372,10 @@ final class GuessedStatusReader
     {
         $variables = NodeIndex::findInstanceOf($method->stmts ?? [], Variable::class);
 
-        return array_values(array_filter($variables, static fn (Variable $node): bool => $node->name === $local && $node !== $assign->var));
+        return array_values(array_filter(
+            $variables,
+            static fn (Variable $node): bool => $node->name === $local && $node !== $assign->var,
+        ));
     }
 
     /**
@@ -385,7 +397,8 @@ final class GuessedStatusReader
         $holder = $condition->getAttribute('parent');
 
         return match (true) {
-            $holder instanceof If_, $holder instanceof ElseIf_ => $holder->cond === $condition && self::returnsFixedValue($holder->stmts),
+            $holder instanceof If_, $holder instanceof ElseIf_ => $holder->cond === $condition
+                && self::returnsFixedValue($holder->stmts),
             $holder instanceof Ternary => $holder->cond === $condition && self::givesFixedValue($holder),
             default => false,
         };

@@ -200,7 +200,11 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
      */
     public function onMessageReactionAdded(MessageReactionAdded $event): array
     {
-        if ($event->actorId === $this->actorId && $event->inboxId === $this->inboxId && $this->isAnsweredWith($event->messageId)) {
+        if (
+            $event->actorId === $this->actorId
+            && $event->inboxId === $this->inboxId
+            && $this->isAnsweredWith($event->messageId)
+        ) {
             $this->isDone = true;
         }
 

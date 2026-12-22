@@ -86,7 +86,11 @@ final class CommandBusTest extends TestDomainTestCase
 
         $refused = new StockBoxCommand(BoxRootState::REFUSED_LABEL);
 
-        $this->assertThrows(fn () => $this->dispatch($refused), CommandRefusedByState::class, BoxRootState::REFUSED_LABEL);
+        $this->assertThrows(
+            fn () => $this->dispatch($refused),
+            CommandRefusedByState::class,
+            BoxRootState::REFUSED_LABEL,
+        );
         $this->assertDatabaseCount('engine_boxes', 0);
     }
 

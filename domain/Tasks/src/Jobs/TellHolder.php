@@ -32,7 +32,9 @@ final readonly class TellHolder implements Job
      */
     public function handle(AgentsApi $agents, ActorNameReader $names): void
     {
-        $isBusy = Task::query()->heldBy($this->holderId)->withStatuses(TaskStatus::Started)->whereKeyNot($this->taskId)->exists();
+        $isBusy = Task::query()->heldBy($this->holderId)->withStatuses(
+            TaskStatus::Started,
+        )->whereKeyNot($this->taskId)->exists();
 
         if ($this->holderId === $this->causerId || $isBusy) {
             return;

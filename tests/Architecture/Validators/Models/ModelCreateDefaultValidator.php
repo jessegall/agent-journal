@@ -51,7 +51,9 @@ final readonly class ModelCreateDefaultValidator extends CodeValidator
             foreach (ModelAttributeDefaultWriter::fixedDefaultsOf($class) as $statement) {
                 $assign = $statement->expr;
 
-                $column = $assign instanceof Assign && $assign->var instanceof PropertyFetch && $assign->var->name instanceof Identifier
+                $column = $assign instanceof Assign
+                    && $assign->var instanceof PropertyFetch
+                    && $assign->var->name instanceof Identifier
                     ? $assign->var->name->toString()
                     : '';
 

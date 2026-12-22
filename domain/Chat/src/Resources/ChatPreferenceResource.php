@@ -25,5 +25,12 @@ final class ChatPreferenceResource extends JournalResource
      * @param  Option<float>  $pinnedPosition
      * @param  Option<float>  $tabPosition
      */
-    public function __construct(public readonly string $id, public readonly string $inboxId, public readonly string $actorId, public readonly bool $isFavorite, public readonly Option $pinnedPosition, public readonly Option $tabPosition) {}
+    public function __construct(
+        public readonly string $id,
+        public readonly string $inboxId,
+        public readonly string $actorId,
+        public readonly bool $isFavorite,
+        public readonly Option $pinnedPosition,
+        public readonly Option $tabPosition,
+    ) {}
 }

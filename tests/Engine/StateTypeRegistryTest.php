@@ -37,14 +37,20 @@ final class StateTypeRegistryTest extends EngineTestCase
 
     public function test_a_domain_with_one_root_per_actor_type_names_its_states(): void
     {
-        $registry = new StateTypeRegistry($this->journalOf(TestDomain::class), $this->app->make(ReflectorFactory::class));
+        $registry = new StateTypeRegistry(
+            $this->journalOf(TestDomain::class),
+            $this->app->make(ReflectorFactory::class),
+        );
 
         $this->assertSame('boxes.root', $registry->nameOf($this->app->make(BoxRootState::class)));
     }
 
     public function test_a_domain_with_two_roots_for_one_actor_type_is_refused(): void
     {
-        $registry = new StateTypeRegistry($this->journalOf(TwoRootsDomain::class), $this->app->make(ReflectorFactory::class));
+        $registry = new StateTypeRegistry(
+            $this->journalOf(TwoRootsDomain::class),
+            $this->app->make(ReflectorFactory::class),
+        );
 
         $this->expectException(StateRefused::class);
 

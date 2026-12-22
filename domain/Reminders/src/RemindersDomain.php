@@ -33,7 +33,12 @@ use Override;
  */
 #[Registers(
     models: ['reminder' => Reminder::class],
-    commands: [CreateReminderCommand::class, UpdateReminderCommand::class, DeleteReminderCommand::class, FireReminderCommand::class],
+    commands: [
+        CreateReminderCommand::class,
+        UpdateReminderCommand::class,
+        DeleteReminderCommand::class,
+        FireReminderCommand::class,
+    ],
     tools: [IndexRemindersTool::class, CreateReminderTool::class, UpdateReminderTool::class, DeleteReminderTool::class],
     pages: [RemindersIndexPage::class, ReminderShowPage::class],
     extensions: [FireDueReminders::class],
@@ -55,7 +60,9 @@ final readonly class RemindersDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [InboxesDomain::class, AgentsDomain::class, NotificationsDomain::class]);
+        return new DependencyDeclaration(
+            required: [InboxesDomain::class, AgentsDomain::class, NotificationsDomain::class],
+        );
     }
 
     #[Override]

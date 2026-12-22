@@ -28,7 +28,9 @@ final readonly class TypedPromptReader
         }
 
         return $this->drivers->providerOf($this->actors->actorOf($actorId))
-            ->filter(static fn (AccountProvider $provider): bool => $provider->hookProtocol()::isDriverFeedback($prompt))
+            ->filter(
+                static fn (AccountProvider $provider): bool => $provider->hookProtocol()::isDriverFeedback($prompt),
+            )
             ->isEmpty();
     }
 

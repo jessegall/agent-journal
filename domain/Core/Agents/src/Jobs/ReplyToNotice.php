@@ -28,8 +28,12 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
      * Runs the agent's turn on the notice and writes its reply in the inbox; an agent that runs in a place of its own
      * gets the notice there instead.
      */
-    public function handle(InboxTurnRunner $runner, TurnQueue $turns, AgentRunnerResolver $runners, AgentsApi $agents): void
-    {
+    public function handle(
+        InboxTurnRunner $runner,
+        TurnQueue $turns,
+        AgentRunnerResolver $runners,
+        AgentsApi $agents,
+    ): void {
         foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
             $claimingRunner->deliver(TextNotice::of($this->actorId, $this->inboxId, $this->notice));
 

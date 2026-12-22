@@ -93,7 +93,10 @@ final readonly class AgentMessageStateReader
         $agents = $this->agents->findMany(AgentFilters::forActors($actorIds));
         $progress = $this->agents->subagentProgressOf($agents->pluck('id')->values()->all());
         $finishedActorIds = $agents
-            ->filter(static fn (AgentContract $agent): bool => isset($progress[$agent->id]) && $progress[$agent->id]->isFinished())
+            ->filter(
+                static fn (AgentContract $agent): bool => isset($progress[$agent->id])
+                    && $progress[$agent->id]->isFinished(),
+            )
             ->pluck('actorId')
             ->all();
 

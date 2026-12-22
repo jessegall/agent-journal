@@ -53,6 +53,13 @@ final class HomeControllerTest extends EngineTestCase
 
         $this->restartDomains();
 
-        $this->app->instance(DomainRegistry::class, new DomainRegistry($classes, new Filesystem(), $coreFolder, $reflectors, $this->app->make(SwitchedOffDomainReader::class), new NullLogger()));
+        $this->app->instance(DomainRegistry::class, new DomainRegistry(
+            $classes,
+            new Filesystem(),
+            $coreFolder,
+            $reflectors,
+            $this->app->make(SwitchedOffDomainReader::class),
+            new NullLogger(),
+        ));
     }
 }

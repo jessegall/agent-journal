@@ -187,7 +187,10 @@ final readonly class AddressQueryReadValidator extends CodeValidator
 
             public function test_no_frontend_code_reads_a_selection_from_the_address_query(): void
             {
-                $this->assertNoResults(CodeValidatorRegistry::findingsOf(AddressQueryReadValidator::class), self::HOW_TO_FIX);
+                $this->assertNoResults(
+                    CodeValidatorRegistry::findingsOf(AddressQueryReadValidator::class),
+                    self::HOW_TO_FIX,
+                );
             }
 
             public function test_query_reads_are_found_outside_the_list_query_module(): void

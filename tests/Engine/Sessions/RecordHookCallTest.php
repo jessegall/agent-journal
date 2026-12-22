@@ -231,7 +231,9 @@ final class RecordHookCallTest extends EngineTestCase
                 shellCall: None::create(),
             );
 
-            $kept[$toolCallId] = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()))->payload;
+            $kept[$toolCallId] = $this->dispatch(
+                new RecordHookCallCommand($runId, $call, HookResponse::neutral()),
+            )->payload;
         }
 
         $this->assertSame(str_repeat('a', $limit), $kept['long']['tool_response']);

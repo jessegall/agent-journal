@@ -43,7 +43,10 @@ final class RecordAssignmentMessageTest extends EngineTestCase
 
         $types = SubagentMessage::query()->oldest('id')->get()->pluck('type')->all();
 
-        $this->assertSame([SubagentMessageType::Job, SubagentMessageType::Message, SubagentMessageType::Report], $types);
+        $this->assertSame(
+            [SubagentMessageType::Job, SubagentMessageType::Message, SubagentMessageType::Report],
+            $types,
+        );
     }
 
     public function test_a_deleted_message_is_left_out(): void
@@ -55,6 +58,9 @@ final class RecordAssignmentMessageTest extends EngineTestCase
 
         $this->asActor($parent, fn () => $this->dispatch(new DeleteMessageCommand($inboxId, $messageId)));
 
-        $this->assertSame([], $this->domain(AgentsApi::class)->findSubagentMessages(SubagentMessageFilters::all()->only([$kept->id])));
+        $this->assertSame(
+            [],
+            $this->domain(AgentsApi::class)->findSubagentMessages(SubagentMessageFilters::all()->only([$kept->id])),
+        );
     }
 }

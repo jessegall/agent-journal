@@ -26,8 +26,11 @@ final readonly class AgentChoice
     /**
      * The choice for a dispatch; a model no driver runs, or an effort its driver lacks, is refused with the valid ones.
      */
-    public static function of(DispatchAgentData $data, ProfileContract $profile, AccountProviderRegistry $providers): self
-    {
+    public static function of(
+        DispatchAgentData $data,
+        ProfileContract $profile,
+        AccountProviderRegistry $providers,
+    ): self {
         $model = $data->modelChoice()->getOrElse($profile->model);
         $driver = $data->modelChoice()->isDefined() ? self::driverOf($model, $providers) : $profile->driver;
         $keepsDriver = $driver->key() === $profile->driver->key();

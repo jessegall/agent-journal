@@ -57,7 +57,9 @@ final readonly class TerminalChatCard extends RecordCard
     private function allowOf(TerminalChat $chat): Option
     {
         return $chat->continue_code
-            ->filter(fn (): bool => $chat->isWaitingForOwner() && $this->current->actor()->actorId() === $chat->owner_id)
+            ->filter(
+                fn (): bool => $chat->isWaitingForOwner() && $this->current->actor()->actorId() === $chat->owner_id,
+            )
             ->map(static fn (string $code): PageActionData => PageActionData::ofCommand(
                 __('terminals.continuation.allow'),
                 AllowTerminalChatContinuationCommand::class,

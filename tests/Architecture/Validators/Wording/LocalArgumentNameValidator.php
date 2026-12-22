@@ -59,19 +59,29 @@ final readonly class LocalArgumentNameValidator extends CodeValidator
     {
         $parametersOf = static fn (string $class): array|null => ! self::isProjectClass($class) ? null : $file->reflectorOf($class)
             ->flatMap(static fn (Reflector $reflector) => $reflector->constructor())
-            ->map(static fn (ReflectedMethod $constructor): array => array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $constructor->parameters()))
+            ->map(static fn (ReflectedMethod $constructor): array => array_map(
+                static fn (ReflectedParameter $parameter): string => $parameter->name(),
+                $constructor->parameters(),
+            ))
             ->getOrElse(null);
 
-        $givesFilters = static fn (string $class, string $name): bool => self::isProjectClass($class) && $file->reflectorOf($class)
-            ->filter(static fn (Reflector $reflector): bool => $reflector->isSubclassOf(ResourceFilters::class) && $reflector->hasMethod($name))
-            ->flatMap(static fn (Reflector $reflector): Option => $reflector->method($name)->returnType())
-            ->filter(static fn (DeclaredType $type): bool => array_intersect($type->names(), ['static', 'self', $class]) !== [])
-            ->isDefined();
+        $givesFilters = static fn (string $class, string $name): bool => self::isProjectClass($class)
+            && $file->reflectorOf($class)
+                ->filter(static fn (Reflector $reflector): bool => $reflector->isSubclassOf(
+                    ResourceFilters::class,
+                ) && $reflector->hasMethod($name))
+                ->flatMap(static fn (Reflector $reflector): Option => $reflector->method($name)->returnType())
+                ->filter(static fn (DeclaredType $type): bool => array_intersect($type->names(), ['static', 'self', $class]) !== [])
+                ->isDefined();
 
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassMethod::class) as $method) {
-            foreach (LocalArgumentNamer::renamesIn($method, $parametersOf, $givesFilters) as [$local, $parameter, $line]) {
+            foreach (LocalArgumentNamer::renamesIn(
+                $method,
+                $parametersOf,
+                $givesFilters,
+            ) as [$local, $parameter, $line]) {
                 $faults[] = "{$line}\t\${$local} is \${$parameter}";
             }
         }

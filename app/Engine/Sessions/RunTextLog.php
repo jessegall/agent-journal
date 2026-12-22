@@ -225,7 +225,10 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private function newOf(RunOrigin $origin, array $told): array
     {
         $added = array_filter(array_map(trim(...), $this->writtenIn($origin)), self::isWritten(...));
-        $texts = array_filter(array_map(trim(...), array_diff_key($told, $this->toldOf($origin))), self::isWritten(...));
+        $texts = array_filter(
+            array_map(trim(...), array_diff_key($told, $this->toldOf($origin))),
+            self::isWritten(...),
+        );
         $closingWords = $this->cache->get(self::closingKeyOf($origin), '');
 
         return array_filter(
@@ -247,7 +250,8 @@ final readonly class RunTextLog implements Contracts\RunTextLog
 
         $id = array_find_key(
             $told,
-            static fn (string $whole): bool => Option::fromValue($whole)->isDefined() && str_starts_with($whole, trim($text)),
+            static fn (string $whole): bool => Option::fromValue($whole)->isDefined()
+                && str_starts_with($whole, trim($text)),
         );
 
         if ($id === null) {

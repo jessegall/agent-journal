@@ -123,7 +123,8 @@ final class SubagentState extends ActorState implements ReplyOwingState
     {
         $run = $this->runs->openRunOfActor($this->actorId)->filter($this->isInInbox(...));
         $words = trim((string) $call->closingWords());
-        $hasWords = Option::fromValue($words)->isDefined() || $run->flatMap($this->wordsOfRefusedStop(...))->isDefined();
+        $hasWords = Option::fromValue($words)->isDefined()
+            || $run->flatMap($this->wordsOfRefusedStop(...))->isDefined();
 
         if ($this->isDone || ! $this->isTaken || $run->isEmpty() || $hasWords || $this->hasWorkingSubagent()) {
             return;
@@ -178,7 +179,9 @@ final class SubagentState extends ActorState implements ReplyOwingState
      */
     private function wordsOfRefusedStop(DriverRun $run): Option
     {
-        return $this->runs->wordsOfRefusedStop($run->origin())->filter(static fn (string $words): bool => Option::fromValue(trim($words))->isDefined());
+        return $this->runs->wordsOfRefusedStop($run->origin())->filter(
+            static fn (string $words): bool => Option::fromValue(trim($words))->isDefined(),
+        );
     }
 
     /**

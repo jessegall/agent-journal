@@ -221,7 +221,10 @@ final class ArrayLayoutPlan
         $outermost = [];
         $end = -1;
 
-        usort($arrays, static fn (Array_ $first, Array_ $second): int => $first->getStartFilePos() <=> $second->getStartFilePos());
+        usort(
+            $arrays,
+            static fn (Array_ $first, Array_ $second): int => $first->getStartFilePos() <=> $second->getStartFilePos(),
+        );
 
         foreach ($arrays as $array) {
             if ($array->getStartFilePos() > $end) {

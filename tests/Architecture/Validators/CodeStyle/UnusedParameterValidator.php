@@ -135,7 +135,9 @@ final readonly class UnusedParameterValidator extends CodeValidator
             }
 
             if ($method->stmts !== null && $type instanceof Class_) {
-                $above = $file->reflectorOf($name)->map(static fn (Reflector $class): array => $class->typeNames())->getOrElse([]);
+                $above = $file->reflectorOf($name)->map(
+                    static fn (Reflector $class): array => $class->typeNames(),
+                )->getOrElse([]);
 
                 $facts[] = [
                     'implementation',
@@ -159,8 +161,13 @@ final readonly class UnusedParameterValidator extends CodeValidator
      * @param  list<list<mixed>>  $implementations
      * @return list<string>
      */
-    private static function familyFaultsOf(int $line, string $type, string $method, array $names, array $implementations): array
-    {
+    private static function familyFaultsOf(
+        int $line,
+        string $type,
+        string $method,
+        array $names,
+        array $implementations,
+    ): array {
         $reads = [];
 
         foreach ($implementations as [, $above, $implemented, $read]) {

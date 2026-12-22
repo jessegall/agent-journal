@@ -78,7 +78,9 @@ enum ScriptSection: string
      */
     public static function titles(): array
     {
-        return array_values(array_unique(array_map(static fn (self $section): string => $section->title(), self::cases())));
+        return array_values(
+            array_unique(array_map(static fn (self $section): string => $section->title(), self::cases())),
+        );
     }
 
     /**
@@ -114,8 +116,12 @@ enum ScriptSection: string
     public static function ordered(array $statements): array
     {
         return [
-            ...array_values(array_filter($statements, static fn (ScriptStatement $statement): bool => ! $statement->isForm())),
-            ...array_values(array_filter($statements, static fn (ScriptStatement $statement): bool => $statement->isForm())),
+            ...array_values(
+                array_filter($statements, static fn (ScriptStatement $statement): bool => ! $statement->isForm()),
+            ),
+            ...array_values(
+                array_filter($statements, static fn (ScriptStatement $statement): bool => $statement->isForm()),
+            ),
         ];
     }
 

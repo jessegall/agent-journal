@@ -48,7 +48,12 @@ final readonly class PagePathValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $name = $class->namespacedName?->toString() ?? '';
 
-            if ($class->attrGroups === [] || $class->isAbstract() || ! ParsedFile::isLoadable($name) || ! ParsedFile::extendsType($name, PageObject::class)) {
+            if (
+                $class->attrGroups === []
+                || $class->isAbstract()
+                || ! ParsedFile::isLoadable($name)
+                || ! ParsedFile::extendsType($name, PageObject::class)
+            ) {
                 continue;
             }
 

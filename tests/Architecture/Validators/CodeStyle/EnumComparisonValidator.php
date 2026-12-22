@@ -192,7 +192,9 @@ final readonly class EnumComparisonValidator extends CodeValidator
      */
     public static function caseOf(Expr $expression): ClassConstFetch|null
     {
-        $isFetch = $expression instanceof ClassConstFetch && $expression->class instanceof Name && $expression->name instanceof Identifier;
+        $isFetch = $expression instanceof ClassConstFetch
+            && $expression->class instanceof Name
+            && $expression->name instanceof Identifier;
 
         if (! $isFetch) {
             return null;

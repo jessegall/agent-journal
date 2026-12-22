@@ -25,6 +25,7 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
     {
         $actor = $this->actor();
 
+        $this->fakeSecrets();
         $this->fakeGithubRepositories();
 
         $account = $this->connectedAccount($actor);
@@ -49,6 +50,7 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
     {
         $actor = $this->actor();
 
+        $this->fakeSecrets();
         $this->fakeGithubRepositories();
 
         $account = $this->connectedAccount($actor);
@@ -65,6 +67,7 @@ final class CreateRepositoryPublicationTest extends EngineTestCase
     {
         $actor = $this->actor();
 
+        $this->fakeSecrets();
         $this->fakeGithubRepositories();
 
         $account = $this->connectedAccount($actor);

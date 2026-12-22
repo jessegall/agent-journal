@@ -54,7 +54,9 @@ final class RecordShellCallTest extends TestDomainTestCase
         $requestId = $this->request($runId, ['tool_use_id' => 'call-1']);
 
         $stop = new HookCall('Stop', [], ToolType::Other, toolName: None::create(), shellCall: None::create(), toolSummary: None::create());
-        $this->dispatch(new RecordHookCallCommand($runId, $stop->withHookId((string) Str::ulid()), HookResponse::neutral()));
+        $this->dispatch(
+            new RecordHookCallCommand($runId, $stop->withHookId((string) Str::ulid()), HookResponse::neutral()),
+        );
 
         $process = $this->processOf($runId, $requestId);
 

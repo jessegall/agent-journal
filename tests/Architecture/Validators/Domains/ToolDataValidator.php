@@ -376,7 +376,8 @@ final readonly class ToolDataValidator extends CodeValidator
     private static function requestNameOf(ClassMethod $method): string|null
     {
         foreach ($method->getParams() as $parameter) {
-            $isRequest = $parameter->type instanceof Name && CodebaseTree::resolvedNameOf($parameter->type) === self::REQUEST;
+            $isRequest = $parameter->type instanceof Name
+                && CodebaseTree::resolvedNameOf($parameter->type) === self::REQUEST;
 
             if ($isRequest && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
                 return $parameter->var->name;
@@ -440,7 +441,9 @@ final readonly class ToolDataValidator extends CodeValidator
         $given = $isFrom ? ($build->getArgs()[0]->value ?? null) : null;
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
-            $isGiven = $given instanceof Variable && $assign->var instanceof Variable && $assign->var->name === $given->name;
+            $isGiven = $given instanceof Variable
+                && $assign->var instanceof Variable
+                && $assign->var->name === $given->name;
 
             if ($isGiven) {
                 $reads = NodeIndex::findInstanceOf([$assign->expr], Variable::class);

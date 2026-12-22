@@ -395,7 +395,9 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function isWith(Option $holder): bool
     {
-        return $holder->map($this->isHeldBy(...))->getOrElse($this->holder_actor_id->isEmpty() && ! $this->needs_holder);
+        return $holder->map($this->isHeldBy(...))->getOrElse(
+            $this->holder_actor_id->isEmpty() && ! $this->needs_holder,
+        );
     }
 
     /**

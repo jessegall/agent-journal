@@ -231,14 +231,20 @@ final readonly class AlikeMarkupFinder
         $groups = [];
 
         foreach ($components as $styled) {
-            usort($styled, static fn (StyledPiece $one, StyledPiece $other): int => $other->piece->size() <=> $one->piece->size());
+            usort(
+                $styled,
+                static fn (StyledPiece $one, StyledPiece $other): int => $other->piece->size() <=> $one->piece->size(),
+            );
 
             foreach ($styled as $position => $larger) {
                 $pieces = [$larger->piece];
 
                 foreach (array_slice($styled, $position + 1) as $smaller) {
                     $isLargeEnough = $smaller->piece->size() >= $larger->piece->size() * self::HELD_SIZE_SHARE;
-                    $isApart = ! array_any($pieces, static fn (MarkupPiece $piece): bool => $piece->holds($smaller->piece));
+                    $isApart = ! array_any(
+                        $pieces,
+                        static fn (MarkupPiece $piece): bool => $piece->holds($smaller->piece),
+                    );
 
                     if ($isLargeEnough && $isApart && $larger->holds($smaller, self::ALIKE_SHARE)) {
                         $pieces[] = $smaller->piece;
@@ -274,7 +280,9 @@ final readonly class AlikeMarkupFinder
                 static fn (MarkupPiece $larger): bool => $larger->holds($piece),
             );
 
-            $outside = array_values(array_filter($group->pieces, static fn (MarkupPiece $piece): bool => ! $isInside($piece)));
+            $outside = array_values(
+                array_filter($group->pieces, static fn (MarkupPiece $piece): bool => ! $isInside($piece)),
+            );
             $inside = array_values(array_filter($group->pieces, $isInside));
             $keepsOne = $outside !== [] && $group->likeness->isNot(MarkupLikeness::Framed);
 

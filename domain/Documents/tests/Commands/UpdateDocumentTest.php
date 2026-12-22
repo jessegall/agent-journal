@@ -87,7 +87,9 @@ final class UpdateDocumentTest extends EngineTestCase
 
         $this->assertThrows(
             fn () => $this->dispatch(new UpdateDocumentCommand($document->id, $data)),
-            fn (WrittenTextRefused $refusal): bool => $refusal->getMessage() === WrittenTextRefused::changed($document->title)->getMessage(),
+            fn (WrittenTextRefused $refusal): bool => $refusal->getMessage() === WrittenTextRefused::changed(
+                $document->title,
+            )->getMessage(),
         );
 
         $this->assertDatabaseHas('documents', [

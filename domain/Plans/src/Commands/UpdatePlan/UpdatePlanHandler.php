@@ -36,13 +36,19 @@ final readonly class UpdatePlanHandler extends CommandHandler
         $plan->updateWith($data);
 
         // A plan whose work began before it had to be approved goes on at once.
-        if ($plan->status->is(PlanStatus::Approved) && $plan->firstTaskIn(TaskStatus::Started, TaskStatus::Testing)->isDefined()) {
+        if (
+            $plan->status->is(PlanStatus::Approved)
+            && $plan->firstTaskIn(TaskStatus::Started, TaskStatus::Testing)->isDefined()
+        ) {
             $plan->updateWith(UpdatePlanData::fromPlanStatus(PlanStatus::Started));
         }
 
         yield new UpdatePlanDock($command->planId, $previousStatus, $plan->status);
 
-        if ($plan->status->isNot($previousStatus) && $plan->status->isOneOf(PlanStatus::Approved, PlanStatus::Started)) {
+        if (
+            $plan->status->isNot($previousStatus)
+            && $plan->status->isOneOf(PlanStatus::Approved, PlanStatus::Started)
+        ) {
             yield new TellPlanOwner($command->planId, $plan->status);
         }
 

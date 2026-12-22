@@ -355,7 +355,10 @@ final readonly class PageSelectionValidator extends CodeValidator
      */
     private static function namesUsedBy(ParsedFile $file): array
     {
-        $names = array_map(static fn (Name $name): string => $name->toString(), NodeIndex::findInstanceOf($file->statements, Name::class));
+        $names = array_map(
+            static fn (Name $name): string => $name->toString(),
+            NodeIndex::findInstanceOf($file->statements, Name::class),
+        );
 
         return array_values(array_unique($names));
     }
@@ -381,7 +384,11 @@ final readonly class PageSelectionValidator extends CodeValidator
         $constructor = $class->getMethod('__construct');
 
         foreach ($constructor instanceof ClassMethod ? $constructor->params : [] as $parameter) {
-            if (self::isPromotedPublic($parameter) && $parameter->var instanceof Variable && is_string($parameter->var->name)) {
+            if (
+                self::isPromotedPublic($parameter)
+                && $parameter->var instanceof Variable
+                && is_string($parameter->var->name)
+            ) {
                 $props[] = self::propertyOf($parameter->var->name, $parameter->type, $parameter->attrGroups);
             }
         }
@@ -411,7 +418,10 @@ final readonly class PageSelectionValidator extends CodeValidator
         array $groups,
     ): array|null {
         $attributes = array_merge([], ...array_map(static fn ($group): array => $group->attrs, $groups));
-        $attributeNames = array_map(static fn (Attribute $attribute): string => $attribute->name->getLast(), $attributes);
+        $attributeNames = array_map(
+            static fn (Attribute $attribute): string => $attribute->name->getLast(),
+            $attributes,
+        );
 
         if (in_array('Hidden', $attributeNames, true)) {
             return null;

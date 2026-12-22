@@ -213,7 +213,10 @@ final readonly class DataExitScan extends CodeValidator
      */
     private static function documentationTypesOf(Class_ $class): array
     {
-        $comments = array_map(fn (Property $property) => (string) $property->getDocComment()?->getText(), $class->getProperties());
+        $comments = array_map(
+            fn (Property $property) => (string) $property->getDocComment()?->getText(),
+            $class->getProperties(),
+        );
 
         $comments[] = (string) $class->getMethod('__construct')?->getDocComment()?->getText();
 
@@ -414,7 +417,12 @@ final readonly class DataExitScan extends CodeValidator
             foreach (NodeIndex::findInstanceOf([$method], New_::class) as $made) {
                 if ($made->class instanceof Name && str_ends_with($made->class->getLast(), 'Response')) {
                     foreach ($made->getArgs() as $argument) {
-                        array_push($types, ...self::typesOf($argument->value, $known, self::propertyTypesOf($class), self::returnTypesOf($class)));
+                        array_push($types, ...self::typesOf(
+                            $argument->value,
+                            $known,
+                            self::propertyTypesOf($class),
+                            self::returnTypesOf($class),
+                        ));
                     }
                 }
             }
@@ -426,7 +434,10 @@ final readonly class DataExitScan extends CodeValidator
                 $body = HttpRequestCallScan::bodyOf($request);
 
                 if ($body !== null && in_array($request, $callsOfMethod, true)) {
-                    array_push($types, ...self::typesOf($body, $known, self::propertyTypesOf($class), self::returnTypesOf($class)));
+                    array_push(
+                        $types,
+                        ...self::typesOf($body, $known, self::propertyTypesOf($class), self::returnTypesOf($class)),
+                    );
                 }
             }
         }
@@ -470,7 +481,9 @@ final readonly class DataExitScan extends CodeValidator
                 }
             }
 
-            foreach (NodeIndex::find([$method], fn (Node $node) => ($node instanceof MethodCall || $node instanceof StaticCall)
+            foreach (NodeIndex::find([
+                $method,
+            ], fn (Node $node) => ($node instanceof MethodCall || $node instanceof StaticCall)
                 && $node->name instanceof Node\Identifier && in_array($node->name->toString(), self::OUTPUT_CALLS, true)) as $call) {
                 if (! $call instanceof MethodCall && ! $call instanceof StaticCall) {
                     continue;
@@ -619,7 +632,9 @@ final readonly class DataExitScan extends CodeValidator
         foreach (NodeIndex::findInstanceOf([$method], Node\Expr\Assign::class) as $assign) {
             if ($assign->var instanceof Node\Expr\Variable && is_string($assign->var->name)) {
                 $made = self::madeClassOf($assign->expr);
-                $called = $assign->expr instanceof MethodCall ? self::typesOf($assign->expr, $types, $properties, $returns) : [];
+                $called = $assign->expr instanceof MethodCall
+                    ? self::typesOf($assign->expr, $types, $properties, $returns)
+                    : [];
 
                 $types[$assign->var->name] = $made === null ? ($called ?: ($types[$assign->var->name] ?? [])) : [$made];
             }
@@ -644,8 +659,11 @@ final readonly class DataExitScan extends CodeValidator
         return match (true) {
             $made !== null => [$made],
             $value instanceof Node\Expr\Variable && is_string($value->name) => $variables[$value->name] ?? [],
-            $value instanceof Node\Expr\PropertyFetch && $value->name instanceof Node\Identifier => $properties[$value->name->toString()] ?? [],
-            $value instanceof MethodCall && self::isCurrent($value->var) && $value->name instanceof Node\Identifier => $returns[$value->name->toString()] ?? [],
+            $value instanceof Node\Expr\PropertyFetch
+                && $value->name instanceof Node\Identifier => $properties[$value->name->toString()] ?? [],
+            $value instanceof MethodCall
+                && self::isCurrent($value->var)
+                && $value->name instanceof Node\Identifier => $returns[$value->name->toString()] ?? [],
             $value instanceof MethodCall && $value->name instanceof Node\Identifier => array_map(
                 fn (string $receiver) => self::CALL_MARK.$receiver.'::'.$value->name->toString(),
                 self::typesOf($value->var, $variables, $properties, $returns),
@@ -718,7 +736,10 @@ final readonly class DataExitScan extends CodeValidator
     {
         $types = [];
 
-        foreach (NodeIndex::find([$node], fn (Node $found) => $found instanceof New_ || $found instanceof StaticCall) as $made) {
+        foreach (NodeIndex::find(
+            [$node],
+            fn (Node $found) => $found instanceof New_ || $found instanceof StaticCall,
+        ) as $made) {
             if (($made instanceof New_ || $made instanceof StaticCall) && $made->class instanceof Name) {
                 $types[] = $made->class->toString();
             }

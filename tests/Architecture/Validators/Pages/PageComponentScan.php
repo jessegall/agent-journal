@@ -158,7 +158,10 @@ final readonly class PageComponentScan extends CodeValidator
                 $folders = array_values(array_filter($candidates, is_dir(...)));
                 $missing = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(PageComponentScan::class, $folders) as $path => $components) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    PageComponentScan::class,
+                    $folders,
+                ) as $path => $components) {
                     $relative = substr($path, strlen($root) + 1);
 
                     foreach ($components as $component) {

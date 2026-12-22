@@ -177,13 +177,20 @@ final readonly class PublicMethodStoryScan extends CodeValidator
      */
     private static function modelChangesIn(ParsedFile $file): array
     {
-        $models = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), GivenDataReader::isModel(...));
+        $models = array_filter(
+            NodeIndex::findInstanceOf($file->statements, Class_::class),
+            GivenDataReader::isModel(...),
+        );
         $sections = $models === [] ? [] : ModelSectionReader::markedSections($file->code);
         $changes = [];
 
         foreach ($models as $model) {
             foreach ($model->getMethods() as $method) {
-                $above = array_filter($sections, static fn (int $start): bool => $start < $method->getStartFilePos(), ARRAY_FILTER_USE_KEY);
+                $above = array_filter(
+                    $sections,
+                    static fn (int $start): bool => $start < $method->getStartFilePos(),
+                    ARRAY_FILTER_USE_KEY,
+                );
 
                 if (in_array(end($above), self::CHANGE_SECTIONS, true)) {
                     $changes[] = $method;
@@ -221,9 +228,15 @@ final readonly class PublicMethodStoryScan extends CodeValidator
     private static function faultsOf(ClassMethod $method): array
     {
         $statements = $method->stmts ?? [];
-        $nestedCalls = array_filter(NodeIndex::findInstanceOf($statements, FuncCall::class), self::holdsListOrTextCall(...));
+        $nestedCalls = array_filter(
+            NodeIndex::findInstanceOf($statements, FuncCall::class),
+            self::holdsListOrTextCall(...),
+        );
         $spreads = array_filter(NodeIndex::findInstanceOf($statements, Array_::class), self::spreadsTwoCalls(...));
-        $ternaries = array_filter(NodeIndex::findInstanceOf($statements, Ternary::class), self::choosesBetweenCalls(...));
+        $ternaries = array_filter(
+            NodeIndex::findInstanceOf($statements, Ternary::class),
+            self::choosesBetweenCalls(...),
+        );
         $longMethods = self::statementCountOf($method) > self::MOST_STATEMENTS ? [$method] : [];
 
         return [
@@ -349,7 +362,10 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             return false;
         }
 
-        $delegations = array_filter(NodeIndex::findInstanceOf([$statement], YieldFrom::class), self::handsOnToMethod(...));
+        $delegations = array_filter(
+            NodeIndex::findInstanceOf([$statement], YieldFrom::class),
+            self::handsOnToMethod(...),
+        );
 
         if ($delegations !== []) {
             return false;
@@ -644,7 +660,10 @@ final readonly class PublicMethodStoryScan extends CodeValidator
             {
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(PublicMethodStoryScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    PublicMethodStoryScan::class,
+                    $folders,
+                ) as $path => $results) {
                     foreach ($results as $result) {
                         $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['method']}: {$result['fault']}";
                     }

@@ -204,7 +204,9 @@ final class ForwardingClosureReader
      */
     private static function readNames(Node|array $nodes, array $names): array
     {
-        $nodes = is_array($nodes) ? array_values(array_filter($nodes, static fn (mixed $node): bool => $node instanceof Node)) : $nodes;
+        $nodes = is_array($nodes)
+            ? array_values(array_filter($nodes, static fn (mixed $node): bool => $node instanceof Node))
+            : $nodes;
 
         $variables = NodeIndex::findInstanceOf($nodes, Variable::class);
 

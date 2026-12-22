@@ -62,7 +62,10 @@ final readonly class HandedActorValidator extends CodeValidator
         }
 
         foreach (NodeIndex::findInstanceOf($file->statements, CallLike::class) as $call) {
-            $arguments = array_filter($call->getRawArgs(), static fn (Node $argument): bool => $argument instanceof Arg);
+            $arguments = array_filter(
+                $call->getRawArgs(),
+                static fn (Node $argument): bool => $argument instanceof Arg,
+            );
             $values = array_map(self::valueOf(...), $arguments);
 
             foreach (self::recordsWithActor($values) as $name) {

@@ -22,7 +22,10 @@ final class DriverRegistryTest extends EngineTestCase
 
         $this->app->instance(DriverLauncher::class, RecordedDriver::fromFile($recording));
 
-        $this->assertInstanceOf(StreamJsonDriver::class, $this->app->make(DriverRegistry::class)->driverFor(StreamJsonDriver::class));
+        $this->assertInstanceOf(
+            StreamJsonDriver::class,
+            $this->app->make(DriverRegistry::class)->driverFor(StreamJsonDriver::class),
+        );
     }
 
     public function test_a_driver_comes_from_the_container_of_the_request_that_asks(): void

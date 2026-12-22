@@ -36,7 +36,11 @@ final readonly class DocumentScopeReader
 
         return match ($data->scope) {
             DocumentScope::Abstract => DocumentReadingData::ofAbstract($document, count($lines)),
-            DocumentScope::Chapters => DocumentReadingData::ofChapters($document, count($lines), self::chaptersOf($lines)),
+            DocumentScope::Chapters => DocumentReadingData::ofChapters(
+                $document,
+                count($lines),
+                self::chaptersOf($lines),
+            ),
             DocumentScope::Chapter => self::chapterReadingOf($document, $lines, $data->chapter->get()),
             DocumentScope::Lines => self::linesReadingOf($document, $lines, $data->fromLine->get(), $lastLine),
             DocumentScope::Whole => self::wholeReadingOf($document, $lines),

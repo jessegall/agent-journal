@@ -214,7 +214,12 @@ final readonly class VueTemplateReader
      */
     private static function attributesOf(string $written, int $offset): array
     {
-        preg_match_all(self::ATTRIBUTE, $written, $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL);
+        preg_match_all(
+            self::ATTRIBUTE,
+            $written,
+            $matches,
+            PREG_SET_ORDER | PREG_OFFSET_CAPTURE | PREG_UNMATCHED_AS_NULL,
+        );
 
         $attributes = [];
 

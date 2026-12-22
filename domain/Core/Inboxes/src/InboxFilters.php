@@ -93,7 +93,9 @@ final readonly class InboxFilters extends ResourceFilters
      */
     public function prioritizingIds(Builder $ids): self
     {
-        return $this->inOrder(static fn (ModelQuery $query): ModelQuery => $query->prioritizingIds($ids)->newestFirst());
+        return $this->inOrder(
+            static fn (ModelQuery $query): ModelQuery => $query->prioritizingIds($ids)->newestFirst(),
+        );
     }
 
     /**

@@ -118,7 +118,9 @@ final class DomainFileReader
         ] : [$pattern];
 
         $paths = array_merge(...array_map(static fn (string $each): array => glob($each, $flags) ?: [], $patterns));
-        $kept = array_values(array_filter($paths, static fn (string $path): bool => ! str_ends_with($path, self::CORE_FOLDER)));
+        $kept = array_values(
+            array_filter($paths, static fn (string $path): bool => ! str_ends_with($path, self::CORE_FOLDER)),
+        );
 
         sort($kept);
 

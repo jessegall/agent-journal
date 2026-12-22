@@ -94,7 +94,10 @@ final readonly class CollectionArrayScan extends CodeValidator
 
             foreach ($node->getSubNodeNames() as $name) {
                 $child = $node->{$name};
-                $children = array_filter(is_array($child) ? $child : [$child], fn (mixed $value) => $value instanceof Node);
+                $children = array_filter(
+                    is_array($child) ? $child : [$child],
+                    fn (mixed $value) => $value instanceof Node,
+                );
 
                 $findings = [...$findings, ...self::findIn($children, $collections, $arrays)];
             }

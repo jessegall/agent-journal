@@ -199,8 +199,12 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function shellFinishOf(string $actorId, string $toolCallId, string $command, array $payload = []): HookResponse
-    {
+    private function shellFinishOf(
+        string $actorId,
+        string $toolCallId,
+        string $command,
+        array $payload = [],
+    ): HookResponse {
         $shell = ShellCall::requested($toolCallId, $command);
 
         $call = new HookCall(
@@ -221,8 +225,12 @@ final class ClassifyCommandsStateTest extends EngineTestCase
     /**
      * @param  array<string, mixed>  $payload
      */
-    private function shellRequestOf(string $actorId, string $toolCallId, string $command, array $payload = []): HookResponse
-    {
+    private function shellRequestOf(
+        string $actorId,
+        string $toolCallId,
+        string $command,
+        array $payload = [],
+    ): HookResponse {
         $shell = ShellCall::requested($toolCallId, $command);
 
         $call = new HookCall(

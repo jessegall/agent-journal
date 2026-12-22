@@ -215,7 +215,10 @@ final readonly class TernaryWorkScan extends CodeValidator
             {
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(TernaryWorkScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    TernaryWorkScan::class,
+                    $folders,
+                ) as $path => $results) {
                     foreach ($results as $result) {
                         $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
                     }

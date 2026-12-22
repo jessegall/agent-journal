@@ -219,7 +219,9 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $inbox = RecordReference::to(Inbox::class, $chat->id);
 
-        $this->dispatch(new CreateLinkCommand($inbox->toText(), RecordReference::to(Project::class, $project->id)->toText()));
+        $this->dispatch(
+            new CreateLinkCommand($inbox->toText(), RecordReference::to(Project::class, $project->id)->toText()),
+        );
 
         $mentioned = Project::query()->where('name', 'Mentioned')->sole();
 

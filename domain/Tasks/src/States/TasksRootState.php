@@ -123,7 +123,10 @@ final class TasksRootState extends ActorState
             return;
         }
 
-        if ($call->toolType->isNot(ToolType::Write) || $this->edits < $this->editsBeforeLog() + self::EDITS_AFTER_ASKING) {
+        if (
+            $call->toolType->isNot(ToolType::Write)
+            || $this->edits < $this->editsBeforeLog() + self::EDITS_AFTER_ASKING
+        ) {
             return;
         }
 
@@ -193,7 +196,10 @@ final class TasksRootState extends ActorState
 
         // Only this state's own refusal for the same tasks lets the next stop pass, unless the agent worked since; a
         // refusal of another state, such as a memory request, does not.
-        if (Option::fromValue($refusedFor)->isEmpty() || (! $this->hasWorkedSinceOpenTaskNudge && $refusedFor === $this->refusedFor)) {
+        if (
+            Option::fromValue($refusedFor)->isEmpty()
+            || (! $this->hasWorkedSinceOpenTaskNudge && $refusedFor === $this->refusedFor)
+        ) {
             return;
         }
 

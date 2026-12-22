@@ -89,7 +89,10 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     #[Override]
     public function waitingStartsOf(string $actorId): array
     {
-        return array_map(static fn (TerminalProcessStartData $start): string => $start->process, $this->workOf($actorId)->starts);
+        return array_map(
+            static fn (TerminalProcessStartData $start): string => $start->process,
+            $this->workOf($actorId)->starts,
+        );
     }
 
     /**
@@ -163,7 +166,11 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
         );
 
-        $this->keep($actorId, new TerminalProcessWorkData($starts, $stops), $this->lentAfter($lent, $starts, $stops, $due));
+        $this->keep(
+            $actorId,
+            new TerminalProcessWorkData($starts, $stops),
+            $this->lentAfter($lent, $starts, $stops, $due),
+        );
 
         return $due;
     }

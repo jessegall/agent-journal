@@ -697,7 +697,11 @@ final readonly class ScopeIndexValidator extends CodeValidator
             $root = $root->var;
         }
 
-        if (! $root instanceof StaticCall || ! $root->class instanceof Node\Name || ! $root->name instanceof Node\Identifier) {
+        if (
+            ! $root instanceof StaticCall
+            || ! $root->class instanceof Node\Name
+            || ! $root->name instanceof Node\Identifier
+        ) {
             return null;
         }
 

@@ -15,9 +15,11 @@ use App\Engine\Sessions\CurrentRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\DockBackgroundProcess;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\ListenerTest;
@@ -38,6 +40,9 @@ final class DockBackgroundProcessTest extends EngineTestCase
     protected function setUp(): void
     {
         parent::setUp();
+
+        // The queue of a test runs a job at once, so the card would close before its five seconds.
+        Queue::fake([CloseRecordDockLater::class]);
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 

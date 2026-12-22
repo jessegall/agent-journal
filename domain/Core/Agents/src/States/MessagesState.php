@@ -214,7 +214,8 @@ final class MessagesState extends ActorState
      */
     private function owesReplyTo(string $inboxId, string $messageId): bool
     {
-        return $this->isMemberOf($inboxId) && $this->triggers->isTrigger($messageId, $this->actors->actorOf($this->actorId));
+        return $this->isMemberOf($inboxId)
+            && $this->triggers->isTrigger($messageId, $this->actors->actorOf($this->actorId));
     }
 
     /**

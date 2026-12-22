@@ -85,8 +85,12 @@ final readonly class ChatIntegrationsResolver implements PageResolver
     /**
      * The action the switch takes; for anyone but the owner it stays, held back with the reason.
      */
-    private static function switchOf(IntegrationAccount $account, string $chatId, bool $allowsAll, bool $isOwner): PageActionData
-    {
+    private static function switchOf(
+        IntegrationAccount $account,
+        string $chatId,
+        bool $allowsAll,
+        bool $isOwner,
+    ): PageActionData {
         $route = $allowsAll ? 'chats.integrations.stop' : 'chats.integrations.allow';
         $href = route($route, ['inbox' => $chatId, 'integration' => $account->id]);
         $action = PageActionData::post(__('integrations.frontend.chat_panel.allow_all'), $href, ['integrations']);

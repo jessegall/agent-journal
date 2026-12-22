@@ -132,7 +132,10 @@ final readonly class UntypedConstantScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(UntypedConstantScan::class, array_map(base_path(...), $folders)) as $path => $constants) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    UntypedConstantScan::class,
+                    array_map(base_path(...), $folders),
+                ) as $path => $constants) {
                     $file = substr($path, strlen(base_path()) + 1);
 
                     foreach ($constants as $constant) {

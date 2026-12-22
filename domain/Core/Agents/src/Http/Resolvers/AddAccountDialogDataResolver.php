@@ -20,7 +20,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class AddAccountDialogDataResolver implements PageResolver
 {
-    public function __construct(private AccountProviderRegistry $providers, private DialogRequest $request, private CurrentActor $current) {}
+    public function __construct(
+        private AccountProviderRegistry $providers,
+        private DialogRequest $request,
+        private CurrentActor $current,
+    ) {}
 
     /**
      * The add account dialog with every provider, or with the one of the account to sign in to again.

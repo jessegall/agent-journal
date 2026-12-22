@@ -277,7 +277,10 @@ final readonly class NestedCallScan extends CodeValidator
             {
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(NestedCallScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    NestedCallScan::class,
+                    $folders,
+                ) as $path => $results) {
                     foreach ($results as $result) {
                         $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
                     }

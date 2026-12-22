@@ -275,7 +275,11 @@ final class DeclaredNameReader
         $properties = [];
 
         foreach ($method->params as $parameter) {
-            if (PromotedParameterReader::isPromoted($parameter) && $parameter->var instanceof Node\Expr\Variable && is_string($parameter->var->name)) {
+            if (
+                PromotedParameterReader::isPromoted($parameter)
+                && $parameter->var instanceof Node\Expr\Variable
+                && is_string($parameter->var->name)
+            ) {
                 $properties[] = [
                     'property',
                     '$'.$parameter->var->name,

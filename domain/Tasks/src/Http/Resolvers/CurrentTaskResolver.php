@@ -152,7 +152,14 @@ final readonly class CurrentTaskResolver implements PageResolver
 
         $href = $this->addressOf($task);
 
-        return new CurrentTaskLineData($task->id, $agentName, $task->number, $task->title, $href, self::startedAtOf($task));
+        return new CurrentTaskLineData(
+            $task->id,
+            $agentName,
+            $task->number,
+            $task->title,
+            $href,
+            self::startedAtOf($task),
+        );
     }
 
     /**

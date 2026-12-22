@@ -192,7 +192,14 @@ final class StackWalkTest extends TestDomainTestCase
      */
     private function listen(string $event, string $toolName = ''): HookResponse
     {
-        $call = new HookCall($event, [], ToolType::Other, toolName: new Some($toolName), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            $event,
+            [],
+            ToolType::Other,
+            toolName: new Some($toolName),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($this->someone->actorId(), $call));
     }
@@ -232,6 +239,9 @@ final class StackWalkTest extends TestDomainTestCase
      */
     private function stackTypes(): array
     {
-        return array_map(static fn (ActorFrame $frame): string => $frame->type, ActorFrame::query()->forActor($this->someone->actorId())->topFirst()->get()->all());
+        return array_map(
+            static fn (ActorFrame $frame): string => $frame->type,
+            ActorFrame::query()->forActor($this->someone->actorId())->topFirst()->get()->all(),
+        );
     }
 }

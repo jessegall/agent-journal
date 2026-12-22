@@ -161,7 +161,8 @@ final readonly class RedundantScopeValidator extends CodeValidator
 
         return $value instanceof Variable && array_any(
             $method->params,
-            static fn (Param $parameter): bool => $parameter->var instanceof Variable && $parameter->var->name === $value->name,
+            static fn (Param $parameter): bool => $parameter->var instanceof Variable
+                && $parameter->var->name === $value->name,
         );
     }
 

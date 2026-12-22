@@ -110,7 +110,10 @@ final readonly class AttributeOrderValidator extends CodeValidator
     public static function groupsOf(Node $holder): array
     {
         $holdsGroups = $holder instanceof Node\Stmt\ClassLike || $holder instanceof Node\Stmt\ClassMethod
-            || $holder instanceof Node\Stmt\Property || $holder instanceof Node\Param || $holder instanceof Node\Stmt\ClassConst
+
+                || $holder instanceof Node\Stmt\Property
+                || $holder instanceof Node\Param
+                || $holder instanceof Node\Stmt\ClassConst
             || $holder instanceof Node\Stmt\Function_ || $holder instanceof Node\Stmt\EnumCase
             || $holder instanceof Node\Expr\Closure || $holder instanceof Node\Expr\ArrowFunction;
 
@@ -169,7 +172,10 @@ final readonly class AttributeOrderValidator extends CodeValidator
 
         $ordered = $texts;
 
-        usort($ordered, static fn (string $first, string $second): int => self::lengthOf($first) <=> self::lengthOf($second));
+        usort(
+            $ordered,
+            static fn (string $first, string $second): int => self::lengthOf($first) <=> self::lengthOf($second),
+        );
 
         $text = '';
 

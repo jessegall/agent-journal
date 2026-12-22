@@ -49,6 +49,9 @@ final class EngineServiceProviderTest extends EngineTestCase
     {
         $events = $this->app->make(Schedule::class)->events();
 
-        return array_find($events, static fn (Event $event): bool => $event->description === $name) ?? throw new LogicException($name);
+        return array_find(
+            $events,
+            static fn (Event $event): bool => $event->description === $name,
+        ) ?? throw new LogicException($name);
     }
 }

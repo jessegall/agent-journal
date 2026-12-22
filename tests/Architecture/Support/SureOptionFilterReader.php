@@ -114,7 +114,10 @@ final class SureOptionFilterReader
 
         foreach ($closure->params as $parameter) {
             $name = $parameter->var instanceof Variable ? $parameter->var->name : null;
-            $reads = NodeIndex::find($condition, static fn (Node $node): bool => $node instanceof Variable && $node->name === $name);
+            $reads = NodeIndex::find(
+                $condition,
+                static fn (Node $node): bool => $node instanceof Variable && $node->name === $name,
+            );
 
             if ($reads !== []) {
                 return null;

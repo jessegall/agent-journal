@@ -43,7 +43,10 @@ final class SettingDeclarationRegistry
     public function find(string $key): Option
     {
         $this->byKey ??= array_column(
-            array_map(static fn (SettingDeclaration $declaration): array => [$declaration->key, $declaration], $this->all()),
+            array_map(
+                static fn (SettingDeclaration $declaration): array => [$declaration->key, $declaration],
+                $this->all(),
+            ),
             1,
             0,
         );

@@ -102,7 +102,12 @@ final class HookProtocolTest extends EngineTestCase
             ],
         ], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, None::create(), Some::create(self::SAMPLE_WRAPPED_LS), Some::create(self::SAMPLE_READ_THE_NOTE)));
+        $reply = $hooks->replyOf($call, new HookResponse(
+            HookDecision::Neutral,
+            None::create(),
+            Some::create(self::SAMPLE_WRAPPED_LS),
+            Some::create(self::SAMPLE_READ_THE_NOTE),
+        ));
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -127,7 +132,10 @@ final class HookProtocolTest extends EngineTestCase
             'tool_name' => 'Bash',
         ], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
+        $reply = $hooks->replyOf(
+            $call,
+            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)),
+        );
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -144,7 +152,10 @@ final class HookProtocolTest extends EngineTestCase
             'tool_name' => 'Bash',
         ], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
+        $reply = $hooks->replyOf(
+            $call,
+            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)),
+        );
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 
@@ -170,7 +181,10 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertTrue($call->isOf(HookType::ToolFinished));
         $this->assertSame($error, $call->shellCall->get()->output->get());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
+        $reply = $hooks->replyOf(
+            $call,
+            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)),
+        );
 
         $this->assertSame([
             'hookEventName' => 'PostToolUseFailure',
@@ -183,7 +197,10 @@ final class HookProtocolTest extends EngineTestCase
         $hooks = new HookProtocol();
         $call = $hooks->callOf(['hook_event_name' => 'UserPromptSubmit'], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)));
+        $reply = $hooks->replyOf(
+            $call,
+            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_READ_THE_NOTE)),
+        );
 
         $this->assertSame([
             'exitCode' => 0,

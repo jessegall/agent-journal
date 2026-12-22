@@ -69,7 +69,10 @@ final readonly class FolderReach
     private static function wordsOf(CommandSegment $segment): array
     {
         $targets = array_map(static fn (Redirect $redirect): Argument => $redirect->target, $segment->redirects);
-        $literals = array_map(static fn (Argument $argument): Option => $argument->literal(), [...$segment->arguments, ...$targets]);
+        $literals = array_map(
+            static fn (Argument $argument): Option => $argument->literal(),
+            [...$segment->arguments, ...$targets],
+        );
 
         return array_values(array_map(
             static fn (Option $literal): string => $literal->get(),

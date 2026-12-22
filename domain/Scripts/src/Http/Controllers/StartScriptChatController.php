@@ -34,7 +34,9 @@ final readonly class StartScriptChatController
     {
         $script = $scriptRequest->record();
 
-        $account = Account::query()->held()->allowedFor($this->current->actor()->actorId())->newestFirst()->firstOrFail();
+        $account = Account::query()->held()->allowedFor(
+            $this->current->actor()->actorId(),
+        )->newestFirst()->firstOrFail();
 
         $conversation = $this->chat->createChat(
             $account->id,

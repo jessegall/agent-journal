@@ -142,7 +142,10 @@ final readonly class ParameterCommentScan extends CodeValidator
                 $paths = array_map(fn (string $folder) => "{$root}/{$folder}", $folders);
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ParameterCommentScan::class, $paths) as $path => $lines) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    ParameterCommentScan::class,
+                    $paths,
+                ) as $path => $lines) {
                     $relative = ltrim(substr($path, strlen($root)), './');
 
                     foreach ($lines as $line) {

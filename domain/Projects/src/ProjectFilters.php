@@ -41,7 +41,9 @@ final readonly class ProjectFilters extends ResourceFilters
      */
     public static function holdingCheckout(string $checkoutId): self
     {
-        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->holdingCheckout($checkoutId));
+        return self::all()->whereBounded(
+            static fn (ModelQuery $query): ModelQuery => $query->holdingCheckout($checkoutId),
+        );
     }
 
     /**

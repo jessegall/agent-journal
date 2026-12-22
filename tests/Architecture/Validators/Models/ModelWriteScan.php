@@ -526,7 +526,9 @@ final readonly class ModelWriteScan extends CodeValidator
 
         return match ($receiver->origin) {
             ReceiverOrigin::Itself => $this->selfRecordWrites($method, $context),
-            ReceiverOrigin::NewRecord => $context->isStatic ? $this->selfRecordWrites($method, $context) : $anotherRecord,
+            ReceiverOrigin::NewRecord => $context->isStatic
+                ? $this->selfRecordWrites($method, $context)
+                : $anotherRecord,
             ReceiverOrigin::SelfQuery => $this->queryWrites($method, $call, $context),
             ReceiverOrigin::Relation => ['writes through a relation'],
             ReceiverOrigin::Property => ['writes the row of a related model'],

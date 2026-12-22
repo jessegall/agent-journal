@@ -51,7 +51,14 @@ final class HandlerRegistryTest extends EngineTestCase
     {
         $reflectors = $this->app->make(ReflectorFactory::class);
         $switches = $this->app->make(SwitchedOffDomainReader::class);
-        $registry = new DomainRegistry(array_values($domains), new Filesystem(), self::NO_CORE_DOMAINS, $reflectors, $switches, new NullLogger());
+        $registry = new DomainRegistry(
+            array_values($domains),
+            new Filesystem(),
+            self::NO_CORE_DOMAINS,
+            $reflectors,
+            $switches,
+            new NullLogger(),
+        );
 
         return new HandlerRegistry(new Journal($registry, $this->app->make(ReflectorFactory::class)));
     }

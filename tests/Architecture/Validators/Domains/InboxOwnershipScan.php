@@ -93,7 +93,10 @@ final readonly class InboxOwnershipScan extends CodeValidator
 
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(InboxOwnershipScan::class, $folders) as $path => $lines) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    InboxOwnershipScan::class,
+                    $folders,
+                ) as $path => $lines) {
                     foreach ($lines as $line) {
                         $found[] = "{$path}:{$line}";
                     }

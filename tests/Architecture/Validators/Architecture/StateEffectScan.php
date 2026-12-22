@@ -262,7 +262,10 @@ final readonly class StateEffectScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(StateEffectScan::class, $folders) as $path => $effects) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    StateEffectScan::class,
+                    $folders,
+                ) as $path => $effects) {
                     $file = substr($path, strlen(base_path()) + 1);
 
                     if (str_contains($file, '/tests/')) {

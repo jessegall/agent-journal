@@ -147,7 +147,10 @@ final readonly class EagerPageValueScan extends CodeValidator
             {
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(EagerPageValueScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    EagerPageValueScan::class,
+                    $folders,
+                ) as $path => $results) {
                     foreach ($results as $result) {
                         $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
                     }

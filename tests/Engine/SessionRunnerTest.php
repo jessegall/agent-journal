@@ -248,8 +248,11 @@ final class SessionRunnerTest extends EngineTestCase
             public function assertImageReady(AccountProvider $provider): void {}
 
             #[Override]
-            public function driverImageFor(Actor $actor, AccountProvider $provider, Option $session = new None()): Option
-            {
+            public function driverImageFor(
+                Actor $actor,
+                AccountProvider $provider,
+                Option $session = new None(),
+            ): Option {
                 return None::create();
             }
         };

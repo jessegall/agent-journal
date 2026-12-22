@@ -31,7 +31,14 @@ abstract class TestDomainTestCase extends EngineTestCase
     {
         parent::setUp();
 
-        $domains = new DomainRegistry([TestDomain::class], new Filesystem(), self::NO_CORE_DOMAINS, $this->app->make(ReflectorFactory::class), $this->app->make(SwitchedOffDomainReader::class), new NullLogger());
+        $domains = new DomainRegistry(
+            [TestDomain::class],
+            new Filesystem(),
+            self::NO_CORE_DOMAINS,
+            $this->app->make(ReflectorFactory::class),
+            $this->app->make(SwitchedOffDomainReader::class),
+            new NullLogger(),
+        );
 
         $this->restartDomains();
 

@@ -63,8 +63,14 @@ final class MoveChatTabTest extends EngineTestCase
 
         $inboxes->delete($deleted->id);
 
-        $this->assertThrows(fn () => $this->dispatch(new MoveChatTabCommand($first->id, new Some($deleted->id))), RecordMissing::class);
-        $this->assertThrows(fn () => $this->dispatch(new MoveChatTabCommand($first->id, new None(), new Some($left->id))), ChatPreferenceRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new MoveChatTabCommand($first->id, new Some($deleted->id))),
+            RecordMissing::class,
+        );
+        $this->assertThrows(
+            fn () => $this->dispatch(new MoveChatTabCommand($first->id, new None(), new Some($left->id))),
+            ChatPreferenceRefused::class,
+        );
         $this->assertSame([$first->id], array_values(array_intersect($order, $this->tabOrder($actor))));
     }
 

@@ -74,7 +74,11 @@ final readonly class ManualDataMappingValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
             $className = $class->name === null ? '' : $class->name->toString();
 
-            array_push($faults, ...self::mappedCallbacksIn($class, $className), ...self::mappingLoopsIn($class, $className));
+            array_push(
+                $faults,
+                ...self::mappedCallbacksIn($class, $className),
+                ...self::mappingLoopsIn($class, $className),
+            );
         }
 
         return $faults;
@@ -199,7 +203,10 @@ final readonly class ManualDataMappingValidator extends CodeValidator
     private static function dataClassBuiltBy(Expr $callback, Class_ $class, string $className): string|null
     {
         if ($callback instanceof StaticCall && $callback->isPartialFunctionApplication()) {
-            $takesMoreThanItem = array_any($callback->args, static fn (Node $argument): bool => $argument instanceof Node\Arg);
+            $takesMoreThanItem = array_any(
+                $callback->args,
+                static fn (Node $argument): bool => $argument instanceof Node\Arg,
+            );
 
             if ($takesMoreThanItem) {
                 return null;

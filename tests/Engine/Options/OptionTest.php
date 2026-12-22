@@ -34,7 +34,10 @@ final class OptionTest extends EngineTestCase
 
         $this->assertInstanceOf(Some::class, $lamp->map(strtoupper(...)));
         $this->assertInstanceOf(None::class, $lamp->filter(is_int(...)));
-        $this->assertInstanceOf(Some::class, $lamp->flatMap(static fn (string $name): PhpOption\Option => new PhpOption\Some($name)));
+        $this->assertInstanceOf(
+            Some::class,
+            $lamp->flatMap(static fn (string $name): PhpOption\Option => new PhpOption\Some($name)),
+        );
         $this->assertInstanceOf(Some::class, new None()->orElse(new PhpOption\Some('shade')));
         $this->assertSame('LAMP', $lamp->map(strtoupper(...))->get());
     }

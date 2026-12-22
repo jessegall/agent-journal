@@ -242,7 +242,10 @@ final readonly class ForeignUseValidator extends CodeValidator
     {
         $contracts = $class instanceof Class_ ? $class->implements : [];
 
-        return array_any($contracts, static fn (Name $contract): bool => $contract->getLast() === self::TRIGGER_CONTRACT);
+        return array_any(
+            $contracts,
+            static fn (Name $contract): bool => $contract->getLast() === self::TRIGGER_CONTRACT,
+        );
     }
 
     /**
@@ -452,7 +455,9 @@ final readonly class ForeignUseValidator extends CodeValidator
     {
         $relations = array_filter($class->getMethods(), self::isRelation(...));
 
-        return array_values(array_map(static fn (ClassMethod $method): string => $method->name->toString(), $relations));
+        return array_values(
+            array_map(static fn (ClassMethod $method): string => $method->name->toString(), $relations),
+        );
     }
 
     /**

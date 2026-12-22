@@ -24,7 +24,9 @@ final class PageReadTest extends TestCase
     #[TimeLimit(seconds: 15, reason: 'It parses PHP sources in core and domains.')]
     public function test_page_reads_do_not_dispatch_on_headers_persist_refusal_codes_or_read_at_once(): void
     {
-        $findings = array_filter(CodeValidatorRegistry::findingsInFolders(PageReadScan::class, self::productionPaths()));
+        $findings = array_filter(
+            CodeValidatorRegistry::findingsInFolders(PageReadScan::class, self::productionPaths()),
+        );
 
         $this->assertNoResults(self::faultLines($findings));
     }

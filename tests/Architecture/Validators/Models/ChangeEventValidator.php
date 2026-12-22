@@ -93,7 +93,9 @@ final readonly class ChangeEventValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], MethodCall::class) as $call) {
             $isRaise = $call->name instanceof Identifier && $call->name->toString() === 'raise';
             $first = $isRaise && ! $call->isPartialFunctionApplication() ? ($call->getArgs()[0]->value ?? null) : null;
-            $isGeneral = $first instanceof New_ && $first->class instanceof Name && $first->class->getLast() === $general;
+            $isGeneral = $first instanceof New_
+                && $first->class instanceof Name
+                && $first->class->getLast() === $general;
 
             if ($isGeneral) {
                 $lines[] = $call->getStartLine();

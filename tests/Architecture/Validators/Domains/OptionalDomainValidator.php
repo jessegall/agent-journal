@@ -116,7 +116,12 @@ final readonly class OptionalDomainValidator extends CodeValidator
         $findings = [];
 
         foreach ($classes as $class) {
-            array_push($findings, ...self::wrongMarksOf($class, $optional), ...self::unmarkedUsesOf($class, $marked), ...self::questionsOf($class));
+            array_push(
+                $findings,
+                ...self::wrongMarksOf($class, $optional),
+                ...self::unmarkedUsesOf($class, $marked),
+                ...self::questionsOf($class),
+            );
         }
 
         sort($findings);
@@ -156,7 +161,10 @@ final readonly class OptionalDomainValidator extends CodeValidator
             'uses' => self::linesOf(NodeIndex::findInstanceOf($nodes, Name::class)),
             'yielded' => self::linesOf(self::yieldedClassesIn($nodes)),
             'reads' => self::linesOf([
-                ...array_map(static fn (StaticCall $call): mixed => $call->class, NodeIndex::findInstanceOf($nodes, StaticCall::class)),
+                ...array_map(
+                    static fn (StaticCall $call): mixed => $call->class,
+                    NodeIndex::findInstanceOf($nodes, StaticCall::class),
+                ),
                 ...array_map(static fn (ClassConstFetch $fetch): mixed => $fetch->class, array_filter(
                     NodeIndex::findInstanceOf($nodes, ClassConstFetch::class),
                     static fn (ClassConstFetch $fetch): bool => $fetch->name instanceof Identifier && $fetch->name->toString() !== 'class',

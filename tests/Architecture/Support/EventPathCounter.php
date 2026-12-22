@@ -96,7 +96,11 @@ final class EventPathCounter
         $rest = $this->mostRaisesIn($statements, $foreignRecords);
 
         return match (true) {
-            $statement instanceof If_ => $this->mostRaisesOfBranches(self::branchesOf($statement), $rest, $foreignRecords),
+            $statement instanceof If_ => $this->mostRaisesOfBranches(
+                self::branchesOf($statement),
+                $rest,
+                $foreignRecords,
+            ),
             $statement instanceof Switch_ => $this->mostRaisesOfSwitch($statement, $rest, $foreignRecords),
             $statement instanceof TryCatch => $this->mostRaisesOfTry($statement, $rest, $foreignRecords),
             self::isLoop($statement) => $this->mostRaisesOfLoop($statement, $rest, $foreignRecords),
@@ -260,7 +264,8 @@ final class EventPathCounter
      */
     private static function ends(Stmt $statement): bool
     {
-        return $statement instanceof Return_ || ($statement instanceof Expression && $statement->expr instanceof Throw_);
+        return $statement instanceof Return_
+            || ($statement instanceof Expression && $statement->expr instanceof Throw_);
     }
 
     /**

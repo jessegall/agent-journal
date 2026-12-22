@@ -18,8 +18,11 @@ final readonly class StopAllowingAllActionsInChatHandler extends CommandHandler
     /**
      * Asks the owner again in the chat; only the account's owner may.
      */
-    public function handle(StopAllowingAllActionsInChatCommand $command, IntegrationAccount $account, Actor $actor): IntegrationAccount
-    {
+    public function handle(
+        StopAllowingAllActionsInChatCommand $command,
+        IntegrationAccount $account,
+        Actor $actor,
+    ): IntegrationAccount {
         $account->stopAllowingAllIn($command->inboxId, $actor);
 
         return $account;

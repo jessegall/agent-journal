@@ -44,11 +44,15 @@ final readonly class SubagentMessageReader
         $contents = [];
 
         foreach ($kept as $message) {
-            $linked = $message->message_id->flatMap(static fn (string $id): Option => Option::fromValue($inboxMessages->get($id)));
+            $linked = $message->message_id->flatMap(
+                static fn (string $id): Option => Option::fromValue($inboxMessages->get($id)),
+            );
             $isDeleted = $message->message_id->isDefined() && $linked->isEmpty();
 
             if (! $isDeleted) {
-                $text = $linked->map(static fn (MessageContract $original): string => $original->body)->orElse($message->body);
+                $text = $linked->map(
+                    static fn (MessageContract $original): string => $original->body,
+                )->orElse($message->body);
                 $requestsAnswer = $linked->map(static fn (MessageContract $original): bool => $original->requestsAnswer)->getOrElse(false);
                 $contents[$message->id] = SubagentMessageContent::of($message, $text, $requestsAnswer);
             }
@@ -65,7 +69,9 @@ final readonly class SubagentMessageReader
      */
     private function messagesOf(Collection $kept): Collection
     {
-        $messageIds = $kept->flatMap(static fn (SubagentMessage $message): array => [...$message->message_id])->values()->all();
+        $messageIds = $kept->flatMap(
+            static fn (SubagentMessage $message): array => [...$message->message_id],
+        )->values()->all();
 
         if ($messageIds === []) {
             return new Collection();

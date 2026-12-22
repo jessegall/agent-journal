@@ -79,7 +79,14 @@ use Override;
         ChatPlansPage::class,
         ChatPlanPage::class,
     ],
-    extensions: [PlanTaskGuard::class, PlanCompletedTrigger::class, PlanCard::class, CreatedPlanMark::class, ChatPlanSource::class, PlanPanelItemSource::class],
+    extensions: [
+        PlanTaskGuard::class,
+        PlanCompletedTrigger::class,
+        PlanCard::class,
+        CreatedPlanMark::class,
+        ChatPlanSource::class,
+        PlanPanelItemSource::class,
+    ],
 )]
 final readonly class PlansDomain implements Domain
 {

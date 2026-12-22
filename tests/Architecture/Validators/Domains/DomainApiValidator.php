@@ -190,7 +190,11 @@ final readonly class DomainApiValidator extends CodeValidator
         foreach (NodeIndex::findInstanceOf($contract->attrGroups, Attribute::class) as $attribute) {
             $value = $attribute->args[0]->value ?? null;
 
-            if ($attribute->name->toString() === Bind::class && $value instanceof ClassConstFetch && $value->class instanceof Name) {
+            if (
+                $attribute->name->toString() === Bind::class
+                && $value instanceof ClassConstFetch
+                && $value->class instanceof Name
+            ) {
                 $classes[] = $value->class->toString();
             }
         }

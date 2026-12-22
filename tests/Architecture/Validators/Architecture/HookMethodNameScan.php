@@ -199,7 +199,10 @@ final readonly class HookMethodNameScan extends CodeValidator
             {
                 $misnamed = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(HookMethodNameScan::class, $folders) as $path => $names) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    HookMethodNameScan::class,
+                    $folders,
+                ) as $path => $names) {
                     foreach ($names as $name) {
                         $misnamed[] = sprintf(
                             '%s:%d:%s:%s',

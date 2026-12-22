@@ -146,7 +146,9 @@ final class ShowSubagentMessageTest extends EngineTestCase
     {
         $user = $this->current()->actor();
         $token = DriverRun::hashOf('asking-child');
-        $run = $this->dispatch(new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, AppServerDriver::class));
+        $run = $this->dispatch(
+            new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, AppServerDriver::class),
+        );
         $this->app->make(CurrentRun::class)->enter($run);
         $question = CreateQuestionData::new('Which language comes first?', 'We can start with German or Dutch.');
         $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($question)));

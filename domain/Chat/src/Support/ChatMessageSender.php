@@ -49,6 +49,11 @@ final readonly class ChatMessageSender
             return;
         }
 
-        $this->inboxes->send($request->inboxId(), $request->body(), $request->repliesToMessageId(), files: $request->files());
+        $this->inboxes->send(
+            $request->inboxId(),
+            $request->body(),
+            $request->repliesToMessageId(),
+            files: $request->files(),
+        );
     }
 }

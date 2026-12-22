@@ -231,7 +231,10 @@ final readonly class MethodEffectScan extends CodeValidator
             return false;
         }
 
-        if (! ParsedFile::extendsType($model, Model::class) || ! ParsedFile::reflectionOf($model)->hasMethod($call->name->toString())) {
+        if (
+            ! ParsedFile::extendsType($model, Model::class)
+            || ! ParsedFile::reflectionOf($model)->hasMethod($call->name->toString())
+        ) {
             return false;
         }
 

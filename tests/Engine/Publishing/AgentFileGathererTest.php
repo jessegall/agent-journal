@@ -57,7 +57,10 @@ final class AgentFileGathererTest extends EngineTestCase
             'a//b',
             '.credentials.json',
         ] as $path) {
-            $this->assertThrows(static fn () => PublicationPath::of(PublicationRoot::DriverHome, $path), PublicationRefused::class);
+            $this->assertThrows(
+                static fn () => PublicationPath::of(PublicationRoot::DriverHome, $path),
+                PublicationRefused::class,
+            );
         }
 
         $this->assertSame('driver_home/skills/review/SKILL.md', PublicationPath::of(PublicationRoot::DriverHome, 'skills/review/SKILL.md')->key());

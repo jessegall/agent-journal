@@ -114,7 +114,10 @@ final readonly class MarkPreviewFilter
     {
         $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
         $names = array_map(self::baseNameIn(...), $segments);
-        $first = array_find($names, static fn (string $name): bool => $name !== self::FOLDER_CHANGE) ?? self::FOLDER_CHANGE;
+        $first = array_find(
+            $names,
+            static fn (string $name): bool => $name !== self::FOLDER_CHANGE,
+        ) ?? self::FOLDER_CHANGE;
 
         return Option::fromValue($first)->filter(self::isKnownExecutable(...));
     }

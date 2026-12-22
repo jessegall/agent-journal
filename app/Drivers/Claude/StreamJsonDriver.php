@@ -54,7 +54,10 @@ final readonly class StreamJsonDriver implements Driver
     #[Override]
     public function start(DriverStartOptions $start, DriverListener $events): RunningDriver
     {
-        $process = self::compactingStartOf($start)->processStart(ClaudeAccountProvider::KEY, self::argumentsFor($start));
+        $process = self::compactingStartOf($start)->processStart(
+            ClaudeAccountProvider::KEY,
+            self::argumentsFor($start),
+        );
 
         $sessionId = $start->resumedSessionId->getOrElse($start->newSessionId);
         $lastingArguments = ClaudeArgumentBuilder::resuming($start, $sessionId);

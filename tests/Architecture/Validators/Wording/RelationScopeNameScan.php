@@ -135,7 +135,10 @@ final readonly class RelationScopeNameScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(RelationScopeNameScan::class, $folders) as $findings) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    RelationScopeNameScan::class,
+                    $folders,
+                ) as $findings) {
                     array_push($found, ...$findings);
                 }
 

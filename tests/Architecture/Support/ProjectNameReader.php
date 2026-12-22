@@ -77,7 +77,10 @@ final class ProjectNameReader
         $phpScan = new PhpNamesValidator();
         $shellScan = new ShellNamesScan($root);
         $frontendScan = new FrontendNamesValidator();
-        $roots = array_map(fn (string $path) => self::projectPath(realpath($path) ?: $path, $root), $frontendRoots ?: $paths);
+        $roots = array_map(
+            fn (string $path) => self::projectPath(realpath($path) ?: $path, $root),
+            $frontendRoots ?: $paths,
+        );
 
         $frontendFiles = array_filter(
             $frontend,

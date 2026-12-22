@@ -54,7 +54,10 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $run = DriverRun::query()->withToken($start->token)->sole();
 
-        $this->assertSame([$chat->driver_run_id, $child->actor_id, DriverRunType::Terminal], [$run->id, $run->actor_id, $run->type]);
+        $this->assertSame(
+            [$chat->driver_run_id, $child->actor_id, DriverRunType::Terminal],
+            [$run->id, $run->actor_id, $run->type],
+        );
         $this->assertSame([AppServerDriver::class, AppServerDriver::class], [$child->driver, $run->driver]);
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
         $this->assertTrue($receipt->checkout->isEmpty());

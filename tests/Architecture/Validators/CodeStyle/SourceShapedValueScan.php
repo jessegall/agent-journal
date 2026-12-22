@@ -81,7 +81,10 @@ final readonly class SourceShapedValueScan extends CodeValidator
 
             foreach ($node->getSubNodeNames() as $name) {
                 $child = $node->{$name};
-                $children = array_filter(is_array($child) ? $child : [$child], fn (mixed $value) => $value instanceof Node);
+                $children = array_filter(
+                    is_array($child) ? $child : [$child],
+                    fn (mixed $value) => $value instanceof Node,
+                );
 
                 $lines = [...$lines, ...self::linesIn($children, $assigned)];
             }

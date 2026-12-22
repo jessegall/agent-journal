@@ -85,7 +85,9 @@ final readonly class MessageBoxReader
             fn (): Collection => $this->inboxes->findMessages($filters->last(2)->withQuoteAndFiles())->values(),
         );
         $newest = Option::fromValue($held->last())
-            ->filter(static fn (MessageContract $message): bool => ChatEntryPage::positionOf($message)->toText() >= $first);
+            ->filter(
+                static fn (MessageContract $message): bool => ChatEntryPage::positionOf($message)->toText() >= $first,
+            );
 
         $count = $newest->isEmpty() ? 0 : $this->inboxes
             ->messageHeaders($filters->last(self::COUNT_LIMIT))

@@ -85,7 +85,10 @@ final readonly class ChildPageScan extends CodeValidator
             }
         }
 
-        $targetRequests = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isTargetRequest(...));
+        $targetRequests = array_filter(
+            NodeIndex::findInstanceOf($file->statements, Class_::class),
+            self::isTargetRequest(...),
+        );
 
         foreach ($targetRequests as $request) {
             foreach (NodeIndex::find($request->stmts, self::isSelfTargetIdRead(...)) as $read) {
@@ -96,7 +99,10 @@ final readonly class ChildPageScan extends CodeValidator
             }
         }
 
-        $childPageClasses = array_filter(NodeIndex::findInstanceOf($file->statements, Class_::class), self::isChildPageClass(...));
+        $childPageClasses = array_filter(
+            NodeIndex::findInstanceOf($file->statements, Class_::class),
+            self::isChildPageClass(...),
+        );
 
         foreach ($childPageClasses as $class) {
             foreach (NodeIndex::find($class->stmts, self::namesAnEnum(...)) as $type) {
@@ -342,7 +348,10 @@ final readonly class ChildPageScan extends CodeValidator
             {
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ChildPageScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    ChildPageScan::class,
+                    $folders,
+                ) as $path => $results) {
                     foreach ($results as $result) {
                         $faults[] = str_replace(base_path().'/', '', $path).":{$result['line']}\t{$result['fault']}";
                     }

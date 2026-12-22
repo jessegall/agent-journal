@@ -32,7 +32,11 @@ use Illuminate\Support\Number;
  */
 final readonly class ProjectDeletionReader
 {
-    public function __construct(private StorageContentsReader $storageContents, private WorkingAgentReader $agents, private Journal $journal) {}
+    public function __construct(
+        private StorageContentsReader $storageContents,
+        private WorkingAgentReader $agents,
+        private Journal $journal,
+    ) {}
 
     /**
      * What would be lost with the copy, and the Delete that agrees to exactly that.

@@ -21,7 +21,11 @@ use Override;
  */
 final readonly class ShellDataResolver implements PageResolver
 {
-    public function __construct(private UrlGenerator $urls, private DomainRegistry $domains, private Journal $journal) {}
+    public function __construct(
+        private UrlGenerator $urls,
+        private DomainRegistry $domains,
+        private Journal $journal,
+    ) {}
 
     /**
      * The frame's texts, with the sign-out address the folder of every domain that runs, and where the projects stand.

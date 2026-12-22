@@ -132,7 +132,10 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
         $findings = [];
 
         foreach ($required as $domain => $names) {
-            foreach (array_filter($names, static fn (string $name): bool => ! str_contains($name, self::CORE)) as $name) {
+            foreach (array_filter(
+                $names,
+                static fn (string $name): bool => ! str_contains($name, self::CORE),
+            ) as $name) {
                 $extras = self::extrasNeeding(self::domainOf($name), $usesByDomain[$domain] ?? [], $parents, $roots);
 
                 if ($extras !== []) {
@@ -175,7 +178,10 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
             $before = count($needing);
 
             foreach ($uses as $class => $used) {
-                $isUser = array_any($used, static fn (string $name): bool => self::domainOf($name) === $domain || isset($needing[$name]));
+                $isUser = array_any(
+                    $used,
+                    static fn (string $name): bool => self::domainOf($name) === $domain || isset($needing[$name]),
+                );
 
                 if ($isUser) {
                     $needing[$class] = $class;
@@ -220,7 +226,11 @@ final readonly class RequiredDomainUseValidator extends CodeValidator
             foreach (array_keys($uses) as $class) {
                 $users = array_keys(array_filter($uses, in_array($class, ?, true)));
 
-                if (! isset($extras[$class]) && $users !== [] && array_all($users, static fn (string $user): bool => isset($extras[$user]))) {
+                if (
+                    ! isset($extras[$class])
+                    && $users !== []
+                    && array_all($users, static fn (string $user): bool => isset($extras[$user]))
+                ) {
                     $extras[$class] = true;
                 }
             }

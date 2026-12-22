@@ -28,7 +28,10 @@ final class FolderInUseMenuTest extends EngineTestCase
 
         $this->assertSame(['header', 'text', 'list', 'keys'], $actual);
 
-        $this->assertSame($this->selectionsOf([MenuAction::goBack()]), array_map($this->itemSelection(...), $choices->items));
+        $this->assertSame(
+            $this->selectionsOf([MenuAction::goBack()]),
+            array_map($this->itemSelection(...), $choices->items),
+        );
         $this->assertEquals([MenuAction::choose()->hint(), MenuAction::goBack()->hint()], $sections[3]->keys);
     }
 

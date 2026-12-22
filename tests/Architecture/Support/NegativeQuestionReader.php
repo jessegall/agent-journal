@@ -168,7 +168,8 @@ final class NegativeQuestionReader
         $predicate = $argument instanceof Arg ? $argument->value : null;
 
         return match (true) {
-            $predicate instanceof CallLike && $predicate->isPartialFunctionApplication() => self::calledNameOf($predicate),
+            $predicate instanceof CallLike
+                && $predicate->isPartialFunctionApplication() => self::calledNameOf($predicate),
             $predicate instanceof ArrowFunction => self::calledNameOf($predicate->expr),
             default => null,
         };

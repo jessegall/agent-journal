@@ -23,6 +23,8 @@ final class TranslationCall
      */
     public static function is(Node $node): bool
     {
-        return $node instanceof FuncCall && $node->name instanceof Name && $node->name->toString() === self::FUNCTION_NAME;
+        return $node instanceof FuncCall
+            && $node->name instanceof Name
+            && $node->name->toString() === self::FUNCTION_NAME;
     }
 }

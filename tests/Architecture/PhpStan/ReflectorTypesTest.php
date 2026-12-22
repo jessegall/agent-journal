@@ -23,8 +23,11 @@ final class ReflectorTypesTest extends TypeInferenceTestCase
     }
 
     #[DataProvider('inferredTypes')]
-    public function test_the_wrapper_reads_infer_their_types(string $assertType, string $file, mixed ...$arguments): void
-    {
+    public function test_the_wrapper_reads_infer_their_types(
+        string $assertType,
+        string $file,
+        mixed ...$arguments,
+    ): void {
         $this->assertFileAsserts($assertType, $file, ...$arguments);
     }
 }

@@ -186,8 +186,13 @@ final class RelationConditionReader
      * @param  string  $parameterType
      * @return array{name: string, column: string, operator: string, value: Expr, parameterType: string}
      */
-    private static function scope(string $name, string $column, string $operator, Expr $value, string $parameterType): array
-    {
+    private static function scope(
+        string $name,
+        string $column,
+        string $operator,
+        Expr $value,
+        string $parameterType,
+    ): array {
         return [
             'name' => $name,
             'column' => $column,

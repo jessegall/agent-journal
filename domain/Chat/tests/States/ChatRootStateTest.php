@@ -12,10 +12,10 @@ use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Chat\States\ChatRootState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
-use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(ChatRootState::class)]
+#[StateTest(ChatRootState::class)]
 final class ChatRootStateTest extends EngineTestCase
 {
     use SeedsAccounts;

@@ -222,7 +222,11 @@ final readonly class BuildableValueValidator extends CodeValidator
         }
 
         foreach ($constructor->params as $parameter) {
-            if (! $parameter->isPublic() || ! $parameter->isPromoted() || self::holdsNameMapper($parameter->attrGroups)) {
+            if (
+                ! $parameter->isPublic()
+                || ! $parameter->isPromoted()
+                || self::holdsNameMapper($parameter->attrGroups)
+            ) {
                 return false;
             }
         }

@@ -41,7 +41,10 @@ final class UpdateStaleActorPresencesTest extends EngineTestCase
             'is_online' => true,
         ]);
 
-        $this->assertRaised(ActorPresenceWentOffline::class, fn (ActorPresenceWentOffline $event): bool => $event->actorId === $staleActorId && ! $event->isOnline);
+        $this->assertRaised(
+            ActorPresenceWentOffline::class,
+            fn (ActorPresenceWentOffline $event): bool => $event->actorId === $staleActorId && ! $event->isOnline,
+        );
     }
 
     public function test_a_sign_that_came_after_the_look_keeps_its_actor_online(): void

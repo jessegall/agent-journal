@@ -28,8 +28,8 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentStartsReader;
-use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Agents\Support\OwnerInboxReader;
+use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
@@ -196,7 +196,9 @@ final readonly class InboxTurnRunner
         foreach ($messageId as $answeredId) {
             $answers = $this->inboxes->messageHeaders(MessageFilters::inInbox($inboxId)->answering($answeredId));
 
-            return $answers->contains(static fn (MessageHeader $answer): bool => $answer->actorId === $agent->actorId());
+            return $answers->contains(
+                static fn (MessageHeader $answer): bool => $answer->actorId === $agent->actorId(),
+            );
         }
 
         return false;
@@ -214,7 +216,9 @@ final readonly class InboxTurnRunner
     {
         return $messageId
             ->map(MessageFilters::inInbox($inboxId)->withQuoteAndFiles()->only(...))
-            ->flatMap(fn (MessageFilters $filters): Option => Option::fromValue($this->inboxes->findMessages($filters)->first()))
+            ->flatMap(fn (MessageFilters $filters): Option => Option::fromValue(
+                $this->inboxes->findMessages($filters)->first(),
+            ))
             ->filter($this->ownerInboxes->isAnswerOfAgent(?, $agent))
             ->isDefined();
     }

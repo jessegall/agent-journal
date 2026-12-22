@@ -76,7 +76,10 @@ final readonly class OptionParameterValidator extends CodeValidator
     {
         $faults = [];
 
-        foreach (self::misplacedIn($file->statements, self::extendsValueClass(...)) as [$class, $method, $parameter, $fault]) {
+        foreach (self::misplacedIn(
+            $file->statements,
+            self::extendsValueClass(...),
+        ) as [$class, $method, $parameter, $fault]) {
             $faults[] = "{$parameter->getStartLine()}\t{$class}::{$method->name} \${$this->nameOf($parameter)} {$fault}";
         }
 

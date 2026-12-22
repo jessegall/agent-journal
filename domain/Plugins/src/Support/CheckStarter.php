@@ -34,7 +34,9 @@ final readonly class CheckStarter
             ->where('state', ProjectPluginState::On)
             ->first() ?? throw PluginRefused::notApproved($plugin->key);
 
-        if ($this->projects->findMany(ProjectFilters::holdingCheckout($choice->checkout_id)->only($choice->project_id))->isEmpty()) {
+        if ($this->projects->findMany(
+            ProjectFilters::holdingCheckout($choice->checkout_id)->only($choice->project_id),
+        )->isEmpty()) {
             throw PluginRefused::checkoutElsewhere();
         }
 

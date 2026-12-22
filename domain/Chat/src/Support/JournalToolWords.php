@@ -82,7 +82,10 @@ final readonly class JournalToolWords
         $parts = explode('_', $name);
         $action = $parts[count($parts) - 2] ?? '';
 
-        return Option::fromArraysValue($directions, $action)->map(static function (string $direction) use ($parts, $action): string {
+        return Option::fromArraysValue(
+            $directions,
+            $action,
+        )->map(static function (string $direction) use ($parts, $action): string {
             $past = self::PAST_TENSES[$action];
             $object = self::oneOf(array_last($parts));
             $holder = self::oneOf(implode(' ', array_slice($parts, 0, -2)));

@@ -26,7 +26,10 @@ final class RecordActorPresenceTest extends EngineTestCase
             'is_online' => true,
         ]);
 
-        $this->assertRaised(ActorPresenceUpdated::class, fn (ActorPresenceUpdated $updated): bool => $updated->actorId === $actorId && $updated->isOnline);
+        $this->assertRaised(
+            ActorPresenceUpdated::class,
+            fn (ActorPresenceUpdated $updated): bool => $updated->actorId === $actorId && $updated->isOnline,
+        );
     }
 
     public function test_a_later_sign_moves_the_time_on_without_raising_the_actor_online_again(): void

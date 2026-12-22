@@ -44,7 +44,8 @@ final class OptionTernaryReader
             return false;
         }
 
-        $isPair = self::isSomeThenNone($ternary->if, $ternary->else) || self::isSomeThenNone($ternary->else, $ternary->if);
+        $isPair = self::isSomeThenNone($ternary->if, $ternary->else)
+            || self::isSomeThenNone($ternary->else, $ternary->if);
 
         return $isPair && ! self::testsValueType($ternary);
     }

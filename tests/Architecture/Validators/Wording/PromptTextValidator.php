@@ -199,7 +199,10 @@ final readonly class PromptTextValidator extends CodeValidator
             return false;
         }
 
-        $isNotice = array_any($class->implements, static fn (Name $name): bool => $name->toString() === AgentNotice::class);
+        $isNotice = array_any(
+            $class->implements,
+            static fn (Name $name): bool => $name->toString() === AgentNotice::class,
+        );
 
         return $isNotice || str_contains((string) $class->namespacedName, '\\States\\');
     }

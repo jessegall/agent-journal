@@ -227,10 +227,12 @@ final readonly class RawReflectionScan extends CodeValidator
                     default => [],
                 }),
             ),
-            $node instanceof Expr\StaticCall && $node->class instanceof Name && $node->name instanceof Identifier => array_map(
-                fn (string $name) => self::finding($node, "{$name}::{$node->name->toString()}()", self::INSTANTIATION_HINT),
-                self::natives([$node->class->toString()]),
-            ),
+            $node instanceof Expr\StaticCall
+                && $node->class instanceof Name
+                && $node->name instanceof Identifier => array_map(
+                    fn (string $name) => self::finding($node, "{$name}::{$node->name->toString()}()", self::INSTANTIATION_HINT),
+                    self::natives([$node->class->toString()]),
+                ),
             $node instanceof Expr\FuncCall => $this->functionFindings($node),
             $node instanceof Expr\Instanceof_ => $this->instanceofFindings($node),
             $node instanceof Expr\MethodCall, $node instanceof Expr\NullsafeMethodCall => $this->methodFindings($node),

@@ -161,7 +161,10 @@ final readonly class ReadTimeTypeTestScan extends CodeValidator
             {
                 $locations = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ReadTimeTypeTestScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    ReadTimeTypeTestScan::class,
+                    $folders,
+                ) as $path => $results) {
                     foreach ($results as $result) {
                         $locations[] = str_replace(base_path().'/', '', $path).":{$result['line']}";
                     }

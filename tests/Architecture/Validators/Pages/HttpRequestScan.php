@@ -419,7 +419,10 @@ final readonly class HttpRequestScan extends CodeValidator
 
                 $folders = [app_path(), ...DomainFileReader::domainCode()];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(HttpRequestScan::class, $folders) as $path => $requests) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    HttpRequestScan::class,
+                    $folders,
+                ) as $path => $requests) {
                     $requestsByFile[substr($path, strlen(base_path()) + 1)] = $requests;
                 }
 

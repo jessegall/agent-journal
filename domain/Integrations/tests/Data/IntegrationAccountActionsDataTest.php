@@ -21,6 +21,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
 
     public function test_a_connected_account_offers_approve_reads_and_clone_and_disconnect_last_naming_who_it_is_for(): void
     {
+        $this->fakeSecrets();
         $this->fakeGithub();
 
         $actor = $this->actor();
@@ -38,6 +39,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
 
     public function test_a_removed_service_leaves_the_account_visible_and_disconnectable_but_unused(): void
     {
+        $this->fakeSecrets();
         $this->fakeGithub();
 
         $account = IntegrationAccount::query()->findOrFail($this->connectedAccount($this->actor())->id);
@@ -55,6 +57,7 @@ final class IntegrationAccountActionsDataTest extends EngineTestCase
 
     public function test_the_owner_alone_is_offered_to_approve_and_disconnect(): void
     {
+        $this->fakeSecrets();
         $this->fakeGithub();
 
         $owner = $this->actor();

@@ -23,7 +23,12 @@ use Domain\Core\Inboxes\Models\Inbox;
  */
 final readonly class CommentAudienceReader
 {
-    public function __construct(private RecordTypeRegistry $records, private AgentsApi $agents, private InboxesApi $inboxes, private LinkReader $links) {}
+    public function __construct(
+        private RecordTypeRegistry $records,
+        private AgentsApi $agents,
+        private InboxesApi $inboxes,
+        private LinkReader $links,
+    ) {}
 
     /**
      * The actor ids of the agents a comment on the record is for: the one it belongs to first, then those that work on it

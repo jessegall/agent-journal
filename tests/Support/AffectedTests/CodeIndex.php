@@ -128,7 +128,9 @@ final readonly class CodeIndex
      */
     public function usersOf(array $names): array
     {
-        return array_values(array_unique(array_merge([], ...array_map(fn (string $name): array => $this->users[$name] ?? [], $names))));
+        return array_values(
+            array_unique(array_merge([], ...array_map(fn (string $name): array => $this->users[$name] ?? [], $names))),
+        );
     }
 
     /**

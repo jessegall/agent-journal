@@ -119,7 +119,11 @@ abstract class RecordEditorPageLayout extends EditorPageLayout
             ->authorTime($authorTime)
             ->saveHref(Option::when(
                 ! $this->isLocked(),
-                fn (): string => ReaderActionAddress::of($this->commands()->update, $text->id, ReaderActionAddress::QUIET),
+                fn (): string => ReaderActionAddress::of(
+                    $this->commands()->update,
+                    $text->id,
+                    ReaderActionAddress::QUIET,
+                ),
             ))
             ->filesHref(route('texts.files.add', [$reference->type, $reference->id]))
             ->contextMenu(RecordMenu::referenceOf($text))

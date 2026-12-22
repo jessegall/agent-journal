@@ -63,7 +63,9 @@ final class KeptConnection implements DriverConnection
 
         $this->hasSaidOpen = true;
 
-        return $line->filter(static fn (string $said): bool => $said === self::OPEN_LINE)->isDefined() ? $this->connection->readLine() : $line;
+        return $line->filter(static fn (string $said): bool => $said === self::OPEN_LINE)->isDefined()
+            ? $this->connection->readLine()
+            : $line;
     }
 
     /**

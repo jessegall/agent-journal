@@ -45,7 +45,9 @@ final readonly class ChatMenu implements LazyMenu
 
         return Option::fromValue(
             $this->inboxes->findMany($filters->only($request->subject))->first(),
-        )->filter(fn (InboxContract $chat): bool => $this->policy->view($chat->id))->map($this->menuOf(?, $request->actor));
+        )->filter(
+            fn (InboxContract $chat): bool => $this->policy->view($chat->id),
+        )->map($this->menuOf(?, $request->actor));
     }
 
     /**

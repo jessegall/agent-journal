@@ -122,7 +122,10 @@ final class RunTextControllerTest extends EngineTestCase
         $this->report('second', 0, 'Then I send it.')->assertNoContent();
 
         $moment = '';
-        $texts->writeUnwritten($this->origin, static function (array $unwritten, Option $writtenAt) use (&$moment): bool {
+        $texts->writeUnwritten($this->origin, static function (
+            array $unwritten,
+            Option $writtenAt,
+        ) use (&$moment): bool {
             $moment = $writtenAt->map(static fn (CarbonImmutable $at): string => $at->toIso8601String())->getOrElse('');
 
             return true;

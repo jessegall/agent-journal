@@ -122,7 +122,9 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $first = $this->entriesOf($chatId);
         $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE * 3, 'New');
-        $stillUnread = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($chatId)->unreadBy($viewer));
+        $stillUnread = $this->domain(InboxesApi::class)->findMessages(
+            MessageFilters::inInbox($chatId)->unreadBy($viewer),
+        );
 
         $this->assertTrue($first['isAtEnd']);
         $this->assertSame(end($lastUnread), end($first['items'])['text']);

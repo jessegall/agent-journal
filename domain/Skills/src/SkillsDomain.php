@@ -101,7 +101,14 @@ use Override;
         SkillDetailsPage::class,
         SkillRevisionPage::class,
     ],
-    extensions: [SkillOverviewSection::class, ReadSkillMark::class, LoadedSkillMark::class, SkillFileSource::class, WriteShippedSkills::class, ReplacedSkillPreviewExtension::class],
+    extensions: [
+        SkillOverviewSection::class,
+        ReadSkillMark::class,
+        LoadedSkillMark::class,
+        SkillFileSource::class,
+        WriteShippedSkills::class,
+        ReplacedSkillPreviewExtension::class,
+    ],
 )]
 final readonly class SkillsDomain implements Domain
 {
@@ -129,7 +136,10 @@ final readonly class SkillsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [HookCalled::class => [MarkLoadedSkill::class, ReadLoadedSkill::class], UserCreated::class => [AddShippedSkills::class]];
+        return [
+            HookCalled::class => [MarkLoadedSkill::class, ReadLoadedSkill::class],
+            UserCreated::class => [AddShippedSkills::class],
+        ];
     }
 
     #[Override]

@@ -157,7 +157,9 @@ final class SubagentProgressReaderTest extends EngineTestCase
     private function startToolRun(AgentResource $agent, string $inboxId, string $file): void
     {
         $token = DriverRun::hashOf($file);
-        $run = $this->dispatch(new CreateDriverRunCommand($agent->actorId(), $inboxId, $token, StreamJsonDriver::class));
+        $run = $this->dispatch(
+            new CreateDriverRunCommand($agent->actorId(), $inboxId, $token, StreamJsonDriver::class),
+        );
         $call = new HookCall('PreToolUse', [], ToolType::Read, toolName: new Some('Read'), toolSummary: new Some($file));
 
         $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));

@@ -163,7 +163,9 @@ final readonly class Settings implements Contracts\Settings
     private function dataOf(SettingDeclaration $declaration): SettingData
     {
         $stored = $this->stored->find($declaration->key);
-        $value = $stored->map(static fn (SettingValue $setting): mixed => $setting->value)->getOrElse($declaration->default);
+        $value = $stored->map(
+            static fn (SettingValue $setting): mixed => $setting->value,
+        )->getOrElse($declaration->default);
 
         return SettingData::ofDeclaration($declaration, $value, $stored->isDefined());
     }

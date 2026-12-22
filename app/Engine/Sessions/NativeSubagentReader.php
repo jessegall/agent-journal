@@ -85,7 +85,9 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
 
         return $changes
             ->groupBy('driver_run_id')
-            ->flatMap(static fn (Collection $made): array => $made->firstOrFail()->root->projectFileChangesOfSubagent($made))
+            ->flatMap(
+                static fn (Collection $made): array => $made->firstOrFail()->root->projectFileChangesOfSubagent($made),
+            )
             ->values()
             ->all();
     }

@@ -31,7 +31,9 @@ final readonly class SwitchPluginOnHandler extends CommandHandler
     ): ProjectPlugin {
         OwnerOnly::assert($actor);
 
-        if ($this->projects->findMany(ProjectFilters::holdingCheckout($command->checkoutId)->only($command->projectId))->isEmpty()) {
+        if ($this->projects->findMany(
+            ProjectFilters::holdingCheckout($command->checkoutId)->only($command->projectId),
+        )->isEmpty()) {
             throw PluginRefused::checkoutElsewhere();
         }
 

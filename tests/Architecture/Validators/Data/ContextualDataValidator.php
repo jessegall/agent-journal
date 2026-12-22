@@ -75,7 +75,9 @@ final readonly class ContextualDataValidator extends CodeValidator
     {
         $reflector = $file->reflectorOf($name);
 
-        return $reflector->isDefined() && $reflector->get()->hasProperty(self::MARK_PROPERTY) && ! $reflector->get()->implements(Contextual::class);
+        return $reflector->isDefined()
+            && $reflector->get()->hasProperty(self::MARK_PROPERTY)
+            && ! $reflector->get()->implements(Contextual::class);
     }
 
     // ----------[ Tests ]----------

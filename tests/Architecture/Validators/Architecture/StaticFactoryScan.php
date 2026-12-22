@@ -167,7 +167,10 @@ final readonly class StaticFactoryScan extends CodeValidator
             }
         }
 
-        usort($calls, fn (Expr\StaticCall $left, Expr\StaticCall $right) => $left->getStartFilePos() <=> $right->getStartFilePos());
+        usort(
+            $calls,
+            fn (Expr\StaticCall $left, Expr\StaticCall $right) => $left->getStartFilePos() <=> $right->getStartFilePos(),
+        );
 
         return $calls;
     }
@@ -308,7 +311,10 @@ final readonly class StaticFactoryScan extends CodeValidator
 
                 $lines = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(StaticFactoryScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    StaticFactoryScan::class,
+                    $folders,
+                ) as $path => $results) {
                     foreach ($results as $result) {
                         if ($result['reason'] === $reason) {
                             $lines[] = substr($path, strlen(base_path()) + 1).":{$result['line']} {$result['call']}";

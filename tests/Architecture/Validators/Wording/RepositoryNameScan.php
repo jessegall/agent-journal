@@ -122,7 +122,10 @@ final readonly class RepositoryNameScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(RepositoryNameScan::class, $folders) as $path => $names) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    RepositoryNameScan::class,
+                    $folders,
+                ) as $path => $names) {
                     $relative = str_replace(base_path().'/', '', $path);
 
                     if (self::namesGitRepository($relative)) {

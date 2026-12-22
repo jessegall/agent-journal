@@ -47,8 +47,13 @@ final class ModelAccessorReader
      * @param  list<string>  $followed  the methods of the model already followed, so a loop of calls ends
      * @return bool
      */
-    private static function readsItems(string $source, string $class, Class_ $model, ClassMethod $method, array $followed): bool
-    {
+    private static function readsItems(
+        string $source,
+        string $class,
+        Class_ $model,
+        ClassMethod $method,
+        array $followed,
+    ): bool {
         $body = substr($source, $method->getStartFilePos(), $method->getEndFilePos() + 1 - $method->getStartFilePos());
 
         if (preg_match(self::ITEM_READS, $body) === 1) {
@@ -61,7 +66,12 @@ final class ModelAccessorReader
             $called = $call->class instanceof Node\Name ? self::importedName($source, $call->class->toString()) : '';
             $isNaming = $call->name instanceof Node\Identifier && in_array($call->name->toString(), self::NAMING_STATICS, true);
 
-            if (! $isNaming && $called !== $class && Reflector::exists($called) && Reflector::of($called)->isSubclassOf(Model::class)) {
+            if (
+                ! $isNaming
+                && $called !== $class
+                && Reflector::exists($called)
+                && Reflector::of($called)->isSubclassOf(Model::class)
+            ) {
                 return true;
             }
         }
@@ -194,7 +204,10 @@ final class ModelAccessorReader
                 $faults[] = "{$method->getStartLine()}\taccessor {$name} reads rows";
             }
 
-            if (ModelSectionReader::isAccessor($method) && ! self::givesAccessorValue($source, self::accessorTypeOf($method))) {
+            if (
+                ModelSectionReader::isAccessor($method)
+                && ! self::givesAccessorValue($source, self::accessorTypeOf($method))
+            ) {
                 $faults[] = "{$method->getStartLine()}\taccessor {$name} gives ".self::accessorTypeOf($method)
                     .'; an accessor gives a string, int, float, backed enum or object, so make a yes or no a predicate';
             }

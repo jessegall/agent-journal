@@ -161,7 +161,9 @@ final readonly class MenuActionParityValidator extends CodeValidator
     {
         $reflector = $file->reflectorOf($name);
 
-        return $reflector->isDefined() && $reflector->get()->isSubclassOf(MenuActionData::class) && ! $reflector->get()->isAbstract();
+        return $reflector->isDefined()
+            && $reflector->get()->isSubclassOf(MenuActionData::class)
+            && ! $reflector->get()->isAbstract();
     }
 
     /**

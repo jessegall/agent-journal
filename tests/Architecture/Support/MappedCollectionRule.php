@@ -29,7 +29,9 @@ final class MappedCollectionRule
     public static function in(array $folders): array
     {
         $findings = CodeValidatorRegistry::findings(MappedCollectionScan::class, DomainFileReader::in($folders));
-        $locations = array_values(array_map(self::locationOf(...), array_filter($findings, self::fillsCollection(...))));
+        $locations = array_values(
+            array_map(self::locationOf(...), array_filter($findings, self::fillsCollection(...))),
+        );
         $locations = array_values(array_unique($locations));
 
         sort($locations);

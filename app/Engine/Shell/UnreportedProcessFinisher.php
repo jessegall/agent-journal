@@ -32,7 +32,11 @@ final readonly class UnreportedProcessFinisher
      */
     private const string CURSOR_KEY = 'unreported-processes:cursor';
 
-    public function __construct(private DriverRegistry $drivers, private CommandBus $commands, private Repository $cache) {}
+    public function __construct(
+        private DriverRegistry $drivers,
+        private CommandBus $commands,
+        private Repository $cache,
+    ) {}
 
     /**
      * Finishes each process that ended, with its code and what it printed.

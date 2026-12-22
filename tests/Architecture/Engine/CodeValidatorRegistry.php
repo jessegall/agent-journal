@@ -985,7 +985,10 @@ final class CodeValidatorRegistry
         foreach ($rule->paths() as $path) {
             $folder = rtrim($path, '/').'/';
 
-            if (array_any($named, static fn (string $file): bool => $file === $path || str_starts_with($file, $folder))) {
+            if (array_any(
+                $named,
+                static fn (string $file): bool => $file === $path || str_starts_with($file, $folder),
+            )) {
                 return true;
             }
         }

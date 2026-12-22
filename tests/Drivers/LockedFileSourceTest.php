@@ -42,7 +42,10 @@ final class LockedFileSourceTest extends EngineTestCase
 
         $path = $this->path();
 
-        $this->assertThrows(fn () => $this->app->make(LockedFileSource::class)->fetch($this->lockedFile(), $path), LockedFileMismatch::class);
+        $this->assertThrows(
+            fn () => $this->app->make(LockedFileSource::class)->fetch($this->lockedFile(), $path),
+            LockedFileMismatch::class,
+        );
         $this->assertFileDoesNotExist($path);
     }
 

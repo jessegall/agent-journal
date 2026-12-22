@@ -71,7 +71,10 @@ final readonly class KeptDriverDigest
     private function loginOf(DriverProcessOptions $start): string
     {
         return $start->accountId
-            ->map(fn (string $accountId): string => $this->logins->loginPathOf($accountId, $this->providers->of($start->driver)))
+            ->map(fn (string $accountId): string => $this->logins->loginPathOf(
+                $accountId,
+                $this->providers->of($start->driver),
+            ))
             ->filter($this->files->isFile(...))
             ->map(static fn (string $path): string => (string) hash_file('sha256', $path))
             ->getOrElse('');

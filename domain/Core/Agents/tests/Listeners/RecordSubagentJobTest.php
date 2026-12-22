@@ -42,7 +42,9 @@ final class RecordSubagentJobTest extends EngineTestCase
         $this->assertSame(SubagentMessageType::Job, $job->type);
         $this->assertSame([$child->id, $briefId], [$job->agent_id, $job->message_id->get()]);
 
-        $content = $this->domain(AgentsApi::class)->findSubagentMessages(SubagentMessageFilters::all()->only([$job->id]))[$job->id];
+        $content = $this->domain(AgentsApi::class)->findSubagentMessages(
+            SubagentMessageFilters::all()->only([$job->id]),
+        )[$job->id];
 
         $this->assertSame('Read the routes.', $content->text->get());
     }

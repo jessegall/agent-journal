@@ -223,7 +223,10 @@ final readonly class ToolCommandValidator extends CodeValidator
         }
 
         foreach (ParsedFile::reflectionOf($command)->constructor() as $constructor) {
-            return array_map(static fn (ReflectedParameter $parameter): string => $parameter->name(), $constructor->parameters());
+            return array_map(
+                static fn (ReflectedParameter $parameter): string => $parameter->name(),
+                $constructor->parameters(),
+            );
         }
 
         return [];

@@ -60,7 +60,8 @@ final readonly class BoxAgentMessage
      */
     private function isShownAsSubagent(string $inboxId): bool
     {
-        return $this->agents->findMany(AgentFilters::givenWorkIn($inboxId))->isNotEmpty() && ChatMark::query()->messageBoxesOf($inboxId)->doesntExist();
+        return $this->agents->findMany(AgentFilters::givenWorkIn($inboxId))->isNotEmpty()
+            && ChatMark::query()->messageBoxesOf($inboxId)->doesntExist();
     }
 
     /**
@@ -107,7 +108,9 @@ final readonly class BoxAgentMessage
         $isWriter = $agent->actorId() === $created->writerId;
 
         $working = $this->currentInbox->id()
-            ->filter(fn (string $inboxId): bool => $isWriter && $this->hasUser($this->inboxes->memberActorIds($inboxId)));
+            ->filter(
+                fn (string $inboxId): bool => $isWriter && $this->hasUser($this->inboxes->memberActorIds($inboxId)),
+            );
 
         if ($working->isDefined()) {
             return $working;

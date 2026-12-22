@@ -103,7 +103,10 @@ final class HandedReadReader
      */
     private static function isReadBeyondHanding(ClassMethod $method, HandedRead $read): bool
     {
-        $uses = NodeIndex::find($method->stmts ?? [], static fn (Node $node): bool => $node instanceof Variable && $node->name === $read->variable);
+        $uses = NodeIndex::find(
+            $method->stmts ?? [],
+            static fn (Node $node): bool => $node instanceof Variable && $node->name === $read->variable,
+        );
 
         return count($uses) > 2;
     }
@@ -130,7 +133,11 @@ final class HandedReadReader
     public static function argumentOf(MethodCall|StaticCall $call, string $variable): int|null
     {
         foreach ($call->args as $position => $argument) {
-            if ($argument instanceof Arg && $argument->value instanceof Variable && $argument->value->name === $variable) {
+            if (
+                $argument instanceof Arg
+                && $argument->value instanceof Variable
+                && $argument->value->name === $variable
+            ) {
                 return $position;
             }
         }

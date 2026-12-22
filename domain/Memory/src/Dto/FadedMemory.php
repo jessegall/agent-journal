@@ -36,6 +36,12 @@ final readonly class FadedMemory
      */
     public static function fromMemory(Memory $memory): self
     {
-        return new self($memory->id, $memory->number, $memory->text, $memory->weight, $memory->status->is(MemoryStatus::Faded));
+        return new self(
+            $memory->id,
+            $memory->number,
+            $memory->text,
+            $memory->weight,
+            $memory->status->is(MemoryStatus::Faded),
+        );
     }
 }

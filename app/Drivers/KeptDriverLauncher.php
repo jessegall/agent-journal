@@ -173,7 +173,9 @@ final readonly class KeptDriverLauncher
      */
     private static function isOpen(SocketConnection $connection): bool
     {
-        return $connection->readLine()->filter(static fn (string $line): bool => $line === KeptConnection::OPEN_LINE)->isDefined();
+        return $connection->readLine()->filter(
+            static fn (string $line): bool => $line === KeptConnection::OPEN_LINE,
+        )->isDefined();
     }
 
     /**

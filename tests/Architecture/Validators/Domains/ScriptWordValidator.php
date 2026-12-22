@@ -273,7 +273,9 @@ final readonly class ScriptWordValidator extends CodeValidator
         $faults = [];
 
         foreach ($values === null ? [] : self::classesNamedIn($values) as $named) {
-            $properties = $file->reflectorOf($named)->map(static fn ($reflector): array => $reflector->properties())->getOrElse([]);
+            $properties = $file->reflectorOf($named)->map(
+                static fn ($reflector): array => $reflector->properties(),
+            )->getOrElse([]);
 
             foreach ($properties as $property) {
                 $faults = [...$faults, ...self::faultsOfValue($file, $named, $property, $name)];
@@ -305,8 +307,12 @@ final readonly class ScriptWordValidator extends CodeValidator
      * @param  string  $trigger
      * @return list<Fact>
      */
-    private static function faultsOfValue(ParsedFile $file, string $values, ReflectedProperty $property, string $trigger): array
-    {
+    private static function faultsOfValue(
+        ParsedFile $file,
+        string $values,
+        ReflectedProperty $property,
+        string $trigger,
+    ): array {
         $faults = [];
         $where = class_basename($values)."::\${$property->name()}";
         $type = $property->namedType()->getOrElse('mixed');
@@ -333,7 +339,8 @@ final readonly class ScriptWordValidator extends CodeValidator
 
         $reflector = $file->reflectorOf($type);
 
-        return $reflector->isDefined() && ($reflector->get()->isEnum() || $reflector->get()->isSubclassOf(JournalDto::class));
+        return $reflector->isDefined()
+            && ($reflector->get()->isEnum() || $reflector->get()->isSubclassOf(JournalDto::class));
     }
 
     /**

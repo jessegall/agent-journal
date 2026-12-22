@@ -106,7 +106,9 @@ final readonly class ConstructorShapeScan extends CodeValidator
             && $node->class instanceof Node\Name
             && in_array($node->class->toString(), ['self', 'static', $class], true);
 
-        $isMakingRead = self::isStaticReadOfClass($node) && $node instanceof Expr\StaticCall && $node->name instanceof Node\Identifier
+        $isMakingRead = self::isStaticReadOfClass($node)
+            && $node instanceof Expr\StaticCall
+            && $node->name instanceof Node\Identifier
             && $node->name->toString() !== 'query';
 
         return $isNewOfClass || $isMakingRead || self::isInsertIfAbsent($node);
@@ -328,7 +330,10 @@ final readonly class ConstructorShapeScan extends CodeValidator
             {
                 $findings = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ConstructorShapeScan::class, $folders) as $path => $faults) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    ConstructorShapeScan::class,
+                    $folders,
+                ) as $path => $faults) {
                     if (! str_contains($path, self::MODELS)) {
                         continue;
                     }

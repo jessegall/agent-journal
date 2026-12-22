@@ -79,7 +79,10 @@ final readonly class MarkToolUse
         foreach ($chat->filter(static fn (): bool => $isToolRequest) as $inboxId) {
             if ($call->decision->is(HookDecision::Deny)) {
                 $this->markRefusal($inboxId, $call, $toolName);
-            } elseif ($call->loadedSkill->isEmpty() && ! $call->isSubagentRequest && $this->isShownAtRequest($call, $toolName)) {
+            } elseif ($call->loadedSkill->isEmpty() && ! $call->isSubagentRequest && $this->isShownAtRequest(
+                $call,
+                $toolName,
+            )) {
                 $this->markRequest($inboxId, $call, $toolName);
             }
         }

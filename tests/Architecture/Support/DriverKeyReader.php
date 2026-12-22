@@ -58,7 +58,9 @@ final class DriverKeyReader
 
         $strings = NodeIndex::findInstanceOf($statements, String_::class);
 
-        return array_values(array_filter($strings, static fn (String_ $string): bool => ! self::isInside($string, $declarations)));
+        return array_values(
+            array_filter($strings, static fn (String_ $string): bool => ! self::isInside($string, $declarations)),
+        );
     }
 
     /**
@@ -118,6 +120,9 @@ final class DriverKeyReader
     {
         $line = $string->getStartLine();
 
-        return array_any($methods, static fn (ClassMethod $method): bool => $line >= $method->getStartLine() && $line <= $method->getEndLine());
+        return array_any(
+            $methods,
+            static fn (ClassMethod $method): bool => $line >= $method->getStartLine() && $line <= $method->getEndLine(),
+        );
     }
 }

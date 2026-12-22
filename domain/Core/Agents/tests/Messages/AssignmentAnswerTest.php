@@ -28,7 +28,10 @@ final class AssignmentAnswerTest extends EngineTestCase
         $this->report($child, $inboxId);
 
         $this->assertDatabaseHas('messages', ['body' => 'Both are fine.', 'replies_to_message_id' => $newest]);
-        Queue::assertPushed(ReplyToMessage::class, static fn (ReplyToMessage $job): bool => $job->actorId === $parent->actorId);
+        Queue::assertPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $job): bool => $job->actorId === $parent->actorId,
+        );
     }
 
     public function test_what_the_parent_writes_there_answers_nothing(): void

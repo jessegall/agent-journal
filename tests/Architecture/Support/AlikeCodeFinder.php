@@ -38,7 +38,10 @@ final readonly class AlikeCodeFinder
      */
     public static function stepsOf(Node|array $code): array
     {
-        $nodes = NodeIndex::find($code, static fn (Node $node): bool => ! $node instanceof Name && ! $node instanceof Identifier);
+        $nodes = NodeIndex::find(
+            $code,
+            static fn (Node $node): bool => ! $node instanceof Name && ! $node instanceof Identifier,
+        );
 
         return array_map(static fn (Node $node): int => crc32($node->getType().self::calledNameOf($node)), $nodes);
     }
@@ -65,7 +68,10 @@ final readonly class AlikeCodeFinder
             }
         }
 
-        return array_map(static fn (array $group): array => array_map(static fn (int $index): array => $shapes[$index], $group), $groups);
+        return array_map(
+            static fn (array $group): array => array_map(static fn (int $index): array => $shapes[$index], $group),
+            $groups,
+        );
     }
 
     /**

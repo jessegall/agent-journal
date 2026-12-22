@@ -71,7 +71,12 @@ use Override;
         ChatDocumentsPage::class,
         ChatDocumentPage::class,
     ],
-    extensions: [DocumentCard::class, CreatedDocumentMark::class, ChatDocumentSource::class, DocumentPanelItemSource::class],
+    extensions: [
+        DocumentCard::class,
+        CreatedDocumentMark::class,
+        ChatDocumentSource::class,
+        DocumentPanelItemSource::class,
+    ],
 )]
 final readonly class DocumentsDomain implements Domain
 {

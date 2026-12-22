@@ -197,7 +197,8 @@ final readonly class TestedFallbackValidator extends CodeValidator
         return match (true) {
             $one instanceof String_ && $other instanceof String_ => $one->value === $other->value,
             $one instanceof Int_ && $other instanceof Int_ => $one->value === $other->value,
-            $one instanceof ConstFetch && $other instanceof ConstFetch => $one->name->toLowerString() === $other->name->toLowerString(),
+            $one instanceof ConstFetch
+                && $other instanceof ConstFetch => $one->name->toLowerString() === $other->name->toLowerString(),
             $one instanceof Array_ && $other instanceof Array_ => $one->items === [] && $other->items === [],
             default => false,
         };

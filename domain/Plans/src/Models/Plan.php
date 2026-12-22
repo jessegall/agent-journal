@@ -433,7 +433,11 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
             $this->assertIsWritten();
         }
 
-        if ($data->status instanceof PlanStatus && ! $this->status->isEnded() && ! $this->status->leadsTo($data->status)) {
+        if (
+            $data->status instanceof PlanStatus
+            && ! $this->status->isEnded()
+            && ! $this->status->leadsTo($data->status)
+        ) {
             throw PlanRefused::noSuchStep($this->number, $this->status->label(), $data->status->label());
         }
     }

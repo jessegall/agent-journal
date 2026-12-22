@@ -249,10 +249,15 @@ final readonly class UnpackedObjectValidator extends CodeValidator
      * @param  list<int>  $positions
      * @return bool
      */
-    private static function readsSameProperties(MethodCall|StaticCall $first, MethodCall|StaticCall $second, array $positions): bool
-    {
+    private static function readsSameProperties(
+        MethodCall|StaticCall $first,
+        MethodCall|StaticCall $second,
+        array $positions,
+    ): bool {
         foreach ($positions as $position) {
-            if (self::propertiesOf($first->getArgs()[$position]->value) !== self::propertiesOf($second->getArgs()[$position]->value)) {
+            if (self::propertiesOf($first->getArgs()[$position]->value) !== self::propertiesOf(
+                $second->getArgs()[$position]->value,
+            )) {
                 return false;
             }
         }

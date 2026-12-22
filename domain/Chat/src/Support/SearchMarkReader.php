@@ -49,7 +49,12 @@ final readonly class SearchMarkReader
         $input = json_decode($call->input, true);
         $words = $input['words'] ?? '';
 
-        if ($call->hasFailed || ! is_string($words) || Option::fromValue(trim($words))->isEmpty() || ! MessageKeyFilter::allows($words)) {
+        if (
+            $call->hasFailed
+            || ! is_string($words)
+            || Option::fromValue(trim($words))->isEmpty()
+            || ! MessageKeyFilter::allows($words)
+        ) {
             return new None();
         }
 

@@ -42,7 +42,9 @@ final class ReconnectTerminalChatTest extends EngineTestCase
         $published = AgentPublication::query()->forActors([$chat->agent_actor_id])->firstOrFail()->requested_number;
         $run = $this->dispatch(self::reconnectOf($chat, 1));
         $again = $chat->fresh();
-        $publishedAgain = AgentPublication::query()->forActors([$chat->agent_actor_id])->firstOrFail()->requested_number;
+        $publishedAgain = AgentPublication::query()->forActors(
+            [$chat->agent_actor_id],
+        )->firstOrFail()->requested_number;
 
         $this->assertSame($published + 1, $publishedAgain, 'The agent gets its instructions as they are now.');
 

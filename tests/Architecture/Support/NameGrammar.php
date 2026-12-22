@@ -219,7 +219,11 @@ final class NameGrammar
 
         foreach ($names as $declared) {
             $reasons = array_filter([
-                self::forbiddenWordFault($declared, self::isTestSentence($declared) ? $forbiddenInProse : $forbidden, $allowedFolders),
+                self::forbiddenWordFault(
+                    $declared,
+                    self::isTestSentence($declared) ? $forbiddenInProse : $forbidden,
+                    $allowedFolders,
+                ),
                 self::typeWordFault($declared, $forbiddenInTypes),
                 self::segmentWordFault($declared, $segmentWords),
                 self::betterVerbFault($declared, $betterVerbs),

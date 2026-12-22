@@ -38,7 +38,9 @@ final readonly class TerminalAgentRunner implements AgentRunner
     {
         $this->agents->holdNotice($notice);
 
-        foreach (TerminalChat::query()->forAgent($notice->actorId())->option()->filter(self::canStartAgain(...)) as $chat) {
+        foreach (TerminalChat::query()->forAgent($notice->actorId())->option()->filter(
+            self::canStartAgain(...),
+        ) as $chat) {
             $this->commands->dispatch(new StartLocalSubagentAgainCommand($chat->id));
         }
     }
@@ -49,7 +51,9 @@ final readonly class TerminalAgentRunner implements AgentRunner
     private static function canStartAgain(TerminalChat $chat): bool
     {
         return ! $chat->isOpen() && $chat->parent_actor_id
-            ->filter(static fn (string $parentActorId): bool => TerminalChat::query()->forAgent($parentActorId)->connected()->exists())
+            ->filter(static fn (string $parentActorId): bool => TerminalChat::query()->forAgent(
+                $parentActorId,
+            )->connected()->exists())
             ->isDefined();
     }
 }

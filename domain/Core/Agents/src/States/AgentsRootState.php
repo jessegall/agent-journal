@@ -285,7 +285,9 @@ final class AgentsRootState extends ActorState
             ->forActorIds([$this->actorId])
             ->option()
             ->filterNot(static fn (Agent $agent): bool => $agent->isOnBranch($branch))
-            ->map(static fn (Agent $agent): RecordAgentBranchCommand => new RecordAgentBranchCommand($agent->id, $branch)));
+            ->map(
+                static fn (Agent $agent): RecordAgentBranchCommand => new RecordAgentBranchCommand($agent->id, $branch),
+            ));
 
         return [...$command];
     }

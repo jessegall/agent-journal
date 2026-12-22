@@ -222,7 +222,9 @@ final readonly class WrappedOptionValueValidator extends CodeValidator
      */
     private static function isOptionCast(Expr $cast): bool
     {
-        return $cast instanceof ClassConstFetch && $cast->class instanceof Name && $cast->class->getLast() === class_basename(OptionCast::class);
+        return $cast instanceof ClassConstFetch
+            && $cast->class instanceof Name
+            && $cast->class->getLast() === class_basename(OptionCast::class);
     }
 
     // ----------[ Tests ]----------

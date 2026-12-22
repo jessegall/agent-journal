@@ -99,7 +99,10 @@ final class JournalTest extends EngineTestCase
     public function test_a_model_keeps_the_name_of_its_record_type(): void
     {
         $journal = $this->journalOf(TestDomain::class);
-        $types = array_map(static fn (JournalClass $model): string => $model->recordType->get(), $journal->models()->all());
+        $types = array_map(
+            static fn (JournalClass $model): string => $model->recordType->get(),
+            $journal->models()->all(),
+        );
 
         $this->assertSame($types, array_keys(array_combine($types, $journal->models()->names())));
         $this->assertContains('box', $types);

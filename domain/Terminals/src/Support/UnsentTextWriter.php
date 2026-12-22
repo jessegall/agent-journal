@@ -60,7 +60,11 @@ final readonly class UnsentTextWriter implements MessagePreparation
 
             // A text that reached the journal after a later message still stands where the agent wrote it.
             $send = fn (): MessageHeader => $writtenAt
-                ->map(fn (CarbonImmutable $moment): MessageHeader => $this->inboxes->sendWritten($inboxId, $body, new Some($moment)))
+                ->map(fn (CarbonImmutable $moment): MessageHeader => $this->inboxes->sendWritten(
+                    $inboxId,
+                    $body,
+                    new Some($moment),
+                ))
                 ->getOrCall(fn (): MessageHeader => $this->inboxes->send($inboxId, $body));
 
             $this->current->actingAs($origin->actorId, $send);

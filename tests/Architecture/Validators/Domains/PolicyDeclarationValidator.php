@@ -133,7 +133,12 @@ final readonly class PolicyDeclarationValidator extends CodeValidator
     {
         [$model, $ability] = [$attribute->args[0]->value ?? null, $attribute->args[1]->value ?? null];
 
-        if (! $model instanceof ClassConstFetch || ! $ability instanceof ClassConstFetch || ! $model->class instanceof Name || ! $ability->name instanceof Identifier) {
+        if (
+            ! $model instanceof ClassConstFetch
+            || ! $ability instanceof ClassConstFetch
+            || ! $model->class instanceof Name
+            || ! $ability->name instanceof Identifier
+        ) {
             return 'a model and an ability';
         }
 

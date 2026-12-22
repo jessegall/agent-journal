@@ -22,7 +22,11 @@ use Override;
  */
 final readonly class UsersDataResolver implements PageResolver
 {
-    public function __construct(private CurrentActor $current, private JoinLink $links, private UserBelongingsReader $belongings) {}
+    public function __construct(
+        private CurrentActor $current,
+        private JoinLink $links,
+        private UserBelongingsReader $belongings,
+    ) {}
 
     /**
      * {@inheritDoc}

@@ -31,8 +31,13 @@ final class ChatStartData extends JournalData
     /**
      * The start of a chat whose first message is posted to the address.
      */
-    public static function postingTo(Actor $actor, string $url, string $title, string $purpose, string $placeholder): self
-    {
+    public static function postingTo(
+        Actor $actor,
+        string $url,
+        string $title,
+        string $purpose,
+        string $placeholder,
+    ): self {
         $hasAccount = Account::query()->held()->allowedFor($actor->actorId())->exists();
 
         $noAccount = __('chat.chat_start.no_account');

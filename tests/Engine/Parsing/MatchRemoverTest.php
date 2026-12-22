@@ -22,7 +22,10 @@ final class MatchRemoverTest extends EngineTestCase
         ];
 
         foreach ($samples as [$pattern, $text]) {
-            $this->assertSame((string) preg_replace($pattern, implode([]), $text), MatchRemover::remove($pattern, $text));
+            $this->assertSame(
+                (string) preg_replace($pattern, implode([]), $text),
+                MatchRemover::remove($pattern, $text),
+            );
         }
     }
 }

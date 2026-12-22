@@ -88,8 +88,12 @@ final readonly class ComparedValueScan extends CodeValidator
             $node instanceof Identical, $node instanceof NotIdentical,
             $node instanceof Equal, $node instanceof NotEqual => [$node->left, $node->right],
             $node instanceof Instanceof_ => [$node->class],
-            $node instanceof Switch_ => array_values(array_filter(array_map(fn (Node\Stmt\Case_ $case) => $case->cond, $node->cases))),
-            $node instanceof Match_ => array_merge(...array_map(fn (Node\MatchArm $arm) => $arm->conds ?? [], $node->arms)),
+            $node instanceof Switch_ => array_values(
+                array_filter(array_map(fn (Node\Stmt\Case_ $case) => $case->cond, $node->cases)),
+            ),
+            $node instanceof Match_ => array_merge(
+                ...array_map(fn (Node\MatchArm $arm) => $arm->conds ?? [], $node->arms),
+            ),
             $node instanceof FuncCall && $node->name instanceof Name && $node->name->toLowerString() === 'in_array' => self::listedIn($node),
             default => [],
         };
@@ -212,7 +216,10 @@ final readonly class ComparedValueScan extends CodeValidator
                 $owners = $this->driverOwners();
                 $validations = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ComparedValueScan::class, $folders) as $path => $values) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    ComparedValueScan::class,
+                    $folders,
+                ) as $path => $values) {
                     $others = array_filter($owners, fn (array $owner): bool => ! str_starts_with($path, $owner['folder'].'/'));
 
                     foreach ($values as $compared) {

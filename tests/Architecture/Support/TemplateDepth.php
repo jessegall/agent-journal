@@ -75,6 +75,8 @@ final readonly class TemplateDepth
      */
     private static function elementsOf(array $content): array
     {
-        return array_values(array_filter($content, static fn (VueElement|VueText $node): bool => $node instanceof VueElement));
+        return array_values(
+            array_filter($content, static fn (VueElement|VueText $node): bool => $node instanceof VueElement),
+        );
     }
 }

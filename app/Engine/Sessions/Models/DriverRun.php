@@ -578,7 +578,9 @@ final class DriverRun extends RootModel
             ->filter(fn (DriverRunHookCall $call): bool => $call->isMessageTo($this->subject));
 
         return $answer
-            ->filterNot(fn (DriverRunHookCall $call): bool => $this->hookCallsAfter($call->number)->forToolTypes(self::WORK_TYPES)->exists())
+            ->filterNot(fn (DriverRunHookCall $call): bool => $this->hookCallsAfter($call->number)->forToolTypes(
+                self::WORK_TYPES,
+            )->exists())
             ->isDefined();
     }
 
@@ -887,8 +889,10 @@ final class DriverRun extends RootModel
      * @param  Option<string>  $nativeSubagentKey
      * @return RecordFileChangesData
      */
-    public function withoutChangesOfOthers(RecordFileChangesData $data, Option $nativeSubagentKey): RecordFileChangesData
-    {
+    public function withoutChangesOfOthers(
+        RecordFileChangesData $data,
+        Option $nativeSubagentKey,
+    ): RecordFileChangesData {
         $request = $data->call->flatMap(fn (string $id): Option => $this->toolCallsWithDriverIds([$id])->option());
 
         foreach ($request as $call) {
@@ -1176,7 +1180,9 @@ final class DriverRun extends RootModel
             printed: $printed,
             workingFolder: $this->working_folder,
             webPages: $webPages,
-            finishedAt: $finishCall->flatMap(static fn (DriverRunHookCall $call): Option => Option::fromValue($call->created_at)),
+            finishedAt: $finishCall->flatMap(
+                static fn (DriverRunHookCall $call): Option => Option::fromValue($call->created_at),
+            ),
             purpose: $toolUse->purpose,
             isAboutFile: $toolUse->isAboutFile,
             hasFailed: $finish->map(static fn (HookToolUse $finished): bool => $finished->hasFailed)->getOrElse(false),

@@ -59,7 +59,10 @@ final class MethodBodyRunFinder
     {
         $statements = $method->stmts ?? [];
         $isPlain = array_all($statements, static fn (Stmt $statement): bool => $statement instanceof Expression);
-        $isByValue = array_all($method->params, static fn (Node\Param $parameter): bool => ! $parameter->byRef && ! $parameter->variadic);
+        $isByValue = array_all(
+            $method->params,
+            static fn (Node\Param $parameter): bool => ! $parameter->byRef && ! $parameter->variadic,
+        );
 
         return count($statements) >= self::FEWEST_STATEMENTS && $isPlain && $isByValue;
     }
@@ -87,7 +90,13 @@ final class MethodBodyRunFinder
                 $isWholeHost = $position === 0 && count($candidate) === count($statements);
 
                 if ($arguments !== null && ! $isWholeHost) {
-                    $runs[] = new MethodBodyRun($host->name->toString(), $candidate, $method->name->toString(), $method->isStatic(), $arguments);
+                    $runs[] = new MethodBodyRun(
+                        $host->name->toString(),
+                        $candidate,
+                        $method->name->toString(),
+                        $method->isStatic(),
+                        $arguments,
+                    );
 
                     $start += count($body) - 1;
                 }
@@ -187,7 +196,9 @@ final class MethodBodyRunFinder
         }
 
         if (is_array($pattern)) {
-            return is_array($node) && count($pattern) === count($node) && self::matchesAll($pattern, $node, $parameters, $bound, $uses);
+            return is_array($node)
+                && count($pattern) === count($node)
+                && self::matchesAll($pattern, $node, $parameters, $bound, $uses);
         }
 
         if (! $pattern instanceof Node) {
@@ -217,8 +228,13 @@ final class MethodBodyRunFinder
      * @param  array<string, int>  $uses
      * @return bool
      */
-    private static function matchesAll(array $patterns, array $nodes, array $parameters, array &$bound, array &$uses): bool
-    {
+    private static function matchesAll(
+        array $patterns,
+        array $nodes,
+        array $parameters,
+        array &$bound,
+        array &$uses,
+    ): bool {
         $nodes = array_values($nodes);
 
         foreach (array_values($patterns) as $index => $pattern) {

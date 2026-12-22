@@ -51,7 +51,10 @@ final class HookProtocolTest extends EngineTestCase
             'tool_name' => 'Bash',
         ], None::create());
 
-        $reply = $hooks->replyOf($call, new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_CLASSIFY_IT)));
+        $reply = $hooks->replyOf(
+            $call,
+            new HookResponse(HookDecision::Neutral, context: new Some(self::SAMPLE_CLASSIFY_IT)),
+        );
 
         $output = json_decode($reply['stdout'], true)['hookSpecificOutput'];
 

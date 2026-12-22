@@ -208,7 +208,9 @@ final readonly class MappedCollectionScan extends CodeValidator
     private static function isItemFactory(Expr $callback): bool
     {
         if ($callback instanceof StaticCall) {
-            return $callback->isPartialFunctionApplication() && $callback->class instanceof Name && self::isFactory($callback);
+            return $callback->isPartialFunctionApplication()
+                && $callback->class instanceof Name
+                && self::isFactory($callback);
         }
 
         if (! $callback instanceof ArrowFunction && ! $callback instanceof Closure) {

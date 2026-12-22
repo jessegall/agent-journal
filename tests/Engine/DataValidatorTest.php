@@ -19,7 +19,13 @@ final class DataValidatorTest extends TestDomainTestCase
         $validator = $this->app->make(DataValidator::class);
         $data = LabelBoxData::from(['label' => 'Summer']);
 
-        Validator::resolver(function ($translator, array $values, array $rules, array $messages, array $attributes) use (&$validations) {
+        Validator::resolver(function (
+            $translator,
+            array $values,
+            array $rules,
+            array $messages,
+            array $attributes,
+        ) use (&$validations) {
             $validations++;
 
             return new \Illuminate\Validation\Validator($translator, $values, $rules, $messages, $attributes);

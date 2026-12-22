@@ -55,7 +55,9 @@ final class DockerServiceTest extends EngineTestCase
 
         $printed = [];
 
-        $this->docker()->buildWithOutput($this->image(), $this->deadline(), static function (string $piece) use (&$printed): void {
+        $this->docker()->buildWithOutput($this->image(), $this->deadline(), static function (
+            string $piece,
+        ) use (&$printed): void {
             $printed[] = $piece;
         });
 

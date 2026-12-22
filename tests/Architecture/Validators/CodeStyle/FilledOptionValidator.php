@@ -230,7 +230,9 @@ final readonly class FilledOptionValidator extends CodeValidator
         }
 
         foreach (NodeIndex::findInstanceOf($statements, StaticCall::class) as $call) {
-            $isNamed = $call->class instanceof Name && $call->name instanceof Node\Identifier && ! $call->isPartialFunctionApplication();
+            $isNamed = $call->class instanceof Name
+                && $call->name instanceof Node\Identifier
+                && ! $call->isPartialFunctionApplication();
 
             if ($isNamed && ! in_array(strtolower($call->class->toString()), ['self', 'static', 'parent'], true)) {
                 $target = self::resolvedOf($call->class).'::'.strtolower($call->name->toString());

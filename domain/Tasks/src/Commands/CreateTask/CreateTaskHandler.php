@@ -27,7 +27,12 @@ use Generator;
 #[Handles(CreateTaskCommand::class)]
 final readonly class CreateTaskHandler extends CommandHandler
 {
-    public function __construct(private CurrentRun $run, private TaskReceivers $receivers, private TaskProjects $projects, private WorkingProjectReader $workingProjects) {}
+    public function __construct(
+        private CurrentRun $run,
+        private TaskReceivers $receivers,
+        private TaskProjects $projects,
+        private WorkingProjectReader $workingProjects,
+    ) {}
 
     /**
      * Creates the task with the next number for who is to have it, links it to the inbox its writer works in, to the messages it comes from and to what it names, and marks

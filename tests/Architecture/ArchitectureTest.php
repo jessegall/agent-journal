@@ -143,7 +143,9 @@ final class ArchitectureTest extends TestCase
 
         foreach ($cases as $case) {
             $ruleOfCase = $case->configuredValidator ?? $rule;
-            $found = $ruleOfCase->validate(CodeValidatorRegistry::findingsByFile($ruleOfCase, self::absolutePaths($case->paths)));
+            $found = $ruleOfCase->validate(
+                CodeValidatorRegistry::findingsByFile($ruleOfCase, self::absolutePaths($case->paths)),
+            );
 
             $this->assertEquals($case->expected, self::relative($found), "Fixture case {$case->name}");
             $this->assertToolFixes($case, $validator, $rule->fixingTool());

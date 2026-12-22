@@ -118,7 +118,10 @@ final readonly class BaselineScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(BaselineScan::class, $folders) as $path => $findings) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    BaselineScan::class,
+                    $folders,
+                ) as $path => $findings) {
                     foreach ($findings as $finding) {
                         $found[] = str_replace(base_path().'/', '', $path).':'.$finding['line'];
                     }

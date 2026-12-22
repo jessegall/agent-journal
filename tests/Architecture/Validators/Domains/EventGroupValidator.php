@@ -410,7 +410,9 @@ final readonly class EventGroupValidator extends CodeValidator
     {
         $reflection = ParsedFile::reflectionOf($type);
 
-        return $reflection->isSubclassOf(BusMessage::class) && ! $reflection->isSubclassOf(Command::class) && ! $reflection->is(Job::class);
+        return $reflection->isSubclassOf(BusMessage::class)
+            && ! $reflection->isSubclassOf(Command::class)
+            && ! $reflection->is(Job::class);
     }
 
     /**

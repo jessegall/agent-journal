@@ -34,7 +34,10 @@ final class StopProcessToolTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Stopped, $stopped->status);
         $this->assertSame('listening', $stopped->output->get());
-        $this->assertRaised(ShellSegmentStopped::class, fn (ShellSegmentStopped $ended): bool => $ended->segmentId === $process->id);
+        $this->assertRaised(
+            ShellSegmentStopped::class,
+            fn (ShellSegmentStopped $ended): bool => $ended->segmentId === $process->id,
+        );
     }
 
     public function test_a_process_that_ended_is_not_stopped_again(): void

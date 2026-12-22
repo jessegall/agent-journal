@@ -134,8 +134,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
     /**
      * Creates the subagent in the journal's containers, on the newest account of the chosen driver that the parent may use.
      */
-    private function startSubagent(AgentChoice $choice, DispatchAgentData $data, AgentContract $parent): StartedConversationData
-    {
+    private function startSubagent(
+        AgentChoice $choice,
+        DispatchAgentData $data,
+        AgentContract $parent,
+    ): StartedConversationData {
         $accounts = $this->agents->accountsFor($parent->actorId, $choice->driver);
 
         $account = Option::fromValue($accounts->first())
@@ -179,7 +182,9 @@ final readonly class DispatchAgentHandler extends CommandHandler
     {
         $gone = DelegationRefused::assignmentGone();
         $held = $this->projects->findMany(ProjectFilters::forAssignment($assignment->inboxId))->first();
-        $checkout = Option::fromValue($held)->map(static fn (ProjectContract $project): ProjectCheckoutContract => $project->checkout());
+        $checkout = Option::fromValue($held)->map(
+            static fn (ProjectContract $project): ProjectCheckoutContract => $project->checkout(),
+        );
         $found = $this->agents->findMany(AgentFilters::forActors($assignment->childActorId))->first();
         $child = Option::fromValue($found)->getOrThrow($gone);
 

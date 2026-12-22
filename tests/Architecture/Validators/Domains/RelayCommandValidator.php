@@ -137,7 +137,10 @@ final readonly class RelayCommandValidator extends CodeValidator
      */
     private static function isWork(Node $node): bool
     {
-        return $node instanceof MethodCall || $node instanceof StaticCall || $node instanceof FuncCall || $node instanceof New_;
+        return $node instanceof MethodCall
+            || $node instanceof StaticCall
+            || $node instanceof FuncCall
+            || $node instanceof New_;
     }
 
     /**

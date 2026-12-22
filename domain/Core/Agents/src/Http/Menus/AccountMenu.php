@@ -112,7 +112,9 @@ final readonly class AccountMenu implements LazyMenu
      */
     private static function consequenceOf(Account $account): string
     {
-        $accounts = Account::query()->heldFor($account->provider)->allowedFor($account->owner_actor_id)->newestFirst()->get();
+        $accounts = Account::query()->heldFor($account->provider)->allowedFor(
+            $account->owner_actor_id,
+        )->newestFirst()->get();
 
         return Option::fromValue($accounts->reject($account->is(...))->first())
             ->map(static fn (Account $next): string => __('agents.account.consequence_of', ['label' => $next->label]))

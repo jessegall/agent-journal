@@ -203,7 +203,9 @@ final class ClosingWordsState extends ActorState
             return '';
         }
 
-        $messages = $this->inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id)->last(self::SEARCHED_MESSAGES_LIMIT));
+        $messages = $this->inboxes->findMessages(
+            MessageFilters::inInbox($chat->inbox_id)->last(self::SEARCHED_MESSAGES_LIMIT),
+        );
         $bodies = $messages->values()
             ->filter(fn (MessageContract $message): bool => $message->actorId === $this->actorId)
             ->map(static fn (MessageContract $message): string => $message->body)
@@ -219,12 +221,16 @@ final class ClosingWordsState extends ActorState
      */
     private function isAnswerInChat(HookCall $call): bool
     {
-        $isMessage = $call->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...))->select(self::MESSAGE_TOOL);
+        $isMessage = $call->toolName->filter(
+            JournalTool::isNamed(...),
+        )->map(JournalTool::nameOf(...))->select(self::MESSAGE_TOOL);
         $target = $call->payload['tool_input']['to'] ?? null;
 
-        return $isMessage->isDefined() && is_string($target) && TerminalChat::query()->forAgent($this->actorId)->option()
-            ->filter(static fn (TerminalChat $chat): bool => str_contains($target, $chat->inbox_id))
-            ->isDefined();
+        return $isMessage->isDefined()
+            && is_string($target)
+            && TerminalChat::query()->forAgent($this->actorId)->option()
+                ->filter(static fn (TerminalChat $chat): bool => str_contains($target, $chat->inbox_id))
+                ->isDefined();
     }
 
     /**
@@ -320,7 +326,13 @@ final class ClosingWordsState extends ActorState
     private function writeOf(string $inboxId, string $words, bool $isTurnReply): Generator
     {
         foreach (self::partsOf($words) as $part) {
-            yield new CreateTerminalMessageCommand($this->actorId, $inboxId, CreateMessageData::new($part), [], $isTurnReply);
+            yield new CreateTerminalMessageCommand(
+                $this->actorId,
+                $inboxId,
+                CreateMessageData::new($part),
+                [],
+                $isTurnReply,
+            );
         }
 
         $this->closeTurn();

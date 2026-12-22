@@ -291,7 +291,9 @@ final class DockerDriverLauncherTest extends EngineTestCase
 
         $startedActorIds = [];
 
-        Event::listen(AgentContainerStarted::class, static function (AgentContainerStarted $started) use (&$startedActorIds): void {
+        Event::listen(AgentContainerStarted::class, static function (
+            AgentContainerStarted $started,
+        ) use (&$startedActorIds): void {
             $startedActorIds[] = $started->actorId;
         });
 

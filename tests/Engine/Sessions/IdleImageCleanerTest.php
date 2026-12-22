@@ -72,7 +72,9 @@ final class IdleImageCleanerTest extends EngineTestCase
     public function test_the_image_of_a_stopped_container_stays(): void
     {
         $image = $this->builtImage('old');
-        $container = $this->docker->startContainer(ContainerStart::shortLived($image->image_digest->get(), new EnvironmentVariableBag(), []));
+        $container = $this->docker->startContainer(
+            ContainerStart::shortLived($image->image_digest->get(), new EnvironmentVariableBag(), []),
+        );
 
         $this->docker->endContainer($container->name);
 

@@ -21,10 +21,10 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(PinMessageLinks::class)]
+#[ListenerTest(PinMessageLinks::class)]
 final class PinMessageLinksTest extends EngineTestCase
 {
     use SeedsAccounts;

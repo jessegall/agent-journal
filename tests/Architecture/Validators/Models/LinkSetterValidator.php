@@ -271,7 +271,9 @@ final readonly class LinkSetterValidator extends CodeValidator
         $made = [];
 
         foreach (NodeIndex::findInstanceOf($method->stmts ?? [], Assign::class) as $assign) {
-            $isMade = $assign->var instanceof Variable && is_string($assign->var->name) && $assign->expr instanceof New_;
+            $isMade = $assign->var instanceof Variable
+                && is_string($assign->var->name)
+                && $assign->expr instanceof New_;
 
             if ($isMade && $assign->expr->class instanceof Name) {
                 $named = $assign->expr->class->toString();
@@ -317,10 +319,14 @@ final readonly class LinkSetterValidator extends CodeValidator
      */
     private static function isRecordId(Node $value): bool
     {
-        $isIdProperty = $value instanceof PropertyFetch && $value->var instanceof Variable && $value->name instanceof Identifier
+        $isIdProperty = $value instanceof PropertyFetch
+            && $value->var instanceof Variable
+            && $value->name instanceof Identifier
             && $value->name->toString() === 'id';
 
-        $isKeyCall = $value instanceof MethodCall && $value->var instanceof Variable && $value->name instanceof Identifier
+        $isKeyCall = $value instanceof MethodCall
+            && $value->var instanceof Variable
+            && $value->name instanceof Identifier
             && in_array($value->name->toString(), IdParameterReader::ID_METHODS, true) && $value->getArgs() === [];
 
         return $isIdProperty || $isKeyCall || self::optionIdCallOf($value) !== null;

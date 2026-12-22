@@ -118,7 +118,10 @@ final readonly class OverrideAttributeValidator extends CodeValidator
     public static function unmarkedOverridesOf(ClassLike $class): array
     {
         $ancestors = self::ancestorsOf($class);
-        $isOverride = static fn (ClassMethod $method): bool => self::isDeclaredByAny($ancestors, $method->name->toString());
+        $isOverride = static fn (ClassMethod $method): bool => self::isDeclaredByAny(
+            $ancestors,
+            $method->name->toString(),
+        );
 
         return array_values(array_filter(self::unmarkedMethodsOf($class), $isOverride));
     }

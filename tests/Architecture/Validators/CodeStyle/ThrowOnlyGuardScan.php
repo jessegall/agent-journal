@@ -78,7 +78,11 @@ final readonly class ThrowOnlyGuardScan extends CodeValidator
         $body = $method->stmts ?? [];
         $hasGuardName = self::regexMatch(self::GUARD_NAME, $method->name->toString()) === 1;
 
-        return $hasGuardName && $returnsVoid && $body !== [] && self::doesOnlyThrow($body) && self::containsThrow($body);
+        return $hasGuardName
+            && $returnsVoid
+            && $body !== []
+            && self::doesOnlyThrow($body)
+            && self::containsThrow($body);
     }
 
     /**

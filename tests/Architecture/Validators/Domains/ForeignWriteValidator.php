@@ -151,7 +151,10 @@ final readonly class ForeignWriteValidator extends CodeValidator
      */
     private static function writesOf(Class_ $class): array
     {
-        $writes = array_filter($class->getMethods(), static fn (ClassMethod $method): bool => $method->isPublic() && self::dispatches($method));
+        $writes = array_filter(
+            $class->getMethods(),
+            static fn (ClassMethod $method): bool => $method->isPublic() && self::dispatches($method),
+        );
 
         return array_values(array_map(static fn (ClassMethod $method): string => $method->name->toString(), $writes));
     }

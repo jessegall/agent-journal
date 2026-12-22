@@ -67,7 +67,10 @@ final readonly class ValueConstructorScan extends CodeValidator
             $className = $class->namespacedName->toString();
 
             foreach ($class->getMethods() as $method) {
-                if (self::isSetByContract($className, $method) || self::crossesModules($class->namespacedName, $method)) {
+                if (
+                    self::isSetByContract($className, $method)
+                    || self::crossesModules($class->namespacedName, $method)
+                ) {
                     continue;
                 }
 
@@ -206,7 +209,9 @@ final readonly class ValueConstructorScan extends CodeValidator
         if ($expression instanceof Expr\StaticCall && $expression->class instanceof Name) {
             $isFrom = $expression->name instanceof Node\Identifier && $expression->name->toString() === 'from';
 
-            return $isFrom && ! self::isGivenOneValue($expression, $method) && $expression->class->toString() === $class->toString();
+            return $isFrom
+                && ! self::isGivenOneValue($expression, $method)
+                && $expression->class->toString() === $class->toString();
         }
 
         return false;
@@ -226,7 +231,8 @@ final readonly class ValueConstructorScan extends CodeValidator
 
             $given = array_find(
                 $assignments,
-                static fn (Expr\Assign $assignment): bool => $assignment->var instanceof Expr\Variable && $assignment->var->name === $given->name,
+                static fn (Expr\Assign $assignment): bool => $assignment->var instanceof Expr\Variable
+                    && $assignment->var->name === $given->name,
             )?->expr;
         }
 
@@ -281,7 +287,10 @@ final readonly class ValueConstructorScan extends CodeValidator
 
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ValueConstructorScan::class, $folders) as $path => $lines) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    ValueConstructorScan::class,
+                    $folders,
+                ) as $path => $lines) {
                     $relative = substr($path, strlen(base_path()) + 1);
 
                     foreach ($lines as $line) {

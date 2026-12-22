@@ -89,7 +89,8 @@ final readonly class FileFunctionValidator extends CodeValidator
     #[Override]
     public function collect(ParsedFile $file): array
     {
-        $isAllowed = str_ends_with($file->path, self::JOURNAL_FILESYSTEM) || str_contains($file->path, self::TEST_SUPPORT);
+        $isAllowed = str_ends_with($file->path, self::JOURNAL_FILESYSTEM)
+            || str_contains($file->path, self::TEST_SUPPORT);
 
         if ($isAllowed) {
             return [];

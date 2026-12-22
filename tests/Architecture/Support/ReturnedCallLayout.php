@@ -51,7 +51,13 @@ final class ReturnedCallLayout
             $end = $statement->getEndFilePos() + 1;
             $written = substr($code, $start, $end - $start);
             $indent = self::indentAt($code, $start);
-            $right = self::joined($statement, $written, $indent) ?? self::wrapped($statement, $code, $start, $end, $indent);
+            $right = self::joined($statement, $written, $indent) ?? self::wrapped(
+                $statement,
+                $code,
+                $start,
+                $end,
+                $indent,
+            );
 
             if ($right !== null && $right !== $written) {
                 $changes[] = [
@@ -132,7 +138,8 @@ final class ReturnedCallLayout
      */
     private static function takesManyArguments(Node $statement): bool
     {
-        $takesMany = static fn (Node $node): bool => $node instanceof CallLike && ! $node->isPartialFunctionApplication()
+        $takesMany = static fn (Node $node): bool => $node instanceof CallLike
+            && ! $node->isPartialFunctionApplication()
             && count($node->getArgs()) > self::ARGUMENT_LIMIT;
 
         return NodeIndex::find([$statement], $takesMany) !== [];

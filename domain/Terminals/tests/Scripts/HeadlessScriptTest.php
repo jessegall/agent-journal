@@ -102,8 +102,10 @@ final class HeadlessScriptTest extends EngineTestCase
     /**
      * @param  list<string>  $expected
      */
-    public function test_a_copy_goes_away_with_the_subagent_only_when_nothing_in_it_is_lost(string $left, array $expected): void
-    {
+    public function test_a_copy_goes_away_with_the_subagent_only_when_nothing_in_it_is_lost(
+        string $left,
+        array $expected,
+    ): void {
         $folder = sys_get_temp_dir().'/subagent-copy-'.Str::random(8);
         $result = Process::run(['sh', base_path('tests/Fixtures/Terminals/subagent-copy.sh'), $folder, base_path(), $left]);
 

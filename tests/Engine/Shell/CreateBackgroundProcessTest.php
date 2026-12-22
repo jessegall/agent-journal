@@ -60,7 +60,10 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
             $process->status,
         ]);
 
-        $this->assertRaised(ProcessCreated::class, static fn (ProcessCreated $created): bool => $created->processId === $started->id);
+        $this->assertRaised(
+            ProcessCreated::class,
+            static fn (ProcessCreated $created): bool => $created->processId === $started->id,
+        );
     }
 
     public function test_a_process_belongs_to_the_run_that_requested_it_and_not_to_a_newer_one(): void

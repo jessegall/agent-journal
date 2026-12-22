@@ -38,7 +38,10 @@ final readonly class TakeWaitingSubagentsController
             $this->runs->end($subagent->token, __('terminals.subagent.terminal_too_old'));
         }
 
-        $this->subagents->acknowledge($parentActorId, array_map(static fn ($subagent): string => $subagent->session, $waiting));
+        $this->subagents->acknowledge(
+            $parentActorId,
+            array_map(static fn ($subagent): string => $subagent->session, $waiting),
+        );
 
         return new JsonResponse(['subagents' => []]);
     }

@@ -136,7 +136,10 @@ final readonly class StringLiteralScan extends CodeValidator
 
                 $files = DomainFileReader::in(array_values(array_filter($folders, is_dir(...))));
 
-                foreach (CodeValidatorRegistry::findingsByFile(StringLiteralScan::class, $files) as $file => $literals) {
+                foreach (CodeValidatorRegistry::findingsByFile(
+                    StringLiteralScan::class,
+                    $files,
+                ) as $file => $literals) {
                     foreach ($literals as $literal) {
                         if (preg_match(self::COMPUTER, $literal['text']) === 1) {
                             $findings[] = substr($file, strlen($root) + 1).':'.$literal['line'];

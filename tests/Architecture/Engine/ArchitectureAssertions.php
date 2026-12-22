@@ -68,7 +68,10 @@ trait ArchitectureAssertions
 
         return array_filter(
             $results,
-            static fn (mixed $result, int|string $key): bool => self::namesAny((string) json_encode([$key, $result]), $changed),
+            static fn (mixed $result, int|string $key): bool => self::namesAny(
+                (string) json_encode([$key, $result]),
+                $changed,
+            ),
             ARRAY_FILTER_USE_BOTH,
         );
     }

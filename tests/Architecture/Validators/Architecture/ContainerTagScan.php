@@ -207,7 +207,10 @@ final readonly class ContainerTagScan extends CodeValidator
                 $collectedByCore = $this->tagsCollectedIn($coreFolders);
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ContainerTagScan::class, $domainFolders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    ContainerTagScan::class,
+                    $domainFolders,
+                ) as $path => $results) {
                     $file = str_replace(base_path().'/', '', $path);
 
                     foreach ($results as $result) {

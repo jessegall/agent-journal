@@ -146,7 +146,9 @@ final class StateTypeRegistry
      */
     public function unboundListenersOf(string $event): array
     {
-        return array_values(array_diff($this->stateNamesListeningTo($event), array_keys($this->boundListenersOf($event))));
+        return array_values(
+            array_diff($this->stateNamesListeningTo($event), array_keys($this->boundListenersOf($event))),
+        );
     }
 
     /**
@@ -314,7 +316,10 @@ final class StateTypeRegistry
         $properties = [];
 
         foreach (Reflector::of($class)->methods() as $method) {
-            $handled = array_filter(self::eventOf($method), static fn (string $type): bool => Reflector::matchesType($event, $type));
+            $handled = array_filter(
+                self::eventOf($method),
+                static fn (string $type): bool => Reflector::matchesType($event, $type),
+            );
 
             if ($handled === []) {
                 continue;

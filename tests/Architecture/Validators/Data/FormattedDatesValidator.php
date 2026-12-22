@@ -93,7 +93,10 @@ final readonly class FormattedDatesValidator extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(FormattedDatesValidator::class, $folders) as $locations) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    FormattedDatesValidator::class,
+                    $folders,
+                ) as $locations) {
                     array_push($found, ...$locations);
                 }
 

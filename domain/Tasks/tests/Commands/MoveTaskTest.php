@@ -27,8 +27,10 @@ use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
+#[CommandTest(MoveTaskCommand::class)]
 final class MoveTaskTest extends EngineTestCase
 {
     use SeedsLinks;

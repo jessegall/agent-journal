@@ -25,6 +25,8 @@ final readonly class UseWords
      */
     public static function of(string $class): Option
     {
-        return Reflector::of($class)->findAttribute(self::class)->map(static fn (self $words): string => __($words->textKey));
+        return Reflector::of($class)->findAttribute(self::class)->map(
+            static fn (self $words): string => __($words->textKey),
+        );
     }
 }

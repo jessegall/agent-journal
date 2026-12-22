@@ -76,11 +76,15 @@ final class ConstructorOrderReader
         $start = null;
 
         foreach ($statements as $index => $statement) {
-            $isNew = $statement instanceof Expression && $statement->expr instanceof Assign && $statement->expr->expr instanceof New_
-                && $statement->expr->expr->class instanceof Name && in_array($statement->expr->expr->class->toLowerString(), [
-                    'self',
-                    'static',
-                ], true)
+            $isNew = $statement instanceof Expression
+                && $statement->expr instanceof Assign
+                && $statement->expr->expr instanceof New_
+
+                    && $statement->expr->expr->class instanceof Name
+                    && in_array($statement->expr->expr->class->toLowerString(), [
+                        'self',
+                        'static',
+                    ], true)
                 && $statement->expr->var instanceof Variable && is_string($statement->expr->var->name);
 
             if ($isNew && $record === null) {
@@ -135,7 +139,11 @@ final class ConstructorOrderReader
     {
         $expression = $statement instanceof Expression ? $statement->expr : null;
 
-        if ($expression instanceof MethodCall && self::isRecord($expression->var, $record) && $expression->name instanceof Identifier) {
+        if (
+            $expression instanceof MethodCall
+            && self::isRecord($expression->var, $record)
+            && $expression->name instanceof Identifier
+        ) {
             $name = $expression->name->toString();
 
             return match (true) {
@@ -146,7 +154,9 @@ final class ConstructorOrderReader
             };
         }
 
-        $isColumn = $expression instanceof Assign && $expression->var instanceof PropertyFetch && self::isRecord($expression->var->var, $record)
+        $isColumn = $expression instanceof Assign
+            && $expression->var instanceof PropertyFetch
+            && self::isRecord($expression->var->var, $record)
             && $expression->var->name instanceof Identifier;
 
         if (! $isColumn) {
@@ -178,9 +188,14 @@ final class ConstructorOrderReader
     private static function readsRecord(Stmt $statement, string $record): bool
     {
         $expression = $statement instanceof Expression ? $statement->expr : null;
-        $read = $expression instanceof Assign ? $expression->expr : ($expression instanceof MethodCall ? $expression->args : []);
+        $read = $expression instanceof Assign
+            ? $expression->expr
+            : ($expression instanceof MethodCall ? $expression->args : []);
 
-        return NodeIndex::find($read, static fn (Node $node): bool => $node instanceof Variable && $node->name === $record) !== [];
+        return NodeIndex::find(
+            $read,
+            static fn (Node $node): bool => $node instanceof Variable && $node->name === $record,
+        ) !== [];
     }
 
     /**

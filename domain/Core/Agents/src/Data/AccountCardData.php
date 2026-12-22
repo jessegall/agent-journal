@@ -84,7 +84,10 @@ final class AccountCardData extends JournalData implements Contextual
             ->models($account->provider->modelLine())
             ->weeklyTokens(self::weeklyTokensOf($account))
             ->audience($audience)
-            ->contextMenu(Option::when($isOwn, static fn (): MenuReferenceData => MenuReferenceData::to(AccountMenu::class, $account->id)))
+            ->contextMenu(Option::when(
+                $isOwn,
+                static fn (): MenuReferenceData => MenuReferenceData::to(AccountMenu::class, $account->id),
+            ))
             ->settings(Option::when($isOwn, static fn (): PageActionData => AccountMenu::settingsOf($account)))
             ->renameUrl(ReaderActionAddress::of(UpdateAccountCommand::class, $account->id))
             ->build();

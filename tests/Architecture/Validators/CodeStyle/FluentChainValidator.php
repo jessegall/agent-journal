@@ -63,7 +63,12 @@ final readonly class FluentChainValidator extends CodeValidator
         $fluent = [];
 
         foreach ($file->reflectors() as $type) {
-            if (! $type->isClass() || $type->isSubclassOf(Model::class) || $type->isSubclassOf(JournalDto::class) || $type->isReadOnly()) {
+            if (
+                ! $type->isClass()
+                || $type->isSubclassOf(Model::class)
+                || $type->isSubclassOf(JournalDto::class)
+                || $type->isReadOnly()
+            ) {
                 continue;
             }
 

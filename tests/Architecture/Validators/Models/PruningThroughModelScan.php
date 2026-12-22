@@ -144,7 +144,10 @@ final readonly class PruningThroughModelScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(PruningThroughModelScan::class, $folders) as $findings) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    PruningThroughModelScan::class,
+                    $folders,
+                ) as $findings) {
                     array_push($found, ...$findings);
                 }
 

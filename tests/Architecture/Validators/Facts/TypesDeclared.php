@@ -1670,7 +1670,9 @@ final readonly class TypesDeclared extends CodeValidator
             {
                 /** @var list<class-string> $classes */
                 $classes = array_column(
-                    array_merge(...array_values(CodeValidatorRegistry::findingsInFolders(TypesDeclared::class, $folders))),
+                    array_merge(
+                        ...array_values(CodeValidatorRegistry::findingsInFolders(TypesDeclared::class, $folders)),
+                    ),
                     'name',
                 );
 
@@ -1703,7 +1705,10 @@ final readonly class TypesDeclared extends CodeValidator
                         $shared = array_intersect_assoc($fields[$first], $fields[$second]);
 
                         // Most pairs share too little to look at, so the dearer questions come after the count.
-                        if (count($shared) < self::RESOURCE_FIELD_MINIMUM || self::isSharedByDesign($first, $second, $resources)) {
+                        if (
+                            count($shared) < self::RESOURCE_FIELD_MINIMUM
+                            || self::isSharedByDesign($first, $second, $resources)
+                        ) {
                             continue;
                         }
 
@@ -1730,7 +1735,8 @@ final readonly class TypesDeclared extends CodeValidator
              */
             private static function isSharedByDesign(string $first, string $second, array $resources): bool
             {
-                return self::areInSeparateDomains($first, $second) || self::followTheirModels($first, $second, $resources);
+                return self::areInSeparateDomains($first, $second)
+                    || self::followTheirModels($first, $second, $resources);
             }
 
             /**
@@ -1806,7 +1812,9 @@ final readonly class TypesDeclared extends CodeValidator
 
                 return array_any(
                     $method->parameters(),
-                    static fn (ReflectedParameter $parameter): bool => $parameter->type()->filter($isOfClass)->isDefined(),
+                    static fn (ReflectedParameter $parameter): bool => $parameter->type()->filter(
+                        $isOfClass,
+                    )->isDefined(),
                 );
             }
 
@@ -1831,7 +1839,9 @@ final readonly class TypesDeclared extends CodeValidator
                 $fields = [];
 
                 foreach ($type->declaredProperties() as $property) {
-                    $isField = $property->isPublic() && ! $property->isStatic() && ! $property->isMarkedWith(Computed::class);
+                    $isField = $property->isPublic()
+                        && ! $property->isStatic()
+                        && ! $property->isMarkedWith(Computed::class);
 
                     if ($isField && ! self::isRelation($property)) {
                         $fields[$property->name()] = self::propertyType($property);
@@ -1877,8 +1887,13 @@ final readonly class TypesDeclared extends CodeValidator
              * @param  array<string, array<string, string>>  $fields
              * @return bool
              */
-            private static function sharesResource(string $resource, string $other, int $overlap, array $resources, array $fields): bool
-            {
+            private static function sharesResource(
+                string $resource,
+                string $other,
+                int $overlap,
+                array $resources,
+                array $fields,
+            ): bool {
                 return $overlap >= self::RESOURCE_FIELD_MINIMUM && isset($resources[$resource])
                     && str_starts_with(class_basename($other), $resources[$resource])
                     && $overlap * 2 > count($fields[$resource]);

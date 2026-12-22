@@ -127,7 +127,10 @@ final readonly class ModelClauseValidator extends CodeValidator
     {
         $start = $call;
 
-        while ($start instanceof MethodCall && ($start->var instanceof MethodCall || $start->var instanceof PropertyFetch)) {
+        while (
+            $start instanceof MethodCall
+            && ($start->var instanceof MethodCall || $start->var instanceof PropertyFetch)
+        ) {
             $start = $start->var;
         }
 

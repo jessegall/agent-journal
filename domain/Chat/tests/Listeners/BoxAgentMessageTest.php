@@ -21,11 +21,11 @@ use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
-use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(BoxAgentMessage::class)]
+#[ListenerTest(BoxAgentMessage::class)]
 final class BoxAgentMessageTest extends EngineTestCase
 {
     use SeedsAccounts;

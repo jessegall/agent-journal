@@ -122,7 +122,10 @@ final readonly class LooseValueOrderValidator extends CodeValidator
         }
 
         $before = array_slice($positions, 0, $data);
-        $loose = array_filter($before, static fn (int $position): bool => LooseValueReader::isLooseValue($parameters[$position], $isBelow));
+        $loose = array_filter(
+            $before,
+            static fn (int $position): bool => LooseValueReader::isLooseValue($parameters[$position], $isBelow),
+        );
 
         return [...array_diff($before, $loose), $data, ...$loose, ...array_slice($positions, $data + 1)];
     }

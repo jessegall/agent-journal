@@ -181,7 +181,10 @@ final readonly class RequestServiceScan extends CodeValidator
             {
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(RequestServiceScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    RequestServiceScan::class,
+                    $folders,
+                ) as $path => $results) {
                     $file = str_replace(base_path().'/', '', $path);
 
                     foreach ($results as $result) {

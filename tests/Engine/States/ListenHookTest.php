@@ -59,7 +59,14 @@ final class ListenHookTest extends TestDomainTestCase
      */
     private function listen(string $actorId, string $event, string $toolName = ''): HookResponse
     {
-        $call = new HookCall($event, [], ToolType::Other, toolName: new Some($toolName), shellCall: None::create(), toolSummary: None::create());
+        $call = new HookCall(
+            $event,
+            [],
+            ToolType::Other,
+            toolName: new Some($toolName),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        );
 
         return $this->dispatch(new ListenHookCommand($actorId, $call));
     }

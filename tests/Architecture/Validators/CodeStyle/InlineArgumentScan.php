@@ -168,7 +168,11 @@ final readonly class InlineArgumentScan extends CodeValidator
      */
     private static function isConstant(Node $value): bool
     {
-        if ($value instanceof Node\Scalar || $value instanceof Expr\ConstFetch || $value instanceof Expr\ClassConstFetch) {
+        if (
+            $value instanceof Node\Scalar
+            || $value instanceof Expr\ConstFetch
+            || $value instanceof Expr\ClassConstFetch
+        ) {
             return ! $value instanceof InterpolatedString;
         }
 
@@ -229,10 +233,14 @@ final readonly class InlineArgumentScan extends CodeValidator
 
         return match (true) {
             $value instanceof Expr\Variable, $value instanceof Expr\ConstFetch, $value instanceof Expr\ClassConstFetch => true,
-            $value instanceof Expr\PropertyFetch, $value instanceof Expr\NullsafePropertyFetch => self::isPlainValue($value->var),
+            $value instanceof Expr\PropertyFetch, $value instanceof Expr\NullsafePropertyFetch => self::isPlainValue(
+                $value->var,
+            ),
             $value instanceof Expr\StaticPropertyFetch => $value->class instanceof Node\Name,
             $value instanceof Expr\UnaryMinus => self::isPlainValue($value->expr),
-            $value instanceof Expr\Array_ => array_all($value->items, fn (Node\ArrayItem $item) => self::isPlainValue($item->value)
+            $value instanceof Expr\Array_ => array_all($value->items, fn (Node\ArrayItem $item) => self::isPlainValue(
+                $item->value,
+            )
                 && ($item->key === null || self::isPlainValue($item->key))),
             default => false,
         };
@@ -525,7 +533,10 @@ final readonly class InlineArgumentScan extends CodeValidator
             {
                 $faults = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(InlineArgumentScan::class, $folders) as $path => $results) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    InlineArgumentScan::class,
+                    $folders,
+                ) as $path => $results) {
                     // The shell rule tables are data written as calls: a method per rule would only scatter the table.
                     if (str_contains($path, '/app/Shell/Rules/BuiltIn/')) {
                         continue;

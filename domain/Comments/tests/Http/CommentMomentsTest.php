@@ -48,7 +48,10 @@ final class CommentMomentsTest extends EngineTestCase
         $reference = RecordReference::to(Comment::class, $answer->id);
         $moment = $this->domain(RecordMomentRegistry::class)->momentsOf([$reference])[$reference->toText()];
 
-        $this->assertSame($reference->toText(), ChatMark::query()->inInbox($chat->id)->sole()->record()->get()->toText());
+        $this->assertSame(
+            $reference->toText(),
+            ChatMark::query()->inInbox($chat->id)->sole()->record()->get()->toText(),
+        );
         $this->assertInstanceOf(CommentMomentData::class, $moment);
         $this->assertFalse($moment->isUserComment);
         $this->assertSame('Which words?', $moment->comment->text);

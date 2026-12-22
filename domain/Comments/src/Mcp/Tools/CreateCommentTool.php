@@ -28,7 +28,10 @@ final class CreateCommentTool extends CommandTool
 {
     protected string $command = CreateCommentCommand::class;
 
-    public function __construct(private readonly QuotedTextReader $texts, private readonly RecordTypeRegistry $records) {}
+    public function __construct(
+        private readonly QuotedTextReader $texts,
+        private readonly RecordTypeRegistry $records,
+    ) {}
 
     /**
      * The arguments of the tool.

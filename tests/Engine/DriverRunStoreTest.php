@@ -200,7 +200,13 @@ final class DriverRunStoreTest extends EngineTestCase
     {
         $actorId = $this->actor()->actorId();
 
-        return $this->dispatch(new CreateDriverRunCommand($actorId, $inboxId, DriverRun::hashOf($token), StreamJsonDriver::class, workingFolder: None::create()))->id;
+        return $this->dispatch(new CreateDriverRunCommand(
+            $actorId,
+            $inboxId,
+            DriverRun::hashOf($token),
+            StreamJsonDriver::class,
+            workingFolder: None::create(),
+        ))->id;
     }
 
     /**

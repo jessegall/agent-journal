@@ -35,7 +35,10 @@ final class ResolveBindingsMiddlewareTest extends TestDomainTestCase
         $different = $this->dispatch(new StockBoxCommand('History'));
         $book = $this->dispatch(new ShelveBookCommand($different->id, 'Rome'));
 
-        $this->assertThrows(fn () => $this->dispatch(new FindBookCommand($collection->id, $book->id)), ModelNotFoundException::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new FindBookCommand($collection->id, $book->id)),
+            ModelNotFoundException::class,
+        );
     }
 
     public function test_actor_targets_are_bound_as_actors(): void

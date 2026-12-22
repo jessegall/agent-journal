@@ -142,7 +142,10 @@ final class ProjectPageData extends JournalData
     {
         $all = [...$this->moments, ...array_values($moments)];
 
-        usort($all, static fn (ProjectMomentData $first, ProjectMomentData $second): int => $second->time <=> $first->time);
+        usort(
+            $all,
+            static fn (ProjectMomentData $first, ProjectMomentData $second): int => $second->time <=> $first->time,
+        );
 
         return clone ($this, ['moments' => array_slice($all, 0, self::MOMENT_MAXIMUM)]);
     }

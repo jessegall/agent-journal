@@ -486,7 +486,10 @@ final class OmittedValueFinder
      */
     private static function newFactOf(string $class, array $arguments): array
     {
-        $given = array_filter($arguments, static fn (Node $argument): bool => $argument instanceof Arg && ! $argument->unpack);
+        $given = array_filter(
+            $arguments,
+            static fn (Node $argument): bool => $argument instanceof Arg && ! $argument->unpack,
+        );
         $named = array_filter($given, static fn (Arg $argument): bool => $argument->name !== null);
 
         return [

@@ -77,7 +77,10 @@ final readonly class ShownTextWriter
         return InboxSubject::inboxIdOf($origin->subject)
             ->filter($this->isWithoutOtherAgents(?, $origin->actorId))
             ->map(fn (string $inboxId): AtomicCommandBatch => new AtomicCommandBatch(
-                $this->texts->whileLocked($origin, fn (): Generator => $this->write($inboxId, $origin, $told, $writtenAt)),
+                $this->texts->whileLocked(
+                    $origin,
+                    fn (): Generator => $this->write($inboxId, $origin, $told, $writtenAt),
+                ),
             ));
     }
 

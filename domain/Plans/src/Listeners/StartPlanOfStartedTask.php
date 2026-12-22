@@ -28,7 +28,9 @@ final readonly class StartPlanOfStartedTask
         $planIds = Plan::query()->holdingTask($event->taskId)->withStatuses(PlanStatus::Approved)->pluck('id');
 
         foreach ($planIds as $planId) {
-            $this->commands->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::fromPlanStatus(PlanStatus::Started)));
+            $this->commands->dispatch(
+                new UpdatePlanCommand($planId, UpdatePlanData::fromPlanStatus(PlanStatus::Started)),
+            );
         }
     }
 }

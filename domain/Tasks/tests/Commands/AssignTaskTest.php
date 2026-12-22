@@ -22,8 +22,10 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
+#[CommandTest(AssignTaskCommand::class)]
 final class AssignTaskTest extends EngineTestCase
 {
     use RecordsNativeChildren;

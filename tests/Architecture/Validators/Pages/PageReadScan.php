@@ -120,7 +120,11 @@ final readonly class PageReadScan extends CodeValidator
      */
     private static function isStaticRefusalRead(StaticCall $call): bool
     {
-        if (! $call->class instanceof Name || ! $call->name instanceof Identifier || $call->isPartialFunctionApplication()) {
+        if (
+            ! $call->class instanceof Name
+            || ! $call->name instanceof Identifier
+            || $call->isPartialFunctionApplication()
+        ) {
             return false;
         }
 

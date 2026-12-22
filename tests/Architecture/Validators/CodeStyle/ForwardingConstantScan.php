@@ -62,7 +62,11 @@ final readonly class ForwardingConstantScan extends CodeValidator
      */
     private function isForwarding(mixed $value): bool
     {
-        if (! $value instanceof ClassConstFetch || ! $value->class instanceof Name || ! $value->name instanceof Identifier) {
+        if (
+            ! $value instanceof ClassConstFetch
+            || ! $value->class instanceof Name
+            || ! $value->name instanceof Identifier
+        ) {
             return false;
         }
 
@@ -134,7 +138,10 @@ final readonly class ForwardingConstantScan extends CodeValidator
                 $found = [];
                 $folderPaths = array_map(base_path(...), $folders);
 
-                foreach (CodeValidatorRegistry::findingsInFolders(ForwardingConstantScan::class, $folderPaths) as $path => $constants) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    ForwardingConstantScan::class,
+                    $folderPaths,
+                ) as $path => $constants) {
                     $file = substr($path, strlen(base_path()) + 1);
 
                     foreach ($constants as $constant) {

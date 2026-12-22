@@ -556,7 +556,10 @@ final readonly class DataFeatureScan implements FileScan
         }
 
         foreach (self::typeNames($parameter) as $type) {
-            if (self::isCastType($type) && (Reflector::matchesType($converted, $type) || Reflector::matchesType($type, $converted))) {
+            if (
+                self::isCastType($type)
+                && (Reflector::matchesType($converted, $type) || Reflector::matchesType($type, $converted))
+            ) {
                 return true;
             }
         }

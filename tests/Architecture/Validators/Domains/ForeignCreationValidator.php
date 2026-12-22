@@ -154,14 +154,22 @@ final readonly class ForeignCreationValidator extends CodeValidator
         $madeDomain = self::domainOf($made);
 
         $isForeign = $madeDomain !== '' && $madeDomain !== $domain;
-        $isCreation = $making instanceof New_ || (self::isCreationCall($making) && self::returnsDomainObject($file, $made, $making));
+        $isCreation = $making instanceof New_
+            || (self::isCreationCall($making) && self::returnsDomainObject($file, $made, $making));
 
         $isValue = self::regexMatch(self::VALUE_FOLDERS, $made) === 1;
         $isStateValue = $isValue && $isState;
         $isContractValue = $isValue && self::fillsContractOf($class, $madeDomain);
         $isResolvedProperty = self::isResolvedProperty($making, $made);
 
-        if (! $isForeign || ! $isCreation || $isStateValue || $isContractValue || $isResolvedProperty || self::isMessageOrEnum($file, $made)) {
+        if (
+            ! $isForeign
+            || ! $isCreation
+            || $isStateValue
+            || $isContractValue
+            || $isResolvedProperty
+            || self::isMessageOrEnum($file, $made)
+        ) {
             return null;
         }
 
@@ -199,7 +207,9 @@ final readonly class ForeignCreationValidator extends CodeValidator
         }
 
         $isResolve = $method instanceof ClassMethod && $method->name->toString() === self::RESOLVE_METHOD;
-        $returned = $method instanceof ClassMethod && $method->returnType instanceof Name ? DomainDependencyReader::fullNameOf($method->returnType) : self::UNKNOWN_METHOD;
+        $returned = $method instanceof ClassMethod && $method->returnType instanceof Name
+            ? DomainDependencyReader::fullNameOf($method->returnType)
+            : self::UNKNOWN_METHOD;
 
         return $isResolve && $returned === $made;
     }
@@ -268,7 +278,9 @@ final readonly class ForeignCreationValidator extends CodeValidator
         $isMessage = str_ends_with($className, 'Command') || str_contains($className, '\\Events\\');
 
         return $isMessage || $file->reflectorOf($className)
-            ->map(static fn (Reflector $reflector): bool => $reflector->isSubclassOf(Throwable::class) || $reflector->isEnum())
+            ->map(static fn (Reflector $reflector): bool => $reflector->isSubclassOf(
+                Throwable::class,
+            ) || $reflector->isEnum())
             ->getOrElse(false);
     }
 

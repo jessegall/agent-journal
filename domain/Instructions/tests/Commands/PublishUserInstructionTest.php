@@ -25,7 +25,10 @@ final class PublishUserInstructionTest extends EngineTestCase
 
         $draft = $this->dispatch(new DraftUserInstructionCommand());
 
-        $this->assertThrows(fn () => $this->dispatch(new PublishUserInstructionCommand($draft->id)), WrittenTextRefused::class);
+        $this->assertThrows(
+            fn () => $this->dispatch(new PublishUserInstructionCommand($draft->id)),
+            WrittenTextRefused::class,
+        );
         $this->dispatch(new UpdateUserInstructionCommand($draft->id, UpdateUserInstructionData::new(name: 'Tone', body: self::BODY)));
         $this->recordEvents();
         $this->dispatch(new PublishUserInstructionCommand($draft->id));

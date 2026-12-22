@@ -131,7 +131,11 @@ final readonly class ListItemScan extends CodeValidator
     {
         $first = $attribute->args[0] ?? null;
 
-        if (! $first instanceof Arg || ! $first->value instanceof ClassConstFetch || ! $first->value->class instanceof Name) {
+        if (
+            ! $first instanceof Arg
+            || ! $first->value instanceof ClassConstFetch
+            || ! $first->value->class instanceof Name
+        ) {
             return '';
         }
 

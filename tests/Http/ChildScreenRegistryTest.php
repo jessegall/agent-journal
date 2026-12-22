@@ -31,7 +31,9 @@ final class ChildScreenRegistryTest extends EngineTestCase
     {
         $this->runDomain(TwinBoardsDomain::class);
 
-        $this->expectExceptionObject(ChildScreenRefused::sameKey(BoardNotesScreen::class, BoardOtherNotesScreen::class));
+        $this->expectExceptionObject(
+            ChildScreenRefused::sameKey(BoardNotesScreen::class, BoardOtherNotesScreen::class),
+        );
 
         $this->domain(ChildScreenRegistry::class);
     }

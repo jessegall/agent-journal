@@ -216,7 +216,10 @@ final readonly class StackWriteScan extends CodeValidator
             {
                 $found = [];
 
-                foreach (CodeValidatorRegistry::findingsInFolders(StackWriteScan::class, array_map(base_path(...), $folders)) as $path => $writes) {
+                foreach (CodeValidatorRegistry::findingsInFolders(
+                    StackWriteScan::class,
+                    array_map(base_path(...), $folders),
+                ) as $path => $writes) {
                     $file = substr($path, strlen(base_path()) + 1);
 
                     if (str_contains($file, '/tests/')) {

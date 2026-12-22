@@ -96,8 +96,10 @@ final class AgentsRootStateTest extends EngineTestCase
 
     #[TestWith([TerminalDriver::class, 'opus'])]
     #[TestWith([StreamJsonDriver::class, 'haiku'])]
-    public function test_only_an_agent_in_a_terminal_takes_over_the_model_its_driver_tells_of(string $driver, string $model): void
-    {
+    public function test_only_an_agent_in_a_terminal_takes_over_the_model_its_driver_tells_of(
+        string $driver,
+        string $model,
+    ): void {
         $this->actor();
 
         $data = CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada');

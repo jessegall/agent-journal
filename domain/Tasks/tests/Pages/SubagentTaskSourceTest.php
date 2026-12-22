@@ -26,7 +26,9 @@ final class SubagentTaskSourceTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $other = $this->agentActor();
-        $create = static fn (string $title): CreateTaskCommand => new CreateTaskCommand(CreateTaskData::new(title: $title));
+        $create = static fn (string $title): CreateTaskCommand => new CreateTaskCommand(
+            CreateTaskData::new(title: $title),
+        );
         $log = static fn (string $taskId, string $text): CreateTaskLogCommand => new CreateTaskLogCommand(
             $taskId,
             CreateTaskLogData::new(text: $text),

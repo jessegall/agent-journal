@@ -20,7 +20,9 @@ final class CrashTolerantParallelRunner extends ParallelRunner
      */
     public function __construct($options, OutputInterface $output)
     {
-        self::resolveRunnerUsing(static fn (Options $options, OutputInterface $output) => new CrashTolerantRunner($options, $output));
+        self::resolveRunnerUsing(
+            static fn (Options $options, OutputInterface $output) => new CrashTolerantRunner($options, $output),
+        );
 
         parent::__construct($options, $output);
     }

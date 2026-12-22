@@ -93,7 +93,9 @@ final class OneValueBuildReader
             return self::fullNameOf($value->class);
         }
 
-        $isCase = $value instanceof ClassConstFetch && $value->class instanceof Name && ! $value->class->isSpecialClassName()
+        $isCase = $value instanceof ClassConstFetch
+            && $value->class instanceof Name
+            && ! $value->class->isSpecialClassName()
             && $value->name instanceof Identifier && $value->name->toString() !== 'class';
 
         if ($isCase && $isEnum(self::fullNameOf($value->class))) {

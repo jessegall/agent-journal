@@ -212,7 +212,12 @@ final readonly class AgentsDomain implements Domain
             AgentContainerStarted::class => [ReachStartOfDriver::class],
             StartPreparationEvent::class => [ReplyAfterPreparation::class],
             DriverImageBuildFailed::class => [FailStartsOfUnbuiltImage::class],
-            HookCalled::class => [ObserveNativeSubagent::class, RecordUsageReport::class, FinishStartAtFirstTool::class, RecordNativeSubagentMessage::class],
+            HookCalled::class => [
+                ObserveNativeSubagent::class,
+                RecordUsageReport::class,
+                FinishStartAtFirstTool::class,
+                RecordNativeSubagentMessage::class,
+            ],
             DriverRunEnded::class => [EndNativeSubagent::class, ForgetStoppedText::class, FinishAbandonedStart::class],
             NativeOccurrenceChanged::class => [RecordNativeSubagentTurn::class],
             SubagentAssigned::class => [RecordSubagentJob::class],

@@ -61,7 +61,10 @@ final readonly class VueElement
      */
     public function elements(): array
     {
-        $elements = array_filter($this->children, static fn (VueElement|VueText $child): bool => $child instanceof self);
+        $elements = array_filter(
+            $this->children,
+            static fn (VueElement|VueText $child): bool => $child instanceof self,
+        );
 
         return array_values($elements);
     }

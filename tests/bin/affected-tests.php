@@ -275,7 +275,10 @@ function withChangedPackages(array $files, string $root, string $base): array
 
     return [
         ...array_values(array_diff($files, ['composer.lock', 'composer.json'])),
-        ...array_map(fn (string $package): string => AffectedTestPicker::PACKAGE.$package, array_values(array_unique($packages))),
+        ...array_map(
+            fn (string $package): string => AffectedTestPicker::PACKAGE.$package,
+            array_values(array_unique($packages)),
+        ),
     ];
 }
 

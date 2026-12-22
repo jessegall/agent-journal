@@ -68,7 +68,11 @@ final class CommandRunReader
 
         $result = '';
 
-        if ($expression instanceof Assign && $expression->var instanceof Variable && is_string($expression->var->name)) {
+        if (
+            $expression instanceof Assign
+            && $expression->var instanceof Variable
+            && is_string($expression->var->name)
+        ) {
             $result = $expression->var->name;
             $expression = $expression->expr;
         }
@@ -119,7 +123,9 @@ final class CommandRunReader
             return '$'.$value->name;
         }
 
-        $isIdProperty = $value instanceof PropertyFetch && $value->var instanceof Variable && is_string($value->var->name)
+        $isIdProperty = $value instanceof PropertyFetch
+            && $value->var instanceof Variable
+            && is_string($value->var->name)
             && $value->name instanceof Identifier && in_array($value->name->toString(), ['id', 'actor_id'], true);
 
         if ($isIdProperty) {

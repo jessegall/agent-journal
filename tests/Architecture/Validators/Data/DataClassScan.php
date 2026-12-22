@@ -165,7 +165,8 @@ final readonly class DataClassScan extends CodeValidator
              */
             private static function isSpatieClass(string $class): bool
             {
-                return Reflector::matchesType($class, BaseData::class) || Reflector::matchesType($class, DataCollection::class);
+                return Reflector::matchesType($class, BaseData::class)
+                    || Reflector::matchesType($class, DataCollection::class);
             }
 
             /**

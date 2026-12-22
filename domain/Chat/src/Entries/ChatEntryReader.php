@@ -189,7 +189,9 @@ final readonly class ChatEntryReader
 
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
         $talkBodies = array_map(static fn (SubagentTalk $talk): string => $talk->content->text->getOrElse(''), $talks);
-        $records = $marks->flatMap(static fn (ChatMark $mark): array => [...$mark->record(), ...$mark->openedRecord()])->values()->all();
+        $records = $marks->flatMap(
+            static fn (ChatMark $mark): array => [...$mark->record(), ...$mark->openedRecord()],
+        )->values()->all();
         $madeRecords = $this->links->subjectsOfAll(Message::class, $messages->keys()->all());
         $authorsByActorId = $this->authorsOf($actorIds);
         $viewerId = $viewer->actorId();

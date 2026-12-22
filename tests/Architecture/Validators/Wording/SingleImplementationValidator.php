@@ -348,7 +348,10 @@ final readonly class SingleImplementationValidator extends CodeValidator
              */
             private function validateOutput(string ...$paths): string
             {
-                $declarationsByFile = self::validatorFindings(SingleImplementationValidator::class, array_values($paths));
+                $declarationsByFile = self::validatorFindings(
+                    SingleImplementationValidator::class,
+                    array_values($paths),
+                );
                 $declarations = [];
 
                 foreach ($declarationsByFile as $path => $fileDeclarations) {

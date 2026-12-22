@@ -33,7 +33,9 @@ final class ShareChatUploadControllerTest extends EngineTestCase
         ]))->assertRedirect(route('files.index'));
 
         $condition = Option::fromValue(
-            $this->domain(InboxesApi::class)->findUploads(UploadFilters::inInbox($chat->id)->only($upload->id))->first(),
+            $this->domain(InboxesApi::class)->findUploads(
+                UploadFilters::inInbox($chat->id)->only($upload->id),
+            )->first(),
         )
             ->get()
             ->isShared();

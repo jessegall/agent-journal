@@ -416,7 +416,10 @@ final class ClosingWordsStateTest extends EngineTestCase
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void
     {
         $chat = $this->chat();
-        $run = $this->workInRun($this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id), $chat->inbox_id);
+        $run = $this->workInRun(
+            $this->app->make(ActorResolver::class)->actorOf($chat->agent_actor_id),
+            $chat->inbox_id,
+        );
 
         $told = ['journal_texts' => [['id' => 'line-1', 'text' => self::SAMPLE_CLOSING_WORDS]]];
 
