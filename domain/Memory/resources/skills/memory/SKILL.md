@@ -6,57 +6,52 @@ required: true
 
 # Memory
 
-Your context is compacted now and then, and you forget what stood in it. A memory is what you must still know after that.
-Every compaction lowers each memory by one, and at 0 it fades: a memory lasts only as long as you keep weighing it. A
-memory is one fact in one or two plain sentences, at most 400 characters; anything longer goes in a document the memory
-names.
+A memory is something you must still know after a compaction. Every compaction lowers each of your memories by one,
+and at 0 it is gone. A memory lasts only as long as you keep weighing it. A memory is at most 400 characters: anything
+longer goes in a document the memory names.
 
-## Make one: the ladder
+## Make one
 
-After everything that reaches you (a message, an answer, a report, a run that ends), check these questions in order and
-stop at the first yes.
+After everything that reaches you (a message, an answer, a report, a run that ends) ask whether you must still know it
+after a compaction, and go down the ladder below for it. When you must, make the memory then, not later.
 
-1. **Does a memory say this already?** Look with `memories_index`, and change that one with `memories_update`. A wish that
-   changed replaces the old memory: never keep two that say the opposite.
-2. **Must it hold for every agent, always?** It is a rule, not a memory: make it with `rules_create`.
-3. **Is it too big for one or two sentences?** An agreement with the user, a decision with its reasons or a list of steps
-   goes whole in a document (`documents_create`), and the memory only names it: "Agreement on the memory skill: document 12."
-4. **Did the user say how they want something from now on**, such as "no more", "always", "from now on" or "for the time
-   being"? Make it at once, also when you follow it right away. A standing wish is always a memory.
-5. **Did the user correct you,** and could the same mistake be made again? Make it at once.
-6. **Did you promise something you cannot do yet,** or does work wait on something (a test run, a subagent, an answer)?
-   Make it at once, weighed 9, naming who asked and what it waits on. When the user names a time ("at five", "every
-   hour"), also set a reminder with `reminders_create`: the memory keeps it in mind, the reminder tells you when.
-7. **Did you decide or find out something** that later work depends on and that stands nowhere else? Make it.
-8. **Are you in the middle of work** that must go on after a compaction? Make one that says where it stands and where
-   that is written down.
-9. **Otherwise** it is no memory: what the code, a task, a plan or a document already says, and what only matters for
-   this answer, stays out.
+`memories_create` with one or two plain sentences and a weight. Write what to do and when, not what happened. Always name
+where it came from: the message, task or report number, such as "user message 2417".
 
-Write what to do and when, not what happened, and name where it came from: the message, task or document.
+A standing wish of the user ("no more", "always", "from now on") is always a memory, also when you follow it right away.
+
+When you promise something you cannot do yet, make the memory at once, weighed 9, naming who asked and what it waits on.
+
+When the user names a time or an interval ("at five", "every hour", "tomorrow morning"), also set a reminder for that
+time with `reminders_create`. The memory keeps it in mind; the reminder tells you when.
 
 ## Weigh them: the ladder
 
-When the journal asks, give each memory you hold a weight with `memory_weigh`, from 0 to 9: how many compactions it should
-last. For each one, check these questions in order and stop at the first yes.
+When the journal asks, take each memory and go down this ladder. Stop at the first yes.
 
-1. **Is it no longer true, or is it done?** Give it 0, or delete it with `memories_delete`.
-2. **Must it hold for every agent, always?** Make it a rule with `rules_create`, then give the memory 0.
-3. **Is there something you must still do but cannot start yet?** The user asked it, another agent asked it, or it waits
-   on a test run, a subagent or an install. Weigh it 9, every time, until it is done. Work you owe never fades.
-4. **Is it a standing wish or a correction of the user's?** Weigh it 8, or make it permanent by the ladder below.
+1. **Is it no longer true, or is it done?** Remove it with `memories_delete`.
+2. **Must it hold forever, for every agent?** It is a rule: propose it with `rules_create`. Keep the memory, weighed
+   9, until the rule holds: approved by the user, or by itself when the project lets agents make rules without
+   approval. Then remove the memory.
+3. **Is it too big for one or two sentences?** A memory is at most 400 characters. An agreement with the user, a
+   decision with its reasons or a list of steps goes whole in a document (`documents_create`), and the memory only names
+   it: "Agreement with the user on the memory skill: document 12." Then weigh that memory by the steps below.
+4. **Is there something you must still do but cannot start yet?** The user asked it, another agent asked it, or it
+   waits on a test run, a subagent or an install ("when the tests pass, install"; "tell the user when task 97 lands").
+   Weigh it 9, every time, until it is done. Work you owe never fades.
 5. **Will you need it later today?** Weigh it 7: it must outlast the work in hand.
 6. **Do you need it for the work in hand?** Weigh it 5.
-7. **Is it only nice to know?** Weigh it 1 or 2 and let it fade.
+7. **Is it only nice to know?** Leave it alone and let it fade.
 
-A weight is never lowered to hurry a memory away while it is still true: one that matters less is left to fade.
+`memory_weigh` gives each memory its own weight. A weight is never lowered: a memory that matters less is left to fade,
+or removed when it is no longer true. `memories_update` corrects one that is mostly true.
 
-## Permanent memories: the ladder
+## Permanent memories
 
 A permanent memory never fades and is never weighed. It is in front of you for as long as you live, so it is for very
 rare cases: most agents never need one, and more than three is a sign that they are not.
 
-Go down these questions. Stop at the first no: then it is not permanent, give it a weight.
+Make a memory permanent only when the answer to every question is yes.
 
 1. Must you know it in every piece of work you will ever do here, not only in this task?
 2. Are you certain, or as good as certain, that it will not change?
