@@ -12,19 +12,17 @@ import type { ChatShowPage } from "@generated/types/chat";
 // ----------[ Setup ]----------
 
 defineProps<{
-    bar?: ChatShowPage["agentBar"];
-    activity?: ChatShowPage["agentActivity"];
-    menu?: ChatShowPage["agentMenu"];
+    bar: ChatShowPage["agentBar"];
+    activity: ChatShowPage["agentActivity"];
+    menu: ChatShowPage["agentMenu"];
     isStartInSight?: boolean;
 }>();
 </script>
 
 <template>
     <div class="flex h-7 min-w-0 items-center gap-3 px-1" data-chat-agent-line>
-        <template v-if="bar">
-            <ChatAgentBar :bar="bar" :activity="activity" :is-start-in-sight="isStartInSight" />
-        </template>
-        <template v-if="bar?.location">
+        <ChatAgentBar :bar="bar" :activity="activity" :is-start-in-sight="isStartInSight" />
+        <template v-if="bar.location">
             <ToolButton
                 icon="folder"
                 :label="bar.location.label"
@@ -43,7 +41,7 @@ defineProps<{
             </span>
         </template>
         <template v-if="menu">
-            <span class="flex flex-none" :class="{ 'ml-auto': !bar?.location }" data-chat-agent-menu>
+            <span class="flex flex-none" :class="{ 'ml-auto': !bar.location }" data-chat-agent-menu>
                 <ChatAgentMenu :menu="menu" />
             </span>
         </template>

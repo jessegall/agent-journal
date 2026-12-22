@@ -17,10 +17,10 @@ type WordsWritten = { inboxId: string; words: ChatAgentTextData };
  * that took the place of a reply shown here.
  */
 export function useAgentText(
-    props: Required<Pick<ChatShowPage, "conversation">> & Partial<Pick<ChatShowPage, "agentText" | "agentBar">>,
+    props: Pick<ChatShowPage, "conversation" | "agentText">,
     newestOthersId: () => string | undefined,
 ): { thought: ComputedRef<string>; reply: ComputedRef<TextBlocks>; writtenIds: Ref<ReadonlySet<string>> } {
-    const text = ref<ChatAgentTextData | null>(props.agentText ?? null);
+    const text = ref<ChatAgentTextData | null>(props.agentText);
     const writtenIds = ref<ReadonlySet<string>>(new Set());
     const missed: ChatAgentTextData[] = [];
     let isReading = false;
@@ -81,7 +81,7 @@ export function useAgentText(
         forget();
     }
 
-    function takeRead(read: ChatAgentTextData | null | undefined): void {
+    function takeRead(read: ChatAgentTextData | null): void {
         if (!read) {
             stopThinking();
 

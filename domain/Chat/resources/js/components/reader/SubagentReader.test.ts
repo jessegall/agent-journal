@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { computed, defineComponent, h, ref } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { provideRecordPageVisit, type RecordPageVisit } from "@shared/recordPageVisit";
 import { translate } from "@shared/translate";
 import type { ReloadOptions } from "@inertiajs/core";
@@ -15,7 +16,7 @@ import type {
 import type { ChildScreenTabData, PanelItemData } from "@/generated/types/core";
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {}, url: "/chats/1/subagents/2" }),
+    usePage: () => ({ props: { shell }, url: "/chats/1/subagents/2" }),
     router: {
         reload: (options: ReloadOptions) => {
             const fileEditDetails = [{ path: "domain/Chat/x.vue", editKey: EDIT.key, edits: [EDIT] }];

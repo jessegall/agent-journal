@@ -1,6 +1,6 @@
 import { usePage } from "@inertiajs/vue3";
 import { computed, nextTick, ref, type ComputedRef, type Ref } from "vue";
-import type { ComposerData } from "@generated/types/chat";
+import type { ComposerPropsData } from "@generated/types/chat";
 import type { PageComponentData } from "@generated/types/core";
 
 type MessageField = { element: HTMLTextAreaElement | null; focus: () => void };
@@ -18,12 +18,12 @@ export type MessageKeys = {
  * text is put where the caret stands.
  */
 export function useMessageKeys(body: Ref<string>, field: Readonly<Ref<MessageField | null>>): MessageKeys {
-    const page = usePage<{ composer?: ComposerData }>();
+    const page = usePage<ComposerPropsData>();
     const isInsertionOpen = ref(false);
 
-    const composer = computed(() => page.props?.composer);
-    const keyPattern = computed(() => composer.value && new RegExp(composer.value.keyPattern));
-    const foundKey = computed(() => keyPattern.value?.exec(body.value)?.[0] ?? null);
+    const composer = computed(() => page.props.composer);
+    const keyPattern = computed(() => new RegExp(composer.value.keyPattern));
+    const foundKey = computed(() => keyPattern.value.exec(body.value)?.[0] ?? null);
 
     async function replace(start: number, end: number, text: string): Promise<void> {
         const caret = start + text.length;
@@ -53,7 +53,7 @@ export function useMessageKeys(body: Ref<string>, field: Readonly<Ref<MessageFie
     }
 
     return {
-        insertion: computed(() => composer.value?.insertion ?? null),
+        insertion: computed(() => composer.value.insertion),
         foundKey,
         isInsertionOpen,
         insert,

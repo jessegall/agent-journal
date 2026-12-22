@@ -1,8 +1,14 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import type { ChatActivityData } from "@generated/types/chat";
 import ChatActivityItem from "./ChatActivityItem.vue";
+
+vi.mock("@inertiajs/vue3", async (load) => ({
+    ...(await load<object>()),
+    usePage: () => ({ props: { shell } }),
+}));
 
 const labels = { inputLabel: "Input", outputLabel: "Output", noOutputText: "No output yet" };
 

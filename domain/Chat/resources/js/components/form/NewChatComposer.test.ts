@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
+import { composer } from "../../testing/composer";
 
-vi.mock("@inertiajs/vue3", async (load) => ({ ...(await load<object>()), usePage: () => ({ props: {} }) }));
+vi.mock("@inertiajs/vue3", async (load) => ({ ...(await load<object>()), usePage: () => ({ props: { composer } }) }));
 
 const { default: NewChatComposer } = await import("./NewChatComposer.vue");
 

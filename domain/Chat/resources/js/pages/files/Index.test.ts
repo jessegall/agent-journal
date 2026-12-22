@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { hosted } from "@shared/testing/pageActionHost";
 import { filePreview, fileTile } from "../../testing/filePreview";
 import { listPageLayout } from "@shared/testing/listPage";
@@ -9,7 +10,7 @@ vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
     setLayoutProps: () => undefined,
     useProp: () => ({ value: { value: null } }),
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: { get: () => undefined, visit: () => undefined, reload: () => undefined, on: () => () => undefined },
 }));

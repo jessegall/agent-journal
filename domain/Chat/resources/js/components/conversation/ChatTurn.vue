@@ -28,9 +28,9 @@ const props = defineProps<{
         showsReplyTo: boolean;
         isNewest: boolean;
     };
-    conversation: NonNullable<ChatShowPage["conversation"]>;
-    agentMessageStates?: AgentMessageStateData[];
-    subagentStates?: SubagentStateData[];
+    conversation: ChatShowPage["conversation"];
+    agentMessageStates: AgentMessageStateData[];
+    subagentStates: SubagentStateData[];
     newestSubagentIds?: ReadonlySet<string>;
     arrivedIds?: ReadonlySet<string>;
 }>();
@@ -80,7 +80,7 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
         <template #subagentMessages>
             <SubagentBoxes
                 :entries="turn.marks"
-                :states="subagentStates ?? []"
+                :states="subagentStates"
                 :newest-ids="newestSubagentIds ?? NONE"
                 :arrived-ids="arrivedIds ?? NONE"
             />
