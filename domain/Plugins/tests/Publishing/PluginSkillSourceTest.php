@@ -58,6 +58,19 @@ final class PluginSkillSourceTest extends EngineTestCase
         $this->assertSame([], $this->filesOf($agent));
     }
 
+    public function test_one_agent_moving_to_another_project_loses_the_skill_and_gets_it_back_on_return(): void
+    {
+        [, , $agent] = $this->switchedOnPlugin();
+
+        $this->workingProject = new Some('01JSECONDPROJECTAAAAAAAAAA');
+        $this->workingCheckout = new Some('01JSECONDCHECKOUTAAAAAAAAA');
+        $this->assertSame([], $this->filesOf($agent));
+
+        $this->workingProject = new Some(self::PROJECT);
+        $this->workingCheckout = new Some(self::CHECKOUT);
+        $this->assertCount(1, $this->filesOf($agent));
+    }
+
     /**
      * The files the source gives the agent now.
      *
