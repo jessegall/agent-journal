@@ -230,7 +230,8 @@ await_tool_line() {
     local tool_use attempt=0
     tool_use=$(jq -r 'select(.hook_event_name == "PreToolUse" and (.agent_id | not)) | .tool_use_id // empty' "$1" 2> /dev/null) || return 0
     case "$tool_use" in toolu_*) ;; *) return 0 ;; esac
-    until tail -c 262144 "$2" | grep -qF -- "$tool_use"; do
+    # The tool's line is among the newest: tail reads only the last lines from the end of the file, not the whole tail.
+    until tail -n 20 "$2" | grep -qF -- "$tool_use"; do
         attempt=$((attempt + 1))
         [ "$attempt" -lt 10 ] || return 0
         sleep 0.05
