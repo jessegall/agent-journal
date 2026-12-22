@@ -242,6 +242,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         $inboxId = $this->inbox_id;
         $messageId = $this->id;
+        Upload::deleteFilesOnceUnused($this->uploads()->pluck('stored_path')->all());
         $deleted = (bool) parent::delete();
 
         $this->raise(new MessageDeleted($inboxId, $messageId));

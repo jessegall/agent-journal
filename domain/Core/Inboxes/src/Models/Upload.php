@@ -180,11 +180,36 @@ final class Upload extends ChildModel implements ApiRecordProvider
      */
     public function deleteWithFile(): void
     {
-        $this->deleteFileOnCommit($this->stored_path);
+        self::deleteFilesOnceUnused([$this->stored_path]);
 
         $this->delete();
 
         $this->raise(new UploadDeleted($this->inbox_id, $this->id));
+    }
+
+    /**
+     * Deletes each file once the change is saved and no upload uses it any more; the database removes the rows of a
+     * deleted message or chat by itself, so their files are named here before that.
+     *
+     * @param  list<string>  $paths
+     */
+    public static function deleteFilesOnceUnused(array $paths): void
+    {
+        if ($paths === []) {
+            return;
+        }
+
+        $model = new self();
+        $connection = $model->getConnection();
+
+        // The parent may be gone by then, so the table itself says which files another upload still uses.
+        $connection->afterCommit(static function () use ($paths, $connection, $model): void {
+            $used = $connection->table($model->getTable())->whereIn('stored_path', $paths)->pluck('stored_path')->all();
+
+            foreach (array_diff(array_unique($paths), $used) as $path) {
+                self::disk()->delete($path);
+            }
+        });
     }
 
     // ----------[ Relations ]----------

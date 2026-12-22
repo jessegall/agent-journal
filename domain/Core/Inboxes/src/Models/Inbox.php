@@ -187,6 +187,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function delete(): bool
     {
         $inboxId = $this->id;
+        Upload::deleteFilesOnceUnused($this->uploads()->pluck('stored_path')->all());
         $deleted = (bool) parent::delete();
 
         $this->raise(new InboxDeleted($inboxId));
