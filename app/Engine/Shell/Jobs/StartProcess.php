@@ -63,7 +63,7 @@ final readonly class StartProcess implements Job
             return true;
         }
 
-        if (! $process->worksInAgentContainer() && $process->getRun()->is_ended) {
+        if (! $process->worksInAgentContainer() && ! $process->getRun()->mayStartProcess()) {
             return false;
         }
 

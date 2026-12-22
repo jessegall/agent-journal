@@ -22,6 +22,8 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Listeners\StopProcessesOfEndedRun;
 use App\Engine\Shell\Models\Process;
@@ -96,6 +98,26 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->assertTrue(DriverRun::query()->findOrFail($run->id)->is_ended);
         $this->assertNotContains($this->statusOf($running), [ProcessStatus::Stopped, ProcessStatus::Finished]);
         $this->assertNotContains($this->statusOf($queued), [ProcessStatus::Stopped, ProcessStatus::Finished]);
+    }
+
+    public function test_a_process_that_waited_for_its_place_starts_after_the_turn_that_asked_for_it(): void
+    {
+        $actor = $this->actor();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $run = $this->enterTurnOnUserMachine($actor);
+        $first = $this->startProcess();
+        $waiting = $this->startProcess();
+
+        $this->dispatch(new RecordHookCallCommand($run->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
+
+        $queue = $this->domain(TerminalProcessQueue::class);
+        $queue->take($actor->actorId(), [], []);
+
+        $this->dispatch(new FinishProcessCommand($first->id, FinishProcessData::new(0, 'passed')));
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($waiting));
+        $this->assertSame($waiting->id, $queue->take($actor->actorId(), [], [])->starts[0]->process);
     }
 
     public function test_a_subagent_on_the_users_machine_that_is_stopped_leaves_no_process_of_any_turn(): void

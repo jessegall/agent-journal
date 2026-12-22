@@ -596,6 +596,15 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Whether a process of the run that waited for its place may still start: while the run is open, and between two turns
+     * of a subagent.
+     */
+    public function mayStartProcess(): bool
+    {
+        return ! $this->is_ended || $this->goesOnInNextRun();
+    }
+
+    /**
      * Whether the call ends the run: a terminal's driver that ends its session.
      */
     public function isEndedBy(HookCall $call): bool
