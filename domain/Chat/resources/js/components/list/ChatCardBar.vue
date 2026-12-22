@@ -5,11 +5,11 @@ import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import type { RecordCardData } from "@generated/types/chat";
 import CollapsibleRecordCard from "../display/CollapsibleRecordCard.vue";
 import { isDone } from "../../composables/useCardPlaces";
-import { useOutputReload } from "../../composables/useOutputReload";
 
 /**
- * The place of a card in the chat, which holds the card as one bar that opens to its body. While the card shows elsewhere
- * the place is an empty frame of the same height, so nothing around it moves. A card that is done has no frame.
+ * The place of a card in the chat, which holds the card as one bar that opens to its body. While the card shows
+ * elsewhere the place is an empty frame of the same height, so nothing around it moves. A card that is done has no
+ * frame.
  */
 
 // ----------[ Setup ]----------
@@ -28,8 +28,6 @@ const cardTarget = useMenuTarget(() => ({
     ...splitMark(props.card.contextMenu?.mark ?? ""),
     version: `${props.card.status}:${props.card.badge.label}`,
 }));
-
-useOutputReload(() => isOpen.value && !props.isEmpty && props.card.value?.isCounting === true);
 
 // ----------[ Computed ]----------
 

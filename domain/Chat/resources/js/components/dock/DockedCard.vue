@@ -9,14 +9,13 @@ import type { DockItemData } from "@generated/types/chat";
 import CollapsibleRecordCard from "../display/CollapsibleRecordCard.vue";
 import { useDockCardOpen } from "../../composables/useDockFolds";
 import { useFloatingDockItems } from "../../composables/useFloatingDockItems";
-import { useOutputReload } from "../../composables/useOutputReload";
 import { dockedCard } from "../../menuActions";
 import { waitsForViewer } from "./dockCards";
 
 /**
- * A card docked above the message box: its record's card, folded as this browser left it, with its menu and Close, and a
- * pin while it is kept there. It opens when its record starts to wait for the viewer and folds once that is over; a card
- * that starts folded is folded each time it is shown. One with a place in the chat closes from its menu.
+ * A card docked above the message box: its record's card, folded as this browser left it, with its menu and Close, and
+ * a pin while it is kept there. It opens when its record starts to wait for the viewer and folds once that is over; a
+ * card that starts folded is folded each time it is shown. One with a place in the chat closes from its menu.
  */
 
 // ----------[ Setup ]----------
@@ -41,8 +40,6 @@ const cardTarget = useMenuTarget(() => ({
     subject: props.item.key,
     capabilities: [provideMenuCapability(dockedCard, { showInWindow: () => undock(props.item.key) })],
 }));
-
-useOutputReload(() => IS_OPEN.value && props.item.card.value?.isCounting === true);
 
 // ----------[ Computed ]----------
 
