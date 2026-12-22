@@ -72,6 +72,11 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     #[Override]
     public function take(string $actorId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
+        // Most polls find nothing: they read one key and take no lock.
+        if (! $this->hasWork($actorId)) {
+            return new TerminalProcessWorkData([], []);
+        }
+
         return $this->cache->lock($this->workKey($actorId).':lock', self::LOCK_SECONDS_LIMIT)->block(
             self::LOCK_SECONDS_LIMIT,
             fn (): TerminalProcessWorkData => $this->lend($actorId, $liveIds, $startedIds),
