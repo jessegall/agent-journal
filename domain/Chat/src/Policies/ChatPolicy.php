@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Policies;
 
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\CurrentActor;
-use App\Models\User;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -17,7 +17,12 @@ use Domain\Core\Inboxes\InboxFilters;
  */
 final readonly class ChatPolicy
 {
-    public function __construct(private CurrentActor $current, private AgentsApi $agents, private InboxesApi $inboxes) {}
+    public function __construct(
+        private CurrentActor $current,
+        private AgentsApi $agents,
+        private InboxesApi $inboxes,
+        private JournalOwners $owners,
+    ) {}
 
     /**
      * Whether the acting user may see the chat.
@@ -25,9 +30,9 @@ final readonly class ChatPolicy
     public function view(string $chatId): bool
     {
         $memberIds = $this->inboxes->memberActorIds($chatId);
-        $viewerId = $this->current->actor()->actorId();
+        $viewer = $this->current->actor();
 
-        if (in_array($viewerId, $memberIds, true) || User::ownsJournal($viewerId)) {
+        if (in_array($viewer->actorId(), $memberIds, true) || $this->owners->includes($viewer)) {
             return true;
         }
 

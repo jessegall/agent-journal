@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Policies;
 
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Contracts\Actor;
-use App\Models\User;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -16,14 +16,14 @@ use Domain\Integrations\Models\IntegrationAccount;
  */
 final class IntegrationAccountPolicy
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(private InboxesApi $inboxes, private JournalOwners $owners) {}
 
     /**
      * Whether the actor may read what the service gives with the account.
      */
     public function view(Actor $actor, IntegrationAccount $account): bool
     {
-        return $account->actor_id === $actor->actorId() || User::ownsJournal($actor->actorId());
+        return $account->actor_id === $actor->actorId() || $this->owners->includes($actor);
     }
 
     /**

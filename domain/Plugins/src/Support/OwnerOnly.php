@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Contracts\Actor;
-use App\Models\User;
 use Domain\Plugins\Exceptions\PluginRefused;
 
 /**
@@ -18,7 +18,7 @@ final readonly class OwnerOnly
      */
     public static function assert(Actor $actor): void
     {
-        if (! User::ownsJournal($actor->actorId())) {
+        if (! app(JournalOwners::class)->includes($actor)) {
             throw PluginRefused::notOwner();
         }
     }

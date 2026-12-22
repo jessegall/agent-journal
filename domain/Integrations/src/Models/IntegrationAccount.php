@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Models;
 
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
@@ -31,7 +32,6 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use App\Models\User;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Integrations\Actions\ActionReference;
@@ -1231,7 +1231,7 @@ final class IntegrationAccount extends RootModel implements
     #[Scope]
     protected function visibleTo(Builder $query, Actor $actor): void
     {
-        if (! User::ownsJournal($actor->actorId())) {
+        if (! app(JournalOwners::class)->includes($actor)) {
             $query->forActor($actor->actorId());
         }
     }
