@@ -421,6 +421,10 @@ return [
     'layout_of.output_label' => 'Output',
     'layout_of.tabs_label' => 'Open chats',
 
+    // ----------[ List ]----------
+
+    'list.others_mark' => 'Not yours',
+
     // ----------[ Listeners ]----------
 
     'listeners.mark_tool_use.result_label' => 'Result',

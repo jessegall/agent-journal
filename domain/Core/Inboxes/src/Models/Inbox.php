@@ -96,6 +96,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> prioritizingIds(\Illuminate\Database\Query\Builder $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withAnyMember(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
@@ -366,7 +367,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     #[Override]
     public static function limitToViewer(ModelQuery $query, Actor $viewer): void
     {
-        $query->withMember($viewer);
+        $query->visibleTo($viewer);
     }
 
     // ----------[ Relations ]----------
@@ -627,6 +628,21 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     protected function withMember(Builder $query, Actor $actor): void
     {
         $query->whereHas('members', static fn (Builder $members) => $members->where('actor_id', $actor->actorId()));
+    }
+
+    /**
+     * Limits the query to the inboxes the actor may see: those it is a member of, and every one for the owner of the
+     * journal, who reads along in each.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, Actor $actor): void
+    {
+        if (! User::ownsJournal($actor->actorId())) {
+            $query->withMember($actor);
+        }
     }
 
     /**

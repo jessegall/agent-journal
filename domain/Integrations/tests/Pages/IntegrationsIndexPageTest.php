@@ -7,6 +7,7 @@ namespace Domain\Integrations\Tests\Pages;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
+use App\Models\User;
 use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Http\Dialogs\AddIntegrationDialog;
@@ -46,6 +47,46 @@ final class IntegrationsIndexPageTest extends EngineTestCase
             ->where('results.items.0.line', $line));
 
         $this->assertStringContainsString(self::FAKE_LOGIN, $model->title());
+    }
+
+    public function test_the_owner_of_the_journal_sees_every_user_s_accounts_with_whose_they_are(): void
+    {
+        $other = $this->newActor();
+        $owner = $this->actor();
+        $theirs = $this->waitingAccount($other);
+        $mine = $this->waitingAccount($owner);
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        $line = __('integrations.account_list_item.line', [
+            'recipient' => $this->app->make(ActorNameReader::class)->nameOf($other->actorId()),
+            'state' => IntegrationAccount::query()->findOrFail($theirs->id)->readiness()->label(),
+        ]);
+
+        $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 2)
+            ->where('results.items.0.key', $mine->id)
+            ->where('results.items.1.key', $theirs->id)
+            ->where('results.items.1.line', $line));
+    }
+
+    public function test_a_user_who_does_not_own_the_journal_sees_only_their_own_accounts(): void
+    {
+        $other = $this->newActor();
+        $viewer = $this->actor();
+        $mine = $this->waitingAccount($viewer);
+
+        $this->waitingAccount($other);
+
+        $landingLine = __('integrations.landing.line', [
+            'connected' => 0,
+            'waiting' => 1,
+        ]);
+
+        $this->get('/integrations')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $mine->id)
+            ->where('landing.line', $landingLine));
     }
 
     public function test_the_list_says_when_there_are_no_accounts(): void

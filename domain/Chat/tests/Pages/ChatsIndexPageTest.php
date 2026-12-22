@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Models\User;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -152,6 +153,43 @@ final class ChatsIndexPageTest extends EngineTestCase
             ->where('results.items.0.key', $oldest->id)
             ->where('results.sections.0.total', 1)
             ->where('results.sections.1.total', 50));
+    }
+
+    public function test_the_owner_of_the_journal_sees_every_chat_and_finds_it_marked_as_not_theirs(): void
+    {
+        $other = $this->newActor();
+        $owner = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $mine = $inboxes->create(label: 'Release mine', members: [$owner]);
+        $theirs = $inboxes->create(label: 'Release theirs', members: [$other]);
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+        $this->asActor($other, fn () => $inboxes->send($theirs->id, 'Hello'));
+
+        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.key', $theirs->id)
+            ->where('results.items.0.lineType', __('chat.list.others_mark'))
+            ->where('results.items.0.count', 0)
+            ->where('results.items.1.key', $mine->id)
+            ->where('results.items.1.lineType', null));
+
+        $this->get('/chats?search=theirs')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $theirs->id));
+    }
+
+    public function test_a_user_who_does_not_own_the_journal_sees_only_their_own_chats(): void
+    {
+        $other = $this->newActor();
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $mine = $inboxes->create(label: 'Release mine', members: [$viewer]);
+
+        $inboxes->create(label: 'Release theirs', members: [$other]);
+
+        $this->get('/chats?search=release')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $mine->id));
     }
 
     private function chat(): InboxContract

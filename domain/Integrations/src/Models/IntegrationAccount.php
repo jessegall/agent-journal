@@ -11,6 +11,7 @@ use App\Engine\Actors\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -18,6 +19,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Secrets\Concerns\HoldsOneTimeCode;
@@ -29,6 +31,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use App\Models\User;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Integrations\Actions\ActionReference;
@@ -118,6 +121,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Integrations\Enums\IntegrationAccountStatus $status)
@@ -129,7 +133,12 @@ use Override;
 #[Table('integration_accounts')]
 #[ReloadSignal(IntegrationAccountEvent::class)]
 #[Mentionable(['connection', 'integration'], ['number' => ColumnMatch::Number])]
-final class IntegrationAccount extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
+final class IntegrationAccount extends RootModel implements
+    ActionableRecord,
+    ListedRecord,
+    PrivateRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use HoldsOneTimeCode;
@@ -577,6 +586,15 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'integrations.show', $this->title());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->visibleTo($viewer);
     }
 
     /**
@@ -1202,6 +1220,20 @@ final class IntegrationAccount extends RootModel implements ActionableRecord, Li
     protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Limits the query to the accounts the actor may see: its own, and every user's for the owner of the journal.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, Actor $actor): void
+    {
+        if (! User::ownsJournal($actor->actorId())) {
+            $query->forActor($actor->actorId());
+        }
     }
 
     /**
