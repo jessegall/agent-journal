@@ -20,6 +20,7 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\CloningVisitor;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
+use Tests\Architecture\Support\ShippedMigrationList;
 use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -350,6 +351,16 @@ final class CodebaseTree
         $this->lookedUp[$path] = $file;
 
         return $file;
+    }
+
+    /**
+     * The migrations of the codebase that were shipped; none when it has no list of them.
+     */
+    public function shippedMigrations(): ShippedMigrationList
+    {
+        $list = $this->textFile($this->root().'/'.ShippedMigrationList::PATH);
+
+        return $list->codeAsRead()->map(ShippedMigrationList::fromText(...))->getOrCall(ShippedMigrationList::empty(...));
     }
 
     /**
