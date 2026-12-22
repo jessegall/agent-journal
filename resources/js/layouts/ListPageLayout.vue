@@ -236,7 +236,7 @@ function search(words: string): void {
         </template>
         <template v-if="hasReader" #reader>
             <LoadingFade :loading="isVisiting">
-                <template v-if="slotComponent">
+                <template v-if="isReaderShown && slotComponent">
                     <component :is="slotComponent" v-bind="pageProps" />
                 </template>
                 <template v-else-if="landing">
