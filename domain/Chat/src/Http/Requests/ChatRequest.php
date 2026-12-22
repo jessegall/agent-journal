@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
+use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatInboxReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -24,6 +27,11 @@ final class ChatRequest extends RecordRequest
 {
     use ParsesOptionalInput;
     use ReadsFileEditKeys;
+
+    /**
+     * The header in which a page sends how far it holds the newest entries of the chat.
+     */
+    public const string CHANGE_CURSOR_HEADER = 'Journal-Chat-Change-Cursor';
 
     /**
      * The find field.
@@ -74,6 +82,18 @@ final class ChatRequest extends RecordRequest
     public function entryCursor(): Option
     {
         return $this->optionalString(ChatEntryListData::PAGE_NAME)->map(ChatEntryCursor::fromText(...));
+    }
+
+    /**
+     * How far the page holds the newest entries of the chat; none when it holds none or sent no whole cursor.
+     *
+     * @return Option<ChatChangeCursor>
+     */
+    public function changeCursor(): Option
+    {
+        $text = $this->headers->get(self::CHANGE_CURSOR_HEADER);
+
+        return Option::fromValue($text)->flatMap(ChatChangeCursor::fromText(...));
     }
 
     /**
@@ -155,6 +175,14 @@ final class ChatRequest extends RecordRequest
     private function isOpenToViewer(InboxContract $inbox): bool
     {
         return $this->makeApi(ChatPolicy::class)->view($inbox->id);
+    }
+
+    /**
+     * The record the chat is, whose changes alone reload what its page shows of it.
+     */
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Inbox::class, $this->recordId());
     }
 
     /**

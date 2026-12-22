@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { joinEntries } from "./chatEntries";
+import { joinChanges, joinEntries } from "./chatEntries";
 import type { ChatEntryData } from "@generated/types/chat";
 
 function entry(number: number, text = `Entry ${number}`): ChatEntryData {
@@ -26,5 +26,28 @@ describe("joinEntries", () => {
 
     it("joins nothing when entries are missing between the two", () => {
         expect(joinEntries(entries, { items: [entry(9)], previousPosition: "p8", isAtEnd: true })).toBeNull();
+    });
+});
+
+describe("joinChanges", () => {
+    it("takes a changed entry and a new one at their places and keeps the others that still stand", () => {
+        const items = [entry(3, "Changed"), entry(5)];
+        const keptIds = ["e2", "e3", "e4", "e5"];
+        const changes = { items, keptIds, chatKey: "c1", previousPosition: "p1", changeCursor: "" };
+        const joined = joinChanges(entries, changes);
+
+        expect(joined?.map((shown) => shown.text)).toEqual(["Entry 2", "Changed", "Entry 4", "Entry 5"]);
+    });
+
+    it("drops an entry after the previous position that is not kept, and keeps one before it", () => {
+        const changes = { items: [], keptIds: ["e4"], chatKey: "c1", previousPosition: "p2", changeCursor: "next" };
+
+        expect(joinChanges(entries, changes)?.map((shown) => shown.id)).toEqual(["e2", "e4"]);
+    });
+
+    it("joins nothing when entries are missing between the two", () => {
+        const changes = { items: [entry(9)], keptIds: ["e9"], chatKey: "c1", previousPosition: "p8", changeCursor: "" };
+
+        expect(joinChanges(entries, changes)).toBeNull();
     });
 });

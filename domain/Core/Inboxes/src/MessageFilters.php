@@ -119,6 +119,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages that changed at the time or after it: written, edited, read, reacted to or answered.
+     */
+    public function changedSince(CarbonInterface $time): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->changedSince($time));
+    }
+
+    /**
      * Keeps the messages before the position.
      */
     public function before(ChronologicalPosition $position): self

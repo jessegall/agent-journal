@@ -21,6 +21,7 @@ use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentTextData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
+use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\SubagentStateData;
 use Domain\Chat\Events\ChatEvent;
@@ -48,6 +49,7 @@ use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
 use Inertia\ScrollProp;
@@ -130,13 +132,13 @@ trait HasConversation
     public ScrollProp|ChatEntryListData $entries;
 
     /**
-     * The newest of them, read again as something happens in the chat.
+     * What changed among the newest of them, read again as something happens in the chat.
      *
-     * @var LiveProp|Option<ChatEntryListData>
+     * @var LiveProp|Option<ChatEntryChangesData>
      */
     #[Optional]
     #[KeptValue('inbox')]
-    #[TypeScriptType(Option::class.'<'.ChatEntryListData::class.'>')]
+    #[TypeScriptType(Option::class.'<'.ChatEntryChangesData::class.'>')]
     #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: [
         ...ChatPageLayout::CONVERSATION_EVENTS,
         MomentEvent::class,
@@ -202,8 +204,8 @@ trait HasConversation
     }
 
     /**
-     * The menu of the chat's agent below the message box, read again when the agent or its runs change; none for a chat
-     * without an agent.
+     * The menu of the chat's agent below the message box, read again when the agent, its runs or the chat's members
+     * change; none for a chat without an agent.
      *
      * @var LiveProp|Option<ChatAgentMenuData>
      */
@@ -212,11 +214,11 @@ trait HasConversation
     #[KeptValue('inbox')]
     #[TypeScriptType(Option::class.'<'.ChatAgentMenuData::class.'>')]
     public LiveProp|Option $agentMenu {
-        get => DataResolver::liveReadOf($this->agentMenuOf(...), [
+        get => DataResolver::liveReadAt($this->agentMenuOf(...), [
             AgentEvent::class,
-            ChatEvent::class,
+            InboxEvent::class,
             DriverRunShownEvent::class,
-        ]);
+        ], $this->chatRequest->place());
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Carbon\CarbonInterface;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Enums\ChatEntryDirection;
 use Domain\Chat\Models\ChatMark;
@@ -42,6 +43,20 @@ final readonly class ChatEntryPager
     public function newest(InboxContract $inbox): ChatEntryPage
     {
         return $this->olderThan($inbox, self::PAGE_SIZE, position: None::create(), hasNewer: false);
+    }
+
+    /**
+     * The messages and marks of the page that were made or changed at the time or after it, or whose line is drawn from
+     * other records.
+     */
+    public function changedIn(InboxContract $inbox, ChatEntryPage $page, CarbonInterface $time): ChatEntryPage
+    {
+        $filters = MessageFilters::inInbox($inbox->id)->only($page->messageIds())->changedSince($time);
+        $messageIds = $this->inboxes->messageHeaders($filters)->keys()->all();
+        $pageMarkIds = $page->marks()->pluck('id')->all();
+        $markIds = ChatMark::query()->withIds($pageMarkIds)->changedSince($time)->pluck('id')->all();
+
+        return $page->keeping([...$messageIds, ...$markIds]);
     }
 
     /**

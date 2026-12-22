@@ -75,6 +75,7 @@ use Override;
  * @property-read bool $requests_answer
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> followingUp()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -236,7 +237,8 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Removes the message; its readers and uploads go with it through their cascading keys.
+     * Removes the message; its readers and uploads go with it through their cascading keys, and the message it replies
+     * to counts as changed, as its answer is gone.
      */
     #[Override]
     public function delete(): bool
@@ -245,6 +247,10 @@ final class Message extends ChildModel implements ApiRecordProvider
         $messageId = $this->id;
         Upload::deleteFilesOnceUnused($this->uploads()->pluck('stored_path')->all());
         $deleted = (bool) parent::delete();
+
+        foreach ($this->repliedMessage() as $replied) {
+            $replied->touch();
+        }
 
         $this->raise(new MessageDeleted($inboxId, $messageId));
 
@@ -310,6 +316,7 @@ final class Message extends ChildModel implements ApiRecordProvider
         }
 
         $this->readingsBy($actor)->delete();
+        $this->touch();
 
         $this->raise(new MessageReaderRemoved($this->inbox_id, $this->id, $actor->actorId()));
     }
@@ -340,6 +347,7 @@ final class Message extends ChildModel implements ApiRecordProvider
         $removed = $this->reactionsFrom($actor, $data->reaction)->delete();
 
         if ($removed > 0) {
+            $this->touch();
             $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->actorId(), $data->reaction));
         }
     }
@@ -607,7 +615,40 @@ final class Message extends ChildModel implements ApiRecordProvider
         );
     }
 
+    /**
+     * Keeps the rows made at the time or after it.
+     *
+     * @template TModel of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  Builder<TModel>  $records
+     * @param  CarbonInterface  $time
+     * @return Builder<TModel>
+     */
+    private static function createdFrom(Builder $records, CarbonInterface $time): Builder
+    {
+        return $records->where($records->qualifyColumn('created_at'), '>=', $time);
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the messages that changed at the time or after it: their words, a reader, a reaction or a reply came then.
+     * Taking a reader or a reaction away changes the message itself.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function changedSince(Builder $query, CarbonInterface $time): void
+    {
+        $updatedAt = $this->qualifyColumn('updated_at');
+
+        $query->where(static fn (Builder $changed): Builder => $changed
+            ->where($updatedAt, '>=', $time)
+            ->orWhereHas('readers', self::createdFrom(?, $time))
+            ->orWhereHas('reactions', self::createdFrom(?, $time))
+            ->orWhereHas('replies', self::createdFrom(?, $time)));
+    }
 
     /**
      * Limits the messages to those of the actor that hold the text as it stands.

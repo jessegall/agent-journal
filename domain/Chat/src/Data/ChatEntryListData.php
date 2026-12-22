@@ -42,6 +42,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      * @param  bool  $isAtEnd
      * @param  Option<string>  $firstPosition  where the page begins, also when its first entry is gone since
      * @param  Option<string>  $lastPosition  where the page ends, also when its last entry is gone since
+     * @param  string  $changeCursor  how far the page holds the chat, sent back to read what changed since
      * @param  Option<string>  $firstUnreadKey  the first message the viewer had not read when it opened the chat with this page
      */
     public function __construct(
@@ -54,6 +55,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
         public readonly Option $firstPosition,
         #[Hidden]
         public readonly Option $lastPosition,
+        public readonly string $changeCursor,
         public readonly Option $firstUnreadKey = new None(),
     ) {}
 
@@ -63,9 +65,10 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
      * @param  string  $chatKey
      * @param  ChatEntryPage  $page
      * @param  list<ChatEntryData>  $items
+     * @param  string  $changeCursor
      * @return self
      */
-    public static function ofPage(string $chatKey, ChatEntryPage $page, array $items): self
+    public static function ofPage(string $chatKey, ChatEntryPage $page, array $items, string $changeCursor): self
     {
         $previousPosition = $page->previous->map(self::textOf(...));
         $firstPosition = $page->firstPosition()->map(self::textOf(...));
@@ -78,6 +81,7 @@ final class ChatEntryListData extends JournalData implements ScrollMetadataProvi
             ! $page->hasNewer,
             $firstPosition,
             $lastPosition,
+            $changeCursor,
         );
     }
 

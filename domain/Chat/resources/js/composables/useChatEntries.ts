@@ -1,19 +1,28 @@
-import { router } from "@inertiajs/vue3";
-import { ref, shallowRef, toRaw, watch, type Ref, type ShallowRef } from "vue";
-import { joinEntries } from "../chatEntries";
-import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import { http, router } from "@inertiajs/vue3";
+import { onScopeDispose, ref, shallowRef, toRaw, watch, type Ref, type ShallowRef } from "vue";
+import type { HttpRequestConfig } from "@inertiajs/core";
+import { joinChanges, joinEntries } from "../chatEntries";
+import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
-/** What a page of a chat sends of its entries: the pages read so far, and the newest ones once something happened. */
+/** What a page of a chat sends of its entries: the pages read so far, and what changed among the newest ones. */
 interface ChatEntryProps {
     entries: ChatEntryListData;
-    newestEntries?: ChatEntryListData | null;
+    newestEntries?: ChatEntryChangesData | null;
 }
 
+/** The header in which a read of the newest entries says how far the page holds them, so only what changed comes. */
+export const CHANGE_CURSOR_HEADER = "Journal-Chat-Change-Cursor";
+
+const PARTIAL_DATA_HEADER = "X-Inertia-Partial-Data";
+
+const NEWEST_ENTRIES = "newestEntries";
+
 /**
- * The entries of one chat: the pages the reader scrolled to, joined with the newest ones, which every event reads again
- * once the reader is at the end, as reading an entry opens it. The generation goes up when a page replaced the others;
- * the arrived ids are the entries others added since the chat was opened. A change of the viewer shows at once through
- * changeEntry, until the entry is read again.
+ * The entries of one chat: the pages the reader scrolled to, joined with what changed among the newest ones, which
+ * every event reads again once the reader is at the end, as reading an entry opens it. Each read of them sends how far
+ * the page holds the chat, so only the entries changed since come back. The generation goes up when a page replaced the
+ * others; the arrived ids are the entries others added since the chat was opened. A change of the viewer shows at once
+ * through changeEntry, until the entry is read again.
  */
 export function useChatEntries(props: ChatEntryProps): {
     entries: ShallowRef<ChatEntryData[]>;
@@ -30,11 +39,14 @@ export function useChatEntries(props: ChatEntryProps): {
     const isAtEnd = ref(false);
     let isWaiting = false;
     let readItems: ReadonlySet<ChatEntryData> = new Set();
+    // How far the entries shown hold the chat; a page joined later never moves it on, as it holds only its own part.
+    let changeCursor: string | null = null;
 
-    function startWith(list: ChatEntryListData): void {
+    function startWith(items: readonly ChatEntryData[], reachesEnd: boolean, cursor: string): void {
         arrivedIds.value = new Set();
-        entries.value = [...list.items];
-        isAtEnd.value = list.isAtEnd;
+        entries.value = [...items];
+        isAtEnd.value = reachesEnd;
+        changeCursor = cursor;
     }
 
     // Inertia hands the pages read before along with a new one, so only what is new in them is joined.
@@ -49,7 +61,7 @@ export function useChatEntries(props: ChatEntryProps): {
 
         if (joined === null) {
             if (!isDifferentChat) generation.value += 1;
-            startWith({ ...list, items });
+            startWith(items, list.isAtEnd, list.changeCursor);
 
             return;
         }
@@ -58,20 +70,30 @@ export function useChatEntries(props: ChatEntryProps): {
         isAtEnd.value ||= list.isAtEnd;
     }
 
-    function takeNewest(list: ChatEntryListData): void {
-        if (list.chatKey !== chatKey || !isAtEnd.value) return;
+    // When entries are missing between the shown ones and the changes, the server sent the whole newest page.
+    function takeNewest(changes: ChatEntryChangesData): void {
+        if (changes.chatKey !== chatKey || !isAtEnd.value) return;
 
-        const joined = joinEntries(entries.value, list);
+        const joined = joinChanges(entries.value, changes);
 
         if (joined !== null) {
             arrivedIds.value = new Set([...arrivedIds.value, ...arrivalsIn(joined)]);
             entries.value = joined;
+            changeCursor = changes.changeCursor;
 
             return;
         }
 
         generation.value += 1;
-        startWith(list);
+        startWith(changes.items, true, changes.changeCursor);
+    }
+
+    function withChangeCursor(config: HttpRequestConfig): HttpRequestConfig {
+        const requested = String(config.headers?.[PARTIAL_DATA_HEADER] ?? "").split(",");
+
+        if (changeCursor === null || !requested.includes(NEWEST_ENTRIES)) return config;
+
+        return { ...config, headers: { ...config.headers, [CHANGE_CURSOR_HEADER]: changeCursor } };
     }
 
     function changeEntry(id: string, changed: Partial<ChatEntryData>): void {
@@ -82,10 +104,10 @@ export function useChatEntries(props: ChatEntryProps): {
     function followEnd(): void {
         if (!isAtEnd.value && props.newestEntries !== undefined) {
             isWaiting = true;
-            router.replaceProp("newestEntries", undefined);
+            router.replaceProp(NEWEST_ENTRIES, undefined);
         } else if (isAtEnd.value && isWaiting) {
             isWaiting = false;
-            router.reload({ only: ["newestEntries"], preserveErrors: true });
+            router.reload({ only: [NEWEST_ENTRIES], preserveErrors: true });
         }
     }
 
@@ -99,6 +121,8 @@ export function useChatEntries(props: ChatEntryProps): {
 
         return below.filter((entry) => !entry.isByViewer).map((entry) => entry.id);
     }
+
+    onScopeDispose(http.onRequest(withChangeCursor));
 
     watch(() => props.entries, takePage, { immediate: true });
     watch(

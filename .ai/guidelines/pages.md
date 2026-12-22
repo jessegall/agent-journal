@@ -9,6 +9,8 @@
 - A value is a property with its resolver, `#[DataResolver(TaskReader::class)]`: `ClosureLazy|T` is sent with the page, `OptionalProp|T` only
   when asked for, `DeferProp|T` after the page shows, and `LiveProp|T` is read again after the events it names, such as
   `reloadSignals: [TaskEvent::class]`.
+- An event group whose events each happen in one record says so with `#[PlacedIn(Model::class, 'modelId')]`. A live value about
+  one record has a resolver that implements `PlacedResolver`, and is then read again only when such a group changes in that record.
 - A record names the event groups that change what it shows with `#[ReloadSignal(TaskEvent::class)]` on its model, for its list,
   its reader and its card.
 - A value that is the same on every page of a layout is marked `#[KeptValue]`, or `#[KeptValue('inbox')]` when it depends on a route value.

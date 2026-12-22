@@ -10,8 +10,11 @@ use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
+use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxFilters;
@@ -328,5 +331,57 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->assertSame([$message->id, $message->id], [$added->id, $removed->id]);
         $this->assertTrue($added->createdAt->equalTo($removed->createdAt));
+    }
+
+    public function test_a_message_changes_when_it_is_edited_read_reacted_to_answered_or_has_one_taken_away(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $reader = $this->newActor();
+        $inbox = $this->inboxWith($this->actor(), $reader);
+        $edited = $inboxes->send($inbox->id, 'Edited');
+        $read = $inboxes->send($inbox->id, 'Read');
+        $reacted = $inboxes->send($inbox->id, 'Reacted');
+        $answered = $inboxes->send($inbox->id, 'Answered');
+        $unread = $inboxes->send($inbox->id, 'Unread');
+        $unreacted = $inboxes->send($inbox->id, 'Unreacted');
+        $untouched = $inboxes->send($inbox->id, 'Untouched');
+
+        $this->asActor($reader, fn () => $inboxes->findMessageById($unread->id));
+        $inboxes->addReaction($inbox->id, $unreacted->id, Reaction::cases()[0]);
+
+        $this->travel(1)->minutes();
+        $since = now();
+
+        $this->dispatch(new UpdateMessageCommand($inbox->id, $edited->id, UpdateMessageData::new('Edited again')));
+        $this->asActor($reader, fn () => $inboxes->findMessageById($read->id));
+        $inboxes->addReaction($inbox->id, $reacted->id, Reaction::cases()[0]);
+        $answer = $inboxes->send($inbox->id, 'Answer', $answered->id);
+        $this->asActor($reader, fn () => $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $unread->id)));
+        $inboxes->removeReaction($inbox->id, $unreacted->id, Reaction::cases()[0]);
+
+        $filters = MessageFilters::inInbox($inbox->id)->changedSince($since);
+        $changed = $inboxes->messageHeaders($filters)->pluck('id')->all();
+
+        $expected = [$edited->id, $read->id, $reacted->id, $answered->id, $answer->id, $unread->id, $unreacted->id];
+
+        $this->assertNotContains($untouched->id, $changed);
+        $this->assertEqualsCanonicalizing($expected, $changed);
+    }
+
+    public function test_a_message_whose_answer_is_deleted_counts_as_changed(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $this->inboxWith($this->actor());
+        $answered = $inboxes->send($inbox->id, 'Answered');
+        $answer = $inboxes->send($inbox->id, 'Answer', $answered->id);
+
+        $this->travel(1)->minutes();
+        $since = now();
+
+        $this->dispatch(new DeleteMessageCommand($inbox->id, $answer->id));
+
+        $changed = $inboxes->messageHeaders(MessageFilters::inInbox($inbox->id)->changedSince($since));
+
+        $this->assertSame([$answered->id], $changed->pluck('id')->all());
     }
 }

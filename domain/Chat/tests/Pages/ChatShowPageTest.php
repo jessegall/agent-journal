@@ -21,6 +21,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
@@ -71,6 +72,7 @@ use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
@@ -511,17 +513,33 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.ChatPreferenceEvent', $listeners);
     }
 
-    public function test_the_conversation_reloads_when_any_message_is_written_or_read(): void
+    public function test_the_conversation_reloads_when_a_message_or_mark_of_its_own_chat_changes_or_any_process(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $place = RecordReference::to(Inbox::class, $chat->id)->toText();
 
         $page = $this->get("/chats/{$chat->id}")->viewData('page');
-        $listeners = json_encode($page['liveProps']['newestEntries'], JSON_THROW_ON_ERROR);
+        $listeners = json_encode($page['liveProps']['newestEntries'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
-        $this->assertStringContainsString('.MessageEvent', $listeners);
-        $this->assertStringContainsString('.ChatEvent', $listeners);
-        $this->assertStringContainsString('.ProcessEvent', $listeners);
+        $this->assertStringContainsString(".MessageEvent@{$place}\"", $listeners);
+        $this->assertStringContainsString(".ChatEvent@{$place}\"", $listeners);
+        $this->assertStringContainsString('.ProcessEvent"', $listeners);
+        $this->assertStringNotContainsString('.MessageEvent"', $listeners);
+    }
+
+    public function test_the_agents_menu_reloads_on_its_chats_members_and_not_on_every_mark(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $place = RecordReference::to(Inbox::class, $chat->id)->toText();
+
+        $page = $this->get("/chats/{$chat->id}")->viewData('page');
+        $listeners = json_encode($page['liveProps']['agentMenu'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+
+        $this->assertStringContainsString(".InboxEvent@{$place}\"", $listeners);
+        $this->assertStringContainsString('.DriverRunShownEvent"', $listeners);
+        $this->assertStringNotContainsString('.ChatEvent', $listeners);
     }
 
     public function test_pins_with_no_record_reload_when_a_message_s_words_change_and_not_on_other_changes(): void

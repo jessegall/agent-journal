@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\AsGiven;
 use App\Engine\Data\JournalDto;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
+use Carbon\CarbonInterface;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Illuminate\Support\Collection;
@@ -40,6 +41,43 @@ final class ChatEntryPage extends JournalDto
     }
 
     /**
+     * The ids of the messages and marks of the page.
+     *
+     * @return list<string>
+     */
+    public function recordIds(): array
+    {
+        return $this->records->pluck('id')->values()->all();
+    }
+
+    /**
+     * The same page with only the messages and marks of these ids.
+     *
+     * @param  list<string>  $ids
+     * @return self
+     */
+    public function keeping(array $ids): self
+    {
+        $records = $this->records->whereIn('id', $ids)->values();
+
+        return new self($records, $this->previous, $this->hasNewer);
+    }
+
+    /**
+     * Whether no entry made at the time or after it stands before the page: the page begins the chat, or its first
+     * entry was made before the time.
+     */
+    public function holdsEverythingSince(CarbonInterface $time): bool
+    {
+        $isFirstOlder = Option::fromValue($this->records->first())
+            ->map(self::createdAtOf(...))
+            ->filter($time->greaterThan(...))
+            ->isDefined();
+
+        return $this->previous->isEmpty() || $isFirstOlder;
+    }
+
+    /**
      * The marks of the page.
      *
      * @return Collection<int, ChatMark>
@@ -67,6 +105,18 @@ final class ChatEntryPage extends JournalDto
     public function lastPosition(): Option
     {
         return Option::fromValue($this->records->last())->map(self::positionOf(...));
+    }
+
+    /**
+     * When a message or a mark was made.
+     */
+    private static function createdAtOf(MessageHeader|ChatMark $record): CarbonInterface
+    {
+        if ($record instanceof ChatMark) {
+            return $record->created_at;
+        }
+
+        return $record->createdAt;
     }
 
     /**

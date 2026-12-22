@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Bus\MessagesSent;
+use App\Engine\Records\RecordReference;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Live\RecordsChanged;
 use App\Models\User;
@@ -13,6 +14,8 @@ use Illuminate\Contracts\Broadcasting\Broadcaster;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Tests\Engine\Fixtures\Box;
+use Tests\Engine\Fixtures\BoxOpened;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\Tests;
@@ -68,6 +71,24 @@ final class RecordChangeBroadcasterTest extends TestDomainTestCase
         $userReads = array_filter(DB::getQueryLog(), static fn (array $query): bool => str_contains($query['query'], 'select "id" from "users"'));
 
         $this->assertCount(1, $userReads);
+    }
+
+    public function test_an_event_of_a_placed_group_is_broadcast_by_its_group_and_at_the_record_it_happened_in(): void
+    {
+        $this->actor();
+
+        Event::fake([RecordsChanged::class]);
+
+        event(new BoxOpened('box-1'));
+        event(new BoxOpened('box-2'));
+        event(new MessagesSent());
+
+        $groups = Event::dispatched(RecordsChanged::class)->map(static fn (array $sent): string => $sent[0]->group);
+        $first = RecordReference::to(Box::class, 'box-1')->toText();
+        $second = RecordReference::to(Box::class, 'box-2')->toText();
+        $expected = ['BoxContentEvent', "BoxContentEvent@{$first}", "BoxContentEvent@{$second}"];
+
+        $this->assertEqualsCanonicalizing($expected, $groups->all());
     }
 
     public function test_work_goes_on_when_the_server_for_live_updates_cannot_be_reached(): void

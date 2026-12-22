@@ -21,6 +21,7 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
+use Carbon\CarbonInterface;
 use Domain\Chat\Data\ChatMarkDetailData;
 use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\CreateChatMarkData;
@@ -82,6 +83,7 @@ use Override;
  * @property-read Message|null $replyMessage
  * @property-read DriverRunHookCall|null $toolCall
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -97,6 +99,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> readableBy(\App\Engine\Actors\Contracts\Actor $viewer, \Domain\Core\Inboxes\Contracts\InboxContract $inbox)
  * @method static \App\Engine\Domains\ModelQuery<static> summaries()
  * @method static \App\Engine\Domains\ModelQuery<static> subagentMessages(list<string> $messageIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> withIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenBefore(\App\Engine\Domains\ChronologicalPosition $before)
@@ -721,6 +724,32 @@ final class ChatMark extends RootModel
     protected function forToolCall(Builder $query, string $toolCallId): void
     {
         $query->where('tool_call_id', $toolCallId);
+    }
+
+    /**
+     * The marks of these ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ids
+     */
+    #[Scope]
+    protected function withIds(Builder $query, array $ids): void
+    {
+        $query->whereKey($ids);
+    }
+
+    /**
+     * The marks whose line may differ from how it stood at the time: changed since, or drawn from other records.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function changedSince(Builder $query, CarbonInterface $time): void
+    {
+        $query->where(static fn (Builder $changed): Builder => $changed
+            ->where('updated_at', '>=', $time)
+            ->orWhereIn('type', ChatMarkType::drawnFromOtherRecords()));
     }
 
     /**
