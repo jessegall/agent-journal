@@ -1,0 +1,97 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plugins\Tests\Mcp;
+
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Docker\Dto\MountSource;
+use App\Engine\Options\Some;
+use App\Mcp\JournalServer;
+use App\Models\User;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
+use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
+use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Mcp\Tools\IndexPluginsTool;
+use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
+use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
+use Domain\Plugins\Models\Plugin;
+use Domain\Projects\Contracts\ProjectsApi;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(StartPluginCheckTool::class)]
+#[Tests(ReadPluginCheckTool::class)]
+#[Tests(IndexPluginsTool::class)]
+final class PluginCheckToolsTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
+
+    public function test_an_owner_finds_the_plugin_starts_a_check_and_reads_its_outcome(): void
+    {
+        $pluginId = $this->switchedOnPlugin();
+
+        JournalServer::tool(IndexPluginsTool::class, [])->assertSee('code-commandments');
+        JournalServer::tool(StartPluginCheckTool::class, [
+            'plugin' => $pluginId,
+            'project' => self::PROJECT,
+        ])->assertHasNoErrors();
+
+        $run = Plugin::query()->findOrFail($pluginId)->checkRuns()->firstOrFail();
+
+        JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => $run->id])
+            ->assertHasNoErrors()
+            ->assertSee('checker-missing');
+        JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => 'missing'])
+            ->assertHasErrors();
+    }
+
+    public function test_an_agent_can_neither_start_nor_read_a_check(): void
+    {
+        $pluginId = $this->switchedOnPlugin();
+
+        $this->asActor($this->agentActor(), static function () use ($pluginId): void {
+            JournalServer::tool(StartPluginCheckTool::class, ['plugin' => $pluginId, 'project' => self::PROJECT])
+                ->assertHasErrors();
+            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => 'any'])
+                ->assertHasErrors();
+        });
+    }
+
+    /**
+     * The shipped plugin switched on by an owner for the project, its snapshot captured.
+     */
+    private function switchedOnPlugin(): string
+    {
+        $owner = $this->actor();
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        $projects = $this->createStub(ProjectsApi::class);
+        $projects->method('isCheckoutOf')->willReturn(true);
+        $projects->method('checkoutSourceOf')->willReturn(new Some(MountSource::of('journal-project-checkout')));
+        $this->app->instance(ProjectsApi::class, $projects);
+
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
+        $containers->method('resultWithoutNetwork')
+            ->willReturn(new ContainerResult(new Some(0), "head\tabc\nfile\tf00\t3\ta.php\nresult\tcaptured\n"));
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+
+        $release = $this->dispatch(new StagePluginReleaseCommand('code-commandments'));
+
+        $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
+        $this->dispatch(new SwitchPluginOnCommand(
+            $release->pluginId,
+            $release->id,
+            self::PROJECT,
+            '01JCHECKOUTAAAAAAAAAAAAAAA',
+            0,
+        ));
+
+        return $release->pluginId;
+    }
+}

@@ -20,6 +20,9 @@ use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Events\PluginReleaseRevoked;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
+use Domain\Plugins\Mcp\Tools\IndexPluginsTool;
+use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
+use Domain\Plugins\Mcp\Tools\StartPluginCheckTool;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
@@ -51,6 +54,7 @@ use Override;
         RetryPluginCheckCommand::class,
     ],
     extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],
+    tools: [IndexPluginsTool::class, StartPluginCheckTool::class, ReadPluginCheckTool::class],
 )]
 final readonly class PluginsDomain implements Domain
 {
