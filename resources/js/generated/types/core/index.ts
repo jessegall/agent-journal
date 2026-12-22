@@ -125,6 +125,7 @@ installation?: InstallationData,
 viewer?: ViewerData,
 shell?: ShellData,
 navigation?: NavigationData,
+navigationCurrent?: string[],
 system?: SystemData,
 updateBar?: UpdateBarData | null,
 searchResults: SearchResultData[],
@@ -1469,7 +1470,6 @@ readonly name: string | null,
 export type NavigationData = {
 readonly items: NavigationItemData[],
 readonly groups: NavigationGroupData[],
-readonly current: string[],
 };
 export type NavigationGroupData = {
 readonly key: string,

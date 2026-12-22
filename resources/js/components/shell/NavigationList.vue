@@ -17,11 +17,11 @@ defineProps<{
 
 // ----------[ Composables ]----------
 
-const { navigation } = useAppContext();
+const { navigation, navigationCurrent } = useAppContext();
 
 // ----------[ Computed ]----------
 
-const currentKey = computed(() => navigation.value?.current.at(-1) ?? null);
+const currentKey = computed(() => navigationCurrent.value?.at(-1) ?? null);
 const sidebarItems = computed(() => (navigation.value?.items ?? []).filter((root) => root.isInSidebar));
 const mainItems = computed(() => sidebarItems.value.filter((root) => !root.isAtBottom));
 const bottomItems = computed(() => sidebarItems.value.filter((root) => root.isAtBottom));

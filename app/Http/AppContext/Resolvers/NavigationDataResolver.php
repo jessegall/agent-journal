@@ -21,8 +21,8 @@ use Illuminate\Routing\UrlGenerator;
 use Override;
 
 /**
- * The side navigation: the pages each enabled domain declares, then the app's own, the one the request is on marked
- * current.
+ * The side navigation: the pages each enabled domain declares, then the app's own; and the entries the request's page
+ * stands under.
  *
  * @implements PageResolver<NavigationData>
  */
@@ -42,19 +42,28 @@ final readonly class NavigationDataResolver implements PageResolver
     ) {}
 
     /**
-     * The navigation of the request's page.
+     * The side navigation, the same on every page.
      */
     #[Override]
     public function resolve(): NavigationData
     {
-        return $this->navigationOf($this->request);
+        return $this->navigationOf();
     }
 
     /**
-     * The side navigation: what each registered domain puts in it, then the app's own pages, the one the request is on
-     * marked current.
+     * The keys of the entry the request's page stands under, with those of its parents.
+     *
+     * @return list<string>
      */
-    private function navigationOf(Request $request): NavigationData
+    public function currentKeys(): array
+    {
+        return $this->currentKeysOf($this->navigationOf()->items, $this->request);
+    }
+
+    /**
+     * The side navigation: what each registered domain puts in it, then the app's own pages.
+     */
+    private function navigationOf(): NavigationData
     {
         $entries = [];
 
@@ -98,12 +107,9 @@ final readonly class NavigationDataResolver implements PageResolver
             $items = [...$items, ...$this->itemsOf([$entry], $section)];
         }
 
-        $current = $this->currentKeysOf($items, $request);
-
         return NavigationData::from([
             'items' => $items,
             'groups' => $groups,
-            'current' => $current,
         ]);
     }
 

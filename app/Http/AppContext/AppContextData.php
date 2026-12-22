@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Updates\Events\UpdateEvent;
 use App\Http\AppContext\Resolvers\InstallationDataResolver;
 use App\Http\AppContext\Resolvers\MenuReplyResolver;
+use App\Http\AppContext\Resolvers\NavigationCurrentResolver;
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
 use App\Http\AppContext\Resolvers\SearchResultsResolver;
 use App\Http\AppContext\Resolvers\ShellDataResolver;
@@ -30,7 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What every signed-in page receives beside its own props: the installation, the viewer and the frame's texts, sent
- * once per client, the side navigation of the page, the journal's own state, and the update the journal works on.
+ * once per client, as is the side navigation, the entries of it the page stands under, the journal's own state, and the update the journal works on.
  */
 #[TypeScript]
 final class AppContextData extends JournalData implements ProvidesInertiaProperties
@@ -45,7 +46,15 @@ final class AppContextData extends JournalData implements ProvidesInertiaPropert
     public OnceProp|ShellData $shell;
 
     #[DataResolver(NavigationDataResolver::class)]
-    public ClosureLazy|NavigationData $navigation;
+    public OnceProp|NavigationData $navigation;
+
+    /**
+     * The keys of the side navigation's entries the page stands under, its own entry last.
+     *
+     * @var ClosureLazy|list<string>
+     */
+    #[DataResolver(NavigationCurrentResolver::class)]
+    public ClosureLazy|array $navigationCurrent;
 
     /**
      * The journal's own version and whether an update works, read again whenever the updater reports a change.

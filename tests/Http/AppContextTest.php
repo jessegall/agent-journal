@@ -49,7 +49,7 @@ final class AppContextTest extends TestDomainTestCase
         $user = $this->user();
 
         $this->actingAs($user)->get('/settings')->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('navigation.current.0', 'settings'));
+            ->where('navigationCurrent.0', 'settings'));
     }
 
     public function test_every_page_shows_the_version_and_a_working_update_and_reads_them_again_on_each_report(): void

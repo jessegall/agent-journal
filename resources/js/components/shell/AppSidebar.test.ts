@@ -17,11 +17,11 @@ const page = reactive({
             isHosted: true,
             isDevelopment: false,
         },
-        navigation: { items: [], groups: [], current: [] } as {
+        navigation: { items: [], groups: [] } as {
             items: NavigationItemData[];
             groups: { key: string; label: string }[];
-            current: string[];
         },
+        navigationCurrent: [] as string[],
     },
 });
 
@@ -106,8 +106,8 @@ describe("the sidebar", () => {
                 { key: "web.agents", label: "Agents" },
                 { key: "other.agents", label: "Agents" },
             ],
-            current: ["boards.list", "boards.open"],
         };
+        page.props.navigationCurrent = ["boards.list", "boards.open"];
 
         const view = mount(AppSidebar);
         const headings = view
@@ -135,8 +135,8 @@ describe("the sidebar", () => {
                 }),
             ],
             groups: [],
-            current: ["web.home"],
         };
+        page.props.navigationCurrent = ["web.home"];
 
         const view = mount(AppSidebar);
 
@@ -151,8 +151,8 @@ describe("the sidebar", () => {
                 item({ key: "rules.list", label: "Rules", url: "/rules" }),
             ],
             groups: [],
-            current: ["boards.list"],
         };
+        page.props.navigationCurrent = ["boards.list"];
 
         const view = mount(menuHosted(AppSidebar), { props: { shell }, global: { stubs: { Teleport: true } } });
 
@@ -194,8 +194,8 @@ describe("the sidebar", () => {
                 }),
             ],
             groups: [],
-            current: [],
         };
+        page.props.navigationCurrent = [];
 
         const icon = mount(AppSidebar).get('a[href="/boards"] svg');
 

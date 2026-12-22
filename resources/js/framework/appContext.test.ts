@@ -8,10 +8,11 @@ type ChangingProps<T> = { -readonly [Key in keyof T]: T[Key] };
 
 const page = reactive<{
     flash: Record<string, unknown>;
-    props: ChangingProps<Omit<AppContextData, "navigation" | "searchResults">> & {
+    props: ChangingProps<Omit<AppContextData, "navigation" | "navigationCurrent" | "searchResults">> & {
         installation: InstallationData;
         viewer: ViewerData;
         navigation?: NavigationData;
+        navigationCurrent?: string[];
     };
 }>({
     flash: {},
@@ -54,12 +55,14 @@ describe("the app context", () => {
             isHosted: true,
             isDevelopment: false,
         };
-        page.props.navigation = { items: [], groups: [], current: [] };
+        page.props.navigation = { items: [], groups: [] };
+        page.props.navigationCurrent = ["settings"];
         page.props.system = { version: "0123456", isUpdating: true };
 
         expect(context.viewer.value.id).toBe("user-1");
         expect(context.installation.value.name).toBe("Renamed journal");
-        expect(context.navigation.value?.current).toEqual([]);
+        expect(context.navigation.value?.items).toEqual([]);
+        expect(context.navigationCurrent.value).toEqual(["settings"]);
         expect(context.system.value?.isUpdating).toBe(true);
     });
 });
