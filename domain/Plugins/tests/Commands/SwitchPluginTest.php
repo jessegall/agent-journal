@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Commands;
 
 use App\Models\User;
+use Closure;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
@@ -64,10 +65,8 @@ final class SwitchPluginTest extends EngineTestCase
         $this->dispatch(new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 0));
         $this->dispatch(new RevokePluginReleaseCommand($pluginId, $releaseId));
 
-        $isRevision = static fn (int $revision): \Closure => static fn (ProjectPluginSwitched $switched): bool => $switched->grantRevision === $revision;
-
-        $this->assertRaised(ProjectPluginSwitched::class, $isRevision(1));
-        $this->assertRaised(ProjectPluginSwitched::class, $isRevision(2));
+        $this->assertRaised(ProjectPluginSwitched::class, self::hasRevision(1));
+        $this->assertRaised(ProjectPluginSwitched::class, self::hasRevision(2));
         $this->assertRaised(PluginReleaseRevoked::class);
 
         $choice = Plugin::query()->findOrFail($pluginId)->projectPlugins()->firstOrFail();
@@ -148,5 +147,15 @@ final class SwitchPluginTest extends EngineTestCase
         $this->dispatch(new ApprovePluginReleaseCommand($pluginId, $releaseId, self::DIGEST));
 
         return [$pluginId, $releaseId];
+    }
+
+    /**
+     * Whether a switch made the grant revision given.
+     *
+     * @return Closure(ProjectPluginSwitched): bool
+     */
+    private static function hasRevision(int $revision): Closure
+    {
+        return static fn (ProjectPluginSwitched $switched): bool => $switched->grantRevision === $revision;
     }
 }
