@@ -242,6 +242,7 @@ export type CodeBlockData = {
 readonly key: string,
 readonly code: string,
 readonly menu: MenuData,
+readonly language: string,
 };
 export type CodeLanguage = 'php' | 'javascript' | 'typescript' | 'vue' | 'python' | 'shell' | 'ruby' | 'go' | 'rust' | 'java' | 'css' | 'html' | 'sql' | 'json' | 'yaml' | 'xml';
 export type CodeSetupPage = {
@@ -1249,6 +1250,7 @@ readonly memoryBytes: number,
 export type MarkdownBlock = {
 readonly html: string | null,
 readonly code: string | null,
+readonly language: string,
 };
 export type MenuActionData = {
 type: string,

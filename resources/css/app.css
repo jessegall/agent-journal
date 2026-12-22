@@ -521,38 +521,38 @@
         @apply mb-0;
     }
 
-    /* A code block in a chosen colour scheme takes its background and text. */
-    .rich-text :where(pre[data-scheme]) {
-        background: var(--bg);
-        color: var(--text);
+    /* The code of a text in a chosen colour scheme takes its background and text. */
+    [data-code-scheme] :where(pre) {
+        background: var(--code-bg);
+        color: var(--code-text);
     }
 
     /* The words of coloured code: those of the chosen scheme, or else the theme's own tones, as in a script. */
-    .rich-text :where(.tok-keyword, .tok-modifier, .tok-controlKeyword) {
+    pre :where(.tok-keyword, .tok-modifier, .tok-controlKeyword) {
         color: var(--script-keyword, var(--color-tone-work));
     }
 
-    .rich-text :where(.tok-string, .tok-string2, .tok-inserted) {
+    pre :where(.tok-string, .tok-string2, .tok-inserted) {
         color: var(--script-string, var(--color-tone-good));
     }
 
-    .rich-text :where(.tok-number, .tok-bool, .tok-atom, .tok-literal) {
+    pre :where(.tok-number, .tok-bool, .tok-atom, .tok-literal) {
         color: var(--script-number, var(--color-tone-warn));
     }
 
-    .rich-text :where(.tok-propertyName, .tok-attributeName, .tok-typeName, .tok-className) {
+    pre :where(.tok-propertyName, .tok-attributeName, .tok-typeName, .tok-className) {
         color: var(--script-member, var(--color-tone-commit));
     }
 
-    .rich-text :where(.tok-meta, .tok-heading, .tok-labelName) {
+    pre :where(.tok-meta, .tok-heading, .tok-labelName) {
         color: var(--script-condition, var(--color-tone-subagent));
     }
 
-    .rich-text :where(.tok-deleted) {
+    pre :where(.tok-deleted) {
         color: var(--color-danger);
     }
 
-    .rich-text :where(.tok-comment) {
+    pre :where(.tok-comment) {
         color: var(--script-comment, var(--color-text-4));
         font-style: italic;
     }

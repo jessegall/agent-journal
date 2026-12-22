@@ -10,7 +10,8 @@ use App\Http\Menus\Data\MenuData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One code block of a text, with the menu that copies it; its key names where the text stands and its place in it.
+ * One code block of a text in the language its fence names, blank for none, with the menu that copies it; its key
+ * names where the text stands and its place in it.
  */
 #[TypeScript]
 final class CodeBlockData extends JournalData
@@ -19,16 +20,18 @@ final class CodeBlockData extends JournalData
         public readonly string $key,
         public readonly string $code,
         public readonly MenuData $menu,
+        public readonly string $language = '',
     ) {}
 
     /**
-     * The code block of the id, with its menu.
+     * The code block of the id, in the language its fence names, with its menu.
      */
-    public static function of(string $key, string $code): self
+    public static function of(string $key, string $code, string $language = ''): self
     {
         return self::from([
             'key' => $key,
             'code' => $code,
+            'language' => $language,
             'menu' => CodeBlockMenu::forText($key, $code),
         ]);
     }

@@ -85,7 +85,9 @@ final class TextBlockData extends JournalData
 
             $position++;
 
-            $listed[] = self::from(['code' => CodeBlockData::of("{$subject}#{$position}", $block->code->get())]);
+            $code = CodeBlockData::of("{$subject}#{$position}", $block->code->get(), $block->language);
+
+            $listed[] = self::from(['code' => $code]);
         }
 
         return $listed;

@@ -150,7 +150,13 @@ final readonly class SafeMarkdown
      */
     private static function blockOf(HtmlRenderer $renderer, Node $node): MarkdownBlock
     {
-        if ($node instanceof FencedCode || $node instanceof IndentedCode) {
+        if ($node instanceof FencedCode) {
+            $language = strtolower($node->getInfoWords()[0] ?? '');
+
+            return new MarkdownBlock(code: new Some($node->getLiteral()), language: $language);
+        }
+
+        if ($node instanceof IndentedCode) {
             return new MarkdownBlock(code: new Some($node->getLiteral()));
         }
 

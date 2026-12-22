@@ -7,6 +7,8 @@ import type { QuotedWords } from "@shared/quotedWords";
 import { MarkdownText } from "@shared/markdownText";
 import { TextFiles } from "@shared/textFiles";
 import { TEXT_EXTENSIONS } from "@shared/textExtensions";
+import { CodeColors } from "@shared/codeColorsExtension";
+import CodeText from "@components/text/CodeText.vue";
 import EditorToolbar from "./EditorToolbar.vue";
 import InsertMenu from "./InsertMenu.vue";
 import PlaceholderMenu from "./PlaceholderMenu.vue";
@@ -52,6 +54,7 @@ let markdown: MarkdownText | undefined;
 const editor = useEditor({
     extensions: [
         ...TEXT_EXTENSIONS,
+        CodeColors,
         MarkedWords,
         Placeholder.configure({ placeholder: props.bodyPlaceholder }),
         TextFiles.configure({ choose: () => chooser.value?.click(), add: (files) => addFiles(files) }),
@@ -159,7 +162,9 @@ defineExpose({
             <slot name="author" />
         </div>
         <template v-if="previousBody"><TextChanges :before="previousBody" :after="body" /></template>
-        <template v-else><EditorContent :editor="editor" class="rich-text editor-text" /></template>
+        <template v-else>
+            <CodeText><EditorContent :editor="editor" class="rich-text editor-text" /></CodeText>
+        </template>
         <template v-if="editor && !isReadonly">
             <InsertMenu :editor="editor" />
             <RecordLinkMenu :editor="editor" />

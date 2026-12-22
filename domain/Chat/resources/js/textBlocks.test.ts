@@ -4,7 +4,7 @@ import type { ChatAgentTextData } from "@generated/types/chat";
 
 type TextBlock = ChatAgentTextData["blocks"][number];
 
-const code: TextBlock = { html: null, code: { key: "text-1#1", code: "run();", menu: {} as never } };
+const code: TextBlock = { html: null, code: { key: "text-1#1", code: "run();", language: "", menu: {} as never } };
 
 function paragraph(text: string): TextBlock {
     return { html: `<p>${text}</p>`, code: null };

@@ -18,6 +18,7 @@ const CODE = "first();\n  second();\n";
 const BLOCK: CodeBlockData = {
     key: "document:d1#1",
     code: CODE,
+    language: "",
     menu: {
         key: "code",
         subject: "document:d1#1",
@@ -56,6 +57,17 @@ describe("CodeBlock", () => {
         await view.get("[data-item-menu]").trigger("click");
 
         expect(reload).not.toHaveBeenCalled();
+        view.unmount();
+    });
+
+    it("colours code in the language it names and offers the colour scheme", async () => {
+        const block = { ...BLOCK, code: "SELECT 1", language: "sql" };
+        const view = mount(menuHosted(CodeBlock), { attachTo: document.body, props: { block } });
+
+        await vi.waitFor(() => expect(view.find("code .tok-keyword").exists()).toBe(true));
+
+        expect(view.find("code").text()).toBe("SELECT 1");
+        expect(view.find('[aria-label="Code colours"]').exists()).toBe(true);
         view.unmount();
     });
 });

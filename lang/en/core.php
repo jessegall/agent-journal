@@ -350,7 +350,7 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.text.rich_text.code_colors' => 'Code colours',
+    'frontend.text.code_text.code_colors' => 'Code colours',
     'frontend.color_schemes.darcula' => 'Darcula',
     'frontend.color_schemes.islands_dark' => 'Islands Dark',
     'frontend.color_schemes.islands_light' => 'Islands Light',

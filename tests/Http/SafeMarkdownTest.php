@@ -27,6 +27,13 @@ final class SafeMarkdownTest extends EngineTestCase
         $this->assertStringContainsString('After.', (string) $blocks[2]->html->getOrElse(null));
     }
 
+    public function test_a_fenced_code_block_keeps_the_language_it_names(): void
+    {
+        $blocks = SafeMarkdown::blocksOf(implode("\n", ['```PHP title', 'echo 1;', '```', '', '```', 'plain', '```']));
+
+        $this->assertSame(['php', ''], array_map(static fn (MarkdownBlock $block): string => $block->language, $blocks));
+    }
+
     public function test_an_image_of_another_site_is_a_link_to_it_and_never_loaded(): void
     {
         $outside = '![a chart](https://elsewhere.example/seen.png)';
