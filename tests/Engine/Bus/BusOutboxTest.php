@@ -6,8 +6,10 @@ namespace Tests\Engine\Bus;
 
 use App\Engine\Bus\BusOutbox;
 use App\Engine\Bus\LeftMessageSender;
+use Error;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use RuntimeException;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\Fixtures\StockTwoBoxesCommand;
@@ -46,6 +48,26 @@ final class BusOutboxTest extends TestDomainTestCase
 
         $this->assertSame(['box-1'], $received);
         $this->assertSame(0, DB::table('bus_outbox')->count());
+    }
+
+    public function test_a_message_that_fails_on_the_code_itself_is_let_go_of_and_any_other_failure_is_tried_again(): void
+    {
+        $this->actor();
+        $received = [];
+        Event::listen(BoxStocked::class, static function (BoxStocked $event) use (&$received): void {
+            $received[] = $event->boxId;
+
+            throw $event->boxId === 'older' ? new Error('Not initialized') : new RuntimeException('No connection');
+        });
+
+        $this->app->make(BusOutbox::class)->keep([new BoxStocked('older'), new BoxStocked('unlucky')]);
+
+        $this->travel(2)->minutes();
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+
+        $this->assertSame(['older', 'unlucky', 'unlucky'], $received);
+        $this->assertSame(1, DB::table('bus_outbox')->count());
     }
 
     public function test_a_stored_form_that_can_never_be_a_message_again_is_let_go_of(): void

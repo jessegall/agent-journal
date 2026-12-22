@@ -18,4 +18,15 @@ final class ChatStartRefused extends DomainRefusal
     {
         return new self('chat_start.without_user', __('chat.chat_start_refused.without_user'));
     }
+
+    /**
+     * The refusal for an agent signed in on the user's own machine, when the journal holds no account of its provider.
+     */
+    public static function withoutHeldAccount(string $provider): self
+    {
+        return new self(
+            'chat_start.without_held_account',
+            __('chat.chat_start_refused.without_held_account', ['provider' => $provider]),
+        );
+    }
 }

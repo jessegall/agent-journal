@@ -316,6 +316,7 @@ return [
 
     // ----------[ Chat Start Refused ]----------
 
+    'chat_start_refused.without_held_account' => 'The new agent needs a :provider account in the journal: yours is the sign-in on the user\'s own machine. Ask the user to add one on the Accounts page.',
     'chat_start_refused.without_user' => 'Only an agent that works in a chat with a user starts a new chat. Tell the agent you work for that one is needed.',
 
     // ----------[ Dock Item Refused ]----------

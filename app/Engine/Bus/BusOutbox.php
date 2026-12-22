@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Closure;
+use Error;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
@@ -70,7 +71,9 @@ final readonly class BusOutbox
     }
 
     /**
-     * Sends each message its command left unsent for a while, each on its own, and lets go of those that were sent.
+     * Sends each message its command left unsent for a while, each on its own, and lets go of those that were sent. One
+     * that fails on the code itself, such as one an older version stored without a property, fails every time: it is
+     * reported once and let go of. Any other failure is tried again.
      *
      * @param  Closure(BusMessage): void  $send
      */
@@ -89,6 +92,8 @@ final readonly class BusOutbox
                 foreach ($message as $restored) {
                     $send($restored);
                 }
+            } catch (Error $failure) {
+                report($failure);
             } catch (Throwable $failure) {
                 report($failure);
 

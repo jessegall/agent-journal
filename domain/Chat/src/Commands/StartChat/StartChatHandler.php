@@ -53,7 +53,7 @@ final readonly class StartChatHandler extends CommandHandler
     {
         $agent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
         $user = $this->userOf($command->inboxId, $agent->accountId)->getOrThrow(ChatStartRefused::withoutUser());
-        $create = $this->createCommandOf($agent, $data);
+        $create = $this->createCommandOf($agent, self::accountFor($agent, $user), $data);
 
         $conversation = $this->current->actingAs(
             $user->actorId(),
@@ -72,11 +72,31 @@ final readonly class StartChatHandler extends CommandHandler
     }
 
     /**
+     * The account the new agent runs on: that of the agent that starts the chat, or for one signed in on the user's own
+     * machine, which no container can use, the newest of the same provider that the journal holds for the user.
+     */
+    private static function accountFor(AgentContract $agent, Actor $user): Account
+    {
+        $account = Account::query()->findOrFail($agent->accountId);
+
+        if (! $account->isLocal()) {
+            return $account;
+        }
+
+        return Account::query()->heldFor($account->provider)
+            ->allowedFor($user->actorId())
+            ->newestFirst()
+            ->option()
+            ->getOrThrow(ChatStartRefused::withoutHeldAccount($account->provider->label()));
+    }
+
+    /**
      * @param  AgentContract  $agent
+     * @param  Account  $account
      * @param  StartChatData  $data
      * @return CreateChatCommand
      */
-    private function createCommandOf(AgentContract $agent, StartChatData $data): CreateChatCommand
+    private function createCommandOf(AgentContract $agent, Account $account, StartChatData $data): CreateChatCommand
     {
         $chat = CreateChatData::new(
             $data->title,
@@ -84,7 +104,7 @@ final readonly class StartChatHandler extends CommandHandler
             is_string($data->effort) ? $data->effort : $agent->effort->value,
         );
 
-        return new CreateChatCommand($agent->accountId, $chat, Option::when(is_string($data->project), $data->project));
+        return new CreateChatCommand($account->id, $chat, Option::when(is_string($data->project), $data->project));
     }
 
     /**
