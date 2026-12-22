@@ -368,17 +368,6 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Whether the agents of one of the chats may do everything with the account without asking.
-     *
-     * @param  list<string>  $inboxIds
-     * @return bool
-     */
-    public function allowsAllIn(array $inboxIds): bool
-    {
-        return array_intersect($this->allowed_chats, $inboxIds) !== [];
-    }
-
-    /**
      * Puts a renewed sign-in in the place of the one it was renewed from; refused when the account holds another by now.
      */
     public function renewSignIn(RenewSignInData $data): void
@@ -491,6 +480,15 @@ final class IntegrationAccount extends RootModel implements
         return $deleted;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->visibleTo($viewer);
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -547,6 +545,17 @@ final class IntegrationAccount extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the agents of one of the chats may do everything with the account without asking.
+     *
+     * @param  list<string>  $inboxIds
+     * @return bool
+     */
+    public function allowsAllIn(array $inboxIds): bool
+    {
+        return array_intersect($this->allowed_chats, $inboxIds) !== [];
+    }
+
+    /**
      * Whether the actor manages the account, and so may change and remove it.
      */
     public function isOwnedBy(Actor $actor): bool
@@ -588,15 +597,6 @@ final class IntegrationAccount extends RootModel implements
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'integrations.show', $this->title());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->visibleTo($viewer);
     }
 
     /**

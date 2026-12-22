@@ -216,6 +216,16 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
         return $this->belongsTo(Inbox::class);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the change is older than the journal keeps changes.
+     */
+    public function isOutdated(): bool
+    {
+        return $this->updated_at->lt(now()->subHours(self::KEPT_HOURS));
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -243,14 +253,6 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     public function recordActions(): RecordActionsData
     {
         return IntegrationChangeActionsData::from($this);
-    }
-
-    /**
-     * Whether the change is older than the journal keeps changes.
-     */
-    public function isOutdated(): bool
-    {
-        return $this->updated_at->lt(now()->subHours(self::KEPT_HOURS));
     }
 
     // ----------[ Asserts ]----------

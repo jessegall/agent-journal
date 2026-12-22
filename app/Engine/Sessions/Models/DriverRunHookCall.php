@@ -287,6 +287,21 @@ final class DriverRunHookCall extends ChildModel
             ->where('finishes.event', HookType::ToolFinished->value);
     }
 
+    /**
+     * Whether the call changes what shows of the agent: anything but using a tool, or a tool use that reports usage,
+     * starts or asks a subagent, or moves work to the background.
+     */
+    private static function changesWhatShows(HookCall $call): bool
+    {
+        $isToolUse = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
+
+        return ! $isToolUse
+            || $call->usageReport()->isDefined()
+            || $call->isSubagentTool()
+            || $call->isSubagentRequest()
+            || $call->isMovedToBackground();
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -488,20 +503,5 @@ final class DriverRunHookCall extends ChildModel
             ->whereIn('decision', [HookDecision::Allow, HookDecision::Neutral])
             ->whereNotExists(self::finishOfSameCall(...))
             ->orderBy('number');
-    }
-
-    /**
-     * Whether the call changes what shows of the agent: anything but using a tool, or a tool use that reports usage,
-     * starts or asks a subagent, or moves work to the background.
-     */
-    private static function changesWhatShows(HookCall $call): bool
-    {
-        $isToolUse = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
-
-        return ! $isToolUse
-            || $call->usageReport()->isDefined()
-            || $call->isSubagentTool()
-            || $call->isSubagentRequest()
-            || $call->isMovedToBackground();
     }
 }

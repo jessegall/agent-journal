@@ -207,16 +207,6 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     // ----------[ Constructors ]----------
 
     /**
-     * Who an agent made by the actor works for: the actor's own owner when the actor is an agent, else the actor.
-     */
-    public static function ownerIdFor(Actor $actor): string
-    {
-        return self::query()->forActorId($actor->actorId())->option()
-            ->flatMap(static fn (self $agent): Option => Option::fromValue($agent->owner_actor_id))
-            ->getOrElse($actor->actorId());
-    }
-
-    /**
      * A new agent on the account, with the next agent number and an actor of its own.
      *
      * @param  Account  $account
@@ -558,6 +548,16 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Who an agent made by the actor works for: the actor's own owner when the actor is an agent, else the actor.
+     */
+    public static function ownerIdFor(Actor $actor): string
+    {
+        return self::query()->forActorId($actor->actorId())->option()
+            ->flatMap(static fn (self $agent): Option => Option::fromValue($agent->owner_actor_id))
+            ->getOrElse($actor->actorId());
+    }
 
     /**
      * {@inheritDoc}

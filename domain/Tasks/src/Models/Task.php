@@ -709,6 +709,19 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         return $this->status->isEnded() && $status->isNot(TaskStatus::Open);
     }
 
+    /**
+     * The number the words name a task by: 164, #164 or task 164.
+     *
+     * @param  string  $words
+     * @return Option<int>
+     */
+    private static function numberNamedBy(string $words): Option
+    {
+        $isNumber = preg_match('/^(?:task\s+)?#?(\d{1,9})$/i', trim($words), $found) === 1;
+
+        return Option::fromValue($isNumber ? (int) $found[1] : null);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -882,19 +895,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         }
 
         $query->scopes(['titledFirst' => [$words]]);
-    }
-
-    /**
-     * The number the words name a task by: 164, #164 or task 164.
-     *
-     * @param  string  $words
-     * @return Option<int>
-     */
-    private static function numberNamedBy(string $words): Option
-    {
-        $isNumber = preg_match('/^(?:task\s+)?#?(\d{1,9})$/i', trim($words), $found) === 1;
-
-        return Option::fromValue($isNumber ? (int) $found[1] : null);
     }
 
     /**

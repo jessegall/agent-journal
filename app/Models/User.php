@@ -239,6 +239,14 @@ final class User extends Auth\User implements Actor, EventRaiser
         return Option::fromValue($this->joined_at)->isDefined();
     }
 
+    /**
+     * Whether the actor is a user who owns the journal.
+     */
+    public static function ownsJournal(string $actorId): bool
+    {
+        return self::query()->whereKey($actorId)->where('is_owner', true)->exists();
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -251,14 +259,6 @@ final class User extends Auth\User implements Actor, EventRaiser
         if (self::query()->exists()) {
             throw SetupClosed::firstUserExists();
         }
-    }
-
-    /**
-     * Whether the actor is a user who owns the journal.
-     */
-    public static function ownsJournal(string $actorId): bool
-    {
-        return self::query()->whereKey($actorId)->where('is_owner', true)->exists();
     }
 
     /**
