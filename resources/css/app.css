@@ -521,12 +521,6 @@
         @apply mb-0;
     }
 
-    /* The code of a text in a chosen colour scheme takes its background and text. */
-    [data-code-scheme] :where(pre) {
-        background: var(--scheme-code-bg);
-        color: var(--scheme-code-text);
-    }
-
     /* The words of coloured code: those of the chosen scheme, or else the theme's own tones, as in a script. */
     pre :where(.tok-keyword, .tok-modifier, .tok-controlKeyword) {
         color: var(--script-keyword, var(--color-tone-work));
@@ -643,8 +637,11 @@
         @apply rounded-[3px] bg-code-bg px-0.75 font-mono text-small;
     }
 
+    /* A code block takes the background and text of the chosen colour scheme, else the theme's own. */
     .rich-text :where(pre) {
-        @apply overflow-x-auto rounded-field border border-line bg-code-bg px-3 py-2.5 font-mono text-small whitespace-pre;
+        @apply overflow-x-auto rounded-field border border-line px-3 py-2.5 font-mono text-small whitespace-pre;
+        background: var(--scheme-code-bg, var(--color-code-bg));
+        color: var(--scheme-code-text, inherit);
     }
 
     .rich-text :where(pre code) {
