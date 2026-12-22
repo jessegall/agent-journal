@@ -703,9 +703,17 @@ function fadeWhereItStands(line: Element): void {
 }
 
 function spaceBelow(index: number): string {
+    const next = index + 1;
+
+    if (isSubagentTurn(index) || isSubagentTurn(next)) return "mb-4";
     if (turns.value[index]?.entry.type !== "message") return "mb-6";
 
-    return turns.value[index + 1]?.continuesRun === true ? "mb-0" : "mb-2";
+    return turns.value[next]?.continuesRun === true ? "mb-0" : "mb-2";
+}
+
+/** Whether the turn shows what an agent and its subagents wrote each other, whose branches span the space around it. */
+function isSubagentTurn(index: number): boolean {
+    return turns.value[index]?.entry.type === "subagent-message";
 }
 
 async function openAtNewest(): Promise<void> {

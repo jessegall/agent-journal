@@ -44,13 +44,6 @@ function shownStateOf(entries: ChatEntryData[]): SubagentStateData | null {
     <SubagentStarts v-if="type === 'job'" :entries="entries" :states="states" :arrived-ids="arrivedIds" />
     <SubagentList v-else-if="isList" :entries="entries" />
     <div v-else class="flex w-full flex-col gap-4">
-        <SubagentBox
-            v-for="(box, index) in boxes"
-            :key="box[0].id"
-            :entries="box"
-            :state="shownStateOf(box)"
-            :title="stateOf(box[0])?.title ?? null"
-            :is-last="index === boxes.length - 1"
-        />
+        <SubagentBox v-for="box in boxes" :key="box[0].id" :entries="box" :state="shownStateOf(box)" />
     </div>
 </template>

@@ -15,7 +15,6 @@ import SubagentMark from "./SubagentMark.vue";
 const props = defineProps<{
     entry: ChatEntryData;
     several?: string;
-    title?: string | null;
 }>();
 
 // ----------[ Computed ]----------
@@ -25,7 +24,7 @@ const time = computed(() => clockTime(props.entry.at));
 </script>
 
 <template>
-    <header class="flex min-h-4.5 min-w-0 items-center gap-1.5 text-badge text-text-3">
+    <header class="flex min-h-4.5 min-w-0 items-center gap-1.5 text-small text-text-3">
         <span
             class="flex min-w-0 items-center gap-1.5"
             :class="message.isBySubagent ? 'flex-row-reverse' : 'flex-row'"
@@ -43,9 +42,6 @@ const time = computed(() => clockTime(props.entry.at));
                 </span>
             </span>
         </span>
-        <template v-if="title">
-            <span class="min-w-0 flex-1 truncate">{{ title }}</span>
-        </template>
-        <time class="ml-auto flex-none pl-2 text-meta tabular-nums" :datetime="entry.at">{{ time }}</time>
+        <time class="ml-auto flex-none pl-2 text-badge tabular-nums" :datetime="entry.at">{{ time }}</time>
     </header>
 </template>
