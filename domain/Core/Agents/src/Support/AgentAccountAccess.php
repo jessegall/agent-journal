@@ -4,25 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Options\Option;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Models\User;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
  * Which accounts agents run on: a user starts them on the accounts they may use, and an agent on its own account or one
- * that every user in its chat may use.
+ * that its owner may use.
  */
 final readonly class AgentAccountAccess
 {
     public function __construct(
-        private InboxesApi $inboxes,
-        private UserChatReader $userChats,
         private CurrentActor $current,
     ) {}
 
@@ -98,18 +96,16 @@ final readonly class AgentAccountAccess
     }
 
     /**
-     * The users the agent works for: those in its chat, or for a subagent those of the agent that started it; none when no
-     * user takes part.
+     * The users the agent works for: its owner, or for a subagent the owner of the agent that started it; none when no
+     * user owns it.
      *
      * @param  Agent  $agent
      * @return list<string>
      */
     public function userIdsOf(Agent $agent): array
     {
-        foreach ($this->userChats->chatOf($agent->actor_id) as $inboxId) {
-            $memberIds = $this->inboxes->memberActorIds($inboxId);
-
-            return User::query()->whereKey($memberIds)->pluck('id')->values()->all();
+        foreach (Option::fromValue($agent->owner_actor_id) as $ownerId) {
+            return User::query()->whereKey($ownerId)->pluck('id')->values()->all();
         }
 
         foreach ($agent->parent_id as $parentId) {

@@ -11,7 +11,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Models\Agent;
-use Domain\Core\Agents\Support\UserChatReader;
+use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\UploadContract;
@@ -39,7 +39,7 @@ final readonly class MessageTextWriter
         private InboxesApi $inboxes,
         private CurrentActor $current,
         private ActorNameReader $names,
-        private UserChatReader $userChats,
+        private OwnerInboxReader $ownerInboxes,
     ) {}
 
     /**
@@ -84,8 +84,8 @@ final readonly class MessageTextWriter
 
         $newest = Option::fromValue($messages->last());
 
-        if ($newest->filter($this->userChats->isAnswerOfAgent(?, $reader))->isDefined()
-            && $this->userChats->chatOf($reader->actorId())->isDefined()) {
+        if ($newest->filter($this->ownerInboxes->isAnswerOfAgent(?, $reader))->isDefined()
+            && $this->ownerInboxes->inboxOf($reader->actorId())->isDefined()) {
             $texts->push(__('agents.messages.text.for_your_user'));
         }
 

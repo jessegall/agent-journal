@@ -29,7 +29,7 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
-use Domain\Core\Agents\Support\UserChatReader;
+use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
@@ -45,7 +45,7 @@ final readonly class InboxTurnRunner
         private WorkingFolderReader $folders,
         private InboxesApi $inboxes,
         private CommandBus $commands,
-        private UserChatReader $userChats,
+        private OwnerInboxReader $ownerInboxes,
         private AgentAccountAccess $access,
         private StartRecorder $starts,
         private AgentStartsReader $startsReader,
@@ -119,7 +119,7 @@ final readonly class InboxTurnRunner
 
         $this->record($actorId, $inboxId, $observation);
 
-        if ($this->userChats->isUserChat($inboxId)) {
+        if ($this->ownerInboxes->isOwnerIn($inboxId, $actorId)) {
             $this->starts->fail($actorId, $inboxId, $failure);
 
             return;
@@ -165,7 +165,7 @@ final readonly class InboxTurnRunner
 
         foreach ($reply as $reply) {
             if ($this->isAfterAnswerOfAgent($inboxId, $newestId, $actor)) {
-                foreach ($this->userChats->inboxAwaiting($actor) as $awaitingId) {
+                foreach ($this->ownerInboxes->inboxAwaiting($actor) as $awaitingId) {
                     $answered = $newestId->filter(static fn (): bool => $awaitingId === $inboxId);
 
                     $this->inboxes->send($awaitingId, self::bodyOf($reply), $answered, $reply->origin);
@@ -215,7 +215,7 @@ final readonly class InboxTurnRunner
         return $messageId
             ->map(MessageFilters::inInbox($inboxId)->withQuoteAndFiles()->only(...))
             ->flatMap(fn (MessageFilters $filters): Option => Option::fromValue($this->inboxes->findMessages($filters)->first()))
-            ->filter($this->userChats->isAnswerOfAgent(?, $agent))
+            ->filter($this->ownerInboxes->isAnswerOfAgent(?, $agent))
             ->isDefined();
     }
 

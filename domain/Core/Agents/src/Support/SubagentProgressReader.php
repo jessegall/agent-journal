@@ -39,7 +39,7 @@ final readonly class SubagentProgressReader
         private AssignmentReader $assignments,
         private AgentStartsReader $starts,
         private Journal $journal,
-        private UserChatReader $userChats,
+        private OwnerInboxReader $ownerInboxes,
     ) {}
 
     /**
@@ -247,13 +247,15 @@ final readonly class SubagentProgressReader
      */
     private function waitingForUser(Agent $child, string $inboxId): string
     {
-        $user = $this->userChats->userIn($inboxId);
+        $owner = $this->ownerInboxes->inboxOwnerOf($inboxId);
 
-        if ($user->isEmpty()) {
-            $user = $child->origin_subject->flatMap(InboxSubject::inboxIdOf(...))->flatMap($this->userChats->userIn(...));
+        if ($owner->isEmpty()) {
+            $owner = $child->origin_subject
+                ->flatMap(InboxSubject::inboxIdOf(...))
+                ->flatMap($this->ownerInboxes->inboxOwnerOf(...));
         }
 
-        return $user->map(static fn (Actor $actor): string => __('agents.subagent_status.wait.agent', ['name' => $actor->name()]))
+        return $owner->map(static fn (Actor $actor): string => __('agents.subagent_status.wait.agent', ['name' => $actor->name()]))
             ->getOrElse(__('agents.subagent_status.wait.user'));
     }
 

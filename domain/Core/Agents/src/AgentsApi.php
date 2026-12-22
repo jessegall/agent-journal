@@ -46,7 +46,7 @@ use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
-use Domain\Core\Agents\Support\UserChatReader;
+use Domain\Core\Agents\Support\OwnerInboxReader;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Collection;
 use Override;
@@ -69,7 +69,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private AgentRunnerResolver $runners,
         private LinkReader $links,
         private SubagentProgressReader $subagents,
-        private UserChatReader $userChats,
+        private OwnerInboxReader $ownerInboxes,
         private AssignmentReader $assignments,
         private AgentAccountAccess $access,
         private PresenceReader $presence,
@@ -203,7 +203,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
             return;
         }
 
-        foreach ($this->userChats->inboxAwaiting($this->actors->actorOf($actorId)) as $inboxId) {
+        foreach ($this->ownerInboxes->inboxAwaiting($this->actors->actorOf($actorId)) as $inboxId) {
             $this->jobs->dispatch(new StartWithNotice($actorId, $inboxId, $notice->source()));
         }
     }
