@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
+import { computed, defineComponent, h, ref } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
+import { provideRecordPageVisit, type RecordPageVisit } from "@shared/recordPageVisit";
 import { translate } from "@shared/translate";
 import type { ReloadOptions } from "@inertiajs/core";
 import type { ChatFileEditData, ChatSubagentData, SubagentActivityData } from "@generated/types/chat";
@@ -255,4 +257,39 @@ it("uses the supplied links and keeps the selected child page when the report ch
     await view.setProps({ activeTab: "overview" });
     expect(selected()).toBe("/chats/1/subagents/2/overview");
     expect(view.get("[data-subagent-overview]").text()).toContain("There are 42.");
+});
+
+it("keeps its header and tabs and changes only what is below them while another tab comes", async () => {
+    const asked = ref<RecordPageVisit | null>(null);
+    const tryAgain = vi.fn();
+    const Panel = defineComponent({
+        props: ["activeTab"],
+        setup(props) {
+            provideRecordPageVisit({ visit: computed(() => asked.value), tryAgain });
+
+            return () => h(SubagentReader, { subagent: SUBAGENT, tabs: TABS, activeTab: props.activeTab });
+        },
+    });
+    const view = mount(menuHosted(Panel), { props: { activeTab: "overview" } });
+    const row = view.get('[role="tablist"]').element;
+    const selected = () => view.get('[role="tab"][aria-selected="true"]').attributes("href");
+
+    asked.value = { path: "/chats/1/subagents/2/files", hasFailed: false };
+    await view.vm.$nextTick();
+
+    expect(selected()).toBe("/chats/1/subagents/2/files");
+    expect(view.find("[data-panel-loading]").exists()).toBe(true);
+    expect(view.find("[data-subagent-overview]").exists()).toBe(false);
+
+    asked.value = { path: "/chats/1/subagents/2/files", hasFailed: true };
+    await view.vm.$nextTick();
+    await view.get("[data-panel-failed] button").trigger("click");
+
+    expect(tryAgain).toHaveBeenCalledOnce();
+
+    asked.value = null;
+    await view.setProps({ activeTab: "files" });
+
+    expect(view.find("[data-subagent-files]").exists()).toBe(true);
+    expect(view.get('[role="tablist"]').element).toBe(row);
 });

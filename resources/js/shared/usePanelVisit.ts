@@ -2,6 +2,7 @@ import { router, usePage } from "@inertiajs/vue3";
 import { computed, onUnmounted, ref, type ComputedRef } from "vue";
 import { historyClaimRegistry } from "@/framework/historyClaims";
 import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
+import type { RecordPageVisit } from "@shared/recordPageVisit";
 
 const UNAVAILABLE = 503;
 
@@ -10,6 +11,7 @@ type PanelVisit = {
     id: string;
     href: string;
     isClosing: boolean;
+    isWithinRecord: boolean;
     page?: ChildScreenTabData;
 };
 
@@ -18,6 +20,7 @@ export type PanelVisitState = {
     shownPanel: ComputedRef<PagePanelData>;
     isLoading: ComputedRef<boolean>;
     hasFailed: ComputedRef<boolean>;
+    recordPageVisit: ComputedRef<RecordPageVisit | null>;
     tryAgain: () => void;
     close: () => void;
 };
@@ -25,7 +28,8 @@ export type PanelVisitState = {
 /**
  * Opens, switches and closes the panel beside a page the moment the viewer asks for it, before the server answers: a
  * visit to an address below the page's own is one to its panel. The page keeps its state and its place on such a visit,
- * also on one by the browser's back button, and one that fails is told in the panel.
+ * also on one by the browser's back button, and one that fails is told in the panel. A visit to another page of the open
+ * record keeps the record too: it only learns which of its pages was asked for.
  */
 export function usePanelVisit(
     panel: () => PagePanelData,
@@ -38,11 +42,17 @@ export function usePanelVisit(
     // An update holds the server for a moment: the visit is sent again by itself, and the panel waits for it.
     let isHeld = false;
 
-    const isLoading = computed(() => visit.value !== null && !visit.value.isClosing);
+    const isLoading = computed(
+        () => visit.value !== null && !visit.value.isClosing && !visit.value.isWithinRecord,
+    );
     const hasFailed = computed(() => isLoading.value && failed.value);
 
+    const recordPageVisit = computed(() =>
+        visit.value?.isWithinRecord ? { path: pathOf(visit.value.href), hasFailed: failed.value } : null,
+    );
+
     const shownPanel = computed(() => {
-        if (visit.value === null) return panel();
+        if (visit.value === null || visit.value.isWithinRecord) return panel();
 
         return visit.value.isClosing ? closedPanel(panel()) : openedPanel(panel(), visit.value.page);
     });
@@ -122,16 +132,21 @@ export function usePanelVisit(
 
     function panelVisitTo(url: URL, id: string): PanelVisit | null {
         const path = url.pathname;
-        const { openKey, closeHref, tabs } = panel();
+        const { openKey, closeHref, backHref, tabs } = panel();
         const ownPath = closeHref === undefined ? undefined : pathOf(closeHref);
 
         if (path === pathOf(page.url)) return null;
-        if (path === ownPath) return openKey === undefined ? null : { id, href: url.href, isClosing: true };
+        if (path === ownPath) return openKey === undefined ? null : { id, href: url.href, isClosing: true, isWithinRecord: false };
 
         const named = [...tabs, ...namedPages()].find(({ href }) => isAtOrBelow(path, pathOf(href)));
         const isBelowPage = ownPath !== undefined && path.startsWith(`${ownPath}/`);
 
-        return named !== undefined || isBelowPage ? { id, href: url.href, isClosing: false, page: named } : null;
+        if (named === undefined && !isBelowPage) return null;
+
+        const record = backHref === undefined ? undefined : recordPathOf(pathOf(page.url), pathOf(backHref));
+        const isWithinRecord = record !== undefined && isAtOrBelow(path, record);
+
+        return { id, href: url.href, isClosing: false, isWithinRecord, page: named };
     }
 
     function tryAgain(): void {
@@ -150,11 +165,20 @@ export function usePanelVisit(
         }
     }
 
-    return { shownPanel, isLoading, hasFailed, tryAgain, close };
+    return { shownPanel, isLoading, hasFailed, recordPageVisit, tryAgain, close };
 }
 
 function pathOf(href: string): string {
     return new URL(href, window.location.origin).pathname;
+}
+
+/** The address of the record a page belongs to, given the address of the list the record stands in. */
+function recordPathOf(path: string, listPath: string): string | undefined {
+    if (!path.startsWith(`${listPath}/`)) return undefined;
+
+    const [record] = path.slice(listPath.length + 1).split("/");
+
+    return record ? `${listPath}/${record}` : undefined;
 }
 
 function isAtOrBelow(path: string, parent: string): boolean {

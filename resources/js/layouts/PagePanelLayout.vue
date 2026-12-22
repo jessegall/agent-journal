@@ -3,6 +3,7 @@ import { computed, ref, useTemplateRef, watch } from "vue";
 import BesidePanel from "@components/layout/BesidePanel.vue";
 import Splitter from "@components/layout/Splitter.vue";
 import PanelContent from "@components/panel/PanelContent.vue";
+import { provideRecordPageVisit } from "@shared/recordPageVisit";
 import { usePanelVisit } from "@shared/usePanelVisit";
 import { useStoredNumber } from "@shared/useStoredNumber";
 import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
@@ -42,10 +43,12 @@ const isMoving = ref(false);
 
 const share = useStoredNumber(`page-panel-share:${props.panel.key}`, null);
 
-const { shownPanel, isLoading, hasFailed, tryAgain, close } = usePanelVisit(
+const { shownPanel, isLoading, hasFailed, recordPageVisit, tryAgain, close } = usePanelVisit(
     () => props.panel,
     () => props.namedPages,
 );
+
+provideRecordPageVisit({ visit: recordPageVisit, tryAgain });
 
 // ----------[ Computed ]----------
 

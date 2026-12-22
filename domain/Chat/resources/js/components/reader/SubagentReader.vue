@@ -2,9 +2,11 @@
 import { computed, useTemplateRef } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
+import PanelPage from "@components/panel/PanelPage.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
 import PanelTabs from "@components/tabs/PanelTabs.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
+import { useRecordPageVisit } from "@shared/recordPageVisit";
 import { translate } from "@shared/translate";
 import type { ChatEntryData, ChatSubagentData, ChatTerminalLineData } from "@generated/types/chat";
 import type { ChildScreenTabData } from "@generated/types/core";
@@ -17,7 +19,7 @@ import SubagentOverview from "../display/SubagentOverview.vue";
 import SubagentTalk from "../display/SubagentTalk.vue";
 
 /**
- * The subagent's header and the child page currently open beneath its tab links.
+ * The subagent's header and tab links, which stand still, and beneath them the child page that is open or was asked for.
  */
 
 // ----------[ Types ]----------
@@ -39,9 +41,15 @@ const props = withDefaults(defineProps<{
 
 const root = useTemplateRef<HTMLElement>("root");
 
+// ----------[ Composables ]----------
+
+const { visit, tryAgain } = useRecordPageVisit();
+
 // ----------[ Computed ]----------
 
-const active = computed(() => props.activeTab);
+const askedTab = computed(() => props.tabs.find(({ href }) => pathOf(href) === visit.value?.path));
+
+const active = computed(() => askedTab.value?.key ?? props.activeTab);
 
 const commands = computed(() =>
     props.subagent.activity
@@ -60,6 +68,10 @@ useTabScroll(
 );
 
 // ----------[ Methods ]----------
+
+function pathOf(href: string): string {
+    return new URL(href, window.location.origin).pathname;
+}
 
 const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_reader.${key}`);
 </script>
@@ -81,34 +93,36 @@ const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_rea
                     :open-key="active"
                     :label="subagent.name"
                 />
-                <SwitchCase :value="active">
-                    <template #overview><SubagentOverview :subagent="subagent" /></template>
-                    <template #chat>
-                        <template v-if="messages.length > 0"><SubagentTalk :messages="messages" /></template>
-                        <template v-else><EmptyState density="panel" :title="text('no_messages')" /></template>
-                    </template>
-                    <template #activity>
-                        <template v-if="subagent.activity.length > 0"><SubagentActivity :activity="subagent.activity" /></template>
-                        <template v-else><EmptyState density="panel" :title="text('no_activity')" /></template>
-                    </template>
-                    <template #files>
-                        <template v-if="subagent.files.length > 0">
-                            <SubagentFiles
-                                class="[--file-edit-header-offset:var(--subagent-tabs-height)]"
-                                :files="subagent.files"
-                            />
+                <PanelPage :is-loading="visit !== null" :has-failed="visit?.hasFailed" @try-again="tryAgain">
+                    <SwitchCase :value="active">
+                        <template #overview><SubagentOverview :subagent="subagent" /></template>
+                        <template #chat>
+                            <template v-if="messages.length > 0"><SubagentTalk :messages="messages" /></template>
+                            <template v-else><EmptyState density="panel" :title="text('no_messages')" /></template>
                         </template>
-                        <template v-else><EmptyState density="panel" :title="text('no_files')" /></template>
-                    </template>
-                    <template #terminal>
-                        <template v-if="commands.length > 0">
-                            <div class="relative min-h-80 flex-1" data-subagent-terminal>
-                                <div class="absolute inset-0"><ChatTerminal :lines="commands" /></div>
-                            </div>
+                        <template #activity>
+                            <template v-if="subagent.activity.length > 0"><SubagentActivity :activity="subagent.activity" /></template>
+                            <template v-else><EmptyState density="panel" :title="text('no_activity')" /></template>
                         </template>
-                        <template v-else><EmptyState density="panel" :title="text('no_commands')" /></template>
-                    </template>
-                </SwitchCase>
+                        <template #files>
+                            <template v-if="subagent.files.length > 0">
+                                <SubagentFiles
+                                    class="[--file-edit-header-offset:var(--subagent-tabs-height)]"
+                                    :files="subagent.files"
+                                />
+                            </template>
+                            <template v-else><EmptyState density="panel" :title="text('no_files')" /></template>
+                        </template>
+                        <template #terminal>
+                            <template v-if="commands.length > 0">
+                                <div class="relative min-h-80 flex-1" data-subagent-terminal>
+                                    <div class="absolute inset-0"><ChatTerminal :lines="commands" /></div>
+                                </div>
+                            </template>
+                            <template v-else><EmptyState density="panel" :title="text('no_commands')" /></template>
+                        </template>
+                    </SwitchCase>
+                </PanelPage>
             </div>
         </template>
     </RecordReader>

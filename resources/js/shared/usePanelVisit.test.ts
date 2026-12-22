@@ -143,6 +143,27 @@ describe("usePanelVisit", () => {
         expect(router.visit.mock.calls[0][0]).toContain("/pages/1/first");
     });
 
+    it("keeps the open record while another page of it comes, and lets it go for another record", async () => {
+        page.url = "/pages/1/second/7/chat";
+        const open = { ...closed, openKey: "second", heading: "Seven", backHref: "/pages/1/second" };
+        const state = mounted(open);
+
+        await ask("/pages/1/second/7/files");
+
+        expect(state.shownPanel.value).toEqual(open);
+        expect(state.isLoading.value).toBe(false);
+        expect(state.recordPageVisit.value).toEqual({ path: "/pages/1/second/7/files", hasFailed: false });
+
+        listeners.httpException!({ detail: { response: { status: 500 } }, defaultPrevented: false });
+        expect(state.recordPageVisit.value?.hasFailed).toBe(true);
+
+        await ask("/pages/1/second/70/files");
+
+        expect(state.recordPageVisit.value).toBeNull();
+        expect(state.isLoading.value).toBe(true);
+        expect(state.shownPanel.value.backHref).toBeUndefined();
+    });
+
     it("leaves a panel that did not come yet without a visit", async () => {
         const state = mounted(closed);
 
