@@ -19,7 +19,7 @@ defineProps<{
             <PluginBand
                 icon="alert"
                 :title="refusal.title"
-                :detail="refusal.detail"
+                :detail="refusal.detail ?? undefined"
                 :tone="refusal.isWarning ? 'warn' : 'danger'"
                 data-plugin-refusal
             >

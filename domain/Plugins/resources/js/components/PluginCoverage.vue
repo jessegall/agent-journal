@@ -25,10 +25,7 @@ const leftOutTitle = computed(() =>
 
 <template>
     <template v-if="coverage.checked.length > 0">
-        <PluginSection
-            :title="translate('plugins.frontend.plugin_coverage.title')"
-            :count="coverage.checked.length"
-        >
+        <PluginSection :title="translate('plugins.frontend.plugin_coverage.title')" :count="coverage.checked.length">
             <ul class="grid gap-x-6 @min-[560px]:grid-cols-2">
                 <li
                     v-for="rule in coverage.checked"
@@ -42,11 +39,11 @@ const leftOutTitle = computed(() =>
         </PluginSection>
     </template>
     <template v-if="coverage.leftOut.length > 0">
-        <FoldedSection :title="leftOutTitle" data-plugin-left-out>
-            <ul class="divide-y divide-line px-6 pb-4">
+        <FoldedSection :title="leftOutTitle" class="@max-[699px]:[&>button]:px-4" data-plugin-left-out>
+            <ul class="divide-y divide-line px-4 pb-4 @min-[700px]:px-6">
                 <li
-                    v-for="row in coverage.leftOut"
-                    :key="row.rule"
+                    v-for="(row, position) in coverage.leftOut"
+                    :key="position"
                     class="flex min-h-8 flex-wrap items-center gap-x-3 py-1 text-small"
                 >
                     <span class="min-w-32 flex-1 wrap-anywhere text-text-2">{{ row.rule }}</span>

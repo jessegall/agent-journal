@@ -27,9 +27,12 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 const props = defineProps<Required<PluginReviewPage>>();
 
-// ----------[ Composables ]----------
+// ----------[ State ]----------
 
 const form = useForm({});
+
+// ----------[ Composables ]----------
+
 const refusal = usePluginRefusal();
 
 // ----------[ Computed ]----------

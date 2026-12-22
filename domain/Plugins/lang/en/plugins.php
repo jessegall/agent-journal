@@ -313,6 +313,7 @@ return [
     'frontend.plugin_releases.for_good' => 'For good',
     'frontend.plugin_releases.in_use' => '{1} In use · :count project|[2,*] In use · :count projects',
     'frontend.plugin_releases.not_approved' => 'Not approved',
+    'frontend.plugin_releases.off' => 'Revoked',
     'frontend.plugin_releases.review' => 'Review',
     'frontend.plugin_releases.revoke' => 'Revoke',
     'frontend.plugin_releases.revoked' => 'Revoked :day',

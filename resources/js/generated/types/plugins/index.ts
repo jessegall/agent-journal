@@ -18,7 +18,7 @@ readonly added: string[],
 readonly removed: string[],
 };
 export type PluginAddFolderPage = {
-ways: PluginWayData[],
+ways?: PluginWayData[],
 toReview?: PluginLineData[],
 stageHref: string,
 title: string,
@@ -26,7 +26,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PluginAddGitPage = {
-ways: PluginWayData[],
+ways?: PluginWayData[],
 toReview?: PluginLineData[],
 stageHref: string,
 title: string,
@@ -35,7 +35,7 @@ hasTopBar: boolean,
 };
 export type PluginAddIncludedPage = {
 included?: PluginOfferData[],
-ways: PluginWayData[],
+ways?: PluginWayData[],
 toReview?: PluginLineData[],
 stageHref: string,
 title: string,
@@ -43,9 +43,9 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PluginAddListPage = {
-address: string,
+address: string | null,
 listing?: PluginListingData,
-ways: PluginWayData[],
+ways?: PluginWayData[],
 toReview?: PluginLineData[],
 stageHref: string,
 title: string,
@@ -53,7 +53,7 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PluginAddPageLayout = {
-ways: PluginWayData[],
+ways?: PluginWayData[],
 toReview?: PluginLineData[],
 stageHref: string,
 title: string,
@@ -63,6 +63,12 @@ hasTopBar: boolean,
 export type PluginApprovalData = {
 readonly href: string,
 readonly digest: string,
+};
+export type PluginChangeData = {
+readonly label: string,
+readonly added: string[],
+readonly removed: string[],
+readonly warning: string | null,
 };
 export type PluginCheckData = {
 readonly id: string,
@@ -115,8 +121,8 @@ readonly lines: string[],
 };
 export type PluginFindingData = {
 readonly line: number,
-readonly rule: string,
-readonly text: string,
+readonly rule: string | null,
+readonly text: string | null,
 };
 export type PluginFindingFileData = {
 readonly path: string,
@@ -168,6 +174,7 @@ readonly isOn: boolean,
 readonly state: StateLabelData | null,
 readonly switchHref: string | null,
 readonly href: string,
+readonly updateHref: string | null,
 };
 export type PluginProjectPage = {
 choice?: ProjectPluginPageData,
@@ -188,7 +195,7 @@ readonly contents: PluginContentsData,
 };
 export type PluginRefusalData = {
 readonly title: string,
-readonly detail: string,
+readonly detail: string | null,
 readonly isWarning: boolean,
 };
 export type PluginReleaseLineData = {
@@ -261,7 +268,7 @@ hasTopBar: boolean,
 };
 export type PluginRightData = {
 readonly label: string,
-readonly line: string,
+readonly line: string | null,
 readonly icon: Icon,
 };
 export type PluginRowData = {
@@ -321,15 +328,45 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type PluginSkippedRuleData = {
-readonly rule: string,
-readonly file: string,
-readonly reason: string,
+readonly rule: string | null,
+readonly file: string | null,
+readonly reason: string | null,
 };
 export type PluginSourceType = 'shipped' | 'folder' | 'git';
 export type PluginStatus = 'installed' | 'removed';
 export type PluginStepData = {
 readonly label: string,
 readonly href: string,
+};
+export type PluginUpdateData = {
+readonly meta: string[],
+readonly from: string,
+readonly to: string,
+readonly block: PluginRefusalData | null,
+readonly changes: PluginChangeData[],
+readonly projects: PluginUpdateProjectData[],
+readonly details: PluginFactData[],
+readonly form: PluginUpdateFormData,
+};
+export type PluginUpdateFormData = {
+readonly href: string,
+readonly digest: string,
+readonly seenRevision: number,
+readonly isApproving: boolean,
+readonly isReady: boolean,
+readonly misfits: string[],
+readonly settingsHref: string,
+};
+export type PluginUpdatePage = {
+update?: PluginUpdateData,
+title: string,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type PluginUpdateProjectData = {
+readonly name: string,
+readonly line: string,
+readonly href: string | null,
 };
 export type PluginWayData = {
 readonly label: string,
@@ -339,7 +376,7 @@ readonly isChosen: boolean,
 };
 export type PluginsIndexPage = {
 isOwner: boolean,
-ownerName: string,
+ownerName: string | null,
 groups?: PluginGroupData[],
 included?: PluginOfferData[],
 stageHref: string,
@@ -378,6 +415,7 @@ readonly access: ProjectPluginAccessFormData | null,
 export type ProjectPluginReleaseData = {
 readonly version: string,
 readonly previous: PluginLineData | null,
+readonly update: PluginLineData | null,
 };
 export type ProjectPluginResource = {
 readonly id: string,

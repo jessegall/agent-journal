@@ -9,14 +9,16 @@ import PluginElapsed from "./PluginElapsed.vue";
  * How a check stands, in one large mark and word with a few words under it: how long it runs, or what it came to.
  */
 
+// ----------[ Types ]----------
+
+type Look = { icon: IconName; mark: string; words: string };
+
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     outcome: PluginOutcomeData;
     startedAt: string | null;
 }>();
-
-type Look = { icon: IconName; mark: string; words: string };
 
 const LOOKS: Record<CheckRunState, Look> = {
     queued: { icon: "clock", mark: "border-border-3 text-text-3", words: "text-text" },

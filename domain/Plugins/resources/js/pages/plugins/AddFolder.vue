@@ -16,9 +16,15 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 const props = defineProps<Required<PluginAddFolderPage>>();
 
+// ----------[ State ]----------
+
+const form = useForm({
+    source: "folder",
+    location: "",
+});
+
 // ----------[ Composables ]----------
 
-const form = useForm({ source: "folder", location: "" });
 const refusal = usePluginRefusal();
 
 // ----------[ Methods ]----------

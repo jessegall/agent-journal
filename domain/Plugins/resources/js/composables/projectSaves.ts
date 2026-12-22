@@ -1,4 +1,4 @@
-import { router } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import type { VisitOptions } from "@inertiajs/core";
 import { inject, onBeforeUnmount, provide, ref, type InjectionKey, type Ref } from "vue";
 import type { CheckRuns, PluginRefusalData, PluginSettingData } from "@generated/types/plugins";
@@ -56,6 +56,7 @@ export function mergedChange(first: ProjectChange, later: ProjectChange): Projec
 export function provideProjectSaves(target: () => SaveTarget): ProjectSaves {
     const status = ref<SaveStatus>("idle");
     const refusal = ref<PluginRefusalData | null>(null);
+    const form = useForm({});
     let waiting: ProjectChange | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -85,12 +86,12 @@ export function provideProjectSaves(target: () => SaveTarget): ProjectSaves {
             preserveState: true,
             onSuccess: (page) => (refusal.value = refusalIn(page.flash)),
             onError: (errors) => {
-                refusal.value = { title: Object.values(errors)[0] ?? "", detail: "", isWarning: true };
+                refusal.value = { title: Object.values(errors)[0] ?? "", detail: null, isWarning: true };
             },
             onFinish: finish,
         };
 
-        router.post(href, { ...change, seenRevision }, visit);
+        form.transform(() => ({ ...change, seenRevision })).post(href, visit);
     }
 
     function finish(): void {

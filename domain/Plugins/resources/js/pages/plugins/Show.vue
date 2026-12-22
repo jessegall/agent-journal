@@ -31,6 +31,8 @@ const now = useNow();
 
 // ----------[ Computed ]----------
 
+const hasUpdate = computed(() => props.plugin.projects.some(({ updateHref }) => updateHref !== null));
+
 const meta = computed(() => [
     props.plugin.version,
     props.plugin.source,
@@ -52,7 +54,11 @@ const meta = computed(() => [
                     :detail="plugin.waiting.line"
                 >
                     <SecondaryButton :href="plugin.waiting.href">
-                        {{ translate("plugins.frontend.show.review") }}
+                        {{
+                            translate(
+                                hasUpdate ? "plugins.frontend.show.review_update" : "plugins.frontend.show.review",
+                            )
+                        }}
                     </SecondaryButton>
                 </PluginBand>
             </template>

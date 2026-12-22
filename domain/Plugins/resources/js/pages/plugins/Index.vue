@@ -8,10 +8,10 @@ import PageHeader from "@components/reader/PageHeader.vue";
 import SwitchCase from "@components/tabs/SwitchCase.vue";
 import type { PluginsIndexPage } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
-import PluginOffers from "../../components/PluginOffers.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
 import PluginRow from "../../components/PluginRow.vue";
+import PluginsEmpty from "../../components/PluginsEmpty.vue";
 import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 /**
@@ -43,13 +43,11 @@ const view = computed(() => {
     <PluginPage>
         <template #bar>
             <PageHeader :title="title">
-                <template #actions>
-                    <template v-if="isOwner">
-                        <PrimaryButton :href="addHref">
-                            <Icon name="plus" :size="14" />
-                            {{ translate("plugins.frontend.index.add") }}
-                        </PrimaryButton>
-                    </template>
+                <template v-if="isOwner" #actions>
+                    <PrimaryButton :href="addHref">
+                        <Icon name="plus" :size="14" />
+                        {{ translate("plugins.frontend.index.add") }}
+                    </PrimaryButton>
                 </template>
             </PageHeader>
         </template>
@@ -60,21 +58,12 @@ const view = computed(() => {
                     <IconTile icon="lock" />
                     <p class="m-0 font-semibold text-text">{{ translate("plugins.frontend.index.owners_only") }}</p>
                     <p class="m-0 text-field text-text-3">
-                        {{ translate("plugins.frontend.index.owner", { name: ownerName }) }}
+                        {{ translate("plugins.frontend.index.owner", { name: ownerName ?? "" }) }}
                     </p>
                 </div>
             </template>
             <template #empty>
-                <div class="flex flex-1 flex-col items-center justify-center gap-3 p-4" data-plugins-empty>
-                    <IconTile icon="plug" />
-                    <p class="m-0 font-semibold text-text">{{ translate("plugins.frontend.index.none") }}</p>
-                    <PrimaryButton :href="addHref">{{ translate("plugins.frontend.index.add") }}</PrimaryButton>
-                    <template v-if="included.length > 0">
-                        <div class="mt-6 w-full max-w-130 rounded-card border border-border-2 px-3.5 py-1">
-                            <PluginOffers :offers="included" :stage-href="stageHref" />
-                        </div>
-                    </template>
-                </div>
+                <PluginsEmpty :add-href="addHref" :included="included" :stage-href="stageHref" />
             </template>
             <template #list>
                 <div

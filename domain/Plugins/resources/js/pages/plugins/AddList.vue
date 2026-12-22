@@ -22,7 +22,7 @@ const SCHEME = "https://";
 
 // ----------[ State ]----------
 
-const typed = ref(props.address);
+const typed = ref(props.address ?? "");
 const isReading = ref(false);
 
 // ----------[ Composables ]----------
@@ -32,7 +32,7 @@ const flashed = usePluginRefusal();
 // ----------[ Computed ]----------
 
 const refusal = computed(() => flashed.value ?? props.listing.refusal);
-const count = computed(() => (props.address === "" ? undefined : props.listing.offers.length));
+const count = computed(() => (props.address === null ? undefined : props.listing.offers.length));
 
 // ----------[ Methods ]----------
 

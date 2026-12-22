@@ -3,7 +3,7 @@ import Icon from "@components/icon/Icon.vue";
 import type { IconName } from "@components/icon/Icon.vue";
 
 /**
- * A band across a page of the plugins that asks for one thing or says why something was refused, with its buttons.
+ * A band across a page of the plugins that wants one action or names why a change was refused, with its buttons.
  */
 
 // ----------[ Setup ]----------

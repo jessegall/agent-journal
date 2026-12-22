@@ -41,7 +41,7 @@ const steps = computed(() => {
     <PluginSection :title="translate('plugins.frontend.plugin_progress.title')">
         <ol class="divide-y divide-line">
             <li v-for="step in steps" :key="step.label" class="flex min-h-11.5 items-center gap-3 text-field">
-                <StepMark :status="step.status" size="compact" />
+                <StepMark :status="step.status" size="compact" :class="{ 'text-text-4': step.status === 'waiting' }" />
                 <span class="flex-1" :class="step.status === 'waiting' ? 'text-text-3' : 'font-medium text-text'">
                     {{ step.label }}
                 </span>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { router } from "@inertiajs/vue3";
 import QuietSelect from "@components/form/QuietSelect.vue";
 import Toggle from "@components/form/Toggle.vue";
 import type { ProjectPluginAccessFormData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginSection from "./PluginSection.vue";
+import { usePluginSend } from "../composables/pluginSend";
 
 /**
  * Who may update the plugin of a project, and the checkout its checks and skills count for.
@@ -17,7 +17,9 @@ const props = defineProps<{
     access: ProjectPluginAccessFormData;
 }>();
 
-const STAY = { preserveScroll: true, preserveState: true };
+// ----------[ Composables ]----------
+
+const send = usePluginSend();
 
 // ----------[ Computed ]----------
 
@@ -27,11 +29,11 @@ const checkout = computed(() => checkouts.value.find(({ value }) => value === pr
 // ----------[ Methods ]----------
 
 function allow(managersMayUpdate: boolean): void {
-    if (props.access.accessHref) router.post(props.access.accessHref, { managersMayUpdate }, STAY);
+    if (props.access.accessHref) send(props.access.accessHref, { managersMayUpdate });
 }
 
 function choose(checkoutId: string): void {
-    if (props.access.checkoutHref) router.post(props.access.checkoutHref, { checkout: checkoutId }, STAY);
+    if (props.access.checkoutHref) send(props.access.checkoutHref, { checkout: checkoutId });
 }
 </script>
 

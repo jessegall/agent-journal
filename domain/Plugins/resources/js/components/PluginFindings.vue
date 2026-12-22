@@ -2,10 +2,11 @@
 import { computed } from "vue";
 import type { PluginFindingFileData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
+import PluginFindingLine from "./PluginFindingLine.vue";
 import PluginSection from "./PluginSection.vue";
 
 /**
- * What a check found, by file: the line, the rule and what the checker said of it, all as plain text.
+ * What a check found, by file: the line, the rule and the text of the checker, all as plain text.
  */
 
 // ----------[ Setup ]----------
@@ -31,20 +32,7 @@ const count = computed(() => props.files.reduce((sum, file) => sum + file.findin
                 <span class="font-sans text-text-3 tabular-nums">{{ file.findings.length }}</span>
             </h4>
             <ul>
-                <li
-                    v-for="(finding, position) in file.findings"
-                    :key="position"
-                    class="flex min-h-9.5 items-baseline gap-3 py-2 text-field @min-[700px]:pl-3.5"
-                    data-plugin-finding
-                >
-                    <code class="w-9.5 flex-none text-right text-small text-text-3">{{ finding.line || "" }}</code>
-                    <span class="min-w-0 flex-1 wrap-anywhere">
-                        <span class="block text-text">{{ finding.rule }}</span>
-                        <template v-if="finding.text">
-                            <span class="block text-small text-text-3">{{ finding.text }}</span>
-                        </template>
-                    </span>
-                </li>
+                <PluginFindingLine v-for="(finding, position) in file.findings" :key="position" :finding="finding" />
             </ul>
         </template>
         <template v-if="count === 0">

@@ -7396,6 +7396,66 @@ RenderPageController6a9fb45903f214b3de513dcc7b445ec5.head = (args: { plugin: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/plugins/{plugin}/projects/{project}/update/{release}'
+*/
+const RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e = (args: { plugin: string | number, project: string | number, release: string | number } | [plugin: string | number, project: string | number, release: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e.definition = {
+    methods: ["get","head"],
+    url: '/plugins/{plugin}/projects/{project}/update/{release}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/plugins/{plugin}/projects/{project}/update/{release}'
+*/
+RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e.url = (args: { plugin: string | number, project: string | number, release: string | number } | [plugin: string | number, project: string | number, release: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            plugin: args[0],
+            project: args[1],
+            release: args[2],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        plugin: args.plugin,
+        project: args.project,
+        release: args.release,
+    }
+
+    return RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e.definition.url
+            .replace('{plugin}', parsedArgs.plugin.toString())
+            .replace('{project}', parsedArgs.project.toString())
+            .replace('{release}', parsedArgs.release.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/plugins/{plugin}/projects/{project}/update/{release}'
+*/
+RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e.get = (args: { plugin: string | number, project: string | number, release: string | number } | [plugin: string | number, project: string | number, release: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/plugins/{plugin}/projects/{project}/update/{release}'
+*/
+RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e.head = (args: { plugin: string | number, project: string | number, release: string | number } | [plugin: string | number, project: string | number, release: string | number ], options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/plugins/{plugin}/checks/{run}'
 */
 const RenderPageController3b43478886e80f0c27d7877ff60cdb99 = (args: { plugin: string | number, run: string | number } | [plugin: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -7606,6 +7666,7 @@ const RenderPageController = {
     '/plugins/{plugin}/releases/{release}': RenderPageControllerb6fe506e4525f2c57232b1af7735c0e5,
     '/plugins/{plugin}': RenderPageControllerea606607145607ca0e2e5a1582f6833a,
     '/plugins/{plugin}/projects/{project}': RenderPageController6a9fb45903f214b3de513dcc7b445ec5,
+    '/plugins/{plugin}/projects/{project}/update/{release}': RenderPageControllerb9b1fac3c0168f94e46014b13fbf719e,
     '/plugins/{plugin}/checks/{run}': RenderPageController3b43478886e80f0c27d7877ff60cdb99,
 }
 

@@ -16,7 +16,7 @@ defineProps<{
 </script>
 
 <template>
-    <FoldedSection :title="translate('plugins.frontend.plugin_details.title')">
-        <PluginFacts :facts="details" code class="px-6 pb-4" />
+    <FoldedSection :title="translate('plugins.frontend.plugin_details.title')" class="@max-[699px]:[&>button]:px-4">
+        <PluginFacts :facts="details" code class="px-4 pb-4 @min-[700px]:px-6" />
     </FoldedSection>
 </template>

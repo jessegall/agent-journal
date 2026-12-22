@@ -19,9 +19,17 @@ const props = defineProps<Required<PluginAddGitPage>>();
 
 const SCHEME = "https://";
 
+// ----------[ State ]----------
+
+const form = useForm({
+    source: "git",
+    location: "",
+    revision: "",
+    commit: "",
+});
+
 // ----------[ Composables ]----------
 
-const form = useForm({ source: "git", location: "", revision: "", commit: "" });
 const refusal = usePluginRefusal();
 
 // ----------[ Methods ]----------

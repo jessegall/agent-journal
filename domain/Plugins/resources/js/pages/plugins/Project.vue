@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { router, useForm } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Toggle from "@components/form/Toggle.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
@@ -19,6 +19,7 @@ import PluginSection from "../../components/PluginSection.vue";
 import PluginSettings from "../../components/PluginSettings.vue";
 import PluginTop from "../../components/PluginTop.vue";
 import { usePluginRefusal } from "../../composables/pluginRefusal";
+import { usePluginSend } from "../../composables/pluginSend";
 import { provideProjectSaves } from "../../composables/projectSaves";
 
 /**
@@ -35,11 +36,14 @@ const RUNS: readonly { value: CheckRuns; label: string }[] = [
     { value: "manual", label: translate("plugins.frontend.project.by_hand") },
 ];
 
-// ----------[ Composables ]----------
+// ----------[ State ]----------
 
 const start = useForm({});
-const flashed = usePluginRefusal();
 
+// ----------[ Composables ]----------
+
+const send = usePluginSend();
+const flashed = usePluginRefusal();
 const { status, refusal, save } = provideProjectSaves(() => props.choice.settings);
 
 // ----------[ Computed ]----------
@@ -50,9 +54,7 @@ const shownRefusal = computed(() => refusal.value ?? flashed.value);
 // ----------[ Methods ]----------
 
 function flip(): void {
-    if (props.choice.switchHref) {
-        router.post(props.choice.switchHref, {}, { preserveScroll: true, preserveState: true });
-    }
+    if (props.choice.switchHref) send(props.choice.switchHref);
 }
 
 function check(): void {

@@ -19,7 +19,7 @@ defineProps<{
     <PluginSection :title="translate('plugins.frontend.plugin_rights.title')" :count="rights.length">
         <ul>
             <template v-for="right in rights" :key="right.label">
-                <PluginLine :icon="right.icon" :name="right.label" :line="right.line" />
+                <PluginLine :icon="right.icon" :name="right.label" :line="right.line ?? undefined" />
             </template>
         </ul>
     </PluginSection>

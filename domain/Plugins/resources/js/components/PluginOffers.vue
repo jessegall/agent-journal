@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import type { PluginOfferData } from "@generated/types/plugins";
 import { translate } from "@shared/translate";
 import PluginLine from "./PluginLine.vue";
+import { usePluginSend } from "../composables/pluginSend";
 
 /**
  * Releases that can be taken to their review, or Installed for one the journal holds already.
@@ -17,10 +17,14 @@ const props = defineProps<{
     stageHref: string;
 }>();
 
+// ----------[ Composables ]----------
+
+const send = usePluginSend();
+
 // ----------[ Methods ]----------
 
 function review({ source, location, revision, commit }: PluginOfferData): void {
-    router.post(props.stageHref, { source, location, revision, commit }, { preserveScroll: true, preserveState: true });
+    send(props.stageHref, { source, location, revision, commit });
 }
 </script>
 

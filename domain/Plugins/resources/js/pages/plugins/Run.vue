@@ -15,18 +15,18 @@ import PluginCoverageBar from "../../components/PluginCoverageBar.vue";
 import PluginDetails from "../../components/PluginDetails.vue";
 import PluginFacts from "../../components/PluginFacts.vue";
 import PluginFindings from "../../components/PluginFindings.vue";
-import PluginLine from "../../components/PluginLine.vue";
 import PluginMissed from "../../components/PluginMissed.vue";
 import PluginOutcome from "../../components/PluginOutcome.vue";
 import PluginPage from "../../components/PluginPage.vue";
 import PluginProgress from "../../components/PluginProgress.vue";
 import PluginRefusal from "../../components/PluginRefusal.vue";
+import PluginRunReason from "../../components/PluginRunReason.vue";
 import PluginSection from "../../components/PluginSection.vue";
 import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 /**
  * One check of a project: how it stands, what it found, which rules it looked at and which not, and what exactly was
- * checked. It asks for news while the check has not ended.
+ * checked. It reads again while the check has not ended, since the start of a check is no event.
  */
 
 // ----------[ Setup ]----------
@@ -35,10 +35,13 @@ const props = defineProps<Required<PluginRunPage>>();
 
 const POLL_MS = 2000;
 
+// ----------[ State ]----------
+
+const action = useForm({});
+
 // ----------[ Composables ]----------
 
 const now = useNow();
-const action = useForm({});
 const refusal = usePluginRefusal();
 const poll = usePoll(POLL_MS, { only: ["run"] }, { autoStart: false });
 
@@ -47,7 +50,6 @@ const poll = usePoll(POLL_MS, { only: ["run"] }, { autoStart: false });
 const state = computed(() => props.run.outcome.state);
 const isOpen = computed(() => state.value === "queued" || state.value === "running");
 const isClean = computed(() => state.value === "passed" || state.value === "findings");
-
 const missed = computed(() => props.run.coverage?.skipped ?? []);
 
 const time = computed(() => {
@@ -105,24 +107,16 @@ function send(href: string): void {
             <template #main>
                 <template v-if="isOpen"><PluginProgress :times="run.times" /></template>
                 <template v-if="!isClean && run.outcome.reason">
-                    <PluginSection :title="translate('plugins.frontend.run.why')">
-                        <ul>
-                            <PluginLine icon="alert" :name="run.outcome.reason">
-                                <template v-if="run.actions.checkoutHref">
-                                    <SecondaryButton size="touch" :href="run.actions.checkoutHref">
-                                        {{ translate("plugins.frontend.run.change_checkout") }}
-                                    </SecondaryButton>
-                                </template>
-                            </PluginLine>
-                        </ul>
-                    </PluginSection>
+                    <PluginRunReason :reason="run.outcome.reason" :checkout-href="run.actions.checkoutHref" />
                 </template>
                 <template v-if="missed.length > 0"><PluginMissed :rows="missed" /></template>
                 <template v-if="!isOpen"><PluginFindings :files="run.files" :empty-text="emptyText" /></template>
                 <template v-if="run.coverage"><PluginCoverage :coverage="run.coverage" /></template>
             </template>
             <template #side>
-                <PluginSection :title="translate(isOpen ? 'plugins.frontend.run.checking' : 'plugins.frontend.run.checked')">
+                <PluginSection
+                    :title="translate(isOpen ? 'plugins.frontend.run.checking' : 'plugins.frontend.run.checked')"
+                >
                     <PluginFacts :facts="run.facts" class="mt-1">
                         <FactItem :term="translate('plugins.frontend.run.time')">{{ time }}</FactItem>
                     </PluginFacts>
