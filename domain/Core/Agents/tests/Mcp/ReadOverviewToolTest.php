@@ -17,6 +17,9 @@ use Domain\Rules\Data\UpdateRuleData;
 use Domain\Rules\Enums\RuleStatus;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Enums\TaskStatus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
@@ -68,13 +71,31 @@ final class ReadOverviewToolTest extends EngineTestCase
     public function test_tasks_it_leaves_out_are_counted_with_where_to_read_them(): void
     {
         $agent = $this->agentActor();
+        $actorId = $agent->actorId();
+        $now = now();
+        $tasks = DB::table('tasks');
+        $lastNumber = (int) $tasks->max('number');
+        $openTasks = [];
 
-        $this->asActor($agent, function (): void {
-            foreach (range(1, 52) as $number) {
-                $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: "Task {$number}", brief: 'Do it.')));
-            }
+        foreach (range(1, 52) as $offset) {
+            $number = $lastNumber + $offset;
+            $openTasks[] = [
+                'id' => (string) Str::ulid(),
+                'actor_id' => $actorId,
+                'holder_actor_id' => $actorId,
+                'number' => $number,
+                'title' => "Task {$number}",
+                'status' => TaskStatus::Open->value,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
 
-            JournalServer::tool(ReadOverviewTool::class)->assertSee('And 2 more with status Open');
-        });
+        $tasks->insert($openTasks);
+
+        $this->asActor(
+            $agent,
+            fn () => JournalServer::tool(ReadOverviewTool::class)->assertSee('And 2 more with status Open'),
+        );
     }
 }
