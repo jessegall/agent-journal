@@ -31,7 +31,7 @@ final readonly class OpenObservedRunHandler extends CommandHandler
         }
 
         $host = DriverRun::query()->findOrFail($command->hostRunId);
-        $subject = $this->subjects->subjectOf($command->inboxId);
+        $subject = $this->subjects->subjectOf($command->recordId);
 
         return DriverRun::openObserved(
             $actor,

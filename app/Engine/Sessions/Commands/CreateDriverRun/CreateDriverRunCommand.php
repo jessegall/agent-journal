@@ -25,7 +25,7 @@ final readonly class CreateDriverRunCommand extends Command
 {
     /**
      * @param  string  $actorId
-     * @param  string  $inboxId  the inbox the run works for
+     * @param  string  $recordId  the record the run works for
      * @param  string  $tokenHash
      * @param  class-string<Driver>  $driver
      * @param  Option<string>  $workingFolder  the root of the project the driver works in, when it is known
@@ -37,7 +37,7 @@ final readonly class CreateDriverRunCommand extends Command
     public function __construct(
         #[Target(Actor::class)]
         public string $actorId,
-        public string $inboxId,
+        public string $recordId,
         public string $tokenHash,
         public string $driver,
         public DriverRunType $type = DriverRunType::Turn,

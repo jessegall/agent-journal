@@ -11,6 +11,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Contracts\RunTextLog;
@@ -22,6 +23,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -35,6 +37,8 @@ use Domain\Terminals\States\ClosingWordsState;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
@@ -42,6 +46,7 @@ use Tests\Support\EngineTestCase;
 #[StateTest(ClosingWordsState::class)]
 final class ClosingWordsStateTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use StartsTerminalChats;
 
     /**
@@ -287,22 +292,27 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
-    public function test_words_that_only_close_an_answer_sent_with_a_tool_are_not_written(): void
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_words_that_only_close_an_answer_sent_with_a_tool_are_not_written(bool $usesClaude): void
     {
-        $chat = $this->chat();
-        $answer = ['tool_input' => ['to' => $chat->inbox_id]];
+        $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
 
-        $this->useTool($chat, 'mcp__journal__messages_create', ToolType::Journal, $answer);
-        $this->useTool($chat, 'mcp__journal__memories_create', ToolType::Journal);
-        $this->hook($chat, 'Stop', ['last_assistant_message' => 'I replied in the journal.']);
+        $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+        $memory = ['tool_name' => 'mcp__journal__memories_create'];
+        $this->receivedHook($run->id, $chat, 'PostToolUse', $memory, ToolType::Journal);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'I replied in the journal.']);
 
-        $this->assertSame([], $this->messagesOf($chat));
+        $this->assertSame(['A report.'], array_column($this->messagesOf($chat), 'body'));
 
-        $this->useTool($chat, 'mcp__journal__messages_create', ToolType::Journal, $answer);
-        $this->useTool($chat, 'Bash', ToolType::Shell);
-        $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+        $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+        $this->receivedHook($run->id, $chat, 'PostToolUse', ['tool_name' => 'Bash'], ToolType::Shell);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
-        $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+        $bodies = array_column($this->messagesOf($chat), 'body');
+
+        $this->assertSame(['A report.', 'A report.', self::SAMPLE_CLOSING_WORDS], $bodies);
     }
 
     public function test_closing_words_shown_only_after_the_turn_ended_are_not_written_at_the_next_message(): void
@@ -310,9 +320,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $run = $this->startedChat();
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $origin = DriverRun::query()->findOrFail($run->id)->origin();
-        $answer = ['tool_name' => 'mcp__journal__messages_create', 'tool_input' => ['to' => $chat->inbox_id]];
-
-        $this->receivedHook($run->id, $chat, 'PostToolUse', $answer);
+        $this->sendAnswer($run->id, $chat, $chat->inbox_id);
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
         $shown = RunTextPieceData::new('shown', 0, self::SAMPLE_CLOSING_WORDS);
@@ -327,14 +335,26 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
-    public function test_a_message_to_another_agent_leaves_the_closing_words(): void
+    #[TestWith([false, false])]
+    #[TestWith([false, true])]
+    #[TestWith([true, false])]
+    #[TestWith([true, true])]
+    public function test_delivery_elsewhere_leaves_the_closing_words(bool $usesClaude, bool $usesAgentNumber): void
     {
-        $chat = $this->chat();
+        Queue::fake();
+        $run = $usesClaude ? $this->startedClaudeChat() : $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $recipient = $this->agentOn($this->codexAccount('Recipient'));
+        $sender = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $other = $this->domain(InboxesApi::class)->create('Another chat', $sender, $recipient);
+        $to = $usesAgentNumber ? "agent:{$recipient->number}" : $other->id;
 
-        $this->useTool($chat, 'mcp__journal__messages_create', ToolType::Journal, ['tool_input' => ['to' => 'agent:7']]);
-        $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+        $this->sendAnswer($run->id, $chat, $to, isRefused: $usesAgentNumber);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
 
         $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+        $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($other->id)->first(5));
+        $this->assertCount($usesAgentNumber ? 0 : 1, $messages);
     }
 
     public function test_an_answer_that_could_not_be_sent_leaves_the_closing_words(): void
@@ -566,11 +586,18 @@ final class ClosingWordsStateTest extends EngineTestCase
      * @param  TerminalChat  $chat
      * @param  string  $event
      * @param  array<string, mixed>  $payload
+     * @param  ToolType  $type
      * @return HookResponse
      */
-    private function receivedHook(string $runId, TerminalChat $chat, string $event, array $payload): HookResponse
-    {
-        $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+    private function receivedHook(
+        string $runId,
+        TerminalChat $chat,
+        string $event,
+        array $payload,
+        ToolType $type = ToolType::Other,
+    ): HookResponse {
+        $toolName = Option::fromArraysValue($payload, 'tool_name')->filter(is_string(...));
+        $call = new HookCall($event, $payload, $type, toolName: $toolName);
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
 
         return $this->asActor($agent, function () use ($runId, $call): HookResponse {
@@ -581,17 +608,26 @@ final class ClosingWordsStateTest extends EngineTestCase
     }
 
     /**
-     * The agent used the tool.
-     *
-     * @param  TerminalChat  $chat
-     * @param  string  $name
-     * @param  ToolType  $type
-     * @param  array<string, mixed>  $payload
+     * The agent sends a report between the tool's request and finish.
      */
-    private function useTool(TerminalChat $chat, string $name, ToolType $type, array $payload = []): void
+    private function sendAnswer(string $runId, TerminalChat $chat, string $to, bool $isRefused = false): void
     {
-        $call = new HookCall('PostToolUse', $payload, $type, toolName: new Some($name), shellCall: None::create(), toolSummary: None::create());
+        $payload = [
+            'tool_name' => 'mcp__journal__messages_create',
+            'tool_use_id' => (string) Str::ulid(),
+            'tool_input' => ['to' => $to],
+        ];
 
-        $this->dispatch(new ListenHookCommand($chat->agent_actor_id, $call));
+        $this->receivedHook($runId, $chat, 'PreToolUse', $payload, ToolType::Journal);
+        $this->asActor($chat->agent_actor_id, static function () use ($to, $isRefused): void {
+            $response = JournalServer::tool(CreateMessageTool::class, ['to' => $to, 'body' => 'A report.']);
+
+            if ($isRefused) {
+                $response->assertHasErrors();
+            } else {
+                $response->assertHasNoErrors();
+            }
+        });
+        $this->receivedHook($runId, $chat, 'PostToolUse', $payload, ToolType::Journal);
     }
 }

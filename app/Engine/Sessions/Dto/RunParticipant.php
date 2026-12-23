@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * A subagent a driver started itself: its own actor, and the inbox it works for.
+ * A subagent a driver started itself: its own actor, and the record it works for.
  */
 final class RunParticipant extends JournalDto
 {
@@ -16,6 +16,6 @@ final class RunParticipant extends JournalDto
         #[Ulid]
         public readonly string $actorId,
         #[Ulid]
-        public readonly string $inboxId,
+        public readonly string $recordId,
     ) {}
 }

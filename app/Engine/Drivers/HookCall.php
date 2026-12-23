@@ -93,16 +93,6 @@ final readonly class HookCall
     private const string TOOL_USE_ID = 'tool_use_id';
 
     /**
-     * The journal's tool an agent sends a message with.
-     */
-    private const string MESSAGE_TOOL = 'messages_create';
-
-    /**
-     * The key in its input of who gets the message.
-     */
-    private const string RECIPIENT = 'to';
-
-    /**
      * The payload key of the subagent whose tool the call is about.
      */
     private const string SUBAGENT_ID = 'agent_id';
@@ -282,25 +272,6 @@ final readonly class HookCall
     private function isToolHook(): bool
     {
         return $this->isOf(HookType::ToolRequested) || $this->isOf(HookType::ToolFinished);
-    }
-
-    /**
-     * Whether the call reports that the agent sent the recipient a message with the journal's tool; false for a tool that
-     * still runs or failed.
-     */
-    public function isMessageTo(string $recipientId): bool
-    {
-        $isMessage = $this->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...))
-            ->select(self::MESSAGE_TOOL)
-            ->isDefined();
-
-        $recipient = $this->payload['tool_input'][self::RECIPIENT] ?? null;
-
-        return $isMessage
-            && $this->isOf(HookType::ToolFinished)
-            && ! $this->isFailedTool
-            && is_string($recipient)
-            && str_contains($recipient, $recipientId);
     }
 
     /**

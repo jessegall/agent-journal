@@ -34,6 +34,7 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
      * @param  Option<string>  $sendKey  the name the writer's browser gave it, the same each time it sends it; written once
      *                                   under that name, and changed only by a newer version; none for a message without one
      * @param  int  $sendRevision  which version of the message under its key this is
+     * @param  Option<string>  $deliveryRequestId  the driver hook that requested delivery through the journal tool
      */
     public function __construct(
         #[Target(Inbox::class)]
@@ -44,5 +45,6 @@ final readonly class CreateMessageCommand extends MessageCommand implements Auth
         public Option $writtenAt = new None(),
         public Option $sendKey = new None(),
         public int $sendRevision = 0,
+        public Option $deliveryRequestId = new None(),
     ) {}
 }

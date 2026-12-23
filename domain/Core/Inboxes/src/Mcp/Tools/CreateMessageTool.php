@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
+use App\Engine\Sessions\RunDeliveries;
 use App\Mcp\Attributes\KeptByEveryProfile;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
@@ -35,6 +36,7 @@ final class CreateMessageTool extends CommandTool
         private readonly AnsweredMessageReader $answered,
         private readonly CurrentActor $current,
         private readonly InboxPreparer $preparer,
+        private readonly RunDeliveries $deliveries,
     ) {}
 
     /**
@@ -76,12 +78,20 @@ final class CreateMessageTool extends CommandTool
             'inbox' => $inboxId,
         ];
 
-        if ($request->filled('repliesToMessage')) {
-            return parent::commandFor(new Request($arguments));
+        if (! $request->filled('repliesToMessage')) {
+            $actor = $this->current->actor()->actorId();
+
+            foreach ($this->answered->answeredBy($inboxId, $actor) as $messageId) {
+                $arguments['repliesToMessage'] = $messageId;
+            }
         }
 
-        foreach ($this->answered->answeredBy($inboxId, $this->current->actor()->actorId()) as $messageId) {
-            $arguments['repliesToMessage'] = $messageId;
+        unset($arguments['deliveryRequest']);
+
+        $deliveryRequests = $this->deliveries->requestOf($this->name(), $request->meta() ?? []);
+
+        foreach ($deliveryRequests as $requestId) {
+            $arguments['deliveryRequest'] = $requestId;
         }
 
         return parent::commandFor(new Request($arguments));

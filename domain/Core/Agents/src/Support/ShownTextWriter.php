@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\RunDeliveries;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -33,6 +34,7 @@ final readonly class ShownTextWriter
         private RunTextLog $texts,
         private InboxesApi $inboxes,
         private TaggedReply $replies,
+        private RunDeliveries $deliveries,
     ) {}
 
     /**
@@ -74,9 +76,7 @@ final readonly class ShownTextWriter
      */
     public function dropReplaced(HookCall $call): void
     {
-        $origins = $this->run->origin()->filter(static fn (RunOrigin $origin): bool => InboxSubject::inboxIdOf(
-            $origin->subject,
-        )->filter($call->isMessageTo(...))->isDefined());
+        $origins = $this->run->origin()->filter($this->deliveries->deliveredBy(?, $call));
 
         foreach ($origins as $origin) {
             $this->texts->noteReply($origin, $call->writtenTexts());

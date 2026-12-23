@@ -22,7 +22,7 @@ final readonly class SessionSettings
      * @param  DriverModel  $model
      * @param  DriverEffort  $effort  how hard the model thinks
      * @param  string  $workingFolder
-     * @param  string  $inboxId  the inbox the run works for
+     * @param  string  $recordId  the record the run works for
      * @param  class-string<Driver>  $driver
      * @param  Option<string>  $folderKey  what the source of the working folder calls it
      * @param  bool  $hasDriverTools  whether the driver works with its own tools for files and commands
@@ -34,7 +34,7 @@ final readonly class SessionSettings
         public DriverModel $model,
         public DriverEffort $effort,
         public string $workingFolder,
-        public string $inboxId,
+        public string $recordId,
         public array $mounts = [],
         public bool $hasDriverTools = true,
         public Option $folderKey = new None(),
