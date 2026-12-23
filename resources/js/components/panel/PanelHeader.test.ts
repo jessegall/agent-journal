@@ -9,7 +9,7 @@ vi.mock("@inertiajs/vue3", async (load) => ({
 
 const { default: PanelHeader } = await import("./PanelHeader.vue");
 
-it("shows its name, then its menu, and asks to close at the far right", async () => {
+it("shows its name, and at the right its menu and then the cross, which asks to close", async () => {
     const view = mount(PanelHeader, {
         props: { title: "History" },
         slots: { menu: "<button data-menu>More</button>" },

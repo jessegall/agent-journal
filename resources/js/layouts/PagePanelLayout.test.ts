@@ -103,6 +103,9 @@ describe("PagePanelLayout", () => {
 
         expect(view.findAll("[data-page-panel] header [data-panel-menu]")).toHaveLength(1);
         expect(header.lastElementChild?.hasAttribute("data-panel-close")).toBe(true);
+        expect(header.lastElementChild?.previousElementSibling?.querySelector("button")).toBe(
+            view.get("[data-panel-menu] button").element,
+        );
 
         await view.get("[data-panel-menu] button").trigger("click");
 
