@@ -8,24 +8,24 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
-use Domain\Comments\Jobs\HandCommentToAgent;
+use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\CommentAudienceReader;
 use Domain\Comments\Support\CommentTalks;
 use Generator;
 
-/** Records which agents are told about open comments and sends their notices. */
+/** Records which agents are told about open comments. */
 #[Handles(TellAgentsOfCommentsCommand::class)]
 final readonly class TellAgentsOfCommentsHandler extends CommandHandler
 {
     public function __construct(private CommentAudienceReader $audience, private ActorResolver $actors) {}
 
     /**
-     * Sends a notice of the newest comment of each open talk, unless an agent wrote it or somebody was notified of it
-     * already.
+     * Tells the agents of the newest comment of each open talk, unless an agent wrote it or somebody was told of it already.
+     * An agent from before the comments had a state gets it first.
      *
      * @param  TellAgentsOfCommentsCommand  $command
-     * @return Generator<int, HandCommentToAgent>
+     * @return Generator<int, PushRootStatesCommand>
      */
     public function handle(TellAgentsOfCommentsCommand $command): Generator
     {
@@ -50,9 +50,9 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
             foreach ($agentIds as $agentId) {
                 $agent = $this->actors->actorOf($agentId);
 
-                if ($newest->tell($agent)) {
-                    yield new HandCommentToAgent($newest->id, $agentId);
-                }
+                yield new PushRootStatesCommand($agentId);
+
+                $newest->tell($agent);
             }
         }
     }
