@@ -122,14 +122,6 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
-     * Refuses arguments the tool does not take.
-     */
-    public static function unknownArguments(): self
-    {
-        return new self('delegation.arguments', __('delegation.refused.arguments'));
-    }
-
-    /**
      * Refuses a repeated request whose subagent was deleted.
      */
     public static function assignmentGone(): self

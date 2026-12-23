@@ -253,7 +253,7 @@ final class CreateAutomationToolTest extends EngineTestCase
                 ...self::creation(),
                 'actorId' => 'someone-else',
                 'approval' => true,
-            ])->assertHasErrors([__('automation.refused.unexpected_tool_fields')]);
+            ])->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'actorId, approval'])]);
         });
 
         $this->assertDatabaseCount('automations', 0);

@@ -113,7 +113,6 @@ return [
     'refused.trigger_type' => 'Choose an available trigger.',
     'refused.unavailable_reach' => 'Chat unavailable',
     'refused.unavailable_to_agent' => 'Choose a chat that both you and your user can write in.',
-    'refused.unexpected_tool_fields' => 'Use the tool’s fields. The journal sets the actor and permissions.',
     'refused.used_once' => 'It ran the one time its limit allows. Change the limit to run it again.',
     'refused.without_home' => 'Open a chat before using its automations.',
 
