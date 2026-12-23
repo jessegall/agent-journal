@@ -209,7 +209,7 @@ it("opens a proposed automation without sending the draft, and still sends it as
     expect(pendingAutomationDraft.value?.draft).toMatchObject({
         repeat: { type: "chosen_days", days: [5] },
         actionKey: "notifications.create",
-        text: "what we shipped",
+        text: "What we shipped",
     });
     expect(visit).toHaveBeenCalledWith(href, { preserveScroll: true, preserveState: true });
     expect(submit).not.toHaveBeenCalled();
