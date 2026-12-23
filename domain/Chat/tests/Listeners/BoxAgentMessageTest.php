@@ -21,6 +21,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -101,9 +102,13 @@ final class BoxAgentMessageTest extends EngineTestCase
 
         $this->write($agent, $shared, 'Do the tests pass?');
 
-        $this->assertSame($address, $this->boxesIn($chatId)[0]->href->get());
+        $opened = $this->boxesIn($chatId)[0]->href->get();
+        $inShared = MessageFilters::inInbox($shared);
+        $messageId = $this->domain(InboxesApi::class)->messageHeaders($inShared)->sole()->id;
 
-        $this->get($address)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
+        $this->assertSame("{$address}?at={$messageId}", $opened);
+
+        $this->get($opened)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
             ->where('agentMessages.entries.items.0.text', 'Do the tests pass?')
             ->where('agentMessages.reader.title', 'Atlas and Hermes'));
 

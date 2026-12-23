@@ -10,14 +10,24 @@ import SubagentBox from "../subagent/SubagentBox.vue";
 
 defineProps<{
     messages: ChatEntryData[];
+    litId: string | null;
 }>();
 </script>
 
 <template>
     <ol class="@container flex flex-col gap-4 px-4 pt-4 pb-5" data-subagent-talk>
         <template v-for="(message, index) in messages" :key="message.id">
-            <li class="min-w-0">
-                <SubagentBox :entries="[message]" :state="null" :title="null" :is-last="index === messages.length - 1" />
+            <li
+                class="relative min-w-0"
+                :class="{ 'chat-message-lit': message.id === litId }"
+                :data-message-id="message.id"
+            >
+                <SubagentBox
+                    :entries="[message]"
+                    :state="null"
+                    :title="null"
+                    :is-last="index === messages.length - 1"
+                />
             </li>
         </template>
     </ol>

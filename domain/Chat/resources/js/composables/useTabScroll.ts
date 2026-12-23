@@ -3,18 +3,26 @@ import { useFollowBottom } from "@shared/useFollowBottom";
 
 /**
  * Where a reader stands after a change of tab: a tab begins right under the row of tabs once that row stands at the top,
- * and tabs read from their end open there and follow what is added to them.
+ * and tabs read from their end open there and follow what is added to them. A tab opened at a place of its own, such as
+ * one message, is left alone.
  */
 export function useTabScroll<Tab>(
     tabs: Ref<HTMLElement | null>,
     active: Ref<Tab>,
     readFromEnd: readonly Tab[],
     content: () => unknown,
+    hasOwnPlace: () => boolean = () => false,
 ): void {
     const followed = shallowRef<HTMLElement | null>(null);
 
     async function showTab(): Promise<void> {
         await nextTick();
+
+        if (hasOwnPlace()) {
+            followed.value = null;
+
+            return;
+        }
 
         const row = tabs.value;
         const pane = row?.closest<HTMLElement>("[data-reader-scroll]") ?? null;

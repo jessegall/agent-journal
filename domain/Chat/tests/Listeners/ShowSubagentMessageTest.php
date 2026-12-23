@@ -98,6 +98,11 @@ final class ShowSubagentMessageTest extends EngineTestCase
             ->where('entries.items.1.subagentMessage.state', null)
             ->where('entries.items.0.href', route('chats.subagents.show', [$this->chatId, $this->child->id]))
             ->where('entries.items.1.subagentMessage.isBySubagent', false)
+            ->where('entries.items.1.href', fn (string $href): bool => $href === route('chats.subagents.chat', [
+                $this->chatId,
+                $this->child->id,
+                'at' => $page->toArray()['props']['entries']['items'][1]['id'],
+            ]))
             ->where('entries.items.2.subagentMessage.type', 'report')
             ->where('entries.items.2.author.name', $this->child->name)
             ->where('entries.items.2.html', static fn (string $html): bool => str_contains($html, '<strong>five</strong>'))
