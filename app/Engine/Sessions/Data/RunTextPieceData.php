@@ -31,7 +31,7 @@ final class RunTextPieceData extends CommandData
         public readonly int $index,
         #[Present, Max(100_000)]
         public readonly string $words,
-        public readonly Option $writtenAt = new None(),
+        public readonly Option $writtenAt,
     ) {}
 
     /**

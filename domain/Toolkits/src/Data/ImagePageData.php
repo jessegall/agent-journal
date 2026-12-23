@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderStateData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -55,9 +54,9 @@ final class ImagePageData extends JournalData
         public readonly string $buildHref,
         public readonly string $saveToolHref,
         public readonly string $testToolHref,
-        public readonly Option $failure = new None(),
-        public readonly Option $retryHref = new None(),
-        public readonly Option $failedTool = new None(),
-        public readonly Option $test = new None(),
+        public readonly Option $failure,
+        public readonly Option $retryHref,
+        public readonly Option $failedTool,
+        public readonly Option $test,
     ) {}
 }

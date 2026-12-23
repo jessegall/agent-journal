@@ -156,7 +156,6 @@ final readonly class ProjectPlaceReader
                 'label' => __('projects.reader_open_line'),
                 'value' => ProjectReaderData::OPEN_LINE,
                 'isCopyable' => true,
-                'isTime' => false,
             ]),
             'moves' => ProjectMovesData::from([
                 'line' => self::sentLineOf($project),

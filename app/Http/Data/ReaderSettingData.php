@@ -26,7 +26,7 @@ final class ReaderSettingData extends JournalData
         public readonly string $title,
         #[DataCollectionOf(ReaderChoiceData::class)]
         public readonly array $choices,
-        public readonly Option $mark = new None(),
+        public readonly Option $mark,
     ) {}
 
     /**

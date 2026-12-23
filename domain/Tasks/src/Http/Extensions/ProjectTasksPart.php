@@ -32,8 +32,6 @@ final readonly class ProjectTasksPart implements ProjectPagePart
         return $page->withField(ReaderFieldData::from([
             'label' => __('tasks.project_part.label'),
             'value' => $count,
-            'isCopyable' => false,
-            'isTime' => false,
         ]));
     }
 

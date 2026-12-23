@@ -27,8 +27,8 @@ final class ReaderChoiceData extends JournalData
         public readonly string $label,
         public readonly PageActionData $action,
         public readonly bool $isCurrent,
-        public readonly Option $level = new None(),
-        public readonly Option $line = new None(),
+        public readonly Option $level,
+        public readonly Option $line,
     ) {}
 
     /**

@@ -50,7 +50,7 @@ final class ProjectPlaceData extends JournalData
         public readonly string $key,
         public readonly Icon $icon,
         public readonly string $name,
-        public readonly bool $isEmpty = false,
+        public readonly bool $isEmpty,
         public readonly ReaderStateData|Optional $state = new Optional(),
         public readonly string|Optional $location = new Optional(),
         public readonly string|Optional $note = new Optional(),

@@ -114,7 +114,7 @@ final readonly class ProjectPageReader
         $hasAgentSection = $files->isDefined() || $agents !== [];
         $isEmpty = $project->storages->isEmpty() && ! $project->isLinked();
 
-        return ProjectPageData::builder()->state($this->stateOf($project))->facts($isWorkedIn ? self::factsOf($project, $agents) : [])->notices($this->notices->noticesOf($project))->waysTitle(__('projects.page.ways.title'))->ways($isEmpty ? self::waysOf($project) : [])->files($files->getOrCall(Optional::create(...)))->agents($hasAgentSection ? self::agentSectionOf($agents) : Optional::create())->chats(Optional::create())->docker($hasFiles ? $this->dockerSectionOf($project) : Optional::create())->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))->momentsTitle(__('projects.page.moments.title'))->moments([])->factsTitle(__('projects.page.about.title'))->fields($this->fieldsOf($project))->removal(self::removalSectionOf($project))->hasWatchedComputer(Option::fromValue($project->link)
+        return ProjectPageData::builder()->state($this->stateOf($project))->facts($isWorkedIn ? self::factsOf($project, $agents) : [])->notices($this->notices->noticesOf($project))->waysTitle(__('projects.page.ways.title'))->ways($isEmpty ? self::waysOf($project) : [])->files($files->getOrCall(Optional::create(...)))->agents($hasAgentSection ? self::agentSectionOf($agents) : Optional::create())->chats(Optional::create())->docker($hasFiles ? $this->dockerSectionOf($project) : Optional::create())->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))->momentsTitle(__('projects.page.moments.title'))->factsTitle(__('projects.page.about.title'))->fields($this->fieldsOf($project))->removal(self::removalSectionOf($project))->hasWatchedComputer(Option::fromValue($project->link)
             ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents())
             ->isDefined())->build();
     }
@@ -353,26 +353,19 @@ final readonly class ProjectPageReader
             ReaderFieldData::from([
                 'label' => __('projects.page.about.number'),
                 'value' => (string) $project->number,
-                'isCopyable' => false,
-                'isTime' => false,
             ]),
             ReaderFieldData::from([
                 'label' => __('projects.page.about.letters'),
                 'value' => $project->short_name,
-                'isCopyable' => false,
-                'isTime' => false,
             ]),
             ...Option::fromValue($project->created_at)->map(static fn ($time): ReaderFieldData => ReaderFieldData::from([
                 'label' => __('projects.page.about.added'),
                 'value' => $time->toIso8601String(),
-                'isCopyable' => false,
                 'isTime' => true,
             ])),
             ReaderFieldData::from([
                 'label' => __('projects.page.about.added_by'),
                 'value' => $this->names->nameOf($project->actor_id),
-                'isCopyable' => false,
-                'isTime' => false,
             ]),
         ];
     }
