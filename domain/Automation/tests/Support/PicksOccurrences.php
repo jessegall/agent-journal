@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Support;
 
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Domain\Automation\Data\OccurrenceData;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
@@ -31,6 +32,8 @@ trait PicksOccurrences
      */
     private function admit(string $automationId, OccurrenceData $occurrence): Option
     {
-        return $this->seedAsCommand(fn (): Option => $this->stored($automationId)->admit($occurrence));
+        $nextStart = CarbonImmutable::now()->addMinute();
+
+        return $this->seedAsCommand(fn (): Option => $this->stored($automationId)->admit($occurrence, $nextStart));
     }
 }

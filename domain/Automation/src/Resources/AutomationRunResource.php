@@ -33,6 +33,8 @@ final class AutomationRunResource extends JournalResource implements AutomationR
      * @param  Option<string>  $finishedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  int  $times
+     * @param  Option<string>  $scheduledUntil
      */
     public function __construct(
         public readonly string $id,
@@ -46,5 +48,7 @@ final class AutomationRunResource extends JournalResource implements AutomationR
         public readonly Option $finishedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly int $times,
+        public readonly Option $scheduledUntil,
     ) {}
 }

@@ -6,11 +6,13 @@ namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Domain\Automation\Enums\RepeatType;
 use Spatie\LaravelData\Attributes\Validation\DateFormat;
 use Spatie\LaravelData\Attributes\Validation\Rule;
 
 /**
- * One time on the clock of a time zone, as its maker chose it.
+ * One time on the clock of a time zone, as its maker chose it, and how it comes back.
  */
 final class TimeTriggerData extends JournalData
 {
@@ -19,29 +21,34 @@ final class TimeTriggerData extends JournalData
      */
     private const string LOCAL_FORMAT = 'Y-m-d\TH:i';
 
+    /**
+     * @param  string  $localTime  the time, or the first one of a repeat
+     * @param  string  $timezone
+     * @param  RepeatData  $repeat
+     */
     public function __construct(
         #[DateFormat(self::LOCAL_FORMAT)]
         public readonly string $localTime,
         #[Rule('timezone:all_with_bc')]
         public readonly string $timezone,
+        public readonly RepeatData $repeat = new RepeatData(),
     ) {}
 
     /**
-     * The moment as the clock of the zone shows it.
-     */
-    public static function at(CarbonImmutable $moment, string $timezone): self
-    {
-        $localTime = $moment->setTimezone($timezone)->format(self::LOCAL_FORMAT);
-
-        return new self($localTime, $timezone);
-    }
-
-    /**
-     * The moment the time stands for.
+     * The moment the time stands for. One the clock skips, as summer time starts, is as much later as the clock moves;
+     * of one the clock shows twice it is the first.
      */
     public function moment(): CarbonImmutable
     {
-        return CarbonImmutable::parse($this->localTime, $this->timezone)->utc();
+        return $this->timeOf($this->localTime);
+    }
+
+    /**
+     * Whether the time comes back after the first one.
+     */
+    public function isRepeating(): bool
+    {
+        return $this->repeat->type->isNot(RepeatType::Once);
     }
 
     /**
@@ -49,6 +56,72 @@ final class TimeTriggerData extends JournalData
      */
     public function isOnClock(): bool
     {
-        return self::at($this->moment(), $this->timezone)->localTime === $this->localTime;
+        return $this->localTimeOf($this->moment()) === $this->localTime;
+    }
+
+    /**
+     * The day of the time, written as 2027-02-01.
+     */
+    public function day(): string
+    {
+        return substr($this->localTime, 0, 10);
+    }
+
+    /**
+     * The day the zone has at the time, written as 2027-02-01.
+     */
+    public function dayOf(CarbonInterface $time): string
+    {
+        return $time->toImmutable()->setTimezone($this->timezone)->toDateString();
+    }
+
+    /**
+     * The same time on the clock on another day.
+     */
+    public function onDay(string $day): CarbonImmutable
+    {
+        return $this->timeOf($day.substr($this->localTime, 10));
+    }
+
+    /**
+     * Whether the clock shows another time then than the one that was chosen. A repeat by hours holds to no
+     * time on the clock.
+     */
+    public function isMovedAt(CarbonInterface $time): bool
+    {
+        return $this->repeat->type->isNot(RepeatType::Hours)
+            && substr($this->localTimeOf($time), 10) !== substr($this->localTime, 10);
+    }
+
+    /**
+     * Whether the other trigger stands for the same times and does the same with those that were missed.
+     */
+    public function isSameAs(self $other): bool
+    {
+        return $this->toArray() === $other->toArray();
+    }
+
+    /**
+     * When the clock of the zone shows the local time, the first one of a time it shows twice.
+     */
+    private function timeOf(string $localTime): CarbonImmutable
+    {
+        $time = CarbonImmutable::parse($localTime, $this->timezone);
+        $offsetBefore = $time->subDay()->getOffset();
+        $first = CarbonImmutable::parse($localTime, 'UTC')->subSeconds($offsetBefore);
+
+        if ($this->localTimeOf($first) === $localTime) {
+            return $first;
+        }
+
+        return $time->utc();
+    }
+
+    /**
+     * What the clock of the zone shows at the time.
+     */
+    private function localTimeOf(CarbonInterface $time): string
+    {
+        return $time->toImmutable()->setTimezone($this->timezone)->format(self::LOCAL_FORMAT);
     }
 }
