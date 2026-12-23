@@ -93,7 +93,7 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
 
         return ActorFrame::query()
             ->forTypes([$type])
-            ->whereIn('actor_id', $actorIds)
+            ->forActors($actorIds)
             ->distinct()
             ->pluck('actor_id')
             ->all();

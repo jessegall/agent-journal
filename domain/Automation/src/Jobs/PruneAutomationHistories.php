@@ -24,10 +24,9 @@ final class PruneAutomationHistories implements BusMessage, ShouldQueue
     /** Prunes a batch of histories over their count. */
     public function handle(CommandBus $commands, HistoryPruner $history): void
     {
-        $overLimit = AutomationRun::query()->ended()
-            ->groupBy('automation_id')
-            ->havingRaw('count(*) > ?', [$history->kept()])
-            ->orderBy('automation_id')
+        $kept = $history->kept();
+
+        $overLimit = AutomationRun::query()->historiesOver($kept)
             ->limit(self::BATCH_SIZE)
             ->pluck('automation_id');
 

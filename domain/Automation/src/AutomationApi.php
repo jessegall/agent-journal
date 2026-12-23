@@ -79,7 +79,7 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
     public function runsOfIds(Actor $viewer, array $runIds): array
     {
         return AutomationRun::query()
-            ->with('automation')
+            ->withAutomation()
             ->findMany($runIds)
             ->filter($this->mayReadRun($viewer, ?))
             ->keyBy('id')

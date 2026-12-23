@@ -46,12 +46,12 @@ final readonly class UnreportedProcessFinisher
         // Each round goes on after the last process the round before looked at, so processes that never end cannot keep
         // newer ones from being looked at; past the newest it starts over.
         $after = (string) $this->cache->get(self::CURSOR_KEY, '');
+        $since = now()->subSeconds(self::REPORT_SECONDS);
 
         $running = Process::query()
             ->runningInBackground()
-            ->where('updated_at', '<', now()->subSeconds(self::REPORT_SECONDS))
-            ->where('id', '>', $after)
-            ->oldest('id')
+            ->unchangedSince($since)
+            ->inIdOrderAfter($after)
             ->limit(self::ROUND_LIMIT)
             ->get();
 

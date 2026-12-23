@@ -92,6 +92,7 @@ use Override;
  * @property ClearableOption<int> $number
  * @property-read DriverRun $run
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
@@ -99,6 +100,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inIdOrderAfter(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsFor(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
@@ -121,6 +123,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> runningUnseenBy(string $runId, list<string> $liveIds, \Illuminate\Support\Carbon $before)
  * @method static \App\Engine\Domains\ModelQuery<static> startedByTool()
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
+ * @method static \App\Engine\Domains\ModelQuery<static> unchangedSince(\Illuminate\Support\Carbon $since)
  * @method static \App\Engine\Domains\ModelQuery<static> usingQueueSlot()
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -1092,6 +1095,41 @@ final class Process extends RootModel implements
     protected function runningInBackground(Builder $query): void
     {
         $query->whereNotNull('name')->where('status', ProcessStatus::Running);
+    }
+
+    /**
+     * Limits the processes to those whose start has not been recorded.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function awaitingStart(Builder $query): void
+    {
+        $query->whereNull('started_at');
+    }
+
+    /**
+     * Limits the processes to those last changed before the cutoff.
+     *
+     * @param  Builder<self>  $query
+     * @param  Carbon  $since
+     */
+    #[Scope]
+    protected function unchangedSince(Builder $query, Carbon $since): void
+    {
+        $query->where('updated_at', '<', $since);
+    }
+
+    /**
+     * Gives the processes in id order, starting after the given id.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $id
+     */
+    #[Scope]
+    protected function inIdOrderAfter(Builder $query, string $id): void
+    {
+        $query->where('id', '>', $id)->oldest('id');
     }
 
     /**
