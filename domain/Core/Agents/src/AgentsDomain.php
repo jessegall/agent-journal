@@ -57,7 +57,7 @@ use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
-use Domain\Core\Agents\Jobs\NoticeSilentSubagents;
+use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
@@ -96,6 +96,7 @@ use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\States\ScriptPromptState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\StopTurnState;
+use Domain\Core\Agents\States\SubagentNoticeState;
 use Domain\Core\Agents\States\SubagentResultState;
 use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
@@ -151,6 +152,7 @@ use Override;
         ReadOverviewState::class,
         HeldNoticesState::class,
         ScriptPromptState::class,
+        SubagentNoticeState::class,
         StopTurnState::class,
         ShellLineState::class,
         ClassifyCommandsState::class,
@@ -167,7 +169,7 @@ use Override;
     ],
     extensions: [
         TurnDelivery::class,
-        NoticeSilentSubagents::class,
+        NotifySubagentProgress::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRequestActor::class,
@@ -278,7 +280,7 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.offline_after.unit'),
             ),
             SettingDeclaration::number(
-                NoticeSilentSubagents::SILENT_AFTER_MINUTES,
+                SubagentNoticeState::SILENT_AFTER_MINUTES,
                 __('agents.settings.silent_after.label'),
                 __('agents.settings.silent_after.description'),
                 10,

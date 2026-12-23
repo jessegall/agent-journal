@@ -23,6 +23,7 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
+use App\Engine\States\StartWithHook;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
@@ -32,6 +33,7 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\Events\SubagentProgressReported;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
@@ -172,6 +174,26 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Events ]----------
+
+    /**
+     * Starts the notice state for a parent that has yet to record a subagent warning.
+     *
+     * @param  SubagentProgressReported  $event
+     * @return Generator<mixed, StartWithHook>
+     */
+    #[ForActor('parentActorId')]
+    public function onSubagentProgressReported(SubagentProgressReported $event): Generator
+    {
+        if ($event->parentActorId !== $this->actorId) {
+            return;
+        }
+
+        $holders = $this->frames->holdersOf(SubagentNoticeState::class, [$this->actorId]);
+
+        if ($holders === []) {
+            yield new StartWithHook($this->states->build(SubagentNoticeState::class, [], $this->actorId));
+        }
+    }
 
     /**
      * Pushes the held notices state with a notice held for the agent.
