@@ -6,6 +6,7 @@ namespace Domain\Automation\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Data\CreationFieldData;
 use Domain\Automation;
 use Domain\Automation\AutomationFilters;
@@ -21,6 +22,12 @@ use Illuminate\Container\Attributes\Bind;
 #[Bind(Automation\AutomationsApi::class)]
 interface AutomationsApi extends ResourceApi
 {
+    /** Continues a pending action from the live turn of its assigned actor. */
+    public function resumeRun(string $runId, int $version, RunOrigin $origin): void;
+
+    /** Whether the same attempt is still waiting for its work. */
+    public function runIsWaiting(string $runId, int $version): bool;
+
     /**
      * The runs whose home and reach the viewer may read, by their id.
      *

@@ -11,6 +11,8 @@ use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
 use Domain\Automation\Models\AutomationRun;
@@ -34,8 +36,33 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
      */
     public int $tries = 3;
 
-    /** @param  Option<string>  $caller */
-    public function __construct(public readonly string $runId, public readonly Option $caller = new None()) {}
+    /**
+     * The live turn and attempt when a state resumes the run.
+     *
+     * @var array{origin?: Option<RunOrigin>, version?: Option<int>}
+     */
+    private array $continuation = [];
+
+    /**
+     * @param  string  $runId
+     * @param  Option<string>  $caller
+     */
+    public function __construct(
+        public readonly string $runId,
+        public readonly Option $caller = new None(),
+    ) {}
+
+    /** Continues the same attempt synchronously in the turn that requested it. */
+    public static function inTurn(string $runId, RunOrigin $origin, int $version): self
+    {
+        $job = new self($runId);
+        $job->continuation = [
+            'origin' => new Some($origin),
+            'version' => new Some($version),
+        ];
+
+        return $job->onConnection('sync');
+    }
 
     /**
      * The work of one run is queued once at a time.
@@ -51,7 +78,9 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
     public function handle(CommandBus $commands, CurrentActor $current, CauseChain $causes): void
     {
         foreach (AutomationRun::findById($this->runId) as $run) {
-            $command = PerformAutomationRunCommand::forRun($run, $this->caller);
+            $origin = $this->continuation['origin'] ?? new None();
+            $version = $this->continuation['version'] ?? new None();
+            $command = PerformAutomationRunCommand::forRun($run, $this->caller, $origin, $version);
             $work = static fn (): AutomationRunResource => $commands->dispatch($command);
 
             try {
@@ -90,6 +119,8 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
      */
     private static function fail(AutomationRun $run, string $reason, CommandBus $commands): void
     {
-        $commands->dispatch(new FailAutomationRunCommand($run->automation_id, $run->id, $reason));
+        $version = new Some($run->version);
+
+        $commands->dispatch(new FailAutomationRunCommand($run->automation_id, $run->id, $reason, $version));
     }
 }

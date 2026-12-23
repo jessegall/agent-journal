@@ -7,10 +7,10 @@ namespace Domain\Automation\Commands\PerformAutomationRun;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Contracts\Job;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Trigger;
 use Domain\Automation\Data\FailureData;
-use Domain\Automation\Dto\Execution;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
@@ -20,6 +20,7 @@ use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\RunWorker;
 use Domain\Automation\Support\TriggerRegistry;
+use Generator;
 
 #[Handles(PerformAutomationRunCommand::class)]
 final readonly class PerformAutomationRunHandler extends CommandHandler
@@ -34,14 +35,20 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
     /**
      * The run with its receipt; cancelled when the automation changed or was switched off since it started, and refused
      * when its maker may no longer write where it stands.
+     *
+     * @param  PerformAutomationRunCommand  $command
+     * @param  Automation  $automation
+     * @param  AutomationRun  $run
+     * @param  Actor  $actor
+     * @return Generator<int, Job, mixed, AutomationRun>
      */
     public function handle(
         PerformAutomationRunCommand $command,
         Automation $automation,
         AutomationRun $run,
         Actor $actor,
-    ): AutomationRun {
-        if ($run->status->isNot(RunStatus::Waiting)) {
+    ): Generator {
+        if ($run->status->isNot(RunStatus::Waiting) || $command->version->reject($run->version)->isDefined()) {
             return $run;
         }
 
@@ -54,27 +61,42 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             return $run;
         }
 
-        $allowed = $automation->reach()->leavesHome() || $automation->approver_actor_id->isDefined()
-            ? $this->access->originalActorsHaveAccess($automation)
-            : $this->access->profileAllowsWork($automation);
-
+        $allowed = $this->isAllowed($automation);
         $needsDecision = $automation->decision === ReachDecision::None && $this->access->needsDecision($automation);
 
         if (! $allowed || $needsDecision) {
+            $failure = FailureData::because(__('automation.refused.unavailable_reach'));
             $automation->lostReach($needsDecision);
-            $automation->fail($run, FailureData::because(__('automation.refused.unavailable_reach')));
+            $automation->fail($run, $failure);
             $this->history->prune($automation);
 
             return $run;
         }
 
-        $execution = Execution::ofRun($automation, $run);
-        $outcome = $this->worker->work($actor, $execution);
+        $work = $this->worker->work($actor, $automation, $run, $command->origin);
 
-        $automation->complete($run, $outcome);
-        $this->history->prune($automation);
+        if ($work instanceof Job) {
+            yield $work;
+
+            return $run;
+        }
+
+        foreach ($work as $outcome) {
+            $automation->complete($run, $outcome);
+            $this->history->prune($automation);
+        }
 
         return $run;
+    }
+
+    /** Whether the profile and any approval still let the automation do its work. */
+    private function isAllowed(Automation $automation): bool
+    {
+        if ($automation->reach()->leavesHome() || $automation->approver_actor_id->isDefined()) {
+            return $this->access->originalActorsHaveAccess($automation);
+        }
+
+        return $this->access->profileAllowsWork($automation);
     }
 
     /** Whether the event subject still belongs to the rule's place. */
