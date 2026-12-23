@@ -1,0 +1,23 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\TestExtension\Commands\CreateNote;
+
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use Domain\TestExtension\Data\CreateNoteData;
+use Domain\TestExtension\Resources\NoteResource;
+
+/**
+ * Creates a note.
+ *
+ * @extends Command<NoteResource>
+ */
+final readonly class CreateNoteCommand extends Command implements AuthenticatedCommand
+{
+    use HasAuthenticatedActor;
+
+    public function __construct(public CreateNoteData $data) {}
+}
