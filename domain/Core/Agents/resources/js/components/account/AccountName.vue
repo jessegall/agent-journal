@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import { nextTick, ref, useTemplateRef } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
 import Input from "@components/form/Input.vue";
 import { translate } from "@shared/translate";
 import type { AccountCardData } from "@generated/types/agents";
@@ -28,6 +29,8 @@ const form = useForm({
 // ----------[ Methods ]----------
 
 async function rename(): Promise<void> {
+    if (!props.account.renameUrl) return;
+
     form.label = props.account.name;
     form.clearErrors();
     isRenaming.value = true;
@@ -42,8 +45,9 @@ function stop(): void {
 
 function save(): void {
     const label = form.label.trim();
+    const url = props.account.renameUrl;
 
-    if (!isRenaming.value || form.processing) return;
+    if (!url || !isRenaming.value || form.processing) return;
 
     if (!label || label === props.account.name) {
         stop();
@@ -51,7 +55,12 @@ function save(): void {
         return;
     }
 
-    form.post(props.account.renameUrl, { preserveScroll: true, preserveState: true, onSuccess: stop });
+    form.post(url, {
+        only: ["accounts", "errors"],
+        preserveScroll: true,
+        preserveState: true,
+        onSuccess: stop,
+    });
 }
 
 function selectText(event: FocusEvent): void {
@@ -85,7 +94,18 @@ defineExpose({
                 />
             </template>
             <template v-else>
-                <h2 class="truncate text-empty font-semibold text-text">{{ account.name }}</h2>
+                <h2 class="min-w-0 truncate text-empty font-semibold text-text">
+                    <template v-if="account.renameUrl">
+                        <BaseButton
+                            class="block max-w-full truncate hover:underline"
+                            data-account-rename
+                            @click="rename"
+                        >
+                            {{ account.name }}
+                        </BaseButton>
+                    </template>
+                    <template v-else>{{ account.name }}</template>
+                </h2>
                 <slot />
             </template>
         </div>

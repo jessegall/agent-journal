@@ -9,9 +9,11 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Core\Agents\Data\AccountAgentsData;
 use Domain\Core\Agents\Data\AccountCardData;
+use Domain\Core\Agents\Data\AccountSharingData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AccountAudienceLine;
 use Illuminate\Support\Collection;
@@ -49,14 +51,10 @@ final readonly class AccountCardsResolver implements PageResolver
         $accounts = Account::query()->allowedFor($viewer->actorId())->newestFirst()->get();
 
         foreach ($accounts->reverse() as $account) {
-            $agents = AccountAgentsData::ofAgents((int) $agentCounts->get($account->id, 0), $working->get($account->id, new Collection()));
+            $count = (int) $agentCounts->get($account->id, 0);
+            $agents = AccountAgentsData::ofAgents($count, $working->get($account->id, new Collection()));
 
-            $cards[] = $this->cardOf(
-                $account,
-                $agents,
-                AccountAudienceLine::of($account, $viewer, $userNames),
-                $account->isOwnedBy($viewer),
-            );
+            $cards[] = $this->cardOf($account, $agents, $viewer, $userNames);
         }
 
         return $cards;
@@ -64,11 +62,27 @@ final readonly class AccountCardsResolver implements PageResolver
 
     /**
      * The card of the account with the agents on it, and the mark of its provider's driver.
+     *
+     * @param  Account  $account
+     * @param  AccountAgentsData  $agents
+     * @param  Actor  $viewer
+     * @param  array<string, string>  $userNames
+     * @return AccountCardData
      */
-    private function cardOf(Account $account, AccountAgentsData $agents, string $audience, bool $isOwn): AccountCardData
-    {
+    private function cardOf(
+        Account $account,
+        AccountAgentsData $agents,
+        Actor $viewer,
+        array $userNames,
+    ): AccountCardData {
         $mark = $this->drivers->markOf($account->provider->agentDriver());
+        $audience = AccountAudienceLine::of($account, $viewer, $userNames);
+        $isOwn = $account->isOwnedBy($viewer);
+        $sharing = Option::when(
+            $isOwn && ! $account->isLocal(),
+            static fn (): AccountSharingData => AccountSharingReader::forAccount($account, $userNames),
+        );
 
-        return AccountCardData::fromAccount($account, $mark, $agents, $audience, $isOwn);
+        return AccountCardData::fromAccount($account, $mark, $agents, $audience, $isOwn, $sharing);
     }
 }

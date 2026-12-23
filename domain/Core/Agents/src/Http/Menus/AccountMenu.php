@@ -9,8 +9,6 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
-use App\Http\Attributes\Dialog;
-use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Attributes\ContextMenu;
 use App\Http\Menus\Contracts\LazyMenu;
@@ -19,7 +17,6 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use App\Http\Menus\MenuRequest;
 use Domain\Core\Agents\Data\AddAccountDialogData;
-use Domain\Core\Agents\Http\Dialogs\AccountSettingsDialog;
 use Domain\Core\Agents\Http\Menus\Actions\RenameAccountMenuActionData;
 use Override;
 
@@ -28,7 +25,6 @@ use Override;
  * that is gone or that somebody else manages.
  */
 #[ContextMenu(self::KEY)]
-#[Dialog(AccountSettingsDialog::class)]
 final readonly class AccountMenu implements LazyMenu
 {
     /**
@@ -59,7 +55,7 @@ final readonly class AccountMenu implements LazyMenu
     }
 
     /**
-     * Its settings, giving the account another name in its card, and signing in to it again for a login the journal holds.
+     * Renaming the account in its card and signing in again for an account the journal holds.
      *
      * @param  Account  $account
      * @return list<MenuItemData>
@@ -68,30 +64,19 @@ final readonly class AccountMenu implements LazyMenu
     {
         $rename = MenuItemData::action('rename', __('agents.account.rename'), RenameAccountMenuActionData::from([]));
 
-        $settings = MenuItemData::from(self::settingsOf($account));
-
         if ($account->isLocal()) {
-            return [$settings, $rename];
+            return [$rename];
         }
 
-        return [$settings, $rename, MenuItemData::from(AddAccountDialogData::signInAgainAction($account->id))];
-    }
+        $signIn = AddAccountDialogData::signInAgainAction($account->id);
 
-    /**
-     * The action that opens the settings of the account, which its card does too.
-     */
-    public static function settingsOf(Account $account): PageActionData
-    {
-        return PageActionData::dialog(
-            __('agents.account.settings'),
-            DialogReferenceData::forRecord(AccountSettingsDialog::class, $account->id),
-        );
+        return [$rename, MenuItemData::from($signIn)];
     }
 
     /**
      * The action that removes the account, once it is confirmed.
      */
-    public static function removalOf(Account $account): PageActionData
+    private static function removalOf(Account $account): PageActionData
     {
         $href = ReaderActionAddress::of(
             DeleteAccountCommand::class,

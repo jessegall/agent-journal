@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, ReaderSettingData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, ToolType } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, ReaderSettingData, PageActionData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, ToolType } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -19,8 +19,8 @@ readonly models: string,
 readonly weeklyTokens: string,
 readonly audience: string,
 readonly contextMenu: MenuReferenceData | null,
-readonly settings: PageActionData | null,
-readonly renameUrl: string,
+readonly sharing: AccountSharingData | null,
+readonly renameUrl: string | null,
 };
 export type AccountProviderChoiceData = {
 readonly value: string,
@@ -28,15 +28,10 @@ readonly mark: DriverMarkData,
 readonly company: string,
 readonly opensSignInPage: boolean,
 };
-export type AccountSettingsData = {
-line: string,
-closeLabel: string,
-readonly title: string,
-readonly renameUrl: string,
-readonly everyone: ReaderSettingData | null,
+export type AccountSharingData = {
+readonly everyone: ReaderSettingData,
 readonly isForEveryone: boolean,
 readonly users: ReaderSettingData[],
-readonly actions: PageActionData[],
 };
 export type AccountShowPage = {
 shownAccountId: string,

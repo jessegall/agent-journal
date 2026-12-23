@@ -1,15 +1,9 @@
 // @vitest-environment happy-dom
 import { shallowMount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
-import { ref } from "vue";
+import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import type { AccountCardData } from "@generated/types/agents";
 
-const opened = ref<{ reference: { recordId: string } } | null>(null);
-const close = vi.fn();
-const choose = vi.fn();
-
-vi.mock("@shared/useDialog", () => ({ useDialog: () => ({ opened, close }) }));
-vi.mock("@shared/usePageActions", () => ({ useHostedActions: () => ({ choose }) }));
 vi.mock("@shared/useContextMenu", () => ({
     splitMark: () => ({}),
     useMenuTarget: () => ({ value: { mark: "" } }),
@@ -17,35 +11,50 @@ vi.mock("@shared/useContextMenu", () => ({
 
 const { default: AccountCard } = await import("./AccountCard.vue");
 
-const settings = { label: "Settings" };
-const own = { id: "1", name: "Home", settings, contextMenu: { mark: "a:1" } } as unknown as AccountCardData;
+const sharing = {
+    everyone: { title: "Available to", choices: [] },
+    isForEveryone: false,
+    users: [{ title: "Grace", choices: [{ action: { href: "/share/grace" } }] }],
+} as unknown as NonNullable<AccountCardData["sharing"]>;
+const own: AccountCardData = {
+    id: "1",
+    name: "Home",
+    line: "Codex",
+    mark: { label: "Codex", markUrl: "/codex.svg", hasBrandColours: false },
+    state: "Signed in",
+    accountLimits: null,
+    agents: { line: "No agents", working: [] },
+    models: "GPT",
+    weeklyTokens: "0 tokens",
+    audience: "You",
+    contextMenu: { mark: "a:1" },
+    sharing,
+    renameUrl: "/rename",
+};
 
 function card(account: AccountCardData) {
     return shallowMount(AccountCard, { props: { account } });
 }
 
 describe("AccountCard", () => {
-    it("opens the settings of the account on a press", async () => {
+    it("shows sharing choices on the card, including the choices for selected users", () => {
         const view = card(own);
 
-        await view.getComponent("[data-account-open]").trigger("click");
+        const choices = view.findAllComponents(ReaderSettingSelect);
 
-        expect(choose).toHaveBeenCalledWith(settings);
+        expect(choices.map((choice) => choice.props("setting"))).toEqual([sharing.everyone, sharing.users[0]]);
     });
 
-    it("is no button for someone the account was shared with", () => {
-        const view = card({ ...own, settings: null, contextMenu: null });
+    it("shows only the everyone choice when the account is available to everyone", () => {
+        const view = card({ ...own, sharing: { ...sharing, isForEveryone: true } });
 
-        expect(view.find("[data-account-open]").exists()).toBe(false);
+        expect(view.find("[data-account-everyone]").exists()).toBe(true);
+        expect(view.find("[data-account-user]").exists()).toBe(false);
     });
 
-    it("closes the dialog about its account once the account is gone, and no other", () => {
-        opened.value = { reference: { recordId: "2" } };
-        card(own).unmount();
-        expect(close).not.toHaveBeenCalled();
+    it("leaves sharing controls out for someone the account was shared with", () => {
+        const view = card({ ...own, sharing: null, contextMenu: null });
 
-        opened.value = { reference: { recordId: "1" } };
-        card(own).unmount();
-        expect(close).toHaveBeenCalledOnce();
+        expect(view.find("[data-account-sharing]").exists()).toBe(false);
     });
 });

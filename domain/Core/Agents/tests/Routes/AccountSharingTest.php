@@ -10,25 +10,25 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Controllers\Accounts\ShareAccountController;
-use App\Http\Data\DialogReferenceData;
-use App\Http\Requests\DialogRequest;
 use App\Models\User;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Http\Dialogs\AccountSettingsDialog;
+use Domain\Core\Agents\Http\Resolvers\AccountSharingReader;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
-use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(AccountSettingsDialog::class)]
+#[Tests(AccountSharingReader::class)]
 #[Tests(ShareAccountController::class)]
-final class AccountSettingsDialogTest extends EngineTestCase
+final class AccountSharingTest extends EngineTestCase
 {
     use SeedsAccounts;
 
@@ -58,12 +58,12 @@ final class AccountSettingsDialogTest extends EngineTestCase
         $this->assertFalse($this->mayUse($this->grace));
         $this->assertTrue($this->mayUse($this->ada));
 
-        $this->share(isAllowed: true, user: $this->grace);
+        $this->share(isAllowed: true, user: new Some($this->grace));
 
         $this->assertTrue($this->mayUse($this->grace));
         $this->assertFalse($this->mayUse($this->newActor()));
 
-        $this->share(isAllowed: false, user: $this->grace);
+        $this->share(isAllowed: false, user: new Some($this->grace));
 
         $this->assertFalse($this->mayUse($this->grace));
 
@@ -72,36 +72,28 @@ final class AccountSettingsDialogTest extends EngineTestCase
         $this->assertTrue($this->mayUse($this->grace));
     }
 
-    public function test_the_choices_of_the_dialog_share_the_account(): void
+    public function test_the_choices_on_the_card_share_the_account(): void
     {
-        $dialog = $this->dialog();
+        $sharing = $this->sharing();
 
-        $this->assertFalse($dialog['isForEveryone']);
-        $this->assertSame([false, true], array_column($dialog['users'][0]['choices'], 'isCurrent'));
+        $this->assertFalse($sharing['isForEveryone']);
+        $this->assertSame([false, true], array_column($sharing['users'][0]['choices'], 'isCurrent'));
 
-        $this->post($dialog['users'][0]['choices'][0]['action']['href']);
+        $this->post($sharing['users'][0]['choices'][0]['action']['href']);
 
         $this->assertTrue($this->mayUse($this->grace));
-        $this->assertSame([true, false], array_column($this->dialog()['users'][0]['choices'], 'isCurrent'));
+        $this->assertSame([true, false], array_column($this->sharing()['users'][0]['choices'], 'isCurrent'));
 
-        $this->post($dialog['everyone']['choices'][0]['action']['href']);
+        $action = $sharing['everyone']['choices'][0]['action'];
+        $this->assertSame(['accounts'], $action['only']);
+        $this->post($action['href']);
 
-        $this->assertTrue($this->dialog()['isForEveryone']);
-    }
-
-    public function test_only_its_owner_opens_the_dialog(): void
-    {
-        $this->share(isAllowed: true, user: $this->grace);
-
-        $this->withExceptionHandling()->actingAs($this->grace)->get('/accounts', [
-            DialogRequest::DIALOG => $this->dialogReference()->key,
-            DialogRequest::RECORD => $this->accountId,
-        ])->assertNotFound();
+        $this->assertTrue($this->sharing()['isForEveryone']);
     }
 
     public function test_nobody_else_chooses_who_may_use_it(): void
     {
-        $this->share(isAllowed: true, user: $this->grace);
+        $this->share(isAllowed: true, user: new Some($this->grace));
 
         $this->withExceptionHandling()->actingAs($this->grace)
             ->post($this->address(), ['isAllowed' => 1])
@@ -117,14 +109,15 @@ final class AccountSettingsDialogTest extends EngineTestCase
 
         $this->withExceptionHandling()->get(route('accounts.show', $this->accountId))->assertNotFound();
 
-        $this->share(isAllowed: true, user: $this->grace);
+        $this->share(isAllowed: true, user: new Some($this->grace));
 
         $shared = $this->cardsOf($this->grace);
 
         $this->assertCount(1, $shared);
-        $this->assertNull($shared[0]['settings']);
+        $this->assertNull($shared[0]['sharing']);
+        $this->assertNull($shared[0]['renameUrl']);
         $this->assertNull($shared[0]['contextMenu']);
-        $this->assertNotNull($this->cardsOf($this->ada)[0]['settings']);
+        $this->assertNotNull($this->cardsOf($this->ada)[0]['sharing']);
     }
 
     public function test_a_user_starts_no_chat_on_an_account_that_is_not_for_them(): void
@@ -154,11 +147,11 @@ final class AccountSettingsDialogTest extends EngineTestCase
 
     public function test_a_turn_starts_only_while_someone_in_the_chat_may_use_the_account(): void
     {
-        $this->share(isAllowed: true, user: $this->grace);
+        $this->share(isAllowed: true, user: new Some($this->grace));
 
         $chat = $this->startChatOf($this->grace);
 
-        $this->share(isAllowed: false, user: $this->grace);
+        $this->share(isAllowed: false, user: new Some($this->grace));
 
         $this->expectException(AccountRefused::class);
 
@@ -170,7 +163,7 @@ final class AccountSettingsDialogTest extends EngineTestCase
         $this->ada->is_owner = true;
         $this->ada->save();
 
-        $this->share(isAllowed: true, user: $this->grace);
+        $this->share(isAllowed: true, user: new Some($this->grace));
 
         $this->asActor($this->ada, fn () => $this->dispatch(new DeleteUserCommand($this->grace->id)));
 
@@ -179,38 +172,28 @@ final class AccountSettingsDialogTest extends EngineTestCase
 
     /**
      * @param  bool  $isAllowed
-     * @param  User|null  $user
+     * @param  Option<User>  $user
      * @return void
      */
-    private function share(bool $isAllowed, User|null $user = null): void
+    private function share(bool $isAllowed, Option $user = new None()): void
     {
-        $values = ['isAllowed' => (int) $isAllowed, ...($user === null ? [] : ['user' => $user->id])];
+        $values = ['isAllowed' => (int) $isAllowed];
+
+        foreach ($user as $chosen) {
+            $values['user'] = $chosen->id;
+        }
 
         $this->actingAs($this->ada)->from('/accounts')->post($this->address(), $values)->assertRedirect('/accounts');
     }
 
     /**
-     * @return DialogReferenceData
-     */
-    private function dialogReference(): DialogReferenceData
-    {
-        return DialogReferenceData::forRecord(AccountSettingsDialog::class, $this->accountId);
-    }
-
-    /**
-     * What the dialog shows its owner.
+     * The sharing choices in the owner's account card.
      *
      * @return array<string, mixed>
      */
-    private function dialog(): array
+    private function sharing(): array
     {
-        $content = [];
-
-        $this->assertDialog('/accounts', $this->dialogReference(), static function (AssertableInertia $page) use (&$content): void {
-            $content = $page->toArray()['props']['dialog'];
-        });
-
-        return $content;
+        return $this->cardsOf($this->ada)[0]['sharing'];
     }
 
     /**

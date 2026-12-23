@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { onUnmounted, useTemplateRef } from "vue";
+import { useTemplateRef } from "vue";
 import UsageLimits from "@components/feedback/UsageLimits.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import IconTile from "@components/icon/IconTile.vue";
-import BaseButton from "@components/button/BaseButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { translate } from "@shared/translate";
 import { provideMenuCapability } from "@shared/menuActions";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
-import { useDialog } from "@shared/useDialog";
-import { useHostedActions } from "@shared/usePageActions";
+import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import { accountCard } from "../../menuActions";
 import AccountAgents from "./AccountAgents.vue";
 import CardFact from "@components/display/CardFact.vue";
@@ -17,9 +15,7 @@ import AccountName from "./AccountName.vue";
 import type { AccountCardData } from "@generated/types/agents";
 
 /**
- * One account with all there is to know of it: its subscription and limits, the agents on it, its models and the tokens of this
- * week. A press
- * anywhere on it opens its settings, for its owner.
+ * The account's limits, agents and usage, with name and sharing controls for its owner.
  */
 
 // ----------[ Setup ]----------
@@ -35,41 +31,20 @@ const name = useTemplateRef<InstanceType<typeof AccountName>>("name");
 
 // ----------[ Composables ]----------
 
-const { choose } = useHostedActions();
-const { opened, close } = useDialog();
-
 const cardMenu = useMenuTarget(() => ({
     ...splitMark(props.account.contextMenu?.mark ?? ""),
     capabilities: [provideMenuCapability(accountCard, { rename: () => void name.value?.rename() })],
 }));
-
-// ----------[ Lifecycle ]----------
-
-onUnmounted(closeOwnDialog);
-
-// ----------[ Methods ]----------
-
-function closeOwnDialog(): void {
-    if (opened.value?.reference.recordId === props.account.id) close();
-}
 </script>
 
 <template>
     <article
         class="relative row-span-3 grid min-w-0 grid-rows-subgrid gap-3.5 rounded-[12px] border bg-bg p-3.5 transition-colors duration-500"
-        :class="[isMarked ? 'border-text-3' : 'border-border', { 'hover:border-border-3': account.settings }]"
+        :class="isMarked ? 'border-text-3' : 'border-border'"
         :aria-label="account.name"
         :data-context-menu="cardMenu.mark"
         data-account-card
     >
-        <template v-if="account.settings">
-            <BaseButton
-                class="absolute inset-0 rounded-[12px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-                :aria-label="translate('agents.frontend.account_card.settings', { name: account.name })"
-                data-account-open
-                @click="choose(account.settings)"
-            />
-        </template>
         <header class="flex min-w-0 items-center gap-2.5">
             <IconTile><DriverMark :mark="account.mark" /></IconTile>
             <AccountName ref="name" :account="account">
@@ -92,12 +67,27 @@ function closeOwnDialog(): void {
             <CardFact :label="translate('agents.frontend.account_card.models')" :title="account.models">
                 {{ account.models }}
             </CardFact>
-            <CardFact :label="translate('agents.frontend.account_card.available_to')" :title="account.audience">
-                {{ account.audience }}
-            </CardFact>
+            <template v-if="!account.sharing">
+                <CardFact :label="translate('agents.frontend.account_card.available_to')" :title="account.audience">
+                    {{ account.audience }}
+                </CardFact>
+            </template>
             <CardFact :label="translate('agents.frontend.account_card.this_week')">
                 {{ account.weeklyTokens }}
             </CardFact>
+            <template v-if="account.sharing">
+                <div class="mt-2 grid gap-1 border-t border-line pt-2" data-account-sharing>
+                    <ReaderSettingSelect :setting="account.sharing.everyone" data-account-everyone />
+                    <template v-if="!account.sharing.isForEveryone">
+                        <ReaderSettingSelect
+                            v-for="user in account.sharing.users"
+                            :key="user.choices[0].action.href ?? user.title"
+                            :setting="user"
+                            data-account-user
+                        />
+                    </template>
+                </div>
+            </template>
         </div>
     </article>
 </template>
