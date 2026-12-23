@@ -59,6 +59,7 @@ final class ContainerStart extends JournalDto
      * @param  list<string>  $groups  the groups its user joins beside its own
      * @param  bool  $isIsolated  whether it may write to nothing but a small /tmp and holds no rights
      * @param  array<string, string>  $annotations  what the container is allowed, which its image can never say itself
+     * @param  int  $logMegabytesLimit  the most a bounded log keeps, of which the newest stays
      */
     public function __construct(
         public readonly string $image,
@@ -77,6 +78,7 @@ final class ContainerStart extends JournalDto
         public readonly array $groups = [],
         public readonly bool $isIsolated = false,
         public readonly array $annotations = [],
+        public readonly int $logMegabytesLimit = 1,
     ) {}
 
     /**
@@ -226,6 +228,17 @@ final class ContainerStart extends JournalDto
             'isOffline' => true,
             'hasBoundedLogs' => true,
             'limit' => new Some($limit),
+        ]);
+    }
+
+    /**
+     * The same start with a bounded log that keeps up to the megabytes, for a program that prints a long answer.
+     */
+    public function withLogOf(int $megabytes): self
+    {
+        return clone ($this, [
+            'hasBoundedLogs' => true,
+            'logMegabytesLimit' => $megabytes,
         ]);
     }
 

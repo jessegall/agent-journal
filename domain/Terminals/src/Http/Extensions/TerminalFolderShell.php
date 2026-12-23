@@ -7,7 +7,10 @@ namespace Domain\Terminals\Http\Extensions;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
+use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Domain\Plugins\Contracts\LinkedFolderShell;
 use Domain\Plugins\Dto\LinkedFolderScript;
 use Domain\Plugins\PluginsDomain;
@@ -20,7 +23,11 @@ use Override;
 #[RequiresOptionalDomain(PluginsDomain::class)]
 final readonly class TerminalFolderShell implements LinkedFolderShell
 {
-    public function __construct(private ShellSegmentWriter $segments, private TerminalProcessQueue $processes) {}
+    public function __construct(
+        private ShellSegmentWriter $segments,
+        private ShellSegmentReader $reader,
+        private TerminalProcessQueue $processes,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -49,5 +56,58 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
         }
 
         return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isRunning(string $processId): bool
+    {
+        if ($this->hasEnded($processId)) {
+            return false;
+        }
+
+        $waiting = $this->runIdOf($processId)->map($this->processes->waitingStartsOf(...))->getOrElse([]);
+
+        return $this->processes->isSeenRunning($processId) || in_array($processId, $waiting, true);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function stop(string $processId): void
+    {
+        if ($this->hasEnded($processId)) {
+            return;
+        }
+
+        foreach ($this->runIdOf($processId) as $runId) {
+            $this->processes->addStop($runId, $processId);
+        }
+    }
+
+    /**
+     * Whether the terminal reported the end of the process, or no terminal was given it.
+     */
+    private function hasEnded(string $processId): bool
+    {
+        return $this->reader->segment($processId)
+            ->filter(static fn (ShellSegmentTime $time): bool => $time->stoppedAt->isEmpty())
+            ->isEmpty();
+    }
+
+    /**
+     * The run of the terminal that was given the process; none when its chat is gone.
+     *
+     * @param  string  $processId
+     * @return Option<string>
+     */
+    private function runIdOf(string $processId): Option
+    {
+        return $this->reader->actorOf($processId)
+            ->flatMap(static fn (string $actorId): Option => TerminalChat::query()->forAgent($actorId)->option())
+            ->map(static fn (TerminalChat $chat): string => $chat->driver_run_id);
     }
 }

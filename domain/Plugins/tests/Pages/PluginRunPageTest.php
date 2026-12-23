@@ -136,6 +136,26 @@ final class PluginRunPageTest extends PluginPageTestCase
             ->etc());
     }
 
+    public function test_a_running_check_shows_how_many_files_it_checked_so_far(): void
+    {
+        $run = $this->checkRunOf($this->choice, ['state' => 'running', 'started_at' => now()]);
+
+        $this->assertSame([], $this->get($this->addressOf($run))->inertiaProps('run.outcome.lines'));
+
+        $run = $this->checkRunOf($this->choice, [
+            'state' => 'running',
+            'started_at' => now(),
+            'files_checked' => 3000,
+            'files_total' => 11320,
+        ]);
+
+        $lines = $this->get($this->addressOf($run))->inertiaProps('run.outcome.lines');
+
+        $this->assertCount(1, $lines);
+        $this->assertStringContainsString('3,000', $lines[0]);
+        $this->assertStringContainsString('11,320', $lines[0]);
+    }
+
     #[DataProvider('reasons')]
     public function test_every_reason_a_check_falls_short_for_reads_in_words(string $state, string $reason): void
     {
@@ -187,6 +207,7 @@ final class PluginRunPageTest extends PluginPageTestCase
     {
         $incomplete = [
             'checker-failed',
+            'checker-out-of-memory',
             'checker-timeout',
             'checker-unavailable',
             'no-php-files',

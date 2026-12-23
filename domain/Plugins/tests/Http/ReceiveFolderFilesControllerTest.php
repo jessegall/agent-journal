@@ -84,7 +84,7 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
 
         $this->send('its-key')->assertForbidden();
 
-        $this->app->make(FolderRequestLock::class)->open($this->run->id, self::PROCESS);
+        $this->app->make(FolderRequestLock::class)->open($this->run, self::PROCESS);
 
         $this->send('another-key')->assertUnauthorized();
         $this->send('its-key')->assertNoContent();
@@ -98,7 +98,7 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
 
     public function test_files_for_a_run_another_process_was_asked_for_are_refused(): void
     {
-        $this->app->make(FolderRequestLock::class)->open($this->run->id, '01janotherprocessaaaaaaaaa');
+        $this->app->make(FolderRequestLock::class)->open($this->run, '01janotherprocessaaaaaaaaa');
 
         $this->send('its-key')->assertForbidden();
 
@@ -107,7 +107,7 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
 
     public function test_a_body_over_the_limit_is_refused_and_ends_the_run_with_the_reason(): void
     {
-        $this->app->make(FolderRequestLock::class)->open($this->run->id, self::PROCESS);
+        $this->app->make(FolderRequestLock::class)->open($this->run, self::PROCESS);
 
         $this->send('its-key', str_repeat('x', ReceivedFileDisk::BYTES_LIMIT + 1))
             ->assertStatus(Response::HTTP_REQUEST_ENTITY_TOO_LARGE);

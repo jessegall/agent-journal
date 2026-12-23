@@ -65,4 +65,14 @@ final class ContainerConfigDataTest extends EngineTestCase
         $this->assertSame(1_000_000_000, $hostConfig['Memory']);
         $this->assertSame('1m', $hostConfig['LogConfig']['Config']['max-size']);
     }
+
+    public function test_a_program_with_a_long_answer_gets_a_larger_bounded_log(): void
+    {
+        $start = new ContainerStart(image: 'checker', name: 'checker-1', command: []);
+
+        $hostConfig = ContainerConfigData::fromStart($start->withLogOf(16))->toArray()['HostConfig'];
+
+        $this->assertSame(['max-size' => '16m', 'max-file' => '1'], $hostConfig['LogConfig']['Config']);
+        $this->assertArrayNotHasKey('LogConfig', ContainerConfigData::fromStart($start)->toArray()['HostConfig']);
+    }
 }

@@ -252,6 +252,15 @@ final readonly class DockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function errorsOf(string $containerId): string
+    {
+        return $this->client->containerErrors($containerId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function containers(): array
     {
         return $this->client->listContainers();

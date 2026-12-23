@@ -68,6 +68,31 @@ final class PluginCheckRunTest extends EngineTestCase
         $this->assertSame(CheckRunState::Failed, $run->fresh()->state);
     }
 
+    public function test_each_batch_holds_the_run_longer_and_keeps_when_it_started_until_it_is_cancelled(): void
+    {
+        $this->freezeSecond();
+
+        $run = $this->queuedRun();
+        $claim = $run->claimFor(60)->get();
+        $startedAt = $run->fresh()->startedAt()->get();
+
+        $this->travel(50)->seconds();
+        $this->assertTrue($run->advance($claim, 1000, 2001, 60));
+        $this->travel(50)->seconds();
+
+        $running = $run->fresh();
+
+        $this->assertTrue($run->claimFor(60)->isEmpty());
+        $this->assertSame([1000, 2001], [$running->files_checked, $running->files_total]);
+        $this->assertTrue($startedAt->equalTo($running->startedAt()->get()));
+
+        $this->assertFalse($run->advance('another', 2000, 2001, 60));
+
+        $this->seedAsCommand(static fn (): bool => $running->cancel());
+
+        $this->assertFalse($run->advance($claim, 2000, 2001, 60));
+    }
+
     public function test_old_ended_runs_go_and_a_run_that_waits_and_the_newest_stay(): void
     {
         $waiting = $this->queuedRun();

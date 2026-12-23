@@ -25,6 +25,7 @@ return [
 
     'reasons.changing' => 'Files changed while they were copied',
     'reasons.checker-failed' => 'Checker stopped',
+    'reasons.checker-out-of-memory' => 'Checker ran out of memory',
     'reasons.checker-timeout' => 'Checker took too long',
     'reasons.checker-unavailable' => 'Checker could not be built',
     'reasons.enqueue-failed' => 'Could not be queued',
@@ -182,6 +183,7 @@ return [
 
     // ----------[ Outcomes ]----------
 
+    'outcomes.files_checked' => '{1} :checked of :total file|[2,*] :checked of :total files',
     'outcomes.files_missed' => '{1} :count file not checked|[2,*] :count files not checked',
     'outcomes.in_files' => '{1} In :count file|[2,*] In :count files',
     'outcomes.no_findings' => 'No findings',
