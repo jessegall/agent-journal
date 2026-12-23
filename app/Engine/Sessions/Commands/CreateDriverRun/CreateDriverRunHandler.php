@@ -7,22 +7,30 @@ namespace App\Engine\Sessions\Commands\CreateDriverRun;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Domains\TransactionLock;
 use App\Engine\Sessions\Dto\CreateDriverRunData;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Models\WorkScope;
 use App\Engine\Sessions\RunSubjectReader;
+use Illuminate\Database\ConnectionInterface;
 
 #[Handles(CreateDriverRunCommand::class)]
 final readonly class CreateDriverRunHandler extends CommandHandler
 {
-    public function __construct(private RunSubjectReader $subjects) {}
+    public function __construct(private RunSubjectReader $subjects, private ConnectionInterface $database) {}
 
     /**
-     * Creates the driver run for the actor.
+     * Creates the driver run for the actor, in the period of work that is open on what it works for. Two starts of the
+     * actor wait for each other, so they never open two.
      */
     public function handle(CreateDriverRunCommand $command, Actor $actor): DriverRun
     {
+        TransactionLock::named($this->database, "driver-runs:{$actor->actorId()}")->acquire();
+
+        $subject = $this->subjects->subjectOf($command->inboxId);
+
         $data = new CreateDriverRunData(
-            subject: $this->subjects->subjectOf($command->inboxId),
+            subject: $subject,
             tokenHash: $command->tokenHash,
             driver: $command->driver,
             type: $command->type,
@@ -31,6 +39,6 @@ final readonly class CreateDriverRunHandler extends CommandHandler
             folderKey: $command->folderKey,
         );
 
-        return DriverRun::create($actor, $data);
+        return DriverRun::create($actor, WorkScope::openFor($actor, $subject), $data);
     }
 }

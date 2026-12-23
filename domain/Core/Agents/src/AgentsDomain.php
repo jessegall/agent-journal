@@ -55,6 +55,7 @@ use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Jobs\NoticeSilentSubagents;
+use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
@@ -218,10 +219,15 @@ final readonly class AgentsDomain implements Domain
                 FinishStartAtFirstTool::class,
                 RecordNativeSubagentMessage::class,
             ],
-            DriverRunEnded::class => [EndNativeSubagent::class, ForgetStoppedText::class, FinishAbandonedStart::class],
+            DriverRunEnded::class => [
+                EndNativeSubagent::class,
+                ForgetStoppedText::class,
+                FinishAbandonedStart::class,
+                CloseFinishedWork::class,
+            ],
             NativeOccurrenceChanged::class => [RecordNativeSubagentTurn::class],
             SubagentAssigned::class => [RecordSubagentJob::class],
-            MessageCreated::class => [RecordAssignmentMessage::class],
+            MessageCreated::class => [RecordAssignmentMessage::class, CloseFinishedWork::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
         ];
     }

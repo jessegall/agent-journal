@@ -76,6 +76,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsFor(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -851,6 +852,22 @@ final class Process extends RootModel
             static fn (Query\Builder $runs) => $runs->from('driver_runs')
                 ->whereColumn('driver_runs.id', 'processes.run_id')
                 ->where('driver_runs.subject', $subject),
+        );
+    }
+
+    /**
+     * Limits the processes to those of every run in the period of work.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $workScopeId
+     */
+    #[Scope]
+    protected function inWorkScope(Builder $query, string $workScopeId): void
+    {
+        $query->whereExists(
+            static fn (Query\Builder $runs) => $runs->from('driver_runs')
+                ->whereColumn('driver_runs.id', 'processes.run_id')
+                ->where('driver_runs.work_scope_id', $workScopeId),
         );
     }
 

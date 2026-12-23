@@ -79,6 +79,7 @@ use Override;
  * @property ClearableOption<string> $current_turn_id
  * @property ClearableOption<int> $context_percent
  * @property ClearableOption<string> $folder_key
+ * @property ClearableOption<string> $work_scope_id
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
@@ -93,12 +94,14 @@ use Override;
  * @property-read int|null $refused_stops_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
+ * @method static \App\Engine\Domains\ModelQuery<static> before(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(string $actorId, string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inTerminalSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurn()
+ * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
  * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -200,6 +203,7 @@ final class DriverRun extends RootModel
             'current_turn_id' => ClearableOption::class,
             'working_folder' => ClearableOption::class,
             'folder_key' => ClearableOption::class,
+            'work_scope_id' => ClearableOption::class,
             'context_percent' => ClearableOption::class,
         ];
     }
@@ -207,17 +211,21 @@ final class DriverRun extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the driver run on the driver with the hash of its token.
+     * Creates the driver run on the driver with the hash of its token, in the period of work it belongs to for good.
      *
      * @param  Actor  $actor
+     * @param  WorkScope  $scope
      * @param  CreateDriverRunData  $data
      * @return self
      */
-    public static function create(Actor $actor, CreateDriverRunData $data): self
+    public static function create(Actor $actor, WorkScope $scope, CreateDriverRunData $data): self
     {
         $run = new self();
 
         $run->setActor($actor);
+
+        $run->work_scope_id = new Some($scope->id);
+
         $run->fillFromData($data);
         $run->save();
 
@@ -582,15 +590,13 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether the actor worked on the same subject in a run before this one.
+     * Whether the actor had a run before this one in the same period of work.
      */
     public function hasEarlierRun(): bool
     {
-        return self::query()
-            ->forActorId($this->actor_id)
-            ->withSubject($this->subject)
-            ->where('id', '<', $this->id)
-            ->exists();
+        return $this->work_scope_id
+            ->filter(fn (string $scopeId): bool => self::query()->inWorkScope($scopeId)->before($this)->exists())
+            ->isDefined();
     }
 
     /**
@@ -1418,6 +1424,30 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the runs to those of the period of work.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $workScopeId
+     */
+    #[Scope]
+    protected function inWorkScope(Builder $query, string $workScopeId): void
+    {
+        $query->where('work_scope_id', $workScopeId);
+    }
+
+    /**
+     * Limits the runs to those started before the run.
+     *
+     * @param  Builder<self>  $query
+     * @param  DriverRun  $run
+     */
+    #[Scope]
+    protected function before(Builder $query, DriverRun $run): void
+    {
+        $query->where('id', '<', $run->id);
+    }
 
     /**
      * Limits the runs to those that work for the subject, such as record:<id>.
