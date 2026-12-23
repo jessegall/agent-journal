@@ -19,7 +19,7 @@ use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\CreateChatPinData;
-use Domain\Chat\Http\Pages\ChatShowPage;
+use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Tests\Support\OpenChatPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
@@ -38,14 +38,14 @@ use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Tests\Support\Attributes\PageTest;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 /**
- * What an open chat page asks the server for, and what it does not: each thing that happens, here or in another chat, has
- * only the pieces read again that show it.
+ * What an open chat page requests from the server, and what it does not: an event, here or in another chat, has only the
+ * pieces read again that show it.
  */
-#[PageTest(ChatShowPage::class)]
+#[Tests(ChatPageLayout::class)]
 final class ChatPageRequestsTest extends EngineTestCase
 {
     use RecordsNativeChildren;
@@ -77,15 +77,15 @@ final class ChatPageRequestsTest extends EngineTestCase
 
     private string $processId;
 
-    private string $otherChatId;
+    private string $outsideChatId;
 
-    private AgentResource $otherAgent;
+    private AgentResource $outsideAgent;
 
-    private string $otherRun;
+    private string $outsideRun;
 
-    private string $otherTaskId;
+    private string $outsideTaskId;
 
-    private string $otherProcessId;
+    private string $outsideProcessId;
 
     /**
      * {@inheritDoc}
@@ -107,11 +107,12 @@ final class ChatPageRequestsTest extends EngineTestCase
         Queue::fake();
 
         $this->agent = $this->hostOn('claude');
-        $this->otherAgent = $this->hostOn('claude');
+        $this->outsideAgent = $this->hostOn('claude');
 
         [$this->chatId, $this->run, $this->taskId, $this->processId] = $this->busyChat($this->agent, 'here');
-        [$this->otherChatId, $this->otherRun, $this->otherTaskId, $this->otherProcessId] = $this->busyChat(
-            $this->otherAgent,
+
+        [$this->outsideChatId, $this->outsideRun, $this->outsideTaskId, $this->outsideProcessId] = $this->busyChat(
+            $this->outsideAgent,
             'elsewhere',
         );
     }
@@ -131,7 +132,7 @@ final class ChatPageRequestsTest extends EngineTestCase
         $page = OpenChatPage::open($this, route('chats.show', $this->chatId));
 
         $this->assertSame([], $page->readsFor($this->runCommandHere(...)));
-        $this->assertContains('.ChatStepShown', $page->heard);
+        $this->assertContains('.ChatStepShown', $page->broadcastNames);
     }
 
     /**
@@ -170,7 +171,7 @@ final class ChatPageRequestsTest extends EngineTestCase
                 'requests' => $page->requests - $requests,
                 'bytes' => $page->bytes - $bytes,
                 'pieces' => $read,
-                'heard' => array_values(array_unique($page->heard)),
+                'broadcasts' => array_values(array_unique($page->broadcastNames)),
             ], JSON_THROW_ON_ERROR)."\n");
         }
 
@@ -190,7 +191,7 @@ final class ChatPageRequestsTest extends EngineTestCase
         yield 'the docked task changes' => ['changeTaskHere', ['dock', 'newestEntries']];
         yield 'another task changes' => ['changeTaskElsewhere', []];
         yield 'another document is written' => ['writeDocumentElsewhere', []];
-        yield 'another question is asked' => ['askElsewhere', []];
+        yield 'another question is asked' => ['createQuestionElsewhere', []];
         yield 'the docked process ends' => ['endProcessHere', ['dock', 'newestEntries']];
         yield 'another process ends' => ['endProcessElsewhere', []];
         yield 'the agent waits' => ['waitHere', ['agentBar']];
@@ -215,7 +216,7 @@ final class ChatPageRequestsTest extends EngineTestCase
         yield 'tasks, a command here' => ['chats.tasks', 'runCommandHere', []];
         yield 'a task, it changes' => ['chats.tasks.show', 'changeTaskHere', [...$shown, 'record', 'timeline']];
         yield 'a task, another one changes' => ['chats.tasks.show', 'changeTaskElsewhere', []];
-        yield 'questions, another one is asked' => ['chats.questions', 'askElsewhere', []];
+        yield 'questions, another one is asked' => ['chats.questions', 'createQuestionElsewhere', []];
         yield 'documents, another one is written' => ['chats.documents', 'writeDocumentElsewhere', []];
         yield 'terminal, a command here' => ['chats.terminal', 'runCommandHere', ['items']];
         yield 'terminal, another command' => ['chats.terminal', 'runCommandElsewhere', []];
@@ -263,7 +264,7 @@ final class ChatPageRequestsTest extends EngineTestCase
 
     private function runCommandElsewhere(): void
     {
-        $this->runCommand($this->otherRun, 'toolu-second');
+        $this->runCommand($this->outsideRun, 'toolu-second');
     }
 
     /**
@@ -289,7 +290,7 @@ final class ChatPageRequestsTest extends EngineTestCase
 
     private function changeTaskElsewhere(): void
     {
-        $this->dispatch(new UpdateTaskCommand($this->otherTaskId, UpdateTaskData::new(title: 'Sockets')));
+        $this->dispatch(new UpdateTaskCommand($this->outsideTaskId, UpdateTaskData::new(title: 'Sockets')));
     }
 
     private function writeDocumentElsewhere(): void
@@ -297,11 +298,11 @@ final class ChatPageRequestsTest extends EngineTestCase
         $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new('Notes', 'Some words.')));
     }
 
-    private function askElsewhere(): void
+    private function createQuestionElsewhere(): void
     {
         $question = CreateQuestionData::new('Which one?', 'It matters later.');
 
-        $this->asActor($this->otherAgent, fn (): mixed => $this->dispatch(new CreateQuestionCommand($question)));
+        $this->asActor($this->outsideAgent, fn (): mixed => $this->dispatch(new CreateQuestionCommand($question)));
     }
 
     private function endProcessHere(): void
@@ -311,7 +312,7 @@ final class ChatPageRequestsTest extends EngineTestCase
 
     private function endProcessElsewhere(): void
     {
-        $this->dispatch(new FinishProcessCommand($this->otherProcessId, FinishProcessData::new(0, 'ok')));
+        $this->dispatch(new FinishProcessCommand($this->outsideProcessId, FinishProcessData::new(0, 'ok')));
     }
 
     private function waitHere(): void
@@ -321,7 +322,7 @@ final class ChatPageRequestsTest extends EngineTestCase
 
     private function waitElsewhere(): void
     {
-        $this->waitIn($this->otherAgent, $this->otherChatId, $this->otherProcessId);
+        $this->waitIn($this->outsideAgent, $this->outsideChatId, $this->outsideProcessId);
     }
 
     /**
@@ -339,7 +340,7 @@ final class ChatPageRequestsTest extends EngineTestCase
 
     private function pinElsewhere(): void
     {
-        $this->pinIn($this->otherChatId);
+        $this->pinIn($this->outsideChatId);
     }
 
     private function pinIn(string $chatId): void
@@ -349,6 +350,6 @@ final class ChatPageRequestsTest extends EngineTestCase
 
     private function writeElsewhere(): void
     {
-        $this->domain(InboxesApi::class)->send($this->otherChatId, 'Elsewhere');
+        $this->domain(InboxesApi::class)->send($this->outsideChatId, 'Elsewhere');
     }
 }

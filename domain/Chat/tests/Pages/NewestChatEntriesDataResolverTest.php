@@ -65,7 +65,9 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
         $cursor = $this->cursorOf($chatId);
 
         $this->travel(1)->minutes();
+
         $this->dispatch(new UpdateMessageCommand($chatId, $edited->id, UpdateMessageData::new('Edited')));
+
         $new = $this->domain(InboxesApi::class)->send($chatId, 'New');
 
         $items = $this->newestOf($chatId, $cursor)['items'];
@@ -82,7 +84,9 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
         $cursor = $this->cursorOf($chatId);
 
         $this->travel(1)->minutes();
+
         $inboxes = $this->domain(InboxesApi::class);
+
         $this->asActor($reader, fn () => $inboxes->read([$chatId], [$read->id => $read->version]));
 
         $this->assertSame([$read->id], $this->changedIdsOf($chatId, $cursor));
@@ -99,7 +103,9 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
         $cursor = $this->cursorOf($chatId);
 
         $this->travel(1)->minutes();
+
         $inboxes->addReaction($chatId, $given->id, Reaction::cases()[0]);
+
         $inboxes->removeReaction($chatId, $taken->id, Reaction::cases()[0]);
 
         $this->assertSame([$given->id, $taken->id], $this->changedIdsOf($chatId, $cursor));
@@ -108,12 +114,16 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
     public function test_a_mark_that_changes_comes_alone(): void
     {
         $chatId = $this->chat();
+
         $this->writeMessages($chatId, 2);
+
         $mark = $this->markChat($chatId, CreateChatMarkData::new(ChatMarkType::Using, 'mcp__journal__search'));
         $cursor = $this->cursorOf($chatId);
 
         $this->travel(1)->minutes();
+
         $result = UpdateChatMarkData::new(__('chat.listeners.mark_tool_use.result_label'), '3');
+
         $this->dispatch(new UpdateChatMarkCommand($mark->id, $result));
 
         $this->assertSame([$mark->id], $this->changedIdsOf($chatId, $cursor));
@@ -122,11 +132,13 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
     public function test_a_card_of_a_record_comes_only_when_what_it_shows_changed(): void
     {
         $chatId = $this->chat();
-        $asked = CreateQuestionData::new('Which database?', 'It matters later.');
-        $question = $this->dispatch(new CreateQuestionCommand($asked));
+        $data = CreateQuestionData::new('Which database?', 'It matters later.');
+        $question = $this->dispatch(new CreateQuestionCommand($data));
         $record = RecordReference::to(Question::class, $question->id)->toText();
         $card = $this->markChat($chatId, CreateChatMarkData::new(ChatMarkType::Record, $record));
+
         $this->writeMessages($chatId, 2);
+
         $cursor = $this->cursorOf($chatId);
 
         $this->assertSame([], $this->changedIdsOf($chatId, $cursor));
@@ -147,6 +159,7 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
         $cursor = $this->cursorOf($chatId);
 
         $this->travel(1)->minutes();
+
         $this->dispatch(new DeleteMessageCommand($chatId, $deleted->id));
         $this->dispatch(new DeleteChatMarkCommand($mark->id));
 
@@ -159,10 +172,13 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
     public function test_a_cursor_older_than_the_newest_page_brings_the_whole_page(): void
     {
         $chatId = $this->chat();
+
         $this->writeMessages($chatId, 3);
+
         $cursor = $this->cursorOf($chatId);
 
         $this->travel(1)->minutes();
+
         $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE + 1);
 
         $newest = $this->newestOf($chatId, $cursor);
@@ -174,17 +190,19 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
     public function test_an_unknown_cursor_one_of_another_chat_and_one_of_other_members_bring_the_whole_page(): void
     {
         $chatId = $this->chat();
-        $otherChatId = $this->chat();
+        $secondChatId = $this->chat();
+
         $this->writeMessages($chatId, 2);
-        $this->writeMessages($otherChatId, 1);
-        $earlier = $this->cursorOf($chatId);
+        $this->writeMessages($secondChatId, 1);
+
+        $lastCursor = $this->cursorOf($chatId);
 
         $this->assertWholePage($this->newestOf($chatId, 'yesterday'));
-        $this->assertWholePage($this->newestOf($chatId, $this->cursorOf($otherChatId)));
+        $this->assertWholePage($this->newestOf($chatId, $this->cursorOf($secondChatId)));
 
         $this->dispatch(new AddInboxMemberCommand($chatId, $this->newActor()->actorId()));
 
-        $this->assertWholePage($this->newestOf($chatId, $earlier));
+        $this->assertWholePage($this->newestOf($chatId, $lastCursor));
     }
 
     /**

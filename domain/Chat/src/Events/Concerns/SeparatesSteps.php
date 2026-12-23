@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Chat\Events\Concerns;
 
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
+use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Events\ChatEvent;
-use Domain\Chat\Events\ChatStepEvent;
 use Override;
 
 /**
@@ -14,7 +14,7 @@ use Override;
  *
  * @phpstan-require-implements ChoosesItsGroups
  */
-trait TellsStepsApart
+trait SeparatesSteps
 {
     /**
      * {@inheritDoc}

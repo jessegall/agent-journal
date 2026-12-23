@@ -32,12 +32,12 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  */
 #[TypeScript]
 #[ListsRecords(Task::class)]
+#[PageRequest(ChatTasksRequest::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/panel/ChatTasksPanel')]
 #[ChildScreen('tasks', 'chats.tasks', 'tasks.chat_panel.label', Icon::Todos, 60)]
 #[EmptyNotice('tasks.chat_panel.empty_notice.title', 'tasks.chat_panel.empty_notice.text')]
 #[EndedNotice('tasks.chat_panel.ended_notice.title', 'tasks.chat_panel.ended_notice.text')]
-#[PageRequest(ChatTasksRequest::class)]
 final class ChatTasksPage extends ChatRecordsPanelPageLayout
 {
     /**

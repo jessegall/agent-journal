@@ -26,10 +26,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[SharedTab(ChatPlansPage::class)]
+#[PageRequest(ChatPlanShowRequest::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/panel/ChatPlanPanel')]
 #[ChildAddress('plans/{record}', 'chats.plans.show')]
-#[PageRequest(ChatPlanShowRequest::class)]
 final class ChatPlanPage extends ChatRecordPanelPageLayout
 {
     /**

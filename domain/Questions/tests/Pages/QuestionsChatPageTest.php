@@ -33,7 +33,10 @@ final class QuestionsChatPageTest extends EngineTestCase
 
         $this->question();
 
-        $address = route('chats.questions.show', ['inbox' => $chat->id, 'record' => $question->id]);
+        $address = route('chats.questions.show', [
+            'inbox' => $chat->id,
+            'record' => $question->id,
+        ]);
 
         $this->get(
             route('chats.questions', ['inbox' => $chat->id]),

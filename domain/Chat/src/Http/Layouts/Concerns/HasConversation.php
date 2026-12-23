@@ -48,9 +48,9 @@ use Domain\Chat\Support\ChatAgentUsageReader;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
-use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxEvent;
@@ -168,9 +168,9 @@ trait HasConversation
      *
      * @var list<AgentMessageStateData>
      */
+    #[Computed]
     #[DataCollectionOf(AgentMessageStateData::class)]
     #[TypeScriptType('list<'.AgentMessageStateData::class.'>')]
-    #[Computed]
     public LiveProp|array $agentMessageStates {
         get => DataResolver::liveReadOfNamedEvents(
             $this->messageStates->resolve(...),
@@ -200,8 +200,8 @@ trait HasConversation
      * @var list<ChatAgentActivityData>
      */
     #[DataCollectionOf(ChatAgentActivityData::class)]
-    #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
     #[DataResolver(ChatAgentActivityDataResolver::class)]
+    #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
     public ClosureLazy|array $agentActivity;
 
     /**
@@ -315,7 +315,7 @@ trait HasConversation
     private function agentBarEvents(): array
     {
         $ofChat = [ChatEvent::class, InboxEvent::class, MessageEvent::class, AgentStartEvent::class];
-        $ofAgent = [AgentEvent::class, AgentWaitEvent::class, PresenceEvent::class];
+        $ofAgent = [AgentEvent::class, AgentWaitChangeEvent::class, PresenceEvent::class];
 
         return [
             ...DataResolver::broadcastNamesAt($ofChat, [$this->chatRequest->place()]),

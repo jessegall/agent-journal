@@ -24,10 +24,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One chat with its Activity panel beside it.
  */
 #[TypeScript]
+#[PageRequest(ChatActivityRequest::class)]
 #[PanelComponent('components/display/ChatActivityPanel')]
 #[EmptyNotice('chat.pages.activity.empty_notice.title', 'chat.pages.activity.empty_notice.text')]
 #[ChildScreen('activity', 'chats.activity', 'chat.pages.activity.label', Icon::Activity, 10, isTab: false)]
-#[PageRequest(ChatActivityRequest::class)]
 final class ChatActivityPage extends ChatPanelPageLayout
 {
     /**

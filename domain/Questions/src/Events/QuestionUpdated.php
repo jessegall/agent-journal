@@ -14,7 +14,7 @@ final readonly class QuestionUpdated implements QuestionEvent
     /**
      * @param  string  $questionId
      * @param  int  $number
-     * @param  string  $actorId  the actor that asked it
+     * @param  string  $actorId  the actor whose question it is
      * @param  QuestionStatus  $status
      */
     public function __construct(

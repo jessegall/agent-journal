@@ -24,5 +24,5 @@ interface ChatRecordSource
      * @param  string  $inboxId
      * @return list<string>
      */
-    public function additionEventsIn(string $inboxId): array;
+    public function arrivalEventsIn(string $inboxId): array;
 }

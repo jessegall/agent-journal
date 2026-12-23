@@ -31,10 +31,13 @@ final readonly class ChatChangeCursor
     private const string PATTERN = '/^([0-9A-Za-z]{26})\|([0-9]+)\|(away|here)\|([0-9a-f]{8})\|((?:[0-9a-f]{8})*)$/';
 
     /**
-     * The hash that makes a short key, and how long that key is.
+     * The hash that makes a short key.
      */
     private const string KEY_HASH = 'xxh32';
 
+    /**
+     * How many characters a short key has.
+     */
     private const int KEY_LENGTH = 8;
 
     /**
@@ -90,15 +93,30 @@ final readonly class ChatChangeCursor
      */
     public static function fromText(string $text): Option
     {
-        if (preg_match(self::PATTERN, $text, $parts) !== 1) {
+        if (preg_match(self::PATTERN, $text, $matches) !== 1) {
             return new None();
         }
 
-        $checkedAt = CarbonImmutable::createFromTimestampUTC((int) $parts[2]);
+        $checkedAt = CarbonImmutable::createFromTimestampUTC((int) $matches[2]);
 
-        $heldKeys = $parts[5] === '' ? [] : str_split($parts[5], self::KEY_LENGTH);
+        $isAgentAway = $matches[3] === self::AWAY;
+        $cursor = new self($matches[1], $checkedAt, $isAgentAway, $matches[4], self::keysIn($matches[5]));
 
-        return new Some(new self($parts[1], $checkedAt, $parts[3] === self::AWAY, $parts[4], $heldKeys));
+        return new Some($cursor);
+    }
+
+    /**
+     * The short keys that stand behind each other in the text.
+     *
+     * @return list<string>
+     */
+    private static function keysIn(string $text): array
+    {
+        if (blank($text)) {
+            return [];
+        }
+
+        return str_split($text, self::KEY_LENGTH);
     }
 
     /**
@@ -113,11 +131,22 @@ final readonly class ChatChangeCursor
     }
 
     /**
-     * Whether the page holds the entry as it looks now.
+     * Those of the entries the page does not hold as they look now.
+     *
+     * @param  list<ChatEntryData>  $entries
+     * @return list<ChatEntryData>
      */
-    public function holds(ChatEntryData $entry): bool
+    public function lackedIn(array $entries): array
     {
-        return in_array(self::keyOf($entry), $this->heldKeys, true);
+        return array_values(array_filter($entries, $this->lacks(...)));
+    }
+
+    /**
+     * Whether the page holds no entry that looks like this one.
+     */
+    private function lacks(ChatEntryData $entry): bool
+    {
+        return ! in_array(self::keyOf($entry), $this->heldKeys, true);
     }
 
     /**
@@ -145,13 +174,13 @@ final readonly class ChatChangeCursor
     }
 
     /**
-     * Whether the earlier cursor is of the same chat with the same facts, so only the entries changed since make the
-     * difference.
+     * Whether the cursor of the last read is of the same chat with the same facts, so only the entries changed since
+     * make the difference.
      */
-    public function continues(self $earlier): bool
+    public function continues(self $lastRead): bool
     {
-        return $earlier->inboxId === $this->inboxId
-            && $earlier->isAgentAway === $this->isAgentAway
-            && $earlier->membersKey === $this->membersKey;
+        return $lastRead->inboxId === $this->inboxId
+            && $lastRead->isAgentAway === $this->isAgentAway
+            && $lastRead->membersKey === $this->membersKey;
     }
 }

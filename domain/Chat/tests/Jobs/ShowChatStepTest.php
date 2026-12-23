@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Listeners;
+namespace Domain\Chat\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
@@ -14,15 +14,15 @@ use Domain\Chat\Data\ChatSearchData;
 use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Data\UpdateChatMarkData;
 use Domain\Chat\Enums\ChatMarkType;
-use Domain\Chat\Listeners\ShowChatStep;
+use Domain\Chat\Jobs\ShowChatStep;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Event;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(ShowChatStep::class)]
+#[Tests(ShowChatStep::class)]
 final class ShowChatStepTest extends EngineTestCase
 {
     use RecordsNativeChildren;
@@ -43,12 +43,12 @@ final class ShowChatStepTest extends EngineTestCase
         $line = json_decode((string) json_encode($sent->broadcastWith()), true);
 
         $conversation = array_merge(...array_column($page['liveProps']['newestEntries']['listeners'], 'events'));
-        $told = Event::dispatched(RecordsChanged::class)->map(static fn (array $change): string => '.'.$change[0]->group);
+        $sentGroups = Event::dispatched(RecordsChanged::class)->map(static fn (array $change): string => '.'.$change[0]->group);
 
         $this->assertSame([$viewer->actorId()], $sent->viewerIds);
         $this->assertSame($chatId, $line['inboxId']);
         $this->assertContainsEquals($line['entry'], $shown);
-        $this->assertSame([], array_values(array_intersect($conversation, $told->all())));
+        $this->assertSame([], array_values(array_intersect($conversation, $sentGroups->all())));
     }
 
     public function test_a_mark_that_is_no_step_is_read_by_the_page_and_sent_to_nobody(): void
@@ -60,6 +60,7 @@ final class ShowChatStepTest extends EngineTestCase
         $this->dispatch(new CreateChatMarkCommand($chatId, CreateChatMarkData::new(ChatMarkType::Done, 'Ready'), new Some($runId)));
 
         Event::assertNotDispatched(ChatStepShown::class);
+
         Event::assertDispatched(
             RecordsChanged::class,
             static fn (RecordsChanged $change): bool => $change->group === "ChatEvent@inbox:$chatId",

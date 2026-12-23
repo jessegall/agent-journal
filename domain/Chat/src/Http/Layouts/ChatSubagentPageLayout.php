@@ -19,9 +19,9 @@ use Domain\Chat\Http\Pages\ChatSubagentPage;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Http\Resolvers\ChatSubagentDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentCallResolver;
+use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
-use Domain\Core\Agents\Events\AgentWaitEvent;
 use Inertia\Inertia;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -41,10 +41,13 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
 {
     /**
-     * The route values that name the chat and the subagent of it.
+     * The route value that names the chat.
      */
     private const string INBOX = 'inbox';
 
+    /**
+     * The route value that names the subagent.
+     */
     private const string RECORD = 'record';
 
     /**
@@ -53,7 +56,7 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     private const array SUBAGENT_EVENTS = [
         AgentEvent::class,
         AgentStartEvent::class,
-        AgentWaitEvent::class,
+        AgentWaitChangeEvent::class,
         DriverRunEvent::class,
     ];
 
@@ -154,9 +157,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
             }
         }
 
-        $places = array_map(static fn (string $id): RecordReference => new RecordReference('actor', $id), $actorIds);
+        $actors = array_map(static fn (string $id): RecordReference => new RecordReference('actor', $id), $actorIds);
 
-        return DataResolver::broadcastNamesAt(self::SUBAGENT_EVENTS, $places);
+        return DataResolver::broadcastNamesAt(self::SUBAGENT_EVENTS, $actors);
     }
 
     /** {@inheritDoc} */

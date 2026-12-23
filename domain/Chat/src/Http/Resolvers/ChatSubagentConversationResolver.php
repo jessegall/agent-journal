@@ -64,8 +64,8 @@ final readonly class ChatSubagentConversationResolver implements PageResolver
             return [];
         }
 
-        $marks = ChatMark::query()->readableBy($this->current->actor(), $inbox)->subagentMessages($ids)->get();
-        $page = new ChatEntryPage($marks, new None(), false);
+        $records = ChatMark::query()->readableBy($this->current->actor(), $inbox)->subagentMessages($ids)->get();
+        $page = new ChatEntryPage($records, new None(), false);
 
         return $this->entries->listOf($inbox, $page)->items;
     }

@@ -13,8 +13,8 @@ use Domain\Tasks\Models\Task;
  */
 #[PlacedIn(Task::class, 'taskId')]
 #[PlacedIn(property: 'holderId', type: 'actor')]
-#[PlacedIn(property: 'previousHolderId', type: 'actor')]
 #[PlacedIn(property: 'writerId', type: 'actor')]
+#[PlacedIn(property: 'previousHolderId', type: 'actor')]
 interface TaskEvent extends BusMessage
 {
     /**

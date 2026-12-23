@@ -65,13 +65,12 @@ final class ChatEntryPage extends JournalDto
     }
 
     /**
-     * The same page with only the marks whose line is drawn from other records, which change while the mark stays as it
-     * is.
+     * The same page with only the marks whose line shows records outside them, which change while the mark stays as it is.
      */
-    public function drawnFromOtherRecords(): self
+    public function recordLines(): self
     {
         $marks = $this->marks()->filter(
-            static fn (ChatMark $mark): bool => $mark->type->isOneOf(...ChatMarkType::drawnFromOtherRecords()),
+            static fn (ChatMark $mark): bool => $mark->type->isOneOf(...ChatMarkType::recordTypes()),
         );
 
         return $this->keeping($marks->pluck('id')->values()->all());

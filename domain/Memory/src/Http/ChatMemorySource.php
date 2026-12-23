@@ -43,7 +43,7 @@ final readonly class ChatMemorySource implements ChatRecordSource
      * {@inheritDoc}
      */
     #[Override]
-    public function additionEventsIn(string $inboxId): array
+    public function arrivalEventsIn(string $inboxId): array
     {
         $actors = array_map(
             static fn (string $actorId): RecordReference => new RecordReference('actor', $actorId),

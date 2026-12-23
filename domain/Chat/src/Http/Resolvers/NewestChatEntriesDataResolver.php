@@ -66,13 +66,13 @@ final class NewestChatEntriesDataResolver implements PageResolver
         $page = $this->newestPage();
         $cursor = $this->reader->cursorOf($inbox);
 
-        $earlier = $this->earlierCursorOf($page, $cursor);
+        $lastRead = $this->lastReadOf($page, $cursor);
 
-        $changed = $earlier
+        $changed = $lastRead
             ->map(fn (ChatChangeCursor $held): ChatEntryPage => $this->pager->changedIn($inbox, $page, $held->checkedAt))
             ->getOrElse($page);
 
-        return new Some($this->reader->changesOf($inbox, $page, $changed, $cursor, $earlier));
+        return new Some($this->reader->changesOf($inbox, $page, $changed, $cursor, $lastRead));
     }
 
     /**
@@ -98,12 +98,9 @@ final class NewestChatEntriesDataResolver implements PageResolver
         }
 
         $records = ChatEntryReader::recordsOf($marks);
+        $all = [...$events, ...$this->cards->eventsOf($records), ...$this->moments->eventsOf($records)];
 
-        return array_values(array_unique([
-            ...$events,
-            ...$this->cards->eventsOf($records),
-            ...$this->moments->eventsOf($records),
-        ]));
+        return array_values(array_unique($all));
     }
 
     /**
@@ -121,10 +118,10 @@ final class NewestChatEntriesDataResolver implements PageResolver
      * @param  ChatChangeCursor  $cursor
      * @return Option<ChatChangeCursor>
      */
-    private function earlierCursorOf(ChatEntryPage $page, ChatChangeCursor $cursor): Option
+    private function lastReadOf(ChatEntryPage $page, ChatChangeCursor $cursor): Option
     {
         return $this->request->changeCursor()
             ->filter($cursor->continues(...))
-            ->filter(static fn (ChatChangeCursor $earlier): bool => $page->holdsEverythingSince($earlier->checkedAt));
+            ->filter(static fn (ChatChangeCursor $held): bool => $page->holdsEverythingSince($held->checkedAt));
     }
 }

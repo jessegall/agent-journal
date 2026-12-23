@@ -23,23 +23,24 @@ final class ShowSubagentWorkTest extends EngineTestCase
 {
     use SeedsAssignments;
 
-    public function test_the_chat_of_a_subagent_hears_that_it_changed_and_that_it_is_gone(): void
+    public function test_the_chat_of_a_subagent_is_read_again_when_it_changes_and_when_it_is_deleted(): void
     {
         [, $child] = $this->assignedFamily();
         $given = $this->domain(AgentsApi::class)->findOrFailById($child->id);
         $origin = InboxSubject::inboxIdOf($given->originSubject->get())->get();
 
-        $this->assertSame([$origin], $this->chatsToldOf(fn () => $this->rename($child)));
+        $this->assertSame([$origin], $this->chatsReadAgainFor(fn () => $this->rename($child)));
+
         $delete = new DeleteAgentCommand($child->id, DeleteAgentData::new());
 
-        $this->assertSame([$origin], $this->chatsToldOf(fn () => $this->dispatch($delete)));
+        $this->assertSame([$origin], $this->chatsReadAgainFor(fn () => $this->dispatch($delete)));
     }
 
-    public function test_no_chat_hears_of_an_agent_nobody_started(): void
+    public function test_no_chat_is_read_again_for_an_agent_nobody_started(): void
     {
         [$parent] = $this->assignedFamily();
 
-        $this->assertSame([], $this->chatsToldOf(fn () => $this->rename($parent)));
+        $this->assertSame([], $this->chatsReadAgainFor(fn () => $this->rename($parent)));
     }
 
     /**
@@ -51,12 +52,12 @@ final class ShowSubagentWorkTest extends EngineTestCase
     }
 
     /**
-     * The chats that hear that the work of a subagent changed by what is done.
+     * The chats whose subagents are read again for what the work changes.
      *
      * @param  callable(): mixed  $work
      * @return list<string>
      */
-    private function chatsToldOf(callable $work): array
+    private function chatsReadAgainFor(callable $work): array
     {
         Event::fake([SubagentWorkChanged::class]);
 

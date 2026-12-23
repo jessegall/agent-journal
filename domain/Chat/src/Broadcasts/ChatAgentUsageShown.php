@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Broadcasts;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Live\ViewerChannel;
 use Domain\Chat\Data\ChatAgentUsageData;
@@ -13,7 +14,7 @@ use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
- * What the agent of a chat has in use now, sent with the value itself, so an open page asks the server for nothing.
+ * What the agent of a chat has in use now, sent with the value itself, so an open page requests nothing.
  */
 final readonly class ChatAgentUsageShown implements ShouldBroadcastNow, ShouldRescue
 {
@@ -22,7 +23,7 @@ final readonly class ChatAgentUsageShown implements ShouldBroadcastNow, ShouldRe
      * @param  string  $subject
      * @param  Option<ChatAgentUsageData>  $usage
      */
-    public function __construct(public array $viewerIds, public string $subject, public Option $usage) {}
+    public function __construct(public array $viewerIds, public string $subject, public Option $usage = new None()) {}
 
     /**
      * {@inheritDoc}

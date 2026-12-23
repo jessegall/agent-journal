@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace Domain\Chat\Events;
 
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
-use Domain\Chat\Events\Concerns\TellsStepsApart;
+use Domain\Chat\Events\Concerns\SeparatesSteps;
 
 /**
  * A chat mark learned a detail after it was drawn.
  */
 readonly class ChatMarkUpdated implements ChatEvent, ChatStepEvent, ChoosesItsGroups
 {
-    use TellsStepsApart;
+    use SeparatesSteps;
 
     /**
      * @param  string  $inboxId

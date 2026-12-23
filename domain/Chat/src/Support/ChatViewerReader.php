@@ -23,7 +23,7 @@ final readonly class ChatViewerReader
     public function idsOf(string $inboxId, string $agentActorId): array
     {
         return $this->inboxes->findById($inboxId)
-            ->map(static fn (InboxContract $inbox): array => self::idsIn($inbox, $agentActorId))
+            ->map(self::idsIn(?, $agentActorId))
             ->getOrElse([]);
     }
 

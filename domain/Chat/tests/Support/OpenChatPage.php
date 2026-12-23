@@ -13,8 +13,8 @@ use Inertia\Support\Header;
 use Tests\Support\EngineTestCase;
 
 /**
- * A chat page that stays open in a test: it hears what is broadcast to its viewer and reads again the pieces that listen
- * for it, as the browser does, and counts those requests and their bytes.
+ * A chat page that stays open in a test: it listens to what is broadcast to its viewer and reads again the pieces that
+ * show it, as the browser does, and counts those requests and their bytes.
  */
 final class OpenChatPage
 {
@@ -47,7 +47,7 @@ final class OpenChatPage
      *
      * @var list<string>
      */
-    public private(set) array $heard = [];
+    public private(set) array $broadcastNames = [];
 
     /**
      * @param  EngineTestCase  $test
@@ -67,7 +67,7 @@ final class OpenChatPage
     {
         $open = new self($test, $address, $test->get($address)->assertOk()->viewData('page'));
 
-        Event::listen('*', $open->hear(...));
+        Event::listen('*', $open->keepName(...));
 
         return $open;
     }
@@ -82,13 +82,13 @@ final class OpenChatPage
     {
         $this->test->travel(10)->seconds();
 
-        $this->heard = [];
+        $this->broadcastNames = [];
 
         $work();
 
         $stale = array_keys(array_filter(
             $this->listeners,
-            fn (array $events): bool => array_intersect($events, $this->heard) !== [],
+            fn (array $events): bool => array_intersect($events, $this->broadcastNames) !== [],
         ));
 
         sort($stale);
@@ -135,19 +135,19 @@ final class OpenChatPage
     }
 
     /**
-     * Notes the name of an event that is broadcast.
+     * Keeps the name of an event that is broadcast without the value of a piece.
      *
      * @param  string  $name
      * @param  array<array-key, mixed>  $payload
      */
-    private function hear(string $name, array $payload): void
+    private function keepName(string $name, array $payload): void
     {
         $event = $payload[0] ?? null;
 
         if ($event instanceof RecordsChanged) {
-            $this->heard[] = '.'.$event->group;
+            $this->broadcastNames[] = '.'.$event->group;
         } elseif ($event instanceof ShouldBroadcast && ! array_key_exists('__inertia', $event->broadcastWith())) {
-            $this->heard[] = '.'.$event->broadcastAs();
+            $this->broadcastNames[] = '.'.$event->broadcastAs();
         }
     }
 

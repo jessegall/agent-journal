@@ -262,6 +262,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $renamed = array_last($openIds);
         $change = UpdateTaskData::new(title: 'Renamed');
+
         $this->dispatch(new UpdateTaskCommand($renamed, $change));
 
         $pages = [TaskStatus::Open->value => 2];
@@ -327,6 +328,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
 
         $this->workInRun($user, $chatId);
+
         $this->taskWith(TaskStatus::Open);
 
         $startedId = $this->taskWith(TaskStatus::Started);
@@ -423,11 +425,13 @@ final class ChatTasksPageTest extends EngineTestCase
         $wholeCount = 0;
 
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         $this->readListOf($page, $address, 'items', [], []);
 
         DB::disableQueryLog();
+
         Event::forget('eloquent.retrieved: '.Task::class);
 
         return [$wholeCount, count(DB::getQueryLog())];
@@ -487,6 +491,7 @@ final class ChatTasksPageTest extends EngineTestCase
             $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $title)));
 
             $id = Task::query()->newestNumberFirst()->firstOrFail()->id;
+
             $this->dispatch(new UpdateTaskCommand($id, UpdateTaskData::new(status: TaskStatus::Started)));
 
             return $id;

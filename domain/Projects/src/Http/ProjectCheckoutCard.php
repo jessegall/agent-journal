@@ -25,16 +25,22 @@ use Override;
 final readonly class ProjectCheckoutCard extends RecordCard
 {
     /**
-     * The projects of the folders, whose events tell what happens to a folder.
+     * The projects of the folders, whose events also cover their folders.
+     *
+     * {@inheritDoc}
      */
     #[Override]
     public function shownRecords(array $records): array
     {
-        $projectIds = ProjectCheckout::query()->findMany(array_column($records, 'id'))->pluck('project_id')->all();
+        $checkoutIds = array_column($records, 'id');
+        $projectIds = ProjectCheckout::query()->findMany($checkoutIds)->pluck('project_id')->unique();
 
-        return array_map(RecordReference::to(Project::class, ?), array_values(array_unique($projectIds)));
+        return $projectIds->map(RecordReference::to(Project::class, ?))->values()->all();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function recordsOf(array $recordIds): iterable
     {

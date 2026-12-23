@@ -189,19 +189,31 @@ final class CurrentTaskResolver implements PageResolver
      */
     private function dataOf(Task $task, Collection $others, Collection $names): CurrentTaskData
     {
+        $agentName = $names->get(self::holderIdOf($task), '');
+
         return new CurrentTaskData(
             key: $task->id,
-            agentName: $names->get(self::holderIdOf($task), ''),
+            agentName: $agentName,
             number: $task->number,
             title: $task->title,
             href: $this->addressOf($task),
             startedAt: self::startedAtOf($task),
-            others: $others
-                ->take(self::OTHERS_SHOWN)
-                ->map(fn (Task $other): CurrentTaskLineData => $this->lineOf($other, $names))
-                ->values()
-                ->all(),
+            others: $this->linesOf($others, $names),
         );
+    }
+
+    /**
+     * The tasks of the other agents, as many as show, each as one line.
+     *
+     * @param  Collection<int, Task>  $others
+     * @param  Collection<string, string>  $names
+     * @return list<CurrentTaskLineData>
+     */
+    private function linesOf(Collection $others, Collection $names): array
+    {
+        $shown = $others->take(self::OTHERS_SHOWN)->values();
+
+        return $shown->map($this->lineOf(?, $names))->all();
     }
 
     /**
@@ -215,14 +227,12 @@ final class CurrentTaskResolver implements PageResolver
     {
         $agentName = $names->get(self::holderIdOf($task), '');
 
-        $href = $this->addressOf($task);
-
         return new CurrentTaskLineData(
             $task->id,
             $agentName,
             $task->number,
             $task->title,
-            $href,
+            $this->addressOf($task),
             self::startedAtOf($task),
         );
     }

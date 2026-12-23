@@ -7,6 +7,7 @@ namespace App\Engine\Records\Attributes;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Options\None;
 use App\Engine\Records\RecordReference;
+use App\Engine\Reflection\Reflector;
 use Attribute;
 
 /**
@@ -34,20 +35,36 @@ final readonly class PlacedIn
      * @param  object  $event
      * @return list<RecordReference>
      */
-    public function placesOf(object $event): array
+    public function recordsOf(object $event): array
     {
-        if (! property_exists($event, $this->property)) {
+        $records = [];
+
+        foreach ($this->idsIn($event) as $id) {
+            $records = [...$records, ...$this->recordOf((string) $id)];
+        }
+
+        return $records;
+    }
+
+    /**
+     * What the event names its records by; nothing for an event without the property.
+     *
+     * @param  object  $event
+     * @return iterable<mixed>
+     */
+    private function idsIn(object $event): iterable
+    {
+        if (! Reflector::of($event)->hasProperty($this->property)) {
             return [];
         }
 
-        $named = $event->{$this->property};
-        $places = [];
+        $value = $event->{$this->property};
 
-        foreach (is_iterable($named) ? $named : [$named] as $id) {
-            $places = [...$places, ...$this->placeOf((string) $id)];
+        if (is_iterable($value)) {
+            return $value;
         }
 
-        return $places;
+        return [$value];
     }
 
     /**
@@ -69,7 +86,7 @@ final readonly class PlacedIn
      * @param  string  $id
      * @return list<RecordReference>
      */
-    private function placeOf(string $id): array
+    private function recordOf(string $id): array
     {
         return match (true) {
             is_string($this->model) => [RecordReference::to($this->model, $id)],

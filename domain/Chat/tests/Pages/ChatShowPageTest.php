@@ -217,18 +217,21 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
+
         $agent = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
+
         $chat = $inboxes->create(label: 'Talk', members: [$actor, $agent]);
         $other = $inboxes->create(label: 'Other', members: [$actor, $agent]);
         $here = $this->get(route('chats.show', $chat->id))->viewData('page')['liveProps'];
         $away = $this->get(route('chats.show', $other->id))->viewData('page')['liveProps'];
 
         Event::fake([ChatAgentTurnShown::class]);
+
         $run = $this->startChatRun($agent, $chat->id);
         $event = Event::dispatched(ChatAgentTurnShown::class)->first()[0];
         $signal = '.'.$event->broadcastAs();
@@ -237,10 +240,13 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertNotContains($signal, $away['agentStop']['listeners'][0]['events']);
         $this->assertNotContains($signal, $here['agentBar']['listeners'][0]['events']);
         $this->assertSame([$actor->actorId()], $event->viewerIds);
+
         $button = ChatStopData::ofRun(DriverRun::query()->findOrFail($run));
+
         $this->assertEquals($button, $event->broadcastWith()['__inertia']['props']['agentStop']);
 
         $this->dispatch(new EndDriverRunCommand($run));
+
         $end = Event::dispatched(ChatAgentTurnShown::class)->last()[0];
 
         $this->assertSame($signal, '.'.$end->broadcastAs());
@@ -258,15 +264,19 @@ final class ChatShowPageTest extends EngineTestCase
         $place = InboxSubject::of($chat->id);
 
         Event::fake([RecordsChanged::class]);
+
         $inboxes->send($chat->id, 'A new message');
 
         $this->assertContains(".MessageEvent@{$place}", $listeners);
+
         $viewerId = $viewer->actorId();
         $group = "MessageEvent@{$place}";
+
         Event::assertDispatched(
             RecordsChanged::class,
             static fn (RecordsChanged $event): bool => $event->group === $group && $event->userId === $viewerId,
         );
+
         $this->get($uri)->assertInertia(static fn (AssertableInertia $page) => $page->reloadOnly(
             'newestEntries',
             static fn (AssertableInertia $read) => $read->where('newestEntries.items.0.text', 'A new message'),
@@ -313,11 +323,14 @@ final class ChatShowPageTest extends EngineTestCase
         $this->startFor($agent, $chatId, StartObservation::failed($failure, [StartStep::MakeContainer]));
 
         $older = new DeliveryObservation('earlier', ['message-1'], TurnDeliveryStatus::Waiting);
+
         $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $chatId, $older));
 
         $this->travel(1)->second();
+
         $newer = new DeliveryObservation('later', ['message-2'], TurnDeliveryStatus::Waiting);
         $delivery = $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $chatId, $newer));
+
         $retryUrl = ReaderActionAddress::of(ResumeTurnDeliveryCommand::class, $delivery->id, [
             'version' => $delivery->version,
         ]);
@@ -340,7 +353,9 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->startFor($old, $chat->id, $starting);
         $this->startFor($old, $chat->id, StartObservation::finished());
+
         $this->travel(2)->seconds();
+
         $this->startFor($open, $chat->id, $starting);
         $this->startFor($recent, $chat->id, $starting);
         $this->startFor($recent, $chat->id, StartObservation::finished());
@@ -357,6 +372,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_bar_says_that_a_stop_was_requested(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
+
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);

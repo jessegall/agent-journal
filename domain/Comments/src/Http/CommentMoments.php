@@ -52,7 +52,7 @@ final readonly class CommentMoments implements RecordMoments
     #[Override]
     public function momentsOf(array $recordIds): array
     {
-        $comments = Comment::query()->with('parentComment')->findMany($recordIds);
+        $comments = Comment::query()->findMany($recordIds)->load('parentComment');
         $writerIds = $comments->pluck('actor_id')->unique()->values()->all();
         $users = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($writerIds));
         $userComments = $comments->whereIn('actor_id', $users);
@@ -98,7 +98,7 @@ final readonly class CommentMoments implements RecordMoments
             return;
         }
 
-        $replies = Comment::query()->whereBelongsTo($comments, 'parentComment');
+        $replies = Comment::query()->replyingTo($comments);
         $writerIds = $replies->distinct()->pluck('actor_id')->map(strval(...))->values()->all();
         $filters = AgentFilters::forActors($writerIds);
         $agentIds = $this->agents->findMany($filters)->pluck('actorId')->all();

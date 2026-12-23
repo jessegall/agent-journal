@@ -29,10 +29,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * the card.
  */
 #[TypeScript]
+#[PageRequest(ChatSubagentsRequest::class)]
 #[PanelComponent('components/panel/ChatSubagentsPanel')]
 #[ChildCard('subagents', 'chats.subagents', 'chat.pages.subagents.label', Icon::Agents, 10)]
 #[EmptyNotice('chat.pages.subagents.empty_notice.title', 'chat.pages.subagents.empty_notice.text')]
-#[PageRequest(ChatSubagentsRequest::class)]
 final class SubagentsCard extends ChatCard
 {
     #[Hidden, FromContainer(ChatSubagentsDataResolver::class)]

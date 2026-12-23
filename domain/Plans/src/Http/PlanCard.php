@@ -50,7 +50,7 @@ final readonly class PlanCard extends RecordCard
     #[Override]
     protected function recordsOf(array $recordIds): iterable
     {
-        $plans = Plan::query()->with('phases.phaseTasksInOrder')->findMany($recordIds);
+        $plans = Plan::query()->findMany($recordIds)->load('phases.phaseTasksInOrder');
 
         $this->progress->count($plans->values()->all());
 

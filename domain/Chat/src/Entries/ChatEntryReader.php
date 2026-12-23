@@ -77,10 +77,15 @@ final readonly class ChatEntryReader
         $cursor = $this->cursorOf($inbox);
         $items = $this->itemsOf($inbox, $page, $cursor);
 
-        $drawnIds = $page->drawnFromOtherRecords()->recordIds();
-        $drawn = array_filter($items, static fn (ChatEntryData $item): bool => in_array($item->id, $drawnIds, true));
+        $recordLineIds = $page->recordLines()->recordIds();
+        $recordLines = array_filter(
+            $items,
+            static fn (ChatEntryData $item): bool => in_array($item->id, $recordLineIds, true),
+        );
 
-        return ChatEntryListData::ofPage($inbox->id, $page, $items, $cursor->holding(array_values($drawn))->toText());
+        $holding = $cursor->holding(array_values($recordLines));
+
+        return ChatEntryListData::ofPage($inbox->id, $page, $items, $holding->toText());
     }
 
     /**
@@ -91,7 +96,7 @@ final readonly class ChatEntryReader
      * @param  ChatEntryPage  $page
      * @param  ChatEntryPage  $changed
      * @param  ChatChangeCursor  $cursor
-     * @param  Option<ChatChangeCursor>  $earlier  how far the viewer holds the entries; none for one that needs them all
+     * @param  Option<ChatChangeCursor>  $lastRead  how far the viewer holds the entries; none for one that needs all
      * @return ChatEntryChangesData
      */
     public function changesOf(
@@ -99,36 +104,41 @@ final readonly class ChatEntryReader
         ChatEntryPage $page,
         ChatEntryPage $changed,
         ChatChangeCursor $cursor,
-        Option $earlier = new None(),
+        Option $lastRead = new None(),
     ): ChatEntryChangesData {
         $items = $this->itemsOf($inbox, $changed, $cursor);
-        $unseen = $items;
+        $unseen = $lastRead->map(static fn (ChatChangeCursor $held): array => $held->lackedIn($items))->getOrElse($items);
+        $holding = $cursor->holding($items);
 
-        foreach ($earlier as $held) {
-            $unseen = array_filter($items, static fn (ChatEntryData $item): bool => ! $held->holds($item));
-        }
-
-        return ChatEntryChangesData::ofPage(
-            $inbox->id,
-            $page,
-            array_values($unseen),
-            $cursor->holding($items)->toText(),
-        );
+        return ChatEntryChangesData::ofPage($inbox->id, $page, $unseen, $holding->toText());
     }
 
     /**
      * The line of a step an agent took, as each member of the chat but the agent itself sees it.
      *
      * @param  InboxContract  $inbox
-     * @param  ChatMark  $step
+     * @param  string  $markId
      * @param  string  $viewerId  one of those members
      * @return Option<ChatEntryData>
      */
-    public function stepOf(InboxContract $inbox, ChatMark $step, string $viewerId): Option
+    public function stepOf(InboxContract $inbox, string $markId, string $viewerId): Option
     {
-        $page = new ChatEntryPage(new Collection([$step]), new None(), hasNewer: false);
+        return ChatMark::findById($markId)->flatMap($this->entryOf($inbox, ?, $viewerId));
+    }
 
-        return $this->factoryFor($inbox, $page, new Collection(), $viewerId, isAgentAway: false)->entryOf($step);
+    /**
+     * One mark as the viewer sees it, read without the entries around it.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatMark  $mark
+     * @param  string  $viewerId
+     * @return Option<ChatEntryData>
+     */
+    private function entryOf(InboxContract $inbox, ChatMark $mark, string $viewerId): Option
+    {
+        $page = new ChatEntryPage(new Collection([$mark]), new None(), hasNewer: false);
+
+        return $this->factoryFor($inbox, $page, new Collection(), $viewerId, isAgentAway: false)->entryOf($mark);
     }
 
     /**

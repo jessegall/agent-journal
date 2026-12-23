@@ -18,4 +18,11 @@ interface MessageContentEvent extends BusMessage
     public string $inboxId { get; }
 
     public string $messageId { get; }
+
+    /**
+     * The actors in the inbox, the writer among them.
+     *
+     * @var list<string>
+     */
+    public array $memberActorIds { get; }
 }

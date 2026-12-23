@@ -56,18 +56,18 @@ final readonly class ChatDocumentSource implements ChatRecordSource
      * {@inheritDoc}
      */
     #[Override]
-    public function additionEventsIn(string $inboxId): array
+    public function arrivalEventsIn(string $inboxId): array
     {
         $agents = $this->agentsIn($inboxId);
 
-        $places = [];
+        $holders = [];
 
         foreach ($agents as $agent) {
-            $places[] = new RecordReference('actor', $agent->actorId);
-            $places[] = RecordReference::to(Agent::class, $agent->id);
+            $holders[] = new RecordReference('actor', $agent->actorId);
+            $holders[] = RecordReference::to(Agent::class, $agent->id);
         }
 
-        return DataResolver::broadcastNamesAt([DocumentEvent::class, LinkEvent::class], $places);
+        return DataResolver::broadcastNamesAt([DocumentEvent::class, LinkEvent::class], $holders);
     }
 
     /**

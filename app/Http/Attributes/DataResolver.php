@@ -261,16 +261,16 @@ final readonly class DataResolver implements InjectsPropertyValue
     }
 
     /**
-     * The names a page that shows several records listens for to get the event groups as they happen in those records, with
-     * the dot that makes Echo match them exactly; none for a group that happens in records of other types only.
+     * The names a page that shows several records listens for to get the event groups as they happen in those records,
+     * with the dot that makes Echo match them exactly.
      *
      * @param  list<class-string>  $groups
-     * @param  list<RecordReference>  $places
+     * @param  list<RecordReference>  $records
      * @return list<string>
      */
-    public static function broadcastNamesAt(array $groups, array $places): array
+    public static function broadcastNamesAt(array $groups, array $records): array
     {
-        return array_map(static fn (string $name): string => '.'.$name, LiveGroup::listenedNamesAt($groups, $places));
+        return array_map(static fn (string $name): string => '.'.$name, LiveGroup::listenedNamesAt($groups, $records));
     }
 
     /**

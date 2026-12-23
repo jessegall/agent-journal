@@ -25,10 +25,10 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * One chat with its Terminal panel beside it.
  */
 #[TypeScript]
+#[PageRequest(ChatTerminalRequest::class)]
 #[PanelComponent('components/display/ChatTerminalPanel')]
 #[EmptyNotice('chat.pages.terminal.empty_notice.title', 'chat.pages.terminal.empty_notice.text')]
 #[ChildScreen('terminal', 'chats.terminal', 'chat.pages.terminal.label', Icon::Terminal, 20, isTab: false)]
-#[PageRequest(ChatTerminalRequest::class)]
 final class ChatTerminalPage extends ChatPanelPageLayout
 {
     /**
@@ -36,8 +36,8 @@ final class ChatTerminalPage extends ChatPanelPageLayout
      *
      * @var list<ChatTerminalLineData>
      */
-    #[DataCollectionOf(ChatTerminalLineData::class)]
     #[Computed]
+    #[DataCollectionOf(ChatTerminalLineData::class)]
     public LiveProp|array $items {
         get => DataResolver::liveReadOfNamedEvents($this->lines->resolve(...), $this->lines->reloadEvents(...));
     }

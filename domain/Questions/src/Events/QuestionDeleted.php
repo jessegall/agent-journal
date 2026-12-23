@@ -12,7 +12,7 @@ final readonly class QuestionDeleted implements QuestionEvent
     /**
      * @param  string  $questionId
      * @param  int  $number
-     * @param  string  $actorId  the actor that asked it
+     * @param  string  $actorId  the actor whose question it is
      */
     public function __construct(public string $questionId, public int $number, public string $actorId) {}
 }

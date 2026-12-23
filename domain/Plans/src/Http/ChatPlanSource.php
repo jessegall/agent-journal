@@ -36,7 +36,7 @@ final readonly class ChatPlanSource implements ChatRecordSource
      * {@inheritDoc}
      */
     #[Override]
-    public function additionEventsIn(string $inboxId): array
+    public function arrivalEventsIn(string $inboxId): array
     {
         return [];
     }

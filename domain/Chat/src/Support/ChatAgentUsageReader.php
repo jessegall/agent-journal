@@ -27,10 +27,9 @@ final readonly class ChatAgentUsageReader
      */
     public function usageOf(AgentContract $agent): Option
     {
-        $usage = new ChatAgentUsageData(
-            $this->runs->contextPercentOf([$agent->actorId])->map(UsageData::ofContext(...)),
-            Account::findById($agent->accountId)->flatMap(AccountLimitsData::ofAccount(...)),
-        );
+        $context = $this->runs->contextPercentOf([$agent->actorId])->map(UsageData::ofContext(...));
+        $accountLimits = Account::findById($agent->accountId)->flatMap(AccountLimitsData::ofAccount(...));
+        $usage = new ChatAgentUsageData($context, $accountLimits);
 
         return Option::when($usage->isReported(), static fn (): ChatAgentUsageData => $usage);
     }

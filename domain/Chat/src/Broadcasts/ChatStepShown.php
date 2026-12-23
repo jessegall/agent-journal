@@ -12,8 +12,8 @@ use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
- * The broadcast of a step an agent took in a chat, with the line the conversation shows of it, so an open page asks the
- * server for nothing; a line too big to send is left out, and the page reads the newest entries again.
+ * The broadcast of a step an agent took in a chat, with the line the conversation shows of it, so an open page
+ * requests nothing; a line too big to send is left out, and the page reads the newest entries again.
  */
 final readonly class ChatStepShown implements ShouldBroadcastNow, ShouldRescue
 {

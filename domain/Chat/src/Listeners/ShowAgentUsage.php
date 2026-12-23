@@ -33,22 +33,30 @@ final readonly class ShowAgentUsage
      */
     public function handle(HookCalled|DriverRunEnded $event): void
     {
-        if ($event instanceof HookCalled && $event->usageReport->isEmpty() && ! $event->changesWhatShows) {
+        if (self::reportsNothing($event)) {
             return;
         }
 
         foreach (InboxSubject::inboxIdOf($event->subject) as $inboxId) {
-            $viewers = $this->viewers->idsOf($inboxId, $event->actorId);
+            $viewerIds = $this->viewers->idsOf($inboxId, $event->actorId);
 
-            if ($viewers === []) {
+            if ($viewerIds === []) {
                 continue;
             }
 
             foreach ($this->agents->findMany(AgentFilters::forActors($event->actorId)) as $agent) {
                 $usage = $this->usage->usageOf($agent);
 
-                $this->events->dispatch(new ChatAgentUsageShown($viewers, $event->subject, $usage));
+                $this->events->dispatch(new ChatAgentUsageShown($viewerIds, $event->subject, $usage));
             }
         }
+    }
+
+    /**
+     * Whether the event is a tool use that neither reports usage nor changes what a chat shows.
+     */
+    private static function reportsNothing(HookCalled|DriverRunEnded $event): bool
+    {
+        return $event instanceof HookCalled && $event->usageReport->isEmpty() && ! $event->changesWhatShows;
     }
 }

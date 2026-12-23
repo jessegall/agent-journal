@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Http;
 
 use App\Engine\Records\RecordReference;
-use App\Http\Live\GroupHeardInPlace;
 use App\Http\Live\LiveGroup;
+use App\Http\Live\RecordScopedGroup;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Override;
 use Tests\Engine\Fixtures\Box;
@@ -58,13 +58,13 @@ final class LiveGroupTest extends TestDomainTestCase
         $this->assertSame(['BoxEvent'], LiveGroup::listenedNamesAt($groups, []));
     }
 
-    public function test_a_page_about_another_record_hears_the_whole_group_unless_it_is_only_heard_in_place(): void
+    public function test_a_page_about_another_record_listens_to_the_whole_group_unless_it_is_record_scoped(): void
     {
         $actor = new RecordReference('actor', 'one');
 
         $this->assertSame('BoxContentEvent', LiveGroup::listenedNameAt(BoxContentEvent::class, $actor));
 
-        $this->expectException(GroupHeardInPlace::class);
+        $this->expectException(RecordScopedGroup::class);
 
         LiveGroup::listenedNameAt(BoxMoveEvent::class, $actor);
     }

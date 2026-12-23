@@ -79,7 +79,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         $isLeft = static fn (AutomationContract $one): bool => $one->status->isNot(AutomationStatus::Done);
         $needsSomeone = static fn (AutomationContract $one): bool => $one->status->is(AutomationStatus::NeedsYou);
         $attention = $automations->filter($needsSomeone);
-        $ids = array_values($attention->keys()->all());
+        $ids = $attention->keys()->values()->all();
         $reviews = $this->automations->reviewsFor($this->current->actor(), $ids);
 
         $needsViewer = $attention->contains(

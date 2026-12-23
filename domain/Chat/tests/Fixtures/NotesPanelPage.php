@@ -19,9 +19,9 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 /**
  * A panel another domain adds beside a chat, as its domain class registers it.
  */
-#[ChildScreen('notes', 'chats.notes', 'Notes', Icon::Lines, 15)]
 #[EmptyNotice('No notes yet', 'Each note shows here.')]
 #[PanelComponent('components/display/ChatActivityPanel')]
+#[ChildScreen('notes', 'chats.notes', 'Notes', Icon::Lines, 15)]
 final class NotesPanelPage extends ChatPanelPageLayout
 {
     /**

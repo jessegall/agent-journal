@@ -13,10 +13,10 @@ use Domain\Chat\Events\SubagentWorkChanged;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
-use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Contracts\Events\Dispatcher;
 
@@ -31,7 +31,7 @@ final readonly class ShowSubagentWork
     /**
      * Signals the chats of the subagent and its ancestors when something they show of it changes.
      */
-    public function handle(DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitEvent $event): void
+    public function handle(DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitChangeEvent $event): void
     {
         if ($event instanceof AgentDeleted) {
             $this->showIn([...$event->originSubject, ...$this->subjectsAbove($event->parentActorId)]);
@@ -49,10 +49,10 @@ final readonly class ShowSubagentWork
     /**
      * The subagent the event is about: for a run the one that got its work in the run's chat; none for any other agent.
      *
-     * @param  DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitEvent  $event
+     * @param  DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitChangeEvent  $event
      * @return Option<AgentContract>
      */
-    private function subagentOf(DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitEvent $event): Option
+    private function subagentOf(DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitChangeEvent $event): Option
     {
         if (! $event instanceof DriverRunShownEvent) {
             $agents = $this->agents->findMany(AgentFilters::forActors($event->actorId));
@@ -77,7 +77,7 @@ final readonly class ShowSubagentWork
      * @param  Option<string>  $actorId
      * @return list<string>
      */
-    private function subjectsAbove(Option $actorId): array
+    private function subjectsAbove(Option $actorId = new None()): array
     {
         $subjects = [];
 

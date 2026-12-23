@@ -822,7 +822,7 @@ final class ChatMark extends RootModel implements Prunable
     {
         $query->where(static fn (Builder $changed): Builder => $changed
             ->where('updated_at', '>=', $time)
-            ->orWhereIn('type', ChatMarkType::drawnFromOtherRecords()));
+            ->orWhereIn('type', ChatMarkType::recordTypes()));
     }
 
     /**

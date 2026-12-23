@@ -22,6 +22,7 @@ use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Contracts\AutomationDraftChoices;
+use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
@@ -30,7 +31,6 @@ use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\ChatPinEvent;
-use Domain\Chat\Events\ChatStepEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Menus\ChatCardActions;
@@ -71,11 +71,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
      * The event groups that change the conversation as they happen in the chat. The steps of its agents are not among
      * them: the broadcast of a step brings its line.
      */
-    public const array CONVERSATION_EVENTS = [
-        InboxEvent::class,
-        MessageEvent::class,
-        ChatEvent::class,
-    ];
+    public const array CONVERSATION_EVENTS = [InboxEvent::class, MessageEvent::class, ChatEvent::class];
 
     /**
      * The event groups that change a panel beside the chat that lists the steps of its agents.

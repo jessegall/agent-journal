@@ -15,7 +15,7 @@ final readonly class QuestionCreated implements QuestionEvent
     /**
      * @param  string  $questionId
      * @param  int  $number
-     * @param  string  $actorId  the actor that asked it
+     * @param  string  $actorId  the actor whose question it is
      * @param  Option<string>  $runSubject  the subject of the run the question was asked in, such as its chat; none outside a run
      */
     public function __construct(

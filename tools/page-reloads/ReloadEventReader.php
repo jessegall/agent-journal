@@ -129,12 +129,12 @@ final class ReloadEventReader
         $groups = [];
 
         foreach ($finder->findInstanceOf([$code], Expr\ClassConstFetch::class) as $fetch) {
-            $class = $this->classOf($fetch->class, $source);
-            $constant = $fetch->name instanceof Node\Identifier ? $fetch->name->toString() : '';
-
-            if ($constant === '') {
+            if (! $fetch->name instanceof Node\Identifier) {
                 continue;
             }
+
+            $class = $this->classOf($fetch->class, $source);
+            $constant = $fetch->name->toString();
 
             $named = $constant === 'class' ? [$class] : (array) new ReflectionClassConstant($class, $constant)->getValue();
 
@@ -233,9 +233,18 @@ final class ReloadEventReader
         }
 
         $type = $page->getProperty($name)->getType();
-        $class = $type instanceof ReflectionNamedType ? $type->getName() : '';
 
-        return class_exists($class) || interface_exists($class) ? new ReflectionClass($class) : null;
+        if (! $type instanceof ReflectionNamedType) {
+            return null;
+        }
+
+        $class = $type->getName();
+
+        if (class_exists($class) || interface_exists($class)) {
+            return new ReflectionClass($class);
+        }
+
+        return null;
     }
 
     /**
@@ -280,9 +289,17 @@ final class ReloadEventReader
      */
     private function classOf(Node $name, ReflectionClass $source): string
     {
-        $class = $name instanceof Node\Name ? $name->toString() : '';
+        if (! $name instanceof Node\Name) {
+            return $source->getName();
+        }
 
-        return class_exists($class) || interface_exists($class) ? $class : $source->getName();
+        $class = $name->toString();
+
+        if (class_exists($class) || interface_exists($class)) {
+            return $class;
+        }
+
+        return $source->getName();
     }
 
     /**
@@ -313,6 +330,7 @@ final class ReloadEventReader
             if (is_subclass_of($class, BusMessage::class) && ! is_subclass_of($class, Command::class)) {
                 $reflection = new ReflectionClass($class);
                 $name = $reflection->getShortName();
+
                 $events[$name] = new ReloadEvent($name, $isPlaced && $reflection->getAttributes(PlacedIn::class) !== []);
             }
         }

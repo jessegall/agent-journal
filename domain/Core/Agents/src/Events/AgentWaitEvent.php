@@ -4,17 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Events;
 
-use App\Engine\Bus\Contracts\BusMessage;
-use App\Engine\Records\Attributes\PlacedIn;
+use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 
 /**
- * Something that happened to what an agent waits for.
+ * An agent began or stopped waiting for a process.
  */
-#[PlacedIn(property: 'actorId', type: 'actor')]
-interface AgentWaitEvent extends BusMessage
-{
-    /**
-     * The actor that waits.
-     */
-    public string $actorId { get; }
-}
+interface AgentWaitEvent extends AgentWaitChangeEvent {}

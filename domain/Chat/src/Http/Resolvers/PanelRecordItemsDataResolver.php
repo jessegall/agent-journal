@@ -76,7 +76,7 @@ final class PanelRecordItemsDataResolver implements PageResolver
 
         foreach ($this->recordClass() as $recordClass) {
             foreach ($this->chatSourcesOf($recordClass) as $source) {
-                array_push($events, ...$source->additionEventsIn($this->chat->recordId()));
+                array_push($events, ...$source->arrivalEventsIn($this->chat->recordId()));
             }
 
             array_push($events, ...$this->cards->eventsOfEvery($this->recordsOf($recordClass)));

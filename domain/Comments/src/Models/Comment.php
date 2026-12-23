@@ -86,6 +86,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onRecord(string $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
+ * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection<int, \Domain\Comments\Models\Comment> $comments)
  * @method static \App\Engine\Domains\ModelQuery<static> startingThreads()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
@@ -451,6 +452,18 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     protected function replying(Builder $query): void
     {
         $query->whereNotNull('parent_comment_id');
+    }
+
+    /**
+     * Limits the comments to those that answer one of the comments.
+     *
+     * @param  Builder<self>  $query
+     * @param  Collection<int, self>  $comments
+     */
+    #[Scope]
+    protected function replyingTo(Builder $query, Collection $comments): void
+    {
+        $query->whereBelongsTo($comments, 'parentComment');
     }
 
     /**

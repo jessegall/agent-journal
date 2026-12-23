@@ -58,7 +58,7 @@ enum ChatMarkType: string
      *
      * @return list<self>
      */
-    public static function drawnFromOtherRecords(): array
+    public static function recordTypes(): array
     {
         return [self::Record, self::AgentMessages, self::SubagentMessage];
     }

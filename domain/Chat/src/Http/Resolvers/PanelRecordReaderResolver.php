@@ -35,7 +35,7 @@ final readonly class PanelRecordReaderResolver implements PageResolver, PlacedRe
      *
      * @return list<string>
      */
-    public function additionEvents(): array
+    public function extensionEvents(): array
     {
         $groups = $this->decorator->reloadSignals($this->request->record());
 

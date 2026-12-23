@@ -333,8 +333,8 @@ final class RecordHookCallTest extends EngineTestCase
     /**
      * @param  class-string<Driver>  $driver
      */
-    #[TestWith([Claude\RelayDriver::class])]
     #[TestWith([Codex\RelayDriver::class])]
+    #[TestWith([Claude\RelayDriver::class])]
     public function test_a_subagent_that_waits_for_a_command_keeps_its_run_through_two_prompts(string $driver): void
     {
         $runId = $this->startRun(DriverRunType::Terminal, $driver);

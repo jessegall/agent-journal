@@ -59,10 +59,9 @@ final readonly class RecordMomentRegistry
             $ofModel = self::ofModel($source->model(), $records);
 
             if ($ofModel !== []) {
-                array_push($events, ...DataResolver::broadcastNamesAt(
-                    $this->reloadSignals->signalsOf($source::class),
-                    $ofModel,
-                ));
+                $signals = $this->reloadSignals->signalsOf($source::class);
+
+                array_push($events, ...DataResolver::broadcastNamesAt($signals, $ofModel));
             }
         }
 

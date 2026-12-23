@@ -36,6 +36,7 @@ final class ShowAgentUsageTest extends EngineTestCase
         $call = ['tool_use_id' => 'toolu-ls', 'tool_input' => ['command' => 'ls']];
 
         $this->play($run, 'claude', 'shell command', changes: $call);
+
         Event::assertNotDispatched(ChatAgentUsageShown::class);
 
         $usage = [
@@ -63,9 +64,11 @@ final class ShowAgentUsageTest extends EngineTestCase
         $run = $this->startChatRun($agent, $chatId);
 
         $this->play($run, 'claude', 'shell command');
+
         Event::fake([ChatAgentUsageShown::class]);
 
         $usage = ['journal_context_tokens' => 40_000, 'journal_context_window' => 200_000];
+
         $this->play($run, 'claude', 'stop', changes: $usage);
 
         $sent = Event::dispatched(ChatAgentUsageShown::class)->sole()[0];

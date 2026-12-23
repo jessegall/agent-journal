@@ -23,7 +23,7 @@ final readonly class QuestionWaitSource implements SubagentWaitSource
     #[Override]
     public function waitingActorIds(array $actorIds): array
     {
-        $questions = Question::query()->open()->whereIn('actor_id', $actorIds);
+        $questions = Question::query()->open()->forActorIds($actorIds);
 
         return $questions->distinct()->pluck('actor_id')->map(strval(...))->values()->all();
     }

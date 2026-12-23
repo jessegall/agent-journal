@@ -73,6 +73,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
@@ -175,9 +176,12 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     }
 
     /**
-     * Gives the open question its answer and ends it.
+     * Gives the open question its answer, by what caused it, and ends it.
+     *
+     * @param  AnswerQuestionData  $data
+     * @param  EventOrigin  $origin
      */
-    public function answer(AnswerQuestionData $data): void
+    public function answer(AnswerQuestionData $data, EventOrigin $origin): void
     {
         $this->assertOpen();
 
@@ -186,7 +190,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $this->status = QuestionStatus::Answered;
 
         $this->save();
-
+        $this->recordAnswer($origin);
     }
 
     /** Records an answer transition with its chat and cause. */
@@ -337,6 +341,18 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     protected function open(Builder $query): void
     {
         $query->where('status', QuestionStatus::Open);
+    }
+
+    /**
+     * Keeps the questions of the actors.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function forActorIds(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
     }
 
     /**
