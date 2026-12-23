@@ -9,6 +9,8 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\RunDeliveries;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
@@ -20,7 +22,7 @@ use Generator;
 #[Handles(CreateMessageCommand::class)]
 final readonly class CreateMessageHandler extends CommandHandler
 {
-    public function __construct(private MessageChainReader $causes) {}
+    public function __construct(private MessageChainReader $causes, private RunDeliveries $deliveries) {}
 
     /**
      * Creates the actor's message in the inbox with the next number, and looks for the records it names afterwards.
@@ -59,6 +61,11 @@ final readonly class CreateMessageHandler extends CommandHandler
 
         foreach ($command->sendKey as $key) {
             $message->keepSendKey($key, $command->sendRevision);
+        }
+
+        foreach ($command->deliveryRequestId as $requestId) {
+            $subject = RecordReference::to(Inbox::class, $inbox->id)->toText();
+            $this->deliveries->record($requestId, $subject);
         }
 
         yield new MentionLinker($command->inboxId, $message->id);

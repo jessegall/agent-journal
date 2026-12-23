@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Sessions;
+
+use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Models\DriverRun;
+
+/**
+ * Associates a successful delivery with the tool request that made it.
+ */
+final readonly class RunDeliveries
+{
+    public function __construct(private CurrentRun $current) {}
+
+    /**
+     * The request that started the tool in this run, when it can be identified.
+     *
+     * @param  string  $tool
+     * @param  array<string, mixed>  $meta
+     * @return Option<string>
+     */
+    public function requestOf(string $tool, array $meta): Option
+    {
+        foreach ($this->current->origin()->flatMap(self::runOf(...)) as $run) {
+            $requests = $run->deliveryRequests()->forJournalTool($tool)->stillRunning();
+
+            foreach ($run->toolCallIdOf($meta) as $callId) {
+                $requests->withDriverCallIds([$callId]);
+            }
+
+            $found = $requests->limit(2)->get();
+
+            if ($found->count() === 1) {
+                return Option::fromValue($found->firstOrFail()->id);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * Records the actual destination of a successful tool action.
+     */
+    public function record(string $requestId, string $subject): void
+    {
+        foreach ($this->current->origin()->flatMap(self::runOf(...)) as $run) {
+            $run->deliveryRequests()->whereKey($requestId)->update(['delivery_subject' => $subject]);
+        }
+    }
+
+    /**
+     * Whether this tool delivered to the subject of its own run.
+     */
+    public function deliveredBy(RunOrigin $origin, HookCall $call): bool
+    {
+        foreach ($call->toolUseId() as $callId) {
+            return self::runOf($origin)
+                ->filter(static fn (DriverRun $run): bool => $run->deliveryRequests()->withDriverCallIds([$callId])
+                    ->where('delivery_subject', $run->subject)->exists())
+                ->isDefined();
+        }
+
+        return false;
+    }
+
+    /**
+     * Whether the current run answered in the given subject and did no other work since.
+     */
+    public function hasJustAnswered(string $subject): bool
+    {
+        return $this->current->origin()->flatMap(self::runOf(...))
+            ->filter(static fn (DriverRun $run): bool => $run->subject === $subject && $run->hasJustAnswered())
+            ->isDefined();
+    }
+
+    /**
+     * The run that owns the request, while it can still receive tool calls.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<DriverRun>
+     */
+    private static function runOf(RunOrigin $origin): Option
+    {
+        return DriverRun::query()->whereKey($origin->runId)
+            ->forOrigin($origin->actorId, $origin->subject)->notEnded()->option();
+    }
+}

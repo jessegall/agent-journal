@@ -59,21 +59,21 @@ final class HookProtocolTest extends EngineTestCase
         ], $events);
     }
 
-    public function test_a_message_whose_response_says_it_failed_was_not_sent(): void
+    public function test_a_tool_whose_response_says_it_failed_is_reported_as_failed(): void
     {
         $hooks = new HookProtocol();
-        $sent = [];
+        $failed = [];
 
         foreach ([false, true] as $isError) {
-            $sent[] = $hooks->callOf([
+            $failed[] = $hooks->callOf([
                 'hook_event_name' => 'PostToolUse',
                 'tool_name' => 'mcp__journal__messages_create',
                 'tool_input' => ['to' => 'inbox:7'],
                 'tool_response' => ['isError' => $isError],
-            ], None::create())->isMessageTo('7');
+            ], None::create())->isFailedTool;
         }
 
-        $this->assertSame([true, false], $sent);
+        $this->assertSame([false, true], $failed);
     }
 
     public function test_a_stop_refuses_the_tool_before_it_runs_and_ends_the_turn_after_it(): void

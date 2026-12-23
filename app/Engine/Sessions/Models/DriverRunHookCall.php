@@ -31,7 +31,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -253,16 +252,6 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     public function isToolFinish(): bool
     {
         return HookType::ToolFinished->is(HookType::tryFrom($this->event));
-    }
-
-    /**
-     * Whether the call sends a message to what the subject names, such as the inbox a turn is about.
-     */
-    public function isMessageTo(string $subject): bool
-    {
-        $target = $this->payload['tool_input']['to'] ?? null;
-
-        return is_string($target) && Option::fromValue($target)->isDefined() && str_contains($subject, Str::after($target, ':'));
     }
 
     // ----------[ Getters ]----------

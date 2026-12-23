@@ -9,10 +9,12 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
@@ -20,6 +22,7 @@ use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\RunDeliveries;
 use App\Engine\Sessions\RunTextKeeper;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -29,6 +32,7 @@ use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -306,9 +310,17 @@ final class ShownTextWriterTest extends EngineTestCase
      */
     private function replyIn(Actor $agent, RunOrigin $origin, array $payload = []): void
     {
-        $input = ['tool_input' => ['to' => InboxSubject::inboxIdOf($origin->subject)->get()]];
+        $name = 'mcp__journal__messages_create';
+        $callId = (string) Str::ulid();
+        $request = new HookCall('PreToolUse', ['tool_use_id' => $callId], ToolType::Journal, toolName: new Some($name));
+        $finish = [...$payload, 'tool_use_id' => $callId];
 
-        $this->useJournalTool($agent, 'messages_create', [...$payload, ...$input]);
+        $this->journalHookOf($agent, 'PreToolUse', 'messages_create', $finish);
+        $record = new RecordHookCallCommand($origin->runId, $request, HookResponse::neutral());
+        $requestId = $this->dispatch($record)->id;
+        $this->asActor($agent, fn () => $this->app->make(RunDeliveries::class)->record($requestId, $origin->subject));
+
+        $this->journalHookOf($agent, 'PostToolUse', 'messages_create', $finish);
     }
 
     /**

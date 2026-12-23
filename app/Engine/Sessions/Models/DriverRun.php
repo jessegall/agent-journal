@@ -6,6 +6,7 @@ namespace App\Engine\Sessions\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Casts\DriverCast;
@@ -20,6 +21,7 @@ use App\Engine\Drivers\Dto\NativeSubagentIdentity;
 use App\Engine\Drivers\Dto\NativeSubagentMessage;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -173,11 +175,6 @@ final class DriverRun extends RootModel
         HookType::SubagentStarted,
         HookType::SubagentStopped,
     ];
-
-    /**
-     * The journal's tool an agent sends a message with.
-     */
-    private const string MESSAGE_TOOL = 'messages_create';
 
     /**
      * The tools that do work, so what an agent closes with after one is worth reading.
@@ -716,14 +713,19 @@ final class DriverRun extends RootModel
      */
     public function hasJustAnswered(): bool
     {
-        $answer = $this->hookCalls()->forJournalTool(self::MESSAGE_TOOL)->unrefused()->latest('number')->option()
-            ->filter(fn (DriverRunHookCall $call): bool => $call->isMessageTo($this->subject));
+        $answer = $this->deliveryRequests()->where('delivery_subject', $this->subject)->option();
 
-        return $answer
-            ->filterNot(fn (DriverRunHookCall $call): bool => $this->hookCallsAfter($call->number)->forToolTypes(
-                self::WORK_TYPES,
-            )->exists())
-            ->isDefined();
+        foreach ($answer as $call) {
+            $callsAfter = $this->hookCallsAfter($call->number);
+            $later = $this->ownCallsInTurn($callsAfter);
+            $hasWorked = $later->clone()->toolRequestsAndFinishes()->forToolTypes(self::WORK_TYPES)->exists();
+            $hasNewPrompt = $later->clone()->where('event', HookType::PromptSubmitted->value)->exists();
+            $hasOtherDelivery = $later->where('delivery_subject', '<>', $this->subject)->exists();
+
+            return ! $hasWorked && ! $hasNewPrompt && ! $hasOtherDelivery;
+        }
+
+        return false;
     }
 
     /**
@@ -735,6 +737,19 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The run's own allowed tool requests in the current turn.
+     *
+     * @return ModelQuery<DriverRunHookCall>
+     */
+    public function deliveryRequests(): ModelQuery
+    {
+        $calls = $this->hookCalls();
+
+        return $this->ownCallsInTurn($calls)->toolRequestsNewestFirst()->unrefused()
+            ->whereIn('decision', [HookDecision::Allow, HookDecision::Neutral]);
+    }
 
     /**
      * The driver whose launcher runs the run's background processes: its own in its agent's container, else the
@@ -1189,6 +1204,24 @@ final class DriverRun extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * Limits the calls to the current turn and the run's own agent.
+     *
+     * @param  HasMany<DriverRunHookCall, $this>  $calls
+     * @return ModelQuery<DriverRunHookCall>
+     */
+    private function ownCallsInTurn(HasMany $calls): ModelQuery
+    {
+        $turn = $this->turnInHand();
+        $query = $calls->getQuery()->where('turn_id', $turn);
+
+        if ($this->isObserved()) {
+            return $query;
+        }
+
+        return $query->whereNull('native_subagent_key');
+    }
+
+    /**
      * Links a native child that starts to the request for one that waits, as its driver does not say which request
      * started it. Several that wait prove nothing: the finish of the right one then links them. Nothing for a child
      * that started before.
@@ -1354,7 +1387,7 @@ final class DriverRun extends RootModel
             ));
 
         if ($this->working_folder->isEmpty()) {
-            return $changes->all();
+            return $changes->values()->all();
         }
 
         return $changes

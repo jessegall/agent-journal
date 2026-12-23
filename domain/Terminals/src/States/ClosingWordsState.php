@@ -13,12 +13,14 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\RunDeliveries;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -50,12 +52,6 @@ final class ClosingWordsState extends ActorState
     public Option $writtenWords;
 
     /**
-     * Whether the agent answered in the journal with its tool and did no other work since: what it closes with then
-     * only repeats that it answered.
-     */
-    public bool $hasJustAnswered = false;
-
-    /**
      * Whether a user typed what the turn answers; the journal started it otherwise, such as for another agent's message.
      */
     public bool $isTyped = true;
@@ -75,6 +71,7 @@ final class ClosingWordsState extends ActorState
         private readonly ActorResolver $actors,
         private readonly DriverRunStore $runs,
         private readonly AnsweredMessageReader $answered,
+        private readonly RunDeliveries $deliveries,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -89,27 +86,8 @@ final class ClosingWordsState extends ActorState
     public function onPromptSubmitted(HookCall $call): array
     {
         $this->writtenWords = new None();
-        $this->hasJustAnswered = false;
         $this->isTyped = $this->prompts->isTyped(trim((string) $call->promptText()), $this->actorId);
         $this->givenMessageIds = $this->messageIdsGivenBy($call);
-
-        return [];
-    }
-
-    /**
-     * Notes an answer the agent sent with its tool, and work it did after one.
-     *
-     * @param  HookCall  $call
-     * @return list<never>
-     */
-    #[Hook(HookType::ToolFinished, includesSubagents: false)]
-    public function onToolFinished(HookCall $call): array
-    {
-        if ($this->isAnswerInChat($call)) {
-            $this->hasJustAnswered = true;
-        } elseif (! $call->toolType->isAlwaysAllowed()) {
-            $this->hasJustAnswered = false;
-        }
 
         return [];
     }
@@ -137,9 +115,11 @@ final class ClosingWordsState extends ActorState
         foreach (TerminalChat::query()->forAgent($this->actorId)->option() as $chat) {
             $this->writtenWords = new Some($words);
 
-            $body = $this->bodyOf($chat, $words);
+            $subject = InboxSubject::of($chat->inbox_id);
+            $hasJustAnswered = $this->deliveries->hasJustAnswered($subject);
+            $body = $this->bodyOf($chat, $words, $hasJustAnswered);
 
-            if (Option::fromValue($body)->isEmpty() || $this->hasJustAnswered) {
+            if (Option::fromValue($body)->isEmpty()) {
                 $this->closeTurn();
 
                 return;
@@ -233,16 +213,6 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * Whether the agent sent a message in this chat with its tool; one to another agent is none, nor is one that failed.
-     */
-    private function isAnswerInChat(HookCall $call): bool
-    {
-        return TerminalChat::query()->forAgent($this->actorId)->option()
-            ->filter(static fn (TerminalChat $chat): bool => $call->isMessageTo($chat->inbox_id))
-            ->isDefined();
-    }
-
-    /**
      * The question of another agent the turn answers: the last message the journal gave the agent to start the turn when
      * no user typed it, or else the last it read, in an inbox beside its chat, that answers nothing itself.
      *
@@ -303,7 +273,7 @@ final class ClosingWordsState extends ActorState
      * Every text of the turn in its order, the closing words last. What stands in a message already, as someone else wrote
      * in the chat meanwhile, is left out.
      */
-    private function bodyOf(TerminalChat $chat, string $closingWords): string
+    private function bodyOf(TerminalChat $chat, string $closingWords, bool $hasJustAnswered): string
     {
         $texts = $this->run->origin()->map($this->texts->textsOf(...))->getOrElse([]);
 
@@ -311,7 +281,8 @@ final class ClosingWordsState extends ActorState
             ->map($this->texts->unwrittenPartOf(?, $closingWords))
             ->getOrElse($closingWords);
 
-        $isLastTextCut = $texts !== [] && str_starts_with($closing, array_last($texts));
+        $ending = $hasJustAnswered ? '' : $closing;
+        $isLastTextCut = $texts !== [] && str_starts_with($ending, array_last($texts));
 
         if ($isLastTextCut) {
             array_pop($texts);
@@ -319,8 +290,12 @@ final class ClosingWordsState extends ActorState
 
         $lost = $this->lostWordsOf($chat, [...$texts, $closing]);
 
+        if ($hasJustAnswered) {
+            $texts = array_diff($texts, [$closingWords]);
+        }
+
         $filled = array_filter(
-            [$lost, ...$texts, $closing],
+            [$lost, ...$texts, $ending],
             static fn (string $text): bool => Option::fromValue($text)->isDefined(),
         );
 

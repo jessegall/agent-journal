@@ -4,13 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Mcp\JournalServer;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -24,8 +32,10 @@ use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
@@ -94,14 +104,46 @@ final class SubagentStateTest extends EngineTestCase
         $this->assertNotSame($report, $this->stopOf($child, 'The routes are read.')->reason->getOrElse(''));
     }
 
-    public function test_a_subagent_that_reported_may_stop_without_words(): void
+    /**
+     * @param  class-string<Driver>  $driver
+     */
+    #[TestWith([StreamJsonDriver::class])]
+    #[TestWith([AppServerDriver::class])]
+    public function test_a_subagents_tool_report_allows_it_to_stop_and_reaches_the_parent(string $driver): void
     {
-        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $token = DriverRun::hashOf('child-run');
+        $run = $this->dispatch(new CreateDriverRunCommand($child->actorId(), $inboxId, $token, $driver));
+        $this->readBrief($child, $inboxId, $briefId);
 
-        $this->openRun($child, $inboxId);
-        $this->asActor($child, fn (): MessageContract => $this->reply($inboxId, $briefId));
+        $name = new Some('mcp__journal__messages_create');
+        $request = new HookCall('PreToolUse', ['tool_use_id' => 'report'], ToolType::Journal, toolName: $name);
+        $this->dispatch(new RecordHookCallCommand($run->id, $request, HookResponse::neutral()));
+
+        $this->asActor($child, function () use ($run, $inboxId): void {
+            $this->app->make(CurrentRun::class)->enter($run);
+
+            JournalServer::tool(CreateMessageTool::class, [
+                'to' => $inboxId,
+                'body' => 'The routes passed.',
+            ])->assertHasNoErrors();
+        });
 
         $this->assertNotSame(HookDecision::Deny, $this->stopOf($child, '')->decision);
+        $this->assertTrue(DriverRun::query()->findOrFail($run->id)->hasJustAnswered());
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $inboxId,
+            'replies_to_message_id' => $briefId,
+            'body' => 'The routes passed.',
+        ]);
+
+        $this->openRun($parent, '7');
+
+        $first = $this->toolRequestOf($parent)->context->getOrElse('');
+        $next = $this->toolRequestOf($parent)->context->getOrElse('');
+
+        $this->assertStringContainsString('The routes passed.', $first);
+        $this->assertStringNotContainsString('The routes passed.', $next);
     }
 
     public function test_a_question_of_the_subagent_wakes_its_parent_the_answer_the_subagent_and_the_result_the_parent(): void
