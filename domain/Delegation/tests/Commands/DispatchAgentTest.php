@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Tests\Commands;
 
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Support\ProfileAddressExtension;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
@@ -65,5 +70,53 @@ final class DispatchAgentTest extends EngineTestCase
             $receipt->checkout->get()->projectId,
             $receipt->checkout->get()->branch->getOrElse(null),
         ]);
+    }
+
+    public function test_a_subagent_reaches_what_its_own_profile_was_given_and_nothing_of_its_parent(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $server = ['address' => '203.0.113.7', 'port' => 22];
+        $ssh = ['tools' => ['read'], 'canDispatchSubagents' => true, 'addresses' => [$server]];
+
+        $this->dispatch(new AddProfileAgentCommand($this->profile(['access' => $ssh])->id, $host->actorId()));
+
+        $this->assertSame([], $this->annotationsOfChild($host, $runId, ['tools' => ['read']]));
+
+        $this->assertSame(
+            [ContainerStart::OPEN_ADDRESSES_ANNOTATION => '203.0.113.7:22'],
+            $this->annotationsOfChild($host, $runId, $ssh),
+        );
+    }
+
+    /**
+     * What the container of a new subagent is allowed, which the host starts on a profile with the access.
+     *
+     * @param  AgentResource  $host
+     * @param  string  $runId
+     * @param  array<string, mixed>  $access
+     * @return array<string, string>
+     */
+    private function annotationsOfChild(AgentResource $host, string $runId, array $access): array
+    {
+        $profile = $this->profile([
+            'driver' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+            'access' => $access,
+        ]);
+
+        $data = DispatchAgentData::new('Checker', 'Check the server.');
+
+        $this->asActor($host, function () use ($runId, $profile, $data): DispatchedAgentData {
+            $this->app->make(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
+
+            return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
+        });
+
+        $start = new DriverProcessOptions($this->newestSubagentIn('7')->actorId(), 'codex', [], '/projects/scratch');
+        $container = new ContainerStart('agent-image', 'agent', ['sleep']);
+
+        return $this->app->make(ProfileAddressExtension::class)->extend($container, $start)->annotations;
     }
 }

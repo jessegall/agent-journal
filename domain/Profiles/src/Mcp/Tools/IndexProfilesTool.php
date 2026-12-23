@@ -35,6 +35,7 @@ final class IndexProfilesTool extends IndexTool
             'brief' => $record->brief,
             'canDispatchSubagents' => $record->access->canDispatchSubagents,
             'canDispatchNativeSubagents' => $record->access->canDispatchNativeSubagents,
+            'addresses' => $record->access->addressLabels(),
         ];
     }
 

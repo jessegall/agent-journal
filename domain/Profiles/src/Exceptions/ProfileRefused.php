@@ -36,6 +36,35 @@ final class ProfileRefused extends DomainRefusal
     }
 
     /**
+     * Refuses anyone but a user to change which addresses a profile may reach, with where the user does it.
+     *
+     * @param  string  $name
+     * @param  list<string>  $addresses  those that were requested
+     * @return self
+     */
+    public static function addressesOfUser(string $name, array $addresses): self
+    {
+        $requested = implode(', ', $addresses);
+
+        return new self(
+            'profile.addresses_of_user',
+            __('profiles.refused.addresses_of_user', [
+                'name' => $name,
+                'addresses' => $requested,
+            ]),
+            'access.addresses',
+        );
+    }
+
+    /**
+     * Refuses anyone but a user to put a working agent on a profile that may reach addresses.
+     */
+    public static function movedByAgent(string $name): self
+    {
+        return new self('profile.moved_by_agent', __('profiles.refused.moved_by_agent', ['name' => $name]));
+    }
+
+    /**
      * Refuses to move an agent off a profile the journal uses itself.
      */
     public static function agentOfHidden(): self

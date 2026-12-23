@@ -7,6 +7,7 @@ namespace Domain\Profiles\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -17,11 +18,13 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -188,6 +191,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
 
         $profile->fillFromData($data, self::columnValueOf(...));
 
+        $profile->keepAddresses($actor, ProfileAccessData::from([]));
         $profile->setActor($actor);
         $profile->saveWhenValid();
 
@@ -270,17 +274,18 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
      * Changes the profile by the given values and raises its update event. What its agents may use of other parts of the
      * journal stays as it is, unless the change is one of those too.
      */
-    public function updateWith(UpdateProfileData $data, bool $changesGrants): void
+    public function updateWith(Actor $actor, UpdateProfileData $data, bool $changesGrants): void
     {
         $this->assertOffered();
         $this->assertNotShipped();
 
-        $grants = $this->access->grants;
+        $access = $this->access;
 
         $this->fillFromData($data, self::columnValueOf(...));
+        $this->keepAddresses($actor, $access);
 
         if (! $changesGrants) {
-            $this->access = $this->access->withGrants($grants);
+            $this->access = $this->access->withGrants($access->grants);
         }
 
         $this->saveWhenValid();
@@ -332,11 +337,19 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * Puts the agent on the profile; refused for a profile the journal uses itself.
+     * Puts the agent on the profile for the actor; refused for a profile the journal uses itself.
+     *
+     * @param  Actor  $actor
+     * @param  Actor  $agent
+     * @param  Option<DriverRun>  $newestRun  the newest run of the agent; none when it has not started yet
      */
-    public function addAgent(Actor $agent): void
+    public function addAgent(Actor $actor, Actor $agent, Option $newestRun = new None()): void
     {
         $this->assertAgentsCanJoin();
+
+        if ($newestRun->isDefined()) {
+            $this->assertOpenedByUser($actor);
+        }
 
         $this->createAgent($agent);
 
@@ -537,6 +550,16 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
+     * Refuses anyone but a user to put a working agent on a profile with addresses, so no agent opens them for itself.
+     */
+    private function assertOpenedByUser(Actor $actor): void
+    {
+        if ($this->access->addresses !== [] && ! new UserActorType()->includes($actor)) {
+            throw ProfileRefused::movedByAgent($this->name);
+        }
+    }
+
+    /**
      * Refuses to take an agent off a profile the journal uses itself, as the agent works for that part of the journal.
      */
     private function assertAgentsCanLeave(): void
@@ -567,6 +590,18 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
+     * Refuses addresses other than those the profile had, which only a user changes.
+     */
+    private function assertAddressesKept(ProfileAccessData $before): void
+    {
+        $requested = $this->access->addressLabels();
+
+        if ($requested !== [] && $requested !== $before->addressLabels()) {
+            throw ProfileRefused::addressesOfUser($this->name, $requested);
+        }
+    }
+
+    /**
      * Refuses a model or an effort the driver does not have.
      */
     private function assertStarts(): void
@@ -589,6 +624,20 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         }
 
         return null;
+    }
+
+    /**
+     * Keeps the addresses the profile may reach as a user set them, whoever else changes it; other ones are refused.
+     */
+    private function keepAddresses(Actor $actor, ProfileAccessData $before): void
+    {
+        if (new UserActorType()->includes($actor)) {
+            return;
+        }
+
+        $this->assertAddressesKept($before);
+
+        $this->access = $this->access->withAddressesOf($before);
     }
 
     /**

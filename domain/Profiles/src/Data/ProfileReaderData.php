@@ -35,6 +35,7 @@ final class ProfileReaderData extends RecordReaderData
             ->withField(__('profiles.reader_tools'), Str::ucfirst(self::listOf($tools)))
             ->withField(__('profiles.reader_journal_tools'), self::listOf($access->journalTools))
             ->withField(__('profiles.reader_folders'), self::listOf($access->folders))
+            ->withField(__('profiles.reader_addresses'), self::addressesOf($access))
             ->withField(__('profiles.reader_journal_dispatch'), self::switchOf($access->canDispatchSubagents))
             ->withField(__('profiles.reader_native_dispatch'), self::switchOf($access->canDispatchNativeSubagents))
             ->withField(__('profiles.image.label'), self::imageOf($profile))
@@ -84,6 +85,18 @@ final class ProfileReaderData extends RecordReaderData
         }
 
         return implode(', ', $names);
+    }
+
+    /**
+     * The addresses its agents may reach as one line, or that none was added.
+     */
+    private static function addressesOf(ProfileAccessData $access): string
+    {
+        if ($access->addresses === []) {
+            return __('profiles.reader_addresses_none');
+        }
+
+        return implode(', ', $access->addressLabels());
     }
 
     /**

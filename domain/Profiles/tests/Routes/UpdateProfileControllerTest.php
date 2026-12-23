@@ -116,6 +116,21 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->assertEquals(ProfileAccessData::from([]), $this->reread($profile)->access);
     }
 
+    public function test_an_address_with_its_port_is_saved_and_a_private_one_is_refused(): void
+    {
+        $profile = $this->seeded();
+        $server = ['address' => '203.0.113.7', 'port' => 22];
+        $private = ['address' => '10.43.0.10', 'port' => 22];
+
+        $this->change($profile, ['access' => ['addresses' => [$server]]])->assertSessionHasNoErrors();
+        $this->change($profile, ['access' => ['addresses' => [$server, $private]]])
+            ->assertSessionHasErrors('access.addresses.1.address');
+        $this->change($profile, ['access' => ['addresses' => [['address' => '203.0.113.7', 'port' => 70000]]]])
+            ->assertSessionHasErrors('access.addresses.0.port');
+
+        $this->assertSame(['203.0.113.7:22'], $this->reread($profile)->access->addressLabels());
+    }
+
     public function test_the_checks_are_saved_and_a_chain_of_commands_is_refused(): void
     {
         $profile = $this->seeded();

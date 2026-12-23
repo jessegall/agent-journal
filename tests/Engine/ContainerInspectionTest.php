@@ -96,4 +96,34 @@ final class ContainerInspectionTest extends EngineTestCase
         $this->assertTrue($running('sha256:wanted')->matchesImageAndStart($wanted));
         $this->assertFalse($running('sha256:other')->matchesImageAndStart($wanted));
     }
+
+    public function test_a_container_with_other_annotations_is_no_match_and_one_of_docker_does_not_count(): void
+    {
+        $plain = new ContainerStart(image: 'sha256:wanted', name: 'journal-agent-1', command: ['sleep']);
+        $wanted = $plain->withAnnotation('journal.note', 'one')->withDigestLabel();
+
+        $running = static fn (array|null $annotations): ContainerInspection => ContainerInspection::from([
+            'Id' => 'c1',
+            'Image' => 'sha256:wanted',
+            'State' => [
+                'Running' => true,
+                'ExitCode' => 0,
+                'Status' => 'running',
+                'StartedAt' => '2026-12-16T08:00:00Z',
+            ],
+            'Config' => [
+                'Image' => 'sha256:wanted',
+                'Cmd' => ['sleep'],
+                'WorkingDir' => '',
+                'Labels' => $wanted->labels,
+            ],
+            'Mounts' => [],
+            'HostConfig' => ['Annotations' => $annotations],
+        ]);
+
+        $this->assertTrue($running(['journal.note' => 'one', 'docker.own' => 'x'])->matchesImageAndStart($wanted));
+        $this->assertFalse($running(['journal.note' => 'two'])->matchesImageAndStart($wanted));
+        $this->assertFalse($running(null)->matchesImageAndStart($wanted));
+        $this->assertFalse($running(['journal.note' => 'one'])->matchesImageAndStart($plain));
+    }
 }

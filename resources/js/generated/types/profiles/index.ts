@@ -44,12 +44,17 @@ readonly folders: string[],
 readonly canDispatchSubagents: boolean,
 readonly canDispatchNativeSubagents: boolean,
 readonly grants: Record<string, string[]>,
+readonly addresses: ProfileAddressData[],
 };
 export type ProfileActionsData = {
 readonly actions: PageActionData[],
 readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
+};
+export type ProfileAddressData = {
+readonly address: string,
+readonly port: number,
 };
 export type ProfileAgentData = {
 readonly driver: string,

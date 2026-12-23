@@ -19,10 +19,12 @@ use Domain\Profiles\Attributes\PlainFolders;
 use Domain\Profiles\Attributes\ProjectFolders;
 use Illuminate\Container\Container;
 use Illuminate\Support\Arr;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\AcceptedIf;
 
 /**
- * What an agent of the profile may use. An empty list allows everything of its sort.
+ * What an agent of the profile may use. An empty list allows everything of its sort, but an empty list of addresses
+ * opens none.
  */
 final class ProfileAccessData extends JournalData
 {
@@ -33,6 +35,7 @@ final class ProfileAccessData extends JournalData
      * @param  bool  $canDispatchSubagents  whether its agents may start a subagent of the journal
      * @param  bool  $canDispatchNativeSubagents  whether its agents may start a subagent of their own driver, which needs the journal's too
      * @param  array<string, list<string>>  $grants  what it may use of other parts of the journal, by the key of the grant
+     * @param  list<ProfileAddressData>  $addresses  what it may reach besides the web, which only a user changes
      */
     public function __construct(
         public readonly array $tools = [],
@@ -44,6 +47,8 @@ final class ProfileAccessData extends JournalData
         public readonly bool $canDispatchSubagents = false,
         public readonly bool $canDispatchNativeSubagents = false,
         public readonly array $grants = [],
+        #[DataCollectionOf(ProfileAddressData::class)]
+        public readonly array $addresses = [],
     ) {}
 
     /**
@@ -54,14 +59,25 @@ final class ProfileAccessData extends JournalData
      */
     public function withGrants(array $grants): self
     {
-        return new self(
-            $this->tools,
-            $this->journalTools,
-            $this->folders,
-            $this->canDispatchSubagents,
-            $this->canDispatchNativeSubagents,
-            $grants,
-        );
+        return clone ($this, ['grants' => $grants]);
+    }
+
+    /**
+     * The same access with the addresses of the other one.
+     */
+    public function withAddressesOf(self $other): self
+    {
+        return clone ($this, ['addresses' => $other->addresses]);
+    }
+
+    /**
+     * Each address with its port, such as 203.0.113.7:22.
+     *
+     * @return list<string>
+     */
+    public function addressLabels(): array
+    {
+        return array_map(static fn (ProfileAddressData $address): string => $address->label(), $this->addresses);
     }
 
     /**
