@@ -16,11 +16,13 @@ defineOptions({
 
 // ----------[ Composables ]----------
 
-const page = usePage<ChatShowPage & { notes: string[] }>();
+const page = usePage<ChatShowPage & { notes?: string[] }>();
 </script>
 
 <template>
-    <div class="grid h-full grid-cols-[213px_1fr]">
+    <!-- While the package is switched off no notes come along, and the chat stands alone. -->
+    <Chat v-if="!page.props.notes" v-bind="page.props" />
+    <div v-else class="grid h-full grid-cols-[213px_1fr]">
         <ul class="overflow-y-auto border-r border-border p-3" data-notes>
             <li v-for="(note, place) in page.props.notes" :key="place" class="truncate">{{ note }}</li>
         </ul>

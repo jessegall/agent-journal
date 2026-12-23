@@ -30,8 +30,7 @@ final class NotesIndexPageTest extends EngineTestCase
 {
     public function test_a_note_made_with_the_form_shows_on_the_page(): void
     {
-        // The other tests keep a database without the table of this package.
-        $this->artisan('migrate');
+        $this->migrateNotes();
 
         $this->actor();
 
@@ -51,7 +50,7 @@ final class NotesIndexPageTest extends EngineTestCase
 
     public function test_the_domain_the_package_disables_is_gone_until_the_package_is_switched_off(): void
     {
-        $this->artisan('migrate');
+        $this->migrateNotes();
         $this->withExceptionHandling();
 
         $this->actor();
@@ -78,6 +77,14 @@ final class NotesIndexPageTest extends EngineTestCase
     {
         $this->assertSame('Conversations', __('chat.navigation.label.chats'));
         $this->assertSame('Notes', __('test_extension.navigation.label'));
+    }
+
+    /**
+     * Makes the table of the package, which the database of the other tests has not.
+     */
+    private function migrateNotes(): void
+    {
+        $this->artisan('migrate', ['--path' => new TestExtensionDomain()->migrations(), '--realpath' => true]);
     }
 
     /**
