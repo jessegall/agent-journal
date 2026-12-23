@@ -1,0 +1,166 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Jobs;
+
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\Exceptions\CommandsStillRunning;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
+use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ResumeCutOffTurn;
+use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Illuminate\Support\Facades\Queue;
+use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Throwable;
+
+#[Tests(ResumeCutOffTurn::class)]
+final class ResumeCutOffTurnTest extends EngineTestCase
+{
+    use PlaysRecordedReplies;
+    use ResolvesMessages;
+    use SeedsAccounts;
+
+    private Actor $agent;
+
+    private string $inboxId;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $user = $this->actor();
+        $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
+
+        $this->agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $this->inboxId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $this->agent])->id;
+    }
+
+    public function test_the_agent_goes_on_once_with_the_line_that_its_turn_was_cut_off(): void
+    {
+        $run = $this->runCutOff();
+
+        $this->answerTo(__('agents.prompts.cut_off'));
+
+        $this->resume($run);
+        $this->resume($run);
+
+        $this->assertSame(['apple'], $this->replies());
+        $this->assertFalse($run->refresh()->is_to_go_on);
+        $this->assertDatabaseCount('driver_runs', 2);
+    }
+
+    public function test_a_message_that_came_in_meanwhile_comes_in_the_same_turn(): void
+    {
+        $run = $this->runCutOff();
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $this->post("/chats/{$this->inboxId}/messages", ['body' => self::QUESTION])->assertSessionHasNoErrors();
+
+        $messageId = $this->messagesIn($this->inboxId)[0]->id;
+        $shown = self::presented($this->inboxId, $messageId, self::QUESTION);
+
+        $this->answerTo(__('agents.prompts.cut_off')."\n\n{$shown}");
+
+        $this->resume($run);
+
+        $this->app->call([
+            new ReplyToMessage($this->agent->actorId(), $this->inboxId, $messageId),
+            'handle',
+        ]);
+
+        $waiting = MessageFilters::inInbox($this->inboxId)->waitingFor($this->agent);
+
+        $this->assertSame(['apple'], $this->replies());
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findMessages($waiting));
+        $this->assertDatabaseCount('driver_runs', 2);
+    }
+
+    public function test_an_agent_whose_commands_still_run_goes_on_later(): void
+    {
+        $run = $this->runCutOff();
+
+        $this->refuseStartsWith(CommandsStillRunning::named(['the server']));
+
+        $this->resume($run);
+
+        $this->assertSame([], $this->replies());
+        $this->assertTrue($run->refresh()->is_to_go_on);
+    }
+
+    public function test_an_agent_that_cannot_start_says_why_and_waits(): void
+    {
+        $run = $this->runCutOff();
+        $refusal = DriverStartRefused::imageUnavailable();
+
+        $this->refuseStartsWith($refusal);
+
+        $this->resume($run);
+        $this->resume($run);
+
+        $this->assertSame([$refusal->getMessage()], $this->replies());
+        $this->assertFalse($run->refresh()->is_to_go_on);
+    }
+
+    /**
+     * A turn of the agent in the chat that was cut off.
+     */
+    private function runCutOff(): DriverRun
+    {
+        $run = $this->workInRun($this->agent, $this->inboxId);
+
+        $this->dispatch(new CutOffDriverRunCommand($run->actor_id, $run->id));
+
+        $this->travel(1)->seconds();
+
+        return $run;
+    }
+
+    /**
+     * Has the recorded driver answer this prompt.
+     */
+    private function answerTo(string $prompt): void
+    {
+        $this->app->instance(DriverLauncher::class, $this->driverShowing(self::RECORDING, self::QUESTION, $prompt));
+    }
+
+    /**
+     * Has every start of a driver be refused.
+     */
+    private function refuseStartsWith(Throwable $refusal): void
+    {
+        $this->mock(DriverLauncher::class)->shouldIgnoreMissing()->shouldReceive('stepsOf')->andThrow($refusal);
+    }
+
+    /**
+     * Runs the job that goes on with the run.
+     */
+    private function resume(DriverRun $run): void
+    {
+        $this->app->call([new ResumeCutOffTurn($run->id), 'handle']);
+    }
+
+    /**
+     * What the agent wrote in the chat.
+     *
+     * @return list<string>
+     */
+    private function replies(): array
+    {
+        return $this->bodiesWrittenBy($this->inboxId, $this->agent->actorId());
+    }
+}

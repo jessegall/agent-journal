@@ -120,7 +120,7 @@ final class TerminalDriverTest extends EngineTestCase
         $this->assertSame(self::SESSION, $run->sessionId());
     }
 
-    public function test_a_driver_that_exits_before_its_stop_hook_fails_the_turn(): void
+    public function test_a_driver_that_exits_before_its_stop_hook_reports_no_end_of_the_turn(): void
     {
         $launcher = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-terminal-exited.jsonl'));
         $events = new EventRecorder();
@@ -128,7 +128,7 @@ final class TerminalDriverTest extends EngineTestCase
 
         $run->send('/exit', PromptDelivery::unfollowed());
 
-        $this->assertSame([DriverOutputType::TurnFailed], $events->turnEnds);
+        $this->assertSame([], $events->turnEnds);
         $this->assertTrue($launcher->terminals[0]->isClosed);
     }
 

@@ -91,6 +91,11 @@ final class TurnCollector implements DriverListener
     private bool $isCompleted = false;
 
     /**
+     * Whether the driver took the prompt.
+     */
+    private bool $hasPrompt = false;
+
+    /**
      * The run the turn works in, once it is opened.
      *
      * @var Option<RunOrigin>
@@ -127,6 +132,22 @@ final class TurnCollector implements DriverListener
         $this->hasEnded = true;
         $this->finalText = $output->text;
         $this->isCompleted = $output->type->is(DriverOutputType::TurnCompleted);
+    }
+
+    /**
+     * Notes that the driver took the prompt.
+     */
+    public function takePrompt(): void
+    {
+        $this->hasPrompt = true;
+    }
+
+    /**
+     * Whether the driver took the prompt and has not reported how its turn ended.
+     */
+    public function isInTurn(): bool
+    {
+        return $this->hasPrompt && ! $this->hasEnded;
     }
 
     /**

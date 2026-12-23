@@ -28,9 +28,10 @@ use Illuminate\Queue\Attributes\Tries;
 use Throwable;
 
 /**
- * An agent's turn on the messages that wait for it in an inbox, with its reply to the newest of them.
+ * An agent's turn on the messages that wait for it in an inbox, with its reply to the newest of them. One whose worker was
+ * gone before the agent took its message runs again, as it does nothing once the message was taken.
  */
-#[Connection(TurnQueue::CONNECTION), Tries(1)]
+#[Connection(TurnQueue::CONNECTION), Tries(3)]
 final readonly class ReplyToMessage implements Job, ShouldQueue
 {
     /**

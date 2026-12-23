@@ -41,9 +41,8 @@ final class PrintRun extends OneShotRun
         $lines = [...self::linesOf($connection)];
         $response = implode("\n", $lines);
 
+        // A call that ended without an answer reports no end of its turn.
         if (Option::fromValue($response)->isEmpty()) {
-            $this->deliver(DriverOutputType::TurnFailed);
-
             return;
         }
 

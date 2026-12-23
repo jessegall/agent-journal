@@ -42,7 +42,9 @@ use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestComman
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\LeaveCutOffRun\LeaveCutOffRunCommand;
 use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
@@ -226,6 +228,8 @@ final class CoreClassRegistry
         OpenObservedRunCommand::class,
         CreateDriverRunCommand::class,
         EndDriverRunCommand::class,
+        CutOffDriverRunCommand::class,
+        LeaveCutOffRunCommand::class,
         ComparePublicationCommand::class,
         DeleteScratchVolumeCommand::class,
         ReserveScratchVolumeCommand::class,

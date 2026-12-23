@@ -38,6 +38,7 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
@@ -78,6 +79,8 @@ use Override;
  * @property DriverRunType $type
  * @property ClearableOption<string> $working_folder
  * @property bool $is_stop_requested
+ * @property int $times_cut_off
+ * @property bool $is_to_go_on
  * @property ClearableOption<DriverImageData> $driver_image
  * @property ClearableOption<string> $current_turn_id
  * @property ClearableOption<int> $context_percent
@@ -129,6 +132,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
+ * @method static \App\Engine\Domains\ModelQuery<static> toGoOn()
  * @method static \App\Engine\Domains\ModelQuery<static> withHookCall(string $hookCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> withSubjects(list<string> $subjects)
@@ -188,9 +192,16 @@ final class DriverRun extends RootModel
      */
     private const int SILENT_TURN_MINUTES = 3;
 
+    /**
+     * After how many turns in a row that were cut off the agent waits for its user.
+     */
+    private const int MOST_CUT_OFFS = 3;
+
     protected $attributes = [
         'is_ended' => false,
         'is_stop_requested' => false,
+        'times_cut_off' => 0,
+        'is_to_go_on' => false,
     ];
 
     /**
@@ -209,6 +220,8 @@ final class DriverRun extends RootModel
             'driver' => DriverCast::class,
             'is_ended' => 'boolean',
             'is_stop_requested' => 'boolean',
+            'times_cut_off' => 'integer',
+            'is_to_go_on' => 'boolean',
             'reused_token_hash' => ClearableOption::class,
             'current_turn_id' => ClearableOption::class,
             'working_folder' => ClearableOption::class,
@@ -382,6 +395,39 @@ final class DriverRun extends RootModel
         $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
 
         $this->observedRuns()->notEnded()->get()->each(static fn (self $run) => $run->end());
+    }
+
+    /**
+     * Ends the run in the middle of its turn, whose agent goes on by itself unless this happened too often in a row. A
+     * turn that somebody stopped, or that the driver ended already, just ends.
+     *
+     * @param  Option<int>  $contextPercent
+     * @return void
+     */
+    public function cutOff(Option $contextPercent = new None()): void
+    {
+        if (! $this->isActive() || $this->hasDriverStopped()) {
+            $this->end($contextPercent);
+
+            return;
+        }
+
+        $this->times_cut_off = $this->timesCutOffBefore() + 1;
+        $this->is_to_go_on = $this->times_cut_off < self::MOST_CUT_OFFS;
+
+        $this->end($contextPercent);
+
+        $this->raise(new DriverRunCutOff($this->id, $this->actor_id, $this->subject, $this->is_to_go_on));
+    }
+
+    /**
+     * Has nothing go on with the run any more, as its agent works again or cannot.
+     */
+    public function leaveCutOff(): void
+    {
+        $this->is_to_go_on = false;
+
+        $this->save();
     }
 
     /**
@@ -792,6 +838,38 @@ final class DriverRun extends RootModel
     public function imageForSession(Actor $actor, string $driver): Option
     {
         return $this->driver_image->filter(fn (): bool => $this->isActorsOpenRun($actor, $driver));
+    }
+
+    /**
+     * The provider's own id of the conversation the run works in, as its first hook call named it.
+     *
+     * @return Option<string>
+     */
+    public function providerSessionId(): Option
+    {
+        return $this->hookCalls()->oldest('number')->option()
+            ->flatMap(static fn (DriverRunHookCall $first): Option => $first->asResource()->providerSessionId());
+    }
+
+    /**
+     * How many turns of the agent on the same subject were cut off in a row just before this one.
+     */
+    private function timesCutOffBefore(): int
+    {
+        return self::query()->forOrigin($this->actor_id, $this->subject)
+            ->whereKeyNot($this->id)
+            ->newestFirst()
+            ->option()
+            ->map(static fn (self $previous): int => $previous->times_cut_off)
+            ->getOrElse(0);
+    }
+
+    /**
+     * Whether the driver ended its turn and the journal let it, so only its last words were lost.
+     */
+    private function hasDriverStopped(): bool
+    {
+        return $this->firstNewestTurnBound()->filterNot(self::opensTurn(...))->isDefined();
     }
 
     /**
@@ -1825,6 +1903,17 @@ final class DriverRun extends RootModel
     protected function openTurnsStartedBefore(Builder $query, CarbonInterface $started): void
     {
         $query->notEnded()->where('type', DriverRunType::Turn)->where('created_at', '<', $started);
+    }
+
+    /**
+     * Limits the runs to those that were cut off and whose agent still has to go on, the oldest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function toGoOn(Builder $query): void
+    {
+        $query->where('is_to_go_on', true)->oldest('id');
     }
 
     /**

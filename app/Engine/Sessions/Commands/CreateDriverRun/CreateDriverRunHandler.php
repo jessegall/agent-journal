@@ -21,8 +21,9 @@ final readonly class CreateDriverRunHandler extends CommandHandler
 
     /**
      * Creates the driver run for the actor, in the period of work that is open on what it works for, and ends the runs
-     * it still had open there: the driver that connects last is the one that works. Two starts of the actor wait for
-     * each other, so they never leave two.
+     * it still had open there: the driver that connects last is the one that works. A turn that was cut off there goes on
+     * with this run, so nothing starts another for it. Two starts of the actor wait for each other, so they never leave
+     * two.
      */
     public function handle(CreateDriverRunCommand $command, Actor $actor): DriverRun
     {
@@ -31,6 +32,7 @@ final readonly class CreateDriverRunHandler extends CommandHandler
         $subject = $this->subjects->subjectOf($command->recordId);
 
         $this->endOpenRunsOn($subject, $command->actorId);
+        $this->leaveCutOffRunsOn($subject, $command->actorId);
 
         $data = new CreateDriverRunData(
             subject: $subject,
@@ -54,6 +56,16 @@ final readonly class CreateDriverRunHandler extends CommandHandler
 
         foreach ($open->lockForUpdate()->get() as $run) {
             $run->end();
+        }
+    }
+
+    /**
+     * Has nothing else go on with the runs of the actor on the subject that were cut off.
+     */
+    private function leaveCutOffRunsOn(string $subject, string $actorId): void
+    {
+        foreach (DriverRun::query()->forOrigin($actorId, $subject)->toGoOn()->lockForUpdate()->get() as $run) {
+            $run->leaveCutOff();
         }
     }
 }

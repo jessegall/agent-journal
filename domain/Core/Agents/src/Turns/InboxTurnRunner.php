@@ -140,7 +140,8 @@ final readonly class InboxTurnRunner
      * driver takes the prompt, and its reply is to the newest of them, or for its user when that one answers the agent.
      * A subagent answers what it received last of its parent, and nothing while it only waits for a command. A turn
      * that ends without a reply, such as one that failed, writes nothing; of one that broke off, what the user could
-     * read stays. An agent that is deleted before its driver has the prompt never gets it.
+     * read stays, and the agent goes on in a turn of its own. An agent that is deleted before its driver has the prompt
+     * never gets it.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
@@ -165,9 +166,12 @@ final readonly class InboxTurnRunner
         } catch (AgentGone) {
             return;
         } catch (TurnBrokenOff $broken) {
-            $this->texts->keep($broken->origin);
+            report($broken);
 
-            throw $broken;
+            $this->texts->keep($broken->origin);
+            $this->starts->finish($actorId, $inboxId);
+
+            return;
         }
 
         $this->starts->finish($actorId, $inboxId);

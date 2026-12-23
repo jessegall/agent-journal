@@ -17,6 +17,7 @@ use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
 use App\Engine\Drivers\Events\AgentContainerStarted;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Events\DriverImageBuildFailed;
+use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
@@ -62,11 +63,13 @@ use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
+use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
+use Domain\Core\Agents\Listeners\FollowCutOffTurn;
 use Domain\Core\Agents\Listeners\ForgetClosingText;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
@@ -187,6 +190,7 @@ use Override;
         InterruptQuietSubagents::class,
         NotifySubagentProgress::class,
         FailEachLostStart::class,
+        ResumeCutOffTurns::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRunWork::class,
@@ -262,6 +266,7 @@ final readonly class AgentsDomain implements Domain
             MessageRead::class => [RecordReceivedInstruction::class],
             MessageCreated::class => [RecordAssignmentMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
+            DriverRunCutOff::class => [FollowCutOffTurn::class],
         ];
     }
 

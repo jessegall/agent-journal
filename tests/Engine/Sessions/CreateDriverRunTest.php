@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -89,6 +90,21 @@ final class CreateDriverRunTest extends EngineTestCase
         $this->assertTrue($earlier->refresh()->is_ended);
         $this->assertFalse($elsewhere->refresh()->is_ended);
         $this->assertFalse($newest->is_ended);
+    }
+
+    public function test_a_new_run_goes_on_for_the_one_that_was_cut_off_on_the_same_subject(): void
+    {
+        $actorId = $this->actor()->actorId();
+        $here = $this->runOf($actorId, 'chat');
+        $elsewhere = $this->runOf($actorId, 'other');
+
+        $this->dispatch(new CutOffDriverRunCommand($actorId, $here->id));
+        $this->dispatch(new CutOffDriverRunCommand($actorId, $elsewhere->id));
+
+        $this->runOf($actorId, 'chat');
+
+        $this->assertFalse($here->refresh()->is_to_go_on);
+        $this->assertTrue($elsewhere->refresh()->is_to_go_on);
     }
 
     public function test_the_runs_that_are_open_at_the_update_get_a_scope_and_those_that_ended_do_not(): void

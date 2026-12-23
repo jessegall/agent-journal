@@ -39,6 +39,14 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses going on by itself after too many turns in a row that were cut off.
+     */
+    public static function cutOffTooOften(): self
+    {
+        return new self('agent.cut_off_too_often', __('agents.refused.cut_off_too_often'));
+    }
+
+    /**
      * Refuses deleting an agent a run keeps busy without force.
      */
     public static function busy(string $name, string $reason): self
