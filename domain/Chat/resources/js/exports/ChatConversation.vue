@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm, useHttp } from "@inertiajs/vue3";
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from "vue";
 import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
@@ -21,8 +21,7 @@ import { useDraft } from "../composables/useDraft";
 import { useShownMessage } from "../composables/useShownMessage";
 import { useShownStarts } from "../composables/useShownStarts";
 import { useStartShow } from "../composables/useStartShow";
-import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
-import { keepPictures } from "../sentImages";
+import { useSendQueue } from "../composables/useSendQueue";
 import AgentStarts from "@domain/agents/exports/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -40,7 +39,6 @@ import { open as openedChat } from "@generated/routes/chats";
 import {
     addReaction,
     removeReaction,
-    store as writeChatMessage,
     update as updateMessage,
 } from "@generated/routes/chats/messages";
 import { CAUSE_HEADER, AUTOMATIC } from "@shared/automaticRequests";
@@ -55,33 +53,6 @@ import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowP
  */
 
 // ----------[ Types ]----------
-
-type SentMessage = {
-    key: string;
-    chat: string;
-    body: string;
-    files: File[];
-    replyTo: ChatReplyData | null;
-    revision?: number;
-    isKept?: boolean;
-};
-
-type PendingMessage = Pick<SentMessage, "chat" | "body" | "files" | "replyTo"> & {
-    isUnderReply: boolean;
-};
-
-type MessageValues = {
-    key: string;
-    revision: number;
-    body: string;
-    files: File[];
-    repliesToMessageId: string | null;
-};
-
-type RefusedMessage = {
-    sent: SentMessage;
-    reason: string | null;
-};
 
 type EditedMessage = {
     key: string | null;
@@ -130,25 +101,13 @@ const emit = defineEmits<{
 }>();
 
 const SCROLL_BUFFER = 600;
-const SERVER_FAULT = 500;
-const RETRY_DELAYS = [1000, 3000, 8000];
-const TOO_LARGE = 413;
-const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
 const REPLY_TEXT_LENGTH = 140;
 
 // ----------[ State ]----------
 
 const replyingTo = ref<ChatReplyData | null>(null);
-const pending = ref<PendingMessage | null>(null);
-const refused = shallowRef<RefusedMessage[]>([]);
-const waiting = shallowRef<SentMessage[]>([]);
 const editing = shallowRef<EditedMessage | null>(null);
 const hasNews = ref(false);
-let sending: SentMessage | null = null;
-let givenBody = "";
-let sentEntryId: string | null = null;
-let isAwaited = false;
-let retryTimer: number | null = null;
 let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -156,18 +115,36 @@ const entriesBox = useTemplateRef<HTMLElement>("entriesBox");
 const startsBlock = useTemplateRef<HTMLElement>("startsBlock");
 
 const opening = useHttp({});
-const form = useForm({
-    body: "",
-    repliesToMessageId: null as string | null,
-    files: [] as File[],
-});
-
 // ----------[ Composables ]----------
 
 const { entries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
 const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const activity = useAgentActivity(props);
+const {
+    body: draftBody,
+    files: draftFiles,
+    pending,
+    refused,
+    waitingHere,
+    isProcessing,
+    send,
+    sendAgain,
+    sendUnsent,
+    dropRefused,
+    refusedMessage,
+    sendingEntry,
+    lastUnsent,
+    changeUnsent,
+    resume,
+} = useSendQueue({
+    chatKey: () => props.conversation.key,
+    entries: () => shownEntries.value,
+    changeEntry,
+    editingKey: () => editing.value?.key,
+    hasReply: () => reply.value.length > 0,
+    onSend: () => emit("send"),
+});
 
 const {
     shown: shownStarts,
@@ -222,8 +199,8 @@ const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props
 const suggestedAutomation = computed(() => {
     const choices = props.automationChoices;
 
-    return canDraftAutomation.value && choices && editing.value === null && form.files.length === 0
-        ? suggestionOf(form.body, choices)
+    return canDraftAutomation.value && choices && editing.value === null && draftFiles.value.length === 0
+        ? suggestionOf(draftBody.value, choices)
         : null;
 });
 
@@ -288,9 +265,7 @@ const pendingTimeLine = computed(() => {
     return timeLineOf(sentAt, shownEntries.value.at(-1)?.at, new Date());
 });
 
-const waitingHere = computed(() => waiting.value.filter((message) => message.chat === props.conversation.key));
 const isBlank = computed(() => shownEntries.value.length === 0 && pending.value === null && refused.value.length === 0);
-const newestViewerMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
 
 // ----------[ Watchers ]----------
@@ -305,11 +280,10 @@ watch(
     () => composer.value?.focus(),
 );
 
-watch(newestViewerMessageId, forgetPending);
 watch(() => shownEntries.value.at(-1)?.id, noteNews);
 watch(isFollowing, forgetNews);
 watch(cardGroups, joinDone, { immediate: true });
-watch([arrivedIds, () => form.processing], tellOfArrivals);
+watch([arrivedIds, isProcessing], tellOfArrivals);
 watch(isStartAlone, tellOfStartShow, { immediate: true });
 
 // ----------[ Lifecycle ]----------
@@ -321,12 +295,8 @@ useKeptPlace(messageLog, {
     isFollowing,
 });
 
-useDraft(() => props.conversation.key, toRef(form, "body"));
+useDraft(() => props.conversation.key, draftBody);
 onMounted(openChat);
-
-onBeforeUnmount(() => {
-    if (retryTimer !== null) window.clearTimeout(retryTimer);
-});
 
 // ----------[ Methods ]----------
 
@@ -366,47 +336,39 @@ function newestOthersIdOf(): string | undefined {
 function addFiles(files: File[]): void {
     if (!props.conversation.mayWrite) return;
 
-    form.files = [...form.files, ...files];
+    draftFiles.value = [...draftFiles.value, ...files];
     composer.value?.focus();
 }
 
 function writeMessage(): void {
     if (editing.value !== null) return saveChange(editing.value);
 
-    const sent: SentMessage = {
-        key: newMessageKey(),
-        chat: props.conversation.key,
-        body: form.body,
-        files: form.files,
-        replyTo: replyingTo.value,
-    };
-
-    forgetNamed(() => queueMessage(sent));
-    form.body = "";
-    form.files = [];
+    send(replyingTo.value, forgetNamed);
     replyingTo.value = null;
 
     if (isFollowing.value) void followAgain();
 }
 
 function startEdit(entry: ChatEntryData): void {
-    if (isAwaited && sending !== null && entry.id === sentEntryId) return startChange(sending);
+    const message = sendingEntry(entry.id);
+
+    if (message !== undefined) return startChange(message);
 
     fillBox(entry.text, null, (body) => saveEdit(entry, body));
 }
 
-function startChange({ key, body }: SentMessage): void {
+function startChange({ key, body }: { key: string; body: string }): void {
     fillBox(body, key, (changed) => changeUnsent(key, changed));
 }
 
 function fillBox(text: string, key: string | null, save: (body: string) => void): void {
-    editing.value = { key, save, draft: editing.value?.draft ?? form.body };
-    form.body = text;
+    editing.value = { key, save, draft: editing.value?.draft ?? draftBody.value };
+    draftBody.value = text;
     void nextTick(() => composer.value?.focus());
 }
 
 function editLast(): void {
-    const unsent = waitingHere.value.at(-1) ?? messageOnItsWay() ?? refused.value.at(-1)?.sent;
+    const unsent = lastUnsent();
 
     if (unsent !== undefined) return startChange(unsent);
 
@@ -415,22 +377,16 @@ function editLast(): void {
     if (last !== undefined) startEdit(last);
 }
 
-function messageOnItsWay(): SentMessage | undefined {
-    const isHere = sending?.chat === props.conversation.key;
-
-    return sending !== null && isHere && (isAwaited || pending.value !== null) ? sending : undefined;
-}
-
 function saveChange({ save }: EditedMessage): void {
-    save(form.body);
+    save(draftBody.value);
     endEdit();
 }
 
 function endEdit(): void {
-    form.body = editing.value?.draft ?? "";
+    draftBody.value = editing.value?.draft ?? "";
     editing.value = null;
 
-    if (!isAwaited) sendNext();
+    resume();
 }
 
 function saveEdit(entry: ChatEntryData, body: string): void {
@@ -446,184 +402,12 @@ function saveEdit(entry: ChatEntryData, body: string): void {
     });
 }
 
-function changeUnsent(key: string, body: string): void {
-    const change = (message: SentMessage): SentMessage =>
-        message.key === key ? { ...message, body, revision: (message.revision ?? 0) + 1 } : message;
-    const refusedMessage = refused.value.find(({ sent }) => sent.key === key)?.sent;
-
-    if (waiting.value.some((message) => message.key === key)) {
-        waiting.value = waiting.value.map(change);
-        waiting.value.filter((message) => message.key === key).forEach(keep);
-    } else if (refusedMessage !== undefined) {
-        dropRefused(key);
-        queueMessage(change(refusedMessage));
-    } else if (sending !== null) {
-        sending = change(sending);
-        keep(sending);
-        showOnItsWay(sending);
-
-        if (!isAwaited) sendChanged(sending);
-    }
-}
-
-function showOnItsWay({ body }: SentMessage): void {
-    if (pending.value !== null) {
-        pending.value = { ...pending.value, body };
-
-        return;
-    }
-
-    const entry = shownEntries.value.find(({ id }) => id === sentEntryId);
-
-    if (entry !== undefined && entry.text.trim() !== body.trim()) changeEntry(entry.id, { text: body, isEdited: true });
-}
-
-function sendChanged(sent: SentMessage): void {
-    sendMessage({ ...sent, files: [] });
-}
-
-function keep(sent: SentMessage): void {
-    if (sent.files.length === 0) keepUnsent(sent);
-}
-
-function sendAgain(key: string): void {
-    const message = refused.value.find(({ sent }) => sent.key === key);
-
-    if (message === undefined) return;
-
-    dropRefused(key);
-    queueMessage(message.sent);
-}
-
-function dropRefused(key: string): void {
-    refused.value = refused.value.filter(({ sent }) => sent.key !== key);
-}
-
-function queueMessage(sent: SentMessage): void {
-    emit("send");
-
-    keep(sent);
-
-    if (isAwaited) waiting.value = [...waiting.value, sent];
-    else sendMessage(sent);
-}
-
-function sendUnsent(): void {
-    const known = new Set([sending?.key, ...waiting.value.map(({ key }) => key)]);
-
-    for (const message of unsentMessages(props.conversation.key)) {
-        if (!known.has(message.key)) queueMessage({ ...message, files: [], isKept: true });
-    }
-}
-
-function sendNext(): void {
-    const [next, ...others] = waiting.value;
-
-    if (next === undefined || next.key === editing.value?.key) return;
-
-    waiting.value = others;
-    sendMessage(next);
-}
-
-function sendMessage(sent: SentMessage, attempt = 0): void {
-    let isSettled = false;
-    let hasArrived = false;
-
-    takeOnItsWay(sent);
-    form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
-        preserveScroll: true,
-        onSuccess: () => {
-            isSettled = true;
-            hasArrived = true;
-        },
-        onError: (errors: Record<string, string>) => {
-            isSettled = true;
-            refuse(lastWordsOf(sent), Object.values(errors)[0] ?? null);
-        },
-        onHttpException: (response: { status: number }) => {
-            if (response.status < SERVER_FAULT) {
-                isSettled = true;
-                refuse(lastWordsOf(sent), response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
-            }
-
-            return false;
-        },
-        onFinish: () => {
-            if (!isSettled && attempt < RETRY_DELAYS.length) return sendLater(sent, attempt);
-
-            const last = lastWordsOf(sent);
-
-            isAwaited = false;
-
-            if (hasArrived && last.body !== sent.body) return sendChanged(last);
-            if (hasArrived) forgetUnsent(sent);
-            if (!isSettled) refuse(last, null);
-
-            sendNext();
-        },
-    });
-}
-
-function takeOnItsWay(sent: SentMessage): void {
-    if (sending?.key !== sent.key) sentEntryId = shownIdOf(sent);
-
-    sending = sent;
-    givenBody = sent.body;
-    isAwaited = true;
-    retryTimer = null;
-
-    if (sentEntryId !== null) return showOnItsWay(sent);
-
-    pending.value = {
-        chat: sent.chat,
-        body: sent.body,
-        files: sent.files,
-        replyTo: sent.replyTo,
-        isUnderReply: reply.value.length > 0,
-    };
-}
-
-function sendLater(sent: SentMessage, attempt: number): void {
-    retryTimer = window.setTimeout(() => {
-        if (editing.value?.key === sent.key) sendLater(sent, attempt);
-        else sendMessage(lastWordsOf(sent), attempt + 1);
-    }, RETRY_DELAYS[attempt]);
-}
-
-function lastWordsOf(sent: SentMessage): SentMessage {
-    return sending?.key === sent.key ? sending : sent;
-}
-
-function shownIdOf({ isKept, body }: SentMessage): string | null {
-    const last = shownEntries.value.findLast(isViewerMessage);
-
-    return isKept === true && last?.text.trim() === body.trim() ? last.id : null;
-}
-
 function isViewerMessage(entry: ChatEntryData): boolean {
     return entry.isByViewer && entry.type === "message";
 }
 
-function valuesOf(sent: SentMessage): MessageValues {
-    return {
-        key: sent.key,
-        revision: sent.revision ?? 0,
-        body: sent.body,
-        files: sent.files,
-        repliesToMessageId: sent.replyTo?.id ?? null,
-    };
-}
-
-function refuse(sent: SentMessage, reason: string | null): void {
-    forgetUnsent(sent);
-
-    pending.value = null;
-    // Each refused message stays apart, in the order written, with its own reply and files.
-    refused.value = [...refused.value.filter((message) => message.sent.key !== sent.key), { sent, reason }];
-}
-
 function tellOfArrivals(): void {
-    if (form.processing) return;
+    if (isProcessing.value) return;
 
     const arrived = shownEntries.value.filter(({ id }) => arrivedIds.value.has(id) && !toldIds.has(id));
 
@@ -632,25 +416,13 @@ function tellOfArrivals(): void {
     if (arrived.length > 0) emit("arrive", arrived);
 }
 
-function forgetPending(): void {
-    if (pending.value === null) return;
-
-    const { files } = pending.value;
-
-    pending.value = null;
-    sentEntryId = newestViewerMessageId.value ?? null;
-    keepPictures(files, shownEntries.value.find(({ id }) => id === sentEntryId)?.attachments ?? []);
-
-    if (sending !== null && sending.body !== givenBody) showOnItsWay(sending);
-}
-
 function putBackRefused(key: string): void {
-    const message = refused.value.find(({ sent }) => sent.key === key)?.sent;
+    const message = refusedMessage(key);
 
     if (message === undefined) return;
 
-    form.body = form.body === "" ? message.body : `${form.body}\n\n${message.body}`;
-    form.files = [...form.files, ...message.files];
+    draftBody.value = draftBody.value === "" ? message.body : `${draftBody.value}\n\n${message.body}`;
+    draftFiles.value = [...draftFiles.value, ...message.files];
     replyingTo.value = replyingTo.value ?? message.replyTo;
     dropRefused(key);
     void nextTick(() => composer.value?.focus());
@@ -767,7 +539,7 @@ function addQuote(text: string): void {
         .split("\n")
         .map((line) => `> ${line}`)
         .join("\n");
-    form.body = form.body === "" ? `${quoted}\n\n` : `${form.body}\n\n${quoted}\n\n`;
+    draftBody.value = draftBody.value === "" ? `${quoted}\n\n` : `${draftBody.value}\n\n${quoted}\n\n`;
     void nextTick(() => composer.value?.focus());
 }
 
@@ -1113,8 +885,8 @@ defineExpose({
                 />
                 <ChatComposer
                     ref="composer"
-                    v-model="form.body"
-                    v-model:files="form.files"
+                    v-model="draftBody"
+                    v-model:files="draftFiles"
                     :placeholder="conversation.composerPlaceholder"
                     :send-label="conversation.sendLabel"
                     :is-sending="false"

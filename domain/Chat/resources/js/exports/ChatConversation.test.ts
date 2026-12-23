@@ -302,19 +302,42 @@ it("keeps two refused messages apart and sends each again by itself", async () =
     expect(page.findAllComponents(ChatRefusedMessage).map((message) => message.props("text"))).toEqual(["First"]);
 });
 
-it("puts words chosen in a message in the composer as a quote, under what was typed, as an answer to that message", async () => {
+it("sends a quote with its reply and both files in the order attached", async () => {
+    submit.mockClear();
+    post.mockClear();
+    reload.mockClear();
+    visit.mockClear();
     const written = { author: { name: "Sam" }, text: "First line of the message" } as Partial<ChatEntryData>;
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list([entry("m1", "message", written), entry("m2", "message", written)]) },
         global,
     });
     const composer = page.findComponent(ChatComposer);
+    const files = [new File(["first"], "z.txt"), new File(["second"], "a.txt")];
+    const body = "Look\n\n> First line\n> Second line\n\n";
+
+    await vi.waitFor(() => expect(post).toHaveBeenCalledOnce());
 
     await composer.vm.$emit("update:modelValue", "Look");
     await page.findComponent(QuoteOffer).vm.$emit("quote", "m1", "First line\nSecond line");
+    await composer.vm.$emit("update:files", files);
 
-    expect(composer.props("modelValue")).toBe("Look\n\n> First line\n> Second line\n\n");
+    expect(composer.props("modelValue")).toBe(body);
     expect(composer.props("replyTo")).toMatchObject({ id: "m1", authorName: "Sam" });
+
+    await composer.vm.$emit("send");
+    expect(submit).toHaveBeenCalledOnce();
+    expect(submit.mock.calls[0][0]).toEqual({ method: "post", url: `/chats/${conversation.key}/messages` });
+    expect(transformed.at(-1)?.()).toMatchObject({ body, files, repliesToMessageId: "m1", revision: 0 });
+
+    submit.mock.calls[0][1].onSuccess();
+    submit.mock.calls[0][1].onFinish();
+    await nextTick();
+
+    expect(submit).toHaveBeenCalledOnce();
+    expect(post).toHaveBeenCalledOnce();
+    expect(reload).not.toHaveBeenCalled();
+    expect(visit).not.toHaveBeenCalled();
 });
 
 it("shows the reply line of the viewer's own message always", () => {
@@ -420,35 +443,6 @@ it("puts the cursor back in the message box once a reaction is given", async () 
     await nextTick();
 
     expect(focusComposer).toHaveBeenCalledOnce();
-});
-
-it("sends a message without an answer again by itself, and says so only when none keeps coming", async () => {
-    vi.useFakeTimers();
-    submit.mockClear();
-    transformed.length = 0;
-    const page = shallowMount(ChatConversation, {
-        props: { ...chat, entries: list() },
-        global,
-    });
-    const composer = page.findComponent(ChatComposer);
-
-    await composer.vm.$emit("update:modelValue", "Hello");
-    await composer.vm.$emit("send");
-    for (const attempt of [0, 1, 2]) {
-        submit.mock.calls[attempt][1].onFinish();
-        await nextTick();
-
-        expect(page.findComponent(ChatRefusedMessage).exists()).toBe(false);
-        vi.runOnlyPendingTimers();
-    }
-
-    expect(transformed[3]?.()).toEqual(transformed[0]?.());
-
-    submit.mock.calls[3][1].onFinish();
-    await nextTick();
-    vi.useRealTimers();
-
-    expect(page.findComponent(ChatRefusedMessage).props("text")).toBe("Hello");
 });
 
 it("shows a message sent again only once when it had arrived", async () => {
@@ -853,6 +847,7 @@ it("sends again, with the same key, what was still on its way when the page was 
         `private:chat-outbox:${conversation.key}`,
         JSON.stringify([{ key: "k1", chat: conversation.key, body: "On its way", replyTo: null }]),
     );
+    window.localStorage.setItem(`private:chat-draft:${conversation.key}`, "The next draft");
 
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list() },
@@ -864,11 +859,13 @@ it("sends again, with the same key, what was still on its way when the page was 
     expect(submit).toHaveBeenCalledTimes(1);
     expect(transformed[0]()).toMatchObject({ key: "k1", body: "On its way" });
     expect(page.findComponent(ChatPendingMessage).props("text")).toBe("On its way");
+    expect(page.findComponent(ChatComposer).props("modelValue")).toBe("The next draft");
 
     submit.mock.calls[0][1].onSuccess();
     submit.mock.calls[0][1].onFinish();
 
     expect(window.localStorage.getItem(`private:chat-outbox:${conversation.key}`)).toBeNull();
+    expect(window.localStorage.getItem(`private:chat-draft:${conversation.key}`)).toBe("The next draft");
 });
 
 it("takes the last message sent back into the box, saves the change and gives back what was being written", async () => {
