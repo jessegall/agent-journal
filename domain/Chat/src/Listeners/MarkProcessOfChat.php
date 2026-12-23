@@ -18,8 +18,8 @@ use Domain\Chat\Support\MarkPreviewFilter;
 use Domain\Chat\Support\MarkRegistry;
 
 /**
- * Marks a new command in the chat its run works in; nothing for a command of a run of anything else or a chat that is
- * gone.
+ * Marks a new command in the chat its run works in; nothing for a process the agent started beside its work, which has a
+ * card there, for a command of a run of anything else, or for a chat that is gone.
  */
 #[DisplayOnly]
 final readonly class MarkProcessOfChat
@@ -38,6 +38,10 @@ final readonly class MarkProcessOfChat
      */
     public function handle(ProcessCreated $created): void
     {
+        if ($created->isInBackground && ! $created->isOfSubagent) {
+            return;
+        }
+
         foreach ($this->runs->originOfProcess($created->processId) as $origin) {
             $this->delivery->attempt(self::class, fn () => $this->mark($origin, $created->processId));
         }

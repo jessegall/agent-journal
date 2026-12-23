@@ -13,7 +13,8 @@ import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
 import { isReactionGiven, pressReaction } from "../chatReactions";
-import { turnToJoin } from "../components/conversation/turnEntries";
+import { standsInChat, turnToJoin } from "../components/conversation/turnEntries";
+import { useCardPlaces } from "../composables/useCardPlaces";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
 import { useShownMessage } from "../composables/useShownMessage";
@@ -38,9 +39,10 @@ import {
     store as writeChatMessage,
     update as updateMessage,
 } from "@generated/routes/chats/messages";
+import { CAUSE_HEADER, AUTOMATIC } from "@shared/automaticRequests";
 import { useDialog } from "@shared/useDialog";
 import type { AgentStartsData } from "@generated/types/agents";
-import type { ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
+import type { ChatEntryData, ChatReplyData, ChatShowPage, DockItemData } from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the
@@ -184,6 +186,25 @@ const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownT
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
 const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(() => props.conversation.key, scrollToMessage);
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
+
+const {
+    dock: shownDock,
+    places: cardPlaces,
+    joinedIds,
+    startLooking,
+    stopLooking,
+    toggleCard,
+    joinDone,
+} = useCardPlaces({
+    list: messageLog,
+    content: entriesBox,
+    dock: () => props.dock,
+    entries: () => shownEntries.value,
+    isAtEnd,
+    seen: closeSeen,
+    lost: readAgain,
+});
+
 const dialog = useDialog();
 
 // ----------[ Computed ]----------
@@ -224,6 +245,8 @@ const turns = computed(() => {
     return folded;
 });
 
+const cardGroups = computed(() => turns.value.filter(({ entry }) => standsInChat(entry)).map(({ marks }) => marks));
+
 const newestSubagentIds = computed(() => {
     if (!isAtEnd.value) return new Set<string>();
 
@@ -260,6 +283,7 @@ watch(
 );
 
 watch(newestViewerMessageId, forgetPending);
+watch(cardGroups, joinDone, { immediate: true });
 watch([arrivedIds, () => form.processing], tellOfArrivals);
 watch(isStartAlone, tellOfStartShow, { immediate: true });
 
@@ -267,7 +291,7 @@ watch(isStartAlone, tellOfStartShow, { immediate: true });
 
 useKeptPlace(messageLog, {
     rows: "[data-turn]",
-    content: () => shownEntries.value,
+    content: () => [shownEntries.value, joinedIds.value],
     firstKey: () => shownEntries.value[0]?.id,
     isFollowing,
 });
@@ -647,6 +671,22 @@ function readAgain(entry: ChatEntryData): void {
     });
 }
 
+/** Closes the docked card of a record whose end the reader has seen in the chat. */
+function closeSeen({ close }: DockItemData): void {
+    if (!props.conversation.mayWrite || close.href === null) return;
+
+    router.visit(close.href, {
+        method: close.method,
+        only: ["dock"],
+        headers: { [CAUSE_HEADER]: AUTOMATIC },
+        async: true,
+        showProgress: false,
+        preserveScroll: true,
+        preserveState: true,
+        preserveUrl: true,
+    });
+}
+
 function replyTo(entry: ChatEntryData): void {
     replyingTo.value = { id: entry.id, authorName: entry.author.name, text: entry.text.slice(0, REPLY_TEXT_LENGTH) };
     void nextTick(() => composer.value?.focus());
@@ -740,8 +780,13 @@ function isSubagentTurn(index: number): boolean {
 }
 
 async function openAtNewest(): Promise<void> {
+    stopLooking();
     await nextTick();
+    standAtNewest();
+    startLooking();
+}
 
+function standAtNewest(): void {
     if (showNamed()) return;
 
     const firstUnreadKey = props.entries.firstUnreadKey;
@@ -867,6 +912,8 @@ defineExpose({
                                 :subagent-states="subagentStates"
                                 :newest-subagent-ids="newestSubagentIds"
                                 :arrived-ids="arrivedIds"
+                                :card-places="cardPlaces"
+                                @toggle-card="toggleCard"
                                 @read-again="readAgain"
                                 @reply-to="replyTo"
                                 @quote="quote"
@@ -968,7 +1015,7 @@ defineExpose({
                     </SecondaryButton>
                 </div>
             </template>
-            <ChatDock :key="dock.chatKey" :dock="dock" @emptied="composer?.focus()" />
+            <ChatDock :key="shownDock.chatKey" :dock="shownDock" @emptied="composer?.focus()" />
             <template v-if="conversation.mayWrite">
                 <ChatComposer
                     ref="composer"

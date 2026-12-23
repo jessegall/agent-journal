@@ -13,7 +13,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * The one value a card shows beside its title: a text, such as 12 of 30, or how long its record ran, counted on while it
- * runs, in words such as Took :time. Its tone says that the record waits for the viewer or failed.
+ * runs, in words such as Passed · :time. Its tone says that the record is busy, waits for the viewer or failed.
  */
 #[TypeScript]
 final class RecordCardValueData extends JournalData
@@ -54,7 +54,7 @@ final class RecordCardValueData extends JournalData
      */
     public static function running(int $elapsedMs, string $phrase): self
     {
-        return new self(new None(), new Some($elapsedMs), true, new Some($phrase));
+        return new self(new None(), new Some($elapsedMs), true, new Some($phrase), StateTone::Busy);
     }
 
     /**

@@ -49,7 +49,7 @@ final class CommandCardTest extends EngineTestCase
 
         $this->assertInstanceOf(CommandCardData::class, $card);
         $this->assertSame('make', $card->title);
-        $this->assertSame("<b>ok</b>\n", $card->output->get());
+        $this->assertSame('<b>ok</b>', $card->output->get());
         $this->assertSame(RecordCardStatus::Ended, $card->status);
         $this->assertSame(route(ChildScreen::of(ChatTerminalPage::class)->route, ['inbox' => $chatId]), $card->href);
 
@@ -59,6 +59,20 @@ final class CommandCardTest extends EngineTestCase
         ]);
 
         $this->assertFalse($card->value?->isCounting);
+    }
+
+    public function test_a_command_shows_only_the_last_hundred_lines_of_a_long_output(): void
+    {
+        $chatId = $this->workingChat();
+        $run = $this->workInRun($this->current()->actor(), $chatId);
+        $process = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
+
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, implode("\n", range(1, 150)))));
+
+        $lines = explode("\n", $this->cardOfProcess($process->id)->output->get());
+
+        $this->assertSame(['51', '150'], [$lines[0], end($lines)]);
+        $this->assertCount(100, $lines);
     }
 
     public function test_a_failed_command_says_failed_and_a_running_one_counts_its_time(): void
@@ -79,9 +93,10 @@ final class CommandCardTest extends EngineTestCase
         ]);
 
         $this->assertSame(StateTone::Danger, $failedCard->value?->tone);
-        $this->assertSame(__('chat.command_card.failed_after'), $failedCard->value->phrase->get());
+        $this->assertSame(__('chat.command_card.failed', ['code' => 2]), $failedCard->value->phrase->get());
         $this->assertSame(IconStatus::Working, $runningCard->iconStatus->get());
         $this->assertTrue($runningCard->value?->isCounting);
+        $this->assertSame(StateTone::Busy, $runningCard->value->tone);
     }
 
     public function test_a_background_command_that_runs_offers_stop_and_one_waited_for_says_when_its_output_shows(): void
@@ -115,13 +130,13 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(IconStatus::Cancelled, $stopped->iconStatus->get());
     }
 
-    public function test_a_queued_command_stays_open_with_its_place_and_can_be_stopped(): void
+    public function test_a_queued_command_stays_open_and_can_be_stopped(): void
     {
         $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
         $card = CommandCardData::ofObservation($queued, '/chats', CarbonImmutable::now());
 
         $this->assertSame(RecordCardStatus::Open, $card->status);
-        $this->assertSame($queued->queuedLabel(), $card->value?->text->get());
+        $this->assertSame(ProcessOutcome::Queued->label(), $card->value?->text->get());
         $this->assertFalse($card->value?->isCounting);
         $this->assertTrue($card->action->isDefined());
     }

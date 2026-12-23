@@ -57,12 +57,14 @@ use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Menus\ChatPinMenu;
 use Domain\Chat\Http\Menus\DockCardMenu;
+use Domain\Chat\Http\Menus\DockedProcessMenuExtension;
 use Domain\Chat\Http\Menus\DockMenuExtension;
 use Domain\Chat\Http\Menus\FileMenu;
 use Domain\Chat\Http\Menus\FloatingCardMenu;
 use Domain\Chat\Http\Menus\MarkMenu;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Menus\PinMenuExtension;
+use Domain\Chat\Http\Menus\ProcessMenuExtension;
 use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Http\Pages\AgentMessagesPage;
 use Domain\Chat\Http\Pages\ChatActivityPage;
@@ -83,7 +85,6 @@ use Domain\Chat\Http\Pages\FilesIndexPage;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
-use Domain\Chat\Listeners\DockBackgroundProcess;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Listeners\GiveChatsToHeir;
 use Domain\Chat\Listeners\LogAgentShellSegment;
@@ -98,6 +99,7 @@ use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
+use Domain\Chat\Listeners\ShowBackgroundProcess;
 use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Marks\SearchMark;
@@ -198,7 +200,9 @@ use Override;
         FloatingCardMenu::class,
         AgentChatMenuExtension::class,
         DockMenuExtension::class,
+        DockedProcessMenuExtension::class,
         PinMenuExtension::class,
+        ProcessMenuExtension::class,
         NewChatLandingWay::class,
         AgentTextFeed::class,
         SearchMark::class,
@@ -257,7 +261,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
             MomentEvent::class => [ShowMoment::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
-            BackgroundProcessCreated::class => [DockBackgroundProcess::class],
+            BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
         ];
     }

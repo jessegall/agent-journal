@@ -419,6 +419,7 @@ readonly contextMenu: MenuReferenceData | null,
 readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
+readonly standsInChat?: boolean,
 };
 export type IntegrationChangeDecisionData = {
 readonly request: CodeBlockData,

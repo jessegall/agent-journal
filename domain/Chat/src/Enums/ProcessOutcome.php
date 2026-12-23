@@ -73,7 +73,7 @@ enum ProcessOutcome: string
     }
 
     /**
-     * The tone the outcome shows in: busy while it runs, good when it ended well, a warning otherwise.
+     * The tone the outcome shows in: busy while it runs, good when it ended well, bad when it failed, a warning otherwise.
      */
     public function tone(): StateTone
     {
@@ -81,12 +81,14 @@ enum ProcessOutcome: string
             self::Queued => StateTone::Waiting,
             self::Running => StateTone::Busy,
             self::Success => StateTone::Good,
-            self::Stopped, self::Finished, self::Failed => StateTone::Warn,
+            self::Stopped, self::Finished => StateTone::Warn,
+            self::Failed => StateTone::Danger,
         };
     }
 
     /**
-     * How long the process ran, as its card shows it: counted on while it runs, and red once it failed.
+     * The outcome with how long the process ran, as its card shows it: counted on while it runs, and red with its exit
+     * code once it failed.
      */
     public function valueOf(ProcessObservation $observation, CarbonInterface $now): RecordCardValueData
     {
@@ -97,13 +99,14 @@ enum ProcessOutcome: string
         $elapsedMs = $observation->elapsedMs($now);
 
         return match ($this) {
-            self::Queued => RecordCardValueData::text($observation->queuedLabel()),
+            self::Queued => RecordCardValueData::text($this->label()),
             self::Running => RecordCardValueData::running($elapsedMs, __('chat.command_card.running')),
-            self::Success, self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.took')),
-            self::Stopped => RecordCardValueData::ended($elapsedMs, __('chat.command_card.stopped_after')),
+            self::Success => RecordCardValueData::ended($elapsedMs, __('chat.command_card.passed')),
+            self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.finished')),
+            self::Stopped => RecordCardValueData::ended($elapsedMs, __('chat.command_card.stopped')),
             self::Failed => RecordCardValueData::ended(
                 $elapsedMs,
-                __('chat.command_card.failed_after'),
+                __('chat.command_card.failed', ['code' => $observation->process->exitCode->get()]),
                 StateTone::Danger,
             ),
         };
