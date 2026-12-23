@@ -10,6 +10,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -69,6 +71,8 @@ final class HeldNoticesState extends ActorState
      * @var Option<string>
      */
     public Option $wakeSentAt;
+
+    public function __construct(private readonly DriverRunStore $runs) {}
 
     /**
      * {@inheritDoc}
@@ -146,7 +150,7 @@ final class HeldNoticesState extends ActorState
 
     /**
      * Starts the driver for the held notices, and again when it did not respond for a while, as the notices stay held
-     * until it does.
+     * until it does. An agent that was stopped starts only for a message.
      *
      * @param  HookCall  $call
      * @return list<ContextLine>
@@ -158,9 +162,13 @@ final class HeldNoticesState extends ActorState
             return [];
         }
 
-        $this->wakeSentAt = new Some(CarbonImmutable::now()->toIso8601String());
-
         $isAboutMessage = array_any(array_keys($this->heldNotices), self::isAboutMessage(...));
+
+        if (! $isAboutMessage && $this->isStopped()) {
+            return [];
+        }
+
+        $this->wakeSentAt = new Some(CarbonImmutable::now()->toIso8601String());
 
         $prompt = $isAboutMessage ? __('agents.prompts.message_waiting') : __('agents.prompts.news_waiting');
 
@@ -270,6 +278,16 @@ final class HeldNoticesState extends ActorState
     private static function isAboutMessage(string $source): bool
     {
         return RecordReference::fromText($source)->isOf(Message::class);
+    }
+
+    /**
+     * Whether someone stopped the agent's last turn, which holds until its next message.
+     */
+    private function isStopped(): bool
+    {
+        return $this->runs->newestRunOf($this->actorId)
+            ->filter(static fn (DriverRun $run): bool => $run->is_stop_requested)
+            ->isDefined();
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -11,6 +12,10 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StackWalk;
@@ -68,10 +73,38 @@ final class HeldNoticesStateTest extends EngineTestCase
     {
         $actorId = $this->agentActor()->actorId();
 
-        $this->dispatch(new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('notice:1', 'Your process ended.')));
+        $this->dispatch(
+            new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('notice:1', 'Your process ended.')),
+        );
 
         $this->assertSame(
             JournalPrompt::of(__('agents.prompts.news_waiting')),
+            $this->wakeOf($actorId)->context->getOrElse(''),
+        );
+    }
+
+    public function test_an_agent_that_was_stopped_wakes_for_a_message_and_for_no_other_news(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+        $token = DriverRun::hashOf('token');
+
+        $run = $this->dispatch(
+            new CreateDriverRunCommand($actorId, 'chat', $token, TerminalDriver::class, DriverRunType::Terminal),
+        );
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+        $this->dispatch(
+            new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('notice:1', 'Your process ended.')),
+        );
+
+        $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
+
+        $this->dispatch(
+            new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('message:7', 'Message 7 waits.')),
+        );
+
+        $this->assertSame(
+            JournalPrompt::of(__('agents.prompts.message_waiting')),
             $this->wakeOf($actorId)->context->getOrElse(''),
         );
     }
