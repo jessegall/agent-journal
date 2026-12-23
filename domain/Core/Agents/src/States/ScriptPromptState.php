@@ -17,16 +17,16 @@ use App\Engine\Shell\Scripts\ScriptRunReader;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
-use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Support\ScriptOrigin;
 use Generator;
 use Override;
 
 /**
- * Holds an agent's first homemade script in each context so it checks for an existing project command.
+ * Reminds an agent once in each context, at its first homemade script, to look for an existing project command.
  */
 #[State(AgentActorType::class, 'agents.own_script', uniqueBy: new Some([]))]
 final class ScriptPromptState extends ActorState
@@ -109,10 +109,10 @@ final class ScriptPromptState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Holds the first shell line that runs a script of the agent's own.
+     * Puts a line beside the first command that runs a script of the agent's own. The command itself runs.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StateResponse|OnDelivery>
+     * @return Generator<mixed, ContextLine|OnDelivery>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
@@ -128,10 +128,8 @@ final class ScriptPromptState extends ActorState
             return;
         }
 
-        $reason = StateResponse::deny($this->promptText());
-
-        yield $reason;
-        yield new OnDelivery(fn (): array => $this->recordPrompt($call), new Some($reason));
+        yield new ContextLine($this->promptText());
+        yield new OnDelivery(fn (): array => $this->recordPrompt($call));
     }
 
     /**
@@ -243,7 +241,7 @@ final class ScriptPromptState extends ActorState
     }
 
     /**
-     * What the agent reads: to look for something that exists first, with the commands the project declares.
+     * What the agent reads: to look for something that exists before its next script, with the commands of the project.
      */
     private function promptText(): string
     {
