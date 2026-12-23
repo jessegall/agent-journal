@@ -10,6 +10,7 @@ use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Database\Query\Expression;
 
 /**
  * Which inboxes to read, and which facts come with them.
@@ -132,7 +133,13 @@ final readonly class InboxFilters extends ResourceFilters
      */
     public function withMembers(): self
     {
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('members'));
+        $members = new Expression(
+            "coalesce(jsonb_agg(to_jsonb(inbox_members) order by inbox_members.id), '[]'::jsonb)",
+        );
+
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query
+            ->withAggregate('members as selected_members', $members)
+            ->withCasts(['selected_members' => 'array']));
     }
 
     /**

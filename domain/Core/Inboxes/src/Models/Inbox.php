@@ -544,6 +544,11 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     #[Override]
     public function asResource(): InboxResource
     {
+        if ($this->hasAttribute('selected_members')) {
+            $members = $this->members()->getQuery()->hydrate($this->getAttribute('selected_members'));
+            $this->setRelation('members', $members);
+        }
+
         return InboxResource::from($this);
     }
 

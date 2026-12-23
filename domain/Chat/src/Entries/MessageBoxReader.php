@@ -10,6 +10,7 @@ use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
 
@@ -40,21 +41,23 @@ final readonly class MessageBoxReader
             return [];
         }
 
+        $subjects = $boxes->pluck('subject')->unique()->values()->all();
         $all = ChatMark::query()
             ->inInbox($boxes->firstOrFail()->inbox_id)
-            ->messageBoxesOf($boxes->pluck('subject')->unique()->values()->all())
+            ->messageBoxesOf($subjects)
             ->orderBy('id')
             ->get()
             ->groupBy('subject');
 
         $read = [];
-        $members = [];
+        $filters = InboxFilters::all()->withMembers()->only($subjects);
+        $inboxes = $this->inboxes->findMany($filters);
 
         foreach ($boxes as $box) {
             $next = $all[$box->subject]->first(static fn (ChatMark $other): bool => $other->id > $box->id);
-            $members[$box->subject] ??= $this->inboxes->memberActorIds($box->subject);
+            $memberIds = $inboxes->get($box->subject)?->memberActorIds() ?? [];
 
-            foreach ($this->boxOf($box, Option::fromValue($next), $members[$box->subject]) as $held) {
+            foreach ($this->boxOf($box, Option::fromValue($next), $memberIds) as $held) {
                 $read[$box->id] = $held;
             }
         }

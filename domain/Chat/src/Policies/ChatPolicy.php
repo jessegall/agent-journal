@@ -8,6 +8,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 
@@ -29,18 +30,39 @@ final readonly class ChatPolicy
      */
     public function view(string $chatId): bool
     {
-        $memberIds = $this->inboxes->memberActorIds($chatId);
+        return $this->visibleAmong([$chatId]) !== [];
+    }
+
+    /**
+     * The existing chats the acting user may view, in the requested order.
+     *
+     * @param  list<string>  $chatIds
+     * @return list<string>
+     */
+    public function visibleAmong(array $chatIds): array
+    {
+        if ($chatIds === []) {
+            return [];
+        }
+
+        $filters = InboxFilters::all()->withMembers()->only($chatIds);
+        $chats = $this->inboxes->findMany($filters);
         $viewer = $this->current->actor();
+        $members = $chats->map(static fn (InboxContract $chat): array => $chat->memberActorIds());
+        $others = $members->filter(
+            static fn (array $ids): bool => $ids !== [] && ! in_array($viewer->actorId(), $ids, true),
+        );
 
-        if ($memberIds === []) {
-            return $this->inboxes->findById($chatId)->isDefined();
+        if ($others->isEmpty() || $this->owners->includes($viewer)) {
+            return $chats->keys()->all();
         }
 
-        if (in_array($viewer->actorId(), $memberIds, true) || $this->owners->includes($viewer)) {
-            return true;
-        }
+        $actorIds = $others->flatten()->unique()->values()->all();
+        $agentFilters = AgentFilters::forActors($actorIds);
+        $agentIds = $this->agents->findMany($agentFilters)->pluck('actorId')->all();
+        $private = $others->filter(static fn (array $ids): bool => array_diff($ids, $agentIds) !== []);
 
-        return $this->agents->findMany(AgentFilters::forActors($memberIds))->count() === count($memberIds);
+        return $chats->except($private->keys()->all())->keys()->all();
     }
 
     /**

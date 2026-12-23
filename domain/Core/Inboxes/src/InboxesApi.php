@@ -45,7 +45,6 @@ use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -87,7 +86,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function exists(string $inboxId): bool
     {
-        return Inbox::query()->whereKey($inboxId)->exists();
+        return $this->findById($inboxId)->isDefined();
     }
 
     /**
@@ -96,7 +95,9 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function memberActorIds(string $inboxId): array
     {
-        return InboxMember::queryUnder(Inbox::query()->whereKey($inboxId))->pluck('actor_id')->values()->all();
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+
+        return $this->findMany($filters)->get($inboxId)?->memberActorIds() ?? [];
     }
 
     /**

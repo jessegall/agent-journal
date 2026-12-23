@@ -142,6 +142,29 @@ final class InboxFiltersTest extends EngineTestCase
         $this->assertSame([], $found->memberActorIds());
     }
 
+    public function test_an_inbox_batch_with_members_uses_one_query(): void
+    {
+        $actor = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $talk = $inboxes->create(label: 'Talk', members: [$actor]);
+        $empty = $this->inbox('Empty');
+        $filters = InboxFilters::all()->withMembers()->only($talk->id, $empty->id, 'gone');
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $found = $inboxes->findMany($filters);
+
+            $this->assertSame([$talk->id, $empty->id], $found->keys()->all());
+            $this->assertSame([$actor->actorId()], $found[$talk->id]->memberActorIds());
+            $this->assertSame([], $found[$empty->id]->memberActorIds());
+            $this->assertCount(1, DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+        }
+    }
+
     private function inbox(string $label): InboxContract
     {
         return $this->domain(InboxesApi::class)->create(label: $label);

@@ -9,6 +9,7 @@ use App\Engine\Records\Attributes\ForRecord;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Memory\Models\Memory;
 use Override;
 
@@ -27,7 +28,9 @@ final readonly class ChatMemorySource implements ChatRecordSource
     #[Override]
     public function recordIdsIn(string $inboxId): array
     {
-        $memories = Memory::query()->forActors($this->inboxes->memberActorIds($inboxId));
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $members = $this->inboxes->findMany($filters)->get($inboxId)?->memberActorIds() ?? [];
+        $memories = Memory::query()->forActors($members);
 
         return $memories->heaviestFirst()->pluck('id')->all();
     }

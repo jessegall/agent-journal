@@ -72,17 +72,20 @@ final readonly class MarkToolUse
             return;
         }
 
-        $chat = InboxSubject::inboxIdOf($call->subject)->filter($this->inboxes->exists(...));
-        $isToolRequest = $call->isToolRequest();
+        if (! $call->isToolRequest()) {
+            return;
+        }
 
-        foreach ($chat->filter(static fn (): bool => $isToolRequest) as $inboxId) {
+        $inboxId = InboxSubject::inboxIdOf($call->subject);
+
+        foreach ($inboxId->flatMap($this->inboxes->findById(...)) as $inbox) {
             if ($call->decision->is(HookDecision::Deny)) {
-                $this->markRefusal($inboxId, $call, $toolName);
+                $this->markRefusal($inbox->id, $call, $toolName);
             } elseif ($call->loadedSkill->isEmpty() && ! $call->isSubagentRequest && $this->isShownAtRequest(
                 $call,
                 $toolName,
             )) {
-                $this->markRequest($inboxId, $call, $toolName);
+                $this->markRequest($inbox->id, $call, $toolName);
             }
         }
     }

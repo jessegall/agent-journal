@@ -9,7 +9,6 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Data\DockItemData;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Policies\ChatPolicy;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\Request;
 use Override;
 
@@ -29,7 +28,6 @@ final readonly class FloatingDockItemsResolver implements PageResolver
     public function __construct(
         private Request $request,
         private DockItemCardReader $itemCards,
-        private InboxesApi $inboxes,
         private ChatPolicy $policy,
     ) {}
 
@@ -41,17 +39,12 @@ final readonly class FloatingDockItemsResolver implements PageResolver
     {
         $namedIds = $this->namedIds();
         $named = array_slice($namedIds, 0, DockItem::OPEN_CARD_LIMIT);
-        $items = DockItem::query()->whereKey($named)->open()->oldest('id')->get()->filter($this->isOpenToViewer(...));
+        $items = DockItem::query()->whereKey($named)->open()->oldest('id')->get();
+        $inboxIds = $items->pluck('inbox_id')->unique()->values()->all();
+        $visible = $this->policy->visibleAmong($inboxIds);
+        $shown = $items->whereInStrict('inbox_id', $visible);
 
-        return $this->itemCards->itemsOf($items->values()->all());
-    }
-
-    /**
-     * Whether the viewer may see the chat the item is docked in.
-     */
-    private function isOpenToViewer(DockItem $item): bool
-    {
-        return $this->policy->view($item->inbox_id);
+        return $this->itemCards->itemsOf($shown->values()->all());
     }
 
     /**

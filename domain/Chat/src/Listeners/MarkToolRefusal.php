@@ -34,12 +34,17 @@ final readonly class MarkToolRefusal
     public function handle(ToolRefused $refused): void
     {
         $isSuppressed = $this->toolMarks->markNamed($refused->toolName)->filterNot(self::isRequest(...))->isDefined();
-        $chat = InboxSubject::inboxIdOf($refused->origin->subject)->filter($this->inboxes->exists(...));
 
-        foreach ($chat->filter(static fn (): bool => $isSuppressed) as $inboxId) {
+        if (! $isSuppressed) {
+            return;
+        }
+
+        $inboxId = InboxSubject::inboxIdOf($refused->origin->subject);
+
+        foreach ($inboxId->flatMap($this->inboxes->findById(...)) as $inbox) {
             $data = CreateChatMarkData::refusalOf($refused->toolName);
 
-            $this->commands->dispatch(new CreateChatMarkCommand($inboxId, $data));
+            $this->commands->dispatch(new CreateChatMarkCommand($inbox->id, $data));
         }
     }
 

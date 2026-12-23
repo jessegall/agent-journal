@@ -19,6 +19,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -42,7 +43,7 @@ final readonly class BoxAgentMessage
      */
     public function handle(MessageCreated $created): void
     {
-        $memberIds = $this->inboxes->memberActorIds($created->inboxId);
+        $memberIds = $this->membersIn($created->inboxId);
 
         if (count($memberIds) < 2 || new UserActorType()->includesAnyOf($memberIds) || $this->isShownAsSubagent($created->inboxId)) {
             return;
@@ -114,7 +115,7 @@ final readonly class BoxAgentMessage
 
         $working = $this->currentInbox->id()
             ->filter(
-                fn (string $inboxId): bool => $isWriter && new UserActorType()->includesAnyOf($this->inboxes->memberActorIds($inboxId)),
+                fn (string $id): bool => $isWriter && new UserActorType()->includesAnyOf($this->membersIn($id)),
             );
 
         if ($working->isDefined()) {
@@ -128,6 +129,19 @@ final readonly class BoxAgentMessage
         }
 
         return $this->userChat->of($agent);
+    }
+
+    /**
+     * The actors in the chat. An inbox that is gone has no members.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function membersIn(string $inboxId): array
+    {
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+
+        return $this->inboxes->findMany($filters)->get($inboxId)?->memberActorIds() ?? [];
     }
 
     /**

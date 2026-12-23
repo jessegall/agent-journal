@@ -12,7 +12,9 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 
 /**
  * Reads what the agents of an inbox do now: one that works, or a subagent that is done.
@@ -78,13 +80,10 @@ final readonly class AgentMessageStateReader
      */
     private function finishedAmong(array $inboxIds): array
     {
-        $members = [];
-
-        foreach ($inboxIds as $inboxId) {
-            $members[$inboxId] = $this->inboxes->memberActorIds($inboxId);
-        }
-
-        $actorIds = array_values(array_unique(array_merge([], ...array_values($members))));
+        $filters = InboxFilters::all()->withMembers()->only($inboxIds);
+        $members = $this->inboxes->findMany($filters)
+            ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds());
+        $actorIds = $members->flatten()->unique()->values()->all();
 
         if ($actorIds === []) {
             return [];
@@ -102,7 +101,7 @@ final readonly class AgentMessageStateReader
 
         return array_values(array_filter(
             $inboxIds,
-            static fn (string $inboxId): bool => array_intersect($members[$inboxId], $finishedActorIds) !== [],
+            static fn (string $inboxId): bool => array_intersect($members->get($inboxId, []), $finishedActorIds) !== [],
         ));
     }
 }

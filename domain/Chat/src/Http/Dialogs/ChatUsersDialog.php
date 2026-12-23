@@ -14,10 +14,10 @@ use App\Http\Data\ReaderSettingData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Chat\Data\ChatUsersData;
-use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxFilters;
@@ -34,7 +34,6 @@ final readonly class ChatUsersDialog implements PageDialog
     public function __construct(
         private DialogRequest $request,
         private InboxesApi $inboxes,
-        private ChatPolicy $policy,
         private CurrentActor $current,
         private UserReader $users,
     ) {}
@@ -46,14 +45,16 @@ final readonly class ChatUsersDialog implements PageDialog
     public function content(): ChatUsersData
     {
         $chatId = $this->request->recordId();
+        $viewerId = $this->current->actor()->actorId();
+        $filters = InboxFilters::all()->withMembers()->only($chatId);
+        $chat = $this->inboxes->findMany($filters)->get($chatId) ?? throw new NotFoundHttpException();
 
-        if (! $this->policy->write($chatId)) {
+        if ($chat->memberAccessOf($viewerId)->select(InboxAccess::Full)->isEmpty()) {
             throw new NotFoundHttpException();
         }
 
-        $viewerId = $this->current->actor()->actorId();
         $others = array_filter($this->users->all(), static fn (Actor $user): bool => $user->actorId() !== $viewerId);
-        $settings = array_map($this->settingOf($chatId, ?), $others);
+        $settings = array_map($this->settingOf($chat, ?), $others);
 
         return ChatUsersData::from(['users' => array_values($settings)]);
     }
@@ -61,16 +62,16 @@ final readonly class ChatUsersDialog implements PageDialog
     /**
      * The user with what they may do in the chat now, and the other choices.
      */
-    private function settingOf(string $chatId, Actor $user): ReaderSettingData
+    private function settingOf(InboxContract $chat, Actor $user): ReaderSettingData
     {
         $userId = $user->actorId();
-        $isMember = in_array($userId, $this->inboxes->memberActorIds($chatId), true);
-        $mayWrite = $this->inboxes->findMany(InboxFilters::writableBy($user)->only($chatId))->isNotEmpty();
+        $currentAccess = $chat->memberAccessOf($userId);
+        $isMember = $currentAccess->isDefined();
 
         $choices = [self::choiceOf(
             __('chat.users.not_invited'),
             RemoveInboxMemberCommand::class,
-            $chatId,
+            $chat->id,
             ['member' => $userId],
             ! $isMember,
         )];
@@ -79,12 +80,12 @@ final readonly class ChatUsersDialog implements PageDialog
             $choices[] = self::choiceOf(
                 $access->label(),
                 $isMember ? ChangeInboxAccessCommand::class : AddInboxMemberCommand::class,
-                $chatId,
+                $chat->id,
                 [
                     'member' => $userId,
                     'access' => $access->value,
                 ],
-                $isMember && $mayWrite === $access->is(InboxAccess::Full),
+                $currentAccess->select($access)->isDefined(),
             );
         }
 

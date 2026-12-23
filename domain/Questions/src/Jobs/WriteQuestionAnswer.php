@@ -17,6 +17,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Questions\Models\Question;
 
 /**
@@ -54,7 +55,9 @@ final readonly class WriteQuestionAnswer implements Job
 
         foreach ($this->inboxId as $inboxId) {
             $writerId = $current->actor()->actorId();
-            $isMember = in_array($writerId, $inboxes->memberActorIds($inboxId), true);
+            $filters = InboxFilters::all()->withMembers()->only($inboxId);
+            $members = $inboxes->findMany($filters)->get($inboxId)?->memberActorIds() ?? [];
+            $isMember = in_array($writerId, $members, true);
             $writer = $isMember ? new Some($writerId) : $chats->userIn($inboxId);
 
             if ($question->shown_inbox_id->isDefined() || $writer->isEmpty()) {

@@ -20,6 +20,7 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -68,7 +69,10 @@ final readonly class PinMessageLinks
      */
     private function hasUser(string $inboxId): bool
     {
-        return new UserActorType()->includesAnyOf($this->inboxes->memberActorIds($inboxId));
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $members = $this->inboxes->findMany($filters)->get($inboxId)?->memberActorIds() ?? [];
+
+        return new UserActorType()->includesAnyOf($members);
     }
 
     /**

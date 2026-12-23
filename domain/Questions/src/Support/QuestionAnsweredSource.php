@@ -31,7 +31,7 @@ final readonly class QuestionAnsweredSource implements EventSource
         foreach ($event->inboxId as $inboxId) {
             $place = RecordReference::to(Inbox::class, $inboxId);
 
-            if ($this->inboxes->exists($inboxId) && $this->reaches($place, $subject)) {
+            if ($this->inboxes->findById($inboxId)->isDefined() && $this->reaches($place, $subject)) {
                 return [$event->origin->routeIn($place, $subject)];
             }
         }

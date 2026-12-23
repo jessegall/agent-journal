@@ -16,6 +16,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
@@ -75,17 +76,20 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
      */
     private function mayChange(string $inboxId, Actor $user): bool
     {
-        return $this->inboxes->findMany(InboxFilters::writableBy($user)->only($inboxId))->isNotEmpty()
-            || $this->isOfAgentsAlone($inboxId);
-    }
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $chat = $this->inboxes->findMany($filters)->get($inboxId);
 
-    /**
-     * Whether no user is in the chat.
-     */
-    private function isOfAgentsAlone(string $inboxId): bool
-    {
-        $memberIds = $this->inboxes->memberActorIds($inboxId);
+        if ($chat === null) {
+            return false;
+        }
 
-        return $this->agents->findMany(AgentFilters::forActors($memberIds))->count() === count($memberIds);
+        if ($chat->memberAccessOf($user->actorId())->select(InboxAccess::Full)->isDefined()) {
+            return true;
+        }
+
+        $memberIds = $chat->memberActorIds();
+        $agents = AgentFilters::forActors($memberIds);
+
+        return $this->agents->findMany($agents)->count() === count($memberIds);
     }
 }

@@ -35,8 +35,10 @@ final readonly class DockCreatedQuestion implements Job
             ->flatMap(static fn (Question $question): Option => $question->shown_inbox_id)
             ->orElse(InboxSubject::inboxIdOf($this->origin->subject));
 
-        foreach ($inboxId->filter($inboxes->exists(...)) as $inboxId) {
-            $chat->dock($inboxId, RecordReference::to(Question::class, $this->questionId));
+        foreach ($inboxId->flatMap($inboxes->findById(...)) as $inbox) {
+            $record = RecordReference::to(Question::class, $this->questionId);
+
+            $chat->dock($inbox->id, $record);
         }
     }
 }

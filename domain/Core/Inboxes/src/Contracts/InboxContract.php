@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Contracts;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Illuminate\Support\Carbon;
 
 /**
@@ -54,6 +55,16 @@ interface InboxContract extends ApiRecord
      * @throws RelationNotSelected when the members were not selected
      */
     public function joinedAtOf(string $actorId): Option;
+
+    /**
+     * The actor's access as a member. None when the actor is not in the inbox.
+     *
+     * @param  string  $actorId
+     * @return Option<InboxAccess>
+     *
+     * @throws RelationNotSelected when the members were not selected
+     */
+    public function memberAccessOf(string $actorId): Option;
 
     /**
      * The ids of the actors in the inbox.

@@ -16,6 +16,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Documents\Models\Document;
 use Illuminate\Support\Collection;
@@ -65,7 +66,8 @@ final readonly class ChatDocumentSource implements ChatRecordSource
      */
     private function agentsIn(string $inboxId): Collection
     {
-        $memberIds = $this->inboxes->memberActorIds($inboxId);
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $memberIds = $this->inboxes->findMany($filters)->get($inboxId)?->memberActorIds() ?? [];
 
         $subject = InboxSubject::of($inboxId);
         $agents = $this->agents->findMany(AgentFilters::forActors($memberIds));

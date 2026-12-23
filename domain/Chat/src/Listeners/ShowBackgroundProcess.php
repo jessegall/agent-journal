@@ -41,8 +41,10 @@ final readonly class ShowBackgroundProcess
         }
 
         foreach ($this->runs->originOfProcess($created->processId) as $origin) {
-            foreach (InboxSubject::inboxIdOf($origin->subject)->filter($this->inboxes->exists(...)) as $inboxId) {
-                $this->showIn($inboxId, $origin, $created->processId);
+            $inboxId = InboxSubject::inboxIdOf($origin->subject);
+
+            foreach ($inboxId->flatMap($this->inboxes->findById(...)) as $inbox) {
+                $this->showIn($inbox->id, $origin, $created->processId);
             }
         }
     }

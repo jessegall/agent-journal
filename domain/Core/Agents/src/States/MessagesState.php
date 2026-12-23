@@ -25,6 +25,7 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\Events\MessageUpdated;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 
@@ -225,7 +226,10 @@ final class MessagesState extends ActorState
      */
     private function isMemberOf(string $inboxId): bool
     {
-        return in_array($this->actorId, $this->inboxes->memberActorIds($inboxId), true);
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+
+        return $inbox?->memberAccessOf($this->actorId)->isDefined() ?? false;
     }
 
     /**

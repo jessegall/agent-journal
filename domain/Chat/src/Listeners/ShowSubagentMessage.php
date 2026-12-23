@@ -54,7 +54,7 @@ final readonly class ShowSubagentMessage
     private function chatOf(SubagentMessageCreated $created): Option
     {
         return InboxSubject::inboxIdOf($created->subject)
-            ->filter($this->inboxes->exists(...))
+            ->filter(fn (string $id): bool => $this->inboxes->findById($id)->isDefined())
             ->filterNot(fn (string $inboxId): bool => $this->agents->findMany(
                 AgentFilters::givenWorkIn($inboxId),
             )->isNotEmpty())
