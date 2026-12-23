@@ -5,9 +5,9 @@ const STILL_MILLISECONDS = 100;
 
 /**
  * The words chosen in a text with the mouse, touch or the keyboard: once the choice stands still and nothing is pressed,
- * and none while it is empty or runs outside the text.
+ * and none while it is empty or runs outside the text. The caller says in which text the choice stands.
  */
-export function useChosenWords(text: () => HTMLElement | null): {
+export function useChosenWords(textOf: (range: Range) => HTMLElement | null): {
     chosen: Readonly<Ref<Range | null>>;
     letGo: () => void;
 } {
@@ -18,15 +18,9 @@ export function useChosenWords(text: () => HTMLElement | null): {
     function read(): void {
         const selection = window.getSelection();
         const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
-        const element = text();
-        const isInText =
-            range !== null &&
-            !range.collapsed &&
-            element !== null &&
-            element.contains(range.startContainer) &&
-            element.contains(range.endContainer);
+        const text = range === null || range.collapsed ? null : textOf(range);
 
-        chosen.value = isInText ? range.cloneRange() : null;
+        chosen.value = range === null || text === null ? null : wordsWithin(text, range);
     }
 
     function waitForStill(): void {
@@ -67,4 +61,20 @@ export function useChosenWords(text: () => HTMLElement | null): {
     });
 
     return { chosen, letGo };
+}
+
+/**
+ * The choice as far as it stands in the text; none when words outside it are chosen too. Three quick clicks on the last
+ * paragraph choose up to the start of what follows the text, without a word of it.
+ */
+function wordsWithin(text: HTMLElement, range: Range): Range | null {
+    if (!text.contains(range.startContainer)) return null;
+
+    const within = range.cloneRange();
+
+    if (text.contains(range.endContainer)) return within;
+
+    within.setEnd(text, text.childNodes.length);
+
+    return within.toString().trim() === range.toString().trim() ? within : null;
 }
