@@ -12,7 +12,7 @@ use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 
 /**
- * Tells whether an agent is about to start for the first time in a chat, before a worker takes its turn.
+ * Reads whether an agent is about to start for the first time in a chat, before a worker takes its turn.
  */
 final readonly class ExpectedStartReader
 {

@@ -99,7 +99,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     /**
      * The tool Claude finds and loads other tools with, such as those of the journal before it answers there.
      */
-    private const string LOOKUP_TOOL = 'ToolSearch';
+    private const string SEARCH_TOOL = 'ToolSearch';
 
     /**
      * Claude's tools by what they do; Bash may read or write.
@@ -155,9 +155,12 @@ final readonly class HookProtocol extends JsonHookProtocol
         $isMoved = $this->isMovedToBackground($call);
         $stoppedId = $this->stoppedBackgroundId($call);
         $reported = $call->withBackgroundWork($isMoved, $ends, $stoppedId);
-        $isLookup = $call->toolName->select(self::LOOKUP_TOOL)->isDefined();
 
-        return $isLookup ? $reported->asToolLookup() : $reported;
+        if ($call->toolName->select(self::SEARCH_TOOL)->isDefined()) {
+            return $reported->asToolSearch();
+        }
+
+        return $reported;
     }
 
     /**

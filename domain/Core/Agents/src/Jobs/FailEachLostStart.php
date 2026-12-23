@@ -20,7 +20,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
  * Fails each start in a chat that no worker took for two minutes, so the chat comes back with Try again.
  */
 #[RunEvery(1)]
-final class FailLostStarts implements BusMessage, ShouldQueue
+final class FailEachLostStart implements BusMessage, ShouldQueue
 {
     /**
      * How long a start may stand still without a worker, in seconds.
@@ -32,7 +32,7 @@ final class FailLostStarts implements BusMessage, ShouldQueue
      */
     public function handle(WaitingStartFailer $failer, TurnLock $lock, OwnerInboxReader $ownerInboxes): void
     {
-        $failure = new StartFailureData(__('agents.starts.failure.not_taken'));
+        $failure = StartFailureData::from(['reason' => __('agents.starts.failure.not_taken')]);
 
         foreach (AgentStart::query()->withStatus(AgentStartStatus::Running)->get() as $start) {
             if (! self::standsStill($start) || $lock->isTaken($start->actor_id)) {

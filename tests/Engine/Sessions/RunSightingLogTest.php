@@ -9,13 +9,13 @@ use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
-use App\Engine\Sessions\RunSightings;
+use App\Engine\Sessions\RunSightingLog;
 use RuntimeException;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(RunSightings::class)]
-final class RunSightingsTest extends EngineTestCase
+#[EngineTest(RunSightingLog::class)]
+final class RunSightingLogTest extends EngineTestCase
 {
     public function test_a_run_counts_as_seen_from_its_first_call_also_when_that_was_cut_off(): void
     {
@@ -28,10 +28,10 @@ final class RunSightingsTest extends EngineTestCase
             ->postJson('/hooks/claude', ['hook_event_name' => 'SessionStart'])
             ->assertServerError();
 
-        $sightings = $this->app->make(RunSightings::class);
+        $sightings = $this->app->make(RunSightingLog::class);
 
-        $this->assertTrue($sightings->hasSeen($caller));
-        $this->assertFalse($sightings->hasSeen($silent));
+        $this->assertTrue($sightings->hasSeen($caller->id));
+        $this->assertFalse($sightings->hasSeen($silent->id));
     }
 
     /**

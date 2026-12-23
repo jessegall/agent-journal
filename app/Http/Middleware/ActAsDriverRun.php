@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunEntrance;
-use App\Engine\Sessions\RunSightings;
+use App\Engine\Sessions\RunSightingLog;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -33,7 +33,7 @@ final readonly class ActAsDriverRun
     public function __construct(
         private DriverRunStore $runs,
         private RunEntrance $entrance,
-        private RunSightings $sightings,
+        private RunSightingLog $sightings,
     ) {}
 
     /**
@@ -66,7 +66,8 @@ final readonly class ActAsDriverRun
         foreach ($allowed as $found) {
             $request->attributes->set(self::RUN, $found);
 
-            $this->sightings->note($found);
+            $this->sightings->note($found->id);
+
             $this->entrance->enter($found);
 
             return $next($request);

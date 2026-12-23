@@ -56,7 +56,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSubagent()
- * @method static \App\Engine\Domains\ModelQuery<static> beyondAnswerIn(string $subject, list<\App\Engine\Drivers\Enums\ToolType> $workTypes)
+ * @method static \App\Engine\Domains\ModelQuery<static> beyondReplyIn(string $subject, list<\App\Engine\Drivers\Enums\ToolType> $workTypes)
  * @method static \App\Engine\Domains\ModelQuery<static> byAnySubagent()
  * @method static \App\Engine\Domains\ModelQuery<static> bySubagents(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> dispatchingSubagents(list<string> $keys)
@@ -324,6 +324,17 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
+     * Narrows the calls to the requests and finishes of a tool of one of the types.
+     *
+     * @param  Builder<self>  $calls
+     * @param  list<ToolType>  $types
+     */
+    private static function isOfTool(Builder $calls, array $types): void
+    {
+        $calls->toolRequestsAndFinishes()->forToolTypes($types);
+    }
+
+    /**
      * Limits the turns to that of the newest call in the run of the call the query is about.
      */
     private static function newestTurnOfRun(Query\Builder $newest): void
@@ -482,16 +493,11 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      * @param  list<ToolType>  $workTypes
      */
     #[Scope]
-    protected function beyondAnswerIn(Builder $query, string $subject, array $workTypes): void
+    protected function beyondReplyIn(Builder $query, string $subject, array $workTypes): void
     {
-        $query->where(static function (Builder $call) use ($subject, $workTypes): void {
-            $call->where('event', HookType::PromptSubmitted->value)
-                ->orWhere('delivery_subject', '<>', $subject)
-                ->orWhere(static function (Builder $tool) use ($workTypes): void {
-                    $tool->whereIn('event', [HookType::ToolRequested->value, HookType::ToolFinished->value])
-                        ->whereIn('tool_type', $workTypes);
-                });
-        });
+        $query->where(static fn (Builder $call): Builder => $call->where('event', HookType::PromptSubmitted->value)
+            ->orWhere('delivery_subject', '<>', $subject)
+            ->orWhere(self::isOfTool(?, $workTypes)));
     }
 
     /**

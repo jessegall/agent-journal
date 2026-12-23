@@ -86,10 +86,10 @@ final readonly class RunDeliveries
      * @param  RunOrigin  $origin
      * @return list<string>
      */
-    public function wordsClosingAnswer(RunOrigin $origin): array
+    public function wordsClosingReply(RunOrigin $origin): array
     {
         return self::runOf($origin)
-            ->map(static fn (DriverRun $run): array => $run->wordsClosingAnswer())
+            ->map(static fn (DriverRun $run): array => $run->wordsClosingReply())
             ->getOrElse([]);
     }
 

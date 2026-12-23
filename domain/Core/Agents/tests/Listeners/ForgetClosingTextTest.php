@@ -19,14 +19,14 @@ use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunDeliveries;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Listeners\LetGoOfClosingWords;
+use Domain\Core\Agents\Listeners\ForgetClosingText;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(LetGoOfClosingWords::class)]
-final class LetGoOfClosingWordsTest extends EngineTestCase
+#[ListenerTest(ForgetClosingText::class)]
+final class ForgetClosingTextTest extends EngineTestCase
 {
     use SeedsAccounts;
 
@@ -36,7 +36,7 @@ final class LetGoOfClosingWordsTest extends EngineTestCase
     private const string SAMPLE_WORDS = 'I replied in the journal.';
 
     /**
-     * @param  list<ToolType>  $toolsAfterAnswer
+     * @param  list<ToolType>  $toolsAfterReply
      * @param  HookDecision  $decision
      * @param  list<string>  $left
      */
@@ -44,17 +44,17 @@ final class LetGoOfClosingWordsTest extends EngineTestCase
     #[TestWith([[ToolType::Journal, ToolType::Shell], HookDecision::Deny, ['I look once more.', self::SAMPLE_WORDS]])]
     #[TestWith([[], HookDecision::Neutral, ['I look once more.', self::SAMPLE_WORDS]])]
     public function test_only_the_words_of_a_refused_stop_right_after_an_answer_are_let_go(
-        array $toolsAfterAnswer,
+        array $toolsAfterReply,
         HookDecision $decision,
         array $left,
     ): void {
         $texts = $this->app->make(RunTextLog::class);
         $run = $this->startedRun();
-        $answer = $this->record($run, 'PreToolUse', [], ToolType::Journal, 'mcp__journal__messages_create');
+        $reply = $this->record($run, 'PreToolUse', [], ToolType::Journal, 'mcp__journal__messages_create');
 
-        $this->asActor($run->actor_id, fn () => $this->app->make(RunDeliveries::class)->record($answer, $run->subject));
+        $this->asActor($run->actor_id, fn () => $this->app->make(RunDeliveries::class)->record($reply, $run->subject));
 
-        foreach ($toolsAfterAnswer as $type) {
+        foreach ($toolsAfterReply as $type) {
             $this->record($run, 'PreToolUse', [], $type, 'a-tool');
         }
 

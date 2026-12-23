@@ -58,16 +58,16 @@ use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
-use Domain\Core\Agents\Jobs\FailLostStarts;
+use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
+use Domain\Core\Agents\Listeners\ForgetClosingText;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
-use Domain\Core\Agents\Listeners\LetGoOfClosingWords;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
@@ -180,7 +180,7 @@ use Override;
     extensions: [
         TurnDelivery::class,
         NotifySubagentProgress::class,
-        FailLostStarts::class,
+        FailEachLostStart::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRunWork::class,
@@ -244,7 +244,7 @@ final readonly class AgentsDomain implements Domain
                 ObserveNativeSubagent::class,
                 RecordUsageReport::class,
                 FinishStartAtFirstTool::class,
-                LetGoOfClosingWords::class,
+                ForgetClosingText::class,
                 RecordNativeSubagentMessage::class,
             ],
             DriverRunEnded::class => [

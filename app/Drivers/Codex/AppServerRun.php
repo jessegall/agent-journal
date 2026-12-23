@@ -175,7 +175,7 @@ final class AppServerRun extends JsonLinesRun
         }
 
         foreach ($message->finishedThought() as $thought) {
-            if (! $this->hasWords && $thought !== '') {
+            if (! $this->hasWords && Option::fromValue($thought)->isDefined()) {
                 $this->events->addWords($thought);
             }
 

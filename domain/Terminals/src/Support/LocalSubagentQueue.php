@@ -9,7 +9,7 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\RunSightings;
+use App\Engine\Sessions\RunSightingLog;
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Domain\Terminals\Data\TerminalSubagentStartData;
@@ -61,7 +61,7 @@ final readonly class LocalSubagentQueue
         private DriverRunStore $runs,
         private ShellSegmentWriter $segments,
         private UpdateFolder $updates,
-        private RunSightings $sightings,
+        private RunSightingLog $sightings,
     ) {}
 
     /**
@@ -181,7 +181,7 @@ final readonly class LocalSubagentQueue
     private function isAwaited(stdClass $row): bool
     {
         return DriverRun::query()->whereKey($row->run_id)->notEnded()->option()
-            ->filterNot(fn (DriverRun $open): bool => $open->hasReported() || $this->sightings->hasSeen($open))
+            ->filterNot(fn (DriverRun $open): bool => $open->hasReported() || $this->sightings->hasSeen($open->id))
             ->isDefined();
     }
 

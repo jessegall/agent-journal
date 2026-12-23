@@ -9,7 +9,7 @@ use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Sessions\TurnLock;
 use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\AgentStartStatus;
-use Domain\Core\Agents\Jobs\FailLostStarts;
+use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -19,8 +19,8 @@ use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(FailLostStarts::class)]
-final class FailLostStartsTest extends EngineTestCase
+#[Tests(FailEachLostStart::class)]
+final class FailEachLostStartTest extends EngineTestCase
 {
     use SeedsStarts;
 
@@ -42,13 +42,13 @@ final class FailLostStartsTest extends EngineTestCase
 
         $this->travel(110)->seconds();
 
-        $this->check();
+        $this->failLostStarts();
 
         $this->assertSame(AgentStartStatus::Running, $this->startOf($agent)->status);
 
         $this->travel(10)->seconds();
 
-        $this->check();
+        $this->failLostStarts();
 
         $this->assertSame(
             __('agents.starts.failure.not_taken'),
@@ -66,7 +66,7 @@ final class FailLostStartsTest extends EngineTestCase
 
         $this->travel(2)->minutes();
 
-        $this->check();
+        $this->failLostStarts();
 
         $this->startFor($agent, $inboxId, StartObservation::running([StartStep::MakeContainer]));
 
@@ -88,7 +88,7 @@ final class FailLostStartsTest extends EngineTestCase
 
         $this->travel(5)->minutes();
 
-        $this->check();
+        $this->failLostStarts();
 
         $worker->release($held->actorId());
 
@@ -104,7 +104,7 @@ final class FailLostStartsTest extends EngineTestCase
 
         $this->travel(2)->minutes();
 
-        $this->check();
+        $this->failLostStarts();
 
         $this->assertSame(AgentStartStatus::Finished, $this->startOf($agent)->status);
     }
@@ -112,8 +112,8 @@ final class FailLostStartsTest extends EngineTestCase
     /**
      * Looks for lost starts, as the schedule does each minute.
      */
-    private function check(): void
+    private function failLostStarts(): void
     {
-        $this->app->call([new FailLostStarts(), 'handle']);
+        $this->app->call([new FailEachLostStart(), 'handle']);
     }
 }

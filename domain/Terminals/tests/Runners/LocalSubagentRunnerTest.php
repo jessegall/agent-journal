@@ -20,7 +20,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\RunSightings;
+use App\Engine\Sessions\RunSightingLog;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
@@ -502,7 +502,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
         $run = DriverRun::query()->where('actor_id', $child)->sole();
 
-        $this->app->make(RunSightings::class)->note($run);
+        $this->app->make(RunSightingLog::class)->note($run->id);
 
         foreach (range(1, 3) as $poll) {
             $this->travel(31)->seconds();

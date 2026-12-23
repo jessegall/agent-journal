@@ -13,7 +13,7 @@ use App\Engine\Sessions\RunDeliveries;
  * Lets go of the words an agent only closed its answer with, when the journal keeps it working after them: they would
  * stand in the chat beside the answer at its next tool.
  */
-final readonly class LetGoOfClosingWords
+final readonly class ForgetClosingText
 {
     public function __construct(private RunDeliveries $deliveries, private RunTextLog $texts) {}
 
@@ -28,7 +28,7 @@ final readonly class LetGoOfClosingWords
 
         $origin = new RunOrigin($called->runId, $called->actorId, $called->subject);
 
-        foreach ($this->deliveries->wordsClosingAnswer($origin) as $words) {
+        foreach ($this->deliveries->wordsClosingReply($origin) as $words) {
             $this->texts->letGo($origin, $words);
         }
     }
