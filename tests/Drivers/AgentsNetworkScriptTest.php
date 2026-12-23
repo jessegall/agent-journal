@@ -19,6 +19,11 @@ use Tests\Support\EngineTestCase;
 final class AgentsNetworkScriptTest extends EngineTestCase
 {
     /**
+     * The address that hands out a sign-in, which only the user's own machine asks for: no agent in a container may.
+     */
+    private const string MACHINE_SIGN_IN = '/terminal/sessions/login';
+
+    /**
      * The script.
      */
     private const string SCRIPT = 'installer/helm/journal/files/lib/agents-network.sh';
@@ -101,7 +106,8 @@ final class AgentsNetworkScriptTest extends EngineTestCase
 
         $called = collect(Facades\Route::getRoutes()->getRoutes())
             ->filter(static fn (Route $route): bool => in_array(ActAsDriverRun::class, $route->gatherMiddleware(), true))
-            ->map(static fn (Route $route): string => "/{$route->uri()}");
+            ->map(static fn (Route $route): string => "/{$route->uri()}")
+            ->reject(static fn (string $address): bool => $address === self::MACHINE_SIGN_IN);
 
         $this->assertNotEmpty($called);
 
@@ -113,6 +119,7 @@ final class AgentsNetworkScriptTest extends EngineTestCase
         $this->assertSame([], $actual);
 
         $this->assertFalse(array_any($offered, fnmatch(?, '/login')));
+        $this->assertFalse(array_any($offered, fnmatch(?, self::MACHINE_SIGN_IN)));
     }
 
     /**
