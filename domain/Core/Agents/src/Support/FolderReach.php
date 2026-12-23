@@ -7,9 +7,6 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Parsing\Dto\Argument;
-use App\Engine\Shell\Parsing\Dto\CommandSegment;
-use App\Engine\Shell\Parsing\Dto\Redirect;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 
 /**
@@ -132,10 +129,11 @@ final readonly class FolderReach
     public function outsideOf(ShellLine $line): array
     {
         $outside = [];
+        $folders = LineFolderReader::read($line, $this->currentFolder);
 
-        foreach ($line->segments as $segment) {
-            foreach (self::wordsOf($segment) as $word) {
-                foreach ($this->pathIn($word) as $path) {
+        foreach ($line->segments as $index => $segment) {
+            foreach (PathWordReader::read($segment) as $word) {
+                foreach ($this->pathIn($word, $folders[$index]) as $path) {
                     if (! $this->mayReach($path)) {
                         $outside[] = $word;
                     }
@@ -147,33 +145,13 @@ final readonly class FolderReach
     }
 
     /**
-     * The literal words of the segment's arguments and redirect targets.
-     *
-     * @param  CommandSegment  $segment
-     * @return list<string>
-     */
-    private static function wordsOf(CommandSegment $segment): array
-    {
-        $targets = array_map(static fn (Redirect $redirect): Argument => $redirect->target, $segment->redirects);
-
-        $literals = array_map(
-            static fn (Argument $argument): Option => $argument->literal(),
-            [...$segment->arguments, ...$targets],
-        );
-
-        $defined = array_filter($literals, static fn (Option $literal): bool => $literal->isDefined());
-        $words = array_map(static fn (Option $literal): string => $literal->get(), $defined);
-
-        return array_values($words);
-    }
-
-    /**
      * The full path a word names, the value of an option such as --cwd=/x included; none for a word that is no path.
      *
      * @param  string  $word
+     * @param  string  $folder  the folder the command runs in
      * @return Option<string>
      */
-    private function pathIn(string $word): Option
+    private function pathIn(string $word, string $folder): Option
     {
         $value = $word;
 
@@ -181,26 +159,44 @@ final readonly class FolderReach
             $value = substr($word, strpos($word, '=') + 1);
         }
 
-        if ($value === '~' || str_starts_with($value, '~/')) {
-            $path = $this->home().substr($value, 1);
-
-            return new Some(self::normalized($path));
+        if (self::isFromHome($value)) {
+            return new Some($this->wholeOf($value));
         }
 
         $isComputerPath = str_starts_with($value, '/')
             && ($value === '/' || in_array(explode('/', ltrim($value, '/'))[0], self::COMPUTER_ROOTS, true));
 
         if ($isComputerPath) {
-            return new Some(self::normalized($value));
+            return new Some($this->wholeOf($value));
         }
 
         if ($value === '..' || str_starts_with($value, '../') || str_contains($value, '/../')) {
-            $path = "{$this->currentFolder}/{$value}";
+            $path = "{$folder}/{$value}";
 
-            return new Some(self::normalized($path));
+            return new Some($this->wholeOf($path));
         }
 
         return new None();
+    }
+
+    /**
+     * Whether the path starts at the home folder, as ~ does.
+     */
+    private static function isFromHome(string $path): bool
+    {
+        return $path === '~' || str_starts_with($path, '~/');
+    }
+
+    /**
+     * The path with its home folder and its steps up worked out.
+     */
+    private function wholeOf(string $path): string
+    {
+        if (self::isFromHome($path)) {
+            return self::normalized($this->home().substr($path, 1));
+        }
+
+        return self::normalized($path);
     }
 
     /**

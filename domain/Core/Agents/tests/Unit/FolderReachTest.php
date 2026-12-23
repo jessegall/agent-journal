@@ -35,6 +35,14 @@ final class FolderReachTest extends EngineTestCase
             'a cd into another project' => ['cd /Users/ada/projects/other && ls', ['/Users/ada/projects/other']],
             'an option that names a folder outside' => ['rg --cwd=/Users/ada/projects foo', ['--cwd=/Users/ada/projects']],
             'a redirect outside' => ['echo hi > /Users/ada/notes.txt', ['/Users/ada/notes.txt']],
+            'a search from the root for a text' => ['grep -rn foo /', ['/']],
+            'a search from the root behind another program' => ['time find / -name "*.php"', ['/']],
+            'a search outside for a text known when it runs' => ['grep "$text" /Users/ada', ['/Users/ada']],
+            'a file with the texts to look for' => ['grep -f /Users/ada/texts.txt app', ['/Users/ada/texts.txt']],
+            'a step out after a cd that is not far enough' => ['cd app && cat ../../notes.txt', ['../../notes.txt']],
+            'a step out after a cd between parentheses' => ['(cd app/Engine && ls); cat ../notes.txt', ['../notes.txt']],
+            'a step out after a cd inside another command' => ['echo $(cd app; ls) && cat ../notes.txt', ['../notes.txt']],
+            'a step out after a cd home' => ['cd ~/.codex && cat ../notes.txt', ['../notes.txt']],
         ];
     }
 
@@ -51,6 +59,13 @@ final class FolderReachTest extends EngineTestCase
             'a tool cache in the home folder' => ['ls ~/.codex/sessions'],
             'another driver cache in the home folder' => ['ls ~/.claude/projects'],
             'a program by its full path' => ['/usr/bin/env php -v'],
+            'a slash to look for' => ['git status --short | grep -v /'],
+            'a slash to look for behind another program' => ['ls app | xargs grep -c -A 3 /'],
+            'a slash as separator' => ['echo a/b | cut -d / -f 1 | tr / _ | sort --field-separator=/'],
+            'a path to look for' => ['grep -rn "../../Users/ada" app'],
+            'a step up after a cd in the line' => ['cd resources/js/chat && sed -n 1,5p ../deletion/DeleteDialog.vue'],
+            'a step up after two' => ['cd app; cd -P Engine && ls ../../domain'],
+            'a step up between parentheses' => ['(cd app/Engine && ls ../Http)'],
         ];
     }
 
