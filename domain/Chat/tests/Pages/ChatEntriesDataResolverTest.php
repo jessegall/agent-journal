@@ -22,6 +22,7 @@ use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
@@ -29,7 +30,9 @@ use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Models\Question;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
+use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -42,6 +45,17 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      * Enough messages for three pages.
      */
     private const int MESSAGE_COUNT = 2 * ChatEntryPager::PAGE_SIZE + 5;
+
+    /**
+     * Leaves out the search for the records each message names, which runs in the queue and shows on no page here.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([MentionLinker::class]);
+    }
 
     public function test_a_chat_that_is_read_opens_at_its_newest_entries_and_goes_back_page_by_page(): void
     {
