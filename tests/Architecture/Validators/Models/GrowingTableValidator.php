@@ -98,6 +98,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'DriverRun',
             'NativeOccurrence',
             'TerminalChat',
+            'WorkScope',
         ],
         'rows that go by themselves once they are handled' => [
             'ActorFrame',

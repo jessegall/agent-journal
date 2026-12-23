@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Commands;
+
+use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
+use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+
+#[CommandTest(ReportStoppedWorkCommand::class)]
+final class ReportStoppedWorkTest extends EngineTestCase
+{
+    use SeedsAssignments;
+
+    public function test_a_run_reports_once_why_it_stopped_and_not_after_the_subagent_answered(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $workId = AgentAssignment::query()->forInbox($inboxId)->sole()->id;
+        $runId = Str::ulid()->toBase32();
+        $brokenOff = new ReportStoppedWorkCommand($workId, $runId, 'I had to stop.', isInTurn: true);
+        $ended = new ReportStoppedWorkCommand($workId, Str::ulid()->toBase32(), 'I ended.', isInTurn: false);
+
+        $this->dispatch($brokenOff);
+        $this->dispatch($brokenOff);
+        $this->dispatch($ended);
+
+        $answers = $this->domain(InboxesApi::class)->messageHeaders(
+            MessageFilters::inInbox($inboxId)->answering($briefId),
+        );
+
+        $this->assertSame([$child->actorId], $answers->pluck('actorId')->all());
+        $this->assertDatabaseHas('messages', ['body' => 'I had to stop.', 'replies_to_message_id' => $briefId]);
+        $this->assertDatabaseMissing('messages', ['body' => 'I ended.']);
+    }
+}

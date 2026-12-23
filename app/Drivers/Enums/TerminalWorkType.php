@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace App\Drivers\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
+
 /**
  * What a piece of work asks of the waiter beside a terminal.
  */
 enum TerminalWorkType: string
 {
+    use ComparesSelf;
+
     /**
      * To start a process.
      */
