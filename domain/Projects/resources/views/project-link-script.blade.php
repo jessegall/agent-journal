@@ -289,9 +289,20 @@ download_release() {
     [ ! -d "$1/release" ] || return 0
     command -v tar > /dev/null 2>&1 || fail "tar is missing"
     curl -fsSL "$REPOSITORY/archive/refs/heads/$BRANCH.tar.gz" -o "$1/release.tar.gz" ||
+        download_private_release "$1/release.tar.gz" ||
         fail "the journal's release could not be downloaded: check your internet connection and run the line again"
     mkdir "$1/release"
     tar -xzf "$1/release.tar.gz" --strip-components=1 -C "$1/release" || fail "the journal's release could not be unpacked"
+}
+
+# Downloads the release of a journal from a private repository on GitHub, with the key of GitHub's own command here. curl
+# reads the key from a pipe, so it stands in no command line.
+download_private_release() {
+    local key name=${REPOSITORY#https://github.com/}
+    [ "$name" != "$REPOSITORY" ] || return 1
+    key=$(gh auth token 2> /dev/null) || return 1
+    printf 'user = "x-access-token:%s"\n' "$key" |
+        curl -fsSL -K - "https://api.github.com/repos/$name/tarball/$BRANCH" -o "$1"
 }
 
 # Installs the journal's client from its release, downloaded into the private folder; the release brings its own
