@@ -79,6 +79,7 @@ final class SubagentNoticeState extends ActorState
      * @param  SubagentDismissed  $event
      * @return list<never>
      */
+    #[ForActor('parentActorId')]
     public function onSubagentDismissed(SubagentDismissed $event): array
     {
         unset($this->lastNotice[$event->agentId]);
@@ -92,6 +93,7 @@ final class SubagentNoticeState extends ActorState
      * @param  AgentDeleted  $event
      * @return list<never>
      */
+    #[ForActor('parentActorId')]
     public function onAgentDeleted(AgentDeleted $event): array
     {
         unset($this->lastNotice[$event->agentId]);

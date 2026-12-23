@@ -271,15 +271,17 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
             return;
         }
 
-        if ($progress->filter(static fn (SubagentProgress $value): bool => $value->status->isOver())->isEmpty()) {
-            throw AgentRefused::cannotDismiss();
-        }
+        self::assertWorkIsOver($progress);
 
         $this->is_dismissed = true;
 
         $this->save();
 
-        $this->raise(new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name));
+        $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
+
+        $this->raise(
+            new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name, $parentActorId),
+        );
     }
 
     /**
@@ -417,10 +419,13 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public function delete(): bool
     {
         $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
+        $childActorIds = $this->children()->pluck('actor_id')->values()->all();
 
         $deleted = (bool) parent::delete();
 
-        $this->raise(new AgentDeleted($this->id, $this->actor_id, $this->number, $parentActorId));
+        $this->raise(
+            new AgentDeleted($this->id, $this->actor_id, $this->number, $childActorIds, $parentActorId),
+        );
 
         return $deleted;
     }
@@ -765,6 +770,18 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     {
         if ($this->isNative()) {
             throw AgentRefused::observedOnly($this->name);
+        }
+    }
+
+    /**
+     * Refuses to take a subagent out of the lists whose work is not over.
+     *
+     * @param  Option<SubagentProgress>  $progress
+     */
+    private static function assertWorkIsOver(Option $progress): void
+    {
+        if ($progress->filter(static fn (SubagentProgress $value): bool => $value->status->isOver())->isEmpty()) {
+            throw AgentRefused::cannotDismiss();
         }
     }
 

@@ -11,9 +11,16 @@ use App\Engine\Sessions\Dto\RunOrigin;
  */
 final readonly class TurnReplyWritten implements MessageEvent
 {
+    /**
+     * The agent whose turn it was.
+     */
+    public string $writerId;
+
     public function __construct(
         public string $inboxId,
         public RunOrigin $origin,
         public string $messageId,
-    ) {}
+    ) {
+        $this->writerId = $origin->actorId;
+    }
 }

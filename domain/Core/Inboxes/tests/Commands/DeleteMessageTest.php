@@ -27,6 +27,10 @@ final class DeleteMessageTest extends EngineTestCase
         $this->dispatch(new DeleteMessageCommand($inbox->id, $message->id));
 
         $this->assertDatabaseMissing('messages', ['id' => $message->id]);
-        $this->assertRaised(MessageDeleted::class);
+
+        $this->assertRaised(
+            MessageDeleted::class,
+            static fn (MessageDeleted $event): bool => $event->memberActorIds === [$writer->actorId()],
+        );
     }
 }

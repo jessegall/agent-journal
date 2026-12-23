@@ -35,7 +35,10 @@ final class UpdateMessageTest extends EngineTestCase
             'version' => 2,
         ]);
 
-        $this->assertRaised(MessageUpdated::class);
+        $this->assertRaised(
+            MessageUpdated::class,
+            static fn (MessageUpdated $event): bool => $event->memberActorIds === [$writer->actorId()],
+        );
     }
 
     public function test_the_same_text_is_no_new_version(): void

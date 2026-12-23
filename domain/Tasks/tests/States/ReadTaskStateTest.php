@@ -11,10 +11,14 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -79,6 +83,39 @@ final class ReadTaskStateTest extends EngineTestCase
         $this->changeStatus($agent, $next, TaskStatus::Blocked);
 
         $this->assertNotSame(HookDecision::Deny, $this->requestWrite($agent)->decision);
+    }
+
+    public function test_a_task_given_to_another_agent_holds_nothing_for_the_one_that_had_it(): void
+    {
+        $agent = $this->agentActor();
+        $next = $this->nextTaskOf($agent);
+
+        $this->assertTrue($this->hasTaskToRead($agent));
+
+        $holderId = $this->agentActor()->actorId();
+        $command = new AssignTaskCommand($next->id, AssignTaskData::new($holderId));
+
+        $this->asActor($agent, fn (): mixed => $this->dispatch($command));
+
+        $this->assertFalse($this->hasTaskToRead($agent));
+    }
+
+    public function test_a_deleted_task_holds_nothing(): void
+    {
+        $agent = $this->agentActor();
+        $next = $this->nextTaskOf($agent);
+
+        $this->asActor($agent, fn (): mixed => $this->dispatch(new DeleteTaskCommand($next->id)));
+
+        $this->assertFalse($this->hasTaskToRead($agent));
+    }
+
+    /**
+     * Whether the agent still has to read a task.
+     */
+    private function hasTaskToRead(Actor $agent): bool
+    {
+        return ActorFrame::query()->forActor($agent->actorId())->forTypes(['tasks.read'])->exists();
     }
 
     /**

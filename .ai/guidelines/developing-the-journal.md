@@ -225,6 +225,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
         return [new ToolUseCountdown($this, $this->limit(), $refusal)];
     }
 
+    #[ForActor('readerId')]
     public function onSkillRead(SkillRead $event): array
     {
         if ($event->readerId === $this->actorId) {
@@ -258,7 +259,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 5. Use `StartWithHook` when the child must handle this same call, as in `ShellLineState`. Use `OnDelivery` for effects that require the answer to arrive, as in `ValidateChangesState`. Group writes that must succeed together in `AtomicCommandBatch`.
 6. Let every refusal tell the agent what it can do next. Keep reading and answering messages available. Preserve the stop limit and owner notice in `ValidateChangesState`.
 7. Let `ProfileRootState` decide access from the current profile. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of public lists.
-8. When an event names the actor it is about, mark the method that takes it with `#[ForActor('holderId')]`, so it reaches that stack only. Still check that the event is for this state.
+8. Mark each method that takes an event with the property that names who it is about: `#[ForActor('holderId')]` for one actor, `#[ForActor('memberActorIds')]` for a list. Without the mark every actor that holds the state gets it, one command each. When the event names nobody yet, add the ids where it is raised. Still check that the event is for this state.
 9. Test the state on its own, in the owner's `tests/States`: what pushes it, what it answers, and what makes it leave.
 
 ## 10. Give each endpoint a request

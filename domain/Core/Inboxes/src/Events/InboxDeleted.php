@@ -9,7 +9,12 @@ namespace Domain\Core\Inboxes\Events;
  */
 final readonly class InboxDeleted implements InboxEvent
 {
+    /**
+     * @param  string  $inboxId
+     * @param  list<string>  $memberActorIds  the actors that were in the inbox
+     */
     public function __construct(
         public string $inboxId,
+        public array $memberActorIds,
     ) {}
 }

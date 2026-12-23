@@ -12,6 +12,7 @@ use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
@@ -112,6 +113,7 @@ final class ValidateChangesState extends ActorState
      * @param  ShellSegmentStopped  $event
      * @return iterable<never>
      */
+    #[ForActor('actorId')]
     public function onShellSegmentStopped(ShellSegmentStopped $event): iterable
     {
         $isOfActor = $this->segments->actorOf($event->segmentId)->isSameAs(Option::fromValue($this->actorId));
