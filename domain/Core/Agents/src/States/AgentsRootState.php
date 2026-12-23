@@ -40,6 +40,7 @@ use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
 use Domain\Core\Agents\Support\ManifestCommandReader;
+use Domain\Core\Agents\Support\ProcessEndPrompt;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Agents\Support\WalkedAgentReader;
@@ -63,6 +64,7 @@ final class AgentsRootState extends ActorState
         private readonly KnownFrameReader $frames,
         private readonly ManifestCommandReader $manifestCommands,
         private readonly WalkedAgentReader $agents,
+        private readonly ProcessEndPrompt $processEnds,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -287,31 +289,7 @@ final class AgentsRootState extends ActorState
             return;
         }
 
-        $values = [
-            'name' => $event->name,
-            'process' => $event->number->getOrElse($event->processId),
-        ];
-
-        $unfinished = $event->isEndUnknown
-            ? __('agents.prompts.process_unreachable', $values)
-            : __('agents.prompts.process_stopped', $values);
-
-        $ended = $event->exitCode
-            ->map(static fn (int $code): string => __('agents.prompts.process_ended', [
-                ...$values,
-                'code' => $code,
-            ]))
-            ->getOrElse($unfinished);
-
-        $notice = $event->idleMinutes
-            ->filterNot(static fn (): bool => $event->isEndUnknown)
-            ->map(static fn (int $minutes): string => __('agents.prompts.process_idle', [
-                ...$values,
-                'minutes' => $minutes,
-            ]))
-            ->getOrElse($ended);
-
-        yield from $this->noticesIn($event->subject, $notice);
+        yield from $this->noticesIn($event->subject, $this->processEnds->promptOf($event));
     }
 
     /**

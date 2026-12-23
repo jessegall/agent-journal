@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Commands\StopProcess;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
@@ -14,6 +18,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\ExitCodeReader;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
@@ -24,6 +29,7 @@ use Generator;
 final readonly class StopProcessHandler extends CommandHandler
 {
     public function __construct(
+        private CurrentActor $actor,
         private DriverRegistry $drivers,
         private ProcessQueue $queue,
         private ShellSegmentReader $segments,
@@ -40,10 +46,13 @@ final readonly class StopProcessHandler extends CommandHandler
      */
     public function handle(StopProcessCommand $command, Process $process): Generator
     {
-        $withoutOutput = StopProcessData::from();
+        $process->keepStopReason($command->reason, $this->stopperFor($command->reason));
+        $process->keepOutput($command->output);
+
+        $withOutput = StopProcessData::from(['output' => $process->output]);
 
         if ($process->status->is(ProcessStatus::Queued)) {
-            $process->stop($withoutOutput);
+            $process->stop($withOutput);
 
             return $process;
         }
@@ -55,7 +64,10 @@ final readonly class StopProcessHandler extends CommandHandler
         if ($this->isLost($process, [$command->processId, ...$segments->ids()], $launcher)) {
             $output = $launcher->outputOf($process->machineActorId(), $command->processId);
 
-            $process->stop(StopProcessData::fromUnseenEnd($output), isEndUnknown: true);
+            // In a container the stop leaves a trace of all it could not end; what runs at a terminal only its waiter sees.
+            $isEndUnknown = ! $process->worksInAgentContainer();
+
+            $process->stop(StopProcessData::fromUnseenEnd($output), $isEndUnknown);
 
             yield from $this->queue->fill();
 
@@ -83,7 +95,7 @@ final readonly class StopProcessHandler extends CommandHandler
             if ($isEndUnknown) {
                 $process->stop(StopProcessData::fromUnseenEnd($process->output), $isEndUnknown);
             } else {
-                $process->stop($withoutOutput);
+                $process->stop($withOutput);
             }
 
             yield from $this->queue->fill();
@@ -109,6 +121,21 @@ final readonly class StopProcessHandler extends CommandHandler
         yield from $this->queue->fill();
 
         return $process;
+    }
+
+    /**
+     * The actor who requests the stop; none for one the journal decides on itself.
+     *
+     * @param  StopReason  $reason
+     * @return Option<Actor>
+     */
+    private function stopperFor(StopReason $reason): Option
+    {
+        if ($reason->isNot(StopReason::Requested)) {
+            return new None();
+        }
+
+        return $this->actor->acting();
     }
 
     /**

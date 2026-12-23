@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Events;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Enums\StopReason;
 
 /**
  * A process an agent started beside its work ended, or was stopped by someone else.
@@ -22,6 +23,8 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
      * @param  bool  $isEndUnknown  whether its program could not be reached, so nobody knows that it ended
      * @param  Option<int>  $number
      * @param  Option<int>  $idleMinutes  how long it did nothing when the journal stopped it for that
+     * @param  Option<StopReason>  $stopReason  why it was stopped; none for one that ended by itself
+     * @param  Option<string>  $stopperActorId  who stopped it, for one that was requested
      */
     public function __construct(
         public string $processId,
@@ -33,5 +36,7 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
         public bool $isEndUnknown = false,
         public Option $number = new None(),
         public Option $idleMinutes = new None(),
+        public Option $stopReason = new None(),
+        public Option $stopperActorId = new None(),
     ) {}
 }

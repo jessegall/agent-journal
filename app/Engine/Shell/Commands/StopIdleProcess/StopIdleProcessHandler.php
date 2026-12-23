@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Data\StopIdleProcessData;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use Generator;
 
@@ -26,6 +27,6 @@ final readonly class StopIdleProcessHandler extends CommandHandler
     {
         $process->recordIdle($data);
 
-        yield new StopProcessCommand($command->processId);
+        yield new StopProcessCommand($command->processId, StopReason::Idle);
     }
 }

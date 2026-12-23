@@ -134,11 +134,32 @@ final class RecordPrunerTest extends EngineTestCase
             $this->travel(1)->seconds();
         }
 
+        $this->travel(1)->days();
         $this->pruneKeeping(Process::KEPT, 2);
 
         $kept = Process::query()->pluck('id')->all();
 
         $this->assertEqualsCanonicalizing([$processIds['background'], $processIds['third']], $kept);
+    }
+
+    public function test_a_command_with_a_number_is_kept_for_a_day(): void
+    {
+        $this->actor();
+
+        foreach (['first', 'second'] as $token) {
+            $process = Process::query()->where('run_id', $this->runWithCommand($token))->sole();
+
+            $this->dispatch(new MoveProcessToBackgroundCommand($process->id));
+            $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, 'done')));
+        }
+
+        $this->travel(23)->hours();
+        $this->pruneKeeping(Process::KEPT, 1);
+        $this->assertSame(2, Process::query()->count());
+
+        $this->travel(1)->hours();
+        $this->pruneKeeping(Process::KEPT, 1);
+        $this->assertSame(1, Process::query()->count());
     }
 
     public function test_the_oldest_file_edits_of_a_run_that_goes_on_are_deleted_too(): void

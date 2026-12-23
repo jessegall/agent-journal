@@ -11,6 +11,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
+use App\Engine\Shell\Enums\StopReason;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\WithTransformer;
@@ -40,6 +41,10 @@ final class ProcessResource extends JournalResource
      * @param  Option<string>  $startedAt
      * @param  ProcessType  $type
      * @param  Option<int>  $number
+     * @param  Option<string>  $stopRequestedAt
+     * @param  Option<int>  $idleMinutes
+     * @param  Option<StopReason>  $stopReason
+     * @param  Option<string>  $stopperActorId
      */
     public function __construct(
         public readonly string $id,
@@ -59,6 +64,10 @@ final class ProcessResource extends JournalResource
         public readonly Option $startedAt,
         public readonly ProcessType $type,
         public readonly Option $number,
+        public readonly Option $stopRequestedAt,
+        public readonly Option $idleMinutes,
+        public readonly Option $stopReason,
+        public readonly Option $stopperActorId,
     ) {}
 
     /**

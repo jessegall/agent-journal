@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\States;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -177,7 +178,9 @@ final class AgentsRootStateTest extends EngineTestCase
         $server = $start('the server');
 
         $this->dispatch(new FinishProcessCommand($tests->id, FinishProcessData::new(exitCode: 3)));
-        $this->dispatch(new StopProcessCommand($server->id));
+        $stopper = $this->newActor();
+
+        $this->asActor($stopper, fn () => $this->dispatch(new StopProcessCommand($server->id)));
 
         $ended = __('agents.prompts.process_ended', [
             'name' => 'the tests',
@@ -188,7 +191,11 @@ final class AgentsRootStateTest extends EngineTestCase
             && $job->inboxId === '01JBBBBBBBBBBBBBBBBBBBBBBB'
             && $job->notice === $ended);
 
-        $stopped = __('agents.prompts.process_stopped', ['name' => 'the server', 'process' => $server->number->get()]);
+        $stopped = __('agents.prompts.process_stopped.by', [
+            'name' => 'the server',
+            'process' => $server->number->get(),
+            'stopper' => $this->domain(ActorNameReader::class)->nameOf($stopper->actorId()),
+        ]);
         Queue::assertPushed(DeliverNotice::class, static fn (DeliverNotice $job): bool => $job->notice === $stopped);
     }
 

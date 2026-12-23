@@ -28,6 +28,9 @@ START_SECONDS=${JOURNAL_START_SECONDS:-40}
 MANIFESTS='composer.json package.json Makefile justfile pyproject.toml Cargo.toml'
 MANIFEST_BYTES=65536
 
+# The most bytes sent of what a command in the background printed, from its end.
+OUTPUT_BYTES=32768
+
 main() {
     local protocol hook_type failure limit origin folder status code
     protocol=$1
@@ -56,6 +59,7 @@ main() {
     add_context_usage "$folder/payload"
     keep_transcript_end "$folder/payload"
     add_background_ends "$folder/payload"
+    add_background_outputs "$folder/payload"
     add_refused_calls "$folder/payload"
     add_known_window "$folder/payload"
     add_reported_window "$folder/payload"
@@ -67,6 +71,7 @@ main() {
     # A closed session stays closed, also in a panic and for the journal's own tools.
     [ "$status" != 401 ] || failure=$(choose_failure_code "$hook_type")
     verify_status "$status" "$failure"
+    keep_sent_outputs "$folder/payload"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
     [ "$code" != 0 ] || follow_shell_changes "$hook_type" "$folder/payload" "$folder/reply"
     play_reply "$folder/reply" "$code"
@@ -254,6 +259,53 @@ add_background_ends() {
         | "<task-notification><tool-use-id>\(.call)</tool-use-id><status>\(.status)</status>"
             + "<summary>\(.summary[-200:])</summary></task-notification>"' "$1.notices" 2> /dev/null | jq -cs .) || return 0
     add_list journal_background_ends "$ends" "$1"
+}
+
+# What such a command printed stands in a file the notice names. Its end rides along with the hook, once for each command,
+# read from the notices in the prompt and in the transcript.
+add_background_outputs() {
+    local call file sent
+    sent=$(name_sent_outputs)
+    {
+        jq -c '.prompt? // empty' "$1"
+        [ ! -f "$1.notices" ] || jq -cR 'fromjson? // empty | .attachment?
+            | select(.type? == "queued_command") | .prompt' "$1.notices"
+    } 2> /dev/null | jq -r 'strings
+        | scan("<tool-use-id>([^<]+)</tool-use-id>\\s*<output-file>([^<]+)</output-file>")
+        | @tsv' > "$1.files" 2> /dev/null || return 0
+    [ -s "$1.files" ] || return 0
+    printf '{}' > "$1.outputs"
+    while IFS='	' read -r call file; do
+        is_task_output "$file" || continue
+        ! grep -qxF -- "$call" "$sent" 2> /dev/null || continue
+        tail -c "$OUTPUT_BYTES" "$file" 2> /dev/null | tr -d '\000' > "$1.output"
+        jq --arg call "$call" --rawfile text "$1.output" '. + {($call): $text}' "$1.outputs" > "$1.outputs.next" &&
+            mv "$1.outputs.next" "$1.outputs" || return 0
+    done < "$1.files"
+    jq -e 'length > 0' "$1.outputs" > /dev/null || return 0
+    jq --slurpfile outputs "$1.outputs" '. + {journal_background_outputs: $outputs[0]}' "$1" > "$1.printed" &&
+        mv "$1.printed" "$1"
+}
+
+# Whether the file is one Claude keeps the output of its commands in, and holds something; a notice that names any other
+# file is not followed.
+is_task_output() {
+    case "$1" in
+        *..*) return 1 ;;
+        /*/claude-*/tasks/*.output) [ -f "$1" ] && [ ! -L "$1" ] && [ -s "$1" ] ;;
+        *) return 1 ;;
+    esac
+}
+
+# Notes which outputs reached the journal, so none goes again with the next hook.
+keep_sent_outputs() {
+    [ -f "$1.outputs" ] || return 0
+    { jq -r 'keys[]' "$1.outputs" >> "$(name_sent_outputs)"; } 2> /dev/null || :
+}
+
+# The file that names the commands of which the output was sent.
+name_sent_outputs() {
+    printf '%s/outputs-sent\n' "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
 }
 
 # Claude looks at a call itself after the journal allowed it, and no hook reports that it refused to run it, or that the

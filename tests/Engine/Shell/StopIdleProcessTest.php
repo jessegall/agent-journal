@@ -10,6 +10,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\CommandTest;
@@ -36,5 +37,7 @@ final class StopIdleProcessTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Stopped, $process->refresh()->status);
         $this->assertSame(3, $process->idle_minutes->get());
+        $this->assertSame(StopReason::Idle, $process->stop_reason->get());
+        $this->assertTrue($process->stopper_actor_id->isEmpty());
     }
 }

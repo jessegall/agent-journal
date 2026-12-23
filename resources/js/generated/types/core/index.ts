@@ -1760,7 +1760,12 @@ readonly driver: string,
 readonly startedAt: string | null,
 readonly type: ProcessType,
 readonly number: number | null,
+readonly stopRequestedAt: string | null,
+readonly idleMinutes: number | null,
+readonly stopReason: StopReason | null,
+readonly stopperActorId: string | null,
 };
+export type ProcessStage = 'queued' | 'starting' | 'running' | 'stopping' | 'finished' | 'stopped';
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
 export type ProcessType = 'test' | 'build' | 'server' | 'wait' | 'command';
 export type ProcessorUse = 'working' | 'idle' | 'unknown';
@@ -2565,6 +2570,7 @@ readonly idleMinutes: number,
 export type StopProcessData = {
 readonly output: string | null,
 };
+export type StopReason = 'requested' | 'unanswered' | 'idle' | 'run-ended' | 'container-gone' | 'agent-deleted' | 'driver';
 export type StoredChoiceMenuActionData = {
 readonly name: string,
 readonly choice: string,

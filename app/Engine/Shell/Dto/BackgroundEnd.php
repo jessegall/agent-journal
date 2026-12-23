@@ -17,12 +17,14 @@ final readonly class BackgroundEnd
      * @param  string  $summary  what the driver says of its end
      * @param  bool  $isStopped  whether the driver stopped it, so programs it started may still run
      * @param  Option<int>  $exitCode  none when the notice names no code
+     * @param  Option<string>  $output  the end of what it printed; none when the driver's file of it was not read
      */
     private function __construct(
         public string $driverCallId,
         public string $summary,
         public bool $isStopped,
         public Option $exitCode = new None(),
+        public Option $output = new None(),
     ) {}
 
     /**
@@ -32,6 +34,7 @@ final readonly class BackgroundEnd
      * @param  string  $summary
      * @param  bool  $isStopped
      * @param  Option<int>  $exitCode
+     * @param  Option<string>  $output
      * @return self
      */
     public static function ofCommand(
@@ -39,7 +42,16 @@ final readonly class BackgroundEnd
         string $summary,
         bool $isStopped,
         Option $exitCode = new None(),
+        Option $output = new None(),
     ): self {
-        return new self($driverCallId, $summary, $isStopped, $exitCode);
+        return new self($driverCallId, $summary, $isStopped, $exitCode, $output);
+    }
+
+    /**
+     * What the command printed, or what the driver says of its end when that is not known.
+     */
+    public function shownOutput(): string
+    {
+        return $this->output->getOrElse($this->summary);
     }
 }

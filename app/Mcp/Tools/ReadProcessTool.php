@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp\Tools;
 
+use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
@@ -30,17 +31,19 @@ final class ReadProcessTool extends JournalTool
     private const int LINES_LIMIT = 2000;
 
     /**
-     * Gives the process with the end of its output.
+     * Gives the process with the end of its output, or says that it is gone.
      */
     public function handle(Request $request, ProcessReader $processes): Response
     {
         $lines = min($request->integer('lines', self::DEFAULT_LINES), self::LINES_LIMIT);
-        $observation = $processes->read($request->string('process')->toString(), $lines);
 
-        return Response::json([
-            ...$observation->process->toArray(),
-            'statusLabel' => $observation->statusLabel(now()),
-        ]);
+        try {
+            $observation = $processes->read($request->string('process')->toString(), $lines);
+        } catch (RecordMissing $missing) {
+            return Response::error($missing->getMessage());
+        }
+
+        return Response::json($observation->detailsAt(now()));
     }
 
     /**

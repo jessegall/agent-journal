@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell\Enums;
+
+use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+
+/**
+ * Why a process was stopped before its command ended by itself.
+ */
+enum StopReason: string
+{
+    use ComparesSelf;
+
+    case Requested = 'requested';
+    case Unanswered = 'unanswered';
+    case Idle = 'idle';
+    case RunEnded = 'run-ended';
+    case ContainerGone = 'container-gone';
+    case AgentDeleted = 'agent-deleted';
+    case Driver = 'driver';
+
+    /**
+     * The reason in a few words.
+     *
+     * @param  int  $idleMinutes  how long it did nothing, for one that was idle
+     * @param  Option<string>  $stopperName  who stopped it, for one that was requested
+     * @return string
+     */
+    public function label(int $idleMinutes, Option $stopperName = new None()): string
+    {
+        return match ($this) {
+            self::Requested => self::requestedLabel($stopperName),
+            self::Unanswered => __('core.engine.shell.stop_reason.unanswered'),
+            self::Idle => __('core.engine.shell.stop_reason.idle', ['minutes' => $idleMinutes]),
+            self::RunEnded => __('core.engine.shell.stop_reason.run_ended'),
+            self::ContainerGone => __('core.engine.shell.stop_reason.container_gone'),
+            self::AgentDeleted => __('core.engine.shell.stop_reason.agent_deleted'),
+            self::Driver => __('core.engine.shell.stop_reason.driver'),
+        };
+    }
+
+    /**
+     * That somebody stopped it, by name when that is known.
+     *
+     * @param  Option<string>  $stopperName
+     * @return string
+     */
+    private static function requestedLabel(Option $stopperName = new None()): string
+    {
+        return $stopperName
+            ->map(static fn (string $name): string => __('core.engine.shell.stop_reason.requested', ['name' => $name]))
+            ->getOrElse(__('core.engine.shell.process_observation.stopped'));
+    }
+}

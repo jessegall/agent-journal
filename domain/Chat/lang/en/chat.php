@@ -366,6 +366,7 @@ return [
     'command_card.server' => 'Server',
     'command_card.stop' => 'Stop',
     'command_card.stopped' => 'Stopped · :time',
+    'command_card.stopping' => 'Stopping · :time',
     'command_card.test' => 'Test',
     'command_card.testing' => 'Testing',
     'command_card.wait' => 'Wait',
@@ -662,7 +663,9 @@ return [
     'process_outcome.finished' => 'Finished',
     'process_outcome.queued' => 'Queued',
     'process_outcome.running' => 'Running',
+    'process_outcome.starting' => 'Starting',
     'process_outcome.stopped' => 'Stopped',
+    'process_outcome.stopping' => 'Stopping',
     'process_outcome.success' => 'Passed',
 
     // ----------[ Search Mark ]----------

@@ -27,6 +27,7 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
@@ -302,10 +303,21 @@ final readonly class ProcessSupervisor
             $process->isStopRequested(), $process->isServer() => new None(),
             $process->hasNewReply() => new Some(new KeepProcessCommand($process->id)),
             $idleStop->isDefined() => $idleStop,
-            $process->hasRunUnansweredFor($stopAfter) => new Some(new StopProcessCommand($process->id)),
+            $process->hasRunUnansweredFor($stopAfter) => $this->unansweredStopFor($process),
             $process->isDueForReview($reviewEvery) => new Some(new RequestProcessReviewCommand($process->id)),
             default => new None(),
         };
+    }
+
+    /**
+     * The stop of a process whose agent did not answer the journal about it.
+     *
+     * @param  Process  $process
+     * @return Option<StopProcessCommand>
+     */
+    private function unansweredStopFor(Process $process): Option
+    {
+        return new Some(new StopProcessCommand($process->id, StopReason::Unanswered));
     }
 
     /**

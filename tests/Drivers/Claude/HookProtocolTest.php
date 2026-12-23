@@ -77,6 +77,22 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame(0, $call->backgroundEnds[0]->exitCode->get());
     }
 
+    public function test_an_end_comes_with_what_its_command_printed_when_the_hook_sent_that(): void
+    {
+        $notice = '<task-notification><tool-use-id>%s</tool-use-id><status>completed</status>'
+            .'<summary>ended</summary></task-notification>';
+
+        [$first, $second] = new HookProtocol()->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Read',
+            'journal_background_ends' => [sprintf($notice, 'first'), sprintf($notice, 'second')],
+            'journal_background_outputs' => ['first' => 'done', 'second' => 7],
+        ])->backgroundEnds;
+
+        $this->assertSame('done', $first->shownOutput());
+        $this->assertSame('ended', $second->shownOutput());
+    }
+
     public function test_the_calls_claude_refused_are_reported_with_the_next_hook(): void
     {
         $payload = ['hook_event_name' => 'PreToolUse', 'tool_name' => 'Read'];

@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
+use App\Engine\Shell\Resources\ProcessResource;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\ReadProcessTool;
 use Tests\Drivers\AgentContainerTestCase;
@@ -25,6 +29,7 @@ final class ReadProcessToolTest extends AgentContainerTestCase
 
         $process = $this->startProcess();
 
+        $this->recordStart($process);
         $this->writeOutput($process, "first\nsecond\nthird\n");
 
         JournalServer::tool(ReadProcessTool::class, [
@@ -62,14 +67,46 @@ final class ReadProcessToolTest extends AgentContainerTestCase
             ->assertSee('one-failed');
     }
 
+    public function test_a_process_says_that_it_starts_or_is_being_stopped_and_who_stopped_it(): void
+    {
+        $this->workingAgent();
+
+        $process = $this->startProcess();
+        $read = fn () => JournalServer::tool(ReadProcessTool::class, ['process' => $process->id]);
+
+        $read()->assertHasNoErrors()->assertSee('"status":"starting"');
+
+        $this->recordStart($process);
+        $read()->assertHasNoErrors()->assertSee('"status":"running"');
+
+        $stopper = $this->newActor();
+
+        $this->asActor($stopper, fn () => $this->dispatch(new StopProcessCommand($process->id)));
+        $read()->assertHasNoErrors()->assertSee('"status":"stopping"');
+
+        $this->recordEnd($process);
+
+        $stopperName = $this->domain(ActorNameReader::class)->nameOf($stopper->actorId());
+        $label = __('core.engine.shell.stop_reason.requested', ['name' => $stopperName]);
+
+        $read()->assertHasNoErrors()->assertSee('"status":"stopped"')->assertSee($label);
+    }
+
+    public function test_a_process_that_is_gone_is_answered_in_words(): void
+    {
+        $this->workingAgent();
+
+        JournalServer::tool(ReadProcessTool::class, ['process' => 987_654])
+            ->assertHasErrors([RecordMissing::of(Process::class)->getMessage()]);
+    }
+
     public function test_it_reads_queue_place_and_running_time(): void
     {
         $this->workingAgent();
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
 
         $running = $this->startProcess();
-        $signal = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp());
-        $this->dispatch(new RecordShellSegmentSignalCommand($running->id, $signal));
+        $this->recordStart($running);
         $this->startProcess();
         $queued = $this->startProcess();
         $this->travel(1)->minute();
@@ -83,5 +120,15 @@ final class ReadProcessToolTest extends AgentContainerTestCase
         JournalServer::tool(ReadProcessTool::class, ['process' => $running->id])
             ->assertHasNoErrors()
             ->assertSee(__('core.engine.shell.process_observation.running', ['time' => $time]));
+    }
+
+    /**
+     * Records the start of the process, as its container does once the command runs.
+     */
+    private function recordStart(ProcessResource $process): void
+    {
+        $signal = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp());
+
+        $this->dispatch(new RecordShellSegmentSignalCommand($process->id, $signal));
     }
 }

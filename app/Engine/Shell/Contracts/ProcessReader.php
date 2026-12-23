@@ -15,9 +15,14 @@ use App\Engine\Shell\Resources\ProcessResource;
 interface ProcessReader
 {
     /**
-     * The process with what it printed so far, cut to its last lines.
+     * The process with what it printed so far, cut to its last lines; refused when it is gone.
      */
     public function read(string $processId, int $linesLimit): ProcessObservation;
+
+    /**
+     * How far the process is that a command gave back, with its place in the line and who stopped it.
+     */
+    public function progressOf(ProcessResource $process): ProcessObservation;
 
     /**
      * The process of the run and its actor with the last lines it printed, as it stands now; none for a process of

@@ -82,7 +82,19 @@ abstract class CommandTool extends JournalTool
             return Response::error(__('core.policy.unavailable'));
         }
 
-        return $this->refusalOf($failure, $run, $events);
+        return $this->refusalOf(self::inWords($failure), $run, $events);
+    }
+
+    /**
+     * The refusal that names the record a query did not find; any other failure as it is.
+     */
+    private static function inWords(Throwable $failure): Throwable
+    {
+        if (! $failure instanceof ModelNotFoundException) {
+            return $failure;
+        }
+
+        return Option::fromValue($failure->getModel())->map(RecordMissing::of(...))->getOrElse($failure);
     }
 
     /**
