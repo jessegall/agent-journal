@@ -1,0 +1,26 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Projects\Commands\CloneProjectRepository;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Projects\Commands\ProjectCommand;
+use Domain\Projects\Data\CloneProjectRepositoryData;
+use Domain\Projects\Models\Project;
+use Domain\Projects\Resources\ProjectResource;
+
+/**
+ * Clones the project's repository into a volume of its own, for the agents that cannot reach the folder on the user's
+ * machine.
+ *
+ * @extends ProjectCommand<ProjectResource>
+ */
+final readonly class CloneProjectRepositoryCommand extends ProjectCommand
+{
+    public function __construct(
+        #[Target(Project::class)]
+        public string $projectId,
+        public CloneProjectRepositoryData $data,
+    ) {}
+}

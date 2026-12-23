@@ -51,6 +51,9 @@ export type ChooseProjectTransferData = {
 readonly path: string,
 readonly isChosen: boolean,
 };
+export type CloneProjectRepositoryData = {
+readonly branch: string,
+};
 export type ConnectProjectFolderData = {
 readonly folder: string,
 };

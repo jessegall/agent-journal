@@ -66,7 +66,7 @@ final readonly class ProjectPlaceReader
         $places = [
             ...$link->map($this->computerOf($project, ?)),
             $storage->map(self::serverOf($project, ?))
-                ->getOrCall(self::emptyServer(...)),
+                ->getOrCall(static fn (): ProjectPlaceData => self::emptyServerOf($project)),
             ...$project->remoteAddress()->map(self::repositoryAt(...)),
         ];
 
@@ -254,17 +254,59 @@ final readonly class ProjectPlaceReader
     }
 
     /**
-     * This server while a project has its files only on a user's own machine.
+     * This server while a project has its files only on a user's own machine, with cloning its repository when it has
+     * one.
      */
-    private static function emptyServer(): ProjectPlaceData
+    private static function emptyServerOf(Project $project): ProjectPlaceData
     {
         return ProjectPlaceData::from([
             'key' => ProjectPlaceData::SERVER,
             'icon' => Icon::Journal,
             'name' => __('projects.page.places.server'),
             'isEmpty' => true,
-            'note' => __('projects.page.places.no_server_files'),
+            'state' => self::cloneStateOf($project),
+            'note' => self::emptyServerNoteOf($project),
+            'actions' => self::cloneActionsOf($project),
         ]);
+    }
+
+    /**
+     * That the project's repository is being cloned; nothing while it is not.
+     */
+    private static function cloneStateOf(Project $project): ReaderStateData|Optional
+    {
+        if ($project->runningClone()->isEmpty()) {
+            return Optional::create();
+        }
+
+        return ReaderStateData::of(__('projects.page.places.cloning'), StateTone::Waiting);
+    }
+
+    /**
+     * How the project gets files on this server.
+     */
+    private static function emptyServerNoteOf(Project $project): string
+    {
+        if ($project->cloneAddress()->isDefined()) {
+            return __('projects.page.places.no_server_files_clone');
+        }
+
+        return __('projects.page.places.no_server_files');
+    }
+
+    /**
+     * Cloning the project's repository; nothing for a project without one, or while that goes on.
+     *
+     * @param  Project  $project
+     * @return list<PageActionData>
+     */
+    private static function cloneActionsOf(Project $project): array
+    {
+        if ($project->cloneAddress()->isEmpty() || $project->runningClone()->isDefined()) {
+            return [];
+        }
+
+        return [ProjectActionsData::cloneActionOf($project)];
     }
 
     /**

@@ -51,7 +51,7 @@ final class SendFirstProjectTransfer extends SendProjectTransfer
         $commit = $transfer->machineFiles()->head;
         $volume = self::volumeOf($project, $operation, $installationId);
 
-        if (! $applier->cloneInto($volume, $remote, $commit, $project->branch)) {
+        if (! $applier->cloneInto($volume, true, $remote, $commit, $project->branch)) {
             throw ProjectRefused::transferRemoteUnreachable();
         }
 
