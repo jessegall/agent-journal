@@ -200,6 +200,21 @@ interface InboxesApi extends ResourceApi
     public function addMember(string $inboxId, string $memberId): void;
 
     /**
+     * Takes the member out of the inbox.
+     */
+    public function removeMember(string $inboxId, string $memberId): void;
+
+    /**
+     * Gives a message its new text, as the actor who is acting.
+     */
+    public function updateMessage(string $inboxId, string $messageId, string $body): void;
+
+    /**
+     * Deletes a message, as the actor who is acting.
+     */
+    public function deleteMessage(string $inboxId, string $messageId): void;
+
+    /**
      * Gives a message the acting actor's reaction.
      */
     public function addReaction(string $inboxId, string $messageId, Reaction $reaction): MessageHeader;

@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Terminals\Models\TerminalChat;
 
@@ -20,6 +20,7 @@ final readonly class TerminalRunEnder
     public function __construct(
         private CommandBus $commands,
         private AssignmentReader $assignments,
+        private AgentsApi $agents,
     ) {}
 
     /**
@@ -50,12 +51,12 @@ final readonly class TerminalRunEnder
 
         foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
             foreach ($this->assignments->activeWorkOf($chat->inbox_id, $chat->agent_actor_id) as $work) {
-                $this->commands->dispatch(new ReportStoppedWorkCommand(
+                $this->agents->reportStoppedWork(
                     $work->id,
                     $run->id,
                     __('terminals.subagent.stopped', ['reason' => $failure]),
                     $run->isTurnOpen(),
-                ));
+                );
             }
         }
     }

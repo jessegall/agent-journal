@@ -23,13 +23,16 @@ use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -40,6 +43,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageHeaderData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\InboxMember;
@@ -306,6 +310,33 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     public function addMember(string $inboxId, string $memberId): void
     {
         $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $memberId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeMember(string $inboxId, string $memberId): void
+    {
+        $this->commands->dispatch(new RemoveInboxMemberCommand($inboxId, $memberId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function updateMessage(string $inboxId, string $messageId, string $body): void
+    {
+        $this->commands->dispatch(new UpdateMessageCommand($inboxId, $messageId, UpdateMessageData::new($body)));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function deleteMessage(string $inboxId, string $messageId): void
+    {
+        $this->commands->dispatch(new DeleteMessageCommand($inboxId, $messageId));
     }
 
     /**

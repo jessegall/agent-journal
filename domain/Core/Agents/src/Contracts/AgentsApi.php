@@ -221,4 +221,10 @@ interface AgentsApi extends ResourceApi
      * Links the record to each of these actors that is an agent, which read it or was given it, once.
      */
     public function linkRecord(RecordReference $record, string ...$actorIds): void;
+
+    /**
+     * Writes why the work of an assignment stopped as the subagent's report, once for a run; one that answered already
+     * keeps its own answer, unless it stopped in the middle of a turn.
+     */
+    public function reportStoppedWork(string $assignmentId, string $runId, string $report, bool $isInTurn): void;
 }

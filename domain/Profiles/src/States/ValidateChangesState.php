@@ -18,8 +18,7 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
-use Domain\Notifications\Data\CreateNotificationData;
+use Domain\Notifications\Contracts\NotificationsApi;
 use Domain\Profiles\Data\ProfileRequirementData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
@@ -58,6 +57,7 @@ final class ValidateChangesState extends ActorState
     public function __construct(
         private readonly ShellSegmentReader $segments,
         private readonly ActorNameReader $names,
+        private readonly NotificationsApi $notifications,
     ) {}
 
     /**
@@ -86,7 +86,7 @@ final class ValidateChangesState extends ActorState
      * profile's owner. A stop with nothing due ends the checks once it goes through.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StateResponse|CreateNotificationCommand|OnDelivery>
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -134,9 +134,9 @@ final class ValidateChangesState extends ActorState
      *
      * @param  list<ProfileRequirementData>  $due
      * @param  Profile  $profile
-     * @return StateResponse|CreateNotificationCommand
+     * @return StateResponse|OnDelivery
      */
-    private function refuseWhileDue(array $due, Profile $profile): StateResponse|CreateNotificationCommand
+    private function refuseWhileDue(array $due, Profile $profile): StateResponse|OnDelivery
     {
         if ($this->refusedStops < self::REFUSED_STOPS_LIMIT) {
             $this->refusedStops++;
@@ -146,7 +146,7 @@ final class ValidateChangesState extends ActorState
 
         $this->isDone = true;
 
-        return new CreateNotificationCommand($this->noticeFor($profile, $due));
+        return new OnDelivery(fn (): iterable => $this->notifyOwner($profile, $due));
     }
 
     /**
@@ -162,13 +162,13 @@ final class ValidateChangesState extends ActorState
     }
 
     /**
-     * The notice for the owner of the profile, which names the requirements that did not pass.
+     * Tells the owner of the profile which requirements did not pass.
      *
      * @param  Profile  $profile
      * @param  list<ProfileRequirementData>  $due
-     * @return CreateNotificationData
+     * @return iterable<never>
      */
-    private function noticeFor(Profile $profile, array $due): CreateNotificationData
+    private function notifyOwner(Profile $profile, array $due): iterable
     {
         $agentName = $this->names->namesOf([$this->actorId])[$this->actorId]
             ?? __('profiles.notices.failed_requirements.agent_name');
@@ -176,7 +176,9 @@ final class ValidateChangesState extends ActorState
         $title = self::noticeTitle($agentName);
         $text = self::noticeText($profile->asResource(), array_column($due, 'name'));
 
-        return CreateNotificationData::new($title, $text, $profile->actor_id);
+        $this->notifications->create($title, $text, $profile->actor_id);
+
+        return [];
     }
 
     /**

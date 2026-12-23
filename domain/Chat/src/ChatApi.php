@@ -12,11 +12,13 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
+use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Data\CreateChatData;
+use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Data\UndockItemsData;
@@ -78,6 +80,15 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
         }
 
         $this->commands->dispatch(new DockRecordCommand($inboxId, new ImmediateDockable($record)));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function dockAgain(string $inboxId, RecordReference $record): void
+    {
+        $this->commands->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::new($record->toText())));
     }
 
     /**

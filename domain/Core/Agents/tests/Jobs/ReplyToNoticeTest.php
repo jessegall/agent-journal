@@ -5,9 +5,14 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\DriverRunStarted;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -75,6 +80,33 @@ final class ReplyToNoticeTest extends EngineTestCase
         $held = ActorFrame::query()->where('actor_id', $agent->actorId())->get()
             ->first(static fn (ActorFrame $frame): bool => $frame->type === 'agents.held_notices');
 
+        $this->assertContains(self::NOTICE, $held->data['heldNotices']);
+    }
+
+    public function test_a_notice_waits_for_the_next_message_of_an_agent_whose_turn_was_stopped(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+
+        $run = $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId(),
+            $inbox->id,
+            DriverRun::hashOf('token'),
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+        ));
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $this->mock(DriverLauncher::class)->shouldIgnoreMissing()->shouldNotReceive('stepsOf');
+
+        $this->app->call([new ReplyToNotice($agent->actorId(), $inbox->id, self::NOTICE), 'handle']);
+
+        $held = ActorFrame::query()->where('actor_id', $agent->actorId())->get()
+            ->first(static fn (ActorFrame $frame): bool => $frame->type === 'agents.held_notices');
+
+        $this->assertSame([], $this->messagesIn($inbox->id));
         $this->assertContains(self::NOTICE, $held->data['heldNotices']);
     }
 
