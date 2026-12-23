@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, type ComputedRef } from "vue";
 import { historyClaimRegistry } from "@/framework/historyClaims";
 import type { ChildScreenTabData, PagePanelData } from "@/generated/types/core";
 import { opensPage } from "@shared/childPage";
+import { keepReturn } from "@shared/panelReturns";
 import type { RecordPageVisit } from "@shared/recordPageVisit";
 
 const UNAVAILABLE = 503;
@@ -30,7 +31,8 @@ export type PanelVisitState = {
  * Opens, switches and closes the panel beside a page the moment the viewer asks for it, before the server answers: a
  * visit to an address below the page's own is one to its panel. The page keeps its state and its place on such a visit,
  * also on one by the browser's back button, and one that fails is told in the panel. A visit to another page of the open
- * record keeps the record too: it only learns which of its pages was asked for.
+ * record keeps the record too: it only learns which of its pages was asked for. Where a page was opened from is kept, for
+ * Back.
  */
 export function usePanelVisit(
     panel: () => PagePanelData,
@@ -64,6 +66,7 @@ export function usePanelVisit(
             if (!isToPage) return;
 
             const next = panelVisitTo(asked.url, asked.id);
+            const from = addressToReturnTo();
 
             if (next === null) {
                 forget();
@@ -77,6 +80,8 @@ export function usePanelVisit(
             // Another listener may still stop the visit, such as a question about unsaved work.
             queueMicrotask(() => {
                 if (event.defaultPrevented) return;
+
+                if (!next.isClosing && !next.isWithinRecord) keepReturn(pathOf(next.href), from);
 
                 visit.value = next;
                 failed.value = false;
@@ -108,6 +113,14 @@ export function usePanelVisit(
         router.visit(url, { replace: true });
 
         return true;
+    }
+
+    /** The address shown now; without the panel only the page itself, not what it was asked for, such as one message. */
+    function addressToReturnTo(): string {
+        const { closeHref } = panel();
+        const isPanelClosed = closeHref !== undefined && pathOf(closeHref) === pathOf(page.url);
+
+        return isPanelClosed ? closeHref : page.url;
     }
 
     function forget(): void {

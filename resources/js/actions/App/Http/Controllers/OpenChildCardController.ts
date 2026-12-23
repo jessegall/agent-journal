@@ -117,6 +117,64 @@ OpenChildCardControllerf672f01ae71ab22dff4ce7453ec72f03.head = (args: { inbox: s
 
 /**
 * @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/settings'
+*/
+const OpenChildCardController440a0f6a337e9f8ce717cef055e79314 = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: OpenChildCardController440a0f6a337e9f8ce717cef055e79314.url(args, options),
+    method: 'get',
+})
+
+OpenChildCardController440a0f6a337e9f8ce717cef055e79314.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/settings',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/settings'
+*/
+OpenChildCardController440a0f6a337e9f8ce717cef055e79314.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return OpenChildCardController440a0f6a337e9f8ce717cef055e79314.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/settings'
+*/
+OpenChildCardController440a0f6a337e9f8ce717cef055e79314.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: OpenChildCardController440a0f6a337e9f8ce717cef055e79314.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/settings'
+*/
+OpenChildCardController440a0f6a337e9f8ce717cef055e79314.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: OpenChildCardController440a0f6a337e9f8ce717cef055e79314.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
 * @route '/chats/{inbox}/integrations'
 */
 const OpenChildCardControllerfca242acc9a9fa74d262a0cddceab120 = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -182,6 +240,7 @@ OpenChildCardControllerfca242acc9a9fa74d262a0cddceab120.head = (args: { inbox: s
 const OpenChildCardController = {
     '/chats/{inbox}/subagents': OpenChildCardControllerba6289b7ea1c9bfcc18223f6e4d86ad7,
     '/chats/{inbox}/automations': OpenChildCardControllerf672f01ae71ab22dff4ce7453ec72f03,
+    '/chats/{inbox}/settings': OpenChildCardController440a0f6a337e9f8ce717cef055e79314,
     '/chats/{inbox}/integrations': OpenChildCardControllerfca242acc9a9fa74d262a0cddceab120,
 }
 

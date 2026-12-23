@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, reactive } from "vue";
 import type { PagePanelData } from "@/generated/types/core";
+import { returnFrom } from "./panelReturns";
 import type { PanelVisitState } from "./usePanelVisit";
 
 type Told = { detail: Record<string, unknown>; defaultPrevented: boolean };
@@ -80,6 +81,7 @@ async function ask(path: string, given: object = {}, defaultPrevented = false) {
 describe("usePanelVisit", () => {
     beforeEach(() => {
         page.url = "/pages/1";
+        sessionStorage.clear();
         router.visit.mockClear();
         router.cancelAll.mockClear();
     });
@@ -175,5 +177,25 @@ describe("usePanelVisit", () => {
         expect(router.cancelAll).toHaveBeenCalledOnce();
         expect(router.visit).not.toHaveBeenCalled();
         expect(state.shownPanel.value.openKey).toBeUndefined();
+    });
+
+    it("keeps where a page of the panel was opened from, and never leads back in a circle", async () => {
+        mounted(closed);
+        await ask("/pages/1/second/4");
+
+        expect(returnFrom("/pages/1/second/4")).toBe("/pages/1");
+
+        page.url = "/pages/1/first?sort=new";
+        await ask("/pages/1/second/5");
+
+        expect(returnFrom("/pages/1/second/5")).toBe("/pages/1/first?sort=new");
+
+        page.url = "/pages/1/second/5";
+        await ask("/pages/1/first/2");
+        page.url = "/pages/1/first/2";
+        await ask("/pages/1/second/5");
+
+        expect(returnFrom("/pages/1/first/2")).toBe("/pages/1/second/5");
+        expect(returnFrom("/pages/1/second/5")).toBe("/pages/1/first?sort=new");
     });
 });

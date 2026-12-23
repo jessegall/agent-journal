@@ -1398,6 +1398,64 @@ automations.head = (args: { inbox: string | number } | [inbox: string | number ]
 
 /**
 * @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/settings'
+*/
+export const settings = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: settings.url(args, options),
+    method: 'get',
+})
+
+settings.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/settings',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/settings'
+*/
+settings.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return settings.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/settings'
+*/
+settings.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: settings.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/settings'
+*/
+settings.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: settings.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
 * @route '/chats/{inbox}/integrations'
 */
 export const integrations = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1470,6 +1528,7 @@ const chats = {
     messages: Object.assign(messages, messages),
     agent: Object.assign(agent, agent),
     rename: Object.assign(rename, rename),
+    settings: Object.assign(settings, settings),
     archive: Object.assign(archive, archive),
     unarchive: Object.assign(unarchive, unarchive),
     delete: Object.assign(deleteMethod, deleteMethod),

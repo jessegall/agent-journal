@@ -15,6 +15,7 @@ import WriteChatMessageController from './WriteChatMessageController'
 import OwnMessageController from './OwnMessageController'
 import UpdateChatAgentController from './UpdateChatAgentController'
 import RenameChatController from './RenameChatController'
+import UpdateChatSettingsController from './UpdateChatSettingsController'
 import ArchiveChatController from './ArchiveChatController'
 import UnarchiveChatController from './UnarchiveChatController'
 import DeleteChatController from './DeleteChatController'
@@ -40,6 +41,7 @@ const Controllers = {
     OwnMessageController: Object.assign(OwnMessageController, OwnMessageController),
     UpdateChatAgentController: Object.assign(UpdateChatAgentController, UpdateChatAgentController),
     RenameChatController: Object.assign(RenameChatController, RenameChatController),
+    UpdateChatSettingsController: Object.assign(UpdateChatSettingsController, UpdateChatSettingsController),
     ArchiveChatController: Object.assign(ArchiveChatController, ArchiveChatController),
     UnarchiveChatController: Object.assign(UnarchiveChatController, UnarchiveChatController),
     DeleteChatController: Object.assign(DeleteChatController, DeleteChatController),
