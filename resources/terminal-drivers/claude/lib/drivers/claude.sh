@@ -53,10 +53,44 @@ run_turn() {
     shift 4
     [ "$#" -gt 0 ] || set -- --allowedTools 'mcp__journal Read Glob Grep'
     [ -z "$session" ] || set -- --resume "$session" "$@"
-    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= \
-        claude --print --verbose --output-format stream-json \
+    set -- claude --print --verbose --output-format stream-json \
         --setting-sources user --strict-mcp-config --mcp-config "$config/journal-mcp.json" --model "$model" \
         --effort "$effort" --append-system-prompt "$(print_text launcher.chat_instructions)" "$@"
+    if [ -n "${SUBAGENT_LOGIN:-}" ]; then
+        run_with_login "$config" "$@"
+        return
+    fi
+    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" CLAUDE_SECURESTORAGE_CONFIG_DIR= "$@"
+}
+
+# Runs Claude with the setup token of the journal's account: run_with_login <chat folder> <command...>
+# Claude reads it from a pipe that is gone before it starts, so no file, argument or environment shows it. Claude keeps
+# to the login folder of the chat, which has none, so a refused token never ends on the user's own login.
+run_with_login() {
+    local config=$1
+    shift
+    unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_USE_BEDROCK \
+        CLAUDE_CODE_USE_FOUNDRY CLAUDE_CODE_USE_VERTEX CLAUDE_SECURESTORAGE_CONFIG_DIR
+    forget_user_account "$config" || return 1
+    rm -f -- "$config/login"
+    mkfifo -m 600 "$config/login" || return 1
+    print_login_value token | tr -d '\n' > "$config/login" &
+    exec 3< "$config/login"
+    rm -f -- "$config/login"
+    SUBAGENT_LOGIN=
+    run_in_own_group env PATH="$JOURNAL_BUNDLE/bin:$PATH" CLAUDE_CONFIG_DIR="$config" \
+        CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR=3 "$@"
+}
+
+# The state of the chat names the account the user is signed in with, which is not the one of this login.
+forget_user_account() {
+    jq 'del(.oauthAccount)' "$1/.claude.json" > "$1/.claude.json.new" && mv "$1/.claude.json.new" "$1/.claude.json"
+}
+
+# Whether the turn ended as the login was refused: is_login_refused <chat folder>
+is_login_refused() {
+    tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -eRn '[inputs | fromjson? | objects | select(.type == "result")] | last
+        | .is_error and (.api_error_status == 401 or ((.result // "") | test("^Failed to authenticate")))' > /dev/null
 }
 
 is_session_resumed() {

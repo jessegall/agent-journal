@@ -2,15 +2,16 @@
 # over, as it hands a line to a terminal's display, all on one session.
 
 # Starts every subagent that waits for this terminal's agent, each apart from this command, so it stays when this ends,
-# and tells the journal which it started. The journal gives one again when that word is lost; it starts once. One that
+# and reports to the journal which it started. The journal gives one again when that word is lost; it starts once. One that
 # was claimed but whose start is not known, as after a crash, is neither started again nor told to have started.
 start_waiting_subagents() {
     local driver values session started
     driver=$(print_parent_of "$(print_parent_of "$PPID")")
     started="$JOURNAL_SERVER_FOLDER/subagents-started"
     mkdir -p "$started"
+    # This command signs a subagent in with a login the journal holds; an older one starts it on the user's own.
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" |
-        curl -q --config - --silent --fail --max-time 30 --request POST "$1/hooks/journal/terminal-subagents" |
+        curl -q --config - --silent --fail --max-time 30 --data logins=1 "$1/hooks/journal/terminal-subagents" |
         jq -c '.subagents[]' | while read -r values; do
             session=$(printf '%s' "$values" | jq -r '.session')
             if mkdir "$started/$session" 2> /dev/null; then
@@ -61,6 +62,9 @@ start_subagent() {
     driver=$(start_value "$values" driver)
     JOURNAL_HEADLESS=yes
     export JOURNAL_HEADLESS
+    # Both stay in this shell: without the unset, a name the environment has would be exported again.
+    unset SUBAGENT_LOGIN_KEY SUBAGENT_LOGIN
+    SUBAGENT_LOGIN_KEY=$(start_value "$values" loginKey)
     command -v "$driver" > /dev/null 2>&1 ||
         refuse_subagent "$values" "$(print_text launcher.program_missing driver "$(start_value "$values" driverLabel)")"
     SUBAGENT_PARENT_ROOT=$JOURNAL_PROJECT_ROOT
@@ -92,9 +96,14 @@ run_headless() {
     while [ -z "$failure" ] && is_subagent_wanted "$config"; do
         if [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then
             mv "$JOURNAL_DISPLAY_FOLDER/wake-line" "$config/prompt"
-            run_headless_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
-            session=$(read_turn_session "$config" "$session")
-            printf '%s\n' "$session" > "$config/session"
+            if pull_turn_login; then
+                run_headless_turn "$config" "$model" "$effort" "$session" "$@" || failure=$(read_turn_failure "$config")
+                session=$(read_turn_session "$config" "$session")
+                printf '%s\n' "$session" > "$config/session"
+            else
+                failure=$(read_login_refusal)
+            fi
+            SUBAGENT_LOGIN=
         else
             sleep 1
         fi
@@ -108,6 +117,31 @@ run_headless() {
 is_subagent_wanted() {
     [ -d "$1" ] && [ ! -e "$1/disconnected" ] || return 1
     [ -z "${JOURNAL_PARENT_PID:-}" ] || kill -0 "$JOURNAL_PARENT_PID" 2> /dev/null
+}
+
+# Keeps the login of the subagent's account for one turn in SUBAGENT_LOGIN, as the journal gives it; blank for the user's
+# own. It asks with the run's token and the key only this shell has, and writes neither down. Fails without a login.
+pull_turn_login() {
+    SUBAGENT_LOGIN=
+    [ -n "${SUBAGENT_LOGIN_KEY:-}" ] || return 0
+    SUBAGENT_LOGIN=$({
+        printf 'header = "Authorization: Bearer %s"\n' "$JOURNAL_TOKEN"
+        printf 'data-urlencode = "key=%s"\n' "$SUBAGENT_LOGIN_KEY"
+    } | curl -q --config - --silent --fail --max-time 20 --retry 5 --retry-delay 2 --retry-connrefused \
+        "$(head -n 1 "$JOURNAL_ORIGIN_FILE")/terminal/sessions/login") || return 1
+    [ -z "$SUBAGENT_LOGIN" ] || [ -n "$(print_login_value token)" ]
+}
+
+# One value of the login of this turn, or nothing: print_login_value <token|refusal>
+print_login_value() {
+    printf '%s' "${SUBAGENT_LOGIN:-}" | jq -r --arg name "$1" '.[$name] // ""' 2> /dev/null
+}
+
+# Why the subagent has no login to work with, in the words of the journal.
+read_login_refusal() {
+    local refusal
+    refusal=$(print_login_value refusal)
+    printf '%s' "${refusal:-$(print_text launcher.login_unsent)}"
 }
 
 # One turn in a process group of its own, so a stop ends all it started; fails when the driver did, but not for a stop.
@@ -147,9 +181,14 @@ read_turn_session() {
     printf '%s' "${session:-$2}"
 }
 
-# Why the driver ended its turn with an error, in its own words.
+# Why the driver ended its turn with an error, in its own words, or in those of the journal when the login it gave was
+# refused.
 read_turn_failure() {
     local reason
+    if [ -n "${SUBAGENT_LOGIN:-}" ] && is_login_refused "$1"; then
+        read_login_refusal
+        return 0
+    fi
     reason=$(tail -n 100 "$1/turn.jsonl" 2> /dev/null | jq -rR 'fromjson? | objects
         | if .type == "result" and .is_error then .result
           elif .type == "turn.failed" then .error.message
@@ -230,12 +269,12 @@ remove_finished_copy() {
 
 # It goes on in the session of its last run, whose files are copied into its new chat folder.
 copy_subagent_session() {
-    local config=$1 earlier kept
+    local config=$1 previous kept
     case "$2" in '' | *[!0-9A-Za-z]*) return 0 ;; esac
-    earlier="$(print_chats_folder)/$2"
-    [ -s "$earlier/session" ] || return 0
+    previous="$(print_chats_folder)/$2"
+    [ -s "$previous/session" ] || return 0
     for kept in projects sessions; do
-        [ ! -d "$earlier/$kept" ] || cp -R "$earlier/$kept" "$config/" || return 0
+        [ ! -d "$previous/$kept" ] || cp -R "$previous/$kept" "$config/" || return 0
     done
-    cp "$earlier/session" "$config/resumed"
+    cp "$previous/session" "$config/resumed"
 }
