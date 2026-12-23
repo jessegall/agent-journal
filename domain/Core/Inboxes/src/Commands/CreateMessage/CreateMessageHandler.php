@@ -40,7 +40,7 @@ final readonly class CreateMessageHandler extends CommandHandler
             $sent = $inbox->messages()->sentAs($actor->actorId(), $key)->lockForUpdate()->option();
 
             foreach ($sent as $message) {
-                $message->reviseFromBrowser($command->sendRevision, UpdateMessageData::new($data->body));
+                $message->reviseFromBrowser(UpdateMessageData::new($data->body), $command->sendRevision);
 
                 return $message;
             }

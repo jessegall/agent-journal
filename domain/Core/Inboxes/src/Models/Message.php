@@ -226,7 +226,7 @@ final class Message extends ChildModel implements ApiRecordProvider
      * Gives the message the words of a newer version its browser sent under its key; an older or the same version
      * changes nothing.
      */
-    public function reviseFromBrowser(int $revision, UpdateMessageData $data): void
+    public function reviseFromBrowser(UpdateMessageData $data, int $revision): void
     {
         if ($revision <= $this->send_revision) {
             return;
