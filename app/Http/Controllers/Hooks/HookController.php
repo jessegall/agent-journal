@@ -96,7 +96,17 @@ final readonly class HookController
             ->map(fn (DriverRun $own): HookResponse => $this->responseIn($request, $own, $call))
             ->getOrCall(fn (): HookResponse => $this->responseToUnknown($run, $call));
 
-        return $this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response));
+        $reply = $this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response));
+
+        if (! $response->isReadOnly) {
+            return $reply;
+        }
+
+        // The hook script then looks for no changed files.
+        return [
+            ...$reply,
+            'isReadOnly' => true,
+        ];
     }
 
     /**

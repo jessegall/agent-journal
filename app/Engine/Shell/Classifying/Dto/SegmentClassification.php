@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Classifying\Enums\ReadOnlyProof;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 
 /**
@@ -22,12 +23,14 @@ final class SegmentClassification extends JournalDto
      * @param  list<Action>  $actions
      * @param  list<UnresolvedReason>  $unresolved
      * @param  list<string>  $tools
+     * @param  ReadOnlyProof  $onlyReads  how sure it is that it leaves every file as it is
      */
     public function __construct(
         public readonly Option $program,
         public readonly array $actions,
         public readonly array $unresolved,
         public readonly array $tools,
+        public readonly ReadOnlyProof $onlyReads = ReadOnlyProof::Unproven,
     ) {}
 
     /**
@@ -64,7 +67,7 @@ final class SegmentClassification extends JournalDto
      */
     public static function withoutProgram(): self
     {
-        return new self(None::create(), [], [], []);
+        return new self(None::create(), [], [], [], ReadOnlyProof::Always);
     }
 
     /**
@@ -96,7 +99,7 @@ final class SegmentClassification extends JournalDto
             array_push($tools, ...$child->tools);
         }
 
-        return new self($this->program, $actions, $unresolved, $tools);
+        return new self($this->program, $actions, $unresolved, $tools, $this->leastProofWith($children));
     }
 
     /**
@@ -108,10 +111,37 @@ final class SegmentClassification extends JournalDto
     }
 
     /**
+     * This segment, as sure as given that it leaves every file as it is.
+     */
+    public function withOnlyReads(ReadOnlyProof $onlyReads): self
+    {
+        return clone ($this, ['onlyReads' => $onlyReads]);
+    }
+
+    /**
      * Whether nothing about the segment is unresolved.
      */
     public function isKnown(): bool
     {
         return $this->unresolved === [];
+    }
+
+    /**
+     * Whether it is proven that the segment leaves every file as it is.
+     */
+    public function isReadOnly(): bool
+    {
+        return $this->isKnown() && $this->onlyReads->isNot(ReadOnlyProof::Unproven);
+    }
+
+    /**
+     * How sure it is that this segment and the segments in it all leave every file as it is.
+     *
+     * @param  list<SegmentClassification>  $children
+     * @return ReadOnlyProof
+     */
+    private function leastProofWith(array $children): ReadOnlyProof
+    {
+        return $this->onlyReads->leastSureWith(...array_column($children, 'onlyReads'));
     }
 }

@@ -110,7 +110,7 @@ final class LineWrapperTest extends EngineTestCase
     {
         $id = '01jbbbbbbbbbbbbbbbbbbbbbbb';
         $line = $this->wrap("printf '%s' '[[secret:{$id}]]' | login --stdin; ls");
-        $secrets = "JOURNAL_LINE_SECRETS='{$id}'";
+        $secrets = "{$this->nameOf($line)} JOURNAL_LINE_SECRETS='{$id}'";
         $wrapper = LineWrapper::WRAPPER;
 
         $this->assertSame(implode('', [
@@ -125,7 +125,7 @@ final class LineWrapperTest extends EngineTestCase
         $token = '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]';
         $read = $this->app->make(ShellLineReader::class)->read("echo '{$token}'; ls", ShellDialect::Bash);
         $line = $this->app->make(LineWrapper::class)->wrap($read, fillsSecrets: false);
-        $wrapper = 'JOURNAL_LINE_LITERAL=yes '.LineWrapper::WRAPPER;
+        $wrapper = "{$this->nameOf($line)} JOURNAL_LINE_LITERAL=yes ".LineWrapper::WRAPPER;
 
         $this->assertSame(
             "{$wrapper} {$line->segments[0]->id} echo '{$token}'; {$wrapper} {$line->segments[1]->id} ls",
@@ -152,16 +152,24 @@ final class LineWrapperTest extends EngineTestCase
     }
 
     /**
-     * The wrapped source with every segment id written as <id>.
+     * The wrapped source with every segment id written as <id>, and without the name of the line, the same before each wrapper.
      */
     private function withoutIds(WrappedLine $line): string
     {
-        $source = $line->source;
+        $source = str_replace("{$this->nameOf($line)} ".LineWrapper::WRAPPER, LineWrapper::WRAPPER, $line->source);
 
         foreach ($line->segments as $segment) {
             $source = str_replace($segment->id, '<id>', $source);
         }
 
         return $source;
+    }
+
+    /**
+     * The word that names the line before each wrapper: the id of its first segment and the process of the shell.
+     */
+    private function nameOf(WrappedLine $line): string
+    {
+        return $line->segments === [] ? '' : "JOURNAL_LINE={$line->segments[0]->id}.\$\$";
     }
 }

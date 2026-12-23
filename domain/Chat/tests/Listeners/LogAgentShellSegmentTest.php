@@ -177,7 +177,7 @@ final class LogAgentShellSegmentTest extends EngineTestCase
     {
         $call = new HookCall(
             'PreToolUse',
-            [],
+            $isOfSubagent ? ['agent_id' => 'a63b'] : [],
             ToolType::Shell,
             toolName: new Some('Bash'),
             shellCall: new Some(ShellCall::requested('toolu_1', $command)),

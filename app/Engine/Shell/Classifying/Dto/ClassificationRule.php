@@ -11,6 +11,7 @@ use App\Engine\Options\Some;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\ArgumentReading;
 use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Classifying\Enums\ReadOnlyProof;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -39,6 +40,7 @@ final class ClassificationRule extends JournalDto
      * @param  list<string>  $tools
      * @param  bool  $acceptsUnlistedOptions
      * @param  bool  $runsUnseenSource  whether the program runs a script or code the classifier does not read
+     * @param  ReadOnlyProof  $onlyReads  how sure it is that the program leaves every file as it is
      */
     public function __construct(
         public readonly array $subcommands,
@@ -51,6 +53,7 @@ final class ClassificationRule extends JournalDto
         public readonly array $tools = [],
         public readonly bool $acceptsUnlistedOptions = false,
         public readonly bool $runsUnseenSource = false,
+        public readonly ReadOnlyProof $onlyReads = ReadOnlyProof::Unproven,
     ) {}
 
     /**

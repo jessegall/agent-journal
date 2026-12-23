@@ -68,6 +68,7 @@ use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationC
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
@@ -247,6 +248,7 @@ final class CoreClassRegistry
         KeepProcessCommand::class,
         RecordFailedStopCommand::class,
         RecordShellSegmentsCommand::class,
+        RecordShellSegmentRunsCommand::class,
         RecordShellSegmentSignalCommand::class,
         RecordActorPresenceCommand::class,
         UpdateStaleActorPresencesCommand::class,
