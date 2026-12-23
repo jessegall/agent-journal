@@ -7,12 +7,12 @@ namespace Domain\Plans\Commands\DeletePhase;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Support\PlanTaskStarts;
+use Domain\Plans\Support\PlanTaskStartChooser;
 
 #[Handles(DeletePhaseCommand::class)]
 final readonly class DeletePhaseHandler extends CommandHandler
 {
-    public function __construct(private PlanTaskStarts $starts) {}
+    public function __construct(private PlanTaskStartChooser $starter) {}
 
     /**
      * Deletes the phase; its tasks leave the plan, and wait when nobody approved it.
@@ -25,6 +25,6 @@ final readonly class DeletePhaseHandler extends CommandHandler
 
         $phase->delete();
 
-        $this->starts->leaveToChoice($phase->root->status, $taskIds);
+        $this->starter->leaveToChoice($phase->root->status, $taskIds);
     }
 }

@@ -11,7 +11,7 @@ use Domain\Tasks\Enums\TaskStart;
 /**
  * Decides whether the journal starts a task by itself as it enters or leaves a plan.
  */
-final readonly class PlanTaskStarts
+final readonly class PlanTaskStartChooser
 {
     public function __construct(private TasksApi $tasks) {}
 

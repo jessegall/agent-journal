@@ -171,6 +171,13 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     ];
 
     /**
+     * Who starts the task is the journal's own to know.
+     *
+     * @var list<string>
+     */
+    protected $hidden = ['start'];
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

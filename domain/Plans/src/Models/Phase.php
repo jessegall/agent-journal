@@ -152,7 +152,7 @@ final class Phase extends ChildModel
      */
     public function taskIds(): array
     {
-        return $this->phaseTasks()->pluck('task_id')->map(strval(...))->values()->all();
+        return $this->phaseTasks->pluck('task_id')->map(strval(...))->values()->all();
     }
 
     /**
