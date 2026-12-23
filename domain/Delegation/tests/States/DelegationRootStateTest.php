@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Tests\States;
 
 use App\Engine\States\Contracts\KnownFrameReader;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Delegation\Jobs\RequestChildStart;
 use Domain\Delegation\States\DelegationRootState;
@@ -24,7 +24,7 @@ final class DelegationRootStateTest extends EngineTestCase
 
     public function test_a_stale_request_pushes_no_state_and_does_not_wake_the_parent(): void
     {
-        Queue::fake([ReplyToNotice::class]);
+        Queue::fake([DeliverNotice::class]);
 
         $owner = $this->actor();
         $parent = $this->agentActor();
@@ -38,6 +38,6 @@ final class DelegationRootStateTest extends EngineTestCase
 
         $this->assertTrue(array_any($states, static fn ($state): bool => $state instanceof DelegationRootState));
         $this->assertFalse(array_any($states, static fn ($state): bool => $state instanceof StartChildState));
-        Queue::assertNotPushed(ReplyToNotice::class);
+        Queue::assertNotPushed(DeliverNotice::class);
     }
 }

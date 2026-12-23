@@ -22,7 +22,7 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
-use App\Engine\Shell\Events\ProcessFinished;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessLineMeasured;
 use App\Enums\Icon;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -31,6 +31,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Commands\InterruptQuietSubagent\InterruptQuietSubagentCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
@@ -58,12 +59,15 @@ use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
+use Domain\Core\Agents\Jobs\FailEachLostStart;
+use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
+use Domain\Core\Agents\Listeners\ForgetClosingText;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
@@ -89,6 +93,7 @@ use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\HeldNoticesState;
+use Domain\Core\Agents\States\LoadedToolsState;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
@@ -126,6 +131,7 @@ use Override;
         StartConversationCommand::class,
         UpdateAgentCommand::class,
         DeleteAgentCommand::class,
+        InterruptQuietSubagentCommand::class,
         MoveAgentsToAccountCommand::class,
         SwitchAgentAccountCommand::class,
         HoldAgentNoticeCommand::class,
@@ -158,6 +164,7 @@ use Override;
         ReplyToMessageState::class,
         PublishedTextState::class,
         ReadOverviewState::class,
+        LoadedToolsState::class,
         HeldNoticesState::class,
         ScriptPromptState::class,
         SubagentNoticeState::class,
@@ -177,7 +184,9 @@ use Override;
     ],
     extensions: [
         TurnDelivery::class,
+        InterruptQuietSubagents::class,
         NotifySubagentProgress::class,
+        FailEachLostStart::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRunWork::class,
@@ -232,7 +241,7 @@ final readonly class AgentsDomain implements Domain
     {
         return [
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
-            ProcessFinished::class => [ReplyAfterCommandsEnded::class],
+            BackgroundProcessEnded::class => [ReplyAfterCommandsEnded::class],
             ProcessLineMeasured::class => [NoticeProcessLine::class],
             AgentContainerStarted::class => [ReachStartOfDriver::class],
             StartPreparationEvent::class => [ReplyAfterPreparation::class],
@@ -241,6 +250,7 @@ final readonly class AgentsDomain implements Domain
                 ObserveNativeSubagent::class,
                 RecordUsageReport::class,
                 FinishStartAtFirstTool::class,
+                ForgetClosingText::class,
                 RecordNativeSubagentMessage::class,
             ],
             DriverRunEnded::class => [

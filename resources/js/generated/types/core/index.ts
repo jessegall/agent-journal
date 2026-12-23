@@ -263,6 +263,7 @@ readonly acceptsNumericOptions: boolean,
 readonly tools: string[],
 readonly acceptsUnlistedOptions: boolean,
 readonly runsUnseenSource: boolean,
+readonly onlyReads: ReadOnlyProof,
 };
 export type ClassificationRuleSet = {
 readonly programs: Record<string, ProgramRuleSet>,
@@ -340,6 +341,7 @@ readonly mounts: Record<string, any>[],
 readonly imageDigest: string | null,
 readonly hostConfig: {
 Mounts?: Record<string, any>[],
+Annotations?: Record<string, string>,
 },
 };
 export type ContainerLimit = {
@@ -349,6 +351,8 @@ readonly memoryBytes: number,
 export type ContainerResult = {
 readonly exitCode: number | null,
 readonly output: string,
+readonly errors: string | null,
+readonly isOutOfMemory: boolean,
 };
 export type ContainerStart = {
 readonly image: string,
@@ -366,6 +370,8 @@ readonly runsDocker: boolean,
 readonly networkOf: string | null,
 readonly groups: string[],
 readonly isIsolated: boolean,
+readonly annotations: Record<string, string>,
+readonly logMegabytesLimit: number,
 };
 export type ContainerState = {
 readonly isRunning: boolean,
@@ -373,6 +379,7 @@ readonly exitCode: number,
 readonly status: string,
 readonly startedAt: string,
 readonly finishedAt: string | null,
+readonly isOutOfMemory: boolean,
 };
 export type ContainerSummary = {
 readonly id: string,
@@ -997,6 +1004,7 @@ readonly ReadonlyRootfs?: boolean,
 readonly Tmpfs?: Record<string, string>,
 readonly PidsLimit?: number,
 readonly CapDrop?: string[],
+readonly Annotations?: Record<string, string>,
 };
 export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'plug';
 export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
@@ -1817,6 +1825,7 @@ readonly nativeSubagentKey: string | null,
 readonly subject: string,
 readonly minutesWaiting: number,
 };
+export type ReadOnlyProof = 'always' | 'with_listed_options' | 'unproven';
 export type ReaderChoiceData = {
 readonly label: string,
 readonly action: PageActionData,
@@ -1876,6 +1885,10 @@ readonly count: number,
 readonly textComponent: PageComponentData,
 readonly listComponent: PageComponentData,
 readonly actionKey: string,
+};
+export type ReceivedReport = {
+readonly token: string,
+readonly report: string,
 };
 export type ReceivedSignal = {
 readonly segment: string,
@@ -1957,6 +1970,9 @@ readonly responseBody: string | null,
 export type RecordSetupProgressData = {
 readonly change: SetupRunChange,
 readonly stage: number,
+};
+export type RecordShellSegmentRunsData = {
+readonly runs: ShellSegmentRunData[],
 };
 export type RecordShellSegmentSignalData = {
 readonly signal: ShellSegmentSignal,
@@ -2204,6 +2220,7 @@ readonly program: string | null,
 readonly actions: Action[],
 readonly unresolved: UnresolvedReason[],
 readonly tools: string[],
+readonly onlyReads: ReadOnlyProof,
 };
 export type ServiceLogData = {
 readonly container: string,
@@ -2498,6 +2515,12 @@ readonly unavailable: string,
 readonly failed: string,
 readonly back: string,
 };
+export type ShellSegmentRunData = {
+readonly segment: string,
+readonly startedAt: number,
+readonly stoppedAt: number | null,
+readonly exitCode: number,
+};
 export type ShellSegmentSignal = 'started' | 'stopped';
 export type ShellSegmentTime = {
 readonly id: string,
@@ -2692,9 +2715,18 @@ readonly href: string,
 readonly name: string,
 readonly isImage: boolean,
 };
+export type ToolDescriptionData = {
+readonly purpose: string,
+readonly inputs: Record<string, string>,
+};
 export type ToolRefusalData = {
 readonly toolName: string,
 readonly reason: string,
+};
+export type ToolSnapshotData = {
+readonly version: string,
+readonly toolVersions: Record<string, string>,
+readonly descriptions: Record<string, ToolDescriptionData>,
 };
 export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'skill' | 'other';
 export type TypeShape = 'named' | 'union' | 'intersection';
@@ -2888,4 +2920,5 @@ readonly takesAssignments: boolean,
 readonly leadingOperands: number,
 readonly runsEchoWithoutCommand: boolean,
 readonly subcommands: string[],
+readonly onlyReads: ReadOnlyProof,
 };

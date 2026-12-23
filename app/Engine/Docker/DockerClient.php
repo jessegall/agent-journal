@@ -321,6 +321,14 @@ final readonly class DockerClient
     }
 
     /**
+     * What the container printed so far as its errors, without its output.
+     */
+    public function containerErrors(string $containerId): string
+    {
+        return $this->printedBy($containerId, ['stderr' => 1]);
+    }
+
+    /**
      * What the container printed so far in the streams asked for.
      *
      * @param  string  $containerId

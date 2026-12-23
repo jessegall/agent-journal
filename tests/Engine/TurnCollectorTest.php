@@ -93,7 +93,7 @@ final class TurnCollectorTest extends EngineTestCase
 
         $this->assertFalse($collector->endedWithoutReply());
 
-        $collector->hasJustAnswered = true;
+        $collector->hasJustReplied = true;
 
         $this->assertTrue($collector->endedWithoutReply());
     }

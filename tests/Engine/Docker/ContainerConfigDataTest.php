@@ -39,6 +39,16 @@ final class ContainerConfigDataTest extends EngineTestCase
         $this->assertArrayNotHasKey('NetworkMode', $hostConfig);
     }
 
+    public function test_an_annotation_is_sent_with_the_container_and_left_out_without_one(): void
+    {
+        $start = new ContainerStart(image: 'agent', name: 'agent-1', command: ['sleep']);
+
+        $annotated = ContainerConfigData::fromStart($start->withAnnotation('journal.note', 'one'))->toArray();
+
+        $this->assertSame(['journal.note' => 'one'], $annotated['HostConfig']['Annotations']);
+        $this->assertArrayNotHasKey('Annotations', ContainerConfigData::fromStart($start)->toArray()['HostConfig']);
+    }
+
     public function test_an_isolated_container_reaches_no_network_and_writes_only_to_its_scratch_folder(): void
     {
         $start = new ContainerStart(image: 'checker', name: 'checker-1', command: []);
@@ -54,5 +64,15 @@ final class ContainerConfigDataTest extends EngineTestCase
         $this->assertSame(256, $hostConfig['PidsLimit']);
         $this->assertSame(1_000_000_000, $hostConfig['Memory']);
         $this->assertSame('1m', $hostConfig['LogConfig']['Config']['max-size']);
+    }
+
+    public function test_a_program_with_a_long_answer_gets_a_larger_bounded_log(): void
+    {
+        $start = new ContainerStart(image: 'checker', name: 'checker-1', command: []);
+
+        $hostConfig = ContainerConfigData::fromStart($start->withLogOf(16))->toArray()['HostConfig'];
+
+        $this->assertSame(['max-size' => '16m', 'max-file' => '1'], $hostConfig['LogConfig']['Config']);
+        $this->assertArrayNotHasKey('LogConfig', ContainerConfigData::fromStart($start)->toArray()['HostConfig']);
     }
 }

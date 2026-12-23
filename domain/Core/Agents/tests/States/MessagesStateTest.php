@@ -21,10 +21,14 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Enums\StartCause;
+use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
@@ -92,7 +96,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->queue = Queue::getFacadeRoot();
 
-        Queue::fake([ReplyToMessage::class, ReplyToNotice::class]);
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
 
         $user = $this->actor();
 
@@ -112,6 +116,46 @@ final class MessagesStateTest extends EngineTestCase
         $this->write($this->inboxId);
 
         Queue::assertPushed(ReplyToMessage::class, 1);
+    }
+
+    public function test_the_first_message_in_a_chat_records_the_start_that_is_to_come_and_a_later_one_none(): void
+    {
+        $this->write($this->inboxId);
+
+        $start = AgentStart::query()->forActor($this->agent)->inInbox($this->inboxId)->sole();
+
+        $this->assertSame(StartCause::First, $start->cause);
+        $this->assertSame([], $start->stepsThatAre(StartStepStatus::Running));
+
+        $start->delete();
+
+        $observation = new DeliveryObservation('first', ['message'], TurnDeliveryStatus::Accepted);
+
+        $this->dispatch(new RecordTurnDeliveryCommand($this->agent->actorId(), $this->inboxId, $observation));
+
+        $this->write($this->inboxId, self::SECOND_TEXT);
+
+        $this->assertFalse(AgentStart::query()->exists());
+    }
+
+    public function test_a_start_to_come_ends_once_the_agent_has_the_message_without_it(): void
+    {
+        $message = $this->inboxes()->send($this->inboxId, self::TEXT);
+        $versions = [$message->id => $message->version];
+
+        $this->asActor($this->agent, fn () => $this->inboxes()->read([$this->inboxId], $versions));
+
+        $this->assertSame(AgentStartStatus::Finished, AgentStart::query()->forActor($this->agent)->sole()->status);
+    }
+
+    public function test_a_message_between_two_agents_records_no_start_to_come(): void
+    {
+        $fellow = $this->agentActor();
+        $inboxId = $this->inboxes()->create(label: 'Agents', members: [$this->agent, $fellow])->id;
+
+        $this->asActor($this->agent, fn (): string => $this->write($inboxId));
+
+        $this->assertFalse(AgentStart::query()->exists());
     }
 
     public function test_a_message_in_an_inbox_the_agent_is_not_in_reads_none_of_its_runs_or_assignments(): void
@@ -224,7 +268,7 @@ final class MessagesStateTest extends EngineTestCase
         }
 
         Queue::assertPushed(ReplyToMessage::class, 2);
-        Queue::assertNotPushed(ReplyToNotice::class);
+        Queue::assertNotPushed(DeliverNotice::class);
         $this->assertFalse(ActorFrame::query()->forActor(JournalActor::ID)->exists());
     }
 
@@ -280,7 +324,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertStringContainsString(__('agents.messages.text.answer_requested'), $prompt);
         $this->assertStringNotContainsString(__('agents.messages.text.for_your_user'), $prompt);
 
-        Queue::fake([ReplyToMessage::class, ReplyToNotice::class]);
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
 
         $answerId = $this->asActor(
             $this->agent,
@@ -315,7 +359,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->inboxes()->addReaction($this->inboxId, $userMessageId, Reaction::Heart);
 
-        Queue::assertNotPushed(ReplyToNotice::class);
+        Queue::assertNotPushed(DeliverNotice::class);
 
         $this->inboxes()->addReaction($this->inboxId, $agentMessageId, Reaction::ThumbsUp);
 
@@ -328,8 +372,8 @@ final class MessagesStateTest extends EngineTestCase
         $notice = __('agents.prompts.reacted', $values);
 
         Queue::assertPushed(
-            ReplyToNotice::class,
-            fn (ReplyToNotice $job): bool => $job->notice === $notice && $job->inboxId === $this->inboxId,
+            DeliverNotice::class,
+            fn (DeliverNotice $job): bool => $job->notice === $notice && $job->inboxId === $this->inboxId,
         );
     }
 

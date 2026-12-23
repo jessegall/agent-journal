@@ -560,6 +560,21 @@ final class MenuScreenScriptTest extends EngineTestCase
         ]);
     }
 
+    public function test_plain_mode_asks_before_a_journal_is_replaced_and_keep_it_cancels(): void
+    {
+        $this->assertSame('choose', $this->plainInputTypeOf('install-replace'));
+        $this->assertSame([
+            '/srv/journal',
+            'Replace this journal?',
+            'Its chats, settings and files are deleted. You cannot undo this.',
+            '1. Keep it',
+            '2. Replace it',
+        ], $this->plainLinesOf('install-replace', ['existing_folder' => '/srv/journal']));
+
+        $this->assertSame('1', $this->plainAnswerOn('install-replace', '1'));
+        $this->assertSame('0', $this->plainAnswerOn('install-replace', '2'));
+    }
+
     public function test_plain_lines_keep_each_notice_with_its_sign_and_each_step_as_a_line(): void
     {
         $docker = $this->world();
@@ -900,6 +915,44 @@ final class MenuScreenScriptTest extends EngineTestCase
             'RELEASE' => dirname(__DIR__, 2),
             'STEP' => 'input',
             'SCREEN' => $screen,
+        ]);
+
+        return trim((string) file_get_contents("{$docker->home}/result"));
+    }
+
+    /**
+     * The installer's screen of that name as plain lines, filled with the values.
+     *
+     * @param  string  $screen
+     * @param  array<string, string>  $values
+     * @return list<string>
+     */
+    private function plainLinesOf(string $screen, array $values): array
+    {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'plain',
+            'SCREEN' => $screen,
+            'VALUES' => json_encode($values, JSON_THROW_ON_ERROR),
+        ]);
+
+        return explode("\n", trim((string) file_get_contents("{$docker->home}/result")));
+    }
+
+    /**
+     * The code the choice of that number ends with on the installer's screen in plain mode: 0 goes on, 1 cancels.
+     */
+    private function plainAnswerOn(string $screen, string $number): string
+    {
+        $docker = $this->world();
+
+        $docker->run($this->script(), [
+            'RELEASE' => dirname(__DIR__, 2),
+            'STEP' => 'answer',
+            'SCREEN' => $screen,
+            'ANSWER' => $number,
         ]);
 
         return trim((string) file_get_contents("{$docker->home}/result"));

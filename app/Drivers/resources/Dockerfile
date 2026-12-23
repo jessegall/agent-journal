@@ -44,7 +44,8 @@ RUN chmod 0755 /usr/local/bin/journal-git-credential \
     && git config --system credential.http://journal:54700.helper /usr/local/bin/journal-git-credential
 
 COPY journal-command-executor.sh /usr/local/bin/journal-command-executor
-RUN chmod 0755 /usr/local/bin/journal-command-executor
+COPY journal-line-reporter.sh /usr/local/bin/journal-line-reporter
+RUN chmod 0755 /usr/local/bin/journal-command-executor /usr/local/bin/journal-line-reporter
 # Runs a process an agent started with the journal's tool, beside its turns.
 COPY journal-process.sh /usr/local/bin/journal-process
 RUN chmod 0755 /usr/local/bin/journal-process

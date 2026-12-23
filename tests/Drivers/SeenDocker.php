@@ -73,6 +73,18 @@ final class SeenDocker implements DockerService
     public int $exitCode = 0;
 
     /**
+     * What every container printed as its errors.
+     */
+    public string $errors = '';
+
+    /**
+     * The places, in the order they were started and from 0, of the containers that ran out of memory.
+     *
+     * @var list<int>
+     */
+    public array $containersOutOfMemory = [];
+
+    /**
      * Whether a wait for a container runs out of time while the container still runs.
      */
     public bool $isStillRunning = false;
@@ -116,6 +128,11 @@ final class SeenDocker implements DockerService
      * @var array<string, string>
      */
     public array $heldImages = [];
+
+    /**
+     * How often Docker was asked for all its containers.
+     */
+    public int $containerListings = 0;
 
     /**
      * The ids of the containers that were killed.
@@ -242,7 +259,9 @@ final class SeenDocker implements DockerService
 
         $id = 'container-'.count($this->startedContainers);
 
-        $this->kept[$start->name] = self::inspectionOf($id, $start);
+        $isOutOfMemory = in_array(self::startIndexOf($id), $this->containersOutOfMemory, true);
+
+        $this->kept[$start->name] = self::inspectionOf($id, $start, $isOutOfMemory);
 
         return new Container($id, $start->name);
     }
@@ -320,6 +339,8 @@ final class SeenDocker implements DockerService
     #[Override]
     public function containers(): array
     {
+        $this->containerListings++;
+
         $summaries = [];
 
         foreach ($this->kept as $name => $kept) {
@@ -478,6 +499,15 @@ final class SeenDocker implements DockerService
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function errorsOf(string $containerId): string
+    {
+        return $this->errors;
+    }
+
+    /**
      * The place of the container among those started, from 0.
      */
     private static function startIndexOf(string $containerId): int
@@ -605,8 +635,11 @@ final class SeenDocker implements DockerService
     /**
      * The running container a start made, as Docker reports it.
      */
-    private static function inspectionOf(string $containerId, ContainerStart $start): ContainerInspection
-    {
+    private static function inspectionOf(
+        string $containerId,
+        ContainerStart $start,
+        bool $isOutOfMemory,
+    ): ContainerInspection {
         $mounts = array_map(self::reportedMountOf(...), $start->mounts);
         $configuredMounts = array_map(self::configuredMountOf(...), $start->mounts);
 
@@ -624,6 +657,7 @@ final class SeenDocker implements DockerService
             'ExitCode' => 0,
             'Status' => 'running',
             'StartedAt' => $startedAt,
+            'OOMKilled' => $isOutOfMemory,
         ];
 
         return ContainerInspection::from([
@@ -632,7 +666,10 @@ final class SeenDocker implements DockerService
             'State' => $state,
             'Config' => $config,
             'Mounts' => $mounts,
-            'HostConfig' => ['Mounts' => $configuredMounts],
+            'HostConfig' => [
+                'Mounts' => $configuredMounts,
+                'Annotations' => $start->annotations,
+            ],
         ]);
     }
 

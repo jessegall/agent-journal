@@ -1,0 +1,179 @@
+import type { CancelToken, VisitOptions } from "@inertiajs/core";
+import { isBackgroundReload, reloadAutomatically } from "@shared/automaticRequests";
+import { opensPage } from "@shared/childPage";
+import { addressOfCall, shownAddress, type NextVisit, type RouterCall, type RouterMiddleware } from "./routerMiddleware";
+
+/**
+ * A read of a part of the page shown that is under way.
+ */
+interface PageRead {
+    names: string[];
+    token: CancelToken;
+}
+
+/**
+ * Keeps the reads of a page to that page. Opening another page cancels every read of the page left, and holds the ones the
+ * journal starts by itself until the other page shows. The same read never runs twice at once: a read the user asks for
+ * takes the place of the one under way, and one the journal starts by itself waits for it. Only reads are cancelled; what
+ * is being saved always goes on.
+ */
+export class PageReadsMiddleware implements RouterMiddleware {
+    private readonly reads = new Map<string, PageRead>();
+
+    /** The reads to send once more when the same one under way is done. */
+    private readonly repeats = new Map<string, () => void>();
+
+    /** The props whose read was cancelled or held since the last page showed. */
+    private readonly unread = new Set<string>();
+
+    /** The visit that opens another page, while it is under way. */
+    private opening: symbol | undefined;
+
+    constructor(private readonly takeStale: () => string[] = () => []) {}
+
+    visit(call: RouterCall, next: NextVisit): void {
+        const { method, only, except, reset } = partsOf(call.options);
+
+        if (method !== "get") return next(call);
+
+        if (opensPage({ method, only, except, reset })) return this.open(call, next);
+
+        this.read(call, next);
+    }
+
+    /**
+     * Gives the props that still have to be read, and forgets them.
+     */
+    takeUnread(): string[] {
+        const names = [...this.unread, ...this.takeStale()];
+
+        this.unread.clear();
+
+        return names;
+    }
+
+    private open(call: RouterCall, next: NextVisit): void {
+        const { href, options } = call;
+
+        if (options.async || addressOfCall(call) === shownAddress()) return next(call);
+
+        const opening = Symbol(addressOfCall(call));
+
+        this.opening = opening;
+        this.cancelReads();
+
+        next({
+            href,
+            options: {
+                ...options,
+                onSuccess: (page) => {
+                    if (this.opening === opening) this.arrive();
+
+                    return options.onSuccess?.(page);
+                },
+                onFinish: (visit) => {
+                    if (this.opening === opening) this.stay();
+
+                    options.onFinish?.(visit);
+                },
+            },
+        });
+    }
+
+    private read(call: RouterCall, next: NextVisit): void {
+        const { href, options } = call;
+        const { only } = partsOf(options);
+        const isAutomatic = isOwnRead(options);
+
+        if (isAutomatic && this.opening) return only.forEach((name) => this.unread.add(name));
+
+        const key = keyOf(call);
+
+        if (isAutomatic && this.reads.has(key)) return void this.repeats.set(key, () => this.read(call, next));
+
+        this.cancel(key);
+
+        let read: PageRead | undefined;
+
+        next({
+            href,
+            options: {
+                ...options,
+                onCancelToken: (token) => {
+                    read = { names: only, token };
+                    this.reads.set(key, read);
+                    options.onCancelToken?.(token);
+                },
+                onFinish: (visit) => {
+                    options.onFinish?.(visit);
+
+                    if (read && this.reads.get(key) === read) this.finish(key);
+                },
+            },
+        });
+    }
+
+    private finish(key: string): void {
+        const repeat = this.repeats.get(key);
+
+        this.reads.delete(key);
+        this.repeats.delete(key);
+        repeat?.();
+    }
+
+    private cancelReads(): void {
+        [...this.reads].forEach(([key, { names }]) => {
+            names.forEach((name) => this.unread.add(name));
+            this.cancel(key);
+        });
+    }
+
+    private cancel(key: string): void {
+        const read = this.reads.get(key);
+
+        this.reads.delete(key);
+        this.repeats.delete(key);
+        read?.token.cancel();
+    }
+
+    /**
+     * The other page shows: what it still needs was taken when it came in.
+     */
+    private arrive(): void {
+        this.opening = undefined;
+        this.unread.clear();
+    }
+
+    /**
+     * The other page did not come: the page shown stays, so what was cancelled is read after all.
+     */
+    private stay(): void {
+        this.opening = undefined;
+
+        const names = this.takeUnread();
+
+        if (names.length > 0) reloadAutomatically({ only: names });
+    }
+}
+
+function partsOf({ method = "get", only = [], except = [], reset = [], headers = {} }: VisitOptions) {
+    return { method, only, except, reset, headers };
+}
+
+/**
+ * Whether the journal started the read by itself, for a live update or on a clock.
+ */
+function isOwnRead(options: VisitOptions): boolean {
+    const isPoll = "poll" in options && options.poll === true;
+
+    return isPoll || isBackgroundReload(partsOf(options));
+}
+
+/**
+ * What names a read: the page it reads and the parts it asks for.
+ */
+function keyOf(call: RouterCall): string {
+    const { only, except, reset } = partsOf(call.options);
+
+    return JSON.stringify([addressOfCall(call), ...[only, except, reset].map((names) => [...names].sort())]);
+}

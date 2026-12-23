@@ -1,5 +1,36 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
+* @see \App\Http\Controllers\Hooks\ShellLineReportController::__invoke
+* @route '/shell-segments/line'
+*/
+export const line = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: line.url(options),
+    method: 'post',
+})
+
+line.definition = {
+    methods: ["post"],
+    url: '/shell-segments/line',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellLineReportController::__invoke
+* @route '/shell-segments/line'
+*/
+line.url = (options?: RouteQueryOptions) => {
+    return line.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Hooks\ShellLineReportController::__invoke
+* @route '/shell-segments/line'
+*/
+line.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: line.url(options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\Hooks\ShellSegmentOutputController::__invoke
 * @route '/shell-segments/{segment}/output'
 */

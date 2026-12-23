@@ -6,6 +6,7 @@ namespace App\Engine\Shell\Segments\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
+use App\Engine\Shell\Data\ShellSegmentRunData;
 use Carbon\CarbonInterface;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
@@ -55,9 +56,17 @@ final class ShellSegmentTime extends JournalDto
     }
 
     /**
+     * Whether the segment started when the run did or after it.
+     */
+    public function isStartedSince(ShellSegmentRunData $run): bool
+    {
+        return $this->startedAt->filter(static fn (float $start): bool => $start >= $run->startedAt)->isDefined();
+    }
+
+    /**
      * Whether the segment stopped at the time or after it.
      */
-    private function isStoppedSince(float $time): bool
+    public function isStoppedSince(float $time): bool
     {
         return $this->stoppedAt->filter(static fn (float $end): bool => $end >= $time)->isDefined();
     }

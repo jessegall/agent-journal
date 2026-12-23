@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Http\Octane\RequestTimeLimit;
+use App\Mcp\ToolSnapshotRegistry;
 use Laravel\Octane\Contracts\OperationTerminated;
 use Laravel\Octane\Events\OperationReleased;
 use Laravel\Octane\Events\RequestHandled;
@@ -128,7 +129,7 @@ return [
     |
     */
 
-    'warm' => [...Octane::defaultServicesToWarm(), ClassificationRuleSet::class],
+    'warm' => [...Octane::defaultServicesToWarm(), ClassificationRuleSet::class, ToolSnapshotRegistry::class],
 
     'flush' => [
         //

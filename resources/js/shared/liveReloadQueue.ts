@@ -96,6 +96,19 @@ export function gatherLiveProps(props: string[]): void {
     scheduleRead();
 }
 
+/**
+ * Gives the props that wait for a gathered read, and forgets them.
+ */
+export function takeGathered(): string[] {
+    const names = [...gathered];
+
+    gathered.clear();
+    clearTimeout(gatherTimer);
+    gatherTimer = undefined;
+
+    return names;
+}
+
 function scheduleRead(): void {
     if (document.hidden || ![...gathered].some((prop) => !loading.has(prop))) return;
 

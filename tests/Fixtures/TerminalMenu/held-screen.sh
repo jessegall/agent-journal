@@ -7,7 +7,8 @@ set -eu
 main() {
     if [ "${IN_TERMINAL:-no}" = no ] && [ "${STEP:-screens}" != enter ] && [ "${STEP:-screens}" != input ] &&
         [ "${STEP:-screens}" != fill ] && [ "${STEP:-screens}" != draw ] && [ "${STEP:-screens}" != sized ] &&
-        [ "${STEP:-screens}" != press ] && [ "${STEP:-screens}" != browserless ] && [ "${STEP:-screens}" != repeat ]; then
+        [ "${STEP:-screens}" != press ] && [ "${STEP:-screens}" != answer ] &&
+        [ "${STEP:-screens}" != browserless ] && [ "${STEP:-screens}" != repeat ]; then
         export IN_TERMINAL=yes
         script -q -e -c "sh '$0'" "$HOME/typescript" < /dev/null
         exit 0
@@ -44,6 +45,7 @@ main() {
             ;;
         plain) jq -c --argjson state "$VALUES" -f "$RELEASE/resources/terminal/screen-fill.jq" "$RELEASE/installer/menus/$SCREEN.json" |
             jq -r -f "$RELEASE/resources/terminal/screen-plain.jq" > "$HOME/result" ;;
+        answer) answer_plainly "$RELEASE/installer/menus/$SCREEN.json" ;;
         input) jq -r -f "$RELEASE/resources/terminal/screen-plain-input.jq" "$RELEASE/installer/menus/$SCREEN.json" > "$HOME/result" ;;
     esac
 }
@@ -123,6 +125,14 @@ press_enter_on() {
     jq -c --arg key init -f "$RELEASE/resources/terminal/menu-state.jq" "$1" |
         jq -c --arg key enter -f "$RELEASE/resources/terminal/menu-state.jq" |
         jq -c '.result' > "$HOME/result"
+}
+
+# Types ANSWER at the screen written as plain lines, and writes the code its choice ends with: 0 goes on, 1 cancels.
+answer_plainly() {
+    local choice status=0
+    choice=$(jq -c --arg answer "$ANSWER" -f "$RELEASE/resources/terminal/screen-plain-answer.jq" "$1")
+    act_on "$choice" || status=$?
+    printf '%s\n' "$status" > "$HOME/result"
 }
 
 # Presses each key of KEYS, named as the menu library names it, on the screen filled with VALUES, and writes where the

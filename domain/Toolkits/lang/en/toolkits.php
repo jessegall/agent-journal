@@ -126,6 +126,7 @@ return [
     'frontend.image_editor.edit_tool' => 'Edit tool',
     'frontend.image_editor.failed' => 'Build failed',
     'frontend.image_editor.keeps' => 'Last good build · Used at next container start',
+    'frontend.image_editor.kind' => 'Image',
     'frontend.image_editor.name' => 'Image name',
     'frontend.image_editor.new_tool' => 'New tool',
     'frontend.image_editor.no_match' => 'No match. Make it a new tool.',

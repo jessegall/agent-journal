@@ -96,7 +96,17 @@ final readonly class HookController
             ->map(fn (DriverRun $own): HookResponse => $this->responseIn($request, $own, $call))
             ->getOrCall(fn (): HookResponse => $this->responseToUnknown($run, $call));
 
-        return $this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response));
+        $reply = $this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response));
+
+        if (! $response->isReadOnly) {
+            return $reply;
+        }
+
+        // The hook script then looks for no changed files.
+        return [
+            ...$reply,
+            'isReadOnly' => true,
+        ];
     }
 
     /**
@@ -184,7 +194,7 @@ final readonly class HookController
     }
 
     /**
-     * What the states answer the call, recorded with the call in one go.
+     * What the states answer the call, which is recorded right after they decided.
      */
     private function responseTo(Request $request, DriverRun $run, HookCall $call): HookResponse
     {

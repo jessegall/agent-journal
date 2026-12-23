@@ -136,8 +136,8 @@ final readonly class MarkPreviewFilter
     }
 
     /**
-     * The line of a command while it runs: its program with its arguments beside it on one line; the safe name of the
-     * program alone when the command holds what looks like a key or a password.
+     * The line of a command while it runs: its program with what follows beside it on one line, the way into its folder left
+     * out; the safe name of the program alone when the command holds what looks like a key or a password.
      */
     public function runningLine(string $command): PreviewLine
     {
@@ -146,10 +146,11 @@ final readonly class MarkPreviewFilter
         }
 
         $segments = $this->reader->read($command, ShellDialect::Bash)->segments;
-        $executable = Option::fromValue($segments[0] ?? null)->flatMap(self::executableOf(...));
+        $first = array_find($segments, self::doesMoreThanChangeFolder(...)) ?? $segments[0] ?? null;
+        $executable = Option::fromValue($first)->flatMap(self::executableOf(...));
 
         foreach ($executable as $program) {
-            $arguments = Str::squish(Str::after($command, $program));
+            $arguments = Str::squish(substr($command, $first->program->get()->span->end));
             $shown = mb_substr(self::cleaned($arguments), 0, self::TITLE_LENGTH_LIMIT);
 
             return new PreviewLine($this->title(self::baseNameOf($program)), Option::fromValue($shown));
@@ -199,6 +200,14 @@ final readonly class MarkPreviewFilter
     private static function executableOf(CommandSegment $segment): Option
     {
         return $segment->programName();
+    }
+
+    /**
+     * Whether the segment does more than go to a folder.
+     */
+    private static function doesMoreThanChangeFolder(CommandSegment $segment): bool
+    {
+        return self::baseNameIn($segment) !== self::FOLDER_CHANGE;
     }
 
     /**

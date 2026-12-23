@@ -20,7 +20,6 @@ use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Events\PluginCheckQueued;
-use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
 use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\PluginCheckRunResource;
@@ -59,6 +58,9 @@ use Override;
  * @property string $check_key
  * @property CheckTrigger $trigger
  * @property CheckoutScope $checkout_scope
+ * @property CarbonImmutable|null $started_at
+ * @property int $files_checked
+ * @property int $files_total
  * @property-read PluginRelease $release
  * @property-read Plugin $root
  *
@@ -101,6 +103,8 @@ final class PluginCheckRun extends ChildModel implements Prunable
         'trigger' => CheckTrigger::Manual,
         'check_key' => '',
         'checkout_scope' => CheckoutScope::Own,
+        'files_checked' => 0,
+        'files_total' => 0,
     ];
 
     /**
@@ -114,6 +118,9 @@ final class PluginCheckRun extends ChildModel implements Prunable
             'checkout_id' => ClearableOption::class,
             'grant_revision' => 'integer',
             'claimed_until' => 'immutable_datetime',
+            'started_at' => 'immutable_datetime',
+            'files_checked' => 'integer',
+            'files_total' => 'integer',
             'ended_at' => 'immutable_datetime',
             'findings' => 'array',
             'coverage' => 'array',
@@ -194,9 +201,25 @@ final class PluginCheckRun extends ChildModel implements Prunable
                 'reason' => null,
                 'claim' => $claim,
                 'claimed_until' => $now->addSeconds($seconds),
+                'started_at' => $now,
+                'files_checked' => 0,
+                'files_total' => 0,
             ]);
 
         return Option::fromValue($claim)->filter(static fn (): bool => $claimed === 1);
+    }
+
+    /**
+     * Keeps how many of its files the run held by the claim checked so far, and holds it for the seconds given from now
+     * on; whether the claim still held it.
+     */
+    public function advance(string $claim, int $checked, int $total, int $seconds): bool
+    {
+        return $this->updateHeld($claim, [
+            'files_checked' => $checked,
+            'files_total' => $total,
+            'claimed_until' => CarbonImmutable::now()->addSeconds($seconds),
+        ]);
     }
 
     /**
@@ -430,14 +453,13 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     /**
-     * When a worker took the run, known from the end of its claim; none while it waits.
+     * When a worker took the run; none while it waits.
      *
      * @return Option<CarbonImmutable>
      */
     public function startedAt(): Option
     {
-        return Option::fromValue($this->claimed_until)
-            ->map(static fn (CarbonImmutable $until): CarbonImmutable => $until->subSeconds(RunPluginCheck::CLAIM_SECONDS));
+        return Option::fromValue($this->started_at);
     }
 
     /**
@@ -481,13 +503,25 @@ final class PluginCheckRun extends ChildModel implements Prunable
      */
     private function endHeld(string $claim, array $values): bool
     {
+        return $this->updateHeld($claim, [
+            ...$values,
+            'claim' => null,
+            'ended_at' => CarbonImmutable::now(),
+        ]);
+    }
+
+    /**
+     * Writes the values to the running run while the claim holds it; whether it did.
+     *
+     * @param  string  $claim
+     * @param  array<string, mixed>  $values
+     * @return bool
+     */
+    private function updateHeld(string $claim, array $values): bool
+    {
         return self::queryUnder(Plugin::query())->whereKey($this->id)
             ->where('state', CheckRunState::Running)
             ->where('claim', $claim)
-            ->update([
-                ...$values,
-                'claim' => null,
-                'ended_at' => CarbonImmutable::now(),
-            ]) === 1;
+            ->update($values) === 1;
     }
 }

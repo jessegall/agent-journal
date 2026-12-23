@@ -22,7 +22,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class RunPluginCheck implements Job, ShouldQueue
 {
     /**
-     * The seconds a worker holds a run before another may take it over.
+     * The seconds a worker holds a run before another may take it over, counted again from each batch it checked.
      */
     public const int CLAIM_SECONDS = 900;
 
@@ -97,7 +97,8 @@ final class RunPluginCheck implements Job, ShouldQueue
             return;
         }
 
-        $report = $checker->reportOn($run->release, $run->check_key, $snapshot);
+        $advance = $run->advance($claim, ?, ?, self::CLAIM_SECONDS);
+        $report = $checker->reportOn($run->release, $run->check_key, $snapshot, $advance);
 
         $run->endWith($claim, $report->state, $snapshot, $report->findings, $report->coverage)
             || $run->failWith($claim, PluginCheckRun::GRANT_CHANGED);

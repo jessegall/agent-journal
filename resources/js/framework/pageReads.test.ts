@@ -1,0 +1,224 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { createApp, h, nextTick, type App } from "vue";
+import { createInertiaApp, http, router, usePage } from "@inertiajs/vue3";
+import { HttpCancelledError, type HttpRequestConfig, type HttpResponse } from "@inertiajs/core";
+import { reloadAutomatically } from "@shared/automaticRequests";
+import { ChildPageMiddleware } from "./childPage";
+import { PageReadsMiddleware } from "./pageReads";
+import { useRouterMiddleware } from "./routerMiddleware";
+
+/**
+ * These run on Inertia's own router, with a server that answers when the test lets it.
+ */
+
+type Json = Record<string, unknown>;
+
+interface Asked {
+    method: string;
+    path: string;
+    only: string;
+    isCancelled: boolean;
+    answer: (page: Json) => Promise<void>;
+    fail: () => Promise<void>;
+}
+
+const LIVE = { listeners: [{ channel: "shelves", events: ["ShelfEvent"] }] };
+
+let asked: Asked[] = [];
+let stale: string[] = [];
+let app: App | undefined;
+let unwrap = (): void => undefined;
+
+beforeEach(async () => {
+    asked = [];
+    stale = [];
+    document.body.innerHTML = '<div id="app"></div>';
+    window.history.replaceState({}, "", "/shelves/1");
+
+    const pageReads = new PageReadsMiddleware(() => stale.splice(0));
+
+    unwrap = useRouterMiddleware([
+        new ChildPageMiddleware(
+            () => true,
+            () => pageReads.takeUnread(),
+        ),
+        pageReads,
+    ]);
+
+    http.setClient({ request: holdRequest });
+
+    await createInertiaApp({
+        page: shelf() as never,
+        resolve: () => ({ render: () => h("main") }) as never,
+        setup: ({ el, App: Root, props, plugin }) => {
+            app = createApp({ render: () => h(Root, props) }).use(plugin);
+            app.mount(el as Element);
+        },
+    });
+    await settle();
+});
+
+afterEach(() => {
+    router.cancelAll();
+    unwrap();
+    app?.unmount();
+});
+
+function holdRequest(config: HttpRequestConfig): Promise<HttpResponse> {
+    return new Promise((resolve, reject) => {
+        const url = new URL(config.url, window.location.origin);
+        const headers = config.headers as Record<string, string>;
+
+        const request: Asked = {
+            method: String(config.method).toLowerCase(),
+            path: url.pathname + url.search,
+            only: headers["X-Inertia-Partial-Data"] ?? "",
+            isCancelled: false,
+            answer: async (page) => {
+                resolve({ status: 200, data: JSON.stringify(page), headers: { "x-inertia": "true" } });
+                await settle();
+            },
+            fail: async () => {
+                reject(new HttpCancelledError("Cancelled", config.url));
+                await settle();
+            },
+        };
+
+        config.signal?.addEventListener("abort", () => {
+            request.isCancelled = true;
+            reject(new HttpCancelledError("Cancelled", config.url));
+        });
+
+        asked.push(request);
+    });
+}
+
+async function settle(): Promise<void> {
+    for (let turn = 0; turn < 12; turn++) {
+        await nextTick();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+}
+
+function shelf(props: Json = {}): Json {
+    return {
+        component: "shelf/Index",
+        url: "/shelves/1",
+        version: "1",
+        props: { errors: {}, live: "live", books: "books", ...props },
+        liveProps: { live: LIVE, books: LIVE },
+    };
+}
+
+/** The notes of the shelf as what they add to it: the live value stays. */
+function notes(): Json {
+    return {
+        component: "shelf/Index",
+        url: "/shelves/1/notes",
+        version: "1",
+        props: { errors: {}, notes: "notes", childPage: { from: "/shelves/1", kept: ["live"], dropped: ["books"] } },
+        liveProps: { notes: LIVE },
+    };
+}
+
+async function start(send: () => void): Promise<Asked> {
+    send();
+    await settle();
+
+    return asked.at(-1) as Asked;
+}
+
+const openNotes = (): Promise<Asked> => start(() => router.visit("/shelves/1/notes"));
+
+const askedFor = (): string[] => asked.map(({ path, only }) => `${path} ${only}`);
+
+describe("opening another page", () => {
+    test("cancels every read of the page left", async () => {
+        const live = await start(() => reloadAutomatically({ only: ["live"] }));
+        const books = await start(() => router.reload({ only: ["books"] }));
+        const opened = await openNotes();
+
+        expect([live.isCancelled, books.isCancelled, opened.isCancelled]).toEqual([true, true, false]);
+    });
+
+    test("holds the reads the journal starts by itself until the other page shows", async () => {
+        const opened = await openNotes();
+
+        await start(() => reloadAutomatically({ only: ["live"] }));
+        expect(asked).toHaveLength(1);
+
+        await opened.answer(notes());
+        expect(askedFor().slice(1)).toEqual(["/shelves/1/notes live"]);
+    });
+
+    test("reads again on the other page only what it still shows", async () => {
+        await start(() => reloadAutomatically({ only: ["live"] }));
+        await start(() => router.reload({ only: ["books"] }));
+        await (await openNotes()).answer(notes());
+
+        expect(askedFor().slice(3)).toEqual(["/shelves/1/notes live"]);
+    });
+
+    test("reads there what a live update made stale just before", async () => {
+        stale = ["live"];
+        await (await openNotes()).answer(notes());
+
+        expect(askedFor().slice(1)).toEqual(["/shelves/1/notes live"]);
+    });
+
+    test("never cancels what is being saved", async () => {
+        const saved = await start(() => router.post("/shelves", { name: "New" }, { async: true }));
+
+        await openNotes();
+
+        expect([saved.method, saved.isCancelled]).toEqual(["post", false]);
+    });
+
+    test("reads what it cancelled after all when the other page does not come", async () => {
+        await start(() => reloadAutomatically({ only: ["live"] }));
+        await (await openNotes()).fail();
+
+        expect(usePage().url).toBe("/shelves/1");
+        expect(askedFor().slice(2)).toEqual(["/shelves/1 live"]);
+    });
+
+    test("only the last of two quick clicks goes on", async () => {
+        const first = await openNotes();
+        const second = await start(() => router.visit("/shelves/1/loans"));
+
+        await start(() => reloadAutomatically({ only: ["live"] }));
+
+        expect([first.isCancelled, second.isCancelled, asked.length]).toEqual([true, false, 2]);
+    });
+});
+
+describe("the same read", () => {
+    test("waits for the one under way when the journal starts it, and then runs once", async () => {
+        const read = await start(() => reloadAutomatically({ only: ["live", "books"] }));
+
+        await start(() => reloadAutomatically({ only: ["books", "live"] }));
+        await start(() => reloadAutomatically({ only: ["live", "books"] }));
+        expect(asked).toHaveLength(1);
+
+        await read.answer(shelf());
+        expect(asked).toHaveLength(2);
+
+        await asked[1].answer(shelf());
+        expect(asked).toHaveLength(2);
+    });
+
+    test("takes the place of the one under way when the user asks for it", async () => {
+        const first = await start(() => router.reload({ only: ["books"] }));
+        const second = await start(() => router.reload({ only: ["books"] }));
+
+        expect([first.isCancelled, second.isCancelled, asked.length]).toEqual([true, false, 2]);
+    });
+
+    test("is another one with another search", async () => {
+        const first = await start(() => router.reload({ only: ["books"], data: { find: "a" } }));
+        const second = await start(() => router.reload({ only: ["books"], data: { find: "b" } }));
+
+        expect([first.isCancelled, second.isCancelled]).toEqual([false, false]);
+    });
+});

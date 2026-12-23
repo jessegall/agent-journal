@@ -16,10 +16,13 @@ use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -305,6 +308,28 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $context = $this->dispatch(new ListenHookCommand($run->actorId, $call))->context->getOrElse('');
 
         $this->assertStringNotContainsString(self::WORDS, $context);
+    }
+
+    public function test_notices_for_a_terminal_agent_start_no_program_and_reach_it_in_their_order(): void
+    {
+        $run = $this->startedChat();
+        $inboxId = TerminalChat::query()->forAgent($run->actorId)->firstOrFail()->inbox_id;
+        $notices = ['The build ended.', 'The tests ended.', 'A reaction came.'];
+
+        Queue::fake([ReplyToNotice::class]);
+
+        foreach ($notices as $notice) {
+            $this->app->call([new DeliverNotice($run->actorId, $inboxId, $notice), 'handle']);
+        }
+
+        $held = ActorFrame::query()
+            ->where('actor_id', $run->actorId)
+            ->where('type', 'agents.held_notices')
+            ->firstOrFail();
+
+        Queue::assertNotPushed(ReplyToNotice::class);
+
+        $this->assertSame($notices, array_values($held->data['heldNotices']));
     }
 
     public function test_a_version_published_to_a_terminal_agent_has_it_read_its_overview_again_once(): void

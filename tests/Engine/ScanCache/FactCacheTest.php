@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\ScanCache;
 
+use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\RedisStore;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -33,6 +34,24 @@ final class FactCacheTest extends EngineTestCase
 
         $this->assertSame(['found in the first'], $this->factsOf($firstVersion));
         $this->assertSame(['found in the second'], $this->factsOf($secondVersion));
+    }
+
+    public function test_the_facts_stay_in_memory_when_only_the_app_has_a_redis(): void
+    {
+        $this->assertNotEmpty(config('database.redis.cache.host'));
+        $this->assertInstanceOf(ArrayStore::class, FactCache::storeOn('')->getStore());
+    }
+
+    public function test_the_facts_go_to_the_redis_named_for_them_and_not_to_that_of_the_app(): void
+    {
+        $named = (string) config('database.redis.default.host');
+
+        config(['database.redis.cache.host' => 'redis-of-the-app']);
+
+        $store = FactCache::storeOn($named)->getStore();
+
+        $this->assertInstanceOf(RedisStore::class, $store);
+        $this->assertSame($named, $store->connection()->client()->getHost());
     }
 
     public function test_a_version_no_scan_judged_has_no_facts(): void

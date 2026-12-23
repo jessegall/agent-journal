@@ -294,6 +294,50 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertFalse(DriverRun::query()->whereKey($runId)->inTurn()->exists());
     }
 
+    public function test_a_call_recorded_late_belongs_to_the_turn_before_and_changes_nothing_of_the_run(): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal);
+        $record = fn (string $id, string $event, int $percent): DriverRunHookCallResource => $this->dispatch(
+            new RecordHookCallCommand(
+                $runId,
+                new HookCall($event, ['journal_context_percent' => $percent], ToolType::Other)->withHookId($id),
+                HookResponse::neutral(),
+            ),
+        );
+
+        $prompt = $record('01JAAAAAAAAAAAAAAAAAAAAAA1', 'UserPromptSubmit', 10);
+        $record('01JAAAAAAAAAAAAAAAAAAAAAA3', 'Stop', 30);
+
+        $late = $record('01JAAAAAAAAAAAAAAAAAAAAAA2', 'PostToolUse', 20);
+        $run = DriverRun::query()->findOrFail($runId);
+
+        $this->assertSame($prompt->turnId->get(), $late->turnId->get());
+        $this->assertFalse($run->isTurnOpen());
+        $this->assertSame(30, $run->context_percent->get());
+    }
+
+    public function test_a_call_recorded_again_stays_as_it_is(): void
+    {
+        $runId = $this->startRun();
+        $id = '01JAAAAAAAAAAAAAAAAAAAAAA1';
+        $call = new HookCall(
+            'PreToolUse',
+            [],
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some(ShellCall::requested('call-1', 'echo one')),
+        )->withHookId($id);
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+        $this->recordEvents();
+
+        $again = $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+
+        $this->assertSame($id, $again->id);
+        $this->assertSame(1, Process::query()->count());
+        $this->assertRaisedTimes(HookCalled::class, 0);
+    }
+
     public function test_a_stopped_terminal_turn_ends_at_once_and_the_next_prompt_starts_one_in_the_same_run(): void
     {
         $runId = $this->startRun(DriverRunType::Terminal);

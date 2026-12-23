@@ -28,15 +28,19 @@ final readonly class ShowChatStep implements Job
     /**
      * Sends the step to the members of its chat but the agent itself; nothing without one, or for a mark that is gone.
      */
-    public function handle(ChatInboxReader $inboxes, ChatEntryReader $entries, Dispatcher $events): void
-    {
+    public function handle(
+        ChatViewerReader $viewers,
+        ChatInboxReader $inboxes,
+        ChatEntryReader $entries,
+        Dispatcher $events,
+    ): void {
+        $viewerIds = $viewers->idsOf($this->inboxId, $this->actorId);
+
+        if ($viewerIds === []) {
+            return;
+        }
+
         foreach ($inboxes->findById($this->inboxId) as $inbox) {
-            $viewerIds = ChatViewerReader::idsIn($inbox, $this->actorId);
-
-            if ($viewerIds === []) {
-                return;
-            }
-
             foreach ($entries->stepOf($inbox, $this->markId, $viewerIds[0]) as $entry) {
                 $events->dispatch(new ChatStepShown($viewerIds, $this->inboxId, $entry));
             }

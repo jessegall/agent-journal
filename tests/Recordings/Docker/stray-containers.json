@@ -1,0 +1,35 @@
+[
+  {
+    "arguments": [
+      "ps",
+      "-a",
+      "--filter",
+      "label=com.docker.compose.project=journal-fake",
+      "--format",
+      "{{.ID}} {{.Names}} {{.Label \"com.docker.compose.container-number\"}}"
+    ],
+    "output": "3f1c0a9be2d4 t600-test-php \n8b7d5e6f1a20 journal-fake-app-1 1\n5c4b3a291807 journal-fake-images-2 2\n9e8d7c6b5a43 forgotten-copy \n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "rm",
+      "-f",
+      "3f1c0a9be2d4"
+    ],
+    "output": "3f1c0a9be2d4\n",
+    "error": "",
+    "exit": 0
+  },
+  {
+    "arguments": [
+      "rm",
+      "-f",
+      "9e8d7c6b5a43"
+    ],
+    "output": "9e8d7c6b5a43\n",
+    "error": "",
+    "exit": 0
+  }
+]

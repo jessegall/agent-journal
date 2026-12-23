@@ -581,7 +581,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -599,7 +600,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -1415,7 +1417,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -3299,7 +3302,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": true,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -3330,7 +3334,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -3498,7 +3503,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -3536,7 +3542,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -3556,7 +3563,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -5191,7 +5199,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": true,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -5380,7 +5389,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -5633,7 +5643,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -5711,7 +5722,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -5749,7 +5761,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -8197,7 +8210,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -8349,7 +8363,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -8369,7 +8384,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -8479,7 +8495,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -8524,7 +8541,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -8587,7 +8605,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -8794,7 +8813,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -12333,7 +12353,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -12510,7 +12531,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -12599,7 +12621,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -12729,7 +12752,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -12797,7 +12821,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -12894,7 +12919,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -12976,7 +13002,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -13067,7 +13094,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -13231,7 +13259,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -13330,7 +13359,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -13422,7 +13452,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -13475,7 +13506,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -13523,7 +13555,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16421,7 +16454,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16463,7 +16497,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16505,7 +16540,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16547,7 +16583,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16589,7 +16626,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16631,7 +16669,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16673,7 +16712,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16715,7 +16755,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16757,7 +16798,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -16799,7 +16841,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -17882,7 +17925,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -19002,7 +19046,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 },
                 {
                     "subcommands": [
@@ -19046,7 +19091,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 }
             ]
         },
@@ -19816,7 +19862,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -19876,7 +19923,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -19984,7 +20032,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": true,
-                    "acceptsNumericOptions": true
+                    "acceptsNumericOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -20082,7 +20131,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -20192,7 +20242,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -20428,7 +20479,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -20958,7 +21010,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": true,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -21031,7 +21084,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -21314,7 +21368,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -21334,7 +21389,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -22614,7 +22670,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -24233,7 +24290,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -24441,7 +24499,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -24652,7 +24711,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -28761,7 +28821,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -28779,7 +28840,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 }
             ]
         },
@@ -28899,7 +28961,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -28951,7 +29014,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -29297,7 +29361,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -29335,7 +29400,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -29451,7 +29517,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -29704,7 +29771,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 }
             ]
         },
@@ -30401,7 +30469,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -30461,7 +30530,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -30481,7 +30551,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -30596,7 +30667,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -30751,7 +30823,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "with_listed_options"
                 }
             ]
         },
@@ -31188,7 +31261,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -31208,7 +31282,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -31378,7 +31453,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": true,
-                    "acceptsNumericOptions": true
+                    "acceptsNumericOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -31665,7 +31741,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -31815,7 +31892,8 @@
                     },
                     "endsOptionsAtDoubleDash": false,
                     "acceptsNumericOptions": false,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -31907,7 +31985,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -32156,7 +32235,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -32275,13 +32355,54 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
         "uniq": {
             "spellings": [],
             "rules": [
+                {
+                    "subcommands": [],
+                    "actions": [
+                        "read"
+                    ],
+                    "options": [
+                        {
+                            "names": [
+                                "-c",
+                                "--count"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-d",
+                                "--repeated"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-u",
+                                "--unique"
+                            ]
+                        },
+                        {
+                            "names": [
+                                "-i",
+                                "--ignore-case"
+                            ]
+                        }
+                    ],
+                    "operands": {
+                        "slots": 0,
+                        "isLastRepeating": false,
+                        "minimum": 0
+                    },
+                    "endsOptionsAtDoubleDash": false,
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "with_listed_options"
+                },
                 {
                     "subcommands": [],
                     "actions": [
@@ -32973,7 +33094,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": true,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -33126,7 +33248,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -33145,7 +33268,8 @@
                         "minimum": 0
                     },
                     "endsOptionsAtDoubleDash": false,
-                    "acceptsNumericOptions": false
+                    "acceptsNumericOptions": false,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -34470,7 +34594,8 @@
                     },
                     "endsOptionsAtDoubleDash": true,
                     "acceptsNumericOptions": true,
-                    "acceptsUnlistedOptions": true
+                    "acceptsUnlistedOptions": true,
+                    "onlyReads": "always"
                 }
             ]
         },
@@ -37467,11 +37592,13 @@
                         "-p"
                     ]
                 }
-            ]
+            ],
+            "onlyReads": "always"
         },
         "builtin": {
             "actions": [],
-            "options": []
+            "options": [],
+            "onlyReads": "always"
         },
         "sudo": {
             "actions": [
@@ -37572,7 +37699,8 @@
                         "-p"
                     ]
                 }
-            ]
+            ],
+            "onlyReads": "always"
         },
         "xargs": {
             "actions": [],
@@ -37630,7 +37758,8 @@
                     "takesValue": true
                 }
             ],
-            "runsEchoWithoutCommand": true
+            "runsEchoWithoutCommand": true,
+            "onlyReads": "always"
         },
         "docker exec": {
             "actions": [

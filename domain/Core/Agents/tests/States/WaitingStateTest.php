@@ -19,7 +19,7 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
@@ -53,7 +53,7 @@ final class WaitingStateTest extends EngineTestCase
     {
         parent::setUp();
 
-        Queue::fake([ReplyToNotice::class]);
+        Queue::fake([DeliverNotice::class]);
     }
 
     public function test_a_waiting_agent_is_allowed_to_end_its_turn(): void
@@ -195,8 +195,8 @@ final class WaitingStateTest extends EngineTestCase
         $number = Process::query()->findOrFail($processId)->number->get();
 
         Queue::assertPushed(
-            ReplyToNotice::class,
-            static fn (ReplyToNotice $job): bool => $job->actorId === $agent->actorId()
+            DeliverNotice::class,
+            static fn (DeliverNotice $job): bool => $job->actorId === $agent->actorId()
                 && str_contains($job->notice, "process {$number}")
                 && str_contains($job->notice, 'processes_update'),
         );

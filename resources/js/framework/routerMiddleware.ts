@@ -1,4 +1,5 @@
-import { router } from "@inertiajs/vue3";
+import { router, usePage } from "@inertiajs/vue3";
+import { hrefToUrl, isUrlMethodPair, mergeDataIntoQueryString } from "@inertiajs/core";
 import type { GlobalEventDetails, GlobalEventNames, GlobalEventResult, VisitOptions } from "@inertiajs/core";
 
 /**
@@ -68,4 +69,28 @@ function listen<Name extends GlobalEventNames>(middleware: RouterMiddleware, nam
     const handler = middleware.handlers?.()[name] as (details: GlobalEventDetails<Name>) => GlobalEventResult<Name>;
 
     return router.on(name, (event) => handler(event.detail as GlobalEventDetails<Name>));
+}
+
+/**
+ * The address a call that reads asks for, with its data in the query.
+ */
+export function addressOfCall({ href, options }: RouterCall): string {
+    const [address] = mergeDataIntoQueryString(
+        "get",
+        hrefToUrl(isUrlMethodPair(href) ? href.url : href),
+        (options.data ?? {}) as Record<string, never>,
+    );
+
+    return addressOf(hrefToUrl(address));
+}
+
+/**
+ * The address of the page shown.
+ */
+export function shownAddress(): string {
+    return addressOf(new URL(usePage().url, window.location.origin));
+}
+
+function addressOf(url: URL): string {
+    return url.pathname + url.search;
 }

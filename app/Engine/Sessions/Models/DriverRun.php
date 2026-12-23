@@ -125,6 +125,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfNative(string $nativeKey)
+ * @method static \App\Engine\Domains\ModelQuery<static> observedQuietSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
@@ -310,25 +311,29 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Records one hook call of the run, after the ones it has, and keeps the context fill it reports; a terminal's next
-     * prompt lets go of a stop of the turn before. A call that shows which tool call started a native child links the two.
+     * Records one hook call of the run, after the ones it has, and links the native child it shows to the tool call that
+     * started it. It keeps the context fill the call reports, and lets a terminal's next prompt undo a stop of the turn
+     * before, unless a newer call was recorded first.
      */
     public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
         $call = $observed->call;
-        $turnId = $this->turnIdFor($call);
+        $isLate = $this->isBeforeNewest($call);
+        $turnId = $this->turnIdFor($call, $isLate);
         $nativeSubagentKey = $this->hooks()->callingSubagentOf($call->payload)->map($this->nativeSubagentKeyOf(...));
 
-        $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
-        $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
+        if (! $isLate) {
+            $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
+            $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
 
-        // What a native child reports is about its own context, never about that of the agent.
-        if ($nativeSubagentKey->isEmpty()) {
-            $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
-            $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
+            // What a native child reports is about its own context, never about that of the agent.
+            if ($nativeSubagentKey->isEmpty()) {
+                $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
+                $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
+            }
+
+            $this->save();
         }
-
-        $this->save();
 
         $hookCall = $this->createHookCall(
             $observed,
@@ -714,19 +719,9 @@ final class DriverRun extends RootModel
      */
     public function hasJustAnswered(): bool
     {
-        $answer = $this->deliveryRequests()->where('delivery_subject', $this->subject)->option();
-
-        foreach ($answer as $call) {
-            $callsAfter = $this->hookCallsAfter($call->number);
-            $later = $this->ownCallsInTurn($callsAfter);
-            $hasWorked = $later->clone()->toolRequestsAndFinishes()->forToolTypes(self::WORK_TYPES)->exists();
-            $hasNewPrompt = $later->clone()->where('event', HookType::PromptSubmitted->value)->exists();
-            $hasOtherDelivery = $later->where('delivery_subject', '<>', $this->subject)->exists();
-
-            return ! $hasWorked && ! $hasNewPrompt && ! $hasOtherDelivery;
-        }
-
-        return false;
+        return $this->newestReply()
+            ->filter(fn (DriverRunHookCall $reply): bool => $this->firstWorkAfter($reply)->isEmpty())
+            ->isDefined();
     }
 
     /**
@@ -804,7 +799,7 @@ final class DriverRun extends RootModel
      * no compaction, a resumed session or a call between turns, and the turn in hand for every other call. The end of a
      * session belongs to the turn before it, also when that is over.
      */
-    public function turnIdFor(HookCall $call): string
+    public function turnIdFor(HookCall $call, bool $isLate = false): string
     {
         if ($this->type->isNot(DriverRunType::Terminal)) {
             return $this->id;
@@ -817,10 +812,7 @@ final class DriverRun extends RootModel
             return (string) Str::ulid();
         }
 
-        $isEnd = $call->isOf(HookType::SessionEnded);
-        $turnId = $isEnd ? $this->current_turn_id->orElse($this->lastTurnId()) : $this->current_turn_id;
-
-        return $turnId->getOrCall(static fn (): string => (string) Str::ulid());
+        return $this->startedTurnOf($call, $isLate)->getOrCall(static fn (): string => (string) Str::ulid());
     }
 
     /**
@@ -954,6 +946,30 @@ final class DriverRun extends RootModel
         $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
 
         return new ToolCallMatcher([...$requests, ...$finishes])->requestOf($toolName, $callId)->map(self::idOf(...));
+    }
+
+    /**
+     * What the agent wrote at each stop the journal refused after its newest answer and before any other work: words that
+     * only close that answer.
+     *
+     * @return list<string>
+     */
+    public function wordsClosingReply(): array
+    {
+        foreach ($this->newestReply() as $reply) {
+            $stops = $this->callsInTurnAfter($reply)->refusedStops();
+
+            foreach ($this->firstWorkAfter($reply) as $work) {
+                $stops->where('number', '<', $work->number);
+            }
+
+            return $stops->get()
+                ->flatMap(static fn (DriverRunHookCall $stop): array => [...$stop->asResource()->closingWords()])
+                ->values()
+                ->all();
+        }
+
+        return [];
     }
 
     /**
@@ -1207,6 +1223,65 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The request of the tool the agent last answered with in this turn, in what the run works for.
+     *
+     * @return Option<DriverRunHookCall>
+     */
+    private function newestReply(): Option
+    {
+        return $this->deliveryRequests()->where('delivery_subject', $this->subject)->option();
+    }
+
+    /**
+     * The first call after the answer that is no part of it: other work, a new prompt or a message elsewhere.
+     *
+     * @param  DriverRunHookCall  $reply
+     * @return Option<DriverRunHookCall>
+     */
+    private function firstWorkAfter(DriverRunHookCall $reply): Option
+    {
+        return $this->callsInTurnAfter($reply)->beyondReplyIn($this->subject, self::WORK_TYPES)->option();
+    }
+
+    /**
+     * The run's own calls in this turn after the given one, in their order.
+     *
+     * @param  DriverRunHookCall  $call
+     * @return ModelQuery<DriverRunHookCall>
+     */
+    private function callsInTurnAfter(DriverRunHookCall $call): ModelQuery
+    {
+        return $this->ownCallsInTurn($this->hookCallsAfter($call->number));
+    }
+
+    /**
+     * Whether the journal received the call before the newest one it recorded, as after a request that was cut off.
+     */
+    private function isBeforeNewest(HookCall $call): bool
+    {
+        return $this->firstNewestHookCall()
+            ->filter(static fn (DriverRunHookCall $newest): bool => $newest->isNewerThan($call))
+            ->isDefined();
+    }
+
+    /**
+     * The turn that was started before the call: the one in hand, or the last one for a late call or the end of a
+     * session; none between two turns.
+     *
+     * @param  HookCall  $call
+     * @param  bool  $isLate
+     * @return Option<string>
+     */
+    private function startedTurnOf(HookCall $call, bool $isLate): Option
+    {
+        if ($isLate || $call->isOf(HookType::SessionEnded)) {
+            return $this->current_turn_id->orElse($this->lastTurnId());
+        }
+
+        return $this->current_turn_id;
+    }
 
     /**
      * Limits the calls to the current turn and the run's own agent.
@@ -1750,6 +1825,25 @@ final class DriverRun extends RootModel
     protected function openTurnsStartedBefore(Builder $query, CarbonInterface $started): void
     {
         $query->notEnded()->where('type', DriverRunType::Turn)->where('created_at', '<', $started);
+    }
+
+    /**
+     * Limits the runs to the open ones of native children that sent no call since the time and have no tool running.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $since
+     */
+    #[Scope]
+    protected function observedQuietSince(Builder $query, CarbonInterface $since): void
+    {
+        $query->notEnded()
+            ->where('type', DriverRunType::Observed)
+            ->where('created_at', '<', $since)
+            ->whereDoesntHave('hookCalls', static fn (Builder $calls): Builder => $calls
+                ->where('created_at', '>=', $since))
+            ->whereDoesntHave('hookCalls', static fn (Builder $calls): Builder => $calls
+                ->where('event', HookType::ToolRequested->value)
+                ->stillRunning());
     }
 
     /**

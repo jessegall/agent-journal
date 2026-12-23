@@ -25,6 +25,11 @@ final class AppServerRun extends JsonLinesRun
     private int $threadTokens = 0;
 
     /**
+     * Whether words came in for the text the driver writes now.
+     */
+    private bool $hasWords = false;
+
+    /**
      * Introduces the journal, then opens a new thread or resumes the start's one.
      */
     public function initialize(DriverStartOptions $start): void
@@ -133,9 +138,7 @@ final class AppServerRun extends JsonLinesRun
                 $this->events->addUsageLimits($message->usageLimits());
             }
 
-            $message->startedText()->forAll($this->events->startText(...));
-
-            $message->addedWords()->forAll($this->events->addWords(...));
+            $this->passOnWords($message);
 
             if ($message->isAgentMessage()) {
                 $this->events->finishText();
@@ -150,6 +153,33 @@ final class AppServerRun extends JsonLinesRun
 
                 return;
             }
+        }
+    }
+
+    /**
+     * Passes on what the driver is writing: the start of a text, its next words, or the end of a thought. The end gives the
+     * whole thought when none of its words came before.
+     */
+    private function passOnWords(AppServerMessage $message): void
+    {
+        foreach ($message->startedText() as $type) {
+            $this->hasWords = false;
+
+            $this->events->startText($type);
+        }
+
+        foreach ($message->addedWords() as $words) {
+            $this->hasWords = true;
+
+            $this->events->addWords($words);
+        }
+
+        foreach ($message->finishedThought() as $thought) {
+            if (! $this->hasWords && Option::fromValue($thought)->isDefined()) {
+                $this->events->addWords($thought);
+            }
+
+            $this->events->finishText();
         }
     }
 

@@ -62,9 +62,7 @@ final readonly class ChatTabReader
      */
     public function tabsOf(Actor $actor, string $openInboxId): array
     {
-        $open = $this->inboxes->findMany(
-            self::withTabFacts(InboxFilters::forActor($actor)->only($openInboxId), $actor),
-        )->values();
+        $open = $this->inboxes->findMany(InboxFilters::forActor($actor)->withMembers()->only($openInboxId))->values();
 
         $shown = self::withTabFacts(InboxFilters::shownTo($actor), $actor)->except($openInboxId);
 

@@ -81,7 +81,7 @@ spec:
       ports: [{protocol: TCP, port: 8089}]
 {{- end }}
 ---
-# The journal's app and its agents reach public HTTPS only, never a private, cluster or metadata address.
+# The journal's app and its agents reach public HTTPS, never a private, cluster or metadata address.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata: {name: journal-public-https}
@@ -89,31 +89,19 @@ spec:
   podSelector: {matchLabels: {journal-answers: pages}}
   policyTypes: [Egress]
   egress:
-    - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
-            except:
-              - 10.0.0.0/8
-              - 172.16.0.0/12
-              - 192.168.0.0/16
-              - 169.254.0.0/16
-              - 100.64.0.0/10
-              - 127.0.0.0/8
-              {{- range .Values.network.blockedRanges }}
-              - {{ . }}
-              {{- end }}
+    - to: {{- include "journal.publicAddresses" . | nindent 8 }}
       ports: [{protocol: TCP, port: 443}]
-{{- if .Values.network.openAddresses }}
 ---
+# The runtime pod may leave on any TCP port, still never to a private, cluster or metadata address. A profile names the
+# addresses and ports its agents reach while the journal runs, and a network policy knows only the pod, not whose
+# container it is. Inside the pod the agents' daemon keeps the rest (files/lib/agents-network.sh): the pod's own containers
+# and every agent stay at 443, and an agent's container gets the addresses of its own profile alone.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
-metadata: {name: journal-open-addresses}
+metadata: {name: journal-profile-addresses}
 spec:
-  podSelector: {matchLabels: {journal-answers: pages}}
+  podSelector: {matchLabels: {journal-role: journal}}
   policyTypes: [Egress]
   egress:
-    {{- range .Values.network.openAddresses }}
-    - to: [{ipBlock: {cidr: {{ .range }}}}]
-      ports: [{protocol: TCP, port: {{ .port }}}]
-    {{- end }}
-{{- end }}
+    - to: {{- include "journal.publicAddresses" . | nindent 8 }}
+      ports: [{protocol: TCP}]

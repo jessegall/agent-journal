@@ -97,6 +97,9 @@ readonly updatedAt: string,
 readonly checkKey: string,
 readonly trigger: CheckTrigger,
 readonly checkoutScope: CheckoutScope,
+readonly startedAt: undefined | null,
+readonly filesChecked: number,
+readonly filesTotal: number,
 };
 export type PluginCheckoutData = {
 readonly id: string | null,

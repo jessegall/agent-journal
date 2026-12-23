@@ -35,7 +35,7 @@ use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Events\SubagentProgressReported;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
@@ -160,17 +160,18 @@ final class AgentsRootState extends ActorState
 
     /**
      * Keeps the Git branch the agent works on once a tool finished, as that tool may have switched it, and lets go of what
-     * the agent wrote right before its reply when the tool sent one.
+     * the agent wrote right before its reply when the tool sent one. The first tool of the journal the session loads starts
+     * the state that follows those.
      *
      * @param  HookCall  $call
-     * @return list<RecordAgentBranchCommand>
+     * @return list<RecordAgentBranchCommand|StartWithHook>
      */
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): array
     {
         $this->shownTexts->dropReplaced($call);
 
-        return $this->branchChangeOf($call);
+        return [...$this->branchChangeOf($call), ...$this->loadedToolsOf($call)];
     }
 
     // ----------[ Events ]----------
@@ -275,7 +276,7 @@ final class AgentsRootState extends ActorState
      * child of it is the child's own to follow.
      *
      * @param  BackgroundProcessEnded  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     #[ForActor('actorId')]
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): Generator
@@ -307,7 +308,7 @@ final class AgentsRootState extends ActorState
      * Sends the agent the request to review a running background command, and starts it for that when it is idle.
      *
      * @param  ProcessReviewRequested  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     #[ForActor('actorId')]
     public function onProcessReviewRequested(ProcessReviewRequested $event): Generator
@@ -323,7 +324,7 @@ final class AgentsRootState extends ActorState
      * Notifies the agent that a command of it still runs after its end was requested.
      *
      * @param  ProcessStopFailed  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     #[ForActor('actorId')]
     public function onProcessStopFailed(ProcessStopFailed $event): Generator
@@ -363,12 +364,12 @@ final class AgentsRootState extends ActorState
      *
      * @param  string  $subject
      * @param  string  $notice
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     private function noticesIn(string $subject, string $notice): Generator
     {
         foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
-            yield new ReplyToNotice($this->actorId, $inboxId, $notice);
+            yield new DeliverNotice($this->actorId, $inboxId, $notice);
         }
     }
 
@@ -434,6 +435,30 @@ final class AgentsRootState extends ActorState
             ->map(
                 static fn (Agent $agent): RecordAgentBranchCommand => new RecordAgentBranchCommand($agent->id, $branch),
             );
+    }
+
+    /**
+     * The state that keeps which tools of the journal the session loaded, for a call that loaded one while the agent has no
+     * such state.
+     *
+     * @param  HookCall  $call
+     * @return list<StartWithHook>
+     */
+    private function loadedToolsOf(HookCall $call): array
+    {
+        if ($call->loadedTools === [] || $this->isFollowingTools()) {
+            return [];
+        }
+
+        return [new StartWithHook($this->states->build(LoadedToolsState::class, [], $this->actorId))];
+    }
+
+    /**
+     * Whether the state that keeps the loaded tools runs already.
+     */
+    private function isFollowingTools(): bool
+    {
+        return $this->frames->holdersOf(LoadedToolsState::class, [$this->actorId]) !== [];
     }
 
     /**

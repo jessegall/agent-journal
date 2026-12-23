@@ -261,7 +261,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         );
         $this->assertSame([StartStep::StartDriver], $starts[0]->stepsThatAre(StartStepStatus::Running));
         $this->assertSame(AgentStartStatus::Finished, $this->start()->status);
-        $this->assertSame([AgentStartCreated::class, ...array_fill(0, 4, AgentStartMoved::class)], $changes);
+        $this->assertSame([AgentStartCreated::class, ...array_fill(0, 5, AgentStartMoved::class)], $changes);
 
         $this->letAgentReply(
             'Which fruit word did you reply with first?',

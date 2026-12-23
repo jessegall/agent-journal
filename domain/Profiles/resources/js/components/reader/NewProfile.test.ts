@@ -93,6 +93,7 @@ function newProfile(): NewProfileData {
             canDispatchSubagents: false,
             canDispatchNativeSubagents: false,
             grants: {},
+            addresses: [],
         },
         choices: { tools: [{ value: "shell", label: "Shell" }], journalTools: [], grants: [] },
         placeholders: [{ value: "agent.name", label: "Agent name" }],

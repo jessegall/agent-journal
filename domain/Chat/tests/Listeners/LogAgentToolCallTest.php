@@ -165,13 +165,16 @@ final class LogAgentToolCallTest extends EngineTestCase
         $this->assertSame(__('chat.mark_preview_filter.tool'), $this->recentOf($runId, $this->chatId)[0]->title);
     }
 
-    public function test_a_shell_call_shows_through_its_commands_only(): void
+    public function test_a_shell_call_shows_the_command_it_runs_without_the_way_into_its_folder(): void
     {
         $runId = $this->startChatRun($this->agent, $this->chatId);
+        $command = 'cd /work/site && grep -n needle notes.md';
 
-        $this->requestTool($runId, 'Bash', 'ls', new Some(ShellCall::requested('toolu_1', 'ls')));
+        $this->requestTool($runId, 'Bash', $command, new Some(ShellCall::requested('toolu_1', $command)));
 
-        $this->assertSame([], $this->recentOf($runId, $this->chatId));
+        $this->assertCount(1, $this->recentOf($runId, $this->chatId));
+        $this->assertStringContainsString('-n needle notes.md', (string) json_encode($this->recentOf($runId, $this->chatId)));
+        $this->assertStringNotContainsString('/work/site', (string) json_encode($this->recentOf($runId, $this->chatId)));
     }
 
     public function test_a_tool_of_a_subagent_shows_nothing_in_the_chat_of_its_agent(): void

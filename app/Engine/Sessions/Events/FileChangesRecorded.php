@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Events;
 
+use App\Engine\Publishing\Contracts\OneAgentChange;
+
 /**
  * A driver run's file watcher reported files the run changed.
  */
-final readonly class FileChangesRecorded implements DriverRunEvent, FileChangeEvent
+final readonly class FileChangesRecorded implements DriverRunEvent, FileChangeEvent, OneAgentChange
 {
     /**
      * @param  string  $runId

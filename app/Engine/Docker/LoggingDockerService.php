@@ -184,6 +184,15 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function errorsOf(string $containerId): string
+    {
+        return $this->logged('read errors', $containerId, fn () => $this->docker->errorsOf($containerId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function containers(): array
     {
         return $this->logged('list containers', 'daemon', fn () => $this->docker->containers());

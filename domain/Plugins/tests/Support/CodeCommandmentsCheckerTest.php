@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\Support;
 
 use App\Engine\Docker\Contracts\DockerService;
-use App\Engine\Docker\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerStart;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Support\CodeCommandmentsChecker;
+use Illuminate\Support\Facades\Log;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -32,6 +33,23 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         'files' => ['checked' => ['src/Order.php'], 'unchecked' => []],
         'findings' => [],
     ];
+
+    /**
+     * How far the check came, each time.
+     *
+     * @var list<array{int, int}>
+     */
+    private array $progress = [];
+
+    /**
+     * The seconds that pass before each batch begins.
+     */
+    private int $secondsPerBatch = 0;
+
+    /**
+     * Whether the check may go on.
+     */
+    private bool $goesOn = true;
 
     public function test_the_checker_reads_the_changed_php_files_in_a_container_that_can_reach_and_write_nothing(): void
     {
@@ -94,13 +112,117 @@ final class CodeCommandmentsCheckerTest extends EngineTestCase
         $this->assertSame('no-php-files', $this->reportOn("head\tabc\nresult\tcaptured\n")->coverage['reason']);
     }
 
+    public function test_a_large_project_is_checked_in_batches_and_a_batch_without_a_report_leaves_the_others(): void
+    {
+        $findings = [
+            ['rule' => 'line-width', 'path' => 'file0.php', 'line' => 3, 'text' => 'Too wide'],
+            ['rule' => 'line-width', 'path' => 'file1000.php', 'line' => 9, 'text' => 'Too wide'],
+        ];
+
+        $docker = $this->dockerPrints(0, self::REPORT);
+        $docker->containerExitCodes = [0, 137, 0];
+        $docker->containersOutOfMemory = [1];
+        $docker->errors = "one\ntwo";
+        $docker->containerOutputs = array_map(
+            static fn (array $found): string => (string) json_encode([...self::REPORT, 'findings' => $found]),
+            [[$findings[0]], [], [$findings[1]]],
+        );
+
+        $report = $this->reportOn(self::snapshotOf(1001));
+
+        $batches = array_map(
+            static fn (ContainerStart $start): int => count(self::filesHandedTo($start->environmentEntries())),
+            $docker->startedContainers,
+        );
+
+        $this->assertSame([500, 500, 1], $batches);
+        $this->assertSame([[0, 1001], [500, 1001], [1000, 1001]], $this->progress);
+        $this->assertSame(CheckRunState::Findings, $report->state);
+        $this->assertSame($findings, $report->findings);
+        $this->assertFalse($report->coverage['isComplete']);
+        $this->assertSame(['line-width'], $report->coverage['checked']);
+        $this->assertTrue($report->reason()->isEmpty());
+
+        $missed = array_filter($report->coverage['skipped'], static fn (array $skipped): bool => $skipped['file'] !== '');
+
+        $this->assertCount(500, $missed);
+        $this->assertCount(501, $report->coverage['skipped']);
+        $this->assertSame(['checker-out-of-memory'], array_values(array_unique(array_column($missed, 'reason'))));
+    }
+
+    public function test_what_the_checker_printed_as_errors_is_logged_and_kept_out_of_the_report(): void
+    {
+        $log = Log::spy();
+        $docker = $this->dockerPrints(0, self::REPORT);
+        $docker->errors = implode("\n", range(1, 30));
+
+        $this->assertSame(CheckRunState::Passed, $this->reportOn(self::SNAPSHOT)->state);
+        $log->shouldNotHaveReceived('warning');
+
+        $docker->exitCode = 1;
+
+        $this->reportOn(self::SNAPSHOT);
+
+        $log->shouldHaveReceived('warning')->once()->withArgs(
+            static fn (string $message, array $context): bool => $context['reason'] === 'checker-failed'
+                && $context['errors'] === implode("\n", range(11, 30)),
+        );
+    }
+
+    public function test_batches_that_cannot_begin_in_time_are_left_out(): void
+    {
+        $docker = $this->dockerPrints(0, self::REPORT);
+
+        $this->secondsPerBatch = 700;
+
+        $report = $this->reportOn(self::snapshotOf(1001));
+
+        $this->assertCount(1, $docker->startedContainers);
+        $this->assertSame(CheckRunState::Incomplete, $report->state);
+        $this->assertSame(501, count(array_keys(array_column($report->coverage['skipped'], 'reason'), 'checker-timeout')));
+    }
+
+    public function test_no_other_batch_begins_once_the_check_does_not_go_on(): void
+    {
+        $docker = $this->dockerPrints(0, self::REPORT);
+
+        $this->goesOn = false;
+
+        $this->reportOn(self::snapshotOf(1001));
+
+        $this->assertSame([], $docker->startedContainers);
+    }
+
     private function reportOn(string $printed): CheckReport
     {
         $release = new PluginRelease();
         $release->manifest = ['protocolVersion' => 1];
-        $checker = new CodeCommandmentsChecker($this->app->make(ShortLivedContainerRunner::class));
+        $snapshot = CheckoutSnapshot::fromPrinted('copy', $printed);
 
-        return $checker->reportOn($release, '', CheckoutSnapshot::fromPrinted('copy', $printed));
+        return $this->app->make(CodeCommandmentsChecker::class)
+            ->reportOn($release, '', $snapshot, $this->advance(...));
+    }
+
+    /**
+     * Keeps how far the check came, and lets it go on while it may.
+     */
+    private function advance(int $checked, int $total): bool
+    {
+        $this->progress[] = [$checked, $total];
+
+        $this->travel($this->secondsPerBatch)->seconds();
+
+        return $this->goesOn;
+    }
+
+    /**
+     * What a copy without changes prints that holds so many PHP files.
+     */
+    private static function snapshotOf(int $files): string
+    {
+        $lines = array_map(static fn (int $number): string => "file\tf00\t3\tfile{$number}.php", range(0, $files - 1));
+
+        return implode("\n", ["head\tabc", ...$lines, "result\tcaptured\n"]);
     }
 
     /**

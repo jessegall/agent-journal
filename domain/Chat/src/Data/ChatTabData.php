@@ -71,8 +71,8 @@ final class ChatTabData extends JournalData implements Contextual
     }
 
     /**
-     * The tab of an inbox's chat, read with its unread count, with its agent; the open chat's tab shows no unread count,
-     * as its messages are read as they arrive.
+     * The tab of an inbox's chat with its agent, read with its unread count; the open chat is read without one and shows
+     * none, as its messages are read as they arrive.
      *
      * @param  InboxContract  $inbox
      * @param  Option<ChatAgentMarkData>  $agent

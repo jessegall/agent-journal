@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\Enums\PromptOutcome;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 
 /**
  * One JSON-RPC message the Codex app server wrote, read through its own methods.
@@ -100,6 +101,21 @@ final readonly class AppServerMessage
      * The method of the next words of the summary of Codex's reasoning.
      */
     private const string REASONING_WORDS_ADDED = 'item/reasoning/summaryTextDelta';
+
+    /**
+     * The method that opens the next part of the summary.
+     */
+    private const string REASONING_PART_ADDED = 'item/reasoning/summaryPartAdded';
+
+    /**
+     * What stands between two parts of the summary.
+     */
+    private const string PART_BREAK = "\n\n";
+
+    /**
+     * The parts of the summary of a finished reasoning.
+     */
+    private const array ITEM_SUMMARY = ['params', 'item', 'summary'];
 
     /**
      * The method of the next words of Codex's whole reasoning, for models that give it.
@@ -236,10 +252,30 @@ final readonly class AppServerMessage
      */
     public function addedWords(): Option
     {
+        if ($this->line->isTextAt(self::REASONING_PART_ADDED, self::METHOD)) {
+            return new Some(self::PART_BREAK);
+        }
+
         return $this->line->words(...self::WORDS)
             ->filter(fn (): bool => $this->line->isTextAt(self::WORDS_ADDED, self::METHOD)
                 || $this->line->isTextAt(self::REASONING_WORDS_ADDED, self::METHOD)
                 || $this->line->isTextAt(self::REASONING_TEXT_ADDED, self::METHOD));
+    }
+
+    /**
+     * The whole summary of a reasoning that finished, empty when Codex sent none; none for any other message.
+     *
+     * @return Option<string>
+     */
+    public function finishedThought(): Option
+    {
+        $isFinished = $this->line->isTextAt(self::ITEM_COMPLETED, self::METHOD)
+            && $this->line->isTextAt(self::REASONING_ITEM_TYPE, ...self::ITEM_TYPE);
+
+        return Option::when($isFinished, fn (): string => implode(
+            self::PART_BREAK,
+            $this->line->texts(...self::ITEM_SUMMARY),
+        ));
     }
 
     /**

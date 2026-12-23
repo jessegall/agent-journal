@@ -56,6 +56,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSubagent()
+ * @method static \App\Engine\Domains\ModelQuery<static> beyondReplyIn(string $subject, list<\App\Engine\Drivers\Enums\ToolType> $workTypes)
  * @method static \App\Engine\Domains\ModelQuery<static> byAnySubagent()
  * @method static \App\Engine\Domains\ModelQuery<static> bySubagents(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> dispatchingSubagents(list<string> $keys)
@@ -219,6 +220,14 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the journal received the call after the other one; false when the other has no id yet.
+     */
+    public function isNewerThan(HookCall $call): bool
+    {
+        return $call->hookId->filter(fn (string $id): bool => strcmp($id, $this->id) < 0)->isDefined();
+    }
+
+    /**
      * Whether the call requested a tool and the journal let it; false for a call saved before its decision was kept.
      */
     public function isAllowedRequest(): bool
@@ -321,6 +330,17 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     private static function isOfPastTurn(Builder $calls): void
     {
         $calls->forPastTurns();
+    }
+
+    /**
+     * Narrows the calls to the requests and finishes of a tool of one of the types.
+     *
+     * @param  Builder<self>  $calls
+     * @param  list<ToolType>  $types
+     */
+    private static function isOfTool(Builder $calls, array $types): void
+    {
+        $calls->toolRequestsAndFinishes()->forToolTypes($types);
     }
 
     /**
@@ -470,6 +490,22 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     protected function forToolTypes(Builder $query, array $types): void
     {
         $query->whereIn('tool_type', $types);
+    }
+
+    /**
+     * Limits the query to the calls that are no part of an answer in the subject: a tool of one of the types, a prompt, or
+     * a message delivered elsewhere.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     * @param  list<ToolType>  $workTypes
+     */
+    #[Scope]
+    protected function beyondReplyIn(Builder $query, string $subject, array $workTypes): void
+    {
+        $query->where(static fn (Builder $call): Builder => $call->where('event', HookType::PromptSubmitted->value)
+            ->orWhere('delivery_subject', '<>', $subject)
+            ->orWhere(self::isOfTool(?, $workTypes)));
     }
 
     /**

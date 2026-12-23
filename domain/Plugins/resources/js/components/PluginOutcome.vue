@@ -51,7 +51,10 @@ const isRunning = computed(() => props.outcome.state === "running");
         <div class="min-w-0 flex-1">
             <h1 class="m-0 text-xl font-semibold" :class="look.words">{{ outcome.label }}</h1>
             <p class="m-0 text-small wrap-anywhere text-text-3">
-                <template v-if="isRunning && startedAt"><PluginElapsed :since="startedAt" /></template>
+                <template v-if="isRunning && startedAt">
+                    <PluginElapsed :since="startedAt" />
+                    <template v-if="outcome.lines.length > 0">{{ " · " }}</template>
+                </template>
                 {{ outcome.lines.join(" · ") }}
             </p>
         </div>

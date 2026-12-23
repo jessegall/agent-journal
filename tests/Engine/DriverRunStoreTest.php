@@ -21,8 +21,11 @@ use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Models\DriverRun;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[EngineTest(DriverRunStore::class)]
@@ -40,6 +43,29 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->assertSame($runId, $working->get()->id);
         $this->assertSame(['inbox:chat'], $subjects);
         $this->assertTrue($this->runs()->workingRunOf('inbox:chat')->isEmpty());
+    }
+
+    #[WritesRecords('a thousand runs, without which Postgres reads the whole table whatever the index')]
+    public function test_the_runs_of_a_subject_are_found_without_reading_the_whole_table(): void
+    {
+        $runs = array_map(static fn (int $number): array => [
+            'id' => (string) Str::ulid(),
+            'actor_id' => 'actor',
+            'subject' => "inbox:{$number}",
+            'token_hash' => DriverRun::hashOf("token {$number}"),
+            'driver' => StreamJsonDriver::class,
+            'created_at' => now(),
+        ], range(1, 1000));
+
+        DB::table('driver_runs')->insert($runs);
+        DB::statement('analyze driver_runs');
+
+        $ofSubject = DriverRun::query()->withSubject('inbox:500');
+        $newest = $ofSubject->clone()->newestFirst()->limit(50)->explain()->toJson();
+        $working = $ofSubject->clone()->notEnded()->explain()->toJson();
+
+        $this->assertStringContainsString('driver_runs_subject_created_at_id_index', $working);
+        $this->assertStringContainsString('driver_runs_subject_created_at_id_index', $newest);
     }
 
     public function test_a_run_left_open_works_no_longer_once_a_newer_run_ended(): void

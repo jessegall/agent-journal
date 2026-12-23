@@ -26,6 +26,7 @@ use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\ProjectFilters;
+use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 
 /**
@@ -93,7 +94,8 @@ final readonly class PluginRunReader
             CheckRunState::Findings => [trans_choice('plugins.outcomes.in_files', count($files)), ...$missed],
             CheckRunState::Incomplete => [...$reason, ...$missed],
             CheckRunState::Failed => [...$reason],
-            CheckRunState::Running, CheckRunState::Cancelled => [],
+            CheckRunState::Running => self::progressOf($run),
+            CheckRunState::Cancelled => [],
         };
 
         return PluginOutcomeData::from([
@@ -103,6 +105,27 @@ final readonly class PluginRunReader
             'lines' => $lines,
             'reason' => $reason,
         ]);
+    }
+
+    /**
+     * How many of its files the running check looked at, in words; empty while its files are still copied.
+     *
+     * @param  PluginCheckRun  $run
+     * @return list<string>
+     */
+    private static function progressOf(PluginCheckRun $run): array
+    {
+        if ($run->files_total === 0) {
+            return [];
+        }
+
+        $checked = Number::format($run->files_checked);
+        $total = Number::format($run->files_total);
+
+        return [trans_choice('plugins.outcomes.files_checked', $run->files_total, [
+            'checked' => $checked,
+            'total' => $total,
+        ])];
     }
 
     /**

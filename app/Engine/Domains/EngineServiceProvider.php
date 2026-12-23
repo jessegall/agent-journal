@@ -51,6 +51,7 @@ use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Publishing\Jobs\CompareEachPublication;
 use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Publishing\Listeners\PublishChange;
+use App\Engine\Publishing\Listeners\UpdateFilesAtStart;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Records;
 use App\Engine\Reflection;
@@ -148,7 +149,7 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
-        DriverRunStarted::class => [RecordRunStartSign::class, CompareChange::class],
+        DriverRunStarted::class => [RecordRunStartSign::class, UpdateFilesAtStart::class, CompareChange::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
         FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
         SettingUpdated::class => [WriteUpdateSwitch::class, FillRaisedProcessLine::class],
@@ -356,7 +357,7 @@ final class EngineServiceProvider extends ServiceProvider
             ->withoutOverlapping();
 
         $schedule->call(ReplacedImageCleaner::class)->everyTenMinutes()->name('remove-old-images')->withoutOverlapping();
-        $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
+        $schedule->call(CompareEachPublication::dispatch(...))->everyFiveMinutes()->name('compare-publications');
 
         $extensions = $this->app->make(Domains\Contracts\Journal::class)->extensions();
 

@@ -13,7 +13,7 @@ use App\Engine\States\Attributes\State;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Generator;
 use Override;
 
@@ -56,7 +56,7 @@ final class ProcessLineState extends ActorState
      * Warns the agent once its agents waited long enough together, and starts it for that when it is idle.
      *
      * @param  AgentsWaitedInLine  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     #[ForActor('actorId')]
     public function onAgentsWaitedInLine(AgentsWaitedInLine $event): Generator
@@ -75,6 +75,6 @@ final class ProcessLineState extends ActorState
 
         $this->warnedMinutes = $event->minutes;
 
-        yield new ReplyToNotice($this->actorId, $event->inboxId, $event->warning);
+        yield new DeliverNotice($this->actorId, $event->inboxId, $event->warning);
     }
 }

@@ -8,6 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Classifying\Enums\ReadOnlyProof;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
@@ -24,6 +25,7 @@ final class WrapperRule extends JournalDto
      * @param  int  $leadingOperands
      * @param  bool  $runsEchoWithoutCommand
      * @param  list<string>  $subcommands  the words after the program that make it a wrapper, such as exec for docker
+     * @param  ReadOnlyProof  $onlyReads  how sure it is that the wrapper itself leaves every file as it is
      */
     public function __construct(
         public readonly array $actions,
@@ -33,6 +35,7 @@ final class WrapperRule extends JournalDto
         public readonly int $leadingOperands = 0,
         public readonly bool $runsEchoWithoutCommand = false,
         public readonly array $subcommands = [],
+        public readonly ReadOnlyProof $onlyReads = ReadOnlyProof::Unproven,
     ) {}
 
     /**

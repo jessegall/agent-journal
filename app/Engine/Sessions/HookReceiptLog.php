@@ -7,17 +7,17 @@ namespace App\Engine\Sessions;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Dto\HookReceipt;
 use App\Engine\Sessions\Dto\HookRequest;
 use App\Engine\Sessions\Exceptions\DriverRunRefused;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Support\Facades\Date;
-use Illuminate\Support\Str;
 use stdClass;
 
 /**
- * Keeps the answer to each named hook call in the transaction that recorded the call, so a call sent again gets it. The
- * lock on the run makes two sendings of one call wait for each other.
+ * Keeps the answer to each named hook call in the transaction that decided it, so a call sent again gets it. The lock on
+ * the actor's stack makes two sendings of one call wait for each other.
  */
 final readonly class HookReceiptLog
 {
@@ -34,36 +34,38 @@ final readonly class HookReceiptLog
     public function __construct(private ConnectionInterface $database, private Encrypter $encrypter) {}
 
     /**
-     * The answer the call got before; none for a call that was not answered yet. Refused when the name was used for
-     * another call.
+     * What was kept of the call when it was answered; none for a call that was not answered yet. Refused when the name
+     * was used for another call.
      *
      * @param  string  $runId
      * @param  HookRequest  $request
-     * @return Option<HookResponse>
+     * @return Option<HookReceipt>
      */
-    public function answerTo(string $runId, HookRequest $request): Option
+    public function receiptOf(string $runId, HookRequest $request): Option
     {
         $kept = $this->database->table(self::TABLE)
             ->where('run_id', $runId)
             ->where('request_key', $request->key)
             ->first();
 
-        return Option::fromValue($kept)->map(function (stdClass $receipt) use ($request): HookResponse {
+        return Option::fromValue($kept)->map(function (stdClass $receipt) use ($request): HookReceipt {
             if (! hash_equals($receipt->digest, $request->digest)) {
                 throw DriverRunRefused::hookNameInUse($request->key);
             }
 
-            return $this->responseIn($receipt);
+            return new HookReceipt($receipt->id, $this->responseIn($receipt));
         });
     }
 
     /**
-     * Keeps the answer the call got.
+     * Keeps the answer the call got, under the id the journal gave the call.
      */
-    public function keep(string $runId, HookRequest $request, HookResponse $response): void
+    public function keep(string $runId, HookRequest $request, HookReceipt $receipt): void
     {
+        $response = $receipt->response;
+
         $this->database->table(self::TABLE)->insert([
-            'id' => (string) Str::ulid(),
+            'id' => $receipt->hookId,
             'run_id' => $runId,
             'request_key' => $request->key,
             'digest' => $request->digest,

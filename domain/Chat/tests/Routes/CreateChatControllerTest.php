@@ -19,6 +19,7 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Models\Profile;
 use Domain\Projects\ProjectsDomain;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -81,6 +82,28 @@ final class CreateChatControllerTest extends EngineTestCase
             $agent->model,
             $agent->effort,
         ]);
+    }
+
+    public function test_a_new_chat_opens_on_the_start_of_its_agent_before_any_worker_took_the_turn(): void
+    {
+        Queue::fake();
+
+        $this->actor();
+
+        $response = $this->post('/chats', [
+            'body' => 'The login drops.',
+            'label' => self::LABEL,
+            'account' => $this->codexAccount('Work'),
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+        ]);
+
+        $page = $response->headers->get('Location');
+
+        $this->get($page)->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('agentStarts.starts', 1)
+            ->where('agentStarts.starts.0.status', 'running')
+            ->where('agentStarts.starts.0.steps.0.status', 'waiting'));
     }
 
     public function test_a_project_that_is_not_among_the_choices_is_refused_before_an_agent_is_made(): void

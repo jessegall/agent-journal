@@ -23,12 +23,14 @@ use App\Engine\Shell\Contracts\LineWrapper;
 use App\Engine\Shell\Contracts\SegmentShape;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
+use App\Engine\Shell\Parsing\Enums\LineOutcome;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\ShellLineProof;
 use App\Engine\States\ShellLineRewrite;
 use App\Engine\States\StartWithHook;
 use App\Engine\States\StateResponse;
@@ -74,7 +76,7 @@ final class ShellLineState extends ActorState
      * classify.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand|StartWithHook|StateResponse>
+     * @return Generator<mixed, ShellLineRewrite|ShellLineProof|RecordShellSegmentsCommand|StartWithHook|StateResponse>
      */
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
@@ -100,6 +102,10 @@ final class ShellLineState extends ActorState
 
                     return;
                 }
+            }
+
+            if ($line->outcome->is(LineOutcome::Complete) && $this->classifier->classify($line)->isReadOnly()) {
+                yield new ShellLineProof();
             }
 
             if ($call->isSubagentTool()) {

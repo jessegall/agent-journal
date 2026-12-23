@@ -183,8 +183,9 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     }
 
     /**
-     * Whether a waiter saw the process or part of a shell line run a moment ago.
+     * {@inheritDoc}
      */
+    #[Override]
     public function isSeenRunning(string $id): bool
     {
         return $this->cache->has($this->seenKey($id));

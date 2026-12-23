@@ -14,18 +14,22 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
+use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
+use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\Turns\ExpectedStartReader;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
@@ -47,15 +51,17 @@ final class MessagesState extends ActorState
         private readonly AssignmentReader $assignments,
         private readonly ActorNameReader $names,
         private readonly ActorResolver $actors,
+        private readonly ExpectedStartReader $starts,
     ) {}
 
     // ----------[ Events ]----------
 
     /**
-     * Pushes the messages of the running turn and the answer the agent owes for the message, and queues that reply.
+     * Pushes the messages of the running turn and the answer the agent owes for the message, and queues that reply. The
+     * first start the reply brings is recorded before it, so the chat shows it from its first moment.
      *
      * @param  MessageCreated  $event
-     * @return Generator<mixed, ActorState|ReplyToMessage>
+     * @return Generator<mixed, ActorState|RecordAgentStartCommand|ReplyToMessage>
      */
     #[ForActor('memberActorIds')]
     public function onMessageCreated(MessageCreated $event): Generator
@@ -81,7 +87,25 @@ final class MessagesState extends ActorState
 
         if ($this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId))) {
             yield $this->replyOwedFor($event, $isWorking);
+
+            if ($this->starts->isFirstStart($this->actorId, $event->inboxId)) {
+                yield new RecordAgentStartCommand($this->actorId, $event->inboxId, StartObservation::expected());
+            }
+
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
+        }
+    }
+
+    /**
+     * Ends the start that was to come once the agent has the message without it.
+     *
+     * @param  MessageRead  $event
+     * @return Generator<mixed, RecordAgentStartCommand>
+     */
+    public function onMessageRead(MessageRead $event): Generator
+    {
+        if ($event->readerId === $this->actorId && $this->starts->isToCome($this->actorId, $event->inboxId)) {
+            yield new RecordAgentStartCommand($this->actorId, $event->inboxId, StartObservation::finished());
         }
     }
 
@@ -125,7 +149,7 @@ final class MessagesState extends ActorState
      * Starts a turn on a reaction to one of the agent's messages, given by someone whose message would start one too.
      *
      * @param  MessageReactionAdded  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     #[ForActor('writerId')]
     public function onMessageReactionAdded(MessageReactionAdded $event): Generator
@@ -139,7 +163,7 @@ final class MessagesState extends ActorState
                 'message' => $message->id,
             ];
 
-            yield new ReplyToNotice($this->actorId, $event->inboxId, __('agents.prompts.reacted', $values));
+            yield new DeliverNotice($this->actorId, $event->inboxId, __('agents.prompts.reacted', $values));
         }
     }
 

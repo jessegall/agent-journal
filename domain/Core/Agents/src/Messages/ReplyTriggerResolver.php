@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\JournalActor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Closure;
@@ -27,7 +27,11 @@ final readonly class ReplyTriggerResolver
      */
     private const int PAGE_SIZE = 50;
 
-    public function __construct(private InboxesApi $inboxes, private AssignmentReader $assignments) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private AssignmentReader $assignments,
+        private UserActorType $users,
+    ) {}
 
     /**
      * Whether a reaction of the actor in the inbox starts a turn of the reader: one of a user, or of the reader's parent
@@ -47,11 +51,11 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * Whether the actor is a user, and neither an agent nor the journal itself.
+     * Whether the actor is a user; an agent, the journal and anyone who was deleted is not.
      */
     public function isUser(string $actorId): bool
     {
-        return ! JournalActor::hasId($actorId) && Agent::query()->forActorIds([$actorId])->doesntExist();
+        return $this->users->includesAnyOf([$actorId]);
     }
 
     /**

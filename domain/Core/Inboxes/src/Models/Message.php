@@ -95,6 +95,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestSeenPerInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> notReplying()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyHeaderColumns()
@@ -104,7 +105,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
  * @method static \App\Engine\Domains\ModelQuery<static> sentAs(string $actorId, string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
- * @method static \App\Engine\Domains\ModelQuery<static> unreadFirstFor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withDelivery(\App\Engine\Actors\Contracts\Actor $viewer)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
@@ -834,29 +834,6 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Orders the messages the actor has not read yet before the others, the oldest of them first.
-     *
-     * @param  Builder<self>  $query
-     * @param  Actor  $actor
-     */
-    #[Scope]
-    protected function unreadFirstFor(Builder $query, Actor $actor): void
-    {
-        $actorId = $actor->actorId();
-
-        $readings = $query->getQuery()->newQuery()->from('message_readers')
-            ->whereColumn('message_readers.message_id', 'unread.id')
-            ->where('message_readers.actor_id', $actorId);
-
-        $unreadTimes = $query->getQuery()->newQuery()->from('messages as unread')->select('unread.created_at')
-            ->whereColumn('unread.id', 'messages.id')
-            ->where('unread.actor_id', '!=', $actorId)
-            ->whereNotExists($readings);
-
-        $query->orderBy($unreadTimes);
-    }
-
-    /**
      * Limits the messages to those written at the time or after it.
      *
      * @param  Builder<self>  $query
@@ -890,6 +867,20 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function readBy(Builder $query, Actor $actor): void
     {
         $query->whereNot(static fn (Builder $messages) => $messages->unreadBy($actor));
+    }
+
+    /**
+     * Keeps of each inbox the actor is in the newest message it wrote or has read.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function newestSeenPerInboxOf(Builder $query, Actor $actor): void
+    {
+        $newestSeen = Inbox::query()->onlyNewestSeenMessages($actor);
+
+        $query->fromSub($newestSeen, $this->getTable());
     }
 
     /**

@@ -68,6 +68,7 @@ use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationC
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
@@ -148,6 +149,7 @@ use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use App\Mcp\Tools\ReadProcessTool;
+use App\Mcp\Tools\ReadToolDescriptionTool;
 use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\StartProcessTool;
@@ -247,6 +249,7 @@ final class CoreClassRegistry
         KeepProcessCommand::class,
         RecordFailedStopCommand::class,
         RecordShellSegmentsCommand::class,
+        RecordShellSegmentRunsCommand::class,
         RecordShellSegmentSignalCommand::class,
         RecordActorPresenceCommand::class,
         UpdateStaleActorPresencesCommand::class,
@@ -282,6 +285,7 @@ final class CoreClassRegistry
         ReadProcessTool::class,
         StopProcessTool::class,
         UpdateProcessTool::class,
+        ReadToolDescriptionTool::class,
     ];
 
     /**

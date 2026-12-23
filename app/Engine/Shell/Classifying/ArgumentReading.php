@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Shell\Classifying\Dto\ClassificationRule;
 use App\Engine\Shell\Classifying\Dto\KnownOption;
 use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Classifying\Enums\ReadOnlyProof;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 
 /**
@@ -26,6 +27,8 @@ final class ArgumentReading
     private int $operandCount = 0;
 
     private bool $isAfterDoubleDash = false;
+
+    private bool $hasUnlistedOption = false;
 
     public function __construct(
         private readonly ClassificationRule $rule,
@@ -107,6 +110,8 @@ final class ArgumentReading
             return new Some(UnresolvedReason::UnknownOption);
         }
 
+        $this->hasUnlistedOption = true;
+
         $this->cursor->advance();
 
         return None::create();
@@ -181,11 +186,32 @@ final class ArgumentReading
     }
 
     /**
+     * How sure it is that the command leaves every file as it is. A rule that is only sure of the options it lists is not
+     * for another option, or for an argument only known when the line runs, which may be one.
+     */
+    public function readOnlyProof(): ReadOnlyProof
+    {
+        if ($this->rule->onlyReads->is(ReadOnlyProof::WithListedOptions) && ! $this->hasOnlyListedOptions()) {
+            return ReadOnlyProof::Unproven;
+        }
+
+        return $this->rule->onlyReads;
+    }
+
+    /**
      * Whether an option read makes the command's meaning uncertain.
      */
     public function isUncertain(): bool
     {
         return array_any($this->seen, self::makesUncertain(...));
+    }
+
+    /**
+     * Whether every option of the command is one its rule lists.
+     */
+    private function hasOnlyListedOptions(): bool
+    {
+        return ! $this->hasUnlistedOption && $this->cursor->isWrittenOut();
     }
 
     /**

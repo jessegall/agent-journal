@@ -208,6 +208,15 @@ final class UpdateScriptTest extends EngineTestCase
         $this->assertContains('builder prune -af --filter until=1h', $calls);
     }
 
+    public function test_an_update_removes_the_containers_in_its_group_that_are_no_service_of_the_journal(): void
+    {
+        $this->installation('stray-containers', 'old-versions-cleared', 'uninstall-alone');
+
+        $removed = array_filter($this->callsOfUpdate(), static fn (string $call) => str_starts_with($call, 'rm '));
+
+        $this->assertSame(['rm -f 3f1c0a9be2d4', 'rm -f 9e8d7c6b5a43'], array_values($removed));
+    }
+
     public function test_beside_other_projects_only_build_files_unused_for_a_week_are_cleared(): void
     {
         $this->installation('old-versions-cleared', 'uninstall-shared');

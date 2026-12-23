@@ -102,6 +102,7 @@ use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
+use Domain\Chat\Listeners\ForgetChatMembership;
 use Domain\Chat\Listeners\GiveChatsToHeir;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
@@ -145,6 +146,9 @@ use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\SubagentMessageCreated;
+use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Core\Inboxes\Events\InboxMemberAdded;
+use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -318,6 +322,9 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             ProcessFinished::class => [ExpireEndedProcessDock::class],
             AutomationRunEnded::class => [ShowAutomationRun::class],
             AutomationHistoryPruned::class => [RemovePrunedAutomationRuns::class],
+            InboxDeleted::class => [ForgetChatMembership::class],
+            InboxMemberAdded::class => [ForgetChatMembership::class],
+            InboxMemberRemoved::class => [ForgetChatMembership::class],
         ];
     }
 

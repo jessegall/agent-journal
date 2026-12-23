@@ -41,6 +41,9 @@ final class PluginCheckRunResource extends JournalResource
      * @param  string  $checkKey
      * @param  CheckTrigger  $trigger
      * @param  CheckoutScope  $checkoutScope
+     * @param  Option<Carbon>  $startedAt
+     * @param  int  $filesChecked
+     * @param  int  $filesTotal
      */
     public function __construct(
         public readonly string $id,
@@ -65,5 +68,8 @@ final class PluginCheckRunResource extends JournalResource
         public readonly string $checkKey,
         public readonly CheckTrigger $trigger,
         public readonly CheckoutScope $checkoutScope,
+        public readonly Option $startedAt,
+        public readonly int $filesChecked,
+        public readonly int $filesTotal,
     ) {}
 }

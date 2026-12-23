@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Options\Option;
 use Domain\Plugins\Enums\CheckRunState;
 use Illuminate\Support\Arr;
 
 /**
  * What a checker found in a snapshot: the outcome, each finding as a rule id and a place, and which rules it checked
- * and skipped and why.
+ * and skipped and why. A large project is checked in batches, whose reports are joined to one.
  */
 final readonly class CheckReport
 {
@@ -38,6 +39,74 @@ final readonly class CheckReport
     }
 
     /**
+     * The report of a batch of files the check got nothing of: each of them is left out for the reason.
+     *
+     * @param  list<array{path: string, lines?: list<array{int, int}>}>  $files
+     * @param  string  $reason
+     * @return self
+     */
+    public static function withoutFiles(array $files, string $reason): self
+    {
+        $skipped = [];
+
+        foreach ($files as $file) {
+            $skipped[] = [
+                'file' => $file['path'],
+                'rule' => '',
+                'reason' => $reason,
+            ];
+        }
+
+        return new self(CheckRunState::Incomplete, [], [
+            'checked' => [],
+            'skipped' => $skipped,
+            'reason' => $reason,
+        ]);
+    }
+
+    /**
+     * One report of all batches. A batch without a report leaves the findings of the others; when no batch has one, only
+     * the reason of the first stays.
+     *
+     * @param  non-empty-list<self>  $batches
+     * @return self
+     */
+    public static function joined(array $batches): self
+    {
+        $coverages = array_column($batches, 'coverage');
+        $reasons = array_column($coverages, 'reason');
+
+        if (count($reasons) === count($batches)) {
+            return self::incomplete($reasons[0]);
+        }
+
+        $findings = array_merge(...array_column($batches, 'findings'));
+        $isComplete = array_all($coverages, static fn (array $coverage): bool => $coverage['isComplete'] ?? false);
+        $checked = array_merge(...array_column($coverages, 'checked'));
+
+        /** @var list<array{file: string, rule: string, reason: string}> $skipped */
+        $skipped = array_merge(...array_column($coverages, 'skipped'));
+
+        return new self(self::stateOf($findings, $isComplete), $findings, [
+            ...Arr::except(array_merge(...$coverages), 'reason'),
+            'checked' => array_values(array_unique($checked)),
+            'skipped' => self::distinct($skipped),
+            'files' => array_merge(...array_column($coverages, 'files')),
+            'isComplete' => $isComplete,
+        ]);
+    }
+
+    /**
+     * Why the check gave no report at all; none when it gave one.
+     *
+     * @return Option<string>
+     */
+    public function reason(): Option
+    {
+        return Option::fromArraysValue($this->coverage, 'reason');
+    }
+
+    /**
      * The report as the checker printed it; an incomplete one when it is not of the version the journal reads. Only a
      * complete report without findings has passed.
      */
@@ -52,13 +121,40 @@ final readonly class CheckReport
         $findings = array_map(self::findingOf(...), self::rowsOf($report, 'findings'));
         $isComplete = ($report['complete'] ?? false) === true;
 
-        $state = match (true) {
+        return new self(self::stateOf($findings, $isComplete), $findings, self::coverageOf($report, $isComplete));
+    }
+
+    /**
+     * The outcome of a check with the findings.
+     *
+     * @param  list<array<string, mixed>>  $findings
+     * @param  bool  $isComplete
+     * @return CheckRunState
+     */
+    private static function stateOf(array $findings, bool $isComplete): CheckRunState
+    {
+        return match (true) {
             $findings !== [] => CheckRunState::Findings,
             $isComplete => CheckRunState::Passed,
             default => CheckRunState::Incomplete,
         };
+    }
 
-        return new self($state, $findings, self::coverageOf($report, $isComplete));
+    /**
+     * The files and rules left out, each once: every batch names the rules it left out for all files.
+     *
+     * @param  list<array{file: string, rule: string, reason: string}>  $skipped
+     * @return list<array{file: string, rule: string, reason: string}>
+     */
+    private static function distinct(array $skipped): array
+    {
+        $distinct = [];
+
+        foreach ($skipped as $item) {
+            $distinct[implode("\n", $item)] = $item;
+        }
+
+        return array_values($distinct);
     }
 
     /**

@@ -459,6 +459,7 @@ download_failure() {
 start_services() {
     docker compose up -d --wait postgres || fail "$(print_text install.database_unstarted)"
     run_with_progress start_progress docker compose up -d --no-build || fail "$(print_text install.journal_unstarted)"
+    remove_stray_containers "$(read_compose_project)"
 }
 
 # How far starting is, in hundredths: the containers Compose says it started of all the journal runs, below 100.

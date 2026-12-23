@@ -315,6 +315,89 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(['A report.', 'A report.', self::SAMPLE_CLOSING_WORDS], $bodies);
     }
 
+    public function test_words_of_a_refused_stop_that_only_closed_an_answer_are_not_written(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $texts = $this->app->make(RunTextLog::class);
+
+        $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+        $texts->add($origin, RunTextPieceData::new('shown', 0, 'I replied in the journal.'));
+        $stop = ['last_assistant_message' => 'I replied in the journal.'];
+        $refused = $this->receivedHook($run->id, $chat, 'Stop', $stop);
+        $texts->add($origin, RunTextPieceData::new('result', 0, self::SAMPLE_CLOSING_WORDS));
+        $this->receivedHook($run->id, $chat, 'PreToolUse', ['tool_name' => 'Read'], ToolType::Read);
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertSame(
+            ['A report.', self::SAMPLE_CLOSING_WORDS],
+            array_column($this->messagesOf($chat), 'body'),
+        );
+    }
+
+    #[TestWith([''])]
+    #[TestWith(['Logged it.'])]
+    public function test_a_stop_after_a_refused_one_writes_no_words_that_only_closed_an_answer(string $words): void
+    {
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+
+        $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+        $stop = ['last_assistant_message' => 'I replied in the journal.'];
+        $refused = $this->receivedHook($run->id, $chat, 'Stop', $stop);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => $words]);
+
+        $this->assertSame(HookDecision::Deny, $refused->decision);
+        $this->assertSame(['A report.'], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function test_words_that_only_close_an_answer_in_the_chat_leave_no_question_elsewhere_open(bool $isRefusedBefore): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $user = $this->newActor();
+        $other = $inboxes->create(label: 'Tests', members: [$agent, $user]);
+        $question = $this->asActor($user, static fn () => $inboxes->send($other->id, 'Do the tests pass?'));
+        $prompt = JournalPrompt::of("[inbox={$other->id}, message={$question->id}, from=Ada]\n\nDo the tests pass?");
+        $stop = ['last_assistant_message' => 'I replied in the journal.'];
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => $prompt]);
+        $this->asActor($agent, static fn () => $inboxes->read([$other->id], [$question->id => $question->version]));
+        $this->sendAnswer($run->id, $chat, $chat->inbox_id);
+
+        if ($isRefusedBefore) {
+            $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+            $this->receivedHook($run->id, $chat, 'Stop', $stop);
+            $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 50));
+            $this->receivedHook($run->id, $chat, 'PostToolUse', ['tool_name' => 'Bash'], ToolType::Shell);
+
+            $stop = [];
+        }
+
+        $refused = $this->receivedHook($run->id, $chat, 'Stop', $stop);
+
+        $this->assertStringContainsString($question->id, $refused->reason->getOrElse(''));
+        $this->assertSame(['A report.'], array_column($this->messagesOf($chat), 'body'));
+
+        $this->asActor($agent, static fn () => $inboxes->send($other->id, 'All of them.', new Some($question->id)));
+
+        $allowed = $this->receivedHook($run->id, $chat, 'Stop', []);
+
+        $this->assertNotSame(HookDecision::Deny, $allowed->decision);
+        $this->assertSame(['A report.'], array_column($this->messagesOf($chat), 'body'));
+    }
+
     public function test_closing_words_shown_only_after_the_turn_ended_are_not_written_at_the_next_message(): void
     {
         $run = $this->startedChat();

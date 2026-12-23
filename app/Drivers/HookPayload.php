@@ -127,6 +127,11 @@ final readonly class HookPayload
     private const string RESULTS = 'results';
 
     /**
+     * The field that holds the tools a search for tools found.
+     */
+    private const string MATCHES = 'matches';
+
+    /**
      * The field that holds the pages of one answer.
      */
     private const string CONTENT = 'content';
@@ -370,6 +375,16 @@ final readonly class HookPayload
     public function responseStderr(): Option
     {
         return $this->line->text(self::TOOL_RESPONSE, self::STDERR);
+    }
+
+    /**
+     * The names of the tools the tool's response says a search for tools found.
+     *
+     * @return list<string>
+     */
+    public function foundTools(): array
+    {
+        return $this->line->texts(self::TOOL_RESPONSE, self::MATCHES);
     }
 
     /**

@@ -12,7 +12,7 @@ use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Records how far the start of an agent for an inbox is; only the agent's turn sends it.
+ * Records how far the start of an agent for an inbox is; only the agent's own states and turns send it.
  *
  * @extends Command<null>
  */

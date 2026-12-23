@@ -30,13 +30,13 @@ final readonly class FolderFilesReceiver
      */
     public function receive(PluginCheckRun $run, string $processId, mixed $body): void
     {
-        if (! $run->isWaitingForFolder() || ! $this->requests->accept($run->id, $processId)) {
+        if (! $run->isWaitingForFolder() || ! $this->requests->accept($run, $processId)) {
             throw FolderFilesRefused::notRequested();
         }
 
         $isKept = $this->received->keep($run->id, $body);
 
-        $this->requests->close($run->id);
+        $this->requests->close($run->project_id, $processId);
 
         if (! $isKept) {
             $this->fail($run);

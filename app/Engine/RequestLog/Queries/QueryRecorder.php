@@ -20,8 +20,8 @@ use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 
 /**
- * Writes for each request and queued job which queries it made, how long they took and which place asked for them, while
- * a user has that switched on. The values of a query are left out.
+ * Writes for each request and queued job which queries it made, how long they took and from which lines of code they came,
+ * while a user has that switched on. The values of a query are left out.
  */
 #[Singleton]
 final class QueryRecorder

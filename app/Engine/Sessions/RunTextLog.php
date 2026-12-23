@@ -149,6 +149,19 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      * {@inheritDoc}
      */
     #[Override]
+    public function letGo(RunOrigin $origin, string $closingWords): void
+    {
+        $this->whileFree($origin, function () use ($origin, $closingWords): void {
+            $this->markWritten($origin, $this->textsEqualTo($closingWords, $origin));
+
+            $this->cache->put(self::closingKeyOf($origin), trim($closingWords), self::KEPT_SECONDS_LIMIT);
+        });
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function stayingTextsOf(RunOrigin $origin): array
     {
         return $this->waitingIn($origin)->stayingOf($this->textsOf($origin));
@@ -290,6 +303,21 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $this->clear($origin);
 
         $this->cache->put(self::closingKeyOf($origin), trim($closingWords), self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * The open texts of the run that hold the same words.
+     *
+     * @param  string  $words
+     * @param  RunOrigin  $origin
+     * @return list<string>
+     */
+    private function textsEqualTo(string $words, RunOrigin $origin): array
+    {
+        $texts = $this->textsOf($origin);
+        $equal = array_filter($texts, static fn (string $text): bool => trim($text) === trim($words));
+
+        return array_values($equal);
     }
 
     /**

@@ -1,10 +1,11 @@
 import { router, usePage } from "@inertiajs/vue3";
-import { hrefToUrl, isUrlMethodPair, mergeDataIntoQueryString } from "@inertiajs/core";
+import { isUrlMethodPair } from "@inertiajs/core";
 import type { Page, VisitOptions } from "@inertiajs/core";
 import { reloadAutomatically } from "@shared/automaticRequests";
 import { CHILD_PAGE, opensPage } from "@shared/childPage";
 import type { ChildPageData } from "@generated/types/core";
 import { toRaw } from "vue";
+import { addressOfCall, shownAddress } from "./routerMiddleware";
 import type { NextVisit, RouterCall, RouterHandlers, RouterMiddleware } from "./routerMiddleware";
 
 /**
@@ -22,7 +23,10 @@ export class ChildPageMiddleware implements RouterMiddleware {
      */
     private readonly readNames = new Map<string, string[]>();
 
-    constructor(private readonly isLive: () => boolean) {}
+    constructor(
+        private readonly isLive: () => boolean,
+        private readonly takeUnread: () => string[] = () => [],
+    ) {}
 
     visit(call: RouterCall, next: NextVisit): void {
         const { href, options } = call;
@@ -70,11 +74,12 @@ export class ChildPageMiddleware implements RouterMiddleware {
     }
 
     /**
-     * Drops what only the page shown had, and gives the kept props to read again: those a reload was reading, as its answer
-     * for the page before is thrown away, those the page shown had let go of, and those nothing kept up to date there.
+     * Drops what only the page shown had, and gives the kept props to read again: those a reload was reading, as it was
+     * cancelled or its answer for the page before is thrown away, those the page shown had let go of, and those nothing kept up to date there.
      */
     private namesToRead(page: Page, { kept, dropped }: ChildPageData): string[] {
-        const beingRead = new Set([...this.readNames.values()].flat().map((name) => name.split(".")[0]));
+        const unread = [...this.readNames.values()].flat().concat(this.takeUnread());
+        const beingRead = new Set(unread.map((name) => name.split(".")[0]));
 
         delete page.props.childPage;
         dropped.forEach((name) => drop(page, name));
@@ -88,19 +93,14 @@ export class ChildPageMiddleware implements RouterMiddleware {
  * Whether the call opens another page than the one shown. A prefetch never comes here, and a visit that shows a page before
  * its answer came brings the props of that page itself.
  */
-function opensOtherPage({ href, options }: RouterCall, shown: string): boolean {
+function opensOtherPage(call: RouterCall, shown: string): boolean {
+    const { href, options } = call;
     const method = isUrlMethodPair(href) ? href.method : (options.method ?? "get");
-    const { only = [], except = [], reset = [], data = {}, component } = options;
+    const { only = [], except = [], reset = [], component } = options;
 
     if (component || !opensPage({ method, only, except, reset })) return false;
 
-    const [address] = mergeDataIntoQueryString(
-        "get",
-        hrefToUrl(isUrlMethodPair(href) ? href.url : href),
-        data as Record<string, never>,
-    );
-
-    return addressOf(hrefToUrl(address)) !== shown;
+    return addressOfCall(call) !== shown;
 }
 
 /**
@@ -146,12 +146,4 @@ function drop(page: Page, name: string): void {
     delete page.props[name];
     delete page.liveProps?.[name];
     delete page.scrollProps?.[name];
-}
-
-function shownAddress(): string {
-    return addressOf(new URL(usePage().url, window.location.origin));
-}
-
-function addressOf(url: URL): string {
-    return url.pathname + url.search;
 }

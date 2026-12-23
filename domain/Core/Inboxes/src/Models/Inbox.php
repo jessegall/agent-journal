@@ -99,6 +99,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notArchived()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyBetween(\App\Engine\Actors\Contracts\Actor $actor, \App\Engine\Actors\Contracts\Actor $other)
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyNewestSeenMessages(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> prioritizingIds(string $encodedIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -860,7 +861,24 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
-     * Adds to each inbox how many messages the actor has not read, as unread_count.
+     * Reads of each inbox the actor is in only the newest message it wrote or has read, looked up inbox by inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function onlyNewestSeenMessages(Builder $query, Actor $actor): void
+    {
+        $newestSeen = Relation::noConstraints($this->messages(...))->getQuery()
+            ->whereColumn('messages.inbox_id', 'inboxes.id')
+            ->readBy($actor)
+            ->lastUpTo(1);
+
+        $query->withMember($actor)->joinLateral($newestSeen, 'newest_seen')->select('newest_seen.*');
+    }
+
+    /**
+     * Adds to each inbox how many messages the actor has not read, as unread_count; zero for one the actor is not in.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -868,6 +886,13 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     #[Scope]
     protected function withUnreadCount(Builder $query, Actor $actor): void
     {
-        $query->withCount(['messages as unread_count' => self::unreadMessagesOf(?, $actor)]);
+        $membership = Relation::noConstraints($this->members(...))->getQuery()
+            ->whereColumn('inbox_members.inbox_id', 'inboxes.id')
+            ->forActor($actor);
+
+        $query->withCount([
+            'messages as unread_count' => static fn (Builder $messages) => self::unreadMessagesOf($messages, $actor)
+                ->whereExists($membership->toBase()),
+        ]);
     }
 }

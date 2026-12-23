@@ -51,6 +51,6 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
             return $filters->only($givenMessageIds);
         }
 
-        return $filters->seenBy($this->actors->actorOf($actorId))->last(1);
+        return $filters->newestSeenPerInboxOf($this->actors->actorOf($actorId))->last(1);
     }
 }

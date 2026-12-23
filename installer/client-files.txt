@@ -1,5 +1,6 @@
 agents.sh	domain/Projects/resources/terminal/agents.sh
 bin/journal-command-executor	app/Drivers/resources/journal-command-executor.sh
+bin/journal-line-reporter	app/Drivers/resources/journal-line-reporter.sh
 browser/open-page.json	resources/terminal/browser/open-page.json
 chat-values.jq	domain/Terminals/resources/terminal/chat-values.jq
 claude-channel.json	resources/terminal-drivers/claude/claude-channel.json

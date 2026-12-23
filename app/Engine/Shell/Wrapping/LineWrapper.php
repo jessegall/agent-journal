@@ -33,6 +33,12 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     private const string DETACH_OPTION = '--detach';
 
     /**
+     * The variable that names the line to the wrapper: the id of its first segment and the process of its shell. The
+     * segments of one line are reported together; a wrapper of an older version does nothing with it.
+     */
+    private const string NOTES_VARIABLE = 'JOURNAL_LINE';
+
+    /**
      * The variable that names the secrets of the line to the wrapper, so each segment masks their values in what it
      * prints; a wrapper of an older version does nothing with it.
      */
@@ -144,8 +150,8 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     }
 
     /**
-     * The source with the wrapper and an id put before each segment's program, and a session of its own before a
-     * background segment, from the last segment to the first so the earlier positions hold.
+     * The source with the name of the line, the wrapper and an id put before each segment's program, and a session
+     * of its own before a background segment, from the last segment to the first so the earlier positions hold.
      *
      * @param  string  $source
      * @param  list<CommandSegment>  $wrappable
@@ -161,7 +167,8 @@ final readonly class LineWrapper implements Contracts\LineWrapper
             $segment = $wrappable[$index];
             $position = $segment->program->get()->span->start;
             $prefix = $this->prefixOf($segment, $segments[$index], $secrets);
-            $rewritten = substr_replace($rewritten, $prefix, $position, 0);
+            $line = self::NOTES_VARIABLE."={$segments[0]->id}.\$\$";
+            $rewritten = substr_replace($rewritten, "{$line} {$prefix}", $position, 0);
         }
 
         return $rewritten;

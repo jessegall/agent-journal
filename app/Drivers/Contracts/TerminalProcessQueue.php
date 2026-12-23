@@ -61,6 +61,11 @@ interface TerminalProcessQueue
     public function noteRunning(array $ids): void;
 
     /**
+     * Whether a waiter saw the process or part of a shell line run a moment ago.
+     */
+    public function isSeenRunning(string $id): bool;
+
+    /**
      * Keeps the end of what the process printed, as its waiter reported it.
      */
     public function keepOutput(string $processId, string $output): void;

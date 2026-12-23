@@ -80,6 +80,30 @@ final readonly class RunDeliveries
     }
 
     /**
+     * What the agent wrote at the stops the journal refused right after its newest answer, which only closes that answer;
+     * nothing it wrote after other work.
+     *
+     * @param  RunOrigin  $origin
+     * @return list<string>
+     */
+    public function wordsClosingReply(RunOrigin $origin): array
+    {
+        return self::runOf($origin)
+            ->map(static fn (DriverRun $run): array => $run->wordsClosingReply())
+            ->getOrElse([]);
+    }
+
+    /**
+     * Whether the agent wrote these words at a refused stop right after its newest answer, so they only close that one.
+     */
+    public function isClosingReply(RunOrigin $origin, string $words): bool
+    {
+        $closing = array_map(trim(...), $this->wordsClosingReply($origin));
+
+        return in_array(trim($words), $closing, true);
+    }
+
+    /**
      * The run that owns the request, while it can still receive tool calls.
      *
      * @param  RunOrigin  $origin

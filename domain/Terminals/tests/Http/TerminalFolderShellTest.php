@@ -8,7 +8,9 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Models\User;
+use Domain\Plugins\Commands\CancelPluginCheck\CancelPluginCheckCommand;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
 use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Contracts\PluginChecker;
@@ -29,6 +31,7 @@ use Domain\Projects\Models\Project;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Http\Extensions\TerminalFolderShell;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -166,11 +169,63 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->assertSame(WaitReason::Files->value, $this->storedRun($run->id)->reason);
         $this->assertCount(1, $this->takenStarts());
 
-        $this->travel(6)->minutes();
-        $this->connect();
-        $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
+    }
 
-        $this->assertNotEmpty($this->takenStarts());
+    public function test_no_second_copy_starts_beside_a_running_one_and_one_that_hangs_is_stopped_first(): void
+    {
+        $this->startRun();
+
+        $first = $this->takenStarts()[0]['process'];
+        $other = $this->startRun();
+
+        $this->assertSame([CheckRunState::Queued, WaitReason::Files->value], [$other->state, $other->reason]);
+
+        $this->travel(6)->minutes();
+
+        $this->assertSame([[], []], $this->workOfNextRound($first));
+
+        $this->travel(5)->minutes();
+
+        $this->assertSame([[], [$first]], $this->workOfNextRound($first));
+        $this->assertSame([], $this->workOfNextRound($first)[0]);
+
+        $this->endWithoutFiles($first);
+
+        [$starts, $stops] = $this->workOfNextRound('');
+
+        $this->assertCount(1, $starts);
+        $this->assertNotSame($first, $starts[0]);
+        $this->assertSame([], $stops);
+    }
+
+    public function test_the_copy_of_a_cancelled_check_is_stopped_before_the_next_check_copies(): void
+    {
+        $run = $this->startRun();
+        $first = $this->takenStarts()[0]['process'];
+
+        $this->takeWork($first);
+        $this->asActor($this->owner, fn () => $this->dispatch(new CancelPluginCheckCommand($this->pluginId, $run->id)));
+        $this->startRun();
+
+        $work = $this->takeWork($first);
+
+        $this->assertSame([[], [$first]], [$work['starts'], $work['stops']]);
+
+        $this->endWithoutFiles($first);
+
+        $this->assertCount(1, $this->workOfNextRound('')[0]);
+    }
+
+    public function test_a_copy_that_failed_is_tried_again_after_a_while(): void
+    {
+        $this->startRun();
+        $this->endWithoutFiles($this->takenStarts()[0]['process']);
+
+        $this->travel(2)->minutes();
+        $this->assertSame([[], []], $this->workOfNextRound(''));
+
+        $this->travel(4)->minutes();
+        $this->assertCount(1, $this->workOfNextRound('')[0]);
     }
 
     public function test_a_waiting_check_asks_no_machine_once_the_plugin_is_switched_off(): void
@@ -318,6 +373,50 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->flushHeaders();
 
         return $response->json('starts') ?? [];
+    }
+
+    /**
+     * The processes the terminal is to start and to stop after the round that looks at waiting checks, while the
+     * process lives there; none for an empty id.
+     *
+     * @return array{list<string>, list<string>}
+     */
+    private function workOfNextRound(string $livingProcess): array
+    {
+        $this->connect();
+        $this->takeWork($livingProcess);
+        $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
+
+        $work = $this->takeWork($livingProcess);
+
+        return [array_column($work['starts'] ?? [], 'process'), $work['stops'] ?? []];
+    }
+
+    /**
+     * What the terminal gets to do when it says the process lives there.
+     *
+     * @return array<string, mixed>
+     */
+    private function takeWork(string $livingProcess): array
+    {
+        $response = $this->withToken('a-terminal-token')
+            ->withHeader(LostProcesses::LIVE_HEADER, "ids={$livingProcess}")
+            ->post(route('terminals.processes'));
+
+        $this->flushHeaders();
+
+        return (array) json_decode((string) $response->getContent(), true);
+    }
+
+    /**
+     * The terminal reports that the process ended without sending anything.
+     */
+    private function endWithoutFiles(string $processId): void
+    {
+        $segments = $this->app->make(ShellSegmentCache::class);
+
+        $segments->start($processId, now()->getTimestamp());
+        $segments->stop($processId, now()->getTimestamp(), 1);
     }
 
     /**
