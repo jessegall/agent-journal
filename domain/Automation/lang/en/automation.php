@@ -51,10 +51,38 @@ return [
     'refused.limit_reached' => 'Its limit lets it run again at :time.',
     'refused.maker_may_not_write' => ':maker made this and may no longer write here. Make a new one.',
     'refused.nothing_to_say' => 'Choose at least one word.',
+    'refused.trigger_type' => 'Choose Time or Said.',
     'refused.still_running' => 'It is still running. Try again in a moment.',
     'refused.time_passed' => 'Choose a time that is still ahead.',
     'refused.time_skipped' => 'The clock in :timezone skips this time. Choose another.',
     'refused.used_once' => 'It ran the one time its limit allows. Change the limit to run it again.',
+
+    'refused.outside_home' => 'This needs approval outside your current chat. Choose an action in this chat.',
+    'refused.without_home' => 'Open a chat before using its automations.',
+    'refused.unexpected_tool_fields' => 'Use the tool’s fields. The journal sets the actor and permissions.',
+
+    // ----------[ Agent tools ]----------
+
+    'mcp.tools.index.description' => 'Lists automations in your chat.',
+    'mcp.tools.read.description' => 'Reads an automation and its latest result.',
+    'mcp.tools.create.description' => 'Creates an automation in your chat.',
+    'mcp.tools.update.description' => 'Changes an automation in your chat.',
+    'mcp.tools.switch.description' => 'Turns an automation on or off.',
+    'mcp.tools.run.description' => 'Runs an automation now, within its limit.',
+    'mcp.tools.delete.description' => 'Deletes an automation in your chat.',
+    'mcp.place' => 'The current chat reference. Leave empty to use your current chat.',
+    'mcp.target' => 'The automation ID returned by automations_index.',
+    'mcp.version' => 'The version returned by the automation tools.',
+    'mcp.request_key' => 'A unique key for this request. Reuse it if the answer is lost.',
+    'mcp.local_time' => 'Local time as YYYY-MM-DDTHH:mm.',
+    'mcp.timezone' => 'Time zone, such as Europe/Amsterdam.',
+    'mcp.phrase' => 'The whole word or phrase to match.',
+    'mcp.speaker' => 'The actor who must say the words. Omit for anyone in this chat.',
+    'mcp.days' => 'Days of the week, from 1 for Monday to 7 for Sunday.',
+    'mcp.until' => 'Last local date as YYYY-MM-DD.',
+    'mcp.action_key' => 'Use chat.send_message to send text in this chat.',
+    'mcp.switch_on' => 'Whether the automation should be on.',
+    'mcp.all' => 'All',
 
     // ----------[ Run ]----------
 

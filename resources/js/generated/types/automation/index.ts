@@ -13,6 +13,7 @@ export type AutomationHistoryData = {
 readonly runs: AutomationRunRowData[],
 readonly runNow: PageActionData | null,
 };
+export type AutomationListFilter = 'all' | 'on' | 'off' | 'done' | 'needs_you';
 export type AutomationResource = {
 readonly id: string,
 readonly actorId: string,
@@ -75,6 +76,7 @@ readonly place: string,
 readonly trigger: TriggerData,
 readonly action: ChosenActionData,
 readonly limit: Limit,
+readonly requestKey: string | null,
 };
 export type Execution = {
 readonly runId: string,

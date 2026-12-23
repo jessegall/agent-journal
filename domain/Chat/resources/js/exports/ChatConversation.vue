@@ -34,7 +34,7 @@ import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
 import QuoteOffer from "../components/conversation/QuoteOffer.vue";
 import { saidDraft, suggestionOf, type AutomationDraft } from "../components/automation/automationDraft";
-import { automationFromMessage, showAutomationDraft } from "../openAutomation";
+import { automationFromMessage, pendingAutomationDraft } from "../openAutomation";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
 import {
@@ -751,7 +751,8 @@ function openSaidDraft(words: string, authorId: string): void {
 
 function openDraft(draft: AutomationDraft): void {
     if (props.automationHref && canDraftAutomation.value) {
-        showAutomationDraft(props.conversation.key, props.automationHref, draft);
+        pendingAutomationDraft.value = { place: `inbox:${props.conversation.key}`, draft };
+        router.visit(props.automationHref, { preserveScroll: true, preserveState: true });
     }
 }
 

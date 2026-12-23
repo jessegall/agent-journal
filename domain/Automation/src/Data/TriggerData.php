@@ -8,8 +8,10 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Automation\Enums\TriggerType;
+use Illuminate\Validation\ValidationException;
 use Override;
 use Spatie\LaravelData\Attributes\PropertyForMorph;
+use Spatie\LaravelData\Attributes\Validation\Sometimes;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;
 
 /**
@@ -19,13 +21,14 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
 {
     public function __construct(
         #[PropertyForMorph]
+        #[Sometimes]
         public readonly TriggerType $type = TriggerType::Time,
     ) {}
 
     /**
      * {@inheritDoc}
      *
-     * @param  array{type: TriggerType}  $properties
+     * @param  array{type: TriggerType|null}  $properties
      * @return class-string<self>
      */
     #[Override]
@@ -34,6 +37,9 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
         return match ($properties['type']) {
             TriggerType::Time => TimeTriggerData::class,
             TriggerType::Said => SaidTriggerData::class,
+            default => throw ValidationException::withMessages([
+                'trigger.type' => __('automation.refused.trigger_type'),
+            ]),
         };
     }
 

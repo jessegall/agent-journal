@@ -1,4 +1,3 @@
-import { router } from "@inertiajs/vue3";
 import { ref, type InjectionKey } from "vue";
 import type { AutomationDraft } from "./components/automation/automationDraft";
 
@@ -10,9 +9,3 @@ export const pendingAutomationDraft = ref<{ place: string; draft: AutomationDraf
 
 /** Opens a draft from a message mounted in a conversation that offers automation drafts. */
 export const automationFromMessage: InjectionKey<(phrase: string, actorId: string) => void> = Symbol("automationFromMessage");
-
-/** Opens the registered card without changing the conversation or submitting a rule. */
-export function showAutomationDraft(chatId: string, href: string, draft: AutomationDraft): void {
-    pendingAutomationDraft.value = { place: `inbox:${chatId}`, draft };
-    router.visit(href, { preserveScroll: true, preserveState: true });
-}

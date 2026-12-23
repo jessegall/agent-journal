@@ -11,12 +11,11 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Resources\IntegrationAccountResource;
 
 /**
  * Lets the agents of a chat do everything with the account, without asking its owner each time.
  *
- * @extends IntegrationAccountCommand<IntegrationAccountResource>
+ * @extends IntegrationAccountCommand<null>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class AllowAllActionsInChatCommand extends IntegrationAccountCommand implements AuthenticatedCommand

@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\SwitchProfileInstruction;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Instructions\InstructionsDomain;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Profiles\Data\SwitchProfileInstructionData;
 use Domain\Profiles\Models\Profile;
 
 #[Handles(SwitchProfileInstructionCommand::class)]
-#[RequiresOptionalDomain(InstructionsDomain::class)]
 final readonly class SwitchProfileInstructionHandler extends CommandHandler
 {
     /**

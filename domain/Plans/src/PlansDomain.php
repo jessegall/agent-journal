@@ -43,6 +43,7 @@ use Domain\Plans\Mcp\Tools\RemovePlanTaskTool;
 use Domain\Plans\Mcp\Tools\UpdatePlanTool;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Scripting\PlanCompletedTrigger;
+use Domain\Plans\States\PlansRootState;
 use Domain\Plans\Support\PlanTaskGuard;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Events\TaskUpdated;
@@ -74,6 +75,7 @@ use Override;
         AddPhaseTaskTool::class,
         RemovePlanTaskTool::class,
     ],
+    states: [PlansRootState::class],
     pages: [
         PlansIndexPage::class,
         PlanShowPage::class,

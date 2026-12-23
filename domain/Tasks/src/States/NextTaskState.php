@@ -28,6 +28,7 @@ use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHandedOut;
+use Domain\Tasks\Events\TaskNewsReported;
 use Domain\Tasks\Jobs\HandTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
@@ -142,7 +143,42 @@ final class NextTaskState extends ActorState
         }
     }
 
+    /**
+     * Notifies an available agent of a task another actor gave, returned or moved for it.
+     *
+     * @param  TaskNewsReported  $event
+     * @return Generator<mixed, HandTaskNotice>
+     */
+    #[ForActor('holderId')]
+    public function onTaskNewsReported(TaskNewsReported $event): Generator
+    {
+        if ($event->holderId !== $this->actorId || $event->causerId === $this->actorId) {
+            return;
+        }
+
+        if ($this->worksOnAnotherTask($event->taskId)) {
+            return;
+        }
+
+        $tasks = Task::query()->whereKey($event->taskId)->heldBy($this->actorId)->notEnded()->option();
+
+        foreach ($tasks as $task) {
+            $name = $this->names->nameOf($event->causerId);
+            $line = $event->news->lineFor($task, $name);
+
+            yield new HandTaskNotice($this->actorId, $task->id, $line);
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent has a started task besides the task named in the notice.
+     */
+    private function worksOnAnotherTask(string $taskId): bool
+    {
+        return Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Started)->whereKeyNot($taskId)->exists();
+    }
 
     /**
      * Names the tasks blocking the stop if the state has yet to refuse it for those tasks.

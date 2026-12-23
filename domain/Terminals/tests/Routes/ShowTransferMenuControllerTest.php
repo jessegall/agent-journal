@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use Domain\Projects\Enums\TransferDirection;
-use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
 use Tests\Support\Attributes\Tests;
@@ -55,13 +54,11 @@ final class ShowTransferMenuControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $project = $this->readyProject();
-        $key = $this->linkProject($project);
+        $key = $this->linkProject($this->readyProject());
+        $elsewhere = $this->transferOf($this->readyProject(), self::LIST);
 
         $this->withExceptionHandling();
 
-        $this->withToken($key)->getJson('/terminal/menus/v1/transfers/01JTRANSFERAAAAAAAAAAAAAAA')->assertNotFound();
-
-        $this->assertFalse(Project::query()->findOrFail($project->id)->hasTransfers());
+        $this->withToken($key)->getJson("/terminal/menus/v1/transfers/{$elsewhere->id}")->assertNotFound();
     }
 }

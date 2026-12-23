@@ -53,7 +53,7 @@ abstract readonly class StateStackHandler extends CommandHandler
      * Walks the frames just read of the actor's stack, under its lock, as walkStack does.
      *
      * @param  Actor  $actor
-     * @param  list<ActorFrame>  $frames  the actor's known frames, bottom first, read under its lock
+     * @param  list<ActorFrame>  $frames  the actor's known frames, top first, read under its lock
      * @param  string|HookType  $handler
      * @param  object  $input
      * @return Generator<int, BusMessage|AtomicCommandBatch, mixed, WalkResult>

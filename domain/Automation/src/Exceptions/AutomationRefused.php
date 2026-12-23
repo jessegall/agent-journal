@@ -12,6 +12,24 @@ use Carbon\CarbonImmutable;
  */
 final class AutomationRefused extends DomainRefusal
 {
+    /** A tool call supplied fields that the journal sets itself. */
+    public static function unexpectedToolFields(): self
+    {
+        return new self('automation.unexpected_tool_fields', __('automation.refused.unexpected_tool_fields'));
+    }
+
+    /** A tool has no verified home for its automation. */
+    public static function withoutHome(): self
+    {
+        return new self('automation.without_home', __('automation.refused.without_home'));
+    }
+
+    /** A tool would reach beyond the verified home. */
+    public static function outsideHome(): self
+    {
+        return new self('automation.outside_home', __('automation.refused.outside_home'));
+    }
+
     /**
      * The refusal for a change made on another version of the automation than it has now.
      */

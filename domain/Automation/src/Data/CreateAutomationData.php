@@ -7,6 +7,8 @@ namespace Domain\Automation\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\RecordReferenceText;
 use Domain\Automation\Enums\Limit;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -17,6 +19,14 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  */
 final class CreateAutomationData extends CommandData
 {
+    /**
+     * @param  string  $title
+     * @param  string  $place
+     * @param  TriggerData  $trigger
+     * @param  ChosenActionData  $action
+     * @param  Limit  $limit
+     * @param  Option<string>  $requestKey
+     */
     public function __construct(
         #[Trimmed]
         #[Max(120)]
@@ -27,6 +37,8 @@ final class CreateAutomationData extends CommandData
         #[ChildValue]
         public readonly ChosenActionData $action,
         public readonly Limit $limit = Limit::None,
+        #[Max(100)]
+        public readonly Option $requestKey = new None(),
     ) {}
 
     /**

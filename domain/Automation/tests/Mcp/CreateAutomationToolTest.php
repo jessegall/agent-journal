@@ -1,0 +1,116 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Tests\Mcp;
+
+use App\Mcp\JournalServer;
+use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\RunCause;
+use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Jobs\StartDueAutomations;
+use Domain\Automation\Mcp\Tools\CreateAutomationTool;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Tests\Support\UsesAutomationTools;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
+
+#[ToolTest(CreateAutomationTool::class)]
+final class CreateAutomationToolTest extends EngineTestCase
+{
+    use UsesAutomationTools;
+
+    public function test_a_reminder_uses_its_verified_chat_and_wakes_the_agent(): void
+    {
+        [$agent, $home] = $this->workingPlace();
+        Queue::fake([ReplyToMessage::class]);
+
+        $automation = $this->createdBy($agent);
+
+        $this->assertSame("inbox:{$home}", $automation->place);
+        $this->assertSame(AutomationStatus::On, $automation->status);
+
+        $this->asActor($agent, static function () use ($automation): void {
+            JournalServer::tool(CreateAutomationTool::class, self::creation())
+                ->assertHasNoErrors()->assertSee($automation->id);
+        });
+        $this->assertDatabaseCount('automations', 1);
+
+        $this->travel(61)->minutes();
+        $this->app->call([new StartDueAutomations(), 'handle']);
+
+        $this->assertDatabaseHas('messages', ['inbox_id' => $home, 'body' => 'Check the release.']);
+        Queue::assertPushed(ReplyToMessage::class, 1);
+    }
+
+    public function test_even_a_chat_the_agent_can_write_needs_approval_when_it_is_not_the_current_chat(): void
+    {
+        [$agent] = $this->workingPlace();
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$agent]);
+
+        $this->asActor($agent, static function () use ($other): void {
+            JournalServer::tool(CreateAutomationTool::class, [...self::creation(), 'place' => "inbox:{$other->id}"])
+                ->assertHasErrors([__('automation.refused.outside_home')]);
+        });
+
+        $this->assertDatabaseCount('automations', 0);
+    }
+
+    public function test_a_word_automation_created_by_an_agent_cannot_trigger_itself(): void
+    {
+        [$agent, $home] = $this->workingPlace();
+        Queue::fake([ReplyToMessage::class]);
+
+        $this->asActor($agent, static function (): void {
+            JournalServer::tool(CreateAutomationTool::class, [
+                ...self::creation(),
+                'trigger' => ['type' => 'said', 'phrase' => 'blocked'],
+                'action' => ['key' => 'chat.send_message', 'input' => ['text' => 'Still blocked.']],
+                'limit' => 'none',
+            ])->assertHasNoErrors();
+        });
+
+        $automation = Automation::query()->sole();
+        $this->assertSame("inbox:{$home}", $automation->place);
+
+        $this->domain(InboxesApi::class)->send($home, 'Blocked!');
+
+        $this->assertDatabaseCount('messages', 2);
+        $this->assertDatabaseHas('messages', ['inbox_id' => $home, 'body' => 'Still blocked.']);
+        $runs = $automation->runs()->orderBy('id')->get();
+        $this->assertSame([RunStatus::Succeeded, RunStatus::Stopped], $runs->pluck('status')->all());
+        $this->assertSame([RunCause::Said, RunCause::Said], $runs->pluck('cause')->all());
+    }
+
+    public function test_an_action_outside_the_chat_needs_approval(): void
+    {
+        [$agent] = $this->workingPlace();
+
+        $this->asActor($agent, static function (): void {
+            JournalServer::tool(CreateAutomationTool::class, [
+                ...self::creation(),
+                'action' => ['key' => 'notifications.create', 'input' => ['text' => 'Check the release.']],
+            ])->assertHasErrors([__('automation.refused.outside_home')]);
+        });
+
+        $this->assertDatabaseCount('automations', 0);
+    }
+
+    public function test_an_agent_cannot_supply_its_own_actor_or_approval(): void
+    {
+        [$agent] = $this->workingPlace();
+
+        $this->asActor($agent, static function (): void {
+            JournalServer::tool(CreateAutomationTool::class, [
+                ...self::creation(),
+                'actorId' => 'someone-else',
+                'approval' => true,
+            ])->assertHasErrors([__('automation.refused.unexpected_tool_fields')]);
+        });
+
+        $this->assertDatabaseCount('automations', 0);
+    }
+}

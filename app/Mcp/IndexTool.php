@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Mcp;
 
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\Option;
 use App\Http\Filters\Contracts\ListFilter;
 use BackedEnum;
@@ -47,7 +48,11 @@ abstract class IndexTool extends JournalTool
      */
     final public function handle(Request $request): Response
     {
-        $query = $this->query($request);
+        try {
+            $query = $this->query($request);
+        } catch (DomainRefusal $refusal) {
+            return Response::error($refusal->getMessage());
+        }
         $page = max(1, $request->integer('page', 1));
 
         $this->filterOf($request->string('filter')->toString())->filter($query);
@@ -57,7 +62,7 @@ abstract class IndexTool extends JournalTool
         foreach ($this->numberIn($request) as $number) {
             $query->scopes([self::NUMBER_SCOPE => $number]);
 
-            $itemOf = fn (Model $record): array => [...$this->identifiedItemOf($record), ...$this->detailsOf($record)];
+            $itemOf = $this->detailedItemOf(...);
         }
 
         $records = $query->paginate(self::pageSizeOf($request), ['*'], 'page', $page);
@@ -206,5 +211,16 @@ abstract class IndexTool extends JournalTool
             'number' => $record->getAttribute('number'),
             ...$this->itemOf($record),
         ];
+    }
+
+    /**
+     * The record and its details when requested by number.
+     *
+     * @param  TModel  $record
+     * @return array<string, mixed>
+     */
+    private function detailedItemOf(Model $record): array
+    {
+        return [...$this->identifiedItemOf($record), ...$this->detailsOf($record)];
     }
 }
