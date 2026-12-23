@@ -15,11 +15,14 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[Tests(AgentTextFeed::class)]
 final class AgentTextFeedTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_the_words_reach_the_members_of_the_chat_but_not_the_agent_or_anyone_else(): void
     {
         $owner = $this->actor();
@@ -40,6 +43,19 @@ final class AgentTextFeedTest extends EngineTestCase
                 && $written->inboxId === $chat->id
                 && $written->words->thought->getOrElse(null) === 'I read it.'
         ));
+    }
+
+    public function test_the_members_of_the_chat_are_read_once_for_a_whole_text(): void
+    {
+        $origin = $this->chatOrigin();
+
+        $queries = $this->queriesOn('inbox_members', function () use ($origin): void {
+            foreach (range(1, 10) as $position) {
+                $this->feed()->receive($origin, new TurnTextPiece(DriverTextType::Thinking, 1, $position, 'I read it. '));
+            }
+        });
+
+        $this->assertCount(1, $queries);
     }
 
     public function test_a_page_that_opens_halfway_gets_the_text_so_far_and_a_new_text_takes_its_place(): void

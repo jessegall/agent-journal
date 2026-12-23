@@ -13,11 +13,14 @@ use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[Tests(InboxFilters::class)]
 final class InboxFiltersTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_inboxes_are_given_in_the_order_their_ids_are_given(): void
     {
         $first = $this->inbox('First');
@@ -68,6 +71,26 @@ final class InboxFiltersTest extends EngineTestCase
         $this->assertSame([$actorInbox->id], $inboxes->findMany($filters)->keys()->all());
         $this->assertTrue(Option::fromValue($inboxes->findMany($filters->only($actorInbox->id))->first())->isDefined());
         $this->assertFalse($inboxes->findMany($filters->only($foreignInbox->id))->isNotEmpty());
+    }
+
+    public function test_an_inbox_the_actor_is_not_in_counts_nothing_unread_and_reads_none_of_its_messages(): void
+    {
+        $member = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $foreign = $inboxes->create(label: 'Theirs', members: [$member]);
+        $viewer = $this->actor();
+
+        $this->asActor($member, static fn () => $inboxes->send($foreign->id, 'Hello'));
+
+        $filters = InboxFilters::all()->only($foreign->id)->withUnreadCount($viewer);
+        $unreadCount = null;
+
+        $read = $this->recordsReadFrom('messages', static function () use ($inboxes, $filters, &$unreadCount): void {
+            $unreadCount = $inboxes->findMany($filters)->sole()->unreadCount();
+        });
+
+        $this->assertSame(0, $unreadCount);
+        $this->assertSame(0, $read);
     }
 
     public function test_a_hidden_inbox_is_left_out_of_those_shown(): void

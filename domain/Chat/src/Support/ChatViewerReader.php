@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use Domain\Core\Inboxes\Contracts\InboxContract;
-
 /**
  * Reads who sees what an agent does in a chat.
  */
 final readonly class ChatViewerReader
 {
-    public function __construct(private ChatInboxReader $inboxes) {}
+    public function __construct(private ChatMemberCache $members) {}
 
     /**
      * The ids of the chat's members but the agent itself; none when the chat is gone.
@@ -22,10 +20,8 @@ final readonly class ChatViewerReader
      */
     public function idsOf(string $inboxId, string $agentActorId): array
     {
-        $memberIds = $this->inboxes->findById($inboxId)
-            ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
-            ->getOrElse([]);
+        $others = array_diff($this->members->idsOf($inboxId), [$agentActorId]);
 
-        return array_values(array_diff($memberIds, [$agentActorId]));
+        return array_values($others);
     }
 }

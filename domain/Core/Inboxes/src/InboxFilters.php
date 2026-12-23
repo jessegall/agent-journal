@@ -132,7 +132,7 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
-     * Gives each inbox with how many of its messages the actor has not read.
+     * Gives each inbox with how many of its messages the actor has not read; zero for one the actor is not in.
      */
     public function withUnreadCount(Actor $actor): self
     {

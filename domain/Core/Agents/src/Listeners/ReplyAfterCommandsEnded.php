@@ -6,15 +6,15 @@ namespace Domain\Core\Agents\Listeners;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Shell\Contracts\ProcessReader;
-use App\Engine\Shell\Events\ProcessFinished;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Starts the turns an agent's commands held back, once the last of them ended: a reply to the newest message that waits
- * for the agent in each inbox.
+ * Starts the turns an agent's background commands held back, once the last of them ended: a reply to the newest message
+ * that waits for the agent in each inbox. A command in the foreground holds back no turn.
  */
 final readonly class ReplyAfterCommandsEnded
 {
@@ -29,13 +29,13 @@ final readonly class ReplyAfterCommandsEnded
      * Queues the agent's reply in each inbox where a message waits for it, once it has no command left running in the
      * background.
      */
-    public function handle(ProcessFinished $finished): void
+    public function handle(BackgroundProcessEnded $ended): void
     {
-        if (! $this->isIdleAgent($finished)) {
+        if (! $this->isIdleAgent($ended)) {
             return;
         }
 
-        $actor = $this->actors->actorOf($finished->actorId);
+        $actor = $this->actors->actorOf($ended->actorId);
 
         foreach ($this->triggers->triggersFor($actor) as $trigger) {
             $this->jobs->dispatch(new ReplyToMessage($actor->actorId(), $trigger->inboxId, $trigger->id));
@@ -43,11 +43,11 @@ final readonly class ReplyAfterCommandsEnded
     }
 
     /**
-     * Whether it is idle agent.
+     * Whether the command was an agent's that has none left in the background.
      */
-    private function isIdleAgent(ProcessFinished $finished): bool
+    private function isIdleAgent(BackgroundProcessEnded $ended): bool
     {
-        return Agent::query()->forActorIds([$finished->actorId])->exists()
-            && $this->processes->runningInBackgroundOf($finished->actorId) === [];
+        return Agent::query()->forActorIds([$ended->actorId])->exists()
+            && $this->processes->runningInBackgroundOf($ended->actorId) === [];
     }
 }
