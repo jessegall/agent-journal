@@ -56,12 +56,11 @@ return [
     'refused.time_passed' => 'Choose a time that is still ahead.',
     'refused.time_skipped' => 'The clock in :timezone skips this time. Choose another.',
     'refused.used_once' => 'It ran the one time its limit allows. Change the limit to run it again.',
-
     'refused.outside_home' => 'This needs approval outside your current chat. Choose an action in this chat.',
     'refused.without_home' => 'Open a chat before using its automations.',
     'refused.unexpected_tool_fields' => 'Use the tool’s fields. The journal sets the actor and permissions.',
 
-    // ----------[ Agent tools ]----------
+    // ----------[ Mcp ]----------
 
     'mcp.tools.index.description' => 'Lists automations in your chat.',
     'mcp.tools.read.description' => 'Reads an automation and its latest result.',
