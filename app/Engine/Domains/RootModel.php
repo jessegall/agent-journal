@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Illuminate\Support\Collection;
 
@@ -14,6 +15,16 @@ use Illuminate\Support\Collection;
  */
 abstract class RootModel extends DomainModel
 {
+    /**
+     * The actor a record belongs to, if it has a single owner.
+     *
+     * @return Option<string>
+     */
+    public function ownerActorId(): Option
+    {
+        return new None();
+    }
+
     /**
      * The records another part of the journal may open by their id or number: all of them, unless the model leaves some
      * out.

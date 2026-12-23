@@ -14,6 +14,9 @@ use Domain\Comments\Resources\CommentResource;
 use Domain\Comments\Tests\Support\CommentsOnTask;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
+use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Resources\DocumentResource;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -74,6 +77,19 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $this->dispatch(new AssignTaskCommand(Task::query()->sole()->id, AssignTaskData::new($agent->actorId())));
 
         $this->assertSame([$agent->actorId()], $this->toldOf($this->commentOf($user, $record)));
+    }
+
+    public function test_the_agent_who_owns_a_document_is_told(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $data = CreateDocumentData::new(title: 'Notes', abstract: 'Short.', body: 'Notes.');
+        $command = new CreateDocumentCommand($data);
+        $document = $this->asActor($agent, fn (): DocumentResource => $this->dispatch($command));
+
+        $comment = $this->commentOf($user, "document:{$document->id}");
+
+        $this->assertSame([$agent->actorId()], $this->toldOf($comment));
     }
 
     public function test_the_agent_of_a_chat_the_task_is_linked_to_is_told(): void
