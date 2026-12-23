@@ -64,7 +64,7 @@ trait SeedsPluginPages
     }
 
     /**
-     * A project of the owner that is linked to a folder on their computer.
+     * A project of the owner that is linked to a folder on their machine.
      */
     protected function linkedProject(): Project
     {
@@ -76,7 +76,7 @@ trait SeedsPluginPages
     }
 
     /**
-     * A project of the owner that is linked to a folder on their computer and has a checkout as well.
+     * A project of the owner that is linked to a folder on their machine and has a checkout as well.
      */
     protected function linkedProjectWithCheckout(): Project
     {

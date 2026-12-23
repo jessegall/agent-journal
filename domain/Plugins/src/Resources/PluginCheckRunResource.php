@@ -13,7 +13,7 @@ use Domain\Plugins\Enums\CheckTrigger;
 use Illuminate\Support\Carbon;
 
 /**
- * A manual check run of a plugin in one place of a project.
+ * A manual check run of a plugin in one folder of a project.
  */
 #[Generated('resource-shapes')]
 final class PluginCheckRunResource extends JournalResource

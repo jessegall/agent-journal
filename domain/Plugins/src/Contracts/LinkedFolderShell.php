@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Contracts;
 
-use Domain\Plugins\Dto\LinkedFolderCommand;
+use Domain\Plugins\Dto\LinkedFolderScript;
 
 /**
- * Runs commands on the computer that holds the folder a project is linked to. A domain with a program there implements
+ * Runs scripts on the machine that holds the folder a project is linked to. A domain with a program there implements
  * it and lists its class in its extensions.
  */
 interface LinkedFolderShell
 {
     /**
-     * Has the computer of the project's linked folder run the command; whether one is connected to run it.
+     * Has the machine of the project's linked folder run the script; whether one is connected to run it.
      */
-    public function run(string $projectId, LinkedFolderCommand $command): bool;
+    public function run(string $projectId, LinkedFolderScript $script): bool;
 }

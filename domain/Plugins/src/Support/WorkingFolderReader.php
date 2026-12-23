@@ -6,7 +6,7 @@ namespace Domain\Plugins\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Plugins\Dto\WorkingPlace;
+use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -14,9 +14,9 @@ use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Projects\ProjectFilters;
 
 /**
- * Finds where an agent works on a project now, and whether a place is one of the project's own.
+ * Finds where an agent works on a project now, and whether a folder is one of the project's own.
  */
-final readonly class WorkingPlaceReader
+final readonly class WorkingFolderReader
 {
     public function __construct(private WorkingProjectReader $working, private ProjectsApi $projects) {}
 
@@ -24,9 +24,9 @@ final readonly class WorkingPlaceReader
      * Where the agent works now; none while it works in no project, or in a copy no checkout stands for.
      *
      * @param  string  $actorId
-     * @return Option<WorkingPlace>
+     * @return Option<WorkingFolder>
      */
-    public function placeOf(string $actorId): Option
+    public function workingFolderOf(string $actorId): Option
     {
         $checkoutId = $this->working->checkoutOf($actorId);
 
@@ -35,19 +35,19 @@ final readonly class WorkingPlaceReader
         }
 
         return $this->working->projectOf($actorId)
-            ->map(static fn (string $projectId): WorkingPlace => new WorkingPlace($projectId, $checkoutId));
+            ->map(static fn (string $projectId): WorkingFolder => new WorkingFolder($projectId, $checkoutId));
     }
 
     /**
      * Refuses a checkout of another project, and the linked folder of a project that is linked to none.
      */
-    public function assertOwn(WorkingPlace $place): void
+    public function requireFolderOfProject(WorkingFolder $workingFolder): void
     {
-        $isOwn = $place->checkoutId
-            ->map(fn (string $checkoutId): bool => $this->holdsCheckout($place->projectId, $checkoutId))
-            ->getOrCall(fn (): bool => $this->isLinked($place->projectId));
+        $isInProject = $workingFolder->checkoutId
+            ->map($this->holdsCheckout($workingFolder->projectId, ?))
+            ->getOrCall(fn (): bool => $this->isLinked($workingFolder->projectId));
 
-        if (! $isOwn) {
+        if (! $isInProject) {
             throw PluginRefused::checkoutElsewhere();
         }
     }
@@ -61,7 +61,7 @@ final readonly class WorkingPlaceReader
     }
 
     /**
-     * Whether the project is linked to a folder on a computer.
+     * Whether the project is linked to a folder on a machine.
      */
     private function isLinked(string $projectId): bool
     {

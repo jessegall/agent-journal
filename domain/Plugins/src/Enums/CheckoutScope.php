@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -22,8 +23,9 @@ enum CheckoutScope: string
      * How the checkout is named on a result: Shared checkout, the checkout the run verified, or the project folder.
      *
      * @param  Option<string>  $checkoutId  none for the linked folder
+     * @return string
      */
-    public function labelFor(Option $checkoutId): string
+    public function labelFor(Option $checkoutId = new None()): string
     {
         return match ($this) {
             self::Own => $checkoutId

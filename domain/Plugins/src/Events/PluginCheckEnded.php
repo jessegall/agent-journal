@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Events;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Plugins\Enums\CheckRunState;
 
@@ -21,10 +22,10 @@ final readonly class PluginCheckEnded implements PluginEvent
         public string $pluginId,
         public string $runId,
         public string $actorId,
-        public Option $checkoutId,
         public int $grantRevision,
         public CheckRunState $state,
         public int $findings,
-        public Option $snapshotDigest,
+        public Option $checkoutId = new None(),
+        public Option $snapshotDigest = new None(),
     ) {}
 }

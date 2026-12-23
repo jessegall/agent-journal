@@ -1,11 +1,10 @@
-# Sends the files a check reads from the folder a project is linked to on this computer. It follows the lines that set
-# CHECK_PATH, PROCESS, KEY, FOLDER, PRIVATE_FILES and CAPTURE, the text of capture.sh. Nothing is written in the folder:
-# the copy is made in a temporary folder that is removed whatever happens. A folder that cannot be read is reported so,
-# as the check then ends with that reason.
+# Sends the files a check reads from FOLDER, which a project is linked to, and writes nothing in it: the copy is made in
+# a temporary folder that is removed at the end. The lines before it set CHECK_PATH, PROCESS, KEY, FOLDER, PRIVATE_FILES
+# and CAPTURE, the text of capture.sh. A folder that cannot be read is reported so.
 set -eu
 umask 077
 
-send_folder() {
+main() {
     local origin
     origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE")
     WORK=$(mktemp -d "${TMPDIR:-/tmp}/journal-check.XXXXXX")
@@ -20,7 +19,8 @@ send_folder() {
 
 # Git writes nothing in the folder either, not even its index.
 capture() {
-    GIT_OPTIONAL_LOCKS=0 FOLDER=$FOLDER TARGET="$WORK/files" PRIVATE_FILES=$PRIVATE_FILES TMPDIR=$WORK sh -c "$CAPTURE"
+    env GIT_OPTIONAL_LOCKS=0 FOLDER="$FOLDER" TARGET="$WORK/files" PRIVATE_FILES="$PRIVATE_FILES" TMPDIR="$WORK" \
+        sh -c "$CAPTURE"
 }
 
 # The key reaches curl on its standard input; the file is read as it is sent.
@@ -30,4 +30,4 @@ post() {
         --header 'Accept: application/json' --header 'Expect:' --upload-file "$2" --output /dev/null "$1"
 }
 
-send_folder
+main "$@"

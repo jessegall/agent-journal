@@ -10,13 +10,13 @@ use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Enums\PublicationRoot;
-use Domain\Plugins\Dto\WorkingPlace;
+use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\PluginPackage;
 use Domain\Plugins\Support\PluginReleaseDisk;
-use Domain\Plugins\Support\WorkingPlaceReader;
+use Domain\Plugins\Support\WorkingFolderReader;
 use Generator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -30,7 +30,7 @@ use Override;
 final readonly class PluginSkillSource implements YieldingFileSource
 {
     public function __construct(
-        private WorkingPlaceReader $places,
+        private WorkingFolderReader $workingFolders,
         private PluginReleaseDisk $releases,
         private Filesystem $disk,
     ) {}
@@ -43,20 +43,21 @@ final readonly class PluginSkillSource implements YieldingFileSource
     {
         $actorId = $request->actor->actorId();
 
-        foreach ($this->places->placeOf($actorId) as $place) {
-            yield from $this->skillsFor($place);
+        foreach ($this->workingFolders->workingFolderOf($actorId) as $workingFolder) {
+            yield from $this->skillsFor($workingFolder);
         }
     }
 
     /**
-     * The skills of every plugin on for the project in that place.
+     * The skills of every plugin on for the project in that folder.
      *
+     * @param  WorkingFolder  $workingFolder
      * @return Generator<AgentFile>
      */
-    private function skillsFor(WorkingPlace $place): Generator
+    private function skillsFor(WorkingFolder $workingFolder): Generator
     {
         $choices = ProjectPlugin::queryUnder(Plugin::query())
-            ->forPlace($place)
+            ->forWorkingFolder($workingFolder)
             ->where('state', ProjectPluginState::On)
             ->with(['release', 'root'])
             ->get();

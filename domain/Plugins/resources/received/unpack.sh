@@ -1,8 +1,7 @@
 #!/bin/sh
-# Unpacks the files a computer sent for a check, the archive at ARCHIVE, into the new folder TARGET, and prints the
-# report that came with them, as capture.sh wrote it there. The archive holds the file report and the folder files, and
-# nothing in it is trusted: one with a link, a special file, a full path or a path with .., with more than MAX_BYTES
-# unpacked, or with other files than its report names leaves TARGET empty and gives the result unavailable.
+# Unpacks ARCHIVE, the files a machine sent for a check, into the new folder TARGET and prints the report in it. Nothing
+# in it is trusted: with a link, a path that leads out of it, more than MAX_BYTES or files its report does not name,
+# TARGET stays empty and the result is unavailable.
 set -eu
 
 main() {
@@ -11,7 +10,7 @@ main() {
     WORK=$(mktemp -d)
     trap 'rm -rf "$WORK"' EXIT
     mkdir "$WORK/sent"
-    if ! unpack "$archive" "$WORK" || ! holds_what_it_reports "$WORK/sent"; then
+    if ! unpack "$archive" "$WORK" || ! verify_report "$WORK/sent"; then
         printf 'result\tunavailable\n'
         return 0
     fi
@@ -30,19 +29,21 @@ unpack() {
 
 # Whether the archive holds only files and folders, each inside the folder it is unpacked in.
 is_plain() {
-    local kinds paths
-    kinds=$(tar --quoting-style=escape -tvf "$1" 2> /dev/null) || return 1
+    local types paths
+    types=$(tar --quoting-style=escape -tvf "$1" 2> /dev/null) || return 1
     paths=$(tar --quoting-style=escape -P -tf "$1" 2> /dev/null) || return 1
-    ! printf '%s\n' "$kinds" | grep -qv '^[-d]' || return 1
+    ! printf '%s\n' "$types" | grep -qv '^[-d]' || return 1
     ! printf '%s\n' "$paths" | grep -qE '^/|(^|/)\.\.(/|$)' || return 1
 }
 
 # Whether the files are exactly those of the report, each with the bytes it names; an empty copy reports none.
-holds_what_it_reports() {
-    local tab
+verify_report() {
+    local tab type hash size path
     tab=$(printf '\t')
     [ -f "$1/report" ] && [ -d "$1/files" ] || return 1
-    awk -F "$tab" '$1 == "file" { print $2 "  " $4 }' "$1/report" > "$1/sums"
+    while IFS="$tab" read -r type hash size path; do
+        [ "$type" != file ] || printf '%s  %s\n' "$hash" "$path"
+    done < "$1/report" > "$1/sums"
     grep -qx "result${tab}captured" "$1/report" || : > "$1/sums"
     [ "$(find "$1/files" -type f | wc -l)" -eq "$(wc -l < "$1/sums")" ] || return 1
     [ ! -s "$1/sums" ] || (cd "$1/files" && sha256sum -c ../sums > /dev/null 2>&1)

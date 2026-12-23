@@ -17,7 +17,7 @@ use Domain\Plugins\Resources\ProjectPluginResource;
 
 /**
  * An owner switches a plugin on for one project, with an approved release, in a checkout of that project or in
- * the folder on a computer it is linked to, on the grant revision they saw.
+ * the folder on a machine it is linked to, on the grant revision they saw.
  *
  * @extends Command<ProjectPluginResource>
  */

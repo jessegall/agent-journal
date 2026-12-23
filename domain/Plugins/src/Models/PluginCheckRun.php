@@ -13,13 +13,13 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
-use Domain\Plugins\Enums\CheckWait;
 use Domain\Plugins\Enums\SnapshotResult;
+use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Events\PluginCheckQueued;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
-use Domain\Plugins\Models\Concerns\WorksInPlace;
+use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -30,7 +30,7 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * A manual check of a plugin in one place of a project. Each change of state is one conditional update, so a job
+ * A manual check of a plugin in one folder of a project. Each change of state is one conditional update, so a job
  * delivered twice or a claim that ran out never gives a run a second outcome.
  *
  * @property string $id
@@ -58,7 +58,7 @@ use Override;
  * @property-read PluginRelease $release
  * @property-read Plugin $root
  *
- * @method static \App\Engine\Domains\ModelQuery<static> forPlace(\Domain\Plugins\Dto\WorkingPlace $place)
+ * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfEachProject()
@@ -73,7 +73,7 @@ use Override;
 final class PluginCheckRun extends ChildModel
 {
     use PluginCheckRunRelationApi;
-    use WorksInPlace;
+    use WorksInFolder;
 
     /**
      * The reason of a run whose plugin was switched off or given other access before it ended.
@@ -110,7 +110,7 @@ final class PluginCheckRun extends ChildModel
     // ----------[ Constructors ]----------
 
     /**
-     * A queued run of the choice's release in the place it works in, under its current grant revision.
+     * A queued run of the choice's release in the folder it works in, under its current grant revision.
      */
     public static function queuedFor(ProjectPlugin $choice, string $actorId): self
     {
@@ -218,7 +218,7 @@ final class PluginCheckRun extends ChildModel
     /**
      * Says what the queued run waits for.
      */
-    public function waitFor(CheckWait $wait): void
+    public function waitFor(WaitReason $wait): void
     {
         self::queryUnder(Plugin::query())->whereKey($this->id)->queued()->update(['reason' => $wait]);
     }
@@ -322,13 +322,13 @@ final class PluginCheckRun extends ChildModel
     #[Scope]
     protected function waitingForFolder(Builder $query): void
     {
-        $query->where('state', CheckRunState::Queued)->whereNull('checkout_id')->whereNotNull('reason');
+        $query->queued()->whereNull('checkout_id')->whereNotNull('reason');
     }
 
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the run is queued and reads the linked folder, whose files have to come from a computer.
+     * Whether the run is queued and reads the linked folder, whose files have to come from a machine.
      */
     public function isWaitingForFolder(): bool
     {
@@ -381,10 +381,10 @@ final class PluginCheckRun extends ChildModel
             $this->plugin_id,
             $this->id,
             $this->actor_id,
-            $this->checkout_id,
             $this->grant_revision,
             $this->state,
             $findings,
+            $this->checkout_id,
             $snapshotDigest,
         );
     }

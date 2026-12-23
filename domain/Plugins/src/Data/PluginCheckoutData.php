@@ -10,19 +10,19 @@ use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One place a plugin can work in, by the id of its checkout and what a user calls it.
+ * One folder a plugin can work in, by the id of its checkout and what a user calls it.
  */
 #[TypeScript]
 final class PluginCheckoutData extends JournalData
 {
     /**
-     * @param  Option<string>  $id  none for the folder on a computer the project is linked to
+     * @param  Option<string>  $id  none for the folder on a machine the project is linked to
      * @param  string  $label
      */
     public function __construct(public readonly Option $id, public readonly string $label) {}
 
     /**
-     * The place of a checkout.
+     * The folder of a checkout.
      */
     public static function fromProjectCheckout(ProjectCheckoutContract $checkout): self
     {
@@ -33,7 +33,7 @@ final class PluginCheckoutData extends JournalData
     }
 
     /**
-     * The place of the folder on a computer the project is linked to.
+     * The folder of the folder on a machine the project is linked to.
      */
     public static function fromLinkedFolder(): self
     {

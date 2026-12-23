@@ -1,4 +1,4 @@
-# A short-lived container that unpacks the files a computer sent for a check, seen read only at /received, into a folder
+# A short-lived container that unpacks the files a machine sent for a check, seen read only at /received, into a folder
 # of its own in the private snapshot volume mounted at /snapshots. A new volume takes the owner of /snapshots.
 FROM alpine:3.21
 

@@ -14,8 +14,8 @@ use Domain\Plugins\Http\Controllers\ReceiveFolderFilesController;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
-use Domain\Plugins\Support\FolderAsks;
-use Domain\Plugins\Support\ReceivedFiles;
+use Domain\Plugins\Support\FolderRequestStore;
+use Domain\Plugins\Support\ReceivedFileStore;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Queue;
@@ -61,7 +61,7 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
             new StartPluginCheckCommand($release->pluginId, self::PROJECT),
         ));
 
-        $this->run = $this->checkOf($release->pluginId, $started->id);
+        $this->run = $this->storedRun($release->pluginId, $started->id);
 
         $this->app->make(ShellSegmentWriter::class)
             ->registerProcess($this->owner->actorId(), self::PROCESS, 'send', 'its-key');
@@ -80,17 +80,17 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
 
     public function test_the_process_that_was_asked_sends_the_files_of_its_run_once(): void
     {
-        $received = $this->app->make(ReceivedFiles::class);
+        $received = $this->app->make(ReceivedFileStore::class);
 
         $this->send('its-key')->assertForbidden();
 
-        $this->app->make(FolderAsks::class)->open($this->run->id, self::PROCESS);
+        $this->app->make(FolderRequestStore::class)->open($this->run->id, self::PROCESS);
 
         $this->send('another-key')->assertUnauthorized();
         $this->send('its-key')->assertNoContent();
 
         $this->assertTrue($received->has($this->run->id));
-        $this->assertStringEqualsFile($received->folderOf($this->run->id).'/'.ReceivedFiles::ARCHIVE, 'the files');
+        $this->assertStringEqualsFile($received->folderOf($this->run->id).'/'.ReceivedFileStore::ARCHIVE, 'the files');
         Queue::assertPushed(RunPluginCheck::class, 2);
 
         $this->send('its-key')->assertForbidden();
@@ -98,31 +98,31 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
 
     public function test_files_for_a_run_another_process_was_asked_for_are_refused(): void
     {
-        $this->app->make(FolderAsks::class)->open($this->run->id, '01janotherprocessaaaaaaaaa');
+        $this->app->make(FolderRequestStore::class)->open($this->run->id, '01janotherprocessaaaaaaaaa');
 
         $this->send('its-key')->assertForbidden();
 
-        $this->assertFalse($this->app->make(ReceivedFiles::class)->has($this->run->id));
+        $this->assertFalse($this->app->make(ReceivedFileStore::class)->has($this->run->id));
     }
 
     public function test_a_body_over_the_limit_is_refused_and_ends_the_run_with_the_reason(): void
     {
-        $this->app->make(FolderAsks::class)->open($this->run->id, self::PROCESS);
+        $this->app->make(FolderRequestStore::class)->open($this->run->id, self::PROCESS);
 
-        $this->send('its-key', str_repeat('x', ReceivedFiles::BYTES_LIMIT + 1))
+        $this->send('its-key', str_repeat('x', ReceivedFileStore::BYTES_LIMIT + 1))
             ->assertStatus(Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
 
-        $ended = $this->checkOf($this->run->plugin_id, $this->run->id);
+        $ended = $this->storedRun($this->run->plugin_id, $this->run->id);
 
         $this->assertSame(CheckRunState::Failed, $ended->state);
         $this->assertSame(SnapshotResult::TooLarge->value, $ended->reason);
-        $this->assertFalse($this->app->make(ReceivedFiles::class)->has($this->run->id));
+        $this->assertFalse($this->app->make(ReceivedFileStore::class)->has($this->run->id));
     }
 
     /**
      * The check run as it is now.
      */
-    private function checkOf(string $pluginId, string $runId): PluginCheckRun
+    private function storedRun(string $pluginId, string $runId): PluginCheckRun
     {
         return Plugin::query()->findOrFail($pluginId)->checkRuns()->findOrFail($runId);
     }

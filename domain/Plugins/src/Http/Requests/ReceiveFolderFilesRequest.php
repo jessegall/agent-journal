@@ -38,6 +38,7 @@ final class ReceiveFolderFilesRequest extends RecordRequest
     public function processId(): string
     {
         $processId = (string) $this->getUser();
+
         $sender = $this->makeApi(ShellSegmentReader::class)
             ->actorWithProcessToken($processId, (string) $this->getPassword());
 

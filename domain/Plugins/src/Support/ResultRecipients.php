@@ -13,11 +13,11 @@ use Domain\Plugins\Models\ProjectPlugin;
 /**
  * Says who may read a check run and be told its result now, asked again at each read and each delivery: an owner of
  * the journal, or the actor that started it while the plugin is still on for its project under the run's grant and
- * the actor still works in the place the run checked. Anyone else gets nothing of it.
+ * the actor still works in the folder the run checked. Anyone else gets nothing of it.
  */
 final readonly class ResultRecipients
 {
-    public function __construct(private WorkingPlaceReader $places) {}
+    public function __construct(private WorkingFolderReader $workingFolders) {}
 
     /**
      * Whether the actor may read the run and its findings now.
@@ -34,13 +34,15 @@ final readonly class ResultRecipients
     {
         $isStillGranted = ProjectPlugin::queryUnder(Plugin::query())
             ->where('plugin_id', $run->plugin_id)
-            ->forPlace($run->place())
+            ->forWorkingFolder($run->workingFolder())
             ->where('grant_revision', $run->grant_revision)
             ->where('state', ProjectPluginState::On)
             ->exists();
 
-        $isInPlace = $this->places->placeOf($actorId)->filter($run->place()->equals(...))->isDefined();
+        $isInWorkingFolder = $this->workingFolders->workingFolderOf($actorId)
+            ->filter($run->workingFolder()->equals(...))
+            ->isDefined();
 
-        return $run->actor_id === $actorId && $isStillGranted && $isInPlace;
+        return $run->actor_id === $actorId && $isStillGranted && $isInWorkingFolder;
     }
 }

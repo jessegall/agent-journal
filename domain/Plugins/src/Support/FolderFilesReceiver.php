@@ -11,13 +11,13 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Takes in the files a computer sends for the check run it was asked for, once, and has the run go on with them.
+ * Takes in the files a machine sends for a check run that requested them, once, and has the run go on with them.
  */
 final readonly class FolderFilesReceiver
 {
     public function __construct(
-        private FolderAsks $asks,
-        private ReceivedFiles $received,
+        private FolderRequestStore $requests,
+        private ReceivedFileStore $received,
         private Dispatcher $events,
     ) {}
 
@@ -30,13 +30,13 @@ final readonly class FolderFilesReceiver
      */
     public function receive(PluginCheckRun $run, string $processId, mixed $body): void
     {
-        if (! $run->isWaitingForFolder() || ! $this->asks->accept($run->id, $processId)) {
-            throw FolderFilesRefused::notAsked();
+        if (! $run->isWaitingForFolder() || ! $this->requests->accept($run->id, $processId)) {
+            throw FolderFilesRefused::notRequested();
         }
 
         $isKept = $this->received->keep($run->id, $body);
 
-        $this->asks->close($run->id);
+        $this->requests->close($run->id);
 
         if (! $isKept) {
             $this->fail($run);
@@ -48,7 +48,7 @@ final readonly class FolderFilesReceiver
     }
 
     /**
-     * Ends the run as one whose files are too large, and tells the actor that started it.
+     * Ends the run as one whose files are too large, and notifies the actor that started it.
      */
     private function fail(PluginCheckRun $run): void
     {

@@ -17,7 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What only an owner of the journal sets for a project's plugin: whether the project's owner may update it, and the
- * place it works in.
+ * folder it works in.
  */
 #[TypeScript]
 final class ProjectPluginAccessFormData extends JournalData
@@ -26,7 +26,7 @@ final class ProjectPluginAccessFormData extends JournalData
      * @param  bool  $managersMayUpdate
      * @param  Option<string>  $accessHref  none until the plugin was on for the project once
      * @param  list<PluginCheckoutData>  $checkouts
-     * @param  Option<string>  $checkoutId  none for the linked folder, and while the project has no place
+     * @param  Option<string>  $checkoutId  none for the linked folder, and while the project has no folder
      * @param  Option<string>  $checkoutHref  where another checkout is sent while the plugin is on
      */
     public function __construct(
@@ -60,9 +60,9 @@ final class ProjectPluginAccessFormData extends JournalData
                     ],
                 ),
             ),
-            'checkouts' => PluginSwitches::placesIn($project),
-            'checkoutId' => PluginSwitches::placeFor($choice, $project)
-                ->flatMap(static fn (PluginCheckoutData $place): Option => $place->id),
+            'checkouts' => PluginSwitches::workingFoldersIn($project),
+            'checkoutId' => PluginSwitches::workingFolderFor($choice, $project)
+                ->flatMap(static fn (PluginCheckoutData $workingFolder): Option => $workingFolder->id),
             'checkoutHref' => Option::when(
                 $choice->isOn(),
                 static fn (): string => PluginSwitches::onAddress($choice, $release),

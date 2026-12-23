@@ -14,7 +14,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
  * Sends each run whose worker's claim ran out to the queue again, so a lost worker never leaves a run running, and each
- * that waits for the files of a linked folder, so it starts once a computer is connected.
+ * that waits for the files of a linked folder, so it starts once a machine is connected.
  */
 #[RunEvery(1)]
 final class RecoverPluginCheckRuns implements ShouldQueue

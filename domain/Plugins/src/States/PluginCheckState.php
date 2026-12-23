@@ -33,7 +33,7 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * Waits for one check of a plugin an agent's edits made due in one place, and tells the agent what it found with
+ * Waits for one check of a plugin an agent's edits made due in one folder, and tells the agent what it found with
  * the next prompt or tool result. Edits while a run is under way make that run's result stale: one new run follows when
  * it ends, however many edits came. Only the result of the current run, on the checkout and grant it was planned on,
  * is told. It never refuses a stop or a tool.
@@ -181,10 +181,7 @@ final class PluginCheckState extends ActorState
     #[ForActor('actorId')]
     public function onPluginCheckEnded(PluginCheckEnded $event): Generator
     {
-        $isCurrent = $this->runId->isSameAs(new Some($event->runId)) && $event->checkoutId->isSameAs($this->checkoutId)
-            && $event->grantRevision === $this->grantRevision;
-
-        if (! $isCurrent) {
+        if (! $this->isCurrent($event)) {
             return;
         }
 
@@ -318,6 +315,16 @@ final class PluginCheckState extends ActorState
         $this->isDone = true;
 
         return [];
+    }
+
+    /**
+     * Whether the run that ended is the current one, on the checkout and grant it was planned on.
+     */
+    private function isCurrent(PluginCheckEnded $event): bool
+    {
+        return $this->runId->isSameAs(new Some($event->runId))
+            && $event->checkoutId->isSameAs($this->checkoutId)
+            && $event->grantRevision === $this->grantRevision;
     }
 
     /**

@@ -11,16 +11,16 @@ use Domain\Plugins\Jobs\ForgetRetiredReleases;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Support\OwnerOnly;
-use Domain\Plugins\Support\WorkingPlaceReader;
+use Domain\Plugins\Support\WorkingFolderReader;
 use Generator;
 
 /**
- * Restores the project's earlier release when an owner asks and the place it works in is still the project's own.
+ * Restores the project's earlier release when an owner asks and the folder it works in is still the project's own.
  */
 #[Handles(RestoreProjectPluginCommand::class)]
 final readonly class RestoreProjectPluginHandler extends CommandHandler
 {
-    public function __construct(private WorkingPlaceReader $places) {}
+    public function __construct(private WorkingFolderReader $workingFolders) {}
 
     /**
      * @return Generator<int, ForgetRetiredReleases, mixed, ProjectPlugin>
@@ -33,7 +33,7 @@ final readonly class RestoreProjectPluginHandler extends CommandHandler
     ): Generator {
         OwnerOnly::assert($actor);
 
-        $this->places->assertOwn($projectPlugin->place());
+        $this->workingFolders->requireFolderOfProject($projectPlugin->workingFolder());
 
         $plugin->restoreProject($projectPlugin, $command->data);
 

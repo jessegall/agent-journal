@@ -129,10 +129,10 @@ trait DrivesEditingAgent
             $run->plugin_id,
             $run->id,
             $run->actor_id,
-            $run->checkout_id,
             $run->grant_revision,
             $state,
             $findings,
+            $run->checkout_id,
             new Some('sha256:snapshot'),
         );
 

@@ -24,6 +24,7 @@ use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(TerminalProjectAgents::class, ContinuationPagePart::class)]
@@ -92,7 +93,7 @@ final class TerminalProjectAgentsTest extends EngineTestCase
 
         $this->assertTrue($working->isInLinkedFolder($chat->agent_actor_id));
 
-        $this->seedAsCommand(static fn (): bool => $chat->forceFill(['is_in_copy' => true])->save());
+        $this->moveToCopy($chat);
 
         $this->assertFalse($working->isInLinkedFolder($chat->agent_actor_id));
     }
@@ -123,5 +124,14 @@ final class TerminalProjectAgentsTest extends EngineTestCase
     private function showsProjectOf(TerminalChat $chat, callable $check): void
     {
         $this->get(route('projects.show', $chat->project_id))->assertInertia($check);
+    }
+
+    /**
+     * The terminal of the chat works in a copy it made of the folder.
+     */
+    #[WritesRecords('a copy only a terminal on a machine makes')]
+    private function moveToCopy(TerminalChat $chat): void
+    {
+        $this->seedAsCommand(static fn (): bool => $chat->forceFill(['is_in_copy' => true])->save());
     }
 }

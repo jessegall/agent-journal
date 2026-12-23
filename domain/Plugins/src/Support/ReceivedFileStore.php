@@ -8,9 +8,9 @@ use App\Engine\Files\JournalFilesystem;
 use Illuminate\Container\Attributes\Config;
 
 /**
- * Keeps the archive a computer sent for a check run until the run has read it, where the agents' Docker can mount it.
+ * Keeps the archive a machine sent for a check run until the run has read it, where the agents' Docker can mount it.
  */
-final readonly class ReceivedFiles
+final readonly class ReceivedFileStore
 {
     /**
      * The name of an archive in the folder of its run.
@@ -23,7 +23,7 @@ final readonly class ReceivedFiles
     public const int BYTES_LIMIT = 67108864;
 
     /**
-     * How long sending one archive may take, in seconds; the script on the computer stops by then too.
+     * How long sending one archive may take, in seconds; the script on the machine stops by then too.
      */
     private const int SECONDS_LIMIT = 240;
 
@@ -87,7 +87,7 @@ final readonly class ReceivedFiles
     }
 
     /**
-     * Whether the whole stream went into the file within the limit of bytes. A computer may send slower than a page is
+     * Whether the whole stream went into the file within the limit of bytes. A machine may send slower than a page is
      * made, so the request gets more time for it, and the worker its own limit back.
      *
      * @param  string  $path

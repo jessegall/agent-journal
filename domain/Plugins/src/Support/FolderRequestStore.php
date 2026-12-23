@@ -7,20 +7,20 @@ namespace Domain\Plugins\Support;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Keeps which process on a user's computer is asked for the files of which check run: one at a time for a run, for as
+ * Keeps which process on a user's machine is to send the files of which check run: one at a time for a run, for as
  * long as sending them may take, and each of them lets files in once.
  */
-final readonly class FolderAsks
+final readonly class FolderRequestStore
 {
     /**
-     * How long an ask waits for the files, in seconds.
+     * How long a request stays open, in seconds.
      */
     private const int KEPT_SECONDS_LIMIT = 300;
 
     public function __construct(private Repository $cache) {}
 
     /**
-     * Keeps that the process is asked for the files of the run; whether no other ask is under way.
+     * Keeps that the process is to send the files of the run; whether no other request is open.
      */
     public function open(string $runId, string $processId): bool
     {
@@ -28,7 +28,7 @@ final readonly class FolderAsks
     }
 
     /**
-     * Whether the process is the one asked for the files of the run, and sends them for the first time.
+     * Whether the process is the one that is to send the files of the run, and sends them for the first time.
      */
     public function accept(string $runId, string $processId): bool
     {
@@ -37,7 +37,7 @@ final readonly class FolderAsks
     }
 
     /**
-     * Lets go of the ask for the files of the run, so another can follow.
+     * Closes the request for the files of the run, so another can follow.
      */
     public function close(string $runId): void
     {
@@ -45,10 +45,10 @@ final readonly class FolderAsks
     }
 
     /**
-     * The cache key of the ask of the run.
+     * The cache key of the request of the run.
      */
     private static function keyOf(string $runId): string
     {
-        return "plugin-folder-ask:{$runId}";
+        return "plugin-folder-request:{$runId}";
     }
 }

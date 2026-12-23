@@ -8,9 +8,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * Where work on a project is done: in one of its checkouts, or in the folder on a computer it is linked to.
+ * Where work on a project is done: in one of its checkouts, or in the folder on a machine it is linked to.
  */
-final readonly class WorkingPlace
+final readonly class WorkingFolder
 {
     /**
      * @param  string  $projectId

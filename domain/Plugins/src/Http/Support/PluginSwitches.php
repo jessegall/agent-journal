@@ -19,13 +19,13 @@ use Domain\Projects\Contracts\ProjectContract;
 
 /**
  * Works out the address the switch of a plugin posts to for one project: off with the grant the page shows, or on with
- * a release and a place of the project.
+ * a release and a folder of the project.
  */
 final readonly class PluginSwitches
 {
     /**
      * The address that switches the plugin the other way for the project; none while there is no approved release to
-     * switch on, or no place to work in.
+     * switch on, or no folder to work in.
      *
      * @param  ProjectPlugin  $choice
      * @param  ProjectContract  $project
@@ -44,7 +44,7 @@ final readonly class PluginSwitches
             return new Some($address);
         }
 
-        $values = self::placeFor($choice, $project)->map(self::valuesOf(...));
+        $values = self::workingFolderFor($choice, $project)->map(self::valuesOf(...));
 
         return self::releaseFor($choice, $plugin)
             ->filter(static fn (): bool => $values->isDefined())
@@ -52,7 +52,7 @@ final readonly class PluginSwitches
     }
 
     /**
-     * The address that switches the plugin on for the project of the choice with the release; the place is in the
+     * The address that switches the plugin on for the project of the choice with the release; the folder is in the
      * values, or the page sends the one that is picked.
      *
      * @param  ProjectPlugin  $choice
@@ -72,14 +72,14 @@ final readonly class PluginSwitches
     }
 
     /**
-     * What the switch posts for the place: its checkout, or nothing for the linked folder.
+     * What the switch posts for the folder: its checkout, or nothing for the linked folder.
      *
-     * @param  PluginCheckoutData  $place
+     * @param  PluginCheckoutData  $workingFolder
      * @return array<string, string>
      */
-    private static function valuesOf(PluginCheckoutData $place): array
+    private static function valuesOf(PluginCheckoutData $workingFolder): array
     {
-        return $place->id->map(static fn (string $id): array => ['checkoutId' => $id])->getOrElse([]);
+        return $workingFolder->id->map(static fn (string $id): array => ['checkoutId' => $id])->getOrElse([]);
     }
 
     /**
@@ -106,20 +106,22 @@ final readonly class PluginSwitches
     }
 
     /**
-     * The place the plugin works in: the one chosen while the project still has it, or else the checkout of the
+     * The folder the plugin works in: the one chosen while the project still has it, or else the checkout of the
      * project's own folder, or else the first one there is; none while there is none.
      *
      * @param  ProjectPlugin  $choice
      * @param  ProjectContract  $project
      * @return Option<PluginCheckoutData>
      */
-    public static function placeFor(ProjectPlugin $choice, ProjectContract $project): Option
+    public static function workingFolderFor(ProjectPlugin $choice, ProjectContract $project): Option
     {
-        $places = self::placesIn($project);
+        $workingFolders = self::workingFoldersIn($project);
+
+        $choosable = $choice->exists ? $workingFolders : [];
 
         $chosen = array_filter(
-            $choice->exists ? $places : [],
-            static fn (PluginCheckoutData $place): bool => $place->id->isSameAs($choice->checkout_id),
+            $choosable,
+            static fn (PluginCheckoutData $workingFolder): bool => $workingFolder->id->isSameAs($choice->checkout_id),
         );
 
         $folders = array_filter(
@@ -127,19 +129,19 @@ final readonly class PluginSwitches
             static fn (ProjectCheckoutContract $checkout): bool => $checkout->isProjectFolder(),
         );
 
-        $ownFolders = array_values(PluginCheckoutData::collect($folders));
+        $projectFolders = array_values(PluginCheckoutData::collect($folders));
 
-        return Option::fromValue([...$chosen, ...$ownFolders, ...$places][0] ?? null);
+        return Option::fromValue([...$chosen, ...$projectFolders, ...$workingFolders][0] ?? null);
     }
 
     /**
-     * Every place a plugin can work in for the project: its open checkouts, the oldest first, and then the folder on a
-     * computer it is linked to.
+     * Every folder a plugin can work in for the project: its open checkouts, the oldest first, and then the folder on a
+     * machine it is linked to.
      *
      * @param  ProjectContract  $project
      * @return list<PluginCheckoutData>
      */
-    public static function placesIn(ProjectContract $project): array
+    public static function workingFoldersIn(ProjectContract $project): array
     {
         $checkouts = array_values(PluginCheckoutData::collect($project->openCheckouts()));
         $linked = $project->linkedFolder()->map(PluginCheckoutData::fromLinkedFolder(...));

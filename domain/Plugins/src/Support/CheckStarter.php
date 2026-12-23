@@ -13,12 +13,12 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Throwable;
 
 /**
- * Queues an owner's check of a plugin on a project it is on for, under the current grant, the place it works in checked
- * again; a run whose job the queue refuses ends as failed.
+ * Queues an owner's check of a plugin on a project it is on for, under the current grant, the folder it works in
+ * checked again; a run whose job the queue refuses ends as failed.
  */
 final readonly class CheckStarter
 {
-    public function __construct(private WorkingPlaceReader $places) {}
+    public function __construct(private WorkingFolderReader $workingFolders) {}
 
     /**
      * The new run of the plugin's check on the project.
@@ -32,7 +32,7 @@ final readonly class CheckStarter
             ->where('state', ProjectPluginState::On)
             ->first() ?? throw PluginRefused::notApproved($plugin->key);
 
-        $this->places->assertOwn($choice->place());
+        $this->workingFolders->requireFolderOfProject($choice->workingFolder());
 
         $run = PluginCheckRun::queuedFor($choice, $actor->actorId());
 

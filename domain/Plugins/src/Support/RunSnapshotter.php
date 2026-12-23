@@ -8,10 +8,10 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Models\PluginCheckRun;
 
 /**
- * Takes the copy a check run reads from the place it checks: its checkout, or the files a computer sent from the linked
+ * Takes the copy a check run reads from the folder it checks: its checkout, or the files a machine sent from the linked
  * folder.
  */
-final readonly class CheckSnapshotter
+final readonly class RunSnapshotter
 {
     public function __construct(
         private CheckoutSnapshotter $checkouts,

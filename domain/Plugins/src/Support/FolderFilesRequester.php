@@ -9,9 +9,9 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Options\Option;
 use Domain\Plugins\Contracts\LinkedFolderShell;
-use Domain\Plugins\Dto\LinkedFolderCommand;
-use Domain\Plugins\Enums\CheckWait;
+use Domain\Plugins\Dto\LinkedFolderScript;
 use Domain\Plugins\Enums\SnapshotResult;
+use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -20,8 +20,8 @@ use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Support\Str;
 
 /**
- * Asks the computer that holds the folder a project is linked to for the files a check run reads. The command it runs
- * there sends them with a key of its own, for this one run.
+ * Requests the files a check run reads from the machine that holds the folder a project is linked to. The script it
+ * runs there sends them with a key of its own, for this one run.
  */
 final readonly class FolderFilesRequester
 {
@@ -46,15 +46,15 @@ final readonly class FolderFilesRequester
         private AccountProviderRegistry $providers,
         private JournalFilesystem $files,
         private UrlGenerator $urls,
-        private FolderAsks $asks,
+        private FolderRequestStore $requests,
     ) {}
 
     /**
-     * Asks for the files of the queued run, unless an ask is under way, and says on the run what it waits for; whether
+     * Requests the files of the queued run, unless a request is open, and keeps on the run what it waits for; whether
      * it goes on waiting. A run whose plugin was switched off or given other access meanwhile ends as failed, as does
      * one whose project is linked to no folder any more.
      */
-    public function askFor(PluginCheckRun $run): bool
+    public function request(PluginCheckRun $run): bool
     {
         if (! $run->isStillGranted()) {
             return ! $run->failQueued(PluginCheckRun::GRANT_CHANGED);
@@ -66,43 +66,45 @@ final readonly class FolderFilesRequester
             return ! $run->failQueued(SnapshotResult::Unavailable->value);
         }
 
-        $this->askUnlessUnderWay($run, $folder->get());
+        $this->requestUnlessPending($run, $folder->get());
 
         return true;
     }
 
     /**
-     * Asks a computer for the files, unless an ask is under way, and says on the run what it waits for.
+     * Requests the files from a machine, unless a request is open, and keeps on the run what it waits for.
      */
-    private function askUnlessUnderWay(PluginCheckRun $run, string $folder): void
+    private function requestUnlessPending(PluginCheckRun $run, string $folder): void
     {
         $processId = strtolower((string) Str::ulid());
 
-        if ($this->asks->open($run->id, $processId)) {
-            $run->waitFor($this->hasAsked($run, $folder, $processId) ? CheckWait::Files : CheckWait::Computer);
+        if ($this->requests->open($run->id, $processId)) {
+            $reason = $this->isRequested($run, $folder, $processId) ? WaitReason::Files : WaitReason::Machine;
+
+            $run->waitFor($reason);
         }
     }
 
     /**
-     * Whether a computer was asked; without one the ask is let go, so the next round tries again.
+     * Whether a machine took the request; without one it is closed, so the next round tries again.
      */
-    private function hasAsked(PluginCheckRun $run, string $folder, string $processId): bool
+    private function isRequested(PluginCheckRun $run, string $folder, string $processId): bool
     {
         $key = Str::random(self::KEY_LENGTH);
-        $command = new LinkedFolderCommand($processId, $this->commandFor($run, $folder, $processId, $key), $key);
+        $script = new LinkedFolderScript($processId, $this->scriptFor($run, $folder, $processId, $key), $key);
         $shells = $this->journal->extensions()->implementing(LinkedFolderShell::class)->make();
 
-        if (array_any($shells, static fn (LinkedFolderShell $shell): bool => $shell->run($run->project_id, $command))) {
+        if (array_any($shells, static fn (LinkedFolderShell $shell): bool => $shell->run($run->project_id, $script))) {
             return true;
         }
 
-        $this->asks->close($run->id);
+        $this->requests->close($run->id);
 
         return false;
     }
 
     /**
-     * The folder on a computer the project is linked to.
+     * The folder on a machine the project is linked to.
      *
      * @param  string  $projectId
      * @return Option<string>
@@ -116,9 +118,9 @@ final readonly class FolderFilesRequester
     }
 
     /**
-     * The text of the command: its values, and then the script that uses them.
+     * The text of the script: its values, and then the script that uses them.
      */
-    private function commandFor(PluginCheckRun $run, string $folder, string $processId, string $key): string
+    private function scriptFor(PluginCheckRun $run, string $folder, string $processId, string $key): string
     {
         $values = [
             'CHECK_PATH' => $this->urls->route('plugins.checks.files', [$run->plugin_id, $run->id], absolute: false),

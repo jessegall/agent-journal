@@ -9,7 +9,7 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use Domain\Plugins\Dto\PlannedCheck;
 use Domain\Plugins\Dto\PluginManifest;
-use Domain\Plugins\Dto\WorkingPlace;
+use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
@@ -18,16 +18,16 @@ use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Support\Str;
 
 /**
- * Maps the files an agent's run changed to the checks they make due: those of each plugin on for the place the agent
+ * Maps the files an agent's run changed to the checks they make due: those of each plugin on for the folder the agent
  * works in now, set to check after edits, that read a changed path. It only reads records: nothing
  * is copied or run here.
  */
 final readonly class AdvisoryCheckPlanner
 {
-    public function __construct(private WorkingPlaceReader $places, private DriverRunStore $runs) {}
+    public function __construct(private WorkingFolderReader $workingFolders, private DriverRunStore $runs) {}
 
     /**
-     * The checks the run's changes make due; none while the agent works in no place of a project.
+     * The checks the run's changes make due; none while the agent works in no folder of a project.
      *
      * @return list<PlannedCheck>
      */
@@ -35,9 +35,9 @@ final readonly class AdvisoryCheckPlanner
     {
         $planned = [];
 
-        foreach ($this->places->placeOf($event->actorId) as $place) {
+        foreach ($this->workingFolders->workingFolderOf($event->actorId) as $workingFolder) {
             $changes = $this->changesOf($event);
-            $planned = [...$planned, ...$this->dueIn($place, $changes)];
+            $planned = [...$planned, ...$this->dueIn($workingFolder, $changes)];
         }
 
         return $planned;
@@ -62,21 +62,21 @@ final readonly class AdvisoryCheckPlanner
     }
 
     /**
-     * The checks of every plugin on for the project in the place that read one of the changed paths; a place a native
+     * The checks of every plugin on for the project in the folder that read one of the changed paths; a folder a native
      * subagent changed too is a shared one.
      *
-     * @param  WorkingPlace  $place
+     * @param  WorkingFolder  $workingFolder
      * @param  list<DriverRunFileChangeResource>  $changes
      * @return list<PlannedCheck>
      */
-    private function dueIn(WorkingPlace $place, array $changes): array
+    private function dueIn(WorkingFolder $workingFolder, array $changes): array
     {
         $paths = array_values(array_unique(array_map(self::pathOf(...), $changes)));
         $isShared = array_filter($changes, self::isByNativeSubagent(...)) !== [];
         $scope = $isShared ? CheckoutScope::Shared : CheckoutScope::Own;
 
         $choices = ProjectPlugin::queryUnder(Plugin::query())
-            ->forPlace($place)
+            ->forWorkingFolder($workingFolder)
             ->where('state', ProjectPluginState::On)
             ->where('check_runs', CheckRuns::AfterEdits)
             ->with('release')
@@ -109,7 +109,7 @@ final readonly class AdvisoryCheckPlanner
             if (self::isAnyEligible($choice, $patterns, $paths)) {
                 $planned[] = new PlannedCheck(
                     $choice->plugin_id,
-                    $choice->place(),
+                    $choice->workingFolder(),
                     (string) $checkKey,
                     $choice->grant_revision,
                     $scope,

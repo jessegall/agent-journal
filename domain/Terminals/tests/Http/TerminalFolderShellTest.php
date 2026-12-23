@@ -15,12 +15,12 @@ use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Enums\CheckRunState;
-use Domain\Plugins\Enums\CheckWait;
+use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
-use Domain\Plugins\Support\ReceivedFiles;
+use Domain\Plugins\Support\ReceivedFileStore;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
@@ -34,10 +34,11 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Override;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 /**
- * A check of a linked folder from its start to its end: the terminal on the computer runs the real scripts on a real
+ * A check of a linked folder from its start to its end: the terminal on the machine runs the real scripts on a real
  * repository, and the journal unpacks what they send.
  */
 #[Tests(TerminalFolderShell::class)]
@@ -47,7 +48,7 @@ final class TerminalFolderShellTest extends EngineTestCase
     use StartsTerminalChats;
 
     /**
-     * Keeps what the script sends, its login and its address, in place of curl.
+     * Keeps what the script sends, its login and its address, in folder of curl.
      */
     private const string CURL = <<<'SH'
         #!/bin/sh
@@ -86,11 +87,11 @@ final class TerminalFolderShellTest extends EngineTestCase
 
         config(['plugins.received_folder' => "{$this->importsRoot}/received"]);
 
-        foreach (['bin', 'sent', 'temporary', "computer/it's here/src"] as $folder) {
+        foreach (['bin', 'sent', 'temporary', "machine/it's here/src"] as $folder) {
             File::ensureDirectoryExists("{$this->importsRoot}/{$folder}");
         }
 
-        $this->folder = (string) realpath("{$this->importsRoot}/computer/it's here");
+        $this->folder = (string) realpath("{$this->importsRoot}/machine/it's here");
         $this->makeRepository();
 
         $run = $this->startedChat();
@@ -98,7 +99,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $this->owner = $this->journalOwner();
         $this->linkFolder();
-        $this->useChecker();
+        $this->useReports();
 
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run']);
 
@@ -117,16 +118,16 @@ final class TerminalFolderShellTest extends EngineTestCase
         parent::tearDown();
     }
 
-    public function test_a_check_reads_the_files_of_the_linked_folder_and_leaves_nothing_on_the_computer(): void
+    public function test_a_check_reads_the_files_of_the_linked_folder_and_leaves_nothing_on_the_machine(): void
     {
         $before = $this->stateOfFolder();
-        $run = $this->startCheck();
+        $run = $this->startRun();
 
-        $this->assertSame([CheckRunState::Queued, CheckWait::Files->value], [$run->state, $run->reason]);
+        $this->assertSame([CheckRunState::Queued, WaitReason::Files->value], [$run->state, $run->reason]);
 
         $start = $this->takenStarts()[0];
 
-        $this->runOnComputer($start['command']);
+        $this->runOnMachine($start['command']);
 
         $this->assertSame([], File::allFiles("{$this->importsRoot}/temporary", true));
         $this->assertSame([], File::directories("{$this->importsRoot}/temporary"));
@@ -134,7 +135,7 @@ final class TerminalFolderShellTest extends EngineTestCase
 
         $this->sendWhatCurlGot();
 
-        $ended = $this->checkOf($run->id);
+        $ended = $this->storedRun($run->id);
         $snapshot = $this->snapshots[0];
 
         $this->assertSame([CheckRunState::Passed, null], [$ended->state, $ended->reason]);
@@ -145,50 +146,47 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->assertSame(hash('sha256', 'two'), $snapshot->files['src/edited.php']);
         $this->assertContains(' M src/edited.php', $snapshot->changes);
         $this->assertSame('private', $snapshot->denied['CLAUDE.local.md']);
-        $this->assertFalse($this->app->make(ReceivedFiles::class)->has($run->id));
+        $this->assertFalse($this->app->make(ReceivedFileStore::class)->has($run->id));
         $this->assertStringEqualsFile("{$this->importsRoot}/copy/src/edited.php", 'two');
     }
 
-    public function test_a_check_waits_for_a_computer_and_asks_it_once_when_one_connects(): void
+    public function test_a_check_waits_for_a_machine_and_asks_it_once_when_one_connects(): void
     {
         $this->dispatch(new DisconnectTerminalChatCommand($this->chat->id));
 
-        $run = $this->startCheck();
+        $run = $this->startRun();
 
-        $this->assertSame([CheckRunState::Queued, CheckWait::Computer->value], [$run->state, $run->reason]);
+        $this->assertSame([CheckRunState::Queued, WaitReason::Machine->value], [$run->state, $run->reason]);
 
-        $this->chat->refresh()->forceFill(['is_connected' => true, 'connected_until' => now()->addMinutes(5)]);
-        $this->seedAsCommand(fn (): bool => $this->chat->save());
+        $this->connect();
 
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
 
-        $this->assertSame(CheckWait::Files->value, $this->checkOf($run->id)->reason);
+        $this->assertSame(WaitReason::Files->value, $this->storedRun($run->id)->reason);
         $this->assertCount(1, $this->takenStarts());
 
         $this->travel(6)->minutes();
-        $this->chat->forceFill(['connected_until' => now()->addMinutes(5)]);
-        $this->seedAsCommand(fn (): bool => $this->chat->save());
+        $this->connect();
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
 
         $this->assertNotEmpty($this->takenStarts());
     }
 
-    public function test_a_waiting_check_asks_no_computer_once_the_plugin_is_switched_off(): void
+    public function test_a_waiting_check_asks_no_machine_once_the_plugin_is_switched_off(): void
     {
         $this->dispatch(new DisconnectTerminalChatCommand($this->chat->id));
 
-        $run = $this->startCheck();
+        $run = $this->startRun();
 
         $this->asActor($this->owner, fn () => $this->dispatch(
             new SwitchPluginOffCommand($this->pluginId, $this->chat->project_id, $run->grant_revision),
         ));
 
-        $this->chat->refresh()->forceFill(['is_connected' => true, 'connected_until' => now()->addMinutes(5)]);
-        $this->seedAsCommand(fn (): bool => $this->chat->save());
+        $this->connect();
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
 
-        $ended = $this->checkOf($run->id);
+        $ended = $this->storedRun($run->id);
 
         $this->assertSame([CheckRunState::Failed, PluginCheckRun::GRANT_CHANGED], [$ended->state, $ended->reason]);
         $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertNoContent();
@@ -198,12 +196,12 @@ final class TerminalFolderShellTest extends EngineTestCase
     {
         File::deleteDirectory("{$this->folder}/.git");
 
-        $run = $this->startCheck();
+        $run = $this->startRun();
 
-        $this->runOnComputer($this->takenStarts()[0]['command']);
+        $this->runOnMachine($this->takenStarts()[0]['command']);
         $this->sendWhatCurlGot();
 
-        $ended = $this->checkOf($run->id);
+        $ended = $this->storedRun($run->id);
 
         $this->assertSame([CheckRunState::Failed, 'unsupported-source'], [$ended->state, $ended->reason]);
     }
@@ -213,7 +211,7 @@ final class TerminalFolderShellTest extends EngineTestCase
      */
     private function makeRepository(): void
     {
-        File::put("{$this->importsRoot}/computer/outside.php", 'outside');
+        File::put("{$this->importsRoot}/machine/outside.php", 'outside');
         File::put("{$this->folder}/.gitignore", "ignored.php\n");
         File::put("{$this->folder}/src/edited.php", 'one');
 
@@ -224,7 +222,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         File::put("{$this->folder}/src/new.php", 'new');
         File::put("{$this->folder}/ignored.php", 'ignored');
         File::put("{$this->folder}/CLAUDE.local.md", 'secret');
-        File::link("{$this->importsRoot}/computer/outside.php", "{$this->folder}/link.php");
+        File::link("{$this->importsRoot}/machine/outside.php", "{$this->folder}/link.php");
     }
 
     /**
@@ -244,11 +242,11 @@ final class TerminalFolderShellTest extends EngineTestCase
     /**
      * A checker that keeps the snapshot it is given, and a container that runs the real script.
      */
-    private function useChecker(): void
+    private function useReports(): void
     {
-        $checker = $this->createStub(PluginChecker::class);
-        $checker->method('reportOn')->willReturnCallback($this->reportOn(...));
-        $this->app->instance(PluginChecker::class, $checker);
+        $reports = $this->createStub(PluginChecker::class);
+        $reports->method('reportOn')->willReturnCallback($this->reportOn(...));
+        $this->app->instance(PluginChecker::class, $reports);
 
         $containers = $this->createStub(ShortLivedContainerRunner::class);
         $containers->method('resultWithoutNetwork')->willReturnCallback($this->unpacked(...));
@@ -258,7 +256,7 @@ final class TerminalFolderShellTest extends EngineTestCase
     /**
      * Keeps the snapshot the checker is given and reports that it passed.
      */
-    private function reportOn(PluginRelease $release, string $checkKey, CheckoutSnapshot $snapshot): CheckReport
+    private function reportOn(PluginRelease $release, string $key, CheckoutSnapshot $snapshot): CheckReport
     {
         $this->snapshots[] = $snapshot;
 
@@ -270,7 +268,7 @@ final class TerminalFolderShellTest extends EngineTestCase
      */
     private function unpacked(): ContainerResult
     {
-        $archive = File::glob("{$this->importsRoot}/received/*/".ReceivedFiles::ARCHIVE)[0];
+        $archive = File::glob("{$this->importsRoot}/received/*/".ReceivedFileStore::ARCHIVE)[0];
         $result = Process::env(['ARCHIVE' => $archive, 'TARGET' => "{$this->importsRoot}/copy"])
             ->run(['sh', base_path('domain/Plugins/resources/received/unpack.sh')]);
 
@@ -278,21 +276,32 @@ final class TerminalFolderShellTest extends EngineTestCase
     }
 
     /**
+     * The terminal of the chat is connected from now on.
+     */
+    #[WritesRecords('a connection only a terminal that signs its requests keeps')]
+    private function connect(): void
+    {
+        $this->chat->refresh()->forceFill(['is_connected' => true, 'connected_until' => now()->addMinutes(5)]);
+
+        $this->seedAsCommand(fn (): bool => $this->chat->save());
+    }
+
+    /**
      * The run of a check the owner starts, as it is once its job ran.
      */
-    private function startCheck(): PluginCheckRun
+    private function startRun(): PluginCheckRun
     {
         $run = $this->asActor($this->owner, fn () => $this->dispatch(
             new StartPluginCheckCommand($this->pluginId, $this->chat->project_id),
         ));
 
-        return $this->checkOf($run->id);
+        return $this->storedRun($run->id);
     }
 
     /**
      * The check run as it is now.
      */
-    private function checkOf(string $runId): PluginCheckRun
+    private function storedRun(string $runId): PluginCheckRun
     {
         return Plugin::query()->findOrFail($this->pluginId)->checkRuns()->findOrFail($runId);
     }
@@ -312,9 +321,9 @@ final class TerminalFolderShellTest extends EngineTestCase
     }
 
     /**
-     * Runs the command as the terminal on the computer does, with a curl that keeps what is sent.
+     * Runs the command as the terminal on the machine does, with a curl that keeps what is sent.
      */
-    private function runOnComputer(string $command): void
+    private function runOnMachine(string $command): void
     {
         File::put("{$this->importsRoot}/bin/curl", self::CURL);
         File::chmod("{$this->importsRoot}/bin/curl", 0755);

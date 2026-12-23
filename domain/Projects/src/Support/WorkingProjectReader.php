@@ -105,7 +105,7 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
     }
 
     /**
-     * Whether another part of the journal knows that the agent works in the folder its project is linked to.
+     * Whether another part of the journal reports that the agent works in the folder its project is linked to.
      */
     private function isElsewhereInLinkedFolder(string $actorId): bool
     {

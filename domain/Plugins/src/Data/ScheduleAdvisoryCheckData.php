@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Domain\Plugins\Data;
 
 use App\Engine\Data\CommandData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Plugins\Dto\WorkingPlace;
+use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckoutScope;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
  * What an agent's edits schedule a check with: the id the run gets, chosen by the state that waits for it, the project
- * and place the edits were made in, the check of the release, the grant revision it was planned on and
+ * and folder the edits were made in, the check of the release, the grant revision it was planned on and
  * whether the checkout is shared with native subagents.
  */
 final class ScheduleAdvisoryCheckData extends CommandData
@@ -37,7 +36,7 @@ final class ScheduleAdvisoryCheckData extends CommandData
         public readonly int $grantRevision,
         public readonly CheckoutScope $checkoutScope,
         #[Max(26)]
-        public readonly Option $checkoutId = new None(),
+        public readonly Option $checkoutId,
     ) {}
 
     /**
@@ -63,10 +62,10 @@ final class ScheduleAdvisoryCheckData extends CommandData
     }
 
     /**
-     * The place the edits were made in.
+     * The folder the edits were made in.
      */
-    public function place(): WorkingPlace
+    public function workingFolder(): WorkingFolder
     {
-        return new WorkingPlace($this->projectId, $this->checkoutId);
+        return new WorkingFolder($this->projectId, $this->checkoutId);
     }
 }

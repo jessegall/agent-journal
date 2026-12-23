@@ -8,12 +8,12 @@ use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
- * A computer sent files for a check run the journal does not take.
+ * A machine sent files for a check run the journal does not take.
  */
 final class FolderFilesRefused extends HttpException
 {
     /**
-     * The sender is no process the journal runs on a computer.
+     * The sender is no process the journal runs on a machine.
      */
     public static function unknownKey(): self
     {
@@ -21,11 +21,11 @@ final class FolderFilesRefused extends HttpException
     }
 
     /**
-     * The process was not asked for the files of the run, or sent them already.
+     * The run expects no files from the process, or has them already.
      */
-    public static function notAsked(): self
+    public static function notRequested(): self
     {
-        return new self(Response::HTTP_FORBIDDEN, __('plugins.refused.files_not_asked'));
+        return new self(Response::HTTP_FORBIDDEN, __('plugins.refused.files_not_requested'));
     }
 
     /**

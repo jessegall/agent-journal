@@ -13,7 +13,7 @@ use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 
 /**
- * The script that unpacks what a computer sent, for real on archives in a temporary folder.
+ * The script that unpacks what a machine sent, for real on archives in a temporary folder.
  */
 #[ScriptTest('domain/Plugins/resources/received/unpack.sh')]
 final class UnpackScriptTest extends EngineTestCase
@@ -33,7 +33,7 @@ final class UnpackScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$this->root}/sent/files/src");
         File::put("{$this->root}/sent/files/src/one.php", 'one');
         File::put("{$this->root}/outside", 'outside');
-        $this->report('one');
+        $this->writeReport('one');
     }
 
     /**
@@ -97,7 +97,7 @@ final class UnpackScriptTest extends EngineTestCase
         $bytes = str_repeat('x', 65536);
 
         File::put("{$this->root}/sent/files/src/one.php", $bytes);
-        $this->report($bytes);
+        $this->writeReport($bytes);
         $this->pack('tar -czf ../sent.tar.gz report files');
 
         $this->assertLessThan(4096, File::size("{$this->root}/sent.tar.gz"));
@@ -108,7 +108,7 @@ final class UnpackScriptTest extends EngineTestCase
     /**
      * Writes the report of a copy whose one file has the bytes.
      */
-    private function report(string $bytes): void
+    private function writeReport(string $bytes): void
     {
         $file = "file\t".hash('sha256', $bytes)."\t".strlen($bytes)."\tsrc/one.php";
 

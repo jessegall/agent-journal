@@ -9,7 +9,7 @@ use Domain\Plugins\Support\FolderFilesReceiver;
 use Illuminate\Http\Response;
 
 /**
- * Takes the files of a linked folder a computer was asked for by a check run.
+ * Takes the files of a linked folder a machine sends for a check run.
  */
 final readonly class ReceiveFolderFilesController
 {

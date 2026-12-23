@@ -24,7 +24,7 @@ Route::post('/plugins/{plugin}/projects/{project}/checks', StartPluginCheckContr
     ->name('plugins.checks.store');
 Route::post('/plugins/{plugin}/checks/{run}/retry', RetryPluginCheckController::class)->name('plugins.checks.retry');
 
-// A computer that was asked for the files of a linked folder sends them with the key of the process that does, and has
+// A machine that is to send the files of a linked folder sends them with the key of the process that does, and has
 // no session.
 Route::post('/plugins/{plugin}/checks/{run}/files', ReceiveFolderFilesController::class)
     ->where('run', '[0-9A-Za-z]{26}')

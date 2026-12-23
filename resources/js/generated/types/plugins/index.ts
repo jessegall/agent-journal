@@ -12,7 +12,6 @@ readonly detail: string,
 export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'incomplete' | 'failed' | 'cancelled';
 export type CheckRuns = 'manual' | 'after_edits';
 export type CheckTrigger = 'manual' | 'edits';
-export type CheckWait = 'no-computer' | 'files-asked';
 export type CheckoutScope = 'own' | 'shared';
 export type ListChangeData = {
 readonly added: string[],
@@ -498,3 +497,4 @@ readonly eligiblePaths: string[],
 readonly checkRuns: CheckRuns,
 readonly seenRevision: number,
 };
+export type WaitReason = 'no-machine' | 'files-requested';

@@ -12,7 +12,7 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Illuminate\Support\Str;
 
 /**
- * Unpacks the files a computer sent from the folder a project is linked to, through the agents' Docker without a
+ * Unpacks the files a machine sent from the folder a project is linked to, through the agents' Docker without a
  * network, into a folder of its own in the private snapshot volume.
  */
 final readonly class LinkedFolderSnapshotter
@@ -32,7 +32,7 @@ final readonly class LinkedFolderSnapshotter
      */
     private const int SECONDS_LIMIT = 300;
 
-    public function __construct(private ShortLivedContainerRunner $containers, private ReceivedFiles $received) {}
+    public function __construct(private ShortLivedContainerRunner $containers, private ReceivedFileStore $received) {}
 
     /**
      * The snapshot of the files that were sent for the run.
@@ -42,7 +42,7 @@ final readonly class LinkedFolderSnapshotter
         $folder = strtolower((string) Str::ulid());
 
         $environment = new EnvironmentVariableBag()
-            ->with('ARCHIVE', '/received/'.ReceivedFiles::ARCHIVE)
+            ->with('ARCHIVE', '/received/'.ReceivedFileStore::ARCHIVE)
             ->with('TARGET', "/snapshots/{$folder}");
 
         $result = $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $environment, [
