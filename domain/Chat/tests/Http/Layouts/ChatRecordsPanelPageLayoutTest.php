@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Chat\Tests\Pages;
+namespace Domain\Chat\Tests\Http\Layouts;
 
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Contracts\ChatApi;
@@ -20,7 +20,7 @@ use Tests\Support\EngineTestCase;
 use Tests\Support\SwitchesPages;
 
 #[Tests(ChatRecordsPanelPageLayout::class)]
-final class PanelTabSwitchTest extends EngineTestCase
+final class ChatRecordsPanelPageLayoutTest extends EngineTestCase
 {
     use SwitchesPages;
 

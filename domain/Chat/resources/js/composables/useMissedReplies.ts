@@ -98,11 +98,8 @@ export function useMissedReplies({ chatKey, entries, missedReplies, list }: Miss
     function read(ids: string[]): void {
         seenIds.value = new Set([...seenIds.value, ...ids]);
         reading.messages = ids;
-        reading.post(readMessages(chatKey()).url).catch(() => forgetSeen(ids));
-    }
-
-    function forgetSeen(ids: string[]): void {
-        seenIds.value = new Set([...seenIds.value].filter((id) => !ids.includes(id)));
+        // Told once: a reply whose request failed is still unread for the journal, so the next visit shows it again.
+        reading.post(readMessages(chatKey()).url).catch(() => undefined);
     }
 
     function readAll(): void {

@@ -144,7 +144,7 @@ describe("useMissedReplies", () => {
         expect(replies.hasArrived.value).toBe(true);
     });
 
-    it("reads all of them at once, and has them back when that fails", async () => {
+    it("reads all of them at once, and asks only once when that fails", async () => {
         Object.assign(tops, { a: -300, b: -100 });
         post.mockReturnValueOnce(Promise.reject(new Error("offline")));
         const { replies } = chatWith(["a", "b"], ["a", "b"]);
@@ -154,7 +154,8 @@ describe("useMissedReplies", () => {
         await nextTick();
         expect(post.mock.calls[0]?.[1]).toEqual(["a", "b"]);
 
-        await vi.runAllTimersAsync();
-        expect(replies.missed.value).toHaveLength(2);
+        await vi.advanceTimersByTimeAsync(5000);
+        expect(post).toHaveBeenCalledOnce();
+        expect(replies.missed.value).toHaveLength(0);
     });
 });
