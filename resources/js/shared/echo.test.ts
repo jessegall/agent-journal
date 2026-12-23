@@ -24,19 +24,26 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-it("asks a lost connection to open again every second until it holds", () => {
+it("asks a lost connection to open again every second until it holds, and then says once that it is back", () => {
     vi.useFakeTimers();
     let follow: (status: ConnectionStatus) => void = () => {};
     const connect = vi.fn();
-    reconnectEverySecond({ connector: { onConnectionChange: (listener) => (follow = listener) }, connect });
+    const onBack = vi.fn();
+    reconnectEverySecond({ connector: { onConnectionChange: (listener) => (follow = listener) }, connect }, onBack);
+
+    follow("connecting");
+    follow("connected");
+    expect(onBack).not.toHaveBeenCalled();
 
     follow("disconnected");
     vi.advanceTimersByTime(3000);
     expect(connect).toHaveBeenCalledTimes(3);
 
+    follow("connecting");
     follow("connected");
     vi.advanceTimersByTime(3000);
     expect(connect).toHaveBeenCalledTimes(3);
+    expect(onBack).toHaveBeenCalledOnce();
 });
 
 const signedIn = { status: 200, data: JSON.stringify({ auth: "key" }), headers: {} };

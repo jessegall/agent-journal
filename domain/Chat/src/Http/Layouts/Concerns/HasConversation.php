@@ -156,7 +156,7 @@ trait HasConversation
     #[DataCollectionOf(SubagentStateData::class)]
     #[TypeScriptType('list<'.SubagentStateData::class.'>')]
     public LiveProp|array $subagentStates {
-        get => DataResolver::liveReadOf($this->subagentsInChat->resolve(...), $this->subagentSignals->all());
+        get => DataResolver::liveReadOf($this->subagentsInChat->resolve(...), $this->subagentSignals->ofStatus());
     }
 
     /**
