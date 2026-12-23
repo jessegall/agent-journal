@@ -38,6 +38,11 @@ abstract class StorageJob implements BusMessage, ShouldBeUnique, ShouldQueue
      */
     public string $connection = 'long';
 
+    /**
+     * How long, in seconds, the job of a killed worker holds back the next one.
+     */
+    public int $uniqueFor = 300;
+
     final public function __construct(
         public readonly string $projectId,
         public readonly string $operationId,

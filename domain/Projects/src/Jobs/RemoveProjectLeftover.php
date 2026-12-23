@@ -21,6 +21,11 @@ final class RemoveProjectLeftover implements BusMessage, ShouldBeUnique, ShouldQ
 {
     public int $tries = 1;
 
+    /**
+     * How long, in seconds, the job of a killed worker holds back the next one.
+     */
+    public int $uniqueFor = 300;
+
     public function __construct(public readonly string $deletedId) {}
 
     /**

@@ -16,8 +16,7 @@ use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\Attributes\UniqueFor;
 
 /**
- * Compares the files of one agent with its version in use. The changes of a few seconds share one run, which only its
- * static dispatch sees to.
+ * Compares the files of one agent with its version in use. The changes of a few seconds share one run.
  */
 #[UniqueFor(CompareEachPublication::UNIQUE_SECONDS)]
 #[Connection('images'), Queue('images'), Delay(CompareEachPublication::DELAY_SECONDS)]
