@@ -1,7 +1,10 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
-import { expect, it, vi } from "vitest";
+import { enableAutoUnmount, mount } from "@vue/test-utils";
+import { afterEach, expect, it, vi } from "vitest";
 import { composer } from "../../testing/composer";
+
+// An editor that stays open looks at the page once more after the test, when there is none any more.
+enableAutoUnmount(afterEach);
 
 vi.mock("@inertiajs/vue3", async (load) => ({ ...(await load<object>()), usePage: () => ({ props: { composer } }) }));
 
