@@ -41,25 +41,34 @@ final readonly class DeliverEventToStateStack
 
     /**
      * The actors whose stacks get the event: every one holding a state that listens to it from anyone, and for a state
-     * that acts only for the actors the event names, only those, when they hold it.
+     * that acts only for the actors the event names, only those, when they hold it. An event stored before it named its
+     * actors goes to every holder.
      *
      * @param  BusMessage  $event
      * @return list<string>
      */
     private function actorIdsFor(BusMessage $event): array
     {
-        $unbound = [...$this->types->unboundListenersOf($event::class), ...$this->anyEventNamesWaitingFor($event)];
+        $bound = $this->types->boundListenersOf($event::class);
+        $named = array_filter($bound, self::hasProperties($event, ?));
+
+        $unbound = [
+            ...$this->types->unboundListenersOf($event::class),
+            ...$this->anyEventNamesWaitingFor($event),
+            ...array_keys(array_diff_key($bound, $named)),
+        ];
+
         $actorIds = [];
 
         if ($unbound !== []) {
             $actorIds = ActorFrame::query()->forTypes($unbound)->distinct()->pluck('actor_id')->all();
         }
 
-        foreach ($this->types->boundListenersOf($event::class) as $name => $properties) {
-            $named = self::actorIdsNamedIn($event, $properties);
+        foreach ($named as $name => $properties) {
+            $namedIds = self::actorIdsNamedIn($event, $properties);
 
-            if ($named !== []) {
-                $holders = ActorFrame::query()->forTypes([$name])->forActors($named)->distinct()->pluck('actor_id');
+            if ($namedIds !== []) {
+                $holders = ActorFrame::query()->forTypes([$name])->forActors($namedIds)->distinct()->pluck('actor_id');
                 $actorIds = [...$actorIds, ...$holders->all()];
             }
         }
@@ -68,7 +77,19 @@ final readonly class DeliverEventToStateStack
     }
 
     /**
-     * The actors the event names in the properties, whether a property holds an id or an optional one.
+     * Whether the event has a value in each of the properties; one stored before a property was added has none there.
+     *
+     * @param  BusMessage  $event
+     * @param  list<string>  $properties
+     * @return bool
+     */
+    private static function hasProperties(BusMessage $event, array $properties): bool
+    {
+        return array_all($properties, static fn (string $property): bool => isset($event->{$property}));
+    }
+
+    /**
+     * The actors the event names in the properties, whether a property holds an id, an optional one or a list.
      *
      * @param  BusMessage  $event
      * @param  list<string>  $properties
@@ -79,11 +100,25 @@ final readonly class DeliverEventToStateStack
         $actorIds = [];
 
         foreach ($properties as $property) {
-            $value = $event->{$property};
-            $actorIds = [...$actorIds, ...($value instanceof Option ? iterator_to_array($value, false) : [$value])];
+            $actorIds = [...$actorIds, ...self::actorIdsIn($event->{$property})];
         }
 
         return array_values(array_unique($actorIds));
+    }
+
+    /**
+     * The actors in the value of one property.
+     *
+     * @param  string|list<string>|Option<string>  $value
+     * @return list<string>
+     */
+    private static function actorIdsIn(string|array|Option $value): array
+    {
+        if ($value instanceof Option) {
+            return iterator_to_array($value, false);
+        }
+
+        return (array) $value;
     }
 
     /**

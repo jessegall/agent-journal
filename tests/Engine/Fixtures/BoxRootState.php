@@ -81,4 +81,16 @@ final class BoxRootState extends ActorState implements CommandRequestReceiver
     {
         yield new BoxPackingState();
     }
+
+    /**
+     * Starts packing for each actor the box was shared with, the only ones whose stacks get it.
+     *
+     * @param  BoxShared  $event
+     * @return Generator<mixed, BoxPackingState>
+     */
+    #[ForActor('receiverIds')]
+    public function onBoxShared(BoxShared $event): Generator
+    {
+        yield new BoxPackingState();
+    }
 }
