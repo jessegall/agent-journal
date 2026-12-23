@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Broadcasts\SubagentStepShown;
 use Domain\Chat\Support\CurrentToolWords;
@@ -33,8 +32,8 @@ final readonly class ShowSubagentStep
             return;
         }
 
-        foreach ($this->agents->findMany(AgentFilters::forActors($call->actorId)->limit(1)) as $agent) {
-            foreach ($agent->parentId->flatMap(static fn (): Option => $agent->ownerActorId) as $ownerId) {
+        foreach ($this->agents->findMany(AgentFilters::forActors($call->actorId)->subagents()) as $agent) {
+            foreach ($agent->ownerActorId as $ownerId) {
                 $this->events->dispatch(new SubagentStepShown($ownerId, $agent->id, $call->hookId, self::lineOf($call)));
             }
         }

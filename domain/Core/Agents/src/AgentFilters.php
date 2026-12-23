@@ -94,6 +94,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The agents another agent started.
+     */
+    public function subagents(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->subagents());
+    }
+
+    /**
      * The agents still shown in the lists.
      */
     public function undismissed(): self

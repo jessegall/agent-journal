@@ -22,11 +22,13 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Contracts\Events\Dispatcher;
 use Override;
 use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[ListenerTest(MarkToolUse::class)]
 final class MarkToolUseTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsToolCalls;
 
     private string $chatId;
@@ -127,29 +129,24 @@ final class MarkToolUseTest extends EngineTestCase
 
     public function test_a_shell_call_draws_no_line_as_its_process_shows(): void
     {
-        $actorId = $this->actor()->actorId();
-        $shell = ShellCall::requested(self::REQUEST_ID, 'npm test');
-
-        $this->hookCalled(
-            new HookCalled(
-                'run',
-                $actorId,
-                "inbox:{$this->chatId}",
-                'PreToolUse',
-                toolName: new Some('Bash'),
-                shell: new Some($shell),
-                detail: new Some('npm test'),
-                toolUseId: new Some('toolu_7'),
-                response: None::create(),
-                workingFolder: None::create(),
-                hookId: self::REQUEST_ID,
-                decision: HookDecision::Neutral,
-                wasStopped: false,
-                isAfterCompaction: false,
-            ),
-        );
+        $this->hookCalled($this->shellCallDecided(HookDecision::Neutral));
 
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $this->chatId]);
+    }
+
+    public function test_a_shell_call_reads_no_chat_and_still_draws_its_line_when_it_is_refused(): void
+    {
+        $listener = $this->app->make(MarkToolUse::class);
+        $allowed = $this->shellCallDecided(HookDecision::Neutral);
+
+        $this->assertSame([], $this->queriesOn('inboxes', static fn () => $listener->handle($allowed)));
+
+        $listener->handle($this->shellCallDecided(HookDecision::Deny));
+
+        $this->assertDatabaseHas('chat_marks', [
+            'inbox_id' => $this->chatId,
+            'type' => ChatMarkType::Refused->value,
+        ]);
     }
 
     public function test_a_plan_request_draws_one_line_with_the_plan_icon_and_none_of_its_input(): void
@@ -364,6 +361,29 @@ final class MarkToolUseTest extends EngineTestCase
         $this->enterChatRun($runId);
 
         return $this->useTool($runId, $toolName, ToolType::Other, decision: $decision);
+    }
+
+    /**
+     * A shell call an agent requests in the chat, with the decision on it.
+     */
+    private function shellCallDecided(HookDecision $decision): HookCalled
+    {
+        return new HookCalled(
+            'run',
+            $this->actor()->actorId(),
+            "inbox:{$this->chatId}",
+            'PreToolUse',
+            toolName: new Some('Bash'),
+            shell: new Some(ShellCall::requested(self::REQUEST_ID, 'npm test')),
+            detail: new Some('npm test'),
+            toolUseId: new Some('toolu_7'),
+            response: None::create(),
+            workingFolder: None::create(),
+            hookId: self::REQUEST_ID,
+            decision: $decision,
+            wasStopped: false,
+            isAfterCompaction: false,
+        );
     }
 
     /**

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Broadcasts\SubagentStepShown;
 use Domain\Chat\Listeners\ShowSubagentStep;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -13,11 +17,13 @@ use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[ListenerTest(ShowSubagentStep::class)]
 final class ShowSubagentStepTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAssignments;
     use SeedsToolCalls;
 
@@ -56,6 +62,34 @@ final class ShowSubagentStepTest extends EngineTestCase
         $this->useTool($runId, 'Read', ToolType::Read);
 
         Event::assertNotDispatched(SubagentStepShown::class);
+    }
+
+    public function test_a_step_of_an_agent_nobody_started_reads_no_account(): void
+    {
+        [$parent, $child] = $this->assignedFamily();
+        $listener = $this->app->make(ShowSubagentStep::class);
+
+        $this->assertSame([], $this->queriesOn('accounts', fn () => $listener->handle($this->stepOf($parent))));
+        $this->assertNotSame([], $this->queriesOn('accounts', fn () => $listener->handle($this->stepOf($child))));
+    }
+
+    /**
+     * The agent's request to read a file.
+     */
+    private function stepOf(Actor $agent): HookCalled
+    {
+        return new HookCalled(
+            'run',
+            $agent->actorId(),
+            'inbox:7',
+            'PreToolUse',
+            hookId: '01M9MCQ7XKAE84GJKJ86Z3DTE1',
+            decision: HookDecision::Neutral,
+            wasStopped: false,
+            isAfterCompaction: false,
+            toolName: new Some('Read'),
+            toolType: new Some(ToolType::Read),
+        );
     }
 
     /**
