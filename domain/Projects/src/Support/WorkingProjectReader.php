@@ -109,8 +109,10 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      */
     private function isElsewhereInLinkedFolder(string $actorId): bool
     {
+        $sources = $this->journal->extensions()->implementing(WorkingProjectSource::class)->make();
+
         return array_any(
-            $this->journal->extensions()->implementing(WorkingProjectSource::class)->make(),
+            $sources,
             static fn (WorkingProjectSource $source): bool => $source->isInLinkedFolder($actorId),
         );
     }
