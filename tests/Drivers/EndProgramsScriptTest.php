@@ -172,6 +172,11 @@ final class EndProgramsScriptTest extends EngineTestCase
         $this->assertSame([], array_filter($ofNewer, self::runs(...)));
     }
 
+    public function test_a_stop_starts_no_program_for_each_one_that_was_left(): void
+    {
+        $this->assertLessThan($this->callsOfStop(1) + 30, $this->callsOfStop(30));
+    }
+
     public function test_nothing_a_command_left_ends_while_an_agent_it_started_works(): void
     {
         File::put("{$this->folder}/bin/claude", "#!/bin/sh\nsleep 63\nexit\n");
@@ -216,6 +221,32 @@ final class EndProgramsScriptTest extends EngineTestCase
         $result = $this->environment()->run(['journal-command-executor', $this->segmentId, 'sh', '-c', $script]);
 
         return (int) $result->output();
+    }
+
+    /**
+     * How many programs the script starts to end a command that left the given number of them running.
+     */
+    private function callsOfStop(int $count): int
+    {
+        $segmentId = (string) Str::ulid();
+        $log = "{$this->folder}/{$segmentId}.log";
+        $leave = "for i in \$(seq {$count}); do setsid sleep 63 < /dev/null > /dev/null 2>&1 & done";
+
+        $stop = <<<'SH'
+            . "$JOURNAL_BUNDLE/lib/end-programs.sh"
+            for program in cut grep head id sed sort tr; do
+                eval "$program() { echo $program >> '$2'; command $program \"\$@\"; }"
+            done
+            end_leftovers "$1"
+            marked_with "$(list_marks)" "$(list_processes)" "$1"
+            SH;
+
+        $this->environment()->run(['journal-command-executor', $segmentId, 'sh', '-c', $leave])->throw();
+        $result = $this->environment()->run(['sh', '-c', $stop, 'stop', $segmentId, $log])->throw();
+
+        $this->assertSame('', $result->output());
+
+        return File::lines($log)->filter()->count();
     }
 
     /**

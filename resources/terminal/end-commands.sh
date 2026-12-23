@@ -12,14 +12,23 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$JOURNAL_BUNDLE/lib/container-programs.sh"
 
 main() {
-    local folder left=0
+    local folder files left=0
+    if [ "$1" = --check ]; then
+        claim_check "$2" || return 0
+        files=$(ls -d "$2"/*/commands/* 2> /dev/null)
+    else
+        files=$(ls -d "$2"/commands/* 2> /dev/null)
+    fi
+    # What runs is read once for all chats. The files come first, so a command that starts meanwhile is not taken for
+    # one that ended, and the marks come next, so what started a program is in the list as well.
+    MARKS=$(list_marks)
+    PROCESSES=$(list_processes)
     case "$1" in
-        --ended) end_commands_of "$2" no ;;
-        --left) end_commands_of "$2" yes ;;
+        --ended) end_commands_of "$2" no "$files" ;;
+        --left) end_commands_of "$2" yes "$files" ;;
         --check)
-            claim_check "$2" || return 0
             for folder in "$2"/*/commands; do
-                [ ! -d "$folder" ] || end_commands_of "${folder%/commands}" '' || left=1
+                [ ! -d "$folder" ] || end_commands_of "${folder%/commands}" '' "$files" || left=1
             done
             rmdir "$2/.commands-check"
             return "$left"
@@ -36,18 +45,20 @@ claim_check() {
     : > "$last"
 }
 
-# Gives 1 when something still runs, or when Docker did not say: end_commands_of <chat folder> <whether the chat runs>
+# Gives 1 when something still runs, or when Docker did not say.
+#   end_commands_of <chat folder> <whether the chat runs> <files of commands>
 end_commands_of() {
-    local folder="$1/commands" names marks processes is_running="$2" file id last='' left=0
+    local folder="$1/commands" is_running="$2" marks="$MARKS" processes="$PROCESSES" names file id last='' left=0
     [ -d "$folder" ] || return 0
-    # The files come first, so a command that starts meanwhile is not taken for one that ended.
-    names=$(ls "$folder")
-    # The marks come next, so what started a program is in the list as well.
-    marks=$(list_marks)
-    processes=$(list_processes)
+    # The chat may have started after the programs were read, while the commands of another chat ended.
+    if [ -z "$is_running" ] && ! is_chat_running "$processes" "$1"; then
+        marks=$(list_marks)
+        processes=$(list_processes)
+    fi
     # A list without this script itself is not whole, so it cannot tell that a command ended.
     [ -n "$(parent_of "$processes" "$$")" ] || return 1
     [ -n "$is_running" ] || ! is_chat_running "$processes" "$1" || is_running=yes
+    names=$(print_names "$folder" "$3")
     set --
     for file in $names; do
         id=${file%%.*}
@@ -66,6 +77,14 @@ end_commands_of() {
     [ "$#" -eq 0 ] || rm -f -- "$@"
     [ "$is_running" = yes ] || rmdir "$folder" 2> /dev/null
     return "$left"
+}
+
+# The names of the files that stand in the folder: print_names <folder> <files>
+print_names() {
+    local file
+    printf '%s\n' "$2" | while IFS= read -r file; do
+        case "$file" in "$1"/*) printf '%s\n' "${file##*/}" ;; esac
+    done
 }
 
 # Whether the journal command of the chat still runs, or the waiter beside its driver.
