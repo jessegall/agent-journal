@@ -7,6 +7,7 @@
             "@shared/*": ["./resources/js/shared/*"],
             "@domain/agents/*": ["./domain/Core/Agents/resources/js/*"],
             "@domain/automation/*": ["./domain/Automation/resources/js/*"],
+            "@domain/profiles/*": ["./domain/Profiles/resources/js/*"],
             "@domain/toolkits/*": ["./domain/Toolkits/resources/js/*"],
             "@generated/texts": ["./resources/js/generated/texts.ts"],
             "@generated/types/*": ["./resources/js/generated/types/*"],

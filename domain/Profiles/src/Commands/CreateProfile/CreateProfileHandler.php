@@ -14,10 +14,14 @@ use Domain\Profiles\Models\Profile;
 final readonly class CreateProfileHandler extends CommandHandler
 {
     /**
-     * Creates the profile with the next number.
+     * Creates the profile with the next number, and requests the addresses it may not reach yet.
      */
-    public function handle(Actor $actor, CreateProfileData $data): Profile
+    public function handle(CreateProfileCommand $command, Actor $actor, CreateProfileData $data): Profile
     {
-        return Profile::create($actor, $data);
+        $profile = Profile::create($actor, $data);
+
+        $profile->requestAddresses($actor, $data, $command->reason);
+
+        return $profile;
     }
 }

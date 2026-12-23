@@ -56,6 +56,25 @@ final class UpdateProfileToolTest extends EngineTestCase
         ]), $access);
     }
 
+    public function test_what_is_left_out_of_the_access_stays(): void
+    {
+        $profile = $this->profile();
+
+        foreach ([['folders' => ['docs']], ['tools' => ['read']]] as $access) {
+            JournalServer::tool(UpdateProfileTool::class, [
+                'profile' => $profile->id,
+                'access' => $access,
+            ])->assertHasNoErrors();
+        }
+
+        $access = Profile::query()->findOrFail($profile->id)->access;
+
+        $this->assertEquals(ProfileAccessData::from([
+            'tools' => ['read'],
+            'folders' => ['docs'],
+        ]), $access);
+    }
+
     public function test_the_profile_picks_an_image_and_a_blank_one_leaves_it_on_the_bare_image(): void
     {
         $profile = $this->profile();

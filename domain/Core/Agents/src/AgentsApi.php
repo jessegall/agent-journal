@@ -36,6 +36,7 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\AgentStatus;
+use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\TurnDeliveryAddress;
 use Domain\Core\Agents\Jobs\StartWithNotice;
@@ -241,6 +242,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         foreach ($this->ownerInboxes->inboxAwaiting($this->actors->actorOf($actorId)) as $inboxId) {
             $this->jobs->dispatch(new StartWithNotice($actorId, $inboxId, $notice->source()));
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startWithLine(string $actorId, RecordReference $record, string $line): void
+    {
+        $this->startWith(new RecordNotice($actorId, $record, $line));
     }
 
     /**

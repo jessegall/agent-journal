@@ -36,6 +36,7 @@ final class ProfileReaderData extends RecordReaderData
             ->withField(__('profiles.reader_journal_tools'), self::listOf($access->journalTools))
             ->withField(__('profiles.reader_folders'), self::listOf($access->folders))
             ->withField(__('profiles.reader_addresses'), self::addressesOf($access))
+            ->withField(__('profiles.reader_open_addresses'), self::switchOf($access->canOpenAddresses))
             ->withField(__('profiles.reader_journal_dispatch'), self::switchOf($access->canDispatchSubagents))
             ->withField(__('profiles.reader_native_dispatch'), self::switchOf($access->canDispatchNativeSubagents))
             ->withField(__('profiles.image.label'), self::imageOf($profile))

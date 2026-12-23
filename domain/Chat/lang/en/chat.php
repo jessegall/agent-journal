@@ -7,6 +7,10 @@ return [
 
     'belongings' => '{1} :count chat|[2,*] :count chats',
 
+    // ----------[ Address Request Card ]----------
+
+    'address_request_card.label' => 'Address · :profile',
+
     // ----------[ Action Marks ]----------
 
     'action_marks.journal' => 'Journal request',

@@ -1,22 +1,31 @@
 <script setup lang="ts">
 import IconButton from "@components/button/IconButton.vue";
+import SettingLine from "@components/form/SettingLine.vue";
+import Toggle from "@components/form/Toggle.vue";
 import { translate } from "@shared/translate";
-import type { ProfileAccessData, ProfileAddressData } from "@generated/types/profiles";
+import type { AddressRequestData, ProfileAccessData, ProfileAddressData } from "@generated/types/profiles";
 import { useProfileSave } from "../../composables/profileSaves";
+import ProfileAddressRequest from "./ProfileAddressRequest.vue";
 import ProfileEntry from "./ProfileEntry.vue";
 import ProfileError from "./ProfileError.vue";
 import ProfileSaveMark from "./ProfileSaveMark.vue";
 
 /**
- * The addresses a profile's agents may reach besides the web, each with its port and its remove, and the Add of a new
- * one; every change saves at once.
+ * The addresses a profile's agents may reach besides the web, each with its port and its remove, those its agents
+ * requested, the Add of a new one, and whether its agents open addresses themselves; every change saves at once.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    access: ProfileAccessData;
-}>();
+const props = withDefaults(
+    defineProps<{
+        access: ProfileAccessData;
+        requests?: readonly AddressRequestData[];
+    }>(),
+    {
+        requests: () => [],
+    },
+);
 
 const FIELDS = [
     {
@@ -29,9 +38,12 @@ const FIELDS = [
     },
 ];
 
+const ADDRESS_WITH_PORT = /^([^:]+):(\d+)$/;
+
 // ----------[ Composables ]----------
 
 const { status, error, save } = useProfileSave("access.addresses");
+const { error: permissionError, save: savePermission } = useProfileSave("access.canOpenAddresses");
 
 // ----------[ Methods ]----------
 
@@ -39,16 +51,26 @@ function labelOf(target: ProfileAddressData): string {
     return `${target.address}:${target.port}`;
 }
 
-function change(addresses: { address: string; port: number | string }[]): void {
-    save({ access: { ...props.access, addresses } });
+function change(addresses: { address: string; port: number | string }[], done?: () => void): void {
+    save({ access: { ...props.access, addresses } }, done);
 }
 
-function add([address = "", port = ""]: string[]): void {
-    change([...props.access.addresses, { address, port }]);
+function spread([address = "", port = ""]: string[]): string[] {
+    const [, host, number] = ADDRESS_WITH_PORT.exec(address) ?? [];
+
+    return port === "" && host !== undefined && number !== undefined ? [host, number] : [address, port];
+}
+
+function add([address = "", port = ""]: string[], close: () => void): void {
+    change([...props.access.addresses, { address, port }], close);
 }
 
 function remove(position: number): void {
     change(props.access.addresses.filter((_, index) => index !== position));
+}
+
+function flipPermission(isOn: boolean): void {
+    savePermission({ access: { ...props.access, canOpenAddresses: isOn } });
 }
 </script>
 
@@ -73,11 +95,28 @@ function remove(position: number): void {
                     />
                 </li>
             </template>
+            <template v-for="request in requests" :key="request.id">
+                <ProfileAddressRequest :request="request" />
+            </template>
         </ul>
-        <template v-if="access.addresses.length === 0">
+        <template v-if="access.addresses.length === 0 && requests.length === 0">
             <p class="text-small text-text-3">{{ translate("profiles.frontend.profile_addresses.none") }}</p>
         </template>
-        <ProfileEntry :label="translate('profiles.frontend.profile_addresses.add')" :fields="FIELDS" @add="add" />
+        <ProfileEntry
+            :label="translate('profiles.frontend.profile_addresses.add')"
+            :fields="FIELDS"
+            :spread="spread"
+            @add="add"
+        />
         <ProfileError :text="error" />
+        <SettingLine :label="translate('profiles.frontend.profile_addresses.can_open')" class="-mx-2">
+            <Toggle
+                :label="translate('profiles.frontend.profile_addresses.can_open')"
+                :model-value="access.canOpenAddresses"
+                data-profile-open-addresses
+                @update:model-value="flipPermission"
+            />
+        </SettingLine>
+        <ProfileError :text="permissionError" />
     </div>
 </template>

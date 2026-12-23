@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
@@ -17,8 +18,10 @@ use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Contracts\HiddenProfile;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Profiles\Models\AddressRequest;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Support\AddressRequestReader;
 use Domain\Profiles\Support\HoldingProfiles;
 use Override;
 
@@ -32,7 +35,11 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi, DomainApi
      */
     use AccessesResources;
 
-    public function __construct(private CommandBus $commands, private HoldingProfiles $profiles) {}
+    public function __construct(
+        private CommandBus $commands,
+        private HoldingProfiles $profiles,
+        private AddressRequestReader $addressRequests,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -58,6 +65,17 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi, DomainApi
         return Profile::query()->forAgent($actorId)->option()
             ->map(static fn (Profile $profile): array => $profile->access->grantedValues($key, $journalTool))
             ->getOrElse([]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function addressRequestsFor(Actor $viewer, array $requestIds): array
+    {
+        $requests = AddressRequest::query()->findMany($requestIds);
+
+        return array_column($this->addressRequests->read($viewer, $requests), null, 'id');
     }
 
     /**

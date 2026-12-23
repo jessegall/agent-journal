@@ -36,28 +36,57 @@ final class ProfileRefused extends DomainRefusal
     }
 
     /**
-     * Refuses anyone but a user to change which addresses a profile may reach, with where the user does it.
+     * Refuses anyone but a user to close an address of a profile, with where the user does it.
      *
      * @param  string  $name
-     * @param  list<string>  $addresses  those that were requested
+     * @param  list<string>  $addresses  those that would close
      * @return self
      */
     public static function addressesOfUser(string $name, array $addresses): self
     {
-        $requested = implode(', ', $addresses);
+        $closed = implode(', ', $addresses);
 
         return new self(
             'profile.addresses_of_user',
             __('profiles.refused.addresses_of_user', [
                 'name' => $name,
-                'addresses' => $requested,
+                'addresses' => $closed,
             ]),
             'access.addresses',
         );
     }
 
     /**
-     * Refuses anyone but a user to put a working agent on a profile that may reach addresses.
+     * Refuses anyone but a user to let the agents of a profile open addresses.
+     */
+    public static function addressPermissionOfUser(string $name): self
+    {
+        return new self(
+            'profile.address_permission_of_user',
+            __('profiles.refused.address_permission_of_user', ['name' => $name]),
+            'access.canOpenAddresses',
+        );
+    }
+
+    /**
+     * Refuses a request for addresses without the reason a user decides by.
+     *
+     * @param  list<string>  $addresses  those that were requested
+     * @return self
+     */
+    public static function addressesWithoutReason(array $addresses): self
+    {
+        $requested = implode(', ', $addresses);
+
+        return new self(
+            'profile.addresses_without_reason',
+            __('profiles.refused.addresses_without_reason', ['addresses' => $requested]),
+            'reason',
+        );
+    }
+
+    /**
+     * Refuses anyone but a user to put a working agent on a profile that may reach or open addresses.
      */
     public static function movedByAgent(string $name): self
     {

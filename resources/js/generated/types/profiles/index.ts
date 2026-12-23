@@ -1,4 +1,26 @@
-import { ToolType, PageActionData, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ReaderStateData, Icon, IconStatus, MenuReferenceData, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { PageActionData, ToolType, CreationFormData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ReaderStateData, Icon, IconStatus, MenuReferenceData, RecordReaderData, PagePanelData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+export type AddressRequestData = {
+readonly id: string,
+readonly profileName: string,
+readonly requesterName: string,
+readonly addresses: string[],
+readonly reason: string,
+readonly allow: PageActionData | null,
+readonly deny: PageActionData | null,
+};
+export type AddressRequestResource = {
+readonly id: string,
+readonly profileId: string,
+readonly actorId: string,
+readonly joinedActorIds: string[],
+readonly addresses: ProfileAddressData[],
+readonly reason: string,
+readonly status: AddressRequestStatus,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly profile: ProfileResource | null,
+};
+export type AddressRequestStatus = 'waiting' | 'allowed' | 'refused';
 export type AgentProfileResource = {
 readonly id: string,
 readonly profileId: string,
@@ -45,6 +67,7 @@ readonly canDispatchSubagents: boolean,
 readonly canDispatchNativeSubagents: boolean,
 readonly grants: Record<string, string[]>,
 readonly addresses: ProfileAddressData[],
+readonly canOpenAddresses: boolean,
 };
 export type ProfileActionsData = {
 readonly actions: PageActionData[],
@@ -134,6 +157,7 @@ readonly top: ProfileTopData,
 readonly agent: ProfileAgentData,
 readonly image: ProfileImageData,
 readonly access: ProfileAccessData,
+readonly addressRequests: AddressRequestData[],
 readonly choices: ProfileAccessChoicesData,
 readonly requirements: ProfileRequirementData[],
 readonly isEditable: boolean,
@@ -207,6 +231,7 @@ readonly effort: string,
 readonly excludedInstructions: string[],
 readonly toolkitImageId: string | null,
 readonly agents: AgentProfileResource[] | null,
+readonly waitingAddressRequests: AddressRequestResource[] | null,
 };
 export type ProfileShowPage = {
 reader: RecordReaderData,
@@ -268,6 +293,10 @@ detail: ListDetailData | null,
 selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type RequestAddressesData = {
+readonly addresses: ProfileAddressData[],
+readonly reason: string,
 };
 export type SwitchProfileInstructionData = {
 readonly instructionKey: string,

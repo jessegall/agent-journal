@@ -84,6 +84,14 @@ final class ProfileSchema
     }
 
     /**
+     * Why the agent needs an address of the access, as the argument of a tool.
+     */
+    public static function reason(JsonSchema $schema): StringType
+    {
+        return $schema->string()->description(__('profiles.mcp.schema.reason.description'));
+    }
+
+    /**
      * One address with its port, as part of the access.
      */
     private static function address(JsonSchema $schema): ObjectType

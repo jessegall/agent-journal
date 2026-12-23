@@ -15,6 +15,7 @@ function accessWith(journal: boolean, native: boolean) {
         folders: [],
         grants: {},
         addresses: [],
+        canOpenAddresses: false,
         canDispatchSubagents: journal,
         canDispatchNativeSubagents: native,
     };

@@ -36,6 +36,17 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->assertSame('sonnet', $changed->model);
     }
 
+    public function test_a_user_lets_the_agents_open_addresses(): void
+    {
+        $profile = $this->seeded();
+
+        $this->assertFalse($this->reread($profile)->access->canOpenAddresses);
+
+        $this->change($profile, ['access' => ['canOpenAddresses' => true]])->assertSessionHasNoErrors();
+
+        $this->assertTrue($this->reread($profile)->access->canOpenAddresses);
+    }
+
     public function test_a_new_brief_is_saved_and_a_blank_one_is_refused(): void
     {
         $profile = $this->seeded();

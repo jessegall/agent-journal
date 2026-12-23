@@ -1,13 +1,22 @@
 # Addresses you may reach
 
 In a cluster your container reaches the web alone, over HTTPS. Any other address and port is closed, such as SSH on a
-server, unless a user opened it for your profile. `profiles_index` gives the `addresses` of each profile.
+server, unless it is open for your profile. `profiles_index` gives of each profile the `addresses` that are open, the
+`waitingAddresses` that were requested, and `canOpenAddresses`: whether its agents open addresses themselves.
 
-Does your work need one that is closed? Stop at the first yes.
+{{ profile.address_permission }}
+
+Does your work need an address that is closed? Stop at the first yes.
 
 1. Does another profile have it? Start a subagent on that profile with `agents_dispatch`.
-2. Otherwise tell your user what to add: the address, the port and why. They add it in the journal under Profiles, the name
-   of your profile, Access, May reach. It holds from your next turn on.
+2. Does your profile come with the journal, such as Coordinator? It cannot change. Make one with `profiles_create`, with
+   the address and its port in `access.addresses` and why you need it in `reason`. Start a subagent on it once the
+   address is open.
+3. Otherwise add the address and its port to `access.addresses` of your profile with `profiles_update`, and why you need
+   it in `reason`.
 
-Only a user opens an address, so `profiles_create` and `profiles_update` refuse it from you. A private address stays closed
-for everyone.
+With the permission the address opens at once. Without it your user gets a card in the chat with Allow and Deny. Request
+it once and go on with other work: the journal starts you again when they chose.
+
+An open address holds from your next turn on, and for a new subagent at once. Only a user gives a profile the permission.
+A private address stays closed for everyone.

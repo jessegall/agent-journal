@@ -21,8 +21,10 @@ use Domain\Instructions\InstructionsDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\AllowAddressRequest\AllowAddressRequestCommand;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\DeleteProfile\DeleteProfileCommand;
+use Domain\Profiles\Commands\DenyAddressRequest\DenyAddressRequestCommand;
 use Domain\Profiles\Commands\DuplicateProfile\DuplicateProfileCommand;
 use Domain\Profiles\Commands\RemoveShippedProfile\RemoveShippedProfileCommand;
 use Domain\Profiles\Commands\SwitchProfileInstruction\SwitchProfileInstructionCommand;
@@ -35,6 +37,7 @@ use Domain\Profiles\Http\Pages\ProfileAgentsPage;
 use Domain\Profiles\Http\Pages\ProfileNewPage;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Http\Pages\ProfilesIndexPage;
+use Domain\Profiles\Instructions\AddressPermissionPlaceholder;
 use Domain\Profiles\Instructions\ProfileBriefSource;
 use Domain\Profiles\Instructions\ProfileInstructionAudience;
 use Domain\Profiles\Instructions\ProfileInstructionFilter;
@@ -47,6 +50,7 @@ use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\DeleteProfileTool;
 use Domain\Profiles\Mcp\Tools\IndexProfilesTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
+use Domain\Profiles\Models\AddressRequest;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\States\ProfileRootState;
@@ -64,7 +68,10 @@ use Override;
  */
 #[Publishes(ProfileUpdated::class, ProfileHiddenValuesUpdated::class, ProfileAgentAdded::class)]
 #[Registers(
-    models: ['profile' => Profile::class],
+    models: [
+        'profile' => Profile::class,
+        'address_request' => AddressRequest::class,
+    ],
     commands: [
         WriteShippedProfileCommand::class,
         RemoveShippedProfileCommand::class,
@@ -75,6 +82,8 @@ use Override;
         DuplicateProfileCommand::class,
         AddProfileAgentCommand::class,
         AddHiddenProfileAgentCommand::class,
+        AllowAddressRequestCommand::class,
+        DenyAddressRequestCommand::class,
     ],
     tools: [
         IndexProfilesTool::class,
@@ -91,6 +100,7 @@ use Override;
         ProfileBriefSource::class,
         ProfileAddressExtension::class,
         ProfileDockerAccess::class,
+        AddressPermissionPlaceholder::class,
         ProfileNamePlaceholder::class,
         ProfileToolsPlaceholder::class,
         HiddenProfileAgentSource::class,

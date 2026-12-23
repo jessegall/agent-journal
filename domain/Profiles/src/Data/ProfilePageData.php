@@ -20,6 +20,7 @@ final class ProfilePageData extends JournalData
      * @param  ProfileAgentData  $agent
      * @param  ProfileImageData  $image
      * @param  ProfileAccessData  $access
+     * @param  list<AddressRequestData>  $addressRequests  the addresses agents requested that wait for a user
      * @param  ProfileAccessChoicesData  $choices
      * @param  list<ProfileRequirementData>  $requirements
      * @param  bool  $isEditable
@@ -31,6 +32,8 @@ final class ProfilePageData extends JournalData
         public readonly ProfileAgentData $agent,
         public readonly ProfileImageData $image,
         public readonly ProfileAccessData $access,
+        #[DataCollectionOf(AddressRequestData::class)]
+        public readonly array $addressRequests,
         public readonly ProfileAccessChoicesData $choices,
         #[DataCollectionOf(ProfileRequirementData::class)]
         public readonly array $requirements,

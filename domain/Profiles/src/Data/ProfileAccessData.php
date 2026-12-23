@@ -35,7 +35,8 @@ final class ProfileAccessData extends JournalData
      * @param  bool  $canDispatchSubagents  whether its agents may start a subagent of the journal
      * @param  bool  $canDispatchNativeSubagents  whether its agents may start a subagent of their own driver, which needs the journal's too
      * @param  array<string, list<string>>  $grants  what it may use of other parts of the journal, by the key of the grant
-     * @param  list<ProfileAddressData>  $addresses  what it may reach besides the web, which only a user changes
+     * @param  list<ProfileAddressData>  $addresses  what it may reach besides the web
+     * @param  bool  $canOpenAddresses  whether its agents may open addresses for profiles, which only a user turns on
      */
     public function __construct(
         public readonly array $tools = [],
@@ -49,6 +50,7 @@ final class ProfileAccessData extends JournalData
         public readonly array $grants = [],
         #[DataCollectionOf(ProfileAddressData::class)]
         public readonly array $addresses = [],
+        public readonly bool $canOpenAddresses = false,
     ) {}
 
     /**
@@ -71,13 +73,34 @@ final class ProfileAccessData extends JournalData
     }
 
     /**
+     * The same access, opening addresses only when the other one does.
+     */
+    public function withAddressPermissionOf(self $other): self
+    {
+        return clone ($this, ['canOpenAddresses' => $other->canOpenAddresses]);
+    }
+
+    /**
+     * The same access with these addresses added to its own.
+     *
+     * @param  list<ProfileAddressData>  $addresses
+     * @return self
+     */
+    public function withAddedAddresses(array $addresses): self
+    {
+        $added = ProfileAddressData::without($addresses, $this->addresses);
+
+        return clone ($this, ['addresses' => [...$this->addresses, ...$added]]);
+    }
+
+    /**
      * Each address with its port, such as 203.0.113.7:22.
      *
      * @return list<string>
      */
     public function addressLabels(): array
     {
-        return array_map(static fn (ProfileAddressData $address): string => $address->label(), $this->addresses);
+        return ProfileAddressData::labelsOf($this->addresses);
     }
 
     /**

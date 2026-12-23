@@ -6,6 +6,7 @@ namespace Domain\Profiles\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Models;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Data\DataCollection;
@@ -38,12 +39,15 @@ use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileActionsData;
+use Domain\Profiles\Data\ProfileAddressData;
 use Domain\Profiles\Data\ProfileListItemData;
 use Domain\Profiles\Data\ProfileReaderData;
 use Domain\Profiles\Data\ProfileRequirementData;
+use Domain\Profiles\Data\RequestAddressesData;
 use Domain\Profiles\Data\SwitchProfileInstructionData;
 use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Dto\CreateHiddenProfileData;
+use Domain\Profiles\Events\ProfileAddressesOpened;
 use Domain\Profiles\Events\ProfileAgentAdded;
 use Domain\Profiles\Events\ProfileCreated;
 use Domain\Profiles\Events\ProfileDeleted;
@@ -55,6 +59,7 @@ use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Models\Concerns\Api\ProfileRelationApi;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Support\AddressPermission;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -63,6 +68,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
+use Spatie\LaravelData\Optional;
 
 /**
  * The settings an agent starts with: which driver, model and effort it runs on, and the brief it starts from. The root of the Profiles domain.
@@ -91,6 +97,7 @@ use Override;
  * @property-read Collection<int, AgentProfile> $agents
  * @property-read int|null $agents_count
  * @property-read Models\Actor|null $textActor
+ * @property-read Collection<int, AddressRequest> $waitingAddressRequests
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
@@ -111,6 +118,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> pickingImage(string $imageId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withWaitingAddresses()
  *
  * @mixin \Eloquent
  */
@@ -191,6 +199,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
 
         $profile->fillFromData($data, self::columnValueOf(...));
 
+        $profile->keepAddressPermission($actor, ProfileAccessData::from());
         $profile->keepAddresses($actor, ProfileAccessData::from());
         $profile->setActor($actor);
         $profile->saveWhenValid();
@@ -282,6 +291,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         $access = $this->access;
 
         $this->fillFromData($data, self::columnValueOf(...));
+        $this->keepAddressPermission($actor, $access);
         $this->keepAddresses($actor, $access);
 
         if (! $changesGrants) {
@@ -291,6 +301,61 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         $this->saveWhenValid();
 
         $this->raise(new ProfileUpdated($this->id, $this->number));
+    }
+
+    /**
+     * Requests those of the addresses the profile does not have yet, for which a user decides by the reason; one that
+     * waits already gets the agent added to it.
+     *
+     * @param  Actor  $actor
+     * @param  CreateProfileData|UpdateProfileData  $data  what the agent gave for the profile
+     * @param  Option<string>  $reason
+     */
+    public function requestAddresses(
+        Actor $actor,
+        CreateProfileData|UpdateProfileData $data,
+        Option $reason = new None(),
+    ): void {
+        $given = $data->access instanceof Optional ? [] : $data->access->addresses;
+        $requested = ProfileAddressData::without($given, $this->access->addresses);
+
+        foreach ($this->allWaitingAddressRequests() as $waiting) {
+            $left = ProfileAddressData::without($requested, $waiting->addresses->items());
+
+            if (count($left) < count($requested)) {
+                $waiting->addActor($actor);
+            }
+
+            $requested = $left;
+        }
+
+        if ($requested !== []) {
+            $this->createRequestOf($actor, $requested, $reason);
+        }
+    }
+
+    /**
+     * Ends the requests for addresses a user has opened by hand meanwhile.
+     */
+    public function endOpenedRequests(): void
+    {
+        foreach ($this->allWaitingAddressRequests() as $waiting) {
+            $waiting->endWhenOpen($this->access);
+        }
+    }
+
+    /**
+     * Lets the agents of the profile reach the addresses too.
+     *
+     * @param  list<ProfileAddressData>  $addresses
+     */
+    public function openAddresses(array $addresses): void
+    {
+        $this->access = $this->access->withAddedAddresses($addresses);
+
+        $this->save();
+
+        $this->raise(new ProfileAddressesOpened($this->id, $this->number));
     }
 
     /**
@@ -389,6 +454,16 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
+     * The requests for addresses a user still has to decide, oldest first.
+     *
+     * @return HasMany<AddressRequest, $this>
+     */
+    public function waitingAddressRequests(): HasMany
+    {
+        return $this->hasMany(AddressRequest::class)->chaperone()->waiting()->oldestFirst();
+    }
+
+    /**
      * The text actor of the profile.
      *
      * @return BelongsTo<Models\Actor, $this>
@@ -406,6 +481,18 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     public function excludes(string $key): bool
     {
         return in_array($key, $this->excluded_instructions, true);
+    }
+
+    /**
+     * Whether the actor decides what the profile may reach: an owner of the journal, or the user who made the profile.
+     */
+    public function isManagedBy(Actor $actor): bool
+    {
+        if (! new UserActorType()->includes($actor)) {
+            return false;
+        }
+
+        return $this->actor_id === $actor->actorId() || app(JournalOwners::class)->includes($actor);
     }
 
     /**
@@ -479,7 +566,11 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
             excludedInstructions: $this->excluded_instructions,
         );
 
-        return self::create($actor, $data);
+        $copy = self::create($actor, $data);
+
+        $copy->requestAddresses($actor, $data);
+
+        return $copy;
     }
 
     /**
@@ -550,11 +641,12 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * Refuses anyone but a user to put a working agent on a profile with addresses, so no agent opens them for itself.
+     * Refuses anyone but a user to put a working agent on a profile that may reach or open addresses, so no agent gives
+     * itself more than it has.
      */
     private function assertOpenedByUser(Actor $actor): void
     {
-        if ($this->access->addresses !== [] && ! new UserActorType()->includes($actor)) {
+        if ($this->hasAddressAccess() && ! new UserActorType()->includes($actor)) {
             throw ProfileRefused::movedByAgent($this->name);
         }
     }
@@ -590,14 +682,31 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * Refuses addresses other than those the profile had, which only a user changes.
+     * Refuses a shorter list of the addresses the profile had, as only a user closes one. A list with a new address in it
+     * is a request for that one, and an empty list is the same as none.
      */
     private function assertAddressesKept(ProfileAccessData $before): void
     {
-        $requested = $this->access->addressLabels();
+        $given = $this->access->addresses;
 
-        if ($requested !== [] && $requested !== $before->addressLabels()) {
-            throw ProfileRefused::addressesOfUser($this->name, $requested);
+        if ($given === [] || ProfileAddressData::without($given, $before->addresses) !== []) {
+            return;
+        }
+
+        $closed = ProfileAddressData::without($before->addresses, $given);
+
+        if ($closed !== []) {
+            throw ProfileRefused::addressesOfUser($this->name, ProfileAddressData::labelsOf($closed));
+        }
+    }
+
+    /**
+     * Refuses to let the agents of the profile open addresses when a user did not turn that on.
+     */
+    private function assertPermissionKept(ProfileAccessData $before): void
+    {
+        if ($this->access->canOpenAddresses && ! $before->canOpenAddresses) {
+            throw ProfileRefused::addressPermissionOfUser($this->name);
         }
     }
 
@@ -614,6 +723,14 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     // ----------[ Internals ]----------
 
     /**
+     * Whether its agents may reach more than the web, or open addresses themselves.
+     */
+    private function hasAddressAccess(): bool
+    {
+        return $this->access->addresses !== [] || $this->access->canOpenAddresses;
+    }
+
+    /**
      * The value a column takes: a blank image leaves the profile on the bare agent image; none for every
      * other value, which is taken as given.
      */
@@ -627,17 +744,46 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * Keeps the addresses the profile may reach as a user set them, whoever else changes it; other ones are refused.
+     * Keeps whether the agents of the profile open addresses as it was, for anyone but a user.
+     */
+    private function keepAddressPermission(Actor $actor, ProfileAccessData $before): void
+    {
+        if (new UserActorType()->includes($actor)) {
+            return;
+        }
+
+        $this->assertPermissionKept($before);
+
+        $this->access = $this->access->withAddressPermissionOf($before);
+    }
+
+    /**
+     * Keeps the addresses as they were for anyone who may not open them.
      */
     private function keepAddresses(Actor $actor, ProfileAccessData $before): void
     {
-        if (new UserActorType()->includes($actor)) {
+        if (app(AddressPermission::class)->includes($actor)) {
             return;
         }
 
         $this->assertAddressesKept($before);
 
         $this->access = $this->access->withAddressesOf($before);
+    }
+
+    /**
+     * Makes a request for the addresses; refused without a reason.
+     *
+     * @param  Actor  $actor
+     * @param  list<ProfileAddressData>  $addresses
+     * @param  Option<string>  $reason
+     */
+    private function createRequestOf(Actor $actor, array $addresses, Option $reason = new None()): void
+    {
+        $labels = ProfileAddressData::labelsOf($addresses);
+        $given = $reason->getOrThrow(ProfileRefused::addressesWithoutReason($labels));
+
+        AddressRequest::create($this, $actor, RequestAddressesData::new($addresses, $given));
     }
 
     /**
@@ -708,6 +854,17 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     protected function pickingImage(Builder $query, string $imageId): void
     {
         $query->where('toolkit_image_id', $imageId);
+    }
+
+    /**
+     * Reads the requests for addresses that still wait along with each profile.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withWaitingAddresses(Builder $query): void
+    {
+        $query->with('waitingAddressRequests');
     }
 
     /**

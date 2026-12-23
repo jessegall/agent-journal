@@ -24,7 +24,10 @@ final class IndexProfilesTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        return Profile::query()->offered()->newestNumberFirst();
+        return Profile::query()
+            ->withWaitingAddresses()
+            ->offered()
+            ->newestNumberFirst();
     }
 
     #[Override]
@@ -35,7 +38,9 @@ final class IndexProfilesTool extends IndexTool
             'brief' => $record->brief,
             'canDispatchSubagents' => $record->access->canDispatchSubagents,
             'canDispatchNativeSubagents' => $record->access->canDispatchNativeSubagents,
+            'canOpenAddresses' => $record->access->canOpenAddresses,
             'addresses' => $record->access->addressLabels(),
+            'waitingAddresses' => $record->waitingAddressRequests->flatMap->addressLabels()->all(),
         ];
     }
 
