@@ -446,7 +446,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
         $first = $this->newActor();
-        $second = $this->newActor();
+        $second = $this->agentActor();
         $asking = $inboxes->create(label: 'Tests', members: [$agent, $first]);
         $other = $inboxes->create(label: 'Docs', members: [$agent, $second]);
         $question = $this->asActor($first, static fn () => $inboxes->send($asking->id, 'Do the tests pass?'));

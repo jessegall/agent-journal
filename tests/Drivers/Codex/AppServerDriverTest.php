@@ -284,6 +284,9 @@ final class AppServerDriverTest extends EngineTestCase
 
             #[Override]
             public function forget(RunOrigin $origin): void {}
+
+            #[Override]
+            public function withdraw(RunOrigin $origin): void {}
         };
         $collector = new TurnCollector();
         $prompts = [

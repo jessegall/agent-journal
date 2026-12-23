@@ -51,6 +51,9 @@ export type ChooseProjectTransferData = {
 readonly path: string,
 readonly isChosen: boolean,
 };
+export type CloneProjectRepositoryData = {
+readonly branch: string,
+};
 export type ConnectProjectFolderData = {
 readonly folder: string,
 };
@@ -226,6 +229,7 @@ readonly status: FolderWorkStatus,
 readonly isStopped: boolean,
 readonly exitCode: number | null,
 readonly input: string | null,
+readonly folderMissing: boolean,
 };
 export type FolderWorkStatus = 'waiting' | 'running' | 'ended' | 'not_run' | 'unknown';
 export type GitFolder = {
@@ -474,7 +478,6 @@ readonly diskLabel: string,
 readonly disk: string,
 readonly folders: DockerFolderData[],
 readonly emptyNotice: string,
-readonly switchAction: PageActionData,
 };
 export type ProjectDockerFolder = {
 readonly root: string,

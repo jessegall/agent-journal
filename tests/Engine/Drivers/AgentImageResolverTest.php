@@ -4,12 +4,16 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Drivers;
 
+use App\Drivers\AgentContainer;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Contracts\LockedFileSource;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -28,6 +32,8 @@ use Tests\Support\EngineTestCase;
 final class AgentImageResolverTest extends EngineTestCase
 {
     private SeenDocker $docker;
+
+    private Actor $agent;
 
     public function test_with_no_source_offering_a_new_start_runs_on_the_provider_image(): void
     {
@@ -52,49 +58,99 @@ final class AgentImageResolverTest extends EngineTestCase
         $this->assertThrows(fn () => $this->resolve(), DriverStartRefused::class);
     }
 
-    public function test_a_session_pinned_to_drivers_no_source_offers_for_is_refused(): void
+    public function test_a_session_without_a_selection_can_take_a_built_image(): void
     {
-        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-1')));
+        $previous = $this->resolve();
+        FirstImageSource::$offer = $this->selected('selection-new');
 
-        $this->assertThrows(fn () => $this->resolve(AgentSession::query()->option()), DriverStartRefused::class);
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($previous));
+
+        $this->assertSame('selection-new', $this->resolve(AgentSession::query()->option())->selectionDigest->get());
     }
 
-    public function test_a_session_whose_image_docker_lost_gets_the_image_of_a_fresh_start(): void
+    public function test_a_session_uses_the_built_default_when_its_profile_choice_is_cleared(): void
+    {
+        $default = $this->resolve();
+        $previous = $this->selected('selection-old');
+
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($previous));
+
+        $this->assertSame($default->imageDigest, $this->resolve(AgentSession::query()->option())->imageDigest);
+    }
+
+    public function test_a_session_without_a_profile_image_takes_a_replaced_default_build(): void
+    {
+        $previous = $this->resolve();
+        $original = $this->docker->builtImages[0]->name();
+
+        $this->docker->heldImages['saved-default'] = $previous->imageDigest;
+        unset($this->docker->heldImages[$original]);
+
+        $current = $this->resolve();
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($previous));
+
+        $this->assertNotSame($previous->imageDigest, $current->imageDigest);
+        $this->assertSame($current->imageDigest, $this->resolve(AgentSession::query()->option())->imageDigest);
+    }
+
+    public function test_a_session_whose_image_docker_lost_is_refused(): void
     {
         $lost = $this->selected('selection-old');
 
         $this->docker->heldImages = [];
 
-        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($lost));
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($lost));
 
-        $this->assertTrue($this->resolve(AgentSession::query()->option())->selectionDigest->isEmpty());
-
-        FirstImageSource::$keepsPins = true;
         FirstImageSource::$offer = $this->selected('selection-new');
 
-        $this->docker->heldImages = [];
-
-        $this->assertSame('selection-new', $this->resolve(AgentSession::query()->option())->selectionDigest->get());
+        $this->assertThrows(fn () => $this->resolve(AgentSession::query()->option()), DriverStartRefused::class);
     }
 
     public function test_a_session_with_no_pin_runs_on_the_provider_image_whatever_a_source_offers(): void
     {
         FirstImageSource::$offer = $this->selected('selection-1');
 
-        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', None::create());
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', None::create());
 
         $this->assertTrue($this->resolve(AgentSession::query()->option())->selectionDigest->isEmpty());
     }
 
-    public function test_a_resumed_session_keeps_its_image_while_a_fresh_one_gets_the_new_offer(): void
+    public function test_a_resumed_session_waits_for_the_container_to_stop_before_taking_the_new_offer(): void
     {
         FirstImageSource::$keepsPins = true;
         FirstImageSource::$offer = $this->selected('selection-new');
 
-        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-old')));
+        $previous = $this->selected('selection-old');
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($previous));
+
+        $name = new AgentContainer($this->agent->actorId())->name();
+        $container = $this->docker->startContainer(new ContainerStart('sha256:selection-old', $name, []));
 
         $this->assertSame('selection-old', $this->resolve(AgentSession::query()->option())->selectionDigest->get());
-        $this->assertSame('selection-new', $this->resolve()->selectionDigest->get());
+        $this->assertSame([], $this->docker->removedContainers);
+
+        $this->docker->endContainer($container->name);
+
+        $this->assertSame('selection-new', $this->resolve(AgentSession::query()->option())->selectionDigest->get());
+        $this->assertSame('session-1', AgentSession::query()->sole()->provider_session_id);
+    }
+
+    public function test_a_session_stays_on_its_old_image_when_the_driver_version_differs(): void
+    {
+        FirstImageSource::$keepsPins = true;
+        FirstImageSource::$offer = $this->selected('selection-new');
+        $previous = $this->selected('selection-old');
+
+        $this->recordSession($this->agent, StreamJsonDriver::class, 'session-1', new Some($previous));
+
+        $this->docker->containerOutputs = ["2.1.1 (Claude Code)\n", "2.1.0 (Claude Code)\n"];
+
+        $receipt = $this->resolve(AgentSession::query()->option());
+
+        $this->assertSame('selection-old', $receipt->selectionDigest->get());
+        $this->assertSame(ImageResumeBlock::VersionChanged, $receipt->resumeBlock);
+        $this->assertCount(2, $this->docker->startedContainers);
+        $this->assertCount(2, $this->docker->removedContainers);
     }
 
     /**
@@ -114,11 +170,14 @@ final class AgentImageResolverTest extends EngineTestCase
     {
         parent::setUp();
 
+        $this->agent = $this->actor();
+
         FirstImageSource::$offer = null;
         FirstImageSource::$keepsPins = false;
         SecondImageSource::$offer = null;
 
         $this->docker = new SeenDocker();
+        $this->docker->output = "2.1.0 (Claude Code)\n";
 
         $this->app->instance(DockerService::class, $this->docker);
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
@@ -134,7 +193,7 @@ final class AgentImageResolverTest extends EngineTestCase
     {
         $claude = $this->app->make(AccountProviderRegistry::class)->of('claude');
 
-        return $this->app->make(AgentImageResolver::class)->resolve($this->actor(), $claude, $session);
+        return $this->app->make(AgentImageResolver::class)->resolve($this->agent, $claude, $session);
     }
 
     /**

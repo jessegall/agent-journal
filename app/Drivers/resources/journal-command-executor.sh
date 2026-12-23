@@ -1,21 +1,24 @@
 #!/bin/sh
-# Runs one command of a shell line the journal rewrote; a sender beside it notifies the journal when it started and stopped.
+# Runs one command of a shell line the journal rewrote and notes when it started and stopped, for the journal.
 #   journal-command-executor [--detach | --unreported] <segment id> <program> [arguments...]
 #   (JOURNAL_TOKEN in the environment; with --unreported the caller reports the start and the end, and the command never
 #   sees the token)
 # A token such as [[secret:01j...]] in an argument is filled in with the value of the secret. What the command prints
 # shows the token again, also for the secrets of the rest of the line, which JOURNAL_LINE_SECRETS names; the output of a segment
 # that pipes on, with JOURNAL_LINE_PIPED, goes to the next one as it is. With JOURNAL_LINE_LITERAL no token is filled in.
-# The command and all it starts get the id as JOURNAL_SEGMENT, by which the journal finds what a stopped command left.
+# The command and all it starts get the id as JOURNAL_SEGMENT, by which the journal finds what a stopped command left; the
+# journal's docker gives it to what they start in a container too. JOURNAL_COMMANDS_FOLDER holds a file for each command
+# that ran, by which the journal knows whose marks are its own.
 set -u
 
 SEGMENT_ID=
 SECRETS_FOLDER=
 IS_PIPED=${JOURNAL_LINE_PIPED:-no}
+LINE_FOLDER=
 
 main() {
     local segment code secrets=${JOURNAL_LINE_SECRETS:-} filled is_reported=yes code_file=${JOURNAL_CODE_FILE:-}
-    local is_literal=${JOURNAL_LINE_LITERAL:-no}
+    local is_literal=${JOURNAL_LINE_LITERAL:-no} line="${JOURNAL_LINE:-}"
     if [ "$1" = --detach ]; then
         shift
         detach_session "$@"
@@ -24,12 +27,15 @@ main() {
         shift
         is_reported=no
     fi
-    unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED JOURNAL_LINE_LITERAL JOURNAL_CODE_FILE
+    unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED JOURNAL_LINE_LITERAL JOURNAL_LINE JOURNAL_CODE_FILE
     segment=$1
     SEGMENT_ID=$1
     shift
+    leave_file
+    add_programs
     [ "$is_literal" = yes ] || secrets="$secrets $(tokens_in "$@")"
-    if [ -n "$(printf '%s' "$secrets" | tr -d ' ')" ]; then
+    # Whether it names a secret: something is left behind its leading spaces.
+    if [ -n "${secrets#"${secrets%%[! ]*}"}" ]; then
         trap 'rm -rf "$SECRETS_FOLDER"' EXIT
         trap 'exit 130' INT HUP TERM
         if read_secrets "$secrets" "$segment"; then
@@ -46,7 +52,16 @@ main() {
         fi
     fi
     exec 4>&1
-    if [ "$is_reported" = yes ]; then
+    LINE_FOLDER=${TMPDIR:-/tmp}/journal-line-$line
+    if [ "$is_reported" = yes ] && join_line "$line"; then
+        execute_command "$@"
+        code=$?
+        # Once the shell of the line is gone, the reporter puts the folder aside, as it may for a segment in the background.
+        note "stop $SEGMENT_ID $$ $code" || {
+            LINE_FOLDER=$LINE_FOLDER.over
+            note "stop $SEGMENT_ID $$ $code"
+        }
+    elif [ "$is_reported" = yes ]; then
         code=$({ run_command "$@" | start_sender "$segment"; } 3>&1)
     else
         unset JOURNAL_TOKEN
@@ -55,6 +70,52 @@ main() {
     # For a process the code also stays in a file, which the journal reads when the report of the end did not reach it.
     [ -z "$code_file" ] || printf '%s\n' "${code:-130}" > "$code_file"
     exit "${code:-130}"
+}
+
+# Notes the start of this segment with those of its line, <id>.<process of its shell>; the first starts the line's reporter.
+# It fails without a line, as for a process, and where no note can be left: a sender then reports the start and the stop.
+#   join_line <line>
+join_line() {
+    local is_first=no
+    case "$1" in '' | *[!0-9A-Za-z.]*) return 1 ;; esac
+    if [ ! -d "$LINE_FOLDER" ] && mkdir -m 700 "$LINE_FOLDER" 2> /dev/null; then
+        is_first=yes
+    fi
+    note "start $SEGMENT_ID $$" || return 1
+    [ "$is_first" = no ] || start_reporter "${1##*.}"
+}
+
+# Adds a note to those of the line; one short line is written whole, also when two segments write at once.
+note() {
+    { printf '%s\n' "$1" >> "$LINE_FOLDER/notes"; } 2> /dev/null
+}
+
+# Starts the reporter in a session of its own, or else a process group, so it outlives a line that is ended with all it
+# started. It keeps nothing of the line open, so nothing that reads the output or holds a lock waits for it.
+start_reporter() (
+    unset JOURNAL_SEGMENT
+    cd / || return 0
+    exec 3>&- 4>&- 5>&- 6>&- 7>&- 8>&- 9>&- < /dev/null > /dev/null 2>&1
+    set -- sh "${0%/*}/journal-line-reporter" "$LINE_FOLDER" "$1"
+    if command -v setsid > /dev/null; then
+        setsid "$@" &
+    else
+        set -m
+        "$@" &
+    fi
+)
+
+# Leaves the file of the command. One that may not write there, such as in the sandbox of its driver, runs all the same;
+# a colon in the place of the true would end this script then.
+leave_file() {
+    [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] || true 2> /dev/null > "$JOURNAL_COMMANDS_FOLDER/$SEGMENT_ID" || return 0
+}
+
+# Puts the journal's docker before the machine's own on the path; where there is none, a script has to see that.
+add_programs() {
+    local folder="${JOURNAL_BUNDLE:-/usr/local/share/journal}/programs"
+    [ -x "$folder/docker" ] && command -v docker > /dev/null 2>&1 || return 0
+    case ":$PATH:" in *":$folder:"*) ;; *) PATH=$folder:$PATH ;; esac
 }
 
 # The id of each secret whose token stands in the arguments.
@@ -116,19 +177,33 @@ detach_session() {
     fi
 }
 
-# Runs the command as it was written, with the line's own output; its exit code goes to main first, then to the sender.
-run_command() {
-    local code
+# Runs the command as it was written, with the line's own output.
+execute_command() {
     if [ -z "$SECRETS_FOLDER" ]; then
         JOURNAL_SEGMENT=$SEGMENT_ID "$@" >&4 3>&- 4>&-
-        code=$?
     else
         run_masked "$@"
-        code=$?
     fi
+}
+
+# Runs the command for a sender; its exit code goes to main first, then to the sender.
+run_command() {
+    local code
+    execute_command "$@"
+    code=$?
+    [ -z "$code_file" ] || end_what_is_left > /dev/null 2>&1 3>&- 4>&-
     echo "$code" >&3
     echo "$code"
 }
+
+# Ends what a process left running, here and in containers, before its end is reported.
+end_what_is_left() (
+    JOURNAL_BUNDLE=${JOURNAL_BUNDLE:-/usr/local/share/journal}
+    [ -r "$JOURNAL_BUNDLE/lib/container-programs.sh" ] || return 0
+    . "$JOURNAL_BUNDLE/lib/end-programs.sh"
+    . "$JOURNAL_BUNDLE/lib/container-programs.sh"
+    end_until_gone "${JOURNAL_COMMANDS_FOLDER:-/nowhere}" "$SEGMENT_ID"
+)
 
 # Runs the command with its output through the mask, and ends once all of it was shown.
 run_masked() {

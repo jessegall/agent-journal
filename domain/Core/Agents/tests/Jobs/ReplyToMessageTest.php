@@ -10,11 +10,14 @@ use App\Drivers\DockerDriverLauncher;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
 use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
+use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Live\RecordsChanged;
 use Closure;
@@ -45,8 +48,12 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
+use RuntimeException;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Drivers\ContainerRecordedLauncher;
+use Tests\Engine\Fixtures\FirstImageSource;
+use Tests\Engine\Fixtures\ImageSourcesDomain;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\RecordedDriver;
 use ValueError;
@@ -71,6 +78,9 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     {
         parent::setUp();
 
+        FirstImageSource::$offer = null;
+        FirstImageSource::$keepsPins = false;
+
         $this->user = $this->actor();
 
         $data = CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada');
@@ -80,6 +90,73 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->inboxId = $this->domain(InboxesApi::class)
             ->create(label: 'Talk', members: [$this->user, $this->agent])
             ->id;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [ImageSourcesDomain::class];
+    }
+
+    #[DataProvider('resumeOutcomes')]
+    public function test_a_chat_resumes_after_an_image_change(bool $canResume): void
+    {
+        $this->letAgentReply(self::QUESTION, $this->driverShowing(self::RECORDING, self::QUESTION, ?));
+        $session = AgentSession::query()->sole();
+        $sessionId = $session->provider_session_id;
+        $previous = $session->driver_image->get();
+        $candidate = 'sha256:updated-agent-image';
+        $this->docker->heldImages['updated-agent-image'] = $candidate;
+        $this->docker->output = "2.1.0 (Claude Code)\n";
+
+        FirstImageSource::$offer = DriverImageData::from([
+            ...$previous->toArray(),
+            'imageDigest' => $candidate,
+        ]);
+
+        $name = new AgentContainer($this->agent->actorId())->name();
+        $this->docker->endContainer($name);
+
+        $this->letAgentReply(
+            self::RESUMED_QUESTION,
+            $this->driverResuming(...),
+            function () use ($canResume, $candidate, $name): void {
+                $image = $this->docker->inspectNamed($name)->get()->imageDigest;
+
+                if (! $canResume && $image->select($candidate)->isDefined()) {
+                    throw new RuntimeException('The driver could not resume.');
+                }
+            },
+        );
+
+        $kept = $session->refresh();
+        $receipt = $kept->driver_image->get();
+        $expectedImage = $canResume ? $candidate : $previous->imageDigest;
+
+        $this->assertSame($sessionId, $kept->provider_session_id);
+        $this->assertSame($expectedImage, $receipt->imageDigest);
+        $this->assertSame($expectedImage, $this->docker->inspectNamed($name)->get()->imageDigest->get());
+        $this->assertSame(['apple', 'apple'], $this->replies());
+        $this->assertCount($canResume ? 4 : 5, $this->docker->startedContainers);
+        $this->assertCount($canResume ? 3 : 4, $this->docker->removedContainers);
+        $this->assertSame($canResume ? ImageResumeBlock::None : ImageResumeBlock::ResumeFailed, $receipt->resumeBlock);
+
+        $first = $this->docker->startedContainers[0];
+        $new = $this->docker->startedContainers[3];
+        $this->assertEquals($first->mounts, $new->mounts);
+    }
+
+    /**
+     * Whether the new image accepts the saved session before the prompt is sent.
+     *
+     * @return array<string, array{bool}>
+     */
+    public static function resumeOutcomes(): array
+    {
+        return ['resumed' => [true], 'refused' => [false]];
     }
 
     public function test_a_chat_goes_from_its_message_to_the_reply_through_a_stop_and_a_restart_of_the_machine(): void
@@ -139,12 +216,12 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         $question = $this->asActor($this->agent, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
         $questionId = new Some($question->id);
-        $answer = $this->asActor($other, static fn () => $inboxes->send($sharedId, 'An apple.', $questionId));
+        $reply = $this->asActor($other, static fn () => $inboxes->send($sharedId, 'An apple.', $questionId));
         $job = Queue::pushed(ReplyToMessage::class)->last();
 
         Queue::swap($queue);
 
-        $text = $this->app->make(MessageTextWriter::class)->textsOf($sharedId, [$answer->id], $this->agent)->text;
+        $text = $this->app->make(MessageTextWriter::class)->textsOf($sharedId, [$reply->id], $this->agent)->text;
         $prompt = __('core.prompts.no_commands')."\n\n{$text}";
         $recording = $this->driverShowing(self::RECORDING, self::QUESTION, $prompt);
 
@@ -334,11 +411,11 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     public function test_an_answer_whose_driver_ends_halfway_stays_and_the_chat_says_so(): void
     {
         $lines = explode("\n", trim($this->recordingNamed(self::RECORDING)));
-        $unended = array_slice($lines, 0, -1);
+        $interrupted = array_slice($lines, 0, -1);
 
         Exceptions::fake();
 
-        $this->letAgentReply(self::QUESTION, $this->driverPlaying(implode("\n", $unended), self::QUESTION, ?));
+        $this->letAgentReply(self::QUESTION, $this->driverPlaying(implode("\n", $interrupted), self::QUESTION, ?));
 
         Exceptions::assertReported(TurnBrokenOff::class);
 
@@ -348,13 +425,13 @@ final class ReplyToMessageTest extends AgentContainerTestCase
     public function test_an_agent_that_answered_with_the_message_tool_gets_no_second_answer_from_its_closing_words(): void
     {
         $job = $this->sendMessage(self::QUESTION);
-        $answer = fn (): mixed => $this->asActor($this->agent, fn (): mixed => $this->dispatch(new CreateMessageCommand(
+        $reply = fn (): mixed => $this->asActor($this->agent, fn (): mixed => $this->dispatch(new CreateMessageCommand(
             $this->inboxId,
             CreateMessageData::new('My own answer.'),
             Some::create($job->messageId),
         )));
 
-        $this->runWith($job, $this->driverPlaying($this->recordingNamed(self::RECORDING), self::QUESTION, ?), $answer);
+        $this->runWith($job, $this->driverPlaying($this->recordingNamed(self::RECORDING), self::QUESTION, ?), $reply);
 
         $this->assertSame(['My own answer.'], $this->replies());
     }

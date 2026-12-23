@@ -41,12 +41,12 @@ final class RecordFailedStopTest extends AgentContainerTestCase
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
         $this->workingAgent();
 
-        $moved = $this->moveCommandToBackground(DriverRun::query()->sole()->id);
-        $waiting = $this->startProcess();
+        $running = $this->startProcess();
+        $waiting = $this->startProcess('npm run lint');
 
         $this->assertSame(ProcessStatus::Queued, $waiting->status);
 
-        $this->dispatch(new RecordFailedStopCommand($moved->id));
+        $this->dispatch(new RecordFailedStopCommand($running->id));
 
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
     }

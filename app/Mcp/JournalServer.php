@@ -28,6 +28,7 @@ final class JournalServer extends Server
         $this->name = __('core.mcp.journal_server.name');
         $this->instructions = __('core.mcp.journal_server.instructions');
 
+        $this->addMethod('tools/call', CallJournalTool::class);
         $this->addCapability(self::CAPABILITY_TOOLS.'.listChanged');
     }
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Drivers\Claude;
 
+use App\Drivers\Claude\Dto\ClaudeLogin;
 use App\Drivers\EscapeRemover;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
@@ -15,6 +16,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
+use SensitiveParameter;
 
 /**
  * Claude's login: claude setup-token, whose authorize address gives a code to paste back and which prints the token
@@ -403,6 +405,21 @@ final readonly class ClaudeAccountProvider extends AccountProvider
 
     /**
      * {@inheritDoc}
+     *
+     * A login that can be renewed holds a token of a few hours, which is no setup token.
+     */
+    #[Override]
+    public function setupTokenIn(#[SensitiveParameter] string $login): Option
+    {
+        $signIn = ClaudeLogin::from(json_decode($login, true));
+
+        return $signIn->accessToken()
+            ->filter(self::isSetupToken(...))
+            ->filterNot(static fn (): bool => $signIn->isRenewable());
+    }
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     public function sessionsPathInContainer(): string
@@ -417,6 +434,14 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function loginFilePathInContainer(): string
     {
         return '/home/agent/.claude/.credentials.json';
+    }
+
+    /**
+     * Whether the whole text is one setup token.
+     */
+    private static function isSetupToken(#[SensitiveParameter] string $text): bool
+    {
+        return preg_match(self::SETUP_TOKEN_PATTERN, $text, $match) === 1 && $match[0] === $text;
     }
 
     /**

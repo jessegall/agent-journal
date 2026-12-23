@@ -271,6 +271,18 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
         return isset($this->taskProgress);
     }
 
+    /**
+     * Whether every phase has tasks and all of them ended, at least one of them completed.
+     */
+    public function isDone(): bool
+    {
+        $progress = $this->taskProgress();
+
+        return $progress->done === $progress->total
+            && $this->phases()->whereDoesntHave('phaseTasks')->doesntExist()
+            && $this->firstTaskIn(TaskStatus::Completed)->isDefined();
+    }
+
     // ----------[ Getters ]----------
 
     /**

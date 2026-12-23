@@ -5,18 +5,21 @@
 set -eu
 
 DATABASE=journal_hooks_test
+UPLOADS=/tmp/journal-uploads-test
 
 main() {
     cd "$(git rev-parse --show-toplevel)"
     docker info > /dev/null 2>&1 || fail "This container has no Docker. Switch on Docker for the project first."
-    [ -d vendor ] || composer install --no-interaction
-    [ -d node_modules ] || npm ci
     [ -f .env ] || write_environment
     start_container journal-test-postgres 5432 -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_USER=journal \
         -e "POSTGRES_DB=$DATABASE" --tmpfs /var/lib/postgresql:rw \
         postgres:18-alpine -c fsync=off -c full_page_writes=off -c max_locks_per_transaction=512
     start_container journal-test-redis 6379 redis:8-alpine
     wait_for_postgres
+    # Composer starts the journal once it has the libraries, which reads the database: so that one runs by now.
+    [ -f vendor/autoload.php ] || composer install --no-interaction
+    [ -f node_modules/.package-lock.json ] || npm ci
+    grep -q '^APP_KEY=.' .env || php artisan key:generate --no-interaction
     echo "Ready. Test with: php vendor/bin/phpunit <path>"
 }
 
@@ -45,7 +48,8 @@ write_environment() {
     sed -e 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' -e 's/^DB_USERNAME=.*/DB_USERNAME=journal/' \
         -e "s/^DB_DATABASE=.*/DB_DATABASE=$DATABASE/" -e 's/^DB_PASSWORD=.*/DB_PASSWORD=/' \
         -e 's/^REDIS_HOST=.*/REDIS_HOST=127.0.0.1/' .env.example > .env
-    php artisan key:generate --no-interaction
+    # The journal keeps its uploads in /srv, where an agent may not write.
+    echo "JOURNAL_UPLOADS_ROOT=$UPLOADS" >> .env
 }
 
 fail() {

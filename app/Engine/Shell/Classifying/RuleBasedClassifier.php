@@ -10,6 +10,7 @@ use App\Engine\Shell\Classifying\CallClassifiers\FindCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\GitCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\JournalCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\RuleCallClassifier;
+use App\Engine\Shell\Classifying\CallClassifiers\SedCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\ShellCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\SourceReaderCallClassifier;
 use App\Engine\Shell\Classifying\CallClassifiers\VersionCallClassifier;
@@ -18,6 +19,7 @@ use App\Engine\Shell\Classifying\Contracts\CallClassifier;
 use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Engine\Shell\Classifying\Dto\LineClassification;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
+use App\Engine\Shell\Classifying\Enums\ReadOnlyProof;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -34,6 +36,16 @@ use Override;
  */
 final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
 {
+    /**
+     * The folders of the programs of the machine itself; one with the same name elsewhere can be any program.
+     */
+    private const array MACHINE_FOLDERS = ['/bin', '/usr/bin'];
+
+    /**
+     * The expansions in which a line can hold a command the reader does not take out.
+     */
+    private const string HIDING_EXPANSION = '/\$\{|\$\(\(|\$\[/';
+
     public function __construct(
         private ClassificationRuleSet $rules,
         private RedirectClassifier $redirects,
@@ -45,6 +57,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
         private ShellCallClassifier $shells,
         private FindCallClassifier $find,
         private GitCallClassifier $git,
+        private SedCallClassifier $sed,
         private WrapperCallClassifier $wrappers,
         private RuleCallClassifier $ruleCalls,
         private VersionCallClassifier $versions,
@@ -95,9 +108,21 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
             return SegmentClassification::unknownWithoutProgram(UnresolvedReason::UnresolvedExecutable);
         }
 
-        $call = $this->callOf($name->get(), array_slice($command, 1), $depth);
+        return $this->classifyCall($name->get(), $this->callOf($name->get(), array_slice($command, 1), $depth));
+    }
 
-        return $this->callClassifierFor($call)->classify($call);
+    /**
+     * What the call does; one of a program in a folder that is not of the machine is never proven to only read.
+     */
+    private function classifyCall(string $written, ProgramCall $call): SegmentClassification
+    {
+        $classification = $this->callClassifierFor($call)->classify($call);
+
+        if ($call->isNamedByPath && ! in_array(dirname($written), self::MACHINE_FOLDERS, true)) {
+            return $classification->withOnlyReads(ReadOnlyProof::Unproven);
+        }
+
+        return $classification;
     }
 
     /**
@@ -119,7 +144,8 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
     }
 
     /**
-     * What a line does at a depth: its segments, and the actions of its redirects and background jobs.
+     * What a line does at a depth: its segments, and the actions of its redirects and background jobs. A line with an
+     * expansion that can hide a command, such as one in the default of a variable, is never proven to only read.
      */
     private function classifyLineAt(ShellLine $line, int $depth): LineClassification
     {
@@ -129,23 +155,40 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
             $segments[] = $this->classifySegment($segment, $depth);
         }
 
-        return new LineClassification($segments, $this->syntax->actionsOf($line));
+        $classification = new LineClassification($segments, $this->syntax->actionsOf($line));
+
+        if (preg_match(self::HIDING_EXPANSION, $line->source) === 1) {
+            return $classification->withoutProof();
+        }
+
+        return $classification;
     }
 
     /**
-     * What one segment does: its command, with the reasons its assignments and redirects leave.
+     * What one segment does: its command, with the reasons its assignments and redirects leave. An assignment can change
+     * what a program does or which one runs, so a segment with one is never proven to only read.
      */
     private function classifySegment(CommandSegment $segment, int $depth): SegmentClassification
     {
-        $unresolved = $this->unresolvedAround($segment);
+        $classification = $this->classifyProgramOf($segment, $depth)->withUnresolved($this->unresolvedAround($segment));
 
-        if ($segment->program->isEmpty()) {
-            return SegmentClassification::withoutProgram()->withUnresolved($unresolved);
+        if ($segment->assignments === []) {
+            return $classification;
         }
 
-        $command = [$segment->program->get(), ...$segment->arguments];
+        return $classification->withOnlyReads(ReadOnlyProof::Unproven);
+    }
 
-        return $this->classifyCommand($command, $depth)->withUnresolved($unresolved);
+    /**
+     * What the program of the segment does; nothing for a segment of only assignments or redirects.
+     */
+    private function classifyProgramOf(CommandSegment $segment, int $depth): SegmentClassification
+    {
+        if ($segment->program->isEmpty()) {
+            return SegmentClassification::withoutProgram();
+        }
+
+        return $this->classifyCommand([$segment->program->get(), ...$segment->arguments], $depth);
     }
 
     /**
@@ -201,6 +244,7 @@ final readonly class RuleBasedClassifier implements Contracts\CommandClassifier
             $this->shells,
             $this->find,
             $this->git,
+            $this->sed,
             $this->wrappers,
             $this->ruleCalls,
         ];

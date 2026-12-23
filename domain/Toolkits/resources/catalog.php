@@ -1373,4 +1373,72 @@ return [
             ],
         ],
     ],
+    [
+        'key' => 'ssh-install',
+        'name' => 'SSH client',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '160ed576bf5c4cb092267da4e4d71cd2af7d5f3e41d3774e04764eedda970411',
+                'inputs' => [
+                    'lines' => "RUN apt-get update \\\n"
+                        ." && apt-get install -y --no-install-recommends openssh-client \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
+                    'exports' => [
+                        'scp' => 'scp',
+                        'sftp' => 'sftp',
+                        'ssh' => 'ssh',
+                        'ssh-add' => 'ssh-add',
+                        'ssh-agent' => 'ssh-agent',
+                        'ssh-keygen' => 'ssh-keygen',
+                        'ssh-keyscan' => 'ssh-keyscan',
+                    ],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'ssh',
+        'name' => 'SSH',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'ssh-install',
+                    'version' => 1,
+                ],
+                'programs' => [
+                    'ssh' => 'ssh',
+                    'scp' => 'scp',
+                    'sftp' => 'sftp',
+                    'ssh-add' => 'ssh-add',
+                    'ssh-agent' => 'ssh-agent',
+                    'ssh-keygen' => 'ssh-keygen',
+                    'ssh-keyscan' => 'ssh-keyscan',
+                ],
+                'arguments' => ['-V'],
+                'group' => 'SSH',
+            ],
+        ],
+    ],
+    [
+        'key' => 'ssh-toolkit',
+        'name' => 'SSH',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'ssh',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'cloud',
+            ],
+        ],
+    ],
 ];

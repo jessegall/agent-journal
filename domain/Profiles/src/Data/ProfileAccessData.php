@@ -47,6 +47,24 @@ final class ProfileAccessData extends JournalData
     ) {}
 
     /**
+     * The same access with these grants.
+     *
+     * @param  array<string, list<string>>  $grants
+     * @return self
+     */
+    public function withGrants(array $grants): self
+    {
+        return new self(
+            $this->tools,
+            $this->journalTools,
+            $this->folders,
+            $this->canDispatchSubagents,
+            $this->canDispatchNativeSubagents,
+            $grants,
+        );
+    }
+
+    /**
      * What is chosen of the grant with the key; empty when the journal tool that uses it is refused.
      *
      * @param  string  $key

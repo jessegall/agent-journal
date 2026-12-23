@@ -22,6 +22,9 @@ use App\Engine\Records\RecordReference;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Data\CheckStateData;
+use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\EventTriggerData;
 use Domain\Automation\Data\FailureData;
@@ -35,6 +38,7 @@ use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Data\UpdateAutomationData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CatchUp;
+use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\RunCause;
@@ -59,6 +63,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -93,6 +98,9 @@ use Override;
  * @property ClearableOption<string> $approver_actor_id
  * @property ClearableOption<string> $said_place
  * @property ClearableOption<string> $destination
+ * @property ClearableOption<string> $check_at
+ * @property ClearableOption<string> $check_attempt
+ * @property ClearableOption<CheckStateData> $check_state
  * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
  *
@@ -124,6 +132,9 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private const int PRUNED_RUNS = 1000;
 
+    /** After this many minutes a lost check worker can be replaced. */
+    private const int CHECK_LEASE_MINUTES = 10;
+
     /**
      * The values a new row starts with.
      *
@@ -146,6 +157,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         'approver_actor_id',
         'said_place',
         'destination',
+        'check_at',
+        'check_attempt',
+        'check_state',
     ];
 
     /**
@@ -164,6 +178,9 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @column approver_actor_id \App\Engine\Options\ClearableOption<string>
      * @column said_place \App\Engine\Options\ClearableOption<string>
      * @column destination \App\Engine\Options\ClearableOption<string>
+     * @column check_at \App\Engine\Options\ClearableOption<string>
+     * @column check_attempt \App\Engine\Options\ClearableOption<string>
+     * @column check_state \App\Engine\Options\ClearableOption<\Domain\Automation\Data\CheckStateData>
      *
      * @return array<string, string>
      */
@@ -190,6 +207,9 @@ final class Automation extends RootModel implements ApiRecordProvider
             'approver_actor_id' => ClearableOption::class,
             'said_place' => ClearableOption::class,
             'destination' => ClearableOption::class,
+            'check_at' => ClearableOption::class,
+            'check_attempt' => ClearableOption::class,
+            'check_state' => ClearableOption::asCast(CheckStateData::class),
         ];
     }
 
@@ -225,6 +245,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $automation->setActor($actor);
 
         $automation->fillFromData($data);
+        $automation->nameCheck();
 
         $automation->action = $action;
 
@@ -268,12 +289,23 @@ final class Automation extends RootModel implements ApiRecordProvider
             || ($this->title !== $data->title && $access->isOutsideHome($action, $this->actor_id));
 
         $keepsTime = $this->waitsForTimeOf($data->trigger);
+        $before = $this->trigger->check();
+        $after = $data->trigger->check();
+
+        $same = $before->filter(
+            static fn (CheckTriggerData $check): bool => $after->filter($check->hasSameCommand(...))->isDefined(),
+        );
+
+        if ($same->isEmpty()) {
+            $this->check_state->clear();
+        }
 
         if (! $keepsTime) {
             $this->skipMissedTimes();
         }
 
         $this->fillFromData($data);
+        $this->nameCheck();
 
         $this->action = $action;
 
@@ -285,6 +317,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         if (! $this->decision->permitsWork()) {
             $this->clearTimes();
+            $this->scheduleCheck();
         } elseif ($this->hasUsedOnce()) {
             $this->clearTimes();
 
@@ -322,6 +355,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->status = AutomationStatus::Off;
 
             $this->clearTimes();
+            $this->scheduleCheck();
         }
 
         $this->saveNextVersion();
@@ -361,6 +395,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->status = AutomationStatus::NeedsYou;
 
         $this->clearTimes();
+        $this->scheduleCheck();
         $this->saveNextVersion();
         $this->raise(new AutomationUpdated($this->id, $this->place));
     }
@@ -414,6 +449,10 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         $this->assertDecisionAllowsWork();
 
+        if ($this->trigger->check()->isDefined()) {
+            throw AutomationRefused::runCheck();
+        }
+
         $occurrence = OccurrenceData::ofRequest($requestKey, $this->version, $chain);
 
         foreach ($this->runs()->forOccurrence($occurrence->key)->get() as $run) {
@@ -448,6 +487,89 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->save();
 
         return $this->start($occurrence);
+    }
+
+    /**
+     * Reserves a check request, unless one is already running. A lost worker's reservation can expire.
+     *
+     * @return Option<string>
+     */
+    public function startCheck(bool $manual): Option
+    {
+        if (! $this->decision->permitsWork() || $this->trigger->check()->isEmpty()) {
+            return new None();
+        }
+
+        $now = CarbonImmutable::now();
+        $due = $this->check_at->map(CarbonImmutable::parse(...));
+        $isDue = $due->filter(static fn (CarbonImmutable $at): bool => $at->lessThanOrEqualTo($now))->isDefined();
+
+        if ($this->check_attempt->isDefined() && ! $isDue) {
+            return new None();
+        }
+
+        if (! $manual && (! $isDue || $this->status->isNot(AutomationStatus::On))) {
+            return new None();
+        }
+
+        $id = (string) Str::ulid();
+        $this->check_attempt = $id;
+        $this->check_at = $now->addMinutes(self::CHECK_LEASE_MINUTES);
+
+        $this->save();
+        $this->raise(new AutomationUpdated($this->id, $this->place));
+
+        return new Some($id);
+    }
+
+    /**
+     * Records the result and admits the action once on the transition into failure.
+     *
+     * @return Option<AutomationRun>
+     */
+    public function finishCheck(string $attempt, int $version, CheckResultData $result, bool $manual): Option
+    {
+        if ($this->check_attempt->select($attempt)->isEmpty()) {
+            return new None();
+        }
+
+        $this->check_attempt->clear();
+        $hadFailed = $this->check_state->map(static fn (CheckStateData $state): bool => $state->wasFailing)
+            ->getOrElse(false);
+        $now = CarbonImmutable::now();
+        $waiting = $result->status === CheckStatus::Waiting;
+        $failed = $result->status->isFailure();
+
+        $isCurrent = $this->edited_version === $version;
+
+        if ($isCurrent && ! $waiting) {
+            $this->check_state = new CheckStateData($result, $now->toIso8601String(), $failed);
+        } elseif ($isCurrent) {
+            $output = $this->check_state->map(static fn (CheckStateData $state): string => $state->result->output);
+            $waitingResult = new CheckResultData(CheckStatus::Waiting, $output->getOrElse(''));
+            $at = $this->check_state->map(static fn (CheckStateData $state): string => $state->at)->getOrElse('');
+            $this->check_state = new CheckStateData($waitingResult, $at, $hadFailed);
+        }
+
+        $this->scheduleCheck($waiting && $isCurrent);
+        $this->save();
+        $this->raise(new AutomationUpdated($this->id, $this->place));
+
+        if (! $isCurrent || ! $failed || $hadFailed) {
+            return new None();
+        }
+
+        $occurrence = new OccurrenceData(
+            "check:{$attempt}",
+            $now,
+            $this->version,
+            RunCause::Check,
+            subject: $this->trigger->check()->map(static fn (CheckTriggerData $check): string => $check->target),
+            checkOutput: new Some($result->output),
+            manualCheck: $manual,
+        );
+
+        return $this->admit($occurrence, $now);
     }
 
     /**
@@ -662,6 +784,14 @@ final class Automation extends RootModel implements ApiRecordProvider
         return "after:{$this->version}:{$newest}";
     }
 
+    /** The start time of the currently reserved check. @return Option<string> */
+    public function checkStartedAt(): Option
+    {
+        return $this->check_at->filter(fn (): bool => $this->check_attempt->isDefined())
+            ->map(static fn (string $at): string => CarbonImmutable::parse($at)
+                ->subMinutes(self::CHECK_LEASE_MINUTES)->toIso8601String());
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -764,6 +894,40 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         foreach ($this->trigger->time() as $time) {
             $this->setFirstTime($time);
+        }
+
+        $this->scheduleCheck();
+    }
+
+    /** Schedules the next attempt when the check is enabled and no attempt owns the schedule. */
+    private function scheduleCheck(bool $retry = false): void
+    {
+        if ($this->check_attempt->isDefined()) {
+            return;
+        }
+
+        $this->check_at->clear();
+
+        if ($this->status->isNot(AutomationStatus::On)) {
+            return;
+        }
+
+        foreach ($this->trigger->check() as $check) {
+            $minutes = $retry ? 1 : $check->everyMinutes;
+
+            if ($minutes > 0) {
+                $this->check_at = now('UTC')->addMinutes($minutes);
+            }
+        }
+    }
+
+    /** Names a check with its command if no custom name was supplied. */
+    private function nameCheck(): void
+    {
+        foreach ($this->trigger->check() as $check) {
+            if (trim($this->title) === '') {
+                $this->title = $check->defaultTitle();
+            }
         }
     }
 
@@ -1045,7 +1209,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         if ($occurrence->cause->isEvent()) {
-            return $this->listensForEvents() && $this->runs()->forOccurrence($occurrence->key)->doesntExist();
+            $admitted = $this->listensForEvents() || ($occurrence->manualCheck && $this->status->is(AutomationStatus::Off));
+
+            return $admitted && $this->runs()->forOccurrence($occurrence->key)->doesntExist();
         }
 
         return $this->status->is(AutomationStatus::On)

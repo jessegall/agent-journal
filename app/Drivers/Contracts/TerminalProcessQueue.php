@@ -54,6 +54,13 @@ interface TerminalProcessQueue
     public function addStop(string $runId, string $processId): bool;
 
     /**
+     * Notes that the waiter just saw these processes and parts of shell lines run.
+     *
+     * @param  list<string>  $ids
+     */
+    public function noteRunning(array $ids): void;
+
+    /**
      * Keeps the end of what the process printed, as its waiter reported it.
      */
     public function keepOutput(string $processId, string $output): void;

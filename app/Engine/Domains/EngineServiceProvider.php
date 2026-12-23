@@ -55,6 +55,7 @@ use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Records;
 use App\Engine\Reflection;
 use App\Engine\Reflection\ReflectorCache;
+use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
@@ -71,6 +72,7 @@ use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell;
 use App\Engine\Shell\Console\SignalListenerRunner;
 use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
@@ -149,7 +151,7 @@ final class EngineServiceProvider extends ServiceProvider
         DriverRunStarted::class => [RecordRunStartSign::class, CompareChange::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
         FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
-        SettingUpdated::class => [WriteUpdateSwitch::class],
+        SettingUpdated::class => [WriteUpdateSwitch::class, FillRaisedProcessLine::class],
         ActorLeft::class => [GiveAccountsOfDeletedUser::class],
         Looping::class => [RecordWorkerHeartbeat::class],
         ShellSegmentStopped::class => [FinishBackgroundProcess::class],
@@ -297,6 +299,8 @@ final class EngineServiceProvider extends ServiceProvider
         $this->listenAll($events, self::ENGINE_LISTENERS);
 
         $this->app->make(StateEventListener::class)->registerOn($events);
+
+        $this->app->make(QueryRecorder::class)->registerOn($events);
 
         $this->listenForPublishedChanges($events);
 

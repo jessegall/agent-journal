@@ -28,13 +28,13 @@ final class StreamJsonRun extends JsonLinesRun
     /**
      * Requests the driver's initialization and reads until it answers.
      */
-    public function initialize(string $sessionId): void
+    public function initialize(string $sessionId): bool
     {
         $this->sessionId = Some::create($sessionId);
 
         $this->writeJson(self::initializeRequest());
 
-        $this->readUntil(StreamJsonEventType::ControlResponse);
+        return $this->readUntil(StreamJsonEventType::ControlResponse);
     }
 
     /**
@@ -89,11 +89,11 @@ final class StreamJsonRun extends JsonLinesRun
     /**
      * Reads events, delivering the assistant's text and the turn's result, until one of this type or the end.
      */
-    private function readUntil(StreamJsonEventType $type): void
+    private function readUntil(StreamJsonEventType $type): bool
     {
         $newestMessage = None::create();
 
-        foreach ($this->eventsUntil($type) as $event) {
+        foreach ($this->events() as $event) {
             if ($event->isWriting()) {
                 $this->passOn($event);
             }
@@ -117,16 +117,21 @@ final class StreamJsonRun extends JsonLinesRun
             if ($event->isResult()) {
                 $this->deliverResult($event, $newestMessage);
             }
+
+            if ($event->ends($type)) {
+                return true;
+            }
         }
+
+        return false;
     }
 
     /**
-     * Reads the driver's events until one of the given type comes, then stops.
+     * The driver's events until it closes the stream.
      *
-     * @param  StreamJsonEventType  $type
      * @return Generator<mixed, StreamJsonEvent>
      */
-    private function eventsUntil(StreamJsonEventType $type): Generator
+    private function events(): Generator
     {
         while (true) {
             $line = $this->readJson();
@@ -135,13 +140,7 @@ final class StreamJsonRun extends JsonLinesRun
                 return;
             }
 
-            $event = StreamJsonEvent::of($line->get());
-
-            yield $event;
-
-            if ($event->ends($type)) {
-                return;
-            }
+            yield StreamJsonEvent::of($line->get());
         }
     }
 

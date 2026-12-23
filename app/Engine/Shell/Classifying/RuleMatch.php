@@ -84,7 +84,8 @@ final class RuleMatch
             return SegmentClassification::unknown($this->program, UnresolvedReason::UncertainOption);
         }
 
-        return SegmentClassification::known($this->program, $reading->actions(), $rule->tools);
+        return SegmentClassification::known($this->program, $reading->actions(), $rule->tools)
+            ->withOnlyReads($reading->readOnlyProof());
     }
 
     /**

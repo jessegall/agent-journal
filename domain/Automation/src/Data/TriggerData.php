@@ -38,6 +38,7 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
             TriggerType::Time => TimeTriggerData::class,
             TriggerType::Said => SaidTriggerData::class,
             TriggerType::Event => EventTriggerData::class,
+            TriggerType::Check => CheckTriggerData::class,
             default => throw ValidationException::withMessages([
                 'trigger.type' => __('automation.refused.trigger_type'),
             ]),
@@ -92,4 +93,10 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
      * @return string
      */
     abstract public function listLabel(array $names, array $events = []): string;
+
+    /** The command checked by the trigger, if any. @return Option<CheckTriggerData> */
+    public function check(): Option
+    {
+        return new None();
+    }
 }

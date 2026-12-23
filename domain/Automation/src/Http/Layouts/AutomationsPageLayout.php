@@ -10,6 +10,7 @@ use App\Engine\Domains\ListQuery;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\ListSectionData;
@@ -17,9 +18,11 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Http\Support\AutomationListRows;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\CheckRunners;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -40,6 +43,9 @@ abstract class AutomationsPageLayout extends ListPageLayout
 
     #[Hidden, FromContainer(ActorNameReader::class)]
     public ActorNameReader $names;
+
+    #[Hidden, FromContainer(CheckRunners::class)]
+    public CheckRunners $checkRunners;
 
     /** @var array<string, string> */
     private array $visiblePlaces;
@@ -206,6 +212,26 @@ abstract class AutomationsPageLayout extends ListPageLayout
                 ->whereNull($column)
                 ->orWhereIn($column, $references));
         }
+
+        $checkType = TriggerType::Check->value;
+        $targets = $this->visibleQuery()->where('trigger->type', $checkType)
+            ->selectRaw("trigger->>'target' as check_target")->distinct()->toBase()
+            ->pluck('check_target')->filter(static fn (mixed $target): bool => is_string($target));
+        $viewer = $this->menuViewer->actor();
+        $readable = [];
+
+        foreach ($targets as $target) {
+            $reference = RecordReference::fromText($target);
+
+            if ($this->checkRunners->allowsTarget($viewer, $reference)) {
+                $readable[] = $target;
+            }
+        }
+
+        $query->where(static fn (Builder $allowed) => $allowed
+            ->whereNull('trigger->type')
+            ->orWhere('trigger->type', '!=', $checkType)
+            ->orWhereIn('trigger->target', $readable));
     }
 
     /**

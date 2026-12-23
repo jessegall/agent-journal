@@ -225,6 +225,7 @@ return [
     'engine.drivers.driver_start_refused.not_launchable' => 'This agent works in a terminal. Start it again from there.',
     'engine.drivers.driver_start_refused.session_busy' => 'The agent is still working in this session. Start fresh once it is done.',
     'engine.drivers.driver_start_refused.session_changed' => 'This session changed since you opened it. Look again, then start fresh.',
+    'engine.drivers.driver_start_refused.session_resume_failed' => 'The new image could not resume the conversation.',
     'engine.drivers.tool_type.label.editing_files' => 'editing files',
     'engine.drivers.tool_type.label.other_tools' => 'other tools',
     'engine.drivers.tool_type.label.reading' => 'reading',
@@ -286,6 +287,8 @@ return [
     'engine.settings.declaration_registry.engine_settings.processes_at_once_description' => 'The limit for all agents together. Extra processes wait their turn.',
     'engine.settings.declaration_registry.engine_settings.processes_kept' => 'Commands kept',
     'engine.settings.declaration_registry.engine_settings.processes_kept_description' => 'The newest commands of all agents together, with their output. Older ones are deleted, but never one that still runs.',
+    'engine.settings.declaration_registry.engine_settings.records_queries' => 'Record queries',
+    'engine.settings.declaration_registry.engine_settings.records_queries_description' => 'Writes the queries of each request and job to storage/logs, without their values.',
     'engine.settings.declaration_registry.engine_settings.request_log_kept' => 'Requests kept',
     'engine.settings.declaration_registry.engine_settings.request_log_kept_description' => 'Only the newest requests are kept. Older ones are deleted.',
     'engine.settings.declaration_registry.engine_settings.show_context' => 'Show added context in the terminal',
@@ -318,6 +321,7 @@ return [
     'engine.setups.run_status.label.skipped' => 'Skipped',
     'engine.shell.console.signal_listener_runner.description' => 'Record the signals of agents\' commands as they come, until stopped',
     'engine.shell.console.signal_listener_runner.started' => 'Waiting for signals.',
+    'engine.shell.refused_call' => 'Refused, so it never ran.',
     'engine.shell.unreported_end' => 'Ended unseen: the agent went on without reporting how this command ended.',
     'engine.shell.jobs.start_process.not_started' => 'The command could not start because the agent is not running.',
     'engine.shell.parsing.grammar.parse_cursor.non_empty_command_list.refuse' => 'A command is missing here.',
@@ -1106,6 +1110,7 @@ return [
     'mcp.tools.index_system_log.description' => 'List what the journal logged, newest first: errors, warnings and notes with their data and where they came from. Use it to find out why something in the journal failed.',
     'mcp.tools.index_system_log.done' => 'Read the system log',
     'mcp.tools.index_system_log.words' => 'Only entries whose message holds these words.',
+    'mcp.unknown_arguments' => 'This tool does not take :names. Leave it out and call again: the schema of the tool names everything it takes.',
 
     // ----------[ Page Action ]----------
 

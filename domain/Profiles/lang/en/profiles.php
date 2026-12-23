@@ -103,6 +103,7 @@ return [
     'frontend.profile_image.pick_image' => 'Pick image',
     'frontend.profile_image.pick' => 'Image',
     'frontend.profile_image.title' => 'Default image',
+    'frontend.profile_image.next_start' => 'Applies at next container start',
     'frontend.profile_subagents.title' => 'Subagents',
     'frontend.profile_subagents.journal' => 'Journal subagents',
     'frontend.profile_subagents.native' => 'Native subagents',
@@ -138,13 +139,13 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.schema.access.description' => 'What an agent of the profile may use.',
+    'mcp.schema.access.description' => 'What an agent of the profile may use. What a user chose of connected services stays: only a user changes that, on the page of the profile.',
     'mcp.schema.access.folders.description' => 'The folders whose files it may change, from the root of the project; empty for all.',
     'mcp.schema.access.journal_dispatch.description' => 'Whether agents on the profile may start a journal subagent with agents_dispatch. Off when left out.',
     'mcp.schema.access.journal_tools.description' => 'Names of the journal\'s tools it may use, such as scripts_update; empty for every one.',
     'mcp.schema.access.native_dispatch.description' => 'Whether agents on the profile may start a subagent of their own driver; it needs canDispatchSubagents too. Off when left out.',
     'mcp.schema.access.tools.description' => 'What the driver\'s own tools may do; empty for everything.',
-    'mcp.schema.image.description' => 'The id of the image its agents start on, from toolkit_images_index; blank for the bare agent image.',
+    'mcp.schema.image.description' => 'The image for agents at their next container start, from toolkit_images_index. Blank uses the default.',
     'mcp.schema.requirements.command.description' => 'One command, without && or a pipe.',
     'mcp.schema.requirements.description' => 'The commands that must pass before an agent that changed files stops.',
     'mcp.schema.requirements.name.description' => 'What it checks in a word or two, such as Tests.',

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States\Concerns;
 
+use App\Engine\States\Attributes\ForActor;
 use Domain\Core\Inboxes\Events\MessageRead;
 
 /**
@@ -22,6 +23,7 @@ trait ForgetsReadMessages
      * @param  MessageRead  $event
      * @return list<never>
      */
+    #[ForActor('readerId')]
     public function onMessageRead(MessageRead $event): array
     {
         if ($event->readerId === $this->actorId) {

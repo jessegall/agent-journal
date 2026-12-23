@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Contracts;
 
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\Option;
 
 /**
  * The provider logins in the journal's accounts folder: one folder per account, holding the provider's login file.
@@ -15,6 +16,15 @@ interface LoginFileWriter
      * Whether the account's folder holds a login of the provider.
      */
     public function hasLogin(string $accountId, AccountProvider $provider): bool;
+
+    /**
+     * The long-lived token of the account's login; none without one.
+     *
+     * @param  string  $accountId
+     * @param  AccountProvider  $provider
+     * @return Option<string>
+     */
+    public function setupTokenOf(string $accountId, AccountProvider $provider): Option;
 
     /**
      * The account's folder of session transcripts, made on first use and open to the agents' user, so a run resumes a

@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Data;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -225,9 +226,13 @@ final class AgentReaderData extends RecordReaderData
         $providerClass = $session->driver::provider();
         $driver = new $providerClass()->label();
         $commands = $session->driver_image->flatMap(self::commandsOf(...));
+
+        $imageStatus = $session->driver_image
+            ->flatMap(static fn (DriverImageData $image): Option => self::imageBlockLabel($image->resumeBlock));
+
         $lastUsed = __('agents.reader.session_used', ['time' => $session->updated_at?->since()]);
 
-        $pieces = [...$commands, $lastUsed];
+        $pieces = [...$imageStatus, ...$commands, $lastUsed];
 
         $note = implode(' ', $pieces);
 
@@ -245,6 +250,22 @@ final class AgentReaderData extends RecordReaderData
             ->withConfirm(__('agents.reader.start_fresh_confirm', ['driver' => $driver]));
 
         return ReaderLineData::withAction($driver, $note, $action);
+    }
+
+    /**
+     * The reason the conversation still uses its previous image.
+     *
+     * @param  ImageResumeBlock  $reason
+     * @return Option<string>
+     */
+    private static function imageBlockLabel(ImageResumeBlock $reason): Option
+    {
+        return match ($reason) {
+            ImageResumeBlock::None => new None(),
+            ImageResumeBlock::VersionChanged => new Some(__('agents.reader.image_version_changed')),
+            ImageResumeBlock::VersionUnknown => new Some(__('agents.reader.image_version_unknown')),
+            ImageResumeBlock::ResumeFailed => new Some(__('agents.reader.image_resume_failed')),
+        };
     }
 
     /**

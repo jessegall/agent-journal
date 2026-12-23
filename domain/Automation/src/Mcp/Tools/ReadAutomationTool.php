@@ -30,7 +30,7 @@ final class ReadAutomationTool extends JournalTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return AutomationToolFields::target($schema);
+        return ['automation' => AutomationToolFields::target($schema)];
     }
 
     /** The definition, available actions and latest outcome. */

@@ -24,6 +24,7 @@ use App\Engine\Options\Option;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Override;
+use SensitiveParameter;
 
 /**
  * Whose login an account holds: a provider's driver, its login file and where its driver reads it. Each provider
@@ -316,6 +317,18 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      * @return Option<string>
      */
     abstract public function loginOf(string $output, Option $writtenLogin = new None()): Option;
+
+    /**
+     * The long-lived token in the login, with which the driver signs in on a machine that does not hold the login; none
+     * for a login without one.
+     *
+     * @param  string  $login
+     * @return Option<string>
+     */
+    public function setupTokenIn(#[SensitiveParameter] string $login): Option
+    {
+        return None::create();
+    }
 
     /**
      * Where the provider's driver keeps its sessions' transcripts, which a later run resumes from.

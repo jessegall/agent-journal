@@ -44,6 +44,13 @@ export function joinChanges(entries: readonly ChatEntryData[], changes: ChatEntr
     return [...kept, ...changes.items].sort((one, other) => (one.position < other.position ? -1 : 1));
 }
 
+/** Whether an entry of the newest page is not among the entries: it was committed too late for the read that passed it. */
+export function lacksEntries(entries: readonly ChatEntryData[], changes: ChatEntryChangesData): boolean {
+    const shownIds = new Set(entries.map((entry) => entry.id));
+
+    return changes.keptIds.some((id) => !shownIds.has(id));
+}
+
 /** Whether the entry stands after the position; every entry does after none, the start of the chat. */
 function isAfter(entry: ChatEntryData, position: string | null): boolean {
     return position === null || entry.position > position;

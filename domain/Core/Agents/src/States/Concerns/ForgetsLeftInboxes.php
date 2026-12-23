@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States\Concerns;
 
+use App\Engine\States\Attributes\ForActor;
 use Domain\Core\Inboxes\Events\InboxDeleted;
 use Domain\Core\Inboxes\Events\InboxMemberRemoved;
 
@@ -23,6 +24,7 @@ trait ForgetsLeftInboxes
      * @param  InboxDeleted  $event
      * @return iterable<never>
      */
+    #[ForActor('memberActorIds')]
     public function onInboxDeleted(InboxDeleted $event): iterable
     {
         $this->forgetInbox($event->inboxId);
@@ -36,6 +38,7 @@ trait ForgetsLeftInboxes
      * @param  InboxMemberRemoved  $event
      * @return iterable<never>
      */
+    #[ForActor('memberId')]
     public function onInboxMemberRemoved(InboxMemberRemoved $event): iterable
     {
         if ($event->memberId === $this->actorId) {

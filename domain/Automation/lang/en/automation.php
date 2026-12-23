@@ -43,6 +43,22 @@ return [
     'frontend.repeat.type.weekdays' => 'Weekdays',
     'frontend.repeat.until' => 'Ends after',
     'frontend.repeat.until_hint' => 'Leave empty to go on.',
+    'frontend.check.label' => 'Check fails',
+    'frontend.check.command' => 'Command',
+    'frontend.check.every' => 'Every',
+    'frontend.check.project' => 'Project',
+    'frontend.check.minutes' => 'Minutes',
+    'frontend.check.hours' => 'Hours',
+    'frontend.check.hand' => 'Only by hand',
+    'frontend.check.run' => 'Run check',
+    'frontend.check.output' => 'Output',
+    'frontend.check.running' => 'Running',
+    'frontend.check.passing' => 'Passed',
+    'frontend.check.failing' => 'Failed',
+    'frontend.check.could_not_run' => 'Could not run',
+    'frontend.check.waiting' => 'Waiting for machine',
+    'frontend.check.name' => 'Name (optional)',
+    'frontend.check.interval' => 'Every :minutes min',
 
     // ----------[ Mcp ]----------
 
@@ -113,7 +129,6 @@ return [
     'refused.trigger_type' => 'Choose an available trigger.',
     'refused.unavailable_reach' => 'Chat unavailable',
     'refused.unavailable_to_agent' => 'Choose a chat that both you and your user can write in.',
-    'refused.unexpected_tool_fields' => 'Use the tool’s fields. The journal sets the actor and permissions.',
     'refused.used_once' => 'It ran the one time its limit allows. Change the limit to run it again.',
     'refused.without_home' => 'Open a chat before using its automations.',
 
@@ -173,4 +188,25 @@ return [
     // ----------[ Time Trigger ]----------
 
     'time_trigger.list_label.iso_format' => 'll · LT',
+
+    // ----------[ Check ]----------
+
+    'check.label' => 'Check fails',
+    'check.default_title' => 'When :command fails',
+    'check.run' => 'Run check',
+    'check.status.new' => 'Never run',
+    'check.status.running' => 'Running',
+    'check.status.passing' => 'Passing',
+    'check.status.failing' => 'Failing',
+    'check.status.could_not_run' => 'Could not run',
+    'check.status.waiting' => 'Waiting for machine',
+    'check.reason.folder_missing' => 'Folder not found',
+    'check.reason.cannot_start' => 'Command could not start',
+    'check.reason.not_executable' => 'Command not executable',
+    'check.reason.command_missing' => 'Command not found',
+    'check.reason.timed_out' => 'Timed out',
+    'check.refused.target' => 'Project unavailable',
+    'check.refused.run_check' => 'Run the check to trigger this automation.',
+    'check.mcp.title' => 'Automation name. Omit only for a check named after its command.',
+    'check.mcp.target' => 'Project reference, such as project:01J…',
 ];

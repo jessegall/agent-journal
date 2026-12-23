@@ -123,6 +123,9 @@ final class TurnTextStreamTest extends EngineTestCase
             {
                 $this->pieces = [];
             }
+
+            #[Override]
+            public function withdraw(RunOrigin $origin): void {}
         };
     }
 }

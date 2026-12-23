@@ -12,6 +12,12 @@ use Carbon\CarbonImmutable;
  */
 final class AutomationRefused extends DomainRefusal
 {
+    /** A check's action can only start from a failed check. */
+    public static function runCheck(): self
+    {
+        return new self('automation.run_check', __('automation.check.refused.run_check'));
+    }
+
     /** One of the places cannot be used by the actor. */
     public static function unavailableReach(): self
     {
@@ -28,12 +34,6 @@ final class AutomationRefused extends DomainRefusal
     public static function decisionRequired(): self
     {
         return new self('automation.decision_required', __('automation.refused.decision_required'), 'form');
-    }
-
-    /** A tool call supplied fields that the journal sets itself. */
-    public static function unexpectedToolFields(): self
-    {
-        return new self('automation.unexpected_tool_fields', __('automation.refused.unexpected_tool_fields'));
     }
 
     /** A tool has no verified home for its automation. */

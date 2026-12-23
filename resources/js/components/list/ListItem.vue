@@ -4,9 +4,9 @@ import NameBlock from "@components/text/NameBlock.vue";
 import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
- * One row of a list: a lead slot, a NameBlock of the title and subline, and a trail of fixed-width cells that line up
- * from row to row, in the single, two, grid or panel form, with room at its end for its menu and one button. A row that
- * opens is the pointer target while its link stays the keyboard's control; in a listbox it is an option.
+ * One row of a list: a lead slot, its title and subline or the words slot instead, and a trail of fixed-width cells that
+ * line up from row to row, with room at its end for its menu and one button. A row that opens is the pointer target
+ * while its link stays the keyboard's control; in a listbox it is an option.
  */
 
 // ----------[ Setup ]----------
@@ -130,14 +130,16 @@ function moveBetweenOptions(event: KeyboardEvent): void {
         </template>
         <template v-else>
             <slot name="lead" />
-            <NameBlock :dim="dim" :size="size">
-                <template #title>
-                    <slot name="title" />
-                </template>
-                <template v-if="$slots.subline && variant !== 'single'" #subline>
-                    <slot name="subline" />
-                </template>
-            </NameBlock>
+            <slot name="words">
+                <NameBlock :dim="dim" :size="size">
+                    <template #title>
+                        <slot name="title" />
+                    </template>
+                    <template v-if="$slots.subline && variant !== 'single'" #subline>
+                        <slot name="subline" />
+                    </template>
+                </NameBlock>
+            </slot>
             <slot name="trail" />
         </template>
     </component>

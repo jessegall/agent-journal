@@ -184,7 +184,6 @@ use Tests\Architecture\Validators\Domains\ScriptWordValidator;
 use Tests\Architecture\Validators\Domains\SingleDomainUseValidator;
 use Tests\Architecture\Validators\Domains\StoreContractValidator;
 use Tests\Architecture\Validators\Domains\StoreQueryValidator;
-use Tests\Architecture\Validators\Domains\SubjectWordValidator;
 use Tests\Architecture\Validators\Domains\ToolCommandValidator;
 use Tests\Architecture\Validators\Domains\ToolDataValidator;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
@@ -361,7 +360,6 @@ use Tests\Architecture\Validators\Wording\AgentTextToolNameValidator;
 use Tests\Architecture\Validators\Wording\ClassTermValidator;
 use Tests\Architecture\Validators\Wording\CommentValidator;
 use Tests\Architecture\Validators\Wording\CoreDomainNameValidator;
-use Tests\Architecture\Validators\Wording\CoreDomainWordValidator;
 use Tests\Architecture\Validators\Wording\CoreTextValidator;
 use Tests\Architecture\Validators\Wording\DocumentCommentWordsValidator;
 use Tests\Architecture\Validators\Wording\ForScopeNameValidator;
@@ -544,7 +542,6 @@ final class CodeValidatorRegistry
         NamedIfScan::class,
         NegatedFilterScan::class,
         CoreDomainNameValidator::class,
-        CoreDomainWordValidator::class,
         LocalArgumentNameValidator::class,
         PaddedSlotValidator::class,
         PagePollValidator::class,
@@ -682,7 +679,6 @@ final class CodeValidatorRegistry
         DomainRequirementValidator::class,
         OptionalDomainValidator::class,
         RequiredDomainUseValidator::class,
-        SubjectWordValidator::class,
         StoreContractValidator::class,
         HandlerCommandFirstValidator::class,
         CommandReturnValidator::class,

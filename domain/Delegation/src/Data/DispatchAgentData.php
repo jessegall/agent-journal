@@ -11,8 +11,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Projects\Enums\DispatchMode;
-use Laravel\Mcp\Request;
-use Override;
 use Spatie\LaravelData\Attributes\Validation\Filled;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
@@ -24,22 +22,6 @@ use Spatie\LaravelData\Optional;
  */
 final class DispatchAgentData extends CommandData
 {
-    /**
-     * The arguments the tool takes; any other is refused, so a caller never names a parent, project or folder.
-     */
-    private const array ARGUMENTS = [
-        'profile',
-        'role',
-        'work',
-        'provider',
-        'model',
-        'effort',
-        'image',
-        'workspaceMode',
-        'requestKey',
-        'task',
-    ];
-
     public function __construct(
         #[Trimmed]
         #[Filled, Max(120)]
@@ -82,22 +64,6 @@ final class DispatchAgentData extends CommandData
         string|Optional $provider = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
-    }
-
-    /**
-     * The value built from the tool's arguments; refused when they hold an argument the tool does not take.
-     */
-    #[Override]
-    public static function fromTool(Request $request): static
-    {
-        $values = $request->all();
-        $unknown = array_diff(array_keys($values), self::ARGUMENTS);
-
-        if ($unknown !== []) {
-            throw DelegationRefused::unknownArguments();
-        }
-
-        return self::validateAndCreate($values);
     }
 
     /**

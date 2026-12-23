@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 
 /**
@@ -12,7 +13,11 @@ use App\Engine\Sessions\Dto\RunOrigin;
  */
 final readonly class ShownTextKeeper
 {
-    public function __construct(private ShownTextWriter $texts, private CommandBus $commands) {}
+    public function __construct(
+        private ShownTextWriter $texts,
+        private CommandBus $commands,
+        private RunTextLog $log,
+    ) {}
 
     /**
      * Writes the text of the run that stands in no message yet.
@@ -24,5 +29,13 @@ final readonly class ShownTextKeeper
                 $this->commands->dispatch($command);
             }
         }
+    }
+
+    /**
+     * Takes the text of the run off the screen, as the agent said it in a message of its own.
+     */
+    public function withdraw(RunOrigin $origin): void
+    {
+        $this->log->withdraw($origin);
     }
 }

@@ -8,6 +8,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
@@ -148,6 +149,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
      * @param  SkillRead  $event
      * @return list<never>
      */
+    #[ForActor('readerId')]
     public function onSkillRead(SkillRead $event): array
     {
         if ($event->readerId === $this->actorId) {

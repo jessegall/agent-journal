@@ -13,6 +13,7 @@ use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\Shell\Models\Process;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
@@ -161,6 +162,7 @@ final class WaitingState extends ActorState
      * @param  BackgroundProcessEnded  $event
      * @return list<never>
      */
+    #[ForActor('actorId')]
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): array
     {
         if ($event->processId === $this->processId) {
@@ -176,6 +178,7 @@ final class WaitingState extends ActorState
      * @param  ProcessStopFailed  $event
      * @return list<never>
      */
+    #[ForActor('actorId')]
     public function onProcessStopFailed(ProcessStopFailed $event): array
     {
         if ($event->processId === $this->processId) {

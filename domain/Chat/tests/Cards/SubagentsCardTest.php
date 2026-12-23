@@ -7,18 +7,24 @@ namespace Domain\Chat\Tests\Cards;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Http\Enums\IconStatus;
 use App\Http\Screens\Attributes\ChildPlace;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -98,6 +104,7 @@ final class SubagentsCardTest extends EngineTestCase
         $this->assertFalse($busy['mark']['isDashed']);
         $this->assertSame(SubagentStatus::Running->value, $busy['group']['key']);
         $this->assertSame(SubagentStatus::Finished->label(), $done['line']);
+        $this->assertSame(IconStatus::Done->value, $done['iconStatus']);
         $this->assertSame(SubagentStatus::Finished->value, $done['group']['key']);
         $this->assertTrue($done['group']['isFolded']);
     }
@@ -115,6 +122,35 @@ final class SubagentsCardTest extends EngineTestCase
         $this->assertSame($driver, $child['mark']['driver']['label']);
         $this->assertSame(__('chat.agent_bar.thinking_label'), $child['line']);
         $this->assertStringContainsString(Model::Luna->label(), $child['noteLine']);
+        $this->assertStringContainsString(__('agents.facts.native'), $child['noteLine']);
+    }
+
+    public function test_a_subagent_that_waits_for_a_process_needs_nobody(): void
+    {
+        Queue::fake();
+
+        $actor = $this->actor();
+        $host = $this->host();
+        $child = $this->agentOn($host->accountId);
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$actor, $host]);
+        $work = $inboxes->create(label: 'Routes', members: [$host, $child]);
+        $subject = InboxSubject::of($chat->id);
+        $data = AssignmentReceiptData::new($subject, hash('sha256', 'request'), hash('sha256', 'Read the routes.'));
+        $command = new AssignSubagentCommand($host->id, $child->id, $work->id, 'Read the routes.', $data);
+        $wait = new AgentWaitStarted($child->actorId(), 'process', 'Tests', new Some($work->id));
+
+        $this->asActor($host, fn () => $this->dispatch($command));
+
+        $starting = $this->cardIn($chat->id, SubagentsCard::class)['items']['items'][0];
+        $this->assertSame(IconStatus::Open->value, $starting['iconStatus']);
+
+        $this->dispatch(new ListenEventCommand($child->actorId(), $wait));
+
+        $waiting = $this->cardIn($chat->id, SubagentsCard::class)['items']['items'][0];
+        $this->assertSame(IconStatus::Resting->value, $waiting['iconStatus']);
+        $this->assertSame(__('agents.subagent_status.wait.process'), $waiting['line']);
+        $this->assertFalse($this->badgeIn($chat->id, SubagentsCard::class)['needsViewer']);
     }
 
     public function test_a_child_whose_session_ended_first_is_interrupted(): void
@@ -128,6 +164,7 @@ final class SubagentsCardTest extends EngineTestCase
         [$child] = $this->cardIn($chatId, SubagentsCard::class)['items']['items'];
 
         $this->assertTrue($child['mark']['isDashed']);
+        $this->assertSame(IconStatus::Failed->value, $child['iconStatus']);
         $this->assertSame(SubagentStatus::Interrupted->value, $child['group']['key']);
     }
 
@@ -136,11 +173,11 @@ final class SubagentsCardTest extends EngineTestCase
         [$chatId, $runId] = $this->hostInChat();
         $this->finishChildren($runId, 'first', 2);
 
-        $queryCount = $this->queriesToPlaceIn($chatId);
+        $queryCount = $this->countStandingQueries($chatId);
 
         $this->finishChildren($runId, 'second', 3);
 
-        $this->assertSame($queryCount, $this->queriesToPlaceIn($chatId));
+        $this->assertSame($queryCount, $this->countStandingQueries($chatId));
     }
 
     public function test_a_read_of_the_card_brings_only_the_subagent_that_changed_to_merge_with_the_held_ones(): void
@@ -177,7 +214,7 @@ final class SubagentsCardTest extends EngineTestCase
     /**
      * How many queries it takes to know how every subagent of the chat stands.
      */
-    private function queriesToPlaceIn(string $chatId): int
+    private function countStandingQueries(string $chatId): int
     {
         DB::flushQueryLog();
         DB::enableQueryLog();

@@ -52,6 +52,7 @@ use Override;
  * @property RunCause $cause
  * @property ClearableOption<string> $action_key
  * @property ClearableOption<string> $event_subject
+ * @property ClearableOption<string> $check_output
  * @property ClearableOption<string> $source_place
  * @property ClearableOption<string> $destination_place
  * @property-read Automation $automation
@@ -99,6 +100,7 @@ final class AutomationRun extends RootModel
      * @column scheduled_until \App\Engine\Options\ClearableOption<string>
      * @column action_key \App\Engine\Options\ClearableOption<string>
      * @column event_subject \App\Engine\Options\ClearableOption<string>
+     * @column check_output \App\Engine\Options\ClearableOption<string>
      * @column source_place \App\Engine\Options\ClearableOption<string>
      * @column destination_place \App\Engine\Options\ClearableOption<string>
      *
@@ -120,6 +122,7 @@ final class AutomationRun extends RootModel
             'cause' => RunCause::class,
             'action_key' => ClearableOption::class,
             'event_subject' => ClearableOption::class,
+            'check_output' => ClearableOption::class,
             'source_place' => ClearableOption::class,
             'destination_place' => ClearableOption::class,
         ];
@@ -141,6 +144,7 @@ final class AutomationRun extends RootModel
         $run->chain = $occurrence->chain;
         $run->action_key = $automation->action->key;
         $run->event_subject = $occurrence->subject;
+        $run->check_output = $occurrence->checkOutput;
 
         $run->save();
 

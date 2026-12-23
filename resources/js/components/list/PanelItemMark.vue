@@ -7,8 +7,8 @@ import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
  * The product mark an item of a panel leads with, in a ring that stands still. The ring has the colour of the item's
- * status, and is broken for work that did not begin yet or broke off; a mark on its corner says how it ended or that
- * it waits, so the status never shows by colour alone.
+ * status, and is broken for work that did not begin yet or broke off; a mark on its corner says how it ended, that it
+ * needs somebody or that it waits by itself, so the status never shows by colour alone.
  */
 
 // ----------[ Setup ]----------
@@ -20,9 +20,24 @@ const props = defineProps<{
 }>();
 
 const SHAPES = {
-    compact: { ring: "size-5.5", icon: 12, corner: "right-0.75 bottom-0.75 size-4.5" },
-    normal: { ring: "size-9", icon: 18, corner: "right-1 bottom-1 size-6.5" },
-    large: { ring: "size-10", icon: 18, corner: "right-1 bottom-1 size-6.5" },
+    compact: {
+        ring: "size-5.5 stroke-2",
+        icon: 12,
+        corner: "right-0.75 bottom-0.75 size-4.5",
+        resting: "data-[icon-corner=resting]:scale-90",
+    },
+    normal: {
+        ring: "size-9 stroke-[1.5]",
+        icon: 18,
+        corner: "right-1 bottom-1 size-6.5",
+        resting: "data-[icon-corner=resting]:border-2",
+    },
+    large: {
+        ring: "size-10 stroke-[1.5]",
+        icon: 18,
+        corner: "right-1 bottom-1 size-6.5",
+        resting: "data-[icon-corner=resting]:border-2",
+    },
 } as const;
 
 const COLOURS: Partial<Record<IconStatus, string>> = {
@@ -30,12 +45,14 @@ const COLOURS: Partial<Record<IconStatus, string>> = {
     working: "stroke-tone-work",
     waiting: "stroke-tone-warn",
     testing: "stroke-tone-warn",
+    resting: "stroke-text-4",
     failed: "stroke-danger",
 };
 
 const CORNERS: Partial<Record<IconStatus, CornerMark>> = {
     waiting: "waiting",
     testing: "waiting",
+    resting: "resting",
     failed: "failed",
     done: "done",
 };
@@ -54,12 +71,11 @@ const isBrokenOff = computed(() => props.mark.isDashed && props.status === "fail
         :class="shape.ring"
         role="img"
         :aria-label="mark.driver.label"
-        :title="mark.driver.label"
         :data-item-mark="status ?? 'none'"
     >
         <svg class="absolute inset-0 overflow-visible" viewBox="0 0 36 36" aria-hidden="true">
             <circle
-                class="fill-none stroke-[1.5] transition-[stroke] duration-(--duration-view) motion-reduce:transition-none"
+                class="fill-none transition-[stroke] duration-(--duration-view) motion-reduce:transition-none"
                 :class="colour"
                 cx="18"
                 cy="18"
@@ -78,7 +94,7 @@ const isBrokenOff = computed(() => props.mark.isDashed && props.status === "fail
         >
             <template v-if="corner">
                 <span :key="corner" class="absolute" :class="shape.corner" aria-hidden="true">
-                    <IconCornerMark :mark="corner" />
+                    <IconCornerMark :class="shape.resting" :mark="corner" />
                 </span>
             </template>
         </Transition>

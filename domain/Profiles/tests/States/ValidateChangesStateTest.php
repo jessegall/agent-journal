@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\States;
 
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Notifications\Events\NotificationCreated;
 use Domain\Notifications\Models\Notification;
@@ -159,5 +162,26 @@ final class ValidateChangesStateTest extends EngineTestCase
         $event = new AgentWaitStarted($actorId, $segmentId, self::TESTS['name']);
 
         $this->dispatch(new ListenEventCommand($actorId, $event));
+    }
+
+    public function test_the_checks_go_on_until_the_stop_that_gives_up_goes_through(): void
+    {
+        $this->putOnProfile(['requirements' => [self::TESTS]]);
+
+        $state = $this->app->make(ValidateChangesState::class);
+        $state->actorId = $this->agent->actorId();
+        $state->refusedStops = 3;
+
+        $stop = new HookCall('Stop', [], ToolType::Other);
+
+        [$answer] = iterator_to_array($state->onStopRequested($stop), false);
+
+        $this->assertInstanceOf(OnDelivery::class, $answer);
+        $this->assertFalse($state->isFinished());
+
+        ($answer->commit)();
+
+        $this->assertTrue($state->isFinished());
+        $this->assertSame(1, Notification::query()->count());
     }
 }

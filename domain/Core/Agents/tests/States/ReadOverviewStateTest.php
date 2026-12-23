@@ -34,6 +34,18 @@ final class ReadOverviewStateTest extends EngineTestCase
         $this->assertSame($isFinished, $state->isFinished());
     }
 
+    public function test_an_overview_that_failed_does_not_count_as_read(): void
+    {
+        $state = new ReadOverviewState();
+        $toolName = new Some('mcp__journal__'.ReadOverviewTool::NAME);
+
+        $state->onToolFinished(
+            new HookCall('PostToolUseFailure', [], ToolType::Journal, toolName: $toolName, isFailedTool: true),
+        );
+
+        $this->assertFalse($state->isFinished());
+    }
+
     /**
      * @return iterable<string, array{string, bool}>
      */

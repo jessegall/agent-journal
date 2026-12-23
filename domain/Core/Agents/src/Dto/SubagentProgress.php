@@ -10,6 +10,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\NativeSubagentReport;
+use App\Http\Enums\IconStatus;
+use App\Http\Enums\StateTone;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\Models\AgentAssignment;
@@ -104,6 +106,30 @@ final class SubagentProgress extends JournalDto
     public function label(): string
     {
         return $this->waitingFor->map(static fn (SubagentWait $wait): string => $wait->words)->getOrElse($this->status->label());
+    }
+
+    /**
+     * The state its icon shows: Waiting only while a user has to answer it.
+     */
+    public function iconStatus(): IconStatus
+    {
+        if ($this->waitsForUser()) {
+            return IconStatus::Waiting;
+        }
+
+        return $this->status->iconStatus();
+    }
+
+    /**
+     * The tone its state badge shows in: the one of a warning only while a user has to answer it.
+     */
+    public function tone(): StateTone
+    {
+        if ($this->waitsForUser()) {
+            return StateTone::Warn;
+        }
+
+        return $this->status->tone();
     }
 
     /**

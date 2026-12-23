@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
@@ -126,6 +127,7 @@ final class TurnMessagesState extends ActorState
      * @param  MessageDeleted  $event
      * @return list<never>
      */
+    #[ForActor('memberActorIds')]
     public function onMessageDeleted(MessageDeleted $event): array
     {
         unset($this->numbers[$event->messageId]);
@@ -139,6 +141,7 @@ final class TurnMessagesState extends ActorState
      * @param  DriverRunEnded  $event
      * @return list<never>
      */
+    #[ForActor('actorId')]
     public function onDriverRunEnded(DriverRunEnded $event): array
     {
         if ($event->actorId === $this->actorId) {

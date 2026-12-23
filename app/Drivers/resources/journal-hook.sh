@@ -54,7 +54,9 @@ main() {
     origin=$(read_origin) || fail "the journal's address is not set" "$failure"
     start_file_scan "$hook_type" "$folder/payload"
     add_context_usage "$folder/payload"
+    keep_transcript_end "$folder/payload"
     add_background_ends "$folder/payload"
+    add_refused_calls "$folder/payload"
     add_known_window "$folder/payload"
     add_reported_window "$folder/payload"
     add_branch "$folder/payload"
@@ -66,7 +68,7 @@ main() {
     [ "$status" != 401 ] || failure=$(choose_failure_code "$hook_type")
     verify_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
-    [ "$code" != 0 ] || follow_shell_changes "$hook_type" "$folder/payload"
+    [ "$code" != 0 ] || follow_shell_changes "$hook_type" "$folder/payload" "$folder/reply"
     play_reply "$folder/reply" "$code"
 }
 
@@ -231,22 +233,45 @@ add_context_usage() {
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
 }
 
-# Claude tells an agent at work that a command in the background ended by a line in the agent's transcript, and no hook
-# tells of it. The notices among the last 100 lines ride along with the hook, each with the end of its summary, where the
-# exit code stands. A subagent has a transcript of its own beside that of its session.
-add_background_ends() {
-    local transcript ends
+# The last lines of the agent's transcript stand beside the payload for what no hook reports; a subagent has one of its
+# own beside that of its session.
+keep_transcript_end() {
+    local transcript
     transcript=$(jq -r '(.transcript_path // "") as $path | (.agent_id // "" | gsub("[^A-Za-z0-9_-]"; "")) as $agent
         | if $path == "" or $agent == "" then $path
           else ($path | rtrimstr(".jsonl")) + "/subagents/agent-" + $agent + ".jsonl" end' "$1" 2> /dev/null) || return 0
     [ -n "$transcript" ] && [ -f "$transcript" ] || return 0
-    tail -c 262144 "$transcript" | tail -n 100 | grep -F '<task-notification>' > "$1.notices" || return 0
+    tail -c 262144 "$transcript" | tail -n 100 > "$1.transcript"
+}
+
+# Claude notifies an agent at work that a command in the background ended by a line in the agent's transcript, and no
+# hook reports it. The notices ride along with the hook, each with the end of its summary, where the exit code stands.
+add_background_ends() {
+    local ends
+    grep -F '<task-notification>' "$1.transcript" > "$1.notices" 2> /dev/null || return 0
     ends=$(jq -cR 'fromjson? // empty | .attachment? | select(.type? == "queued_command") | .prompt | strings
         | capture("<tool-use-id>(?<call>[^<]+)</tool-use-id>.*?<status>(?<status>[^<]*)</status>.*?<summary>(?<summary>[^<]*)"; "p")
         | "<task-notification><tool-use-id>\(.call)</tool-use-id><status>\(.status)</status>"
             + "<summary>\(.summary[-200:])</summary></task-notification>"' "$1.notices" 2> /dev/null | jq -cs .) || return 0
-    [ -n "$ends" ] && [ "$ends" != '[]' ] || return 0
-    jq --argjson ends "$ends" '. + {journal_background_ends: $ends}' "$1" > "$1.ended" && mv "$1.ended" "$1"
+    add_list journal_background_ends "$ends" "$1"
+}
+
+# Claude looks at a call itself after the journal allowed it, and no hook reports that it refused to run it, or that the
+# user did. Their ids ride along with the hook; the answer of a command that ran and failed opens with its exit code.
+add_refused_calls() {
+    local calls
+    grep -F '"is_error":true' "$1.transcript" > "$1.errors" 2> /dev/null || return 0
+    calls=$(jq -cR 'fromjson? // empty | .message?.content? | arrays | .[]
+        | select(.type? == "tool_result" and .is_error? == true)
+        | select([.content | strings, (arrays | .[].text?)] | map(strings) | join("") | startswith("Exit code") | not)
+        | .tool_use_id | strings' "$1.errors" 2> /dev/null | jq -cs .) || return 0
+    add_list journal_refused_calls "$calls" "$1"
+}
+
+# Adds a list that holds something to the payload: add_list <key> <list as JSON> <payload>
+add_list() {
+    [ -n "$2" ] && [ "$2" != '[]' ] || return 0
+    jq --arg key "$1" --argjson list "$2" '. + {($key): $list}' "$3" > "$3.listed" && mv "$3.listed" "$3"
 }
 
 # Claude writes the line of a tool in its transcript about when it asks for the tool, after what the agent wrote before
@@ -343,15 +368,19 @@ start_file_scan() {
     nohup "$scanner" "$working_folder" "$cutoff" "$call" > /dev/null 2>&1 &
 }
 
-# In a terminal nothing scans the folder of the user's own machine: its state is kept before a shell command that may run,
-# and compared once it finished, detached so the hook never waits for that.
+# In a terminal nothing scans the user's own folder: its state is kept before a shell command that may run, and compared once
+# it finished, detached so the hook never waits. Nothing is kept for a command the journal's reply names as one that only reads.
+#   follow_shell_changes <moment> <payload file> <reply file>
 follow_shell_changes() {
     local finder call
     finder=${JOURNAL_BUNDLE:-}/shell-changes.sh
     [ -n "${JOURNAL_BUNDLE:-}" ] && [ -n "${JOURNAL_SERVER_FOLDER:-}" ] && [ -f "$finder" ] || return 0
     jq -e '.tool_name == "Bash"' "$2" > /dev/null 2>&1 || return 0
     case "$1" in
-        PreToolUse) sh "$finder" before "$2" > /dev/null 2>&1 || : ;;
+        PreToolUse)
+            ! jq -e '.isReadOnly == true' "$3" > /dev/null 2>&1 || return 0
+            sh "$finder" before "$2" > /dev/null 2>&1 || :
+            ;;
         PostToolUse)
             call=$(jq -r '.tool_use_id // empty' "$2") || return 0
             # In the background goes the command alone: a whole line there would keep the hook's output open until it ends,

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
 import { computed } from "vue";
+import { hasEnded } from "@components/list/hasEnded";
 import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
+import PanelItemColumns from "@components/list/PanelItemColumns.vue";
 import PanelItemIcon from "@components/list/PanelItemIcon.vue";
+import PanelItemLines from "@components/list/PanelItemLines.vue";
 import PanelItemMark from "@components/list/PanelItemMark.vue";
 import PanelItemNote from "@components/list/PanelItemNote.vue";
 import PanelItemSetting from "@components/list/PanelItemSetting.vue";
@@ -13,9 +16,9 @@ import { useShownPaths } from "@shared/shownPath";
 import type { PanelListPart, PanelListSize } from "@shared/usePanelListView";
 
 /**
- * An item of a list in a panel, led by its icon or a product mark, in the size and with the parts the user chose for
- * the list, and quiet once it has ended. Its quiet words stand below its title, above what happens now. The dots of its menu take the place of the note at its end under the pointer,
- * and stand beside it where there is no pointer.
+ * An item of a list in a panel, in the size and with the parts the user chose, and quiet once it has ended. One with a
+ * product mark has words of its own, on three lines or on one when compact, and shows no title under the pointer. The
+ * dots of its menu take over from the note under the pointer, and stand beside it where there is no pointer.
  */
 
 // ----------[ Setup ]----------
@@ -27,11 +30,9 @@ const props = defineProps<{
     selected?: boolean;
 }>();
 
-const NOTE_UNDER_MENU =
-    "group-focus-within/item:opacity-0 group-hover/item:opacity-0 group-has-aria-expanded/item:opacity-0 pointer-coarse:opacity-100!";
-
-const MARKED_HEIGHTS = { compact: undefined, normal: "h-13.5 py-0!", large: "h-16 py-0!" };
+const TWO_LINE_HEIGHTS = { compact: undefined, normal: "h-13.5 py-0!", large: "h-16 py-0!" };
 const THREE_LINE_HEIGHTS = { compact: undefined, normal: "h-17 py-0!", large: "h-20 py-0!" };
+const MENU_POSITIONS = { compact: "middle", normal: "firstLine", large: "largeFirstLine" } as const;
 const SETTING_WIDTHS = { compact: 24, normal: 28, large: 32 };
 
 // ----------[ Composables ]----------
@@ -41,21 +42,21 @@ const { shown } = useShownPaths();
 // ----------[ Computed ]----------
 
 const hasLine = computed(() => props.item.line !== null && props.parts.includes("line"));
-const hasAside = computed(() => props.item.aside !== null);
-const hasAsideLine = computed(() => hasAside.value && props.size !== "compact");
-const hasMediumTitle = computed(() => (hasLine.value || props.item.mark !== null) && props.size !== "compact");
-const hasNote = computed(() => props.item.note !== null || props.item.noteLine !== null);
-const hasEnded = computed(() => props.item.group?.isFolded === true);
+const hasMediumTitle = computed(() => hasLine.value && props.size !== "compact");
+const hasTrail = computed(() => props.item.note !== null || props.item.contextMenu !== null || hasSettings.value);
 const shownSettings = computed(() => props.item.settings.filter(({ mark }) => props.parts.includes(mark)));
+const hasSettings = computed(() => shownSettings.value.length > 0);
 const settingsWidth = computed(() => `${shownSettings.value.length * SETTING_WIDTHS[props.size]}px`);
 
-const noteWhileMenuShows = computed(() => {
-    if (!props.item.contextMenu) return undefined;
+const markedHeight = computed(() => {
+    if (!props.item.mark) return undefined;
 
-    return [NOTE_UNDER_MENU, props.size !== "compact" && "pointer-coarse:mr-8"];
+    return (props.item.aside ? THREE_LINE_HEIGHTS : TWO_LINE_HEIGHTS)[props.size];
 });
 
-const settingsPlace = computed(() =>
+const menuPosition = computed(() => (props.item.mark ? MENU_POSITIONS[props.size] : "middle"));
+
+const settingsPosition = computed(() =>
     props.item.contextMenu && props.size !== "compact" ? "right-12 pointer-coarse:right-20" : "right-12",
 );
 </script>
@@ -75,10 +76,10 @@ const settingsPlace = computed(() =>
                 :size="size"
                 :opens="Boolean(item.href)"
                 static
-                :class="item.mark && (hasAsideLine && hasLine ? THREE_LINE_HEIGHTS[size] : MARKED_HEIGHTS[size])"
+                :class="markedHeight"
                 :selected="selected"
-                :dim="hasEnded"
-                :title="shown(item.label)"
+                :dim="hasEnded(item)"
+                :title="item.mark ? undefined : shown(item.label)"
             >
                 <template v-if="item.mark || item.icon" #lead>
                     <template v-if="item.mark">
@@ -88,28 +89,26 @@ const settingsPlace = computed(() =>
                         <PanelItemIcon :item="item" :size="size" :has-line="hasLine" />
                     </template>
                 </template>
-                <template #title>
-                    <PanelItemTitle :item="item" :is-medium="hasMediumTitle" :has-aside="hasAside && !hasAsideLine" />
-                </template>
-                <template v-if="hasAsideLine" #subline>
-                    <span class="block truncate" data-panel-item-aside>{{ item.aside }}</span>
-                    <template v-if="hasLine">
-                        <span class="block truncate text-meta text-text-4" data-panel-item-line>
-                            {{ shown(item.line ?? "") }}
-                        </span>
+                <template v-if="item.mark" #words>
+                    <template v-if="size === 'compact'">
+                        <PanelItemColumns :item="item" :has-line="hasLine" :selected="selected" />
+                    </template>
+                    <template v-else>
+                        <PanelItemLines :item="item" :size="size" :has-line="hasLine" :selected="selected" />
                     </template>
                 </template>
-                <template v-else-if="hasLine" #subline>{{ shown(item.line ?? "") }}</template>
-                <template v-if="hasNote || item.contextMenu || shownSettings.length > 0" #trail>
-                    <template v-if="shownSettings.length > 0">
+                <template #title><PanelItemTitle :item="item" :is-medium="hasMediumTitle" /></template>
+                <template v-if="hasLine" #subline>{{ shown(item.line ?? "") }}</template>
+                <template v-if="hasTrail && !item.mark" #trail>
+                    <template v-if="hasSettings">
                         <span class="-mr-1 flex-none" :style="{ width: settingsWidth }" />
                     </template>
-                    <PanelItemNote :class="noteWhileMenuShows" :item="item" :size="size" :selected="selected" />
+                    <PanelItemNote :item="item" :size="size" :selected="selected" />
                 </template>
             </ListItem>
         </component>
-        <template v-if="shownSettings.length > 0">
-            <div class="absolute top-1/2 z-1 flex -translate-y-1/2" :class="settingsPlace">
+        <template v-if="hasSettings">
+            <div class="absolute top-1/2 z-1 flex -translate-y-1/2" :class="settingsPosition">
                 <PanelItemSetting
                     v-for="setting in shownSettings"
                     :key="setting.title"
@@ -124,6 +123,7 @@ const settingsPlace = computed(() =>
                 class="right-3"
                 :class="{ 'pointer-coarse:hidden': size === 'compact' }"
                 :mark="item.contextMenu.mark"
+                :position="menuPosition"
                 :subject="shown(item.label)"
             />
         </template>

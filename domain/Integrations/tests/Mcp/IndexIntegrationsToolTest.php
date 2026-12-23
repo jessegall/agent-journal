@@ -39,6 +39,6 @@ final class IndexIntegrationsToolTest extends EngineTestCase
         $this->actor();
 
         JournalServer::tool(IndexIntegrationsTool::class, ['url' => 'https://example.com'])
-            ->assertHasErrors([__('integrations.mcp.tools.index.no_arguments')]);
+            ->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'url'])]);
     }
 }

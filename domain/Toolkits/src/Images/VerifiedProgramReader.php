@@ -54,6 +54,32 @@ final readonly class VerifiedProgramReader
     }
 
     /**
+     * The newest available good build of the chosen image for the session's driver and Docker host.
+     *
+     * @param  string  $selection
+     * @param  AccountProvider  $provider
+     * @param  DriverImageData  $previous
+     * @return Option<DriverImageData>
+     */
+    public function lastGoodImageOf(string $selection, AccountProvider $provider, DriverImageData $previous): Option
+    {
+        $builds = ToolkitBuild::query()
+            ->forSelection($selection)
+            ->publishedFor($provider->key(), $previous)
+            ->newestFirst();
+
+        foreach ($builds->cursor() as $build) {
+            foreach ($build->publishedImage() as $receipt) {
+                if ($this->images->inspect($receipt->imageDigest)->isDefined()) {
+                    return new Some($receipt);
+                }
+            }
+        }
+
+        return new None();
+    }
+
+    /**
      * The image of the toolkits with the digest. Toolkits without a build for the driver's image of now need one first,
      * and a build whose image Docker lost is made again.
      *

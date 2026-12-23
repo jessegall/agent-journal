@@ -233,15 +233,38 @@ final class ProjectRefused extends DomainRefusal
     }
 
     /**
-     * The refusal of a subagent of a terminal while agents cannot reach the folder of its project, with where the user
-     * gives them access.
+     * The refusal of a subagent of a terminal while the project has no files agents in a container can work with, with
+     * the button on its page that gives them some; one whose repository is being cloned only has to wait.
      */
     public static function folderNotShared(Project $project): self
     {
+        if ($project->runningClone()->isDefined()) {
+            return new self('project.folder_not_shared', __('projects.refused.repository_cloning', [
+                'project' => $project->name,
+            ]));
+        }
+
         return new self('project.folder_not_shared', __('projects.refused.folder_not_shared', [
             'project' => $project->name,
             'address' => route('projects.show', $project->id),
+            'button' => self::filesButtonOf($project),
         ]));
+    }
+
+    /**
+     * The refusal to clone the repository of a project that has none, or whose remote is a folder.
+     */
+    public static function noRepository(): self
+    {
+        return new self('project.no_repository', __('projects.refused.no_repository'));
+    }
+
+    /**
+     * The refusal to clone the repository of a project whose files are on the server already.
+     */
+    public static function hasFiles(): self
+    {
+        return new self('project.has_files', __('projects.refused.has_files'));
     }
 
     /**
@@ -446,5 +469,18 @@ final class ProjectRefused extends DomainRefusal
     public static function transferHistoryRefused(): self
     {
         return new self('project.transfer_history_refused', __('projects.refused.transfer_history_refused'));
+    }
+
+    /**
+     * What the project's page calls the way to give its agents files: cloning its repository when it has one, else
+     * sending those of the linked folder.
+     */
+    private static function filesButtonOf(Project $project): string
+    {
+        return match (true) {
+            $project->cloneAddress()->isDefined() => __('projects.actions.clone'),
+            $project->isLinked() => __('projects.send_files_dialog.open'),
+            default => __('projects.page.ways.title'),
+        };
     }
 }

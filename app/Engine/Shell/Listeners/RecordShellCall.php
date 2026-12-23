@@ -38,7 +38,7 @@ final readonly class RecordShellCall
     /**
      * Finishes the process of the request a shell tool's finish answers, with what it printed. A turn stops only once
      * its tools are done, and a session ends with them, so a shell call left then is one whose end the driver never
-     * reported.
+     * reported. A call that was refused never ran, and no finish answers it.
      */
     public function handle(HookCalled $call): void
     {
@@ -47,6 +47,8 @@ final readonly class RecordShellCall
 
             return;
         }
+
+        $this->unreported->finishRefused($call->runId, $call->refusedCallIds);
 
         foreach ($call->backgroundEnds as $end) {
             $this->finishBackground($call->runId, $end);

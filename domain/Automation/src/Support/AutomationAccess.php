@@ -14,6 +14,7 @@ use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\ChecksActionReach;
 use Domain\Automation\Contracts\ChecksAutomationPermission;
 use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
 use Domain\Core\Agents\AgentActorType;
@@ -21,6 +22,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Validation\ValidationException;
 
 /** Checks the people and places involved in a definition before it can do any work. */
 final readonly class AutomationAccess
@@ -34,6 +36,7 @@ final readonly class AutomationAccess
         private ActionRegistry $actions,
         private Journal $journal,
         private CurrentInbox $currentInbox,
+        private CheckRunners $checks,
     ) {}
 
     /** Checks that the editor can use the reach, and for an agent also the user who has to approve it. */
@@ -51,6 +54,32 @@ final readonly class AutomationAccess
                 throw $isAgent ? AutomationRefused::unavailableToAgent() : AutomationRefused::unavailableReach();
             }
         }
+    }
+
+    /** Refuses a check whose editor or approving user cannot run its command. */
+    public function assertMaySetCheck(Actor $editor, TriggerData $trigger): void
+    {
+        foreach ($trigger->check() as $check) {
+            $approvers = $this->agentActors->includes($editor) ? $this->usersOf($editor) : [];
+
+            foreach ([$editor, ...$approvers] as $actor) {
+                if (! $this->checks->allows($actor, $check)) {
+                    throw ValidationException::withMessages([
+                        'trigger.target' => __('automation.check.refused.target'),
+                    ]);
+                }
+            }
+        }
+    }
+
+    /** Whether the actor can run any check command named by this automation. */
+    public function mayRunCheck(Actor $actor, Automation $automation): bool
+    {
+        foreach ($automation->trigger->check() as $check) {
+            return $this->checks->allows($actor, $check);
+        }
+
+        return true;
     }
 
     /** Ensures an agent creates the rule in the verified inbox of its turn. */
@@ -88,6 +117,7 @@ final readonly class AutomationAccess
         }
 
         return $automation->reach()->leavesHome()
+            || $automation->trigger->check()->isDefined()
             || $this->isOutsideHome($automation->action, $automation->actor_id);
     }
 
@@ -105,6 +135,7 @@ final readonly class AutomationAccess
     {
         return $this->mayDecline($actor, $automation)
             && $automation->reach()->isAllowedFor($actor, $this->places)
+            && $this->mayRunCheck($actor, $automation)
             && $this->originalActorsHaveAccess($automation);
     }
 
@@ -144,7 +175,7 @@ final readonly class AutomationAccess
         foreach ($ids as $id) {
             $allowed = $this->actors->findActor($id)->filter($reach->isAllowedFor(?, $this->places));
 
-            if ($allowed->isEmpty()) {
+            if ($allowed->filter($this->mayRunCheck(?, $automation))->isEmpty()) {
                 return false;
             }
         }

@@ -17,11 +17,12 @@ enum RunCause: string
     case RunNow = 'run_now';
     case Said = 'said';
     case Event = 'event';
+    case Check = 'check';
 
     /** Whether the run came from an event reported by a domain. */
     public function isEvent(): bool
     {
-        return $this === self::Event || $this === self::Said;
+        return in_array($this, [self::Event, self::Said, self::Check], true);
     }
 
     /**
@@ -34,6 +35,7 @@ enum RunCause: string
             self::RunNow => __('automation.run_cause.run_now'),
             self::Said => __('automation.run_cause.said'),
             self::Event => __('automation.run_cause.event'),
+            self::Check => __('automation.check.label'),
         };
     }
 }

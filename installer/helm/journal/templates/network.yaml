@@ -103,3 +103,17 @@ spec:
               - {{ . }}
               {{- end }}
       ports: [{protocol: TCP, port: 443}]
+{{- if .Values.network.openAddresses }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: journal-open-addresses}
+spec:
+  podSelector: {matchLabels: {journal-answers: pages}}
+  policyTypes: [Egress]
+  egress:
+    {{- range .Values.network.openAddresses }}
+    - to: [{ipBlock: {cidr: {{ .range }}}}]
+      ports: [{protocol: TCP, port: {{ .port }}}]
+    {{- end }}
+{{- end }}

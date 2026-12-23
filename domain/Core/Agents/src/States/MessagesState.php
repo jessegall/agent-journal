@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
@@ -62,6 +63,7 @@ final class MessagesState extends ActorState
      * @param  MessageCreated  $event
      * @return Generator<mixed, ActorState|RecordAgentStartCommand|ReplyToMessage>
      */
+    #[ForActor('memberActorIds')]
     public function onMessageCreated(MessageCreated $event): Generator
     {
         // Each answer below is for a member of the inbox, so one look at its members spares the rest for every other agent.
@@ -113,6 +115,7 @@ final class MessagesState extends ActorState
      * @param  MessageUpdated  $event
      * @return Generator<mixed, ReplyToMessage>
      */
+    #[ForActor('memberActorIds')]
     public function onMessageUpdated(MessageUpdated $event): Generator
     {
         if ($event->writerId !== $this->actorId && $this->owesReplyTo($event)) {
@@ -126,6 +129,7 @@ final class MessagesState extends ActorState
      * @param  SubagentAssigned  $event
      * @return Generator<mixed, ActorState>
      */
+    #[ForActor('actorId')]
     public function onSubagentAssigned(SubagentAssigned $event): Generator
     {
         if ($event->actorId === $this->actorId) {
@@ -147,6 +151,7 @@ final class MessagesState extends ActorState
      * @param  MessageReactionAdded  $event
      * @return Generator<mixed, ReplyToNotice>
      */
+    #[ForActor('writerId')]
     public function onMessageReactionAdded(MessageReactionAdded $event): Generator
     {
         foreach ($this->reactedMessageOf($event) as $message) {

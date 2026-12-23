@@ -27,11 +27,6 @@ use Override;
 final class ReadIntegrationTool extends JournalTool
 {
     /**
-     * The arguments the tool takes.
-     */
-    private const array ARGUMENTS = ['operation', 'words'];
-
-    /**
      * The most characters the words hold.
      */
     private const int WORDS_CHARACTER_LIMIT = 100;
@@ -70,16 +65,15 @@ final class ReadIntegrationTool extends JournalTool
      * @param  IntegrationListReader  $lists
      * @return list<IntegrationItem>
      *
-     * @throws IntegrationAccountRefused also for an argument the tool does not take or that is not written as it should be
+     * @throws IntegrationAccountRefused also for an argument that is not written as it should be
      */
     private static function itemsFor(Request $request, CurrentActor $current, IntegrationListReader $lists): array
     {
         $operation = $request->string('operation')->toString();
         $typed = trim($request->string('words')->toString());
-        $hasSurplus = array_diff(array_keys($request->all()), self::ARGUMENTS) !== [];
-        $isRefused = $hasSurplus || mb_strlen($typed) > self::WORDS_CHARACTER_LIMIT;
+        $isTooLong = mb_strlen($typed) > self::WORDS_CHARACTER_LIMIT;
 
-        if ($isRefused || preg_match(self::OPERATION, $operation, $keys) !== 1) {
+        if ($isTooLong || preg_match(self::OPERATION, $operation, $keys) !== 1) {
             throw IntegrationAccountRefused::unavailable();
         }
 

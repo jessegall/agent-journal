@@ -30,7 +30,8 @@ final class PrepareProjectRepository extends PrepareProjectVolume
 
     /**
      * Clones the project's remote on its branch into the volume, or starts an empty Git repository without one; an
-     * empty repository already there is kept as it is.
+     * empty repository already there is kept as it is. The clone of a project whose own folder is on the user's machine
+     * is not pushed from, as the user pushes from there.
      */
     private function initialiseRepository(
         Project $project,
@@ -42,7 +43,14 @@ final class PrepareProjectRepository extends PrepareProjectVolume
         $reservation = $storage->reservation(Installation::of($installationId));
         $volume = $reservation->name();
 
-        if (! $applier->cloneInto($volume, $project->remote, branch: $project->branch)) {
+        $isCloned = $applier->cloneInto(
+            $volume,
+            ! $project->isLinked(),
+            $project->remote,
+            branch: $project->branch,
+        );
+
+        if (! $isCloned) {
             throw ProjectRefused::repositoryNotStarted();
         }
 

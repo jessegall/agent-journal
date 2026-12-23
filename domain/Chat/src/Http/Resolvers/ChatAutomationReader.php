@@ -26,6 +26,7 @@ use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\CheckDisplayData;
 use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\TimeTriggerData;
@@ -80,6 +81,9 @@ final readonly class ChatAutomationReader
         $sources = $canChange ? $this->placeChoices(InboxFilters::forActor($viewer), $place->id) : [];
         $ids = array_values($automations->keys()->all());
         $reviews = $this->automations->reviewsFor($viewer, $ids);
+        $checkIds = $automations->filter(static fn (AutomationContract $one): bool => $one->trigger->check()->isDefined())
+            ->keys()->values()->all();
+        $checks = $this->automations->checksFor($viewer, $checkIds);
         $places = $this->visiblePlacesOf($viewer, $automations);
         $actionActors = self::actionActors($automations, $actions);
         $names = $this->names->namesOf([...$memberIds, ...self::speakersIn($automations), ...$actionActors]);
@@ -95,8 +99,9 @@ final readonly class ChatAutomationReader
 
             $details = self::detailsOf($automation, $fields[$automation->action->key]['fields'] ?? [], $names);
             $review = Option::fromArraysValue($reviews, $automation->id);
+            $check = Option::fromArraysValue($checks, $automation->id);
 
-            $items[] = $this->itemOf($automation, $names, $events, $details, $places, $action, $review);
+            $items[] = $this->itemOf($automation, $names, $events, $details, $places, $action, $review, $check);
         }
 
         return new ChatAutomationsData(
@@ -109,6 +114,7 @@ final readonly class ChatAutomationReader
             $destinations,
             $sources,
             $eventChoices,
+            $canChange ? $this->automations->checkTargets($viewer, $place) : [],
         );
     }
 
@@ -332,6 +338,10 @@ final readonly class ChatAutomationReader
         array $names,
         array $events,
     ): ChatAutomationTriggerData {
+        foreach ($automation->trigger->check() as $check) {
+            return ChatAutomationTriggerData::ofCheck($check, $automation->title);
+        }
+
         foreach ($automation->trigger->event() as $event) {
             $label = $events[$event->key] ?? __('chat.automations.trigger_gone');
 
@@ -353,6 +363,7 @@ final readonly class ChatAutomationReader
      * @param  array<string, ChatAutomationPlaceData>  $places  additional chats the viewer may read
      * @param  Option<ActionDescriptionData>  $action  none while its domain is off
      * @param  Option<ReachReview>  $review
+     * @param  Option<CheckDisplayData>  $check
      * @return ChatAutomationData
      */
     private function itemOf(
@@ -363,6 +374,7 @@ final readonly class ChatAutomationReader
         array $places,
         Option $action,
         Option $review,
+        Option $check,
     ): ChatAutomationData {
         $isOn = $automation->status->is(AutomationStatus::On);
         $sourceId = $automation->trigger->sourceInbox();
@@ -371,7 +383,8 @@ final readonly class ChatAutomationReader
         $destination = $destinationId->flatMap(Option::fromArraysValue($places, ?));
 
         $restricted = ($sourceId->isDefined() && $source->isEmpty())
-            || ($destinationId->isDefined() && $destination->isEmpty());
+            || ($destinationId->isDefined() && $destination->isEmpty())
+            || ($automation->trigger->check()->isDefined() && $check->isEmpty());
 
         $title = $restricted ? __('automation.restricted') : $automation->title;
 
@@ -434,6 +447,7 @@ final readonly class ChatAutomationReader
             decline: $review->filter(static fn (ReachReview $one): bool => $one->mayDecline)
                 ->map(static fn (): PageActionData => self::decisionOf($automation, false)),
             recipient: $restricted ? new None() : $recipient,
+            check: $restricted ? new None() : $check,
         );
     }
 

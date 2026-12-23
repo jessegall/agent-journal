@@ -82,6 +82,14 @@ final class ArgumentCursor
     }
 
     /**
+     * Whether the text of every argument is known before the line runs.
+     */
+    public function isWrittenOut(): bool
+    {
+        return array_all($this->arguments, static fn (Argument $argument): bool => $argument->literal()->isDefined());
+    }
+
+    /**
      * The arguments after the cursor up to the first of these texts, the cursor moved onto that text; none when no
      * argument after the cursor is one of them.
      *

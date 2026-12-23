@@ -17,12 +17,12 @@ use App\Engine\Options\Option;
 interface AgentImageSource
 {
     /**
-     * The checked image the agent starts on, or none when this source has nothing for it; with a pin, the image of
-     * that pin when this source still has it.
+     * The checked image currently selected for the agent, or none when this source has no choice for it. A selected
+     * image still waiting for a usable build may keep the session on its previous image.
      *
      * @param  Actor  $actor
      * @param  AccountProvider  $provider
-     * @param  Option<DriverImageData>  $pin  the image the agent's session ran on
+     * @param  Option<DriverImageData>  $pin  the previous image of the agent's saved conversation
      * @return Option<DriverImageData>
      */
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option;

@@ -158,7 +158,7 @@ export type ArithmeticCommandToken = {
 readonly sourceSpan: undefined,
 };
 export type AttributeMatch = 'exact' | 'implementing';
-export type Authorize = 'view' | 'create' | 'update' | 'delete';
+export type Authorize = 'view' | 'create' | 'update' | 'delete' | 'use';
 export type BackupCodeChallengePage = {
 codeLabel: string,
 switchLabel: string,
@@ -263,10 +263,14 @@ readonly acceptsNumericOptions: boolean,
 readonly tools: string[],
 readonly acceptsUnlistedOptions: boolean,
 readonly runsUnseenSource: boolean,
+readonly onlyReads: ReadOnlyProof,
 };
 export type ClassificationRuleSet = {
 readonly programs: Record<string, ProgramRuleSet>,
 readonly wrappers: Record<string, WrapperRule>,
+};
+export type ClaudeLogin = {
+readonly claudeAiOauth: Record<string, any>,
 };
 export type CodeBlockData = {
 readonly key: string,
@@ -680,6 +684,7 @@ readonly imageDigest: string,
 readonly commands: string[],
 readonly selectionDigest: string | null,
 readonly proofDigest: string | null,
+readonly resumeBlock: ImageResumeBlock,
 };
 export type DriverImageResource = {
 readonly id: string,
@@ -995,7 +1000,7 @@ readonly PidsLimit?: number,
 readonly CapDrop?: string[],
 };
 export type Icon = 'home' | 'speech' | 'reply' | 'copy' | 'smile' | 'flag' | 'todos' | 'lines' | 'document' | 'report' | 'command' | 'page' | 'sidebar-collapse' | 'sidebar-expand' | 'sign-out' | 'keyboard' | 'activity' | 'stop' | 'help' | 'accounts' | 'connections' | 'sequence' | 'clock' | 'settings' | 'agents' | 'user' | 'id-card' | 'book' | 'folder' | 'github' | 'laptop' | 'file' | 'term' | 'toolbox' | 'layers' | 'refresh' | 'start' | 'arrow' | 'back' | 'plus' | 'tick' | 'bulb' | 'chip' | 'bolt' | 'minimize' | 'records' | 'bell' | 'journal' | 'sun' | 'moon' | 'monitor' | 'wide' | 'branch' | 'lock' | 'pop-out' | 'pin' | 'plug';
-export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
+export type IconStatus = 'open' | 'working' | 'testing' | 'waiting' | 'resting' | 'done' | 'cancelled' | 'failed' | 'faint' | 'loading';
 export type ImageChange = {
 readonly operation: ImageOperation,
 readonly installation: string,
@@ -1034,6 +1039,7 @@ readonly os: string,
 readonly architecture: string,
 };
 export type ImageOperation = 'reserve' | 'publish' | 'hold' | 'release' | 'retire' | 'stamp_removal';
+export type ImageResumeBlock = 'none' | 'version_changed' | 'version_unknown' | 'resume_failed';
 export type ImageSummary = {
 readonly id: string,
 readonly repoTags: string[],
@@ -1812,6 +1818,7 @@ readonly nativeSubagentKey: string | null,
 readonly subject: string,
 readonly minutesWaiting: number,
 };
+export type ReadOnlyProof = 'always' | 'with_listed_options' | 'unproven';
 export type ReaderChoiceData = {
 readonly label: string,
 readonly action: PageActionData,
@@ -1871,6 +1878,10 @@ readonly count: number,
 readonly textComponent: PageComponentData,
 readonly listComponent: PageComponentData,
 readonly actionKey: string,
+};
+export type ReceivedReport = {
+readonly token: string,
+readonly report: string,
 };
 export type ReceivedSignal = {
 readonly segment: string,
@@ -1952,6 +1963,9 @@ readonly responseBody: string | null,
 export type RecordSetupProgressData = {
 readonly change: SetupRunChange,
 readonly stage: number,
+};
+export type RecordShellSegmentRunsData = {
+readonly runs: ShellSegmentRunData[],
 };
 export type RecordShellSegmentSignalData = {
 readonly signal: ShellSegmentSignal,
@@ -2199,6 +2213,7 @@ readonly program: string | null,
 readonly actions: Action[],
 readonly unresolved: UnresolvedReason[],
 readonly tools: string[],
+readonly onlyReads: ReadOnlyProof,
 };
 export type ServiceLogData = {
 readonly container: string,
@@ -2492,6 +2507,12 @@ readonly empty: string,
 readonly unavailable: string,
 readonly failed: string,
 readonly back: string,
+};
+export type ShellSegmentRunData = {
+readonly segment: string,
+readonly startedAt: number,
+readonly stoppedAt: number | null,
+readonly exitCode: number,
 };
 export type ShellSegmentSignal = 'started' | 'stopped';
 export type ShellSegmentTime = {
@@ -2883,4 +2904,5 @@ readonly takesAssignments: boolean,
 readonly leadingOperands: number,
 readonly runsEchoWithoutCommand: boolean,
 readonly subcommands: string[],
+readonly onlyReads: ReadOnlyProof,
 };

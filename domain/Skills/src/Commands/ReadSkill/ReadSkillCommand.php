@@ -8,13 +8,13 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Skills\Commands\SkillCommand;
+use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Models\Skill;
-use Domain\Skills\Resources\SkillResource;
 
 /**
- * Opens a skill for the actor and gives it back.
+ * Opens a skill for the actor and gives it as the actor has it in use.
  *
- * @extends SkillCommand<SkillResource>
+ * @extends SkillCommand<SkillReadingData>
  */
 final readonly class ReadSkillCommand extends SkillCommand implements AuthenticatedCommand
 {

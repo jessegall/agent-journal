@@ -67,6 +67,7 @@ spec:
             - {name: DNS_ADDRESS, value: {{ .Values.network.dnsAddress | quote }}}
             - {name: AGENTS_RANGE, value: {{ .Values.agentPool | quote }}}
             - {name: BLOCKED_RANGES, value: {{ join " " .Values.network.blockedRanges | quote }}}
+            - {name: OPEN_ADDRESSES, value: "{{ range .Values.network.openAddresses }}{{ .range }}:{{ .port }} {{ end }}"}
           startupProbe:
             exec: {command: ["docker", "--host=unix:///run/agent-docker/docker.sock", "info"]}
             periodSeconds: 5

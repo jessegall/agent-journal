@@ -16,7 +16,6 @@ use Domain\Integrations\Support\ChatOwnerAccounts;
 use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Collection;
-use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -38,12 +37,8 @@ final class IndexIntegrationsTool extends JournalTool
     /**
      * Each service the journal offers with how far the agent's own account is, where a user opens it, and its reads.
      */
-    public function handle(Request $request, CurrentActor $current): Response
+    public function handle(CurrentActor $current): Response
     {
-        if ($request->all() !== []) {
-            return Response::error(__('integrations.mcp.tools.index.no_arguments'));
-        }
-
         $actorId = $current->actor()->actorId();
         $accounts = IntegrationAccount::query()->forActor($actorId)->get()->keyBy('provider');
         $offers = [];

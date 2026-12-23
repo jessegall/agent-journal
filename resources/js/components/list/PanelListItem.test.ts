@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
+import { defineComponent, h } from "vue";
 import { shell } from "@shared/testing/shellTesting";
 import type { IconStatus, PanelItemData } from "@/generated/types/core";
+import type { PanelListSize } from "@shared/usePanelListView";
 
 vi.mock("@inertiajs/vue3", () => ({
     usePage: () => ({ props: { shell }, url: "/list" }),
@@ -12,6 +14,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { default: PanelListItem } = await import("./PanelListItem.vue");
+const { provideMenuHost } = await import("@shared/useContextMenu");
 
 const DRIVER = { label: "Claude Code", markUrl: "/claude.svg", hasBrandColours: true };
 
@@ -35,56 +38,133 @@ function markedItem(iconStatus: IconStatus, isDashed = false): PanelItemData {
         number: null,
         mark: { driver: DRIVER, isDashed },
         aside: "Interface builder",
-        noteLine: "Sonnet · High",
+        noteLine: "Local · Native · Sonnet · High",
         version: null,
     };
 }
 
-function draw(item: PanelItemData, size: "compact" | "normal" = "normal") {
-    return mount(PanelListItem, { props: { item, size, parts: size === "compact" ? [] : ["line"] } });
+/** The item under a menu host, which the dots of its menu need. */
+function draw(item: PanelItemData, size: PanelListSize = "normal") {
+    const Shell = defineComponent({
+        props: ["item", "size"],
+        setup: (props) => {
+            provideMenuHost();
+
+            return () => h(PanelListItem, { item: props.item, size: props.size, parts: ["line"] });
+        },
+    });
+
+    return mount(Shell, { props: { item, size } });
 }
 
-it("leads with the product mark in a ring and says the status, the role, the time and the model in words", () => {
+function wordsOf(view: ReturnType<typeof draw>, part: string): string {
+    return view.get(`[data-panel-item-${part}]`).text();
+}
+
+it("leads with the product mark in a ring and says the status in words", () => {
     const view = draw(markedItem("working"));
 
     expect(view.get("[data-item-mark]").attributes("aria-label")).toBe("Claude Code");
-    expect(view.get("[data-panel-item-aside]").text()).toBe("Interface builder");
-    expect(view.get("[data-panel-item-note]").text()).toBe("2 min");
-    expect(view.get("[data-panel-item-note-line]").text()).toBe("Sonnet · High");
     expect(view.text()).toContain("Working");
-    expect(view.text()).toContain("Runs a command");
 });
 
-it("puts the role below the name and what happens now below the role", () => {
-    const text = draw(markedItem("working")).text();
-    const places = ["Runs a command", "Interface builder"].map((words) => text.indexOf(words));
+it.each(["normal", "large"] as const)("stands on three lines in %s, with the time and the step at the end", (size) => {
+    const view = draw(markedItem("working"), size);
+    const lines = [...view.get("[data-panel-item-note-line]").element.parentElement!.parentElement!.children];
 
-    expect(draw(markedItem("working")).get("[data-panel-item-line]").text()).toBe("Runs a command");
-    expect(places[0]).toBeGreaterThan(places[1]!);
+    expect(lines).toHaveLength(3);
+    expect(lines[0].firstElementChild!.textContent.trim()).toBe("Wren");
+    expect(lines[0].lastElementChild!.textContent.trim()).toBe("2 min");
+    expect(lines[1].firstElementChild!.textContent.trim()).toBe("Interface builder");
+    expect(lines[1].lastElementChild!.textContent.trim()).toBe("Runs a command");
+    expect(lines[2].textContent.trim()).toBe("Local · Native · Sonnet · High");
 });
 
-it("keeps the model of a compact line, which leaves out what happens now", () => {
+it("stands on two lines for an item without a role, with the step below the time", () => {
+    const view = draw({ ...markedItem("working"), aside: null });
+    const line = view.get("[data-panel-item-note-line]").element.parentElement!;
+
+    expect(view.find("[data-panel-item-aside]").exists()).toBe(false);
+    expect(line.lastElementChild!.textContent).toBe("Runs a command");
+    expect(view.html()).toContain("h-13.5");
+});
+
+it("stands on one line in compact, without what the agent runs on", () => {
     const view = draw(markedItem("working"), "compact");
+    const words = [...view.get("[data-panel-item-aside]").element.parentElement!.children].map((word) =>
+        word.textContent.trim(),
+    );
 
-    expect(view.text()).not.toContain("Runs a command");
-    expect(view.get("[data-panel-item-note-line]").text()).toBe("Sonnet · High");
+    expect(words).toEqual(["Wren", "Working", "Interface builder", "Runs a command", "2 min"]);
 });
 
-it.each([
-    ["open", true, null],
-    ["working", false, null],
-    ["waiting", false, "waiting"],
-    ["done", false, "done"],
-    ["failed", false, "failed"],
-    ["failed", true, "failed"],
-] as const)(
-    "draws the ring of %s, broken: %s, with the corner %s and without any motion",
-    (status, isDashed, corner) => {
-        const mark = draw(markedItem(status, isDashed)).get("[data-item-mark]");
+it.each(["compact", "normal", "large"] as const)("lets only the time make way for the menu in %s", (size) => {
+    const view = draw({ ...markedItem("working"), contextMenu: { mark: "agents.subagent/one" } }, size);
+    const makesWay = (part: string) =>
+        view.get(`[data-panel-item-${part}]`).classes().includes("group-hover/item:opacity-0");
+
+    expect(makesWay("note")).toBe(true);
+    expect(makesWay("line")).toBe(false);
+    expect(makesWay("aside")).toBe(false);
+});
+
+it.each(["compact", "normal", "large"] as const)("has no tooltip of the browser over its words in %s", (size) => {
+    expect(draw(markedItem("working"), size).find("[title]").exists()).toBe(false);
+});
+
+it("puts a new step in the place of the old one", async () => {
+    const item = markedItem("working");
+    const view = draw(item);
+    const step = view.get("[data-panel-item-line]").element;
+
+    await view.setProps({ item: { ...item, line: "Thinking" } });
+
+    expect(view.get("[data-panel-item-line]").element).toBe(step);
+    expect(step.textContent).toBe("Thinking");
+});
+
+it("leaves out the step when the user hides it", () => {
+    const view = mount(PanelListItem, { props: { item: markedItem("working"), size: "normal", parts: [] } });
+
+    expect(view.find("[data-panel-item-line]").exists()).toBe(false);
+    expect(wordsOf(view, "note-line")).toBe("Local · Native · Sonnet · High");
+});
+
+const STATES = [
+    ["open", true, null, null],
+    ["working", false, null, null],
+    ["waiting", false, "waiting", "text-tone-warn"],
+    ["resting", false, "resting", null],
+    ["done", false, "done", null],
+    ["failed", false, "failed", "text-danger"],
+    ["failed", true, "failed", "text-danger"],
+] as const;
+
+const SIZES = ["compact", "normal", "large"] as const;
+
+it.each(SIZES.flatMap((size) => STATES.map((state) => [size, ...state] as const)))(
+    "draws in %s the ring of %s, broken: %s, with the corner %s, the step in %s and without any motion",
+    (size, status, isDashed, corner, colour) => {
+        const view = draw(markedItem(status, isDashed), size);
+        const mark = view.get("[data-item-mark]");
         const cornerMark = mark.find("[data-icon-corner]");
+        const colours = view
+            .get("[data-panel-item-line]")
+            .classes()
+            .filter((name) => ["text-tone-warn", "text-danger"].includes(name));
 
         expect(mark.get("circle").attributes("stroke-dasharray") !== undefined).toBe(isDashed);
         expect(cornerMark.exists() ? cornerMark.attributes("data-icon-corner") : null).toBe(corner);
+        expect(colours).toEqual(colour === null ? [] : [colour]);
         expect(mark.html()).not.toContain("animate");
     },
 );
+
+it("leaves an item without a mark with its line below its title and its note at the end", () => {
+    const view = draw({ ...markedItem("working"), mark: null, aside: null, noteLine: null });
+
+    expect(view.find("[data-panel-item-line]").exists()).toBe(false);
+    expect(view.get("[title]").attributes("title")).toBe("Wren");
+    expect(view.text()).toContain("Runs a command");
+    expect(wordsOf(view, "note")).toBe("2 min");
+});

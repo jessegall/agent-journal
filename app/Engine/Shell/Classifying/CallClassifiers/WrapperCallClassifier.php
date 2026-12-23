@@ -12,6 +12,7 @@ use App\Engine\Shell\Classifying\Contracts\CallClassifier;
 use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Dto\WrapperRule;
+use App\Engine\Shell\Classifying\Enums\ReadOnlyProof;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -66,7 +67,9 @@ final readonly class WrapperCallClassifier implements CallClassifier
 
         $cursor->advance($wrapper->leadingOperands);
 
-        $segment = SegmentClassification::known($call->program, $wrapper->actions)->withUnresolved($unresolved->get());
+        $segment = SegmentClassification::known($call->program, $wrapper->actions)
+            ->withUnresolved($unresolved->get())
+            ->withOnlyReads($wrapper->onlyReads);
 
         return $this->withCommand($call, $wrapper, $segment, $this->commandOf($wrapper, $cursor->rest()));
     }
@@ -209,6 +212,13 @@ final readonly class WrapperCallClassifier implements CallClassifier
             return $call->unknown(UnresolvedReason::InterpretedSource);
         }
 
-        return $segment->withChildren([$call->classifyCommand($command)]);
+        $ran = $call->classifyCommand($command);
+
+        // xargs adds arguments nobody has seen, so its command must only read whatever options it gets.
+        if ($wrapper->runsEchoWithoutCommand && $ran->onlyReads->isNot(ReadOnlyProof::Always)) {
+            return $segment->withChildren([$ran->withOnlyReads(ReadOnlyProof::Unproven)]);
+        }
+
+        return $segment->withChildren([$ran]);
     }
 }

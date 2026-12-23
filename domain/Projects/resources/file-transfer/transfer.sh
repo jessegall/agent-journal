@@ -4,6 +4,9 @@
 # and history fetches the git bundle BUNDLE into TARGET. Each step says above it what it refuses.
 set -eu
 
+# Where a push goes from a clone agents may not push from: nowhere, and the refusal of Git names it.
+NO_PUSH_ADDRESS=ask-your-user-before-a-push
+
 main() {
     case "${MODE:-apply}" in
         pack) pack_files ;;
@@ -64,7 +67,7 @@ pack_files() {
 }
 
 # A public repository over HTTPS only, with no prompt and no stored login, on BRANCH when given, else on its default
-# branch; the commit when the remote has it.
+# branch; the commit when the remote has it. WITHOUT_PUSH=yes makes a plain push from the clone go nowhere.
 clone_remote() {
     cd "$TARGET"
     if [ -z "${REMOTE:-}" ]; then
@@ -76,6 +79,9 @@ clone_remote() {
         set -- "$@" --branch "$BRANCH"
     fi
     git_over https clone "$@" -- "$REMOTE" . || exit 1
+    if [ "${WITHOUT_PUSH:-}" = yes ]; then
+        git_over https remote set-url --push origin "$NO_PUSH_ADDRESS"
+    fi
     if [ -n "${COMMIT:-}" ]; then
         git_over https checkout -q "$COMMIT" 2> /dev/null || :
     fi

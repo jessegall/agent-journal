@@ -67,6 +67,24 @@ final readonly class AgentTextFeed implements TurnTextReceiver
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withdraw(RunOrigin $origin): void
+    {
+        foreach (InboxSubject::inboxIdOf($origin->subject) as $inboxId) {
+            foreach ($this->writtenIn($origin) as $written) {
+                $words = ChatAgentTextData::withdrawn($origin->runId, $written->position + 1);
+                $userIds = $this->viewers->idsOf($inboxId, $origin->actorId);
+
+                $this->events->dispatch(new ChatAgentWordsWritten($userIds, $inboxId, $words));
+            }
+        }
+
+        $this->forget($origin);
+    }
+
+    /**
      * The text the agent is writing in the run, as far as it got; none when it wrote nothing yet.
      *
      * @param  RunOrigin  $origin

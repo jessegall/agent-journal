@@ -1,0 +1,73 @@
+#!/bin/sh
+# Runs one turn of a subagent on the user's machine with a mock Claude, which writes down how it was signed in, what its
+# own shell commands can see of that, and what stands in the arguments and environments of every process:
+# subagent-login.sh <folder> <root of the repository> <address of the journal> <token the mock refuses>
+set -u
+
+folder=$1
+root=$2
+JOURNAL_BUNDLE="$folder/bundle"
+JOURNAL_SERVER_FOLDER="$folder/server"
+JOURNAL_PROJECT_ROOT="$folder/project"
+JOURNAL_ORIGIN_FILE="$folder/origin"
+JOURNAL_TOKEN=token-of-the-run
+REFUSED_TOKEN=$4
+SEEN="$folder/seen"
+config="$folder/server/chats/run2"
+export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT JOURNAL_ORIGIN_FILE JOURNAL_TOKEN REFUSED_TOKEN SEEN
+# The user's own ways to sign in, one of which would win over the token.
+ANTHROPIC_API_KEY=key-of-the-user
+SUBAGENT_LOGIN_KEY=left-by-another
+SUBAGENT_LOGIN=left-by-another
+export ANTHROPIC_API_KEY SUBAGENT_LOGIN_KEY SUBAGENT_LOGIN
+
+mkdir -p "$JOURNAL_BUNDLE/lib" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config" "$JOURNAL_PROJECT_ROOT"
+printf '%s\n' "$3" > "$JOURNAL_ORIGIN_FILE"
+printf '{"oauthAccount":{"emailAddress":"ada@example.com"},"projects":{}}\n' > "$config/.claude.json"
+: > "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
+: > "$JOURNAL_BUNDLE/lib/project-skills.sh"
+cp "$root/resources/terminal-drivers/claude/lib/claude-login.sh" "$JOURNAL_BUNDLE/lib/"
+cp "$root/domain/Terminals/resources/terminal/lib/newest-script.sh" "$JOURNAL_BUNDLE/lib/"
+
+cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
+printf 'the work' > "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
+mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
+while [ ! -e "$SEEN.done" ]; do sleep 0.1; done
+: > "$2/disconnected"
+MOCK
+
+cat > "$folder/tools/claude" <<'MOCK'
+#!/bin/sh
+token=
+[ -z "${CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR:-}" ] || token=$(cat <&"$CLAUDE_CODE_OAUTH_TOKEN_FILE_DESCRIPTOR")
+{
+    printf 'prompt=%s\n' "$(cat)"
+    printf 'token=%s\n' "$token"
+    printf 'login folder=%s\n' "${CLAUDE_SECURESTORAGE_CONFIG_DIR-of the chat}"
+    printf 'own key=%s\n' "${ANTHROPIC_API_KEY:-}"
+    printf 'named account=%s\n' "$(jq -r '.oauthAccount.emailAddress // ""' "$CLAUDE_CONFIG_DIR/.claude.json")"
+} > "$SEEN"
+cat /proc/[0-9]*/environ /proc/[0-9]*/cmdline 2> /dev/null | tr '\0' '\n' > "$SEEN.processes"
+if [ "$token" = "$REFUSED_TOKEN" ]; then
+    printf '{"type":"result","is_error":true,"api_error_status":401,"result":"Failed to authenticate. API Error: 401"}\n'
+    exit 1
+fi
+printf '{"type":"result","is_error":false,"result":"done","session_id":"session-1"}\n'
+: > "$SEEN.done"
+MOCK
+chmod +x "$folder/tools/claude"
+PATH="$folder/tools:$PATH"
+
+print_text() { printf '%s' "$1"; }
+load_values() { printf '%s' '{"driver":"claude","token":"token-of-the-run","loginKey":"key-of-the-launcher"}'; }
+prepare_subagent_folder() { printf '%s\n' "$JOURNAL_PROJECT_ROOT"; }
+start_value() { printf '%s\n' "$1" | jq -r --arg name "$2" '.[$name] // ""'; }
+. "$root/domain/Terminals/resources/terminal/lib/headless.sh"
+. "$root/resources/terminal-drivers/claude/lib/drivers/claude.sh"
+start_driver() { run_headless claude "$config" haiku low --skip; }
+
+load_values > "$folder/values"
+start_subagent "$3" < "$folder/values"
+rm -f -- "$folder/values"
+[ ! -e "$SEEN" ] || cat "$SEEN"
+printf 'failure=%s\n' "$HEADLESS_FAILURE"

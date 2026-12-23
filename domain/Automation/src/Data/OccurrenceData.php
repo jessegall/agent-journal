@@ -25,6 +25,8 @@ final class OccurrenceData extends JournalData
      * @param  RunCause  $cause
      * @param  Option<ChainData>  $chain  earlier steps of the work that led here
      * @param  Option<string>  $subject  the record that changed, when the occurrence names one
+     * @param  Option<string>  $checkOutput  the output that started this run
+     * @param  bool  $manualCheck  whether a person requested the check
      */
     public function __construct(
         public readonly string $key,
@@ -33,6 +35,8 @@ final class OccurrenceData extends JournalData
         public readonly RunCause $cause,
         public readonly Option $chain = new None(),
         public readonly Option $subject = new None(),
+        public readonly Option $checkOutput = new None(),
+        public readonly bool $manualCheck = false,
     ) {}
 
     /**

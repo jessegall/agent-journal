@@ -70,9 +70,9 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 6. **Would the whole calling domain lose its main function without the other domain?** List it directly as `required`. You can name its subject.
 7. **Can the entire class disappear when the other domain is off?** List that dependency as `optional`. Mark each dependent class, including callers, with `#[RequiresOptionalDomain(...)]`. Register it normally. `IntegrationsDomain` registers `IntegrationsCard`. Its `#[RequiresOptionalDomain(ChatDomain::class)]` makes it disappear with Chat. Never check a switch yourself.
 
-If neither kind of dependency fits, move the work. Only the domain registration and marked classes may name an optional subject. For other foreign subjects, declare the domain you require. `SubjectWordValidator` follows required links and checks even local names. `DomainRequirementValidator` checks direct use. Never rename to hide chat, task, plan, inbox, project or terminal.
+If neither kind of dependency fits, move the work. Ordinary words, such as chat and task, are free everywhere. What the code knows is not. `DomainRequirementValidator` refuses a class, model, event, table, route, text, setting or record id of a domain you do not require. It also refuses a contract about a record that only the other domain fills in. Only the domain registration and marked classes may know an optional domain. Renaming repairs nothing.
 
-A lower domain may take a foreign word in one case: an optional input that it hands to an extension unread, such as the `task` argument of `DispatchAgentData`. It never decides anything about that subject.
+A lower domain may take an optional input about a foreign subject when it hands it to an extension unread, such as the `task` argument of `DispatchAgentData`. It never decides anything about that subject.
 
 ## 3. Decide whether to change an Api or filter
 
@@ -179,7 +179,7 @@ The chat makes words for a tool from its name. When those are wrong, give the to
 
 ### A table that grows by itself keeps only its newest rows
 
-Steps, commands and log lines come in all day, without a user who asks for each. Never keep them by age: keep a number of them, as a setting, for the whole journal together.
+Steps, commands and log lines come in all day, without a user who asks for each. Never keep them by age: keep a number of them, as a setting, for the whole journal together. Only the history of automations is kept per automation, so one that runs every minute never pushes out the others.
 
 1. Let the model implement `Prunable`, like `Process`. `prunable()` gives the rows that may go, the newest first. Leave out each row something still needs, such as a command that runs. `#[KeepsNewest]` names the setting that holds the number.
 2. Name the model among the `extensions` of its domain, and declare the setting there. `RecordPruner` deletes the rest every five minutes.
@@ -193,7 +193,7 @@ The agent keeps its identity and work when it changes drivers. Only name a drive
 
 1. **Are you handing over a task?** Check for an explicit assignment, such as the `task` argument in `DispatchAgentData`. A mention in a message, brief or link never assigns it.
 2. **Are you choosing a model or effort?** The profile describes the job. Its model and effort are defaults. Let `AgentChoice` apply the explicit choices and validate them against the provider.
-3. **Are you starting a process?** Follow the run and its account. Use `DriverRun::processDriver()` for the launcher. `StartProcess` gets it through `Process::processDriver()`. A local agent’s children run headless on that same machine. Give a writer a separate worktree.
+3. **Are you starting a process?** Follow the run and its account. Use `DriverRun::processDriver()` for the launcher. `StartProcess` gets it through `Process::processDriver()`. A local agent’s children run headless on that same machine, except one started with an image: that one runs in a container. Give a writer a separate worktree.
 4. **Are you showing where an agent works?** Read `worksInAgentContainer` on `AgentContract`. A headless driver can run locally.
 5. **Are you showing session information?** Read only a bounded tail of the transcript. Show a context percentage only when the driver reports it.
 
@@ -225,6 +225,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
         return [new ToolUseCountdown($this, $this->limit(), $refusal)];
     }
 
+    #[ForActor('readerId')]
     public function onSkillRead(SkillRead $event): array
     {
         if ($event->readerId === $this->actorId) {
@@ -258,7 +259,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 5. Use `StartWithHook` when the child must handle this same call, as in `ShellLineState`. Use `OnDelivery` for effects that require the answer to arrive, as in `ValidateChangesState`. Group writes that must succeed together in `AtomicCommandBatch`.
 6. Let every refusal tell the agent what it can do next. Keep reading and answering messages available. Preserve the stop limit and owner notice in `ValidateChangesState`.
 7. Let `ProfileRootState` decide access from the current profile. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of public lists.
-8. When an event names the actor it is about, mark the method that takes it with `#[ForActor('holderId')]`, so it reaches that stack only. Still check that the event is for this state.
+8. Mark each method that takes an event with the property that names who it is about: `#[ForActor('holderId')]` for one actor, `#[ForActor('memberActorIds')]` for a list. Without the mark every actor that holds the state gets it, one command each. When the event names nobody yet, add the ids where it is raised. Still check that the event is for this state.
 9. Test the state on its own, in the owner's `tests/States`: what pushes it, what it answers, and what makes it leave.
 
 ## 10. Give each endpoint a request
@@ -340,6 +341,8 @@ For web menus, a selection or text field gets `TextMenu`. A marked target gets i
 
 ## 13. Choose words
 
+Use the ordinary word in code, also when a domain is called the same. Section 2 says what a domain may know.
+
 **Choice for each text**
 
 1. **Is it a skill or instruction?** Keep skills and instructions as Markdown. Put instructions in the owner’s `resources/instructions`. Keep each domain’s instructions about its own tools. Use `InstructionFilter` to limit who sees them. Give a skill one job and at most 80 lines. Start with when to act and what to do. Name the exact tool. Use numbered questions where a choice is hard. Leave out schemas and internals. Update all affected instructions and skills in the commit that changes a tool. See `resources/instructions/processes.md`.
@@ -377,6 +380,8 @@ Run one plain command from the checkout root. Do not pipe, redirect into files, 
 3. **Is it a quick read such as `git status`?** Use the shell directly.
 
 For a new Laravel file, check `php artisan list` and the generator’s `--help`. Use the matching `make:` command with `--no-interaction` when it gives the right shape and location. Use section 14 for repeated edits.
+
+**In an agent’s container.** Run `sh tests/bin/prepare-container.sh` once in your copy, and again after a pause. It installs the libraries and starts a Postgres and a Redis in the project’s Docker. Every command below then runs straight in the container.
 
 PHP runs only in our own server containers. Everywhere else a script is POSIX sh with standard tools and jq. Never use Bash, awk or Python. Use small `verb_noun` functions with local variables. End with `main "$@"`. Share steps in the shell library. Keep scripts out of `compose.yaml` and PHP and JSON in separate files. Encode JSON with an encoder.
 

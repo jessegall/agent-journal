@@ -5,6 +5,7 @@ import PageActionButton from "@components/button/PageActionButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Toggle from "@components/form/Toggle.vue";
 import type { ChatAutomationData } from "@generated/types/chat";
+import CheckOutput from "@domain/automation/exports/CheckOutput.vue";
 import { dayTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useHostedActions } from "@shared/usePageActions";
@@ -37,19 +38,28 @@ const now = useNow();
 // ----------[ Computed ]----------
 
 const line = computed(() => {
-    const { nextAt, status, isOn, trigger, actionLabel, limit, restricted } = props.automation;
+    const { nextAt, status, isOn, trigger, actionLabel, limit, restricted, check } = props.automation;
     if (restricted) return status;
 
     const state = nextAt === null ? status : dayTime(nextAt, now.value);
     const shownState = isOn && trigger.line !== null ? null : state;
 
     const limitLabel = limit === "none" ? null : translate(`automation.frontend.limit.${limit}`);
+    const checkTime = check?.at ? dayTime(check.at, now.value) : null;
 
-    return [shownState, trigger.line, actionLabel, limitLabel].filter((part) => part !== null).join(" · ");
+    const parts = check ? [isOn ? null : status, check.label, checkTime] : [shownState, trigger.line];
+
+    return [...parts, actionLabel, limitLabel].filter((part) => part !== null).join(" · ");
 });
 
 const schedule = computed(() => {
     const { trigger } = props.automation;
+    if (trigger.type === "check") {
+        return trigger.everyMinutes === 0
+            ? translate("automation.frontend.check.hand")
+            : translate("automation.frontend.check.interval", { minutes: trigger.everyMinutes });
+    }
+
     if (trigger.localTime === null || trigger.repeat === null) return null;
 
     const { repeat } = trigger;
@@ -108,7 +118,7 @@ function flip(): void {
                 <span class="block truncate text-field font-medium text-text">{{ automation.title }}</span>
                 <span
                     class="block truncate text-meta"
-                    :class="automation.needsSomeone ? 'text-tone-warn' : 'text-text-3'"
+                    :class="automation.needsSomeone || ['failing', 'could_not_run'].includes(automation.check?.status ?? '') ? 'text-tone-warn' : 'text-text-3'"
                     data-automation-line
                 >
                     {{ line }}
@@ -123,9 +133,26 @@ function flip(): void {
                 />
             </template>
         </div>
+        <div v-if="automation.trigger.command && (isOpen || automation.hasReview)" class="grid min-w-0 gap-2 px-4 pb-3">
+            <pre class="m-0 rounded-md bg-hover p-3 font-mono text-meta wrap-anywhere whitespace-pre-wrap text-text" data-saved-check-command>{{ automation.trigger.command }}</pre>
+            <div v-if="automation.approve || automation.decline" class="flex flex-wrap gap-2">
+                <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
+                <PageActionButton v-if="automation.approve" :action="automation.approve" data-automation-approve />
+            </div>
+        </div>
         <template v-if="isOpen">
             <div class="grid gap-3 px-4 pt-1 pb-4 text-small" data-automation-details>
                 <p v-if="schedule" class="m-0 text-text-2">{{ schedule }}</p>
+                <template v-if="automation.check">
+                    <CheckOutput :output="automation.check.output" :reason="automation.check.reason" />
+                    <PageActionButton
+                        v-if="automation.check.run"
+                        :action="automation.check.run"
+                        size="touch"
+                        class="justify-self-start"
+                        data-run-check
+                    />
+                </template>
                 <p v-if="automation.source" class="m-0 text-text-2">
                     {{ translate("chat.frontend.automations.in") }} · {{ automation.source.label }}
                 </p>
@@ -145,7 +172,7 @@ function flip(): void {
                         <dd class="m-0 wrap-anywhere whitespace-pre-line text-text-2">{{ value }}</dd>
                     </div>
                 </dl>
-                <div v-if="automation.approve || automation.decline" class="flex gap-2">
+                <div v-if="!automation.trigger.command && (automation.approve || automation.decline)" class="flex gap-2">
                     <PageActionButton v-if="automation.approve" :action="automation.approve" data-automation-approve />
                     <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
                 </div>

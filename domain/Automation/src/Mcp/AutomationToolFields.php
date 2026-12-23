@@ -10,13 +10,13 @@ use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\TriggerType;
-use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\TriggerRegistry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\JsonSchema as JsonSchemaFactory;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Illuminate\JsonSchema\Types\AnyOfType;
+use Illuminate\JsonSchema\Types\StringType;
 use Laravel\Mcp\Request;
 
 /** The definition fields shared by the create and update tools. */
@@ -34,10 +34,6 @@ final class AutomationToolFields
     public static function assertArguments(Request $request, Closure $schema): void
     {
         $fields = $schema(new JsonSchemaTypeFactory());
-
-        if (array_diff_key($request->all(), $fields) !== []) {
-            throw AutomationRefused::unexpectedToolFields();
-        }
 
         $rules = JsonSchemaFactory::rules(JsonSchemaFactory::object($fields));
 
@@ -71,7 +67,14 @@ final class AutomationToolFields
             'source' => $schema->string()->max(26)->description(__('automation.mcp.source')),
         ])->withoutAdditionalProperties();
 
-        $triggers = [$time, $said];
+        $check = $schema->object([
+            'type' => $schema->string()->enum([TriggerType::Check->value])->required(),
+            'target' => $schema->string()->description(__('automation.check.mcp.target'))->required(),
+            'command' => $schema->string()->max(4000)->required(),
+            'everyMinutes' => $schema->integer()->min(0)->max(525600),
+        ])->withoutAdditionalProperties();
+
+        $triggers = [$time, $said, $check];
         $eventKeys = array_keys($this->triggers->labels());
 
         if ($eventKeys !== []) {
@@ -87,7 +90,7 @@ final class AutomationToolFields
         $action = $this->actionSchema($schema);
 
         return [
-            'title' => $schema->string()->required(),
+            'title' => $schema->string()->description(__('automation.check.mcp.title')),
             'trigger' => $trigger->required(),
             'limit' => $schema->string()->enum(Limit::class),
             'action' => $action->required(),
@@ -130,17 +133,17 @@ final class AutomationToolFields
         return $schema->anyOf($choices);
     }
 
-    /** @return array<string, mixed> */
-    public static function target(JsonSchema $schema): array
+    /** The automation a tool is about, by its id. */
+    public static function target(JsonSchema $schema): StringType
     {
-        return ['automation' => $schema->string()->description(__('automation.mcp.target'))->required()];
+        return $schema->string()->description(__('automation.mcp.target'))->required();
     }
 
     /** @return array<string, mixed> */
     public static function versionedTarget(JsonSchema $schema): array
     {
         return [
-            ...self::target($schema),
+            'automation' => self::target($schema),
             'version' => $schema->integer()->min(1)->description(__('automation.mcp.version'))->required(),
         ];
     }

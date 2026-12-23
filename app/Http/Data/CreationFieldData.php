@@ -191,6 +191,7 @@ final class CreationFieldData extends JournalData
      * @param  list<CreationOptionData>  $options
      * @param  Option<string>  $value
      * @param  Option<string>  $parentName
+     * @param  Option<string>  $hint
      * @return self
      */
     public static function choice(
@@ -199,6 +200,7 @@ final class CreationFieldData extends JournalData
         array $options,
         Option $value = new None(),
         Option $parentName = new None(),
+        Option $hint = new None(),
     ): self {
         return new self(
             $name,
@@ -207,6 +209,7 @@ final class CreationFieldData extends JournalData
             new None(),
             $value,
             options: $options,
+            hint: $hint,
             parentName: $parentName,
         );
     }

@@ -19,10 +19,10 @@ interface DialogDraftReader
      * The actor's draft with the id; none when the actor has no such draft.
      *
      * @param  Actor  $actor
-     * @param  string  $id
+     * @param  string  $draftId
      * @return Option<DialogDraftData>
      */
-    public function find(Actor $actor, string $id): Option;
+    public function find(Actor $actor, string $draftId): Option;
 
     /**
      * The address a form sends the sentence to that it is drafted from.

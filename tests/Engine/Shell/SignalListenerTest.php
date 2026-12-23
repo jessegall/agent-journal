@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Signals\SignalListener;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
@@ -79,6 +84,33 @@ final class SignalListenerTest extends EngineTestCase
 
         $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 3);
         $this->assertSame(0, $this->redis->xLen('signals'));
+    }
+
+    public function test_the_report_of_a_line_is_recorded_only_when_its_token_may_speak_for_its_segments(): void
+    {
+        $actorId = $this->actor()->actorId();
+
+        $this->dispatch(new CreateDriverRunCommand(
+            $actorId,
+            'chat',
+            DriverRun::hashOf('line-token'),
+            StreamJsonDriver::class,
+            workingFolder: None::create(),
+        ));
+        $this->app->make(ShellSegmentCache::class)
+            ->register($actorId, 'toolu_1', [WrappedSegmentData::from(['id' => 'segment_1', 'text' => 'make'])], false);
+
+        $this->recordEvents();
+
+        $report = '{"runs":[{"segment":"segment_1","startedAt":1798035452.001001,"stoppedAt":1798035452.001002,"exitCode":3}]}';
+
+        $this->redis->xAdd('signals', '*', ['token' => 'wrong', 'report' => $report]);
+        $this->listen();
+        $this->assertNotRaised(ShellSegmentStopped::class);
+
+        $this->redis->xAdd('signals', '*', ['token' => 'line-token', 'report' => $report]);
+        $this->listen();
+        $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 3);
     }
 
     /**

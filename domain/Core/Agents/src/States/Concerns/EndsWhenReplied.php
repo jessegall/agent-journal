@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States\Concerns;
 
+use App\Engine\States\Attributes\ForActor;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
@@ -46,6 +47,7 @@ trait EndsWhenReplied
      * @param  TurnReplyWritten  $event
      * @return list<never>
      */
+    #[ForActor('writerId')]
     public function onTurnReplyWritten(TurnReplyWritten $event): array
     {
         if ($this->isCovered($event)) {
@@ -71,6 +73,7 @@ trait EndsWhenReplied
      * @param  MessageCreated  $event
      * @return list<never>
      */
+    #[ForActor('writerId')]
     public function onMessageCreated(MessageCreated $event): array
     {
         $isOwedReply = $event->repliesToMessageId->filter($this->isAnsweredWith(...))->isDefined();
@@ -99,6 +102,7 @@ trait EndsWhenReplied
      * @param  MessageRead  $event
      * @return list<never>
      */
+    #[ForActor('readerId')]
     public function onMessageRead(MessageRead $event): array
     {
         $this->isTaken = $this->isTaken || $this->owesAs($event->readerId, $event->messageId);
@@ -112,6 +116,7 @@ trait EndsWhenReplied
      * @param  MessageReaderRemoved  $event
      * @return list<never>
      */
+    #[ForActor('readerId')]
     public function onMessageReaderRemoved(MessageReaderRemoved $event): array
     {
         $this->isTaken = $this->isTaken && ! $this->owesAs($event->readerId, $event->messageId);

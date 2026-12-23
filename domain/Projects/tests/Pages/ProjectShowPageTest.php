@@ -281,7 +281,7 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('dialog.title', __('projects.actions.delete_question')));
     }
 
-    public function test_the_docker_dialog_reads_each_folders_docker_and_the_disk_only_when_it_opens_and_turns_it_off(): void
+    public function test_the_docker_dialog_reads_each_folders_docker_and_the_disk_only_when_it_opens(): void
     {
         $this->actor();
 
@@ -305,8 +305,7 @@ final class ProjectShowPageTest extends EngineTestCase
             ->where('dialog.disk', str_contains(?, '42'))
             ->where('dialog.folders.0.heading', $storage->label())
             ->where('dialog.folders.0.state', __('projects.docker.running'))
-            ->where('dialog.switchAction.label', __('projects.actions.turn_off_docker'))
-            ->where('dialog.switchAction.href', str_contains(?, 'disable')));
+            ->missing('dialog.switchAction'));
 
         $this->assertDialog("/projects/{$project->id}", DialogReferenceData::forRecord(
             DeleteProjectDialog::class,

@@ -20,7 +20,12 @@ final readonly class EndFolderWorkController
      */
     public function __invoke(FolderWorkEndRequest $request, string $work): Response
     {
-        $this->queue->end($request->keyDigest(), $work, $request->integer('exitCode'));
+        $this->queue->end(
+            $request->keyDigest(),
+            $work,
+            $request->integer('exitCode'),
+            $request->boolean('folderMissing'),
+        );
 
         return new Response(status: Response::HTTP_NO_CONTENT);
     }

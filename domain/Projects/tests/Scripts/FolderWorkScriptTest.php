@@ -113,6 +113,15 @@ final class FolderWorkScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist($this->report());
     }
 
+    public function test_the_machine_reports_a_missing_folder_without_running_the_command(): void
+    {
+        $this->assertSame(0, $this->workOn('exit 1', folder: "{$this->home}/missing"));
+        $end = $this->requestsTo($this->report(), '/folder-work/work1/end')->sole();
+
+        $this->assertSame(['exitCode' => 127, 'folderMissing' => true], json_decode($end['body'], true));
+        $this->assertFalse($this->dockerCalls()->contains(str_starts_with(?, 'run ')));
+    }
+
     /**
      * Runs the script against a journal with the command until the journal refuses its key; gives its exit code.
      */

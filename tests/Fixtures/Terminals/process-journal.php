@@ -19,6 +19,7 @@ $line = [
     'authorization' => $_SERVER['HTTP_AUTHORIZATION'] ?? '',
     'body' => file_get_contents('php://input'),
     'takesWake' => $_SERVER['HTTP_JOURNAL_TAKES_WAKE'] ?? '',
+    'live' => $_SERVER['HTTP_JOURNAL_LIVE_PROCESSES'] ?? '',
 ];
 
 file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_APPEND);

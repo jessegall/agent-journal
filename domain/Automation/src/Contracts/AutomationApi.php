@@ -6,11 +6,14 @@ namespace Domain\Automation\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationOptionData;
 use Domain\Automation;
 use Domain\Automation\AutomationFilters;
 use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\CheckDisplayData;
 use Domain\Automation\Data\ReachReview;
 use Illuminate\Container\Attributes\Bind;
 
@@ -66,4 +69,15 @@ interface AutomationApi extends ResourceApi
      * @return array<string, ReachReview>
      */
     public function reviewsFor(Actor $viewer, array $ids): array;
+
+    /**
+     * The readable check results for the selected automations, by automation id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, CheckDisplayData>
+     */
+    public function checksFor(Actor $viewer, array $ids): array;
+
+    /** The folders the viewer can check from this home. @return list<CreationOptionData> */
+    public function checkTargets(Actor $viewer, RecordReference $home): array;
 }

@@ -146,3 +146,13 @@ test("a new turn starts with nothing of the one before", () => {
     expect(text.thought.value).toBe("I start.");
     expect(text.reply.value).toEqual([]);
 });
+
+test("words no message will hold leave the page once the server takes them back", () => {
+    const { text } = shown();
+
+    write("run", 1, 0, ["<p>As I said</p>"]);
+    write("run", 2, 0, []);
+
+    expect(text.reply.value).toEqual([]);
+    expect(text.thought.value).toBe("");
+});

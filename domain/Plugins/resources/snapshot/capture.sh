@@ -1,11 +1,11 @@
 #!/bin/sh
-# Copies the allowed files of the repository checkout at FOLDER into the new folder TARGET for a check, and prints one
-# line each, fields split by tabs: its head, each changed path with its Git status, the first and last line of each part
-# changed since HEAD, each file copied with its sha256 and size, each file left out and why, then the result. .git,
-# .journal, links and what lies behind one, the names in PRIVATE_FILES and files over MAX_FILE_BYTES or past
-# MAX_TOTAL_BYTES stay out. When HEAD, the index or a copied file changes during the copy, the copy is emptied and the
-# result is changing; a folder that is no repository is refused.
+# Copies the files a check may read from the checkout FOLDER into the new folder TARGET, and prints a line for each
+# change, copied file and file left out, then the result. PRIVATE_FILES, MAX_FILE_BYTES and MAX_TOTAL_BYTES limit the copy;
+# a file that changes meanwhile empties it.
 set -eu
+
+NEWLINE='
+'
 
 main() {
     local folder=${FOLDER:?} target=${TARGET:?} before after
@@ -15,16 +15,15 @@ main() {
         printf 'result\tunsupported-source\n'
         return 0
     fi
-    LISTED=$(mktemp "${TMPDIR:-/tmp}/listed.XXXXXX")
-    trap 'rm -f "$LISTED"' EXIT
+    WORK=$(mktemp -d "${TMPDIR:-/tmp}/listed.XXXXXX")
+    trap 'rm -rf -- "$WORK"' EXIT
     before=$(state_of_checkout)
     printf 'head\t%s\n' "$(head_of_checkout)"
     git_plainly status --porcelain=v1 --untracked-files=all | sed 's/^\(..\) /change	\1	/' | leave_out_private_changes
     print_changed_lines
-    copy_allowed "$target" > "$LISTED"
-    cat "$LISTED"
+    copy_allowed "$target"
     after=$(state_of_checkout)
-    if [ "$before" != "$after" ] || ! copies_still_match "$target" < "$LISTED"; then
+    if [ "$before" != "$after" ] || ! is_copy_current; then
         find "$target" -mindepth 1 -delete
         printf 'result\tchanging\n'
         return 0
@@ -47,11 +46,12 @@ state_of_checkout() {
     git_plainly status --porcelain=v1 --untracked-files=all
 }
 
-hash_of() {
+# The sha256 and the path of each path read, many files at a time.
+hash_paths() {
     if command -v sha256sum > /dev/null 2>&1; then
-        sha256sum -- "$1" | cut -d' ' -f1
+        tr '\n' '\0' | xargs -0 sha256sum --
     else
-        shasum -a 256 -- "$1" | cut -d' ' -f1
+        tr '\n' '\0' | xargs -0 shasum -a 256 --
     fi
 }
 
@@ -62,7 +62,11 @@ is_private() {
         /.git/* | */.git/* | /.journal/* | */.journal/*) return 0 ;;
     esac
     name=${1##*/}
-    printf '%s\n' "${PRIVATE_FILES:-}" | grep -qxF -- "$name"
+    # Only words of the shell itself: a program started here would run once for each file.
+    case "$NEWLINE${PRIVATE_FILES:-}$NEWLINE" in
+        *"$NEWLINE$name$NEWLINE"*) return 0 ;;
+    esac
+    return 1
 }
 
 # Whether the path is a link or lies behind one, which may lead out of the folder.
@@ -91,11 +95,12 @@ print_changed_lines() {
     local path
     [ "$(head_of_checkout)" != none ] || return 0
     git_plainly diff --name-only --no-ext-diff --no-textconv --diff-filter=d HEAD | while IFS= read -r path; do
-        is_private "$path" || lines_of "$path"
+        is_private "$path" || print_lines "$path"
     done
 }
 
-lines_of() {
+print_lines() {
+    local first count
     git_plainly --literal-pathspecs diff -U0 --no-color --no-ext-diff --no-textconv HEAD -- "$1" \
         | sed -n 's/^@@ -[0-9,]* +\([0-9,]*\) @@.*/\1/p' \
         | while IFS=, read -r first count; do
@@ -110,38 +115,69 @@ list_paths() {
     { git_plainly ls-files --cached; git_plainly ls-files --others --exclude-standard; } | sort -u
 }
 
-# Copies each tracked or untracked file present in the folder, within the limits, and prints what it did.
+# Copies each tracked or untracked file present in the folder, within the limits, and prints what it did. Each step takes
+# all files together, as a program started for each one takes minutes in a large project.
 copy_allowed() {
-    local target=$1 total=0 limit=${MAX_FILE_BYTES:-1048576} all=${MAX_TOTAL_BYTES:-52428800} path bytes
-    list_paths | while IFS= read -r path; do
+    list_paths | print_readable > "$WORK/readable"
+    grep '^denied' "$WORK/readable" || :
+    sed -n 's/^read	//p' "$WORK/readable" | measure_paths | leave_out_large > "$WORK/sized"
+    grep '^denied' "$WORK/sized" || :
+    sed -n 's/^copy	[0-9]*	//p' "$WORK/sized" > "$WORK/paths"
+    [ -s "$WORK/paths" ] || return 0
+    COPYFILE_DISABLE=1 tar -cf "$WORK/copy.tar" -T "$WORK/paths"
+    tar -xpf "$WORK/copy.tar" -C "$1"
+    rm -f "$WORK/copy.tar"
+    (cd "$1" && hash_paths < "$WORK/paths") > "$WORK/hashes"
+    print_copied
+}
+
+# Each path as "read", or as "denied" for a private one; a link, what lies behind one and a file that is gone say nothing.
+# A name with a backslash is left out too, as tar and shasum write it in a way of their own.
+print_readable() {
+    local path
+    while IFS= read -r path; do
         if is_private "$path"; then
             printf 'denied\tprivate\t%s\n' "$path"
-            continue
+        elif [ -f "$path" ] && ! is_linked "$path"; then
+            case $path in
+                *\\*) printf 'denied\tunreadable-name\t%s\n' "$path" ;;
+                *) printf 'read\t./%s\n' "$path" ;;
+            esac
         fi
-        [ -f "$path" ] && ! is_linked "$path" || continue
-        bytes=$(wc -c < "$path" | tr -d ' ')
-        if [ "$bytes" -gt "$limit" ]; then
-            printf 'denied\ttoo-large\t%s\n' "$path"
-            continue
-        fi
-        total=$((total + bytes))
-        if [ "$total" -gt "$all" ]; then
-            printf 'denied\tover-total\t%s\n' "$path"
-            continue
-        fi
-        mkdir -p "$target/$(dirname "$path")"
-        cp -p -- "$path" "$target/$path"
-        printf 'file\t%s\t%s\t%s\n' "$(hash_of "$target/$path")" "$bytes" "$path"
     done
 }
 
-# Whether every copied file still has, in the folder, the bytes its copy has.
-copies_still_match() {
-    local word hash bytes path
-    while IFS='	' read -r word hash bytes path; do
-        [ "$word" = file ] || continue
-        [ -f "$path" ] && [ "$(hash_of "$path")" = "$hash" ] || return 1
+# The size and the path of each path read; the totals that wc adds have no ./ before them.
+measure_paths() {
+    tr '\n' '\0' | xargs -0 wc -c 2> /dev/null | sed -n 's|^ *\([0-9][0-9]*\) \./|\1	./|p'
+}
+
+leave_out_large() {
+    local size path total=0
+    while IFS='	' read -r size path; do
+        if [ "$size" -gt "${MAX_FILE_BYTES:-1048576}" ]; then
+            printf 'denied\ttoo-large\t%s\n' "${path#./}"
+            continue
+        fi
+        total=$((total + size))
+        if [ "$total" -gt "${MAX_TOTAL_BYTES:-52428800}" ]; then
+            printf 'denied\tover-total\t%s\n' "${path#./}"
+            continue
+        fi
+        printf 'copy\t%s\t%s\n' "$size" "$path"
     done
+}
+
+# One line for each copied file: its sha256, its size and its path. Both lists hold the files in the same order.
+print_copied() {
+    sed -n 's/^copy	//p' "$WORK/sized" | paste "$WORK/hashes" - \
+        | sed 's|^\([0-9a-f]\{64\}\)  [^	]*	\([0-9]*\)	\./|file	\1	\2	|'
+}
+
+# Whether every copied file still has, in the folder, the bytes its copy has.
+is_copy_current() {
+    [ -s "$WORK/paths" ] || return 0
+    hash_paths < "$WORK/paths" 2> /dev/null | cmp -s - "$WORK/hashes"
 }
 
 main "$@"

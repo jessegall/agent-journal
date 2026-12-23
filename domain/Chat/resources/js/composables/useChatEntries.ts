@@ -2,7 +2,7 @@ import { http, router } from "@inertiajs/vue3";
 import { onScopeDispose, ref, shallowRef, toRaw, watch, type Ref, type ShallowRef } from "vue";
 import type { HttpRequestConfig } from "@inertiajs/core";
 import { requestedNames } from "@shared/automaticRequests";
-import { joinChanges, joinEntries } from "../chatEntries";
+import { joinChanges, joinEntries, lacksEntries } from "../chatEntries";
 import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
 /** What a page of a chat sends of its entries: the pages read so far, and what changed among the newest ones. */
@@ -80,11 +80,19 @@ export function useChatEntries(props: ChatEntryProps): {
             entries.value = joined;
             changeCursor = changes.changeCursor;
 
+            if (lacksEntries(joined, changes)) readWhole();
+
             return;
         }
 
         generation.value += 1;
         startWith(changes.items, true, changes.changeCursor);
+    }
+
+    // Without a cursor the server sends the whole newest page.
+    function readWhole(): void {
+        changeCursor = null;
+        router.reload({ only: [NEWEST_ENTRIES], preserveErrors: true });
     }
 
     function withChangeCursor(config: HttpRequestConfig): HttpRequestConfig {

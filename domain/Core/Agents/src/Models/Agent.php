@@ -20,6 +20,7 @@ use App\Engine\Drivers\Casts\DriverModelCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -28,6 +29,7 @@ use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Publishing\Events\PublicationEvent;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Reflection\Reflector;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
@@ -212,21 +214,6 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         self::creating(self::giveDefaultName(...));
     }
 
-    /**
-     * {@inheritDoc}
-     *
-     * What one agent of the list is asked about, such as its account or the agent that started it, is read once for all
-     * of them.
-     *
-     * @param  array<array-key, self>  $models
-     * @return Collection<array-key, self>
-     */
-    #[Override]
-    public function newCollection(array $models = []): Collection
-    {
-        return new Collection($models)->withRelationshipAutoloading();
-    }
-
     // ----------[ Constructors ]----------
 
     /**
@@ -234,7 +221,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      *
      * @param  Account  $account
      * @param  CreateAgentData  $data
-     * @param  Option<string>  $owner  the person it works for; none for an agent nobody stands behind
+     * @param  Option<string>  $owner  the user it works for; none for an agent no user owns
      * @return self
      */
     public static function create(Account $account, CreateAgentData $data, Option $owner = new None()): self
@@ -265,21 +252,23 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      * @param  Option<SubagentProgress>  $progress
      * @return void
      */
-    public function dismiss(Option $progress): void
+    public function dismiss(Option $progress = new None()): void
     {
         if ($this->is_dismissed) {
             return;
         }
 
-        if ($progress->filter(static fn (SubagentProgress $value): bool => $value->status->isOver())->isEmpty()) {
-            throw AgentRefused::cannotDismiss();
-        }
+        self::assertWorkIsOver($progress);
 
         $this->is_dismissed = true;
 
         $this->save();
 
-        $this->raise(new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name));
+        $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
+
+        $this->raise(
+            new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name, $parentActorId),
+        );
     }
 
     /**
@@ -372,33 +361,6 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * The native occurrence after accepting a later report, or none for a report that changed nothing.
-     *
-     * @param  DriverRun  $run
-     * @param  OccurrenceChange  $data
-     * @return Option<NativeOccurrence>
-     */
-    public function recordNativeReport(DriverRun $run, OccurrenceChange $data): Option
-    {
-        $occurrence = $this->getNativeOccurrence();
-        $accepted = $occurrence->recordReport($this, $run, $data);
-
-        return Option::when($accepted, $occurrence);
-    }
-
-    /**
-     * Marks the native child interrupted, as its host's run ended first.
-     */
-    public function interruptNativeOccurrence(): NativeOccurrence
-    {
-        $occurrence = $this->getNativeOccurrence();
-
-        $occurrence->interrupt($this);
-
-        return $occurrence;
-    }
-
-    /**
      * Removes the agent, refusing it while a run keeps it busy unless the delete is forced, and always while it is a
      * native child still running; its actor stays.
      */
@@ -417,10 +379,13 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public function delete(): bool
     {
         $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
+        $childActorIds = $this->allChildren()->pluck('actor_id')->values()->all();
 
         $deleted = (bool) parent::delete();
 
-        $this->raise(new AgentDeleted($this->id, $this->actor_id, $this->number, $parentActorId));
+        $this->raise(
+            new AgentDeleted($this->id, $this->actor_id, $this->number, $childActorIds, $parentActorId),
+        );
 
         return $deleted;
     }
@@ -570,11 +535,12 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Whether the agent works on a local account, the login on its owner's own machine.
+     * Whether the agent works on its owner's own machine: with the login there, or on a driver that runs there with an
+     * account the journal holds.
      */
     public function isLocal(): bool
     {
-        return $this->account->isLocal();
+        return $this->account->isLocal() || Reflector::matchesType($this->driver, RelayDriver::class);
     }
 
     /**
@@ -730,6 +696,47 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         return AgentActionsData::from($this);
     }
 
+    /**
+     * The native occurrence after accepting a later report, or none for a report that changed nothing.
+     *
+     * @param  DriverRun  $run
+     * @param  OccurrenceChange  $data
+     * @return Option<NativeOccurrence>
+     */
+    public function recordNativeReport(DriverRun $run, OccurrenceChange $data): Option
+    {
+        $occurrence = $this->getNativeOccurrence();
+        $accepted = $occurrence->recordReport($this, $run, $data);
+
+        return Option::when($accepted, $occurrence);
+    }
+
+    /**
+     * Marks the native child interrupted, as its host's run ended first.
+     */
+    public function interruptNativeOccurrence(): NativeOccurrence
+    {
+        $occurrence = $this->getNativeOccurrence();
+
+        $occurrence->interrupt($this);
+
+        return $occurrence;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * What an agent of the list needs, such as its account or the agent that started it, is read once for all of them.
+     *
+     * @param  array<array-key, self>  $models
+     * @return Collection<array-key, self>
+     */
+    #[Override]
+    public function newCollection(array $models = []): Collection
+    {
+        return new Collection($models)->withRelationshipAutoloading();
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -765,6 +772,18 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     {
         if ($this->isNative()) {
             throw AgentRefused::observedOnly($this->name);
+        }
+    }
+
+    /**
+     * Refuses to take a subagent out of the lists whose work is not over.
+     *
+     * @param  Option<SubagentProgress>  $progress
+     */
+    private static function assertWorkIsOver(Option $progress = new None()): void
+    {
+        if ($progress->filter(static fn (SubagentProgress $value): bool => $value->status->isOver())->isEmpty()) {
+            throw AgentRefused::cannotDismiss();
         }
     }
 
@@ -828,6 +847,17 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         return new $provider();
     }
 
+    /**
+     * Limits the occurrences to those still running.
+     *
+     * @param  Builder<NativeOccurrence>  $occurrences
+     * @return Builder<NativeOccurrence>
+     */
+    private static function stillRunning(Builder $occurrences): Builder
+    {
+        return $occurrences->running();
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -875,10 +905,10 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     {
         $query->where(static function (Builder $agents) use ($waitingActorIds): void {
             $agents
-                ->whereHas('nativeOccurrence', static fn (Builder $children): Builder => $children->running())
+                ->whereHas('nativeOccurrence', self::stillRunning(...))
                 ->orWhereHas('openRuns')
                 ->orWhereIn('actor_id', $waitingActorIds)
-                ->orWhereIn('id', AgentAssignment::query()->withoutReport()->select('child_id'));
+                ->orWhereIn('id', AgentAssignment::query()->withoutReport()->childIds());
         });
     }
 
@@ -977,7 +1007,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     #[Scope]
     protected function givenWorkIn(Builder $query, string $inboxId): void
     {
-        $query->whereIn('id', AgentAssignment::query()->forInbox($inboxId)->select('child_id'));
+        $query->whereIn('id', AgentAssignment::query()->forInbox($inboxId)->childIds());
     }
 
     /**
@@ -1095,7 +1125,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Gives the agents with only what a list shows of them: when a run of theirs last changed, whether they were given
+     * Gives the agents with only what a list shows of them: when one of their runs last changed, whether they were given
      * work, and the native child each may be.
      *
      * @param  Builder<self>  $query

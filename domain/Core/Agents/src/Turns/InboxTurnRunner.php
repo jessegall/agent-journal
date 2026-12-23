@@ -190,6 +190,8 @@ final readonly class InboxTurnRunner
             }
 
             if ($this->hasAnswered($inboxId, $newestId, $actor)) {
+                $this->texts->withdraw($reply->origin);
+
                 return;
             }
 

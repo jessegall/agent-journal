@@ -6,6 +6,7 @@ namespace Tests\Engine\Sessions;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Contracts\LockedFileSource;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
@@ -166,6 +167,27 @@ final class ReplacedImageCleanerTest extends EngineTestCase
         $this->assertGone($held);
     }
 
+    public function test_an_old_build_stays_until_a_saved_session_moves_off_it(): void
+    {
+        $previous = $this->buildOf('web', 1);
+        $this->buildOf('web', 2);
+        $current = $this->buildOf('web', 3);
+
+        $actor = $this->actor();
+
+        $this->recordSessionOn($actor, $previous);
+        $this->letHoldsEnd();
+        $this->clean();
+
+        $this->assertStays($previous);
+
+        $this->recordSessionOn($actor, $current);
+        $this->clean();
+
+        $this->assertGone($previous);
+        $this->assertStays($current);
+    }
+
     public function test_an_image_whose_key_is_being_worked_on_stays(): void
     {
         $image = $this->buildOf('web', 1);
@@ -259,7 +281,6 @@ final class ReplacedImageCleanerTest extends EngineTestCase
             'machine' => $image->machine,
             'platform' => $image->platform,
             'imageDigest' => $image->image_digest->get(),
-            'commands' => [],
         ]);
 
         $actorId = $this->actor()->actorId();
@@ -272,6 +293,23 @@ final class ReplacedImageCleanerTest extends EngineTestCase
         );
 
         $this->dispatch($command);
+    }
+
+    /**
+     * Records the same conversation on the image it last used.
+     */
+    private function recordSessionOn(Actor $actor, DriverImage $image): void
+    {
+        $receipt = DriverImageData::from([
+            'providerDigest' => 'provider',
+            'machine' => $image->machine,
+            'platform' => $image->platform,
+            'imageDigest' => $image->image_digest->get(),
+        ]);
+
+        $this->recordSession($actor, StreamJsonDriver::class, 'conversation', new Some($receipt));
+
+        DriverRun::query()->notEnded()->update(['is_ended' => true]);
     }
 
     /**

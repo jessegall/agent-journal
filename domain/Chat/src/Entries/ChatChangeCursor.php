@@ -20,7 +20,7 @@ final readonly class ChatChangeCursor
     /**
      * How long a change may take from the time it writes to its commit, so a read just before the commit misses none.
      */
-    private const int COMMIT_DELAY_SECONDS = 5;
+    private const int COMMIT_DELAY_SECONDS = 45;
 
     /**
      * What the text of a whole cursor looks like: the chat, the time, whether its agent is away and its members.

@@ -19,6 +19,8 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -29,6 +31,50 @@ use Tests\Support\EngineTestCase;
 final class CreateAutomationToolTest extends EngineTestCase
 {
     use UsesAutomationTools;
+
+    public function test_an_agent_check_waits_for_its_owner_and_a_new_command_asks_again(): void
+    {
+        [$agent, , $user] = $this->workingHome();
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
+        $definition = self::creation();
+        unset($definition['title']);
+        $definition['trigger'] = [
+            'type' => 'check',
+            'target' => "project:{$project->id}",
+            'command' => 'npm test',
+            'everyMinutes' => 5,
+        ];
+
+        $this->asActor($agent, static function () use ($definition): void {
+            JournalServer::tool(CreateAutomationTool::class, $definition)->assertHasNoErrors();
+        });
+
+        $automation = Automation::query()->sole();
+        $this->assertSame(ReachDecision::Pending, $automation->decision);
+        $this->assertTrue($automation->check_at->isEmpty());
+        $this->assertNotSame('', $automation->title);
+
+        $approval = new DecideAutomationReachCommand($automation->id, $automation->version, true);
+        $this->asActor($user, fn () => $this->dispatch($approval));
+        $automation->refresh();
+
+        $this->assertSame(ReachDecision::Approved, $automation->decision);
+        $this->assertTrue($automation->check_at->isDefined());
+
+        unset($definition['requestKey']);
+        $definition['trigger']['command'] = 'npm run lint';
+        $definition['automation'] = $automation->id;
+        $definition['version'] = $automation->version;
+
+        $this->asActor($agent, static function () use ($definition): void {
+            JournalServer::tool(UpdateAutomationTool::class, $definition)->assertHasNoErrors();
+        });
+
+        $automation->refresh();
+        $this->assertSame(ReachDecision::Pending, $automation->decision);
+        $this->assertTrue($automation->check_at->isEmpty());
+        $this->assertSame('npm run lint', $automation->trigger->check()->get()->command);
+    }
 
     public function test_a_reminder_uses_its_verified_chat_and_wakes_the_agent(): void
     {
@@ -253,7 +299,7 @@ final class CreateAutomationToolTest extends EngineTestCase
                 ...self::creation(),
                 'actorId' => 'someone-else',
                 'approval' => true,
-            ])->assertHasErrors([__('automation.refused.unexpected_tool_fields')]);
+            ])->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'actorId, approval'])]);
         });
 
         $this->assertDatabaseCount('automations', 0);

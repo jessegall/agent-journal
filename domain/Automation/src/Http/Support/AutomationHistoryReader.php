@@ -16,11 +16,13 @@ use Domain\Automation\Contracts\LinksReceipts;
 use Domain\Automation\Data\AutomationHistoryData;
 use Domain\Automation\Data\AutomationRunItemData;
 use Domain\Automation\Enums\Limit;
+use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\CheckRunners;
 use Domain\Automation\Support\PlaceAccessRegistry;
 
 /**
@@ -33,6 +35,7 @@ final readonly class AutomationHistoryReader
         private AutomationPolicy $policy,
         private CurrentActor $current,
         private PlaceAccessRegistry $places,
+        private CheckRunners $checks,
     ) {}
 
     /**
@@ -63,11 +66,21 @@ final readonly class AutomationHistoryReader
             $outcome = self::outcomeOf($run, $action);
             $address = self::addressOf($automation, $run, $action);
             $tryAgain = Option::when($isTriable, static fn (): PageActionData => self::tryAgain($run));
+            $output = new None();
 
-            $items[] = AutomationRunItemData::ofRun($run, $outcome, $address, $tryAgain);
+            if ($run->cause->is(RunCause::Check)) {
+                $target = $run->event_subject->map(RecordReference::fromText(...));
+                $output = $target->filter($this->checks->allowsTarget($viewer, ?))
+                    ->flatMap(static fn (): Option => $run->check_output);
+            }
+
+            $items[] = AutomationRunItemData::ofRun($run, $outcome, $address, $tryAgain, $output);
         }
 
-        $runNow = Option::when($canChange, static fn (): PageActionData => self::runNow($automation));
+        $runNow = Option::when(
+            $canChange && $automation->trigger->check()->isEmpty(),
+            static fn (): PageActionData => self::runNow($automation),
+        );
 
         return AutomationHistoryData::from([
             'runs' => $items,

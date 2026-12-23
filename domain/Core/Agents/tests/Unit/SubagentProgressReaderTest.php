@@ -21,6 +21,8 @@ use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
+use App\Http\Enums\IconStatus;
+use App\Http\Enums\StateTone;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -111,7 +113,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $childId = $child->actorId();
         $run = $this->startTurnOnUserMachine($child, $inboxId);
 
-        $hears = function (HookType $hook) use ($run, $childId): void {
+        $receiveHook = function (HookType $hook) use ($run, $childId): void {
             $call = HookCall::ofHookType($hook);
 
             $this->dispatch(new ListenHookCommand($childId, $call));
@@ -120,19 +122,19 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         $statuses = [$this->progressOf($child)->status];
 
-        $hears(HookType::PromptSubmitted);
+        $receiveHook(HookType::PromptSubmitted);
         $statuses[] = $this->progressOf($child)->status;
 
         $wait = new AgentWaitStarted($childId, 'process', 'Tests', new Some($inboxId));
         $this->dispatch(new ListenEventCommand($childId, $wait));
-        $hears(HookType::SessionEnded);
+        $receiveHook(HookType::SessionEnded);
         $statuses[] = $this->progressOf($child)->status;
 
         $ended = new BackgroundProcessEnded('process', $childId, $inboxId, 'Tests', false, new Some(0));
         $this->dispatch(new ListenEventCommand($childId, $ended));
         $statuses[] = $this->progressOf($child)->status;
 
-        $hears(HookType::PromptSubmitted);
+        $receiveHook(HookType::PromptSubmitted);
         $statuses[] = $this->progressOf($child)->status;
 
         $this->dispatch(new EndDriverRunCommand($run->id));
@@ -161,7 +163,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $other = $this->domain(InboxesApi::class)->create(label: 'Other work', members: [$parent, $child]);
 
         $this->startToolRun($child, $inboxId, 'given.php');
-        $otherRequestId = $this->startToolRun($child, $other->id, 'other.php');
+        $secondRequestId = $this->startToolRun($child, $other->id, 'other.php');
 
         $agents = $this->domain(AgentsApi::class);
         $calls = $agents->subagentActivityOf($child->id)->toolCalls;
@@ -169,7 +171,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->assertCount(1, $calls);
         $this->assertSame('given.php', $calls[0]->request->detail->get());
         $this->assertTrue($agents->subagentToolCallOf($child->id, $calls[0]->request->id)->isDefined());
-        $this->assertTrue($agents->subagentToolCallOf($child->id, $otherRequestId)->isEmpty());
+        $this->assertTrue($agents->subagentToolCallOf($child->id, $secondRequestId)->isEmpty());
     }
 
     /**
@@ -234,6 +236,8 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $progress = $this->progressOf($child);
         $this->assertSame(SubagentStatus::Waiting, $progress->status);
         $this->assertSame(__('agents.subagent_status.wait.process'), $progress->label());
+        $this->assertSame(IconStatus::Resting, $progress->iconStatus());
+        $this->assertSame(StateTone::Waiting, $progress->tone());
     }
 
     public function test_a_child_waiting_for_its_own_subagent_shows_that_agents_name(): void
@@ -250,6 +254,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $progress = $this->progressOf($child);
         $this->assertSame(SubagentStatus::Waiting, $progress->status);
         $this->assertSame(__('agents.subagent_status.wait.agent', ['name' => $nested->name]), $progress->label());
+        $this->assertSame(IconStatus::Resting, $progress->iconStatus());
     }
 
     public function test_an_agent_that_is_no_subagent_is_left_out(): void

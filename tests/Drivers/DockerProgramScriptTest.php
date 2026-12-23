@@ -1,0 +1,164 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Drivers;
+
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+
+/**
+ * The program that stands before docker for the commands of an agent: the line it gives the real docker, and the record
+ * by which the journal reaches the container again.
+ */
+#[ScriptTest('resources/terminal/programs/docker')]
+final class DockerProgramScriptTest extends EngineTestCase
+{
+    /**
+     * The id of the command that calls docker.
+     */
+    private const string COMMAND = '01JBBBBBBBBBBBBBBBBBBBBBBB';
+
+    /**
+     * The label a container of the command gets.
+     */
+    private const string LABEL = '--label journal.segment='.self::COMMAND;
+
+    /**
+     * The folder with a docker that prints the words it gets, and with the records.
+     */
+    private string $folder;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->folder = sys_get_temp_dir().'/docker-program-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$this->folder}/bin");
+        File::ensureDirectoryExists("{$this->folder}/records");
+        File::put("{$this->folder}/bin/docker", "#!/bin/sh\nprintf '%s\\n' \"\$*\"\n");
+        File::chmod("{$this->folder}/bin/docker", 0755);
+
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($this->folder));
+    }
+
+    /**
+     * Lines of docker, what the real docker gets, and the record: its way and the words that reach the container.
+     *
+     * @return iterable<string, array{line: string, given: string, record: string}>
+     */
+    public static function lines(): iterable
+    {
+        $mark = '-e JOURNAL_SEGMENT';
+        $shell = '--privileged -u 0';
+
+        yield 'exec' => [
+            'line' => 'exec app ls -d x',
+            'given' => "exec {$mark} app ls -d x",
+            'record' => "shell docker exec -i {$shell} app",
+        ];
+
+        yield 'exec of another docker with options before the container' => [
+            'line' => '-H tcp://x exec -itu root -w /app -e A=b app ls',
+            'given' => "-H tcp://x exec {$mark} -itu root -w /app -e A=b app ls",
+            'record' => "shell docker -H tcp://x exec -i {$shell} app",
+        ];
+
+        yield 'exec of a service' => [
+            'line' => 'compose -f a.yml exec --index 2 -T web php artisan',
+            'given' => "compose -f a.yml exec {$mark} --index 2 -T web php artisan",
+            'record' => "shell docker compose -f a.yml exec -T --index 2 {$shell} web",
+        ];
+
+        yield 'exec in a container of a container' => [
+            'line' => 'exec outer docker exec -i inner ls',
+            'given' => "exec {$mark} outer docker exec {$mark} -i inner ls",
+            'record' => "shell docker exec -i {$shell} outer docker exec -i {$shell} inner",
+        ];
+
+        yield 'run' => [
+            'line' => 'run --rm image ls',
+            'given' => 'run '.self::LABEL.' --rm image ls',
+            'record' => 'containers docker',
+        ];
+
+        yield 'run of a service' => [
+            'line' => 'compose run --rm -e A=1 web ls',
+            'given' => 'compose run --rm -e A=1 '.self::LABEL.' web ls',
+            'record' => 'containers docker',
+        ];
+
+        yield 'run of a service that goes on by itself' => [
+            'line' => 'compose run -dT web ls',
+            'given' => 'compose run -dT web ls',
+            'record' => '',
+        ];
+
+        yield 'a line that starts nothing' => ['line' => 'ps -a', 'given' => 'ps -a', 'record' => ''];
+    }
+
+    #[DataProvider('lines')]
+    public function test_a_line_of_docker_marks_what_it_starts_and_records_how_to_reach_it(
+        string $line,
+        string $given,
+        string $record,
+    ): void {
+        $this->assertSame("{$given}\n", $this->docker($line, ['JOURNAL_SEGMENT' => self::COMMAND]));
+        $this->assertSame($record, $this->recordedWords());
+    }
+
+    public function test_docker_outside_a_command_of_the_journal_gets_its_line_as_it_is(): void
+    {
+        $this->assertSame("exec app ls\n", $this->docker('exec app ls', []));
+        $this->assertSame('', $this->recordedWords());
+    }
+
+    /**
+     * Runs the line and gives the words the real docker got.
+     *
+     * @param  string  $line
+     * @param  array<string, string>  $environment
+     * @return string
+     */
+    private function docker(string $line, array $environment): string
+    {
+        $command = ['sh', base_path('resources/terminal/programs/docker'), ...explode(' ', $line)];
+
+        return Process::env([
+            'PATH' => "{$this->folder}/bin:".getenv('PATH'),
+            'JOURNAL_COMMANDS_FOLDER' => "{$this->folder}/records",
+            ...$environment,
+        ])->run($command)->throw()->output();
+    }
+
+    /**
+     * The record of the container the line reaches last: its way and the words behind it, without the folder it was made
+     * in; nothing without a record.
+     */
+    private function recordedWords(): string
+    {
+        $files = File::glob("{$this->folder}/records/".self::COMMAND.'.*');
+
+        $records = array_map(static function (string $file): string {
+            $lines = explode("\n", rtrim(File::get($file)));
+            $words = array_slice($lines, (int) array_search('--', $lines, true) + 1);
+
+            return implode(' ', [$lines[0], ...$words]);
+        }, $files);
+
+        // A container in another one is reached through it, so its record is the longest.
+        usort($records, static fn (string $one, string $other): int => strlen($other) <=> strlen($one));
+
+        return $records[0] ?? '';
+    }
+}

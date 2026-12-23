@@ -22,6 +22,7 @@ use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
 use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
 use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
+use Domain\Plans\Events\PlanTaskRemoved;
 use Domain\Plans\Http\ChatPlanSource;
 use Domain\Plans\Http\Pages\ChatPlanPage;
 use Domain\Plans\Http\Pages\ChatPlansPage;
@@ -30,6 +31,7 @@ use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Http\PlanPanelItemSource;
+use Domain\Plans\Listeners\CompleteFinishedPlan;
 use Domain\Plans\Listeners\StartPlanOfStartedTask;
 use Domain\Plans\Marks\CreatedPlanMark;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
@@ -46,6 +48,8 @@ use Domain\Plans\Scripting\PlanCompletedTrigger;
 use Domain\Plans\States\PlansRootState;
 use Domain\Plans\Support\PlanTaskGuard;
 use Domain\Scripts\ScriptsDomain;
+use Domain\Tasks\Events\TaskDeleted;
+use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\TasksDomain;
 use Override;
@@ -118,7 +122,12 @@ final readonly class PlansDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [TaskUpdated::class => [StartPlanOfStartedTask::class]];
+        return [
+            TaskUpdated::class => [StartPlanOfStartedTask::class],
+            TaskEnded::class => [CompleteFinishedPlan::class],
+            TaskDeleted::class => [CompleteFinishedPlan::class],
+            PlanTaskRemoved::class => [CompleteFinishedPlan::class],
+        ];
     }
 
     #[Override]

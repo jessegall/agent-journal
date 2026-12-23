@@ -77,9 +77,25 @@ final class TurnCollectorTest extends EngineTestCase
 
         $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some('I sent my answer.')));
 
-        $collector->hasJustAnswered = true;
+        $collector->hasJustReplied = true;
 
         $this->assertSame('The kernel is Linux.', $collector->reply()->get());
+    }
+
+    public function test_a_turn_whose_only_words_close_an_answer_sent_with_a_tool_ends_without_a_reply(): void
+    {
+        $collector = new TurnCollector();
+
+        $collector->openRun(new RunOrigin('run', 'actor', 'inbox:chat'), []);
+        $collector->startText(DriverTextType::Reply);
+        $collector->addWords('I sent my answer.');
+        $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some('I sent my answer.')));
+
+        $this->assertFalse($collector->endedWithoutReply());
+
+        $collector->hasJustReplied = true;
+
+        $this->assertTrue($collector->endedWithoutReply());
     }
 
     public function test_what_stands_in_a_message_already_is_left_out_of_the_reply(): void

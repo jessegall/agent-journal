@@ -4,6 +4,8 @@
 FROM {{ base }}
 COPY debs/ /tmp/debs/
 RUN apt-get install -y --no-install-recommends /tmp/debs/*.deb && rm -rf /tmp/debs
+# In a cluster an image reaches the outside over HTTPS alone, so what a toolkit installs with apt comes over HTTPS too.
+RUN sed -i 's|^URIs: http://|URIs: https://|' /etc/apt/sources.list.d/debian.sources
 COPY node.tar.xz /tmp/node.tar.xz
 RUN tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --no-same-owner && rm /tmp/node.tar.xz
 # Every tool that uses Docker (make, compose, a test library, a script of the project) reaches the project's own Docker
@@ -42,11 +44,17 @@ RUN chmod 0755 /usr/local/bin/journal-git-credential \
     && git config --system credential.http://journal:54700.helper /usr/local/bin/journal-git-credential
 
 COPY journal-command-executor.sh /usr/local/bin/journal-command-executor
-RUN chmod 0755 /usr/local/bin/journal-command-executor
+COPY journal-line-reporter.sh /usr/local/bin/journal-line-reporter
+RUN chmod 0755 /usr/local/bin/journal-command-executor /usr/local/bin/journal-line-reporter
 # Runs a process an agent started with the journal's tool, beside its turns.
 COPY journal-process.sh /usr/local/bin/journal-process
 RUN chmod 0755 /usr/local/bin/journal-process
-COPY end-programs.sh /usr/local/share/journal/lib/end-programs.sh
+# Together they end what a command left running, in this container and in those it reached.
+COPY end-programs.sh container-programs.sh /usr/local/share/journal/lib/
+COPY end-commands.sh /usr/local/share/journal/end-commands.sh
+# Stands before the real docker for the commands of the agent and marks what they start in a container.
+COPY docker /usr/local/share/journal/programs/docker
+RUN chmod 0755 /usr/local/share/journal/programs/docker
 COPY journal-process-stop.sh /usr/local/bin/journal-process-stop
 RUN chmod 0755 /usr/local/bin/journal-process-stop
 # Proves that a program of the image is found under its name and runs.

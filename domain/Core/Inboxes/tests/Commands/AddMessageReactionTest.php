@@ -29,7 +29,11 @@ final class AddMessageReactionTest extends EngineTestCase
         $this->dispatch(new AddMessageReactionCommand($inbox->id, $message->id, $data));
 
         $this->assertDatabaseCount('message_reactions', 1);
-        $this->assertRaised(MessageReactionAdded::class);
+
+        $this->assertRaised(
+            MessageReactionAdded::class,
+            static fn (MessageReactionAdded $event): bool => $event->writerId === $actor->actorId(),
+        );
     }
 
     public function test_a_reaction_of_another_member_acknowledges_the_message_for_that_member(): void

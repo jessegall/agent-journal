@@ -6,9 +6,11 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\AutomationDomain;
+use Domain\Automation\Data\CheckDisplayData;
 use Domain\Automation\Enums\Limit;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -46,6 +48,7 @@ final class ChatAutomationData extends JournalData
      * @param  Option<PageActionData>  $approve
      * @param  Option<PageActionData>  $decline
      * @param  Option<string>  $recipient
+     * @param  Option<CheckDisplayData>  $check
      */
     public function __construct(
         public readonly string $id,
@@ -75,5 +78,6 @@ final class ChatAutomationData extends JournalData
         public readonly array $actionInput = [],
         #[LiteralTypeScriptType('Record<string, string>')]
         public readonly array $actionDetails = [],
+        public readonly Option $check = new None(),
     ) {}
 }

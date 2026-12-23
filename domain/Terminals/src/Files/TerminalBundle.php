@@ -30,6 +30,7 @@ final readonly class TerminalBundle
     private const array SHARED_FILES = [
         'journal-hook.sh' => 'app/Drivers/resources/journal-hook.sh',
         'bin/journal-command-executor' => 'app/Drivers/resources/journal-command-executor.sh',
+        'bin/journal-line-reporter' => 'app/Drivers/resources/journal-line-reporter.sh',
         'host/file-list.sh' => 'domain/Projects/resources/file-list/list.sh',
         'lib/agent-guides.sh' => 'domain/Projects/resources/checkout/lib/agent-guides.sh',
     ];

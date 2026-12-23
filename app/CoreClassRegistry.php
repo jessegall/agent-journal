@@ -61,12 +61,14 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
+use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
@@ -238,6 +240,7 @@ final class CoreClassRegistry
         MoveProcessToBackgroundCommand::class,
         CreateBackgroundProcessCommand::class,
         CreateSubagentProcessCommand::class,
+        FillProcessLineCommand::class,
         MeasureProcessLineCommand::class,
         StopProcessCommand::class,
         UpdateProcessCommand::class,
@@ -245,6 +248,7 @@ final class CoreClassRegistry
         KeepProcessCommand::class,
         RecordFailedStopCommand::class,
         RecordShellSegmentsCommand::class,
+        RecordShellSegmentRunsCommand::class,
         RecordShellSegmentSignalCommand::class,
         RecordActorPresenceCommand::class,
         UpdateStaleActorPresencesCommand::class,

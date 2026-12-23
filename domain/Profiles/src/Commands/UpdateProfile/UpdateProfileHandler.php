@@ -15,9 +15,9 @@ final readonly class UpdateProfileHandler extends CommandHandler
     /**
      * Updates the profile with the given changes.
      */
-    public function handle(Profile $profile, UpdateProfileData $data): Profile
+    public function handle(UpdateProfileCommand $command, Profile $profile, UpdateProfileData $data): Profile
     {
-        $profile->updateWith($data);
+        $profile->updateWith($data, $command->changesGrants);
 
         return $profile;
     }

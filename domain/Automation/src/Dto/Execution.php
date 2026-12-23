@@ -7,6 +7,7 @@ namespace Domain\Automation\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\ActionData;
+use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 
@@ -37,8 +38,22 @@ final class Execution extends JournalDto
     public static function ofRun(Automation $automation, AutomationRun $run): self
     {
         $home = $automation->homeReference();
+        $action = $automation->action;
 
-        return new self($run->id, $automation->title, $automation->actor_id, $home, $automation->action);
+        if ($run->cause->is(RunCause::Check)) {
+            $output = $run->check_output->getOrElse('');
+            $input = $action->input;
+
+            foreach (['text', 'title', 'brief', 'work', 'role'] as $field) {
+                if (isset($input[$field])) {
+                    $input[$field] = str_replace('{output}', $output, $input[$field]);
+                }
+            }
+
+            $action = new ActionData($action->key, $input, $action->recipientId);
+        }
+
+        return new self($run->id, $automation->title, $automation->actor_id, $home, $action);
     }
 
     /** The record that identifies this run across attempts. */

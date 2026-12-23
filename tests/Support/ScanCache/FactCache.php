@@ -379,7 +379,8 @@ final class FactCache
     }
 
     /**
-     * Serialized text with each string that starts in one folder moved to start in another, its length kept right.
+     * Serialized text with each path in one folder moved to another, wherever it starts in its string, and the length
+     * of that string kept right.
      */
     private static function withFolderOf(string $serialized, string $from, string $to): string
     {
@@ -387,14 +388,20 @@ final class FactCache
             return $serialized;
         }
 
-        $pattern = '/s:(\d+):"'.preg_quote($from.'/', '/').'/';
-        $lengthChange = strlen($to) - strlen($from);
+        $path = '/(?<![\w.\-\/])'.preg_quote($from, '/').'\//';
+        $moved = '';
+        $offset = 0;
 
-        return (string) preg_replace_callback(
-            $pattern,
-            static fn (array $match): string => 's:'.((int) $match[1] + $lengthChange).':"'.$to.'/',
-            $serialized,
-        );
+        while (preg_match('/s:(\d+):"/', $serialized, $match, PREG_OFFSET_CAPTURE, $offset) === 1) {
+            $start = $match[0][1] + strlen($match[0][0]);
+            $length = (int) $match[1][0];
+            $string = (string) preg_replace($path, $to.'/', substr($serialized, $start, $length));
+
+            $moved .= substr($serialized, $offset, $match[0][1] - $offset).'s:'.strlen($string).':"'.$string;
+            $offset = $start + $length;
+        }
+
+        return $moved.substr($serialized, $offset);
     }
 
     /**

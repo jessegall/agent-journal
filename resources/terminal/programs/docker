@@ -1,0 +1,188 @@
+#!/bin/sh
+# Stands before docker for the commands the journal runs: what a command starts in a container gets the id of the
+# command as its mark, and a record says how to reach that container. Docker sends a program in a container no signal
+# when its client ends, so the journal finds and ends it by that mark.
+#   docker [arguments...]   (JOURNAL_SEGMENT holds the id, JOURNAL_COMMANDS_FOLDER the folder of the records)
+set -u
+
+MARK=JOURNAL_SEGMENT
+LABEL=journal.segment
+NEW_LINE='
+'
+
+# The words of the docker program before its command, and those that open a shell in the container, one on a line.
+CLIENT=docker
+SHELL_WORDS=
+OPTIONS=
+SERVICE_INDEX=
+
+main() {
+    local program place=docker takes_value=no is_detached=no left word
+    program=$(find_docker) || exit 127
+    [ -n "${JOURNAL_SEGMENT:-}" ] || exec "$program" "$@"
+    left=$#
+    while [ "$left" -gt 0 ]; do
+        word=$1
+        shift
+        left=$((left - 1))
+        if [ "$takes_value" != no ]; then
+            keep_value "$place" "$takes_value" "$word"
+            takes_value=no
+            set -- "$@" "$word"
+            continue
+        fi
+        case "$place:$word" in
+            docker:-* | compose:-*)
+                OPTIONS="$OPTIONS$NEW_LINE$word"
+                ! takes_word "$place" "$word" || takes_value=$word
+                ;;
+            docker:container) OPTIONS="$OPTIONS$NEW_LINE$word" ;;
+            docker:compose)
+                add_client
+                OPTIONS="$NEW_LINE$word"
+                place=compose
+                ;;
+            docker:exec | compose:exec)
+                set -- "$@" "$word" -e "$MARK"
+                place="$place-exec"
+                continue
+                ;;
+            docker:run)
+                add_client
+                keep_record containers "$CLIENT"
+                set -- "$@" "$word" --label "$LABEL=$JOURNAL_SEGMENT"
+                place=other
+                continue
+                ;;
+            compose:run) place=compose-run ;;
+            *-exec:--) ;;
+            *-exec:-* | compose-run:-*)
+                ! takes_word "$place" "$word" || takes_value=$word
+                ! detaches "$word" || is_detached=yes
+                case "$word" in --index=*) SERVICE_INDEX=${word#--index=} ;; esac
+                ;;
+            docker-exec:* | compose-exec:*)
+                add_shell "$place" "$word"
+                keep_record shell "$SHELL_WORDS"
+                place=inside
+                ;;
+            compose-run:*)
+                # A container that was started to go on by itself is no part of the command.
+                if [ "$is_detached" = no ]; then
+                    keep_record containers "$CLIENT"
+                    set -- "$@" --label "$LABEL=$JOURNAL_SEGMENT"
+                fi
+                place=other
+                ;;
+            inside:docker)
+                # A docker of the container itself: what it starts is one container further.
+                CLIENT="$(printf '%s' "$SHELL_WORDS")${NEW_LINE}docker"
+                OPTIONS=
+                SERVICE_INDEX=
+                place=docker
+                ;;
+            *) place=other ;;
+        esac
+        set -- "$@" "$word"
+    done
+    exec "$program" "$@"
+}
+
+# The real docker: the first on the path beside this folder.
+find_docker() {
+    local folder IFS=:
+    for folder in $PATH; do
+        if [ "$folder" != "${0%/*}" ] && [ -f "$folder/docker" ] && [ -x "$folder/docker" ]; then
+            printf '%s\n' "$folder/docker"
+            return 0
+        fi
+    done
+    echo 'docker: not found' >&2
+    return 1
+}
+
+# Whether the next word is the value of this option.
+takes_word() {
+    case "$1:$2" in
+        *:--*=*) return 1 ;;
+        docker:--tlsverify) return 1 ;;
+        docker:--config | docker:--context | docker:--host | docker:--log-level | docker:--tls?*) return 0 ;;
+        docker:-c | docker:-H | docker:-l | docker:-Dc | docker:-DH | docker:-Dl) return 0 ;;
+        compose:--ansi | compose:--env-file | compose:--file | compose:--parallel | compose:--profile) return 0 ;;
+        compose:--progress | compose:--project-* | compose:-[fp]) return 0 ;;
+        *-exec:--detach-keys | *-exec:--env | *-exec:--env-file | *-exec:--user | *-exec:--workdir) return 0 ;;
+        *-exec:--index) return 0 ;;
+        compose-run:--cap-* | compose-run:--entrypoint | compose-run:--env | compose-run:--env-from-file) return 0 ;;
+        compose-run:--label | compose-run:--name | compose-run:--publish | compose-run:--pull) return 0 ;;
+        compose-run:--user | compose-run:--volume | compose-run:--workdir) return 0 ;;
+        *:--*) return 1 ;;
+        # Letters without a value may stand before the one that takes it.
+        *-exec:-*) ends_with_value_letter "$2" euw ;;
+        compose-run:-*) ends_with_value_letter "$2" elpuvw ;;
+        *) return 1 ;;
+    esac
+}
+
+# Whether the first of these letters in the short options is the last one, so its value is the next word.
+ends_with_value_letter() {
+    local letters="${1#-}" rest
+    rest=${letters#*[$2]}
+    [ "$rest" != "$letters" ] && [ -z "$rest" ]
+}
+
+# Whether the option leaves the container running by itself.
+detaches() {
+    case "$1" in
+        --detach | --detach=true) return 0 ;;
+        --*) return 1 ;;
+        -*[elpuvw]*) case "${1%%[elpuvw]*}" in *d*) return 0 ;; esac; return 1 ;;
+        -*d*) return 0 ;;
+    esac
+    return 1
+}
+
+keep_value() {
+    case "$1:$2" in
+        docker:* | compose:*) OPTIONS="$OPTIONS$NEW_LINE$3" ;;
+        compose-exec:--index) SERVICE_INDEX=$3 ;;
+    esac
+}
+
+# The options of the client itself belong to every call that reaches the same Docker.
+add_client() {
+    CLIENT="$CLIENT$OPTIONS"
+}
+
+# The words that open a shell as root in the container; only a root with every right may read the mark of a program of
+# another user.
+add_shell() {
+    if [ "$1" = compose-exec ]; then
+        SHELL_WORDS="$CLIENT$OPTIONS${NEW_LINE}exec${NEW_LINE}-T"
+        [ -z "$SERVICE_INDEX" ] || SHELL_WORDS="$SHELL_WORDS$NEW_LINE--index$NEW_LINE$SERVICE_INDEX"
+    else
+        add_client
+        SHELL_WORDS="$CLIENT${NEW_LINE}exec${NEW_LINE}-i"
+    fi
+    SHELL_WORDS="$SHELL_WORDS$NEW_LINE--privileged$NEW_LINE-u${NEW_LINE}0$NEW_LINE$2"
+}
+
+# Writes how the journal reaches the container, or the containers with the label of the command, once for each command
+# and container; only this user can read it.
+keep_record() {
+    local text name file
+    [ -d "${JOURNAL_COMMANDS_FOLDER:-}" ] || return 0
+    text=$(
+        printf '%s\n%s\n' "$1" "$PWD"
+        for name in DOCKER_HOST DOCKER_CONTEXT DOCKER_CONFIG DOCKER_CERT_PATH DOCKER_TLS_VERIFY COMPOSE_FILE \
+            COMPOSE_PROJECT_NAME COMPOSE_ENV_FILES; do
+            eval "[ -z \"\${$name:-}\" ] || printf '%s=%s\\n' $name \"\$$name\""
+        done
+        printf -- '--\n%s\n' "$2"
+    )
+    name=$(printf '%s' "$text" | cksum)
+    file="$JOURNAL_COMMANDS_FOLDER/$JOURNAL_SEGMENT.${name%% *}"
+    [ ! -f "$file" ] || return 0
+    (umask 077 && printf '%s\n' "$text" > "$file.$$" && mv "$file.$$" "$file") 2> /dev/null || return 0
+}
+
+main "$@"

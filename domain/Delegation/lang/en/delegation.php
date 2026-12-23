@@ -42,7 +42,6 @@ return [
     'refused.provider' => 'There is no provider :provider. Choose one of: :providers.',
     'refused.model' => 'No account runs the model :model. Choose one of: :models.',
     'refused.effort' => 'The effort :effort does not exist for this model. Choose one of: :efforts.',
-    'refused.arguments' => 'agents_dispatch takes only profile, role, work, provider, model, effort, image, workspaceMode, requestKey and task. Leave out the others: the subagent works for you, in your folder.',
     'refused.assignment_gone' => 'The subagent of this request was deleted. To start the work again, call agents_dispatch with a new requestKey.',
     'refused.live_run' => 'Only an agent in a running turn can start a subagent. Dispatch from your turn.',
     'refused.tasks' => 'Tasks are turned off in this journal. Leave out task and say in work what is to be done.',

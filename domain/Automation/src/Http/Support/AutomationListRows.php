@@ -9,10 +9,11 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\Enums\IconStatus;
 use Domain\Automation\Contracts\Action;
+use Domain\Automation\Data\AutomationListItemData;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
@@ -28,6 +29,7 @@ final readonly class AutomationListRows
         private ActorNameReader $names,
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,
+        private CheckDisplay $checks,
     ) {}
 
     /**
@@ -35,7 +37,7 @@ final readonly class AutomationListRows
      *
      * @param  Actor  $viewer
      * @param  list<Automation>  $records
-     * @return list<ListPageItemData>
+     * @return list<AutomationListItemData>
      */
     public function items(Actor $viewer, array $records): array
     {
@@ -56,7 +58,7 @@ final readonly class AutomationListRows
         $names = $this->names->namesOf($speakers);
         $events = $this->triggers->labels();
 
-        return array_map($this->itemOf(?, $visible, $names, $events), $records);
+        return array_map($this->itemOf($viewer, ?, $visible, $names, $events), $records);
     }
 
     /**
@@ -66,10 +68,15 @@ final readonly class AutomationListRows
      * @param  array<string, string>  $visible
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
-     * @return ListPageItemData
+     * @return AutomationListItemData
      */
-    private function itemOf(Automation $record, array $visible, array $names, array $events): ListPageItemData
-    {
+    private function itemOf(
+        Actor $viewer,
+        Automation $record,
+        array $visible,
+        array $names,
+        array $events,
+    ): AutomationListItemData {
         $reach = $record->reach();
         $restricted = false;
 
@@ -77,7 +84,23 @@ final readonly class AutomationListRows
             $restricted = $restricted || ! isset($visible[$place->toText()]);
         }
 
+        $check = $this->checks->of($viewer, $record);
+        $restricted = $restricted || ($record->trigger->check()->isDefined() && $check->isEmpty());
         $item = $restricted ? $this->restrictedItem($record) : $this->definitionItem($record, $names, $events);
+
+        foreach ($restricted ? [] : $check as $display) {
+            $state = match ($display->status->getOrElse(CheckStatus::Waiting)) {
+                CheckStatus::Passing => IconStatus::Done,
+                CheckStatus::Running => IconStatus::Working,
+                CheckStatus::Waiting => IconStatus::Waiting,
+                CheckStatus::Failing, CheckStatus::CouldNotRun => IconStatus::Failed,
+            };
+            $item = $item->withIconStatus($state, $display->label)->withActions([...$display->run]);
+
+            if ($record->status->is(AutomationStatus::On) || $record->status->is(AutomationStatus::Off)) {
+                return $item->withCheckTime($display->at);
+            }
+        }
 
         return match ($record->status) {
             AutomationStatus::On => $item,
@@ -93,17 +116,17 @@ final readonly class AutomationListRows
      * @param  Automation  $record
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
-     * @return ListPageItemData
+     * @return AutomationListItemData
      */
-    private function definitionItem(Automation $record, array $names, array $events): ListPageItemData
+    private function definitionItem(Automation $record, array $names, array $events): AutomationListItemData
     {
         $icon = match ($record->trigger->type) {
             TriggerType::Time => Icon::Clock,
             TriggerType::Said => Icon::Speech,
-            TriggerType::Event => Icon::Effort,
+            TriggerType::Event, TriggerType::Check => Icon::Effort,
         };
 
-        $label = $record->trigger->listLabel($names, $events);
+        $label = $record->trigger->check()->isDefined() ? $record->title : $record->trigger->listLabel($names, $events);
         $action = $this->actions->available($record->action->key);
 
         $actionLabel = $action->map(static fn (Action $provider): string => $provider->describe()->label)
@@ -120,7 +143,7 @@ final readonly class AutomationListRows
 
         $href = route('automations.show', $record->id);
 
-        return new ListPageItemData(
+        return new AutomationListItemData(
             key: $record->id,
             label: $label,
             line: new Some($line),
@@ -133,11 +156,11 @@ final readonly class AutomationListRows
     /**
      * The row shown when the viewer cannot read a chat named in a definition.
      */
-    private function restrictedItem(Automation $record): ListPageItemData
+    private function restrictedItem(Automation $record): AutomationListItemData
     {
         $href = route('automations.show', $record->id);
 
-        return new ListPageItemData(
+        return new AutomationListItemData(
             key: $record->id,
             label: __('automation.restricted'),
             line: new None(),

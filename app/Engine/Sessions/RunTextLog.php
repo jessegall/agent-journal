@@ -471,6 +471,17 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withdraw(RunOrigin $origin): void
+    {
+        foreach ($this->receivers() as $receiver) {
+            $receiver->withdraw($origin);
+        }
+    }
+
+    /**
      * Has those who show what the run writes let go of it, as a message holds it.
      */
     private function forgetShown(RunOrigin $origin): void

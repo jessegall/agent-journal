@@ -29,6 +29,10 @@ final class DeleteInboxTest extends EngineTestCase
         $this->assertDatabaseCount('inboxes', 0);
         $this->assertDatabaseCount('inbox_members', 0);
         $this->assertDatabaseCount('messages', 0);
-        $this->assertRaised(InboxDeleted::class);
+
+        $this->assertRaised(
+            InboxDeleted::class,
+            static fn (InboxDeleted $event): bool => $event->memberActorIds === [$writer->actorId()],
+        );
     }
 }

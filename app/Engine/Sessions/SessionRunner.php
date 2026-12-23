@@ -19,8 +19,10 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Contracts\LaunchableDriver;
+use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverStartOptions;
+use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
@@ -40,6 +42,7 @@ use App\Engine\Sessions\Resources\DriverRunResource;
 use Illuminate\Support\Str;
 use Override;
 use Spatie\LaravelData\Optional;
+use Throwable;
 
 /**
  * Sends a prompt to an actor's driver: starts the actor's driver, resuming the actor's session on that driver when it
@@ -112,23 +115,50 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     #[Override]
     public function request(Actor $agent, SessionSettings $settings, string $prompt, PromptDelivery $delivery): Option
     {
-        $this->launchableDriverOf($settings);
-
-        $start = $this->imagedStartOf($agent, $settings)->withInstructions($this->installer->folderInUseOf($agent));
-        $collector = new TurnCollector();
-
-        try {
-            $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector);
-        } finally {
-            // A turn that failed used its tokens all the same.
-            $this->recordUsage($settings, $collector);
-        }
+        $collector = $this->collectTurn($agent, $settings, $prompt, $delivery);
 
         $this->recordUsageLimits($settings, $collector);
 
         $collector->contextWindow->forAll($this->windows->keep($settings, ?));
 
         return $collector->turnReply();
+    }
+
+    /**
+     * Collects the requested turn, returning to the previous image if starting on the new one refused the conversation.
+     */
+    private function collectTurn(
+        Actor $agent,
+        SessionSettings $settings,
+        string $prompt,
+        PromptDelivery $delivery,
+    ): TurnCollector {
+        $this->launchableDriverOf($settings);
+
+        $session = AgentSession::query()->forActor($agent)->onDriver($settings->driver)->option();
+        $folder = $this->installer->folderInUseOf($agent);
+        $start = $this->imagedStartOf($agent, $settings, $session)->withInstructions($folder);
+        $previous = $this->previousImageOf($start, $session);
+        $collector = new TurnCollector();
+
+        if ($previous->isDefined()) {
+            $start = $start->movingSession();
+        }
+
+        try {
+            if (! $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector)) {
+                $refused = $previous->get()->withResumeBlock(ImageResumeBlock::ResumeFailed);
+                $fallback = $this->startOnImage($this->driverStartFor($agent, $settings, $session), $refused);
+                $collector = new TurnCollector();
+
+                $this->runTurn($agent, $fallback->withInstructions($folder), $settings, $prompt, $delivery, $collector);
+            }
+        } finally {
+            // A turn that failed used its tokens all the same.
+            $this->recordUsage($settings, $collector);
+        }
+
+        return $collector;
     }
 
     /**
@@ -146,28 +176,55 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      *
      * @param  Actor  $agent
      * @param  SessionSettings  $settings
+     * @param  Option<AgentSession>  $session
      * @return DriverStartOptions
      *
      * @throws DriverStartRefused
      */
-    private function imagedStartOf(Actor $agent, SessionSettings $settings): DriverStartOptions
-    {
-        $session = AgentSession::query()->forActor($agent)->onDriver($settings->driver)->option();
+    private function imagedStartOf(
+        Actor $agent,
+        SessionSettings $settings,
+        Option $session = new None(),
+    ): DriverStartOptions {
         $start = $this->driverStartFor($agent, $settings, $session);
 
         $provider = $this->providers->ofDriver($settings->driver);
 
         foreach ($this->launcher->driverImageFor($agent, $provider, $session) as $receipt) {
-            $names = $receipt->commands;
-
-            sort($names);
-
-            $commands = new EnvironmentVariableBag()->with(self::COMMANDS_VARIABLE, implode(' ', $names));
-
-            return $start->withDriverImage($receipt)->withEnvironment($commands);
+            return $this->startOnImage($start, $receipt);
         }
 
         return $start;
+    }
+
+    /**
+     * The old image, when this start is moving a saved conversation to another one.
+     *
+     * @param  DriverStartOptions  $start
+     * @param  Option<AgentSession>  $session
+     * @return Option<DriverImageData>
+     */
+    private function previousImageOf(DriverStartOptions $start, Option $session = new None()): Option
+    {
+        $digest = $start->driverImage->map(static fn (DriverImageData $image): string => $image->imageDigest);
+
+        return $session
+            ->flatMap(static fn (AgentSession $kept): Option => $kept->driver_image)
+            ->filter(static fn (DriverImageData $image): bool => $digest->reject($image->imageDigest)->isDefined());
+    }
+
+    /**
+     * The driver's start with the checked command names of the image it runs on.
+     */
+    private function startOnImage(DriverStartOptions $start, DriverImageData $receipt): DriverStartOptions
+    {
+        $names = $receipt->commands;
+
+        sort($names);
+
+        $commands = new EnvironmentVariableBag()->with(self::COMMANDS_VARIABLE, implode(' ', $names));
+
+        return $start->withDriverImage($receipt)->withEnvironment($commands);
     }
 
     /**
@@ -253,7 +310,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      * @param  string  $prompt
      * @param  PromptDelivery  $delivery  told when the driver took the prompt
      * @param  TurnCollector  $collector
-     * @return void
+     * @return bool false when the new image could not start the conversation before receiving the prompt
      */
     private function runTurn(
         Actor $agent,
@@ -262,7 +319,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         string $prompt,
         PromptDelivery $delivery,
         TurnCollector $collector,
-    ): void {
+    ): bool {
         // The account may have changed while the image was made ready.
         $driver = $this->launchableDriverOf($settings);
         $token = Str::random(self::TOKEN_LENGTH);
@@ -282,48 +339,93 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $collector->openRun($origin, [...$receivers, new RunTextKeeper($this->texts)]);
 
         try {
-            $sessionId = $this->runDriver($driver, $tokenedStart, $runId, $prompt, $delivery, $collector);
+            try {
+                $running = $this->startDriver($driver, $tokenedStart, $collector);
+            } catch (Throwable $failure) {
+                if (! $start->isMovingSession) {
+                    throw $failure;
+                }
 
-            foreach ($sessionId as $usedId) {
-                $this->recordSession($agent, $settings, $usedId, $runId);
+                report($failure);
+
+                $opened = DriverRun::query()->findOrFail($runId);
+
+                return $opened->is_stop_requested || $opened->is_ended;
+            }
+
+            $sessionId = $this->runDriver($running, $tokenedStart, $runId, $prompt, $delivery);
+
+            if (! $start->isMovingSession || $collector->hasCompleted()) {
+                foreach ($sessionId as $usedId) {
+                    $this->recordSession($agent, $settings, $usedId, $runId);
+                }
             }
 
             $endedRun = DriverRun::query()->findOrFail($runId);
 
-            if ($sessionId->isDefined() && ! $collector->hasEnded && $endedRun->isActive()) {
+            if ($sessionId->isDefined() && $this->brokeOff($endedRun, $collector)) {
                 throw TurnBrokenOff::inRun($origin);
             }
 
             $collector->refusedStopTexts = $endedRun->textsOfRefusedStops();
-            $collector->hasJustAnswered = $endedRun->hasJustAnswered();
+            $collector->hasJustReplied = $endedRun->hasJustAnswered();
             $collector->lengthsInMessages = $this->texts->lengthsInMessagesOf($origin);
+
+            if ($collector->endedWithoutReply()) {
+                $this->texts->withdraw($origin);
+            }
         } finally {
             $this->commands->dispatch(new EndDriverRunCommand($runId, $collector->contextPercent));
         }
+
+        return true;
+    }
+
+    /**
+     * Whether the active run ended before the driver reported how its turn finished.
+     */
+    private function brokeOff(DriverRun $run, TurnCollector $collector): bool
+    {
+        return $run->isActive() && ! $collector->hasEnded;
+    }
+
+    /**
+     * Starts the driver and verifies the returned conversation id before sending a prompt on a new image.
+     */
+    private function startDriver(
+        LaunchableDriver $driver,
+        DriverStartOptions $start,
+        TurnCollector $collector,
+    ): RunningDriver {
+        $running = $driver->start($start, $collector);
+
+        if ($start->isMovingSession && $start->resumedSessionId->reject($running->sessionId())->isDefined()) {
+            $running->stop();
+
+            throw DriverStartRefused::sessionResumeFailed();
+        }
+
+        return $running;
     }
 
     /**
      * Runs the driver on the prompt until it stops, and gives the session it ran in; none, without sending the
      * prompt, when a stop was requested or the run was ended while the driver started, as deleting its agent does.
      *
-     * @param  LaunchableDriver  $driver
+     * @param  RunningDriver  $run
      * @param  DriverStartOptions  $start
      * @param  string  $runId
      * @param  string  $prompt
      * @param  PromptDelivery  $delivery  told when the driver took the prompt
-     * @param  TurnCollector  $collector
      * @return Option<string>
      */
     private function runDriver(
-        LaunchableDriver $driver,
+        RunningDriver $run,
         DriverStartOptions $start,
         string $runId,
         string $prompt,
         PromptDelivery $delivery,
-        TurnCollector $collector,
     ): Option {
-        $run = $driver->start($start, $collector);
-
         $opened = DriverRun::query()->findOrFail($runId);
 
         if ($opened->is_stop_requested || $opened->is_ended) {

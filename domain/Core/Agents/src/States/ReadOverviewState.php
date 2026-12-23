@@ -64,7 +64,7 @@ final class ReadOverviewState extends ActorState
     }
 
     /**
-     * Lets the agent go on once it read the overview.
+     * Lets the agent go on once it read the overview; a call that failed gave it none.
      *
      * @param  HookCall  $call
      * @return list<never>
@@ -72,7 +72,7 @@ final class ReadOverviewState extends ActorState
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): array
     {
-        $this->isRead = $call->toolName->filter(self::showsOverview(...))->isDefined();
+        $this->isRead = ! $call->isFailedTool && $call->toolName->filter(self::showsOverview(...))->isDefined();
 
         return [];
     }

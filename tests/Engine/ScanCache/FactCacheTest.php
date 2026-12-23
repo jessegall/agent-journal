@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\ScanCache;
 
+use Illuminate\Cache\RedisStore;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\ScanCache\FactCache;
@@ -46,6 +47,34 @@ final class FactCacheTest extends EngineTestCase
         FactCache::putMany([self::SCAN => [self::PATH => [$fingerprint, [base_path(self::PATH)]]]]);
 
         $this->assertSame([base_path(self::PATH)], $this->factsOf($fingerprint));
+    }
+
+    public function test_a_path_in_the_middle_of_a_fact_is_stored_without_the_folder_of_the_checkout(): void
+    {
+        if (! FactCache::isShared()) {
+            $this->markTestSkipped('The facts live in the memory of this process alone.');
+        }
+
+        $fingerprint = FileFingerprint::ofFileCode(self::PATH, 'names itself in a sentence');
+        $places = base_path(self::PATH).':7 beside '.base_path('app/Other.php').' in Fixtures'.base_path('Zebra.php');
+        $facts = ["call\t\"Greeting\"\t{$places}", 's:3:"a/b"'];
+
+        FactCache::putMany([self::SCAN => [self::PATH => [$fingerprint, $facts]]]);
+
+        $this->assertStringContainsString(
+            '@checkout@/app/Greeting.php:7 beside @checkout@/app/Other.php in Fixtures'.base_path('Zebra.php'),
+            $this->storedTextOf($fingerprint),
+        );
+        $this->assertSame($facts, $this->factsOf($fingerprint));
+    }
+
+    private function storedTextOf(string $fingerprint): string
+    {
+        $store = FactCache::repository()->getStore();
+
+        $this->assertInstanceOf(RedisStore::class, $store);
+
+        return (string) $store->connection()->command('hGet', ['scan-facts:by-version:'.self::SCAN, $fingerprint]);
     }
 
     /**

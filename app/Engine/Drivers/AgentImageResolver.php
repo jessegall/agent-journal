@@ -4,26 +4,32 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Drivers\AgentContainer;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\DriverImageResolver;
 use App\Engine\Sessions\Models\AgentSession;
 
 /**
- * Decides the image an agent's start runs on: the provider image alone, unless one running domain offers a checked
- * image for the agent, or the session it resumes is pinned to one.
+ * Chooses the image for an agent's next container while keeping the saved conversation resumable.
  */
 final readonly class AgentImageResolver
 {
     public function __construct(
         private DriverImageResolver $images,
         private Journal $journal,
+        private DockerService $docker,
+        private DriverImageVersion $versions,
     ) {}
 
     /**
@@ -47,9 +53,8 @@ final readonly class AgentImageResolver
     }
 
     /**
-     * The image a running domain gives the start, without building anything; none when the start runs on the provider
-     * image. A session whose image Docker no longer holds gets the image a fresh start gets. A pin no source answers for
-     * any more is refused, and so are two answers.
+     * The image that can start now, without building anything. A saved session checks its current choice only when the
+     * old container has stopped, and keeps its receipt until another image can resume it.
      *
      * @param  Actor  $actor
      * @param  AccountProvider  $provider
@@ -62,19 +67,63 @@ final readonly class AgentImageResolver
     {
         $pin = $session->flatMap(self::pinOf(...));
 
-        if ($session->isDefined() && $pin->filterNot(self::isProviderOnly(...))->isEmpty()) {
-            return None::create();
+        if ($pin->isDefined()) {
+            return new Some($this->imageForSession($actor, $provider, $pin->get()));
         }
 
-        $pin = $pin->filter($this->images->isCurrent(...));
-
-        $offer = $this->offerFor($actor, $provider, $pin);
-
-        if ($pin->isDefined() && $offer->isEmpty()) {
-            throw DriverStartRefused::imageUnavailable();
+        if ($session->isDefined()) {
+            return new None();
         }
 
-        return $offer;
+        return $this->offerFor($actor, $provider);
+    }
+
+    /**
+     * Keeps a running container's image. On a replacement, requires both images to report the same driver version.
+     */
+    private function imageForSession(
+        Actor $actor,
+        AccountProvider $provider,
+        DriverImageData $previous,
+    ): DriverImageData {
+        $this->images->assertCurrent($previous);
+
+        $name = new AgentContainer($actor->actorId())->name();
+        $running = $this->docker->inspectNamed($name)->filter(self::isRunning(...));
+
+        if ($running->isDefined()) {
+            return $previous;
+        }
+
+        $available = $this->offerFor($actor, $provider, new Some($previous));
+
+        if ($available->isEmpty()) {
+            $available = $this->images->preparedProviderReceipt($provider);
+        }
+
+        foreach ($available as $candidate) {
+            if ($previous->hasSameImageAs($candidate)) {
+                return $candidate;
+            }
+
+            $reason = $this->versions->resumeBlock($provider, $previous, $candidate);
+
+            if ($reason->is(ImageResumeBlock::None)) {
+                return $candidate;
+            }
+
+            return $previous->withResumeBlock($reason);
+        }
+
+        return $previous;
+    }
+
+    /**
+     * Whether Docker still has a running container for this agent.
+     */
+    private static function isRunning(ContainerInspection $container): bool
+    {
+        return $container->isRunning();
     }
 
     /**
@@ -157,13 +206,5 @@ final readonly class AgentImageResolver
     private static function pinOf(AgentSession $session): Option
     {
         return $session->driver_image;
-    }
-
-    /**
-     * Whether the receipt is of the provider image alone, with no selection of drivers.
-     */
-    private static function isProviderOnly(DriverImageData $receipt): bool
-    {
-        return $receipt->selectionDigest->isEmpty();
     }
 }

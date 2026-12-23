@@ -10,6 +10,7 @@ use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\RequestLog\Models\RequestLogEntry;
+use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -133,6 +134,12 @@ final class SettingDeclarationRegistry
                 SettingGroup::RequestLog,
                 SettingType::Number,
                 default: RequestLogEntry::KEPT_DEFAULT,
+            ),
+            SettingDeclaration::switch(
+                QueryRecorder::SWITCH,
+                __('core.engine.settings.declaration_registry.engine_settings.records_queries'),
+                __('core.engine.settings.declaration_registry.engine_settings.records_queries_description'),
+                SettingGroup::RequestLog,
             ),
             new SettingDeclaration(
                 SystemLogEntry::KEPT,

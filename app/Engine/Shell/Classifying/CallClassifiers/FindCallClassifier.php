@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Classifying\CallClassifiers;
 use App\Engine\Shell\Classifying\Contracts\CallClassifier;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
 use App\Engine\Shell\Classifying\Enums\Action;
+use App\Engine\Shell\Classifying\Enums\ReadOnlyProof;
 use App\Engine\Shell\Classifying\Enums\UnresolvedReason;
 use App\Engine\Shell\Classifying\ProgramCall;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -78,7 +79,12 @@ final readonly class FindCallClassifier implements CallClassifier
             $cursor->advance();
         }
 
-        return SegmentClassification::known($call->program, $actions)->withChildren($commands);
+        // An argument only known when the line runs may be -delete.
+        $onlyReads = $cursor->isWrittenOut() ? ReadOnlyProof::WithListedOptions : ReadOnlyProof::Unproven;
+
+        return SegmentClassification::known($call->program, $actions)
+            ->withOnlyReads($onlyReads)
+            ->withChildren($commands);
     }
 
     /**

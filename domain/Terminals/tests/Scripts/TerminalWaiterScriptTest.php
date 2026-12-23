@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Scripts;
 
 use Domain\Terminals\Tests\Support\BundlesWaiter;
+use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -226,6 +227,55 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertStringContainsString('signal=stopped&exitCode=143&at=', $end['body']);
     }
 
+    public function test_a_part_that_still_runs_in_a_container_after_its_stop_stays_live_until_it_is_gone(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+        $segmentId = (string) Str::ulid();
+        $left = "{$folder}/chat/processes/{$segmentId}.log.left";
+
+        // Stands for the container the part reached: it says whether something of the part is left there.
+        File::ensureDirectoryExists("{$folder}/chat/commands");
+        File::put("{$folder}/chat/commands/{$segmentId}.1", "shell\n/\n--\nsh\n{$folder}/container\n");
+        File::put("{$folder}/container", "cat > /dev/null; echo journal-left=yes\n");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'PROCESS_COMMAND' => 'true',
+            'STOPPED_PART' => $segmentId,
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $waiter = $this->waiterIn($folder, 'codex');
+        $waitUntil = fn (string $condition): ProcessResult => Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])->timeout(30)->run([
+            'sh',
+            '-c',
+            // The waiter of a chat holds a lock, so it ends before the next one starts.
+            "sh \"\$0\" codex \"\$1\" \"\$2\" & until {$condition}; do sleep 0.05; done; kill \$!; wait; true",
+            $waiter,
+            "{$folder}/chat",
+            $folder,
+        ]);
+
+        $waitUntil("test -f {$left}")->throw();
+
+        $this->assertCount(0, $this->requestsTo($report, "/shell-segments/{$segmentId}"));
+
+        File::put("{$folder}/container", "cat > /dev/null; echo journal-left=no\n");
+
+        $waitUntil("grep -q signal=stopped {$report}")->throw();
+
+        $journal->stop();
+
+        $this->assertCount(1, $this->requestsTo($report, "/shell-segments/{$segmentId}"));
+        $this->assertStringContainsString($segmentId, $this->requestsIn($report)->pluck('live')->implode(' '));
+        $this->assertFileDoesNotExist($left);
+    }
+
     public function test_a_chat_the_journal_ended_is_marked_disconnected_for_the_command_and_the_display(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
@@ -277,6 +327,9 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $waiter = 'sh "$0" codex "$1" "$2" &';
         $untilStarted = "while [ ! -e {$folder}/started ]; do sleep 0.1; done; kill -9 \$!;";
+        $isGivenTwice = "[ \"\$(cat {$report}.given-queued 2> /dev/null)\" = .. ]";
+        $isEndReported = "grep -q 'process-2\".*exitCode' {$report}";
+        $untilEnded = "until {$isGivenTwice} && {$isEndReported}; do sleep 0.1; done";
 
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
@@ -286,7 +339,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             ->run([
                 'sh',
                 '-c',
-                "{$waiter} {$untilStarted} {$waiter} sleep ".self::DRIVER_SECONDS,
+                "{$waiter} {$untilStarted} {$waiter} {$untilEnded}",
                 $this->waiterIn($folder, 'codex'),
                 "{$folder}/chat",
                 "{$folder}/copy",

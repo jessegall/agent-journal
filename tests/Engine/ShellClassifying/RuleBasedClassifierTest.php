@@ -324,6 +324,142 @@ final class RuleBasedClassifierTest extends EngineTestCase
         $this->assertSame([UnresolvedReason::InterpretedSource], $segment->unresolved);
     }
 
+    /**
+     * Lines that surely change no file.
+     *
+     * @return Generator<string, array{string}>
+     */
+    public static function readingLines(): Generator
+    {
+        yield 'a list of files' => ['ls -la src'];
+
+        yield 'a chain behind the way into a folder' => ['cd src && cat notes.md && pwd'];
+
+        yield 'a pipeline' => ['cat notes.md | grep -n TODO | sort -u | uniq -c | head -5'];
+
+        yield 'a program by the path of its system' => ['/usr/bin/grep -c x notes.md'];
+
+        yield 'numbered lines of a file' => ["sed -n '1,5p' notes.md"];
+
+        yield 'the state of the repository' => ['git status --short && git log --oneline -5 && git diff --stat'];
+
+        yield 'a search for names' => ["find . -name '*.php' -type f"];
+
+        yield 'a search that hands on to a reader' => ['git ls-files | xargs grep -l needle'];
+
+        yield 'its errors thrown away' => ['ls missing 2>/dev/null; cat notes.md 2>&1'];
+
+        yield 'a line of its own shell' => ["bash -c 'ls -la'"];
+
+        yield 'a subshell' => ['(cd src && ls)'];
+    }
+
+    #[DataProvider('readingLines')]
+    public function test_a_line_whose_every_part_is_proven_to_read_only_reads(string $source): void
+    {
+        $this->assertTrue($this->classify($source)->isReadOnly(), $source);
+    }
+
+    /**
+     * Lines that write, may write, or run what the rules cannot see.
+     *
+     * @return Generator<string, array{string}>
+     */
+    public static function linesThatCanWrite(): Generator
+    {
+        yield 'output into a file' => ['ls > files.txt'];
+
+        yield 'output added to a file' => ['cat notes.md >> all.md'];
+
+        yield 'errors into a file' => ['ls 2> errors.txt'];
+
+        yield 'a redirect of a subshell' => ['(ls) > files.txt'];
+
+        yield 'only a redirect' => ['> empty.txt'];
+
+        yield 'tee in a pipeline' => ['cat notes.md | tee copy.md'];
+
+        yield 'sed in place' => ["sed -i 's/a/b/' notes.md"];
+
+        yield 'sed that writes what it finds' => ["sed -n 'w copy.md' notes.md"];
+
+        yield 'sed that writes with a replacement' => ["sed 's/a/b/w copy.md' notes.md"];
+
+        yield 'uniq into a second file' => ['uniq notes.md copy.md'];
+
+        yield 'sort into a file' => ['sort -o notes.md notes.md'];
+
+        yield 'an option the rules do not list' => ['sort --no-such-option notes.md'];
+
+        yield 'git with its output in a file' => ['git log --output=log.txt'];
+
+        yield 'git that changes the folder' => ['git checkout -- notes.md'];
+
+        yield 'a script' => ['sh build.sh'];
+
+        yield 'a script by its path' => ['./build.sh'];
+
+        yield 'a program of the folder with a known name' => ['./grep x notes.md'];
+
+        yield 'code of another language' => ['python3 -c "open(\'x\', \'w\')"'];
+
+        yield 'awk that writes' => ["awk '{ print > \"copy.md\" }' notes.md"];
+
+        yield 'a writer in the line of another shell' => ["bash -c 'ls; touch x'"];
+
+        yield 'a writer in a subshell' => ['(ls; touch x)'];
+
+        yield 'a writer in a substitution' => ['echo "$(touch x)"'];
+
+        yield 'a writer in a process substitution' => ['cat <(touch x)'];
+
+        yield 'a writer in a here document' => ["cat <<EOF\n\$(touch x)\nEOF"];
+
+        yield 'a writer in the value of a variable' => ['A=$(touch x); ls'];
+
+        yield 'a writer in the default of a variable' => ['echo ${A:=$(touch x)}'];
+
+        yield 'a writer after a reader' => ['ls && touch x'];
+
+        yield 'find that deletes' => ["find . -name '*.log' -delete"];
+
+        yield 'find that writes its list' => ['find . -fprint list.txt'];
+
+        yield 'find that runs a writer' => ['find . -exec touch {} +'];
+
+        yield 'xargs that runs a writer' => ['ls | xargs touch'];
+
+        yield 'a program named by a variable' => ['$TOOL notes.md'];
+
+        yield 'a trap' => ["trap 'touch x' EXIT; ls"];
+
+        yield 'eval' => ['eval "$LINE"'];
+
+        yield 'another file read into the shell' => ['source env.sh; ls'];
+
+        yield 'a program nobody knows' => ['frobnicate --list'];
+
+        yield 'an alias' => ["alias ls='touch x'; ls"];
+
+        yield 'another folder of programs' => ['PATH=$PWD/bin:$PATH ls'];
+
+        yield 'another folder of programs behind env' => ['env PATH=bin ls'];
+
+        yield 'a variable set by printf' => ['printf -v PATH bin; ls'];
+
+        yield 'a writer in a sum' => ['echo $((1 + $(touch x)))'];
+
+        yield 'a writer in the default of a variable in a here document' => ["cat <<EOF\n\${A:=\$(touch x)}\nEOF"];
+
+        yield 'a program the environment names' => ['GIT_EXTERNAL_DIFF=./x git diff'];
+    }
+
+    #[DataProvider('linesThatCanWrite')]
+    public function test_a_line_that_can_write_is_never_proven_to_only_read(string $source): void
+    {
+        $this->assertFalse($this->classify($source)->isReadOnly(), $source);
+    }
+
     public function test_a_shell_running_a_line_takes_the_actions_of_that_line(): void
     {
         $classification = $this->classify("bash -c 'rm -f old.log && git status'");

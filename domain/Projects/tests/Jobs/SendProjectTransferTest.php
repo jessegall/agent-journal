@@ -175,6 +175,38 @@ final class SendProjectTransferTest extends EngineTestCase
         $this->assertTrue($isRepository);
     }
 
+    public function test_a_push_from_a_clone_agents_may_not_push_from_goes_nowhere(): void
+    {
+        $root = sys_get_temp_dir().'/clone-'.Str::random(8);
+        $origin = "{$root}/origin";
+        $target = "{$root}/target";
+
+        File::ensureDirectoryExists($target);
+        Process::run(['sh', base_path(self::HISTORY_FOLDERS_SCRIPT), $origin])->throw();
+
+        $git = Process::env([
+            'MODE' => 'clone',
+            'TARGET' => $target,
+            'REMOTE' => "{$origin}/machine",
+            'WITHOUT_PUSH' => 'yes',
+        ]);
+
+        // The script clones over HTTPS only; here it clones from a folder.
+        $script = str_replace('git_over https', 'git_over file', File::get(base_path(self::APPLY_SCRIPT)));
+
+        File::put("{$root}/transfer.sh", $script);
+
+        $git->run(['sh', "{$root}/transfer.sh"])->throw();
+
+        $push = Process::path($target)->run(['git', 'push', 'origin', 'HEAD']);
+        $fetch = Process::path($target)->run(['git', 'fetch', 'origin']);
+
+        File::deleteDirectory($root);
+
+        $this->assertFalse($push->successful());
+        $this->assertTrue($fetch->successful(), $fetch->errorOutput());
+    }
+
     public function test_the_history_script_moves_the_branch_to_the_machines_commits(): void
     {
         $root = sys_get_temp_dir().'/history-'.Str::random(8);

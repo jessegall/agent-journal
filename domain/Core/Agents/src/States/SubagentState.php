@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
@@ -147,6 +148,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
      * @param  AgentDeleted  $event
      * @return list<never>
      */
+    #[ForActor('childActorIds')]
     public function onAgentDeleted(AgentDeleted $event): array
     {
         if ($event->actorId === $this->parentActorId) {
@@ -162,6 +164,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
      * @param  MessageDeleted  $event
      * @return list<never>
      */
+    #[ForActor('memberActorIds')]
     public function onMessageDeleted(MessageDeleted $event): array
     {
         if ($event->messageId === $this->briefId) {

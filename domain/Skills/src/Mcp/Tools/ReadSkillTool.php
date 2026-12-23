@@ -15,8 +15,6 @@ use Domain\Skills\Commands\ReadSkill\ReadSkillCommand;
 use Domain\Skills\Commands\RecordSkillReading\RecordSkillReadingCommand;
 use Domain\Skills\Data\SkillReadingData;
 use Domain\Skills\Models\Skill;
-use Domain\Skills\Publishing\PinnedSkillReader;
-use Domain\Skills\Resources\SkillResource;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -31,7 +29,6 @@ final class ReadSkillTool extends CommandTool
 
     public function __construct(
         private readonly CurrentActor $current,
-        private readonly PinnedSkillReader $pinnedSkills,
         private readonly AgentsApi $agents,
         private readonly CurrentRun $run,
         private readonly CommandBus $commands,
@@ -53,16 +50,16 @@ final class ReadSkillTool extends CommandTool
     #[Override]
     protected function outputOf(mixed $result): mixed
     {
-        assert($result instanceof SkillResource);
+        assert($result instanceof SkillReadingData);
 
-        $actorId = $this->current->actor()->actorId();
-        $reading = $this->pinnedSkills->readingOf($actorId, $result);
+        $this->agents->linkRecord(
+            RecordReference::to(Skill::class, $result->id),
+            $this->current->actor()->actorId(),
+        );
 
-        $this->agents->linkRecord(RecordReference::to(Skill::class, $result->id), $actorId);
+        $this->offerReading($result);
 
-        $this->offerReading($reading);
-
-        return $reading;
+        return $result;
     }
 
     /**

@@ -12,9 +12,11 @@ use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\Variable;
+use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
 use PhpParser\Node\Param;
 use PhpParser\Node\Scalar\String_;
+use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassLike;
 use PhpParser\Node\Stmt\Interface_;
 use PhpParser\Node\Stmt\Property;
@@ -22,16 +24,20 @@ use Tests\Architecture\Engine\CodeValidator;
 use Tests\Architecture\Engine\CodeValidatorTestCase;
 use Tests\Architecture\Engine\FixtureCase;
 use Tests\Architecture\Support\DomainDependencyReader;
+use Tests\Architecture\Support\NameWordSplitter;
+use Tests\Architecture\Support\OwnedNameReader;
 use Tests\Support\ScanCache\NodeIndex;
 use Tests\Support\ScanCache\ParsedFile;
 
 /**
- * A domain uses only core and the domains it requires, and holds no id of a record of a domain it does not require
- * in a property or a column, also when that domain is optional; a class marked for an optional domain may use it. Each fault is "path:line<TAB>Domain uses Other without
- * requiring it" or "path:line<TAB>Domain holds an id of Other's Model".
+ * A domain knows only core and the domains it requires; the engine knows no domain. Of another domain it uses no
+ * class, names no route, text, setting or table, holds no id of a record, and declares no contract about a record that
+ * only that domain fills in. A class marked for an optional domain may do so, a column never. A word by itself, such as
+ * task or chat, is no fault. Each fault is "path:line<TAB>what is known of which domain".
  *
+ * @phpstan-type FactType 'requires'|'optional'|'uses'|'model'|'holds'|'contract-id'|'route'|'key'|'contract'|'fills'
  * @phpstan-type Fact array{
- *     type: 'requires'|'optional'|'uses'|'model'|'holds'|'contract-id',
+ *     type: FactType,
  *     domain: string,
  *     named: list<string>,
  *     marks: list<string>,
@@ -54,14 +60,14 @@ final readonly class DomainRequirementValidator extends CodeValidator
     private const string DOMAIN_FOLDER = '#(?:^|/)domain/(?:Core/)?([A-Z][A-Za-z]*)/#';
 
     /**
-     * The name of an id property, with the record before Id or Ids as its first group.
-     */
-    private const string ID_PROPERTY = '/^([a-z][A-Za-z]*?)Ids?$/';
-
-    /**
      * The name of an id column, with the record before _id or _ids as its first group.
      */
     private const string ID_COLUMN = '/^([a-z][a-z_]*?)_ids?$/';
+
+    /**
+     * A name that holds an id, with the record before Id or Ids as its first group.
+     */
+    private const string ID_IN_NAME = '/^([a-z][A-Za-z]*?)Ids?(?=[A-Z]|$)/';
 
     /**
      * Who holds the ids in the engine's own code, which may hold the id of no domain's record.
@@ -76,7 +82,29 @@ final readonly class DomainRequirementValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-requirement:6';
+        return 'domain-requirement:7';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function codeFiles(): array
+    {
+        return [
+            base_path('tests/Architecture/Support/DomainDependencyReader.php'),
+            base_path('tests/Architecture/Support/NameWordSplitter.php'),
+            base_path('tests/Architecture/Support/OwnedNameReader.php'),
+        ];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function paths(): array
+    {
+        return [...parent::paths(), ...self::domainFolders('routes')];
     }
 
     /**
@@ -86,7 +114,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
     public function collect(ParsedFile $file): array
     {
         $relative = ltrim(substr($file->path, strlen(base_path())), '/');
-        $facts = self::columnFactsOf($file, $relative);
+        $facts = [...self::columnFactsOf($file, $relative), ...self::routeFactsOf($file, $relative)];
 
         foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
             $className = $class->namespacedName?->toString() ?? '';
@@ -132,7 +160,12 @@ final readonly class DomainRequirementValidator extends CodeValidator
                 $facts[] = self::fact('model', $domain, [$class->name?->toString() ?? ''], $core);
             }
 
-            array_push($facts, ...self::propertyFactsOf($class, $domain, $marks, $relative));
+            array_push(
+                $facts,
+                ...self::propertyFactsOf($class, $domain, $marks, $relative),
+                ...self::nameFactsOf($class, $domain, $marks, $relative),
+                ...self::contractFactsOf($class, $domain, $marks, $relative),
+            );
         }
 
         return $facts;
@@ -145,53 +178,28 @@ final readonly class DomainRequirementValidator extends CodeValidator
     #[Override]
     public function validate(array $facts): array
     {
-        $named = [
-            'requires' => [],
-            'optional' => [],
-        ];
-
-        $uses = [];
-        $holds = [];
-        $models = [];
-        $coreModels = [];
-        $contractIds = [];
+        $byType = [];
 
         foreach (array_merge([], ...array_values($facts)) as $fact) {
-            match ($fact['type']) {
-                'uses' => $uses[] = $fact,
-                'holds' => $holds[] = $fact,
-                'model' => [$models[$fact['named'][0]], $coreModels[$fact['named'][0]]] = [
-                    $fact['domain'],
-                    $fact['marks'] !== [],
-                ],
-                'contract-id' => $contractIds[$fact['named'][0]] = true,
-                default => $named[$fact['type']][$fact['domain']] = $fact['named'],
-            };
+            $byType[$fact['type']][] = $fact;
         }
 
+        $required = array_column($byType['requires'] ?? [], 'named', 'domain');
+        $optional = array_column($byType['optional'] ?? [], 'named', 'domain');
         $faults = [];
 
-        foreach ($uses as $use) {
-            $optional = array_intersect($use['marks'], $named['optional'][$use['domain']] ?? []);
-            $used = $use['named'][0] ?? '';
-
-            $usableDomains = [...$named['requires'][$use['domain']] ?? [], ...$optional];
-
-            if (! in_array($used, $usableDomains, true)) {
-                $faults[] = "{$use['location']}\t{$use['domain']} uses {$used} without requiring it";
+        foreach ($byType['uses'] ?? [] as $use) {
+            if (! self::isAllowed($use, $use['named'][0] ?? '', $required, $optional)) {
+                $faults[] = "{$use['location']}\t{$use['domain']} uses {$use['named'][0]} without requiring it";
             }
         }
 
-        foreach ($holds as $hold) {
-            $model = self::modelHeldBy($hold['named'][0] ?? '', $models);
-            $owner = $models[$model] ?? $hold['domain'];
-            $usableDomains = $named['requires'][$hold['domain']] ?? [];
-            $isCore = ($coreModels[$model] ?? false) || isset($contractIds[$model]);
-
-            if (! $isCore && $owner !== $hold['domain'] && ! in_array($owner, $usableDomains, true)) {
-                $faults[] = "{$hold['location']}\t{$hold['domain']} holds an id of {$owner}'s {$model}";
-            }
-        }
+        array_push(
+            $faults,
+            ...self::idFaultsOf($byType, $required, $optional),
+            ...self::keyFaultsOf($byType, $required, $optional),
+            ...self::contractFaultsOf($byType, $required, $optional),
+        );
 
         $unique = array_values(array_unique($faults));
 
@@ -201,17 +209,170 @@ final readonly class DomainRequirementValidator extends CodeValidator
     }
 
     /**
+     * Whether the domain requires the other one, or the class of the fact is marked for it as an optional one.
+     *
+     * @param  Fact  $fact
+     * @param  string  $other
+     * @param  array<string, list<string>>  $required
+     * @param  array<string, list<string>>  $optional
+     * @return bool
+     */
+    private static function isAllowed(array $fact, string $other, array $required, array $optional): bool
+    {
+        $marked = array_intersect($fact['marks'], $optional[$fact['domain']] ?? []);
+
+        return in_array($other, [$fact['domain'], ...$required[$fact['domain']] ?? [], ...$marked], true);
+    }
+
+    /**
+     * The ids of records of a domain that may not be known.
+     *
+     * @param  array<string, list<Fact>>  $byType
+     * @param  array<string, list<string>>  $required
+     * @param  array<string, list<string>>  $optional
+     * @return list<string>
+     */
+    private static function idFaultsOf(array $byType, array $required, array $optional): array
+    {
+        $owners = self::modelOwnersIn($byType);
+        $contractIds = array_map(static fn (array $fact): string => $fact['named'][0] ?? '', $byType['contract-id'] ?? []);
+        $core = array_filter($byType['model'] ?? [], static fn (array $model): bool => $model['marks'] !== []);
+        $free = [...$contractIds, ...array_map(static fn (array $model): string => $model['named'][0] ?? '', $core)];
+        $faults = [];
+
+        foreach ($byType['holds'] ?? [] as $hold) {
+            $model = self::modelHeldBy($hold['named'][0] ?? '', $owners);
+            $owner = $owners[$model] ?? $hold['domain'];
+
+            if (! in_array($model, $free, true) && ! self::isAllowed($hold, $owner, $required, $optional)) {
+                $faults[] = "{$hold['location']}\t{$hold['domain']} holds an id of {$owner}'s {$model}";
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * The routes, texts, settings and tables of a domain that may not be known. A route is its domain's that declares
+     * it, a table that of its model, and the key of a text or a setting starts with the name of its domain.
+     *
+     * @param  array<string, list<Fact>>  $byType
+     * @param  array<string, list<string>>  $required
+     * @param  array<string, list<string>>  $optional
+     * @return list<string>
+     */
+    private static function keyFaultsOf(array $byType, array $required, array $optional): array
+    {
+        $domains = [];
+        $tables = [];
+        $routes = [];
+
+        foreach (array_keys($required) as $domain) {
+            $domains[Str::snake($domain)] = $domain;
+        }
+
+        foreach (self::modelOwnersIn($byType) as $model => $owner) {
+            $tables[Str::snake(Str::pluralStudly($model))] = $owner;
+        }
+
+        foreach ($byType['route'] ?? [] as $route) {
+            $routes[$route['named'][0] ?? ''] = $route['domain'];
+        }
+
+        $faults = [];
+
+        foreach ($byType['key'] ?? [] as $use) {
+            [$type, $key] = $use['named'];
+
+            $owner = match ($type) {
+                'route' => $routes[$key] ?? '',
+                'table' => $tables[Str::before($key, ' ')] ?? '',
+                default => str_contains($key, '.') ? $domains[Str::before($key, '.')] ?? '' : '',
+            };
+
+            if ($owner !== '' && ! self::isAllowed($use, $owner, $required, $optional)) {
+                $faults[] = "{$use['location']}\t{$use['domain']} names the {$type} {$key} of {$owner} without requiring it";
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * The contracts named after a record of a domain that may not be known, which that domain alone fills in.
+     *
+     * @param  array<string, list<Fact>>  $byType
+     * @param  array<string, list<string>>  $required
+     * @param  array<string, list<string>>  $optional
+     * @return list<string>
+     */
+    private static function contractFaultsOf(array $byType, array $required, array $optional): array
+    {
+        $owners = self::modelOwnersIn($byType);
+        $filledBy = [];
+
+        foreach ($byType['fills'] ?? [] as $fill) {
+            foreach ($fill['named'] as $contract) {
+                $filledBy[$contract][$fill['domain']] = true;
+            }
+        }
+
+        $faults = [];
+
+        foreach ($byType['contract'] ?? [] as $contract) {
+            [$name] = $contract['named'];
+
+            $words = NameWordSplitter::of(class_basename($name));
+
+            foreach (array_keys($filledBy[$name] ?? []) as $filler) {
+                $records = array_filter(
+                    array_keys($owners, $filler, true),
+                    static fn (string $model): bool => in_array(Str::lower($model), $words, true),
+                );
+
+                $isOnlyFiller = count($filledBy[$name]) === 1;
+
+                if ($isOnlyFiller && $records !== [] && ! self::isAllowed($contract, $filler, $required, $optional)) {
+                    $faults[] = "{$contract['location']}\t{$contract['domain']} declares ".class_basename($name)
+                        .", which is about {$filler}'s ".implode(' and ', $records)." and only {$filler} fills in";
+                }
+            }
+        }
+
+        return $faults;
+    }
+
+    /**
+     * The domain of each model, by the name of the model.
+     *
+     * @param  array<string, list<Fact>>  $byType
+     * @return array<string, string>
+     */
+    private static function modelOwnersIn(array $byType): array
+    {
+        $owners = [];
+
+        foreach ($byType['model'] ?? [] as $model) {
+            $owners[$model['named'][0] ?? ''] = $model['domain'];
+        }
+
+        return $owners;
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
     public function message(): string
     {
-        return 'A domain uses only core and the domains it names itself: name the domain in dependencies() where the use is '
-            .'right, also when another domain it requires requires it.';
+        return 'A domain knows only core and the domains it names in dependencies(). This code handles the subject of '
+            .'another: move it to that domain, or to one that requires both. Name the domain in dependencies() only '
+            .'where the use is right, also when another domain it requires requires it. A word is no fault, so a new '
+            .'name repairs nothing.';
     }
 
     /**
-     * @param  'requires'|'optional'|'uses'|'model'|'holds'|'contract-id'  $type
+     * @param  FactType  $type
      * @param  string  $domain
      * @param  list<string>  $named
      * @param  list<string>  $marks
@@ -295,7 +456,103 @@ final readonly class DomainRequirementValidator extends CodeValidator
             return self::contractIdFactsOf($class);
         }
 
-        return self::propertyFactsOf($class, self::ENGINE, [], $relative);
+        return [
+            ...self::propertyFactsOf($class, self::ENGINE, [], $relative),
+            ...self::nameFactsOf($class, self::ENGINE, [], $relative),
+        ];
+    }
+
+    /**
+     * The routes the file declares for its domain: the names in a file of routes and on its pages.
+     *
+     * @param  ParsedFile  $file
+     * @param  string  $relative
+     * @return list<Fact>
+     */
+    private static function routeFactsOf(ParsedFile $file, string $relative): array
+    {
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, ClassLike::class) as $class) {
+            $domain = self::domainOf($class->namespacedName?->toString() ?? '');
+
+            foreach (NodeIndex::findInstanceOf($class->attrGroups, Attribute::class) as $attribute) {
+                $name = $attribute->args[1]->value ?? null;
+
+                if ($domain !== '' && $attribute->name->getLast() === 'Route' && $name instanceof String_) {
+                    $facts[] = self::fact('route', $domain, [$name->value]);
+                }
+            }
+        }
+
+        if (self::regexMatch(self::DOMAIN_FOLDER, $relative, $matches) !== 1 || ! str_contains($relative, '/routes/')) {
+            return $facts;
+        }
+
+        foreach (NodeIndex::findInstanceOf($file->statements, MethodCall::class) as $call) {
+            $name = $call->args[0] ?? null;
+            $isName = $call->name instanceof Identifier && $call->name->toString() === 'name';
+
+            if ($isName && $name instanceof Arg && $name->value instanceof String_) {
+                $facts[] = self::fact('route', $matches[1], [$name->value->value]);
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * The facts of the keys a class names, and of the ids in the names of its methods, parameters and variables.
+     *
+     * @param  ClassLike  $class
+     * @param  string  $holder
+     * @param  list<string>  $marks
+     * @param  string  $relative
+     * @return list<Fact>
+     */
+    private static function nameFactsOf(ClassLike $class, string $holder, array $marks, string $relative): array
+    {
+        $facts = [];
+
+        foreach (OwnedNameReader::keysIn($class) as $key) {
+            $facts[] = self::fact('key', $holder, [$key['type'], $key['key']], $marks, "{$relative}:{$key['line']}");
+        }
+
+        foreach (OwnedNameReader::localNamesOf($class) as $line => $names) {
+            foreach ($names as $name) {
+                if (self::regexMatch(self::ID_IN_NAME, $name, $found) === 1) {
+                    $facts[] = self::fact('holds', $holder, [ucfirst($found[1])], $marks, "{$relative}:{$line}");
+                }
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * The contract a class of a domain is, or the contracts it fills in.
+     *
+     * @param  ClassLike  $class
+     * @param  string  $domain
+     * @param  list<string>  $marks
+     * @param  string  $relative
+     * @return list<Fact>
+     */
+    private static function contractFactsOf(ClassLike $class, string $domain, array $marks, string $relative): array
+    {
+        if ($class instanceof Interface_) {
+            $name = $class->namespacedName?->toString() ?? '';
+
+            return [self::fact('contract', $domain, [$name], $marks, "{$relative}:{$class->getStartLine()}")];
+        }
+
+        if ($class instanceof Class_ && $class->implements !== []) {
+            $contracts = array_map(DomainDependencyReader::fullNameOf(...), array_values($class->implements));
+
+            return [self::fact('fills', $domain, $contracts)];
+        }
+
+        return [];
     }
 
     /**
@@ -336,7 +593,7 @@ final readonly class DomainRequirementValidator extends CodeValidator
 
         foreach (self::propertyNamesOf($class) as $line => $names) {
             foreach ($names as $name) {
-                if (self::regexMatch(self::ID_PROPERTY, $name, $found) === 1) {
+                if (self::regexMatch(self::ID_IN_NAME, $name, $found) === 1) {
                     $facts[] = self::fact('holds', $holder, [ucfirst($found[1])], $marks, "{$relative}:{$line}");
                 }
             }
@@ -455,6 +712,28 @@ final readonly class DomainRequirementValidator extends CodeValidator
                         ['tests/Fixtures/OptionalRequirements'],
                         [
                             "tests/Fixtures/OptionalRequirements/Domains.php:26\tZebras uses Stables without requiring it",
+                        ],
+                    ),
+                    new FixtureCase(
+                        'the word of another domain is no fault, in the name of a class, a method, a property, a parameter or a variable',
+                        [
+                            'tests/Fixtures/ForeignSubjects/Domain/Stables',
+                            'tests/Fixtures/ForeignSubjects/Domain/Zebras/ZebrasDomain.php',
+                            'tests/Fixtures/ForeignSubjects/Domain/Zebras/StableStripes.php',
+                        ],
+                        [],
+                    ),
+                    new FixtureCase(
+                        'a route, a text, a setting, a table and a record id of a domain that is not required are found, and a contract about its record that it alone fills in; a class marked for it may know them',
+                        ['tests/Fixtures/ForeignSubjects'],
+                        [
+                            "tests/Fixtures/ForeignSubjects/Domain/Zebras/StableSource.php:10\tZebras declares StableSource, which is about Stables's Stable and only Stables fills in",
+                            "tests/Fixtures/ForeignSubjects/Domain/Zebras/ZebraReader.php:15\tZebras holds an id of Stables's Stable",
+                            "tests/Fixtures/ForeignSubjects/Domain/Zebras/ZebraReader.php:17\tZebras names the route stables.show of Stables without requiring it",
+                            "tests/Fixtures/ForeignSubjects/Domain/Zebras/ZebraReader.php:20\tZebras holds an id of Stables's Stable",
+                            "tests/Fixtures/ForeignSubjects/Domain/Zebras/ZebraReader.php:22\tZebras names the text stables.title of Stables without requiring it",
+                            "tests/Fixtures/ForeignSubjects/Domain/Zebras/ZebraReader.php:27\tZebras names the setting stables.most of Stables without requiring it",
+                            "tests/Fixtures/ForeignSubjects/Domain/Zebras/ZebraReader.php:32\tZebras names the table stables of Stables without requiring it",
                         ],
                     ),
                 ];

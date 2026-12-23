@@ -569,6 +569,7 @@ return [
     'mcp.tools.start_chat.effort.description' => 'How hard the new agent thinks, such as medium; as hard as you when left out.',
     'mcp.tools.start_chat.message.description' => 'What the new agent is to do. It knows only what you write here.',
     'mcp.tools.start_chat.model.description' => 'The model of the new agent; yours when left out.',
+    'mcp.tools.start_chat.profile.description' => 'The id of the profile it works by, from profiles_index. Its image gives the programs, and only an agent with a profile reaches the Docker of its project. Its model and effort are used unless you name others.',
     'mcp.tools.start_chat.project.description' => 'The id of the project it works in, from projects_index, or from projects_create with a remote and branch for a project of a Git repository; none when left out.',
     'mcp.tools.start_chat.title.description' => 'The title of the chat, in a few words.',
 
@@ -614,6 +615,7 @@ return [
     'pages.subagents.empty_notice.title' => 'No agents yet',
     'pages.subagents.interrupted_reason' => 'Parent session ended · No report',
     'pages.subagents.label' => 'Agents',
+    'pages.subagents.needs_you' => 'Needs you',
     'pages.subagents.now.journal' => 'Uses the journal',
     'pages.subagents.now.other' => 'Uses a tool',
     'pages.subagents.now.read' => 'Reads files',

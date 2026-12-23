@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\RequestLog\Queries\QueryRecorder;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Illuminate\Log\Logger;
+use Illuminate\Log\LogManager;
+use Illuminate\Support\Facades\DB;
+use Monolog\Handler\TestHandler;
+use Monolog\LogRecord;
+use Tests\Support\EngineTestCase;
+
+final class QueryRecorderTest extends EngineTestCase
+{
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config(['logging.channels.queries' => ['driver' => 'monolog', 'handler' => TestHandler::class]]);
+    }
+
+    public function test_a_request_writes_its_queries_with_their_place_once_a_user_switched_it_on(): void
+    {
+        $this->actor();
+        $this->dispatch(new UpdateSettingCommand(QueryRecorder::SWITCH, true));
+
+        $this->get(route('setup.accounts'))->assertOk();
+
+        [$record] = $this->written();
+
+        $this->assertSame('setup.accounts', $record->message);
+        $this->assertSame('request', $record->context['type']);
+        $this->assertGreaterThan(0, $record->context['queries']);
+        $this->assertMatchesRegularExpression('~^(app|domain)/.+\.php:\d+$~', $record->context['slowest'][0]['places'][0]);
+    }
+
+    public function test_nothing_is_written_while_the_switch_is_off(): void
+    {
+        $this->actor();
+
+        $this->get(route('setup.accounts'))->assertOk();
+
+        $this->assertSame([], $this->written());
+    }
+
+    public function test_the_same_query_is_counted_and_its_values_are_left_out(): void
+    {
+        $this->actor();
+        $this->dispatch(new UpdateSettingCommand(QueryRecorder::SWITCH, true));
+
+        $recorder = $this->app->make(QueryRecorder::class);
+
+        $recorder->start();
+
+        DB::select("select 'fake-secret' as word where 1 = ?", [1]);
+        DB::select("select 'fake-other' as word where 1 = ?", [1]);
+
+        $recorder->finish('two queries');
+
+        [$record] = $this->written();
+        $asked = array_column($record->context['slowest'], 'count', 'sql');
+
+        $this->assertSame(2, $asked['select ? as word where 1 = ?']);
+        $this->assertStringNotContainsString('fake-', (string) json_encode($record->context));
+    }
+
+    /**
+     * What was written in the log of the queries.
+     *
+     * @return list<LogRecord>
+     */
+    private function written(): array
+    {
+        $channel = $this->app->make(LogManager::class)->channel('queries');
+
+        $this->assertInstanceOf(Logger::class, $channel);
+
+        $log = $channel->getLogger();
+
+        $this->assertInstanceOf(\Monolog\Logger::class, $log);
+
+        [$handler] = $log->getHandlers();
+
+        $this->assertInstanceOf(TestHandler::class, $handler);
+
+        return array_values($handler->getRecords());
+    }
+}
