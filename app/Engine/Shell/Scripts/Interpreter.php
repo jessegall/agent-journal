@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Scripts;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 
@@ -12,6 +13,8 @@ use App\Engine\Shell\Classifying\ArgumentCursor;
  */
 enum Interpreter: string
 {
+    use ComparesSelf;
+
     case Php = 'php';
     case Python = 'python';
     case Node = 'node';
@@ -29,7 +32,7 @@ enum Interpreter: string
     /**
      * A program under the name of its version, such as python3.12.
      */
-    private const string VERSION = '/[\d.]+$/';
+    private const string EXECUTABLE = '/^([A-Za-z]+)[\d.]*$/D';
 
     /**
      * The interpreter the program is, whatever its folder and version; none for any other program.
@@ -39,9 +42,10 @@ enum Interpreter: string
      */
     public static function named(string $program): Option
     {
-        $name = (string) preg_replace(self::VERSION, '', basename($program));
+        $executable = basename($program);
+        preg_match(self::EXECUTABLE, $executable, $names);
 
-        return Option::fromValue(self::tryFrom($name));
+        return Option::fromArraysValue($names, 1)->flatMap(self::knownInterpreter(...));
     }
 
     /**
@@ -72,7 +76,7 @@ enum Interpreter: string
      */
     public function runsModuleWith(string $option): bool
     {
-        return $this === self::Python && $option === '-m';
+        return $this->is(self::Python) && $option === '-m';
     }
 
     /**
@@ -83,6 +87,17 @@ enum Interpreter: string
         $count = $cursor->isAt(...$this->valueOptions()) ? 2 : 1;
 
         $cursor->advance($count);
+    }
+
+    /**
+     * The interpreter with an exact name, if supported.
+     *
+     * @param  string  $name
+     * @return Option<self>
+     */
+    private static function knownInterpreter(string $name): Option
+    {
+        return Option::fromValue(self::tryFrom($name));
     }
 
     /**

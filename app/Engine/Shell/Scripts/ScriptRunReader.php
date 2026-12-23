@@ -22,6 +22,7 @@ use App\Engine\Shell\Parsing\Enums\ShellDialect;
 use App\Engine\Shell\Parsing\Enums\ShellLimit;
 use App\Engine\Shell\Scripts\Dto\ScriptReading;
 use App\Engine\Shell\Scripts\Dto\ScriptRun;
+use App\Engine\Shell\Wrapping\LineWrapper;
 
 /**
  * Finds the scripts a shell line runs: a file given to an interpreter or run by its path, and a program written inside
@@ -55,29 +56,36 @@ final readonly class ScriptRunReader
      */
     public function read(ShellLine $line, Option $folder = new None()): ScriptReading
     {
-        return $this->readAt($line, $folder, isInContainer: false, depth: 0);
+        return $this->readAt($line, isInContainer: false, depth: 0, folder: $folder);
     }
 
     /**
      * What the line does with scripts, at a depth within the lines that hold it.
      *
      * @param  ShellLine  $line
-     * @param  Option<string>  $folder
      * @param  bool  $isInContainer
      * @param  int  $depth
+     * @param  Option<string>  $folder
      * @return ScriptReading
      */
-    private function readAt(ShellLine $line, Option $folder, bool $isInContainer, int $depth): ScriptReading
-    {
+    private function readAt(
+        ShellLine $line,
+        bool $isInContainer,
+        int $depth,
+        Option $folder = new None(),
+    ): ScriptReading {
         $reading = new ScriptReading();
 
         foreach ($line->segments as $index => $segment) {
             foreach ($this->commandOf($segment, $isInContainer) as $command) {
-                $runs = [...self::runOf($command, $line, $folder), ...self::inputRunOf($command, $line, $index, $folder)];
-                $reading = $reading->with(new ScriptReading($runs, self::writtenBy($segment, $folder)));
+                $run = self::runOf($command, $line, $folder);
+                $inputRun = self::inputRunOf($command, $line, $index, $folder);
+                $runs = [...$run, ...$inputRun];
+                $writtenPaths = self::writtenBy($command, $segment, $folder);
+                $reading = $reading->with(new ScriptReading($runs, $writtenPaths));
 
                 foreach ($this->shellSourceIn($command, $depth) as $source) {
-                    $inner = $this->readAt($source, $folder, $command->isInContainer, $depth + 1);
+                    $inner = $this->readAt($source, $command->isInContainer, $depth + 1, $folder);
                     $reading = $reading->with($inner);
                 }
 
@@ -93,7 +101,7 @@ final readonly class ScriptRunReader
      *
      * @param  CommandSegment  $segment
      * @param  bool  $isInContainer
-     * @return Option<InnerCommand>
+     * @return Option<ShellInvocation>
      */
     private function commandOf(CommandSegment $segment, bool $isInContainer): Option
     {
@@ -101,13 +109,26 @@ final readonly class ScriptRunReader
 
         while ($command !== []) {
             $name = $command[0]->literal();
+
+            if ($name->isEmpty()) {
+                return new None();
+            }
+
             $arguments = array_slice($command, 1);
-            $program = $this->rules->programNamed(basename($name->getOrElse('')));
-            $ownArguments = $this->rules->withoutLeadingOptions($program, $arguments);
-            $wrapper = $this->rules->wrapperOf($program, $ownArguments);
+            $basename = basename($name->get());
+
+            if ($basename === LineWrapper::WRAPPER) {
+                $command = self::afterExecutor($arguments);
+
+                continue;
+            }
+
+            $program = $this->rules->programNamed($basename);
+            $wrapperArguments = $this->rules->withoutLeadingOptions($program, $arguments);
+            $wrapper = $this->rules->wrapperOf($program, $wrapperArguments);
 
             if ($wrapper->isEmpty()) {
-                return $name->map(static fn (string $written): InnerCommand => new InnerCommand(
+                return $name->map(static fn (string $written): ShellInvocation => new ShellInvocation(
                     $written,
                     $arguments,
                     $isInContainer,
@@ -115,10 +136,29 @@ final readonly class ScriptRunReader
             }
 
             $isInContainer = $isInContainer || in_array($program, self::CONTAINER_PROGRAMS, true);
-            $command = self::wrappedBy($wrapper->get(), $ownArguments);
+            $command = self::wrappedBy($wrapper->get(), $wrapperArguments);
         }
 
         return new None();
+    }
+
+    /**
+     * The command after the shell executor's flags and segment identifier.
+     *
+     * @param  list<Argument>  $arguments
+     * @return list<Argument>
+     */
+    private static function afterExecutor(array $arguments): array
+    {
+        $cursor = new ArgumentCursor($arguments);
+
+        while ($cursor->isAt('--detach', '--unreported')) {
+            $cursor->advance();
+        }
+
+        $cursor->advance();
+
+        return $cursor->rest();
     }
 
     /**
@@ -149,7 +189,8 @@ final readonly class ScriptRunReader
 
             $takesNext = $cursor->text()->filter(self::takesNextArgument($wrapper, ?))->isDefined();
 
-            $cursor->advance($takesNext ? 2 : 1);
+            $count = $takesNext ? 2 : 1;
+            $cursor->advance($count);
         }
 
         $cursor->advance($wrapper->leadingOperands);
@@ -178,43 +219,72 @@ final readonly class ScriptRunReader
     /**
      * The script the command names or holds itself.
      *
-     * @param  InnerCommand  $command
+     * @param  ShellInvocation  $command
      * @param  ShellLine  $line
      * @param  Option<string>  $folder
      * @return Option<ScriptRun>
      */
-    private static function runOf(InnerCommand $command, ShellLine $line, Option $folder): Option
+    private static function runOf(ShellInvocation $command, ShellLine $line, Option $folder = new None()): Option
     {
-        $program = $command->inlineScript()->map(
-            static fn (Argument $script): ScriptRun => ScriptRun::ofProgram(
+        $program = $command->inlineScript()
+            ->map(static fn (Argument $script): string => $script->literal()->getOrElse(
                 $script->span->slice($line->source),
-                $command->isInContainer,
-            ),
-        );
+            ))
+            ->map(ScriptRun::ofProgram(?, $command->isInContainer));
 
-        $isFile = $command->isPath() && $command->interpreter()->isEmpty();
-        $file = $isFile ? new Some($command->program) : $command->scriptFile();
+        if ($program->isDefined()) {
+            return $program;
+        }
 
-        return $program->orElse($file->map(
-            static fn (string $path): ScriptRun => ScriptRun::ofFile(
-                ScriptPath::from($folder, $path),
-                $command->isInContainer,
-            ),
-        ));
+        return self::scriptFileOf($command)->map(self::fileRunOf($command, ?, $folder));
+    }
+
+    /**
+     * The script file given to the interpreter or executed directly.
+     *
+     * @param  ShellInvocation  $command
+     * @return Option<string>
+     */
+    private static function scriptFileOf(ShellInvocation $command): Option
+    {
+        if ($command->isPath() && $command->interpreter()->isEmpty()) {
+            return new Some($command->program);
+        }
+
+        return $command->scriptFile();
+    }
+
+    /**
+     * The run of a script file from the command's working folder.
+     *
+     * @param  ShellInvocation  $command
+     * @param  string  $path
+     * @param  Option<string>  $folder
+     * @return ScriptRun
+     */
+    private static function fileRunOf(ShellInvocation $command, string $path, Option $folder = new None()): ScriptRun
+    {
+        $whole = ScriptPath::from($path, $folder);
+
+        return ScriptRun::ofFile($whole, $command->isInContainer);
     }
 
     /**
      * The script an interpreter reads from its input: a here document, a file, or what the command before it writes out
      * into the pipe.
      *
-     * @param  InnerCommand  $command
+     * @param  ShellInvocation  $command
      * @param  ShellLine  $line
      * @param  int  $index  the place of the command's segment in the line
      * @param  Option<string>  $folder
      * @return Option<ScriptRun>
      */
-    private static function inputRunOf(InnerCommand $command, ShellLine $line, int $index, Option $folder): Option
-    {
+    private static function inputRunOf(
+        ShellInvocation $command,
+        ShellLine $line,
+        int $index,
+        Option $folder = new None(),
+    ): Option {
         if (! $command->readsScriptFromInput()) {
             return new None();
         }
@@ -237,7 +307,7 @@ final readonly class ScriptRunReader
             if ($redirect->type->is(RedirectType::Input)) {
                 return $redirect->target->literal()->map(
                     static fn (string $path): ScriptRun => ScriptRun::ofFile(
-                        ScriptPath::from($folder, $path),
+                        ScriptPath::from($path, $folder),
                         isInContainer: false,
                     ),
                 );
@@ -250,15 +320,19 @@ final readonly class ScriptRunReader
     /**
      * The files the segment writes text into, as cat and echo do.
      *
+     * @param  ShellInvocation  $command
      * @param  CommandSegment  $segment
      * @param  Option<string>  $folder
      * @return list<string>
      */
-    private static function writtenBy(CommandSegment $segment, Option $folder): array
-    {
+    private static function writtenBy(
+        ShellInvocation $command,
+        CommandSegment $segment,
+        Option $folder = new None(),
+    ): array {
         $paths = [];
 
-        if ($segment->programName()->filter(in_array(?, self::TEXT_WRITERS, true))->isEmpty()) {
+        if (! in_array(basename($command->program), self::TEXT_WRITERS, true)) {
             return $paths;
         }
 
@@ -268,7 +342,7 @@ final readonly class ScriptRunReader
             }
 
             foreach ($redirect->target->literal() as $path) {
-                $paths[] = ScriptPath::from($folder, $path);
+                $paths[] = ScriptPath::from($path, $folder);
             }
         }
 
@@ -278,11 +352,11 @@ final readonly class ScriptRunReader
     /**
      * The line a shell is given to run, such as after -c; none past the depth limit or for any other program.
      *
-     * @param  InnerCommand  $command
+     * @param  ShellInvocation  $command
      * @param  int  $depth
      * @return Option<ShellLine>
      */
-    private function shellSourceIn(InnerCommand $command, int $depth): Option
+    private function shellSourceIn(ShellInvocation $command, int $depth): Option
     {
         $isShell = $command->interpreter()->filter(static fn (Interpreter $found): bool => $found->isShell());
 
@@ -292,6 +366,6 @@ final readonly class ScriptRunReader
 
         return $command->inlineScript()
             ->flatMap(static fn (Argument $script): Option => $script->literal())
-            ->map(fn (string $source): ShellLine => $this->reader->read($source, ShellDialect::Bash));
+            ->map($this->reader->read(?, ShellDialect::Bash));
     }
 }

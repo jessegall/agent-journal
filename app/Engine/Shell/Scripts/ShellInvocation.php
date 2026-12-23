@@ -12,7 +12,7 @@ use App\Engine\Shell\Parsing\Dto\Argument;
 /**
  * The command a segment runs in the end, without the wrappers before it such as sudo or docker exec.
  */
-final readonly class InnerCommand
+final readonly class ShellInvocation
 {
     /**
      * @param  string  $program  as it is written, with its folder
@@ -54,7 +54,9 @@ final readonly class InnerCommand
             $cursor = $this->cursorAtScript($interpreter);
             $isInline = $cursor->text()->filter($interpreter->takesScriptAfter(...))->isDefined();
 
-            return Option::fromValue($isInline ? ($cursor->rest()[1] ?? null) : null);
+            if ($isInline) {
+                return Option::fromArraysValue($cursor->rest(), 1);
+            }
         }
 
         return new None();
@@ -96,14 +98,14 @@ final readonly class InnerCommand
      * @param  Option<string>  $folder  the one this command runs in
      * @return Option<string>
      */
-    public function folderAfter(Option $folder): Option
+    public function folderAfter(Option $folder = new None()): Option
     {
         if ($this->program !== 'cd') {
             return $folder;
         }
 
         return new ArgumentCursor($this->arguments)->text()
-            ->map(static fn (string $path): string => ScriptPath::from($folder, $path))
+            ->map(ScriptPath::from(?, $folder))
             ->orElse($folder);
     }
 
@@ -113,13 +115,19 @@ final readonly class InnerCommand
     private function cursorAtScript(Interpreter $interpreter): ArgumentCursor
     {
         $cursor = new ArgumentCursor($this->arguments);
-        $isScriptAhead = static fn (string $option): bool => $interpreter->takesScriptAfter($option)
-            || $interpreter->runsModuleWith($option);
 
-        while ($cursor->isAtOption() && $cursor->text()->filter($isScriptAhead)->isEmpty()) {
+        while ($cursor->isAtOption() && $cursor->text()->filter(self::isScriptOption($interpreter, ?))->isEmpty()) {
             $interpreter->passOption($cursor);
         }
 
         return $cursor;
+    }
+
+    /**
+     * Whether an option supplies a program or selects a module.
+     */
+    private static function isScriptOption(Interpreter $interpreter, string $option): bool
+    {
+        return $interpreter->takesScriptAfter($option) || $interpreter->runsModuleWith($option);
     }
 }

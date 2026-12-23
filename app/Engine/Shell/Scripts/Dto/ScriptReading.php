@@ -20,6 +20,8 @@ final readonly class ScriptReading
      */
     public function with(self $other): self
     {
-        return new self([...$this->runs, ...$other->runs], [...$this->writtenPaths, ...$other->writtenPaths]);
+        $runs = array_map(fn (ScriptRun $run): ScriptRun => $run->afterWrites($this->writtenPaths), $other->runs);
+
+        return new self([...$this->runs, ...$runs], [...$this->writtenPaths, ...$other->writtenPaths]);
     }
 }

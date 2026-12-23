@@ -10,6 +10,8 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Sessions\Dto\CreateDriverRunFileChangeData;
@@ -38,7 +40,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read DriverRun $root
  *
- * @method static \App\Engine\Domains\ModelQuery<static> createdUnderName(string $name)
+ * @method static ModelQuery<static> createdUnderName(string $name, Option<string> $since = new None())
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -47,8 +49,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('driver_run_file_changes')]
 #[KeepsNewest(self::KEPT)]
+#[Table('driver_run_file_changes')]
 final class DriverRunFileChange extends ChildModel implements Prunable
 {
     use DriverRunFileChangeRelationApi;
@@ -148,15 +150,21 @@ final class DriverRunFileChange extends ChildModel implements Prunable
      *
      * @param  Builder<self>  $query
      * @param  string  $name
+     * @param  Option<string>  $since
      */
     #[Scope]
-    protected function createdUnderName(Builder $query, string $name): void
+    protected function createdUnderName(Builder $query, string $name, Option $since = new None()): void
     {
         $escapedName = addcslashes($name, '\\%_');
+        $suffix = "%/{$escapedName}";
 
         $query->where('type', FileChangeType::Create)->where(
-            static fn (Builder $paths): Builder => $paths->where('path', $name)->orWhereLike('path', "%/{$escapedName}"),
+            static fn (Builder $paths): Builder => $paths->where('path', $name)->orWhereLike('path', $suffix),
         );
+
+        foreach ($since as $start) {
+            $query->where('created_at', '>=', $start);
+        }
     }
 
     /**

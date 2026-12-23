@@ -509,9 +509,13 @@ final readonly class HookCall
      */
     public function projectManifests(): array
     {
-        $manifests = $this->payload[self::MANIFESTS] ?? [];
+        $manifests = Option::fromArraysValue($this->payload, self::MANIFESTS)->filter(is_array(...));
 
-        return is_array($manifests) ? array_filter($manifests, is_string(...)) : [];
+        foreach ($manifests as $texts) {
+            return array_filter($texts, is_string(...));
+        }
+
+        return [];
     }
 
     /**

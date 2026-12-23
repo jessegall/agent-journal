@@ -45,10 +45,10 @@ final class ScriptRunReaderTest extends EngineTestCase
     #[TestWith(["python3 - <<'E'\nimport os\n\nprint(os.name)\nE"])]
     #[TestWith(["python3 <<'E'\nimport os\n\nprint(os.name)\nE"])]
     #[TestWith(["cat <<'E' | python3\nimport os\n\nprint(os.name)\nE"])]
-    #[TestWith(["python3 -c '\nimport os\n\nprint(os.name)'", 3])]
+    #[TestWith(["python3 -c '\nimport os\n\nprint(os.name)\n'"])]
     #[TestWith(["docker exec -i shop php <<'E'\n<?php\n\necho 1;\nE"])]
     #[TestWith(["docker exec shop bash -lc 'ls\n\npwd'"])]
-    public function test_a_program_written_inside_the_line_counts_its_lines_that_are_not_blank(string $line, int $count = 2): void
+    public function test_an_inline_program_counts_its_nonblank_lines(string $line, int $count = 2): void
     {
         $runs = $this->readingOf($line)->runs;
 
@@ -92,6 +92,14 @@ final class ScriptRunReaderTest extends EngineTestCase
         $line = "cat > count.py <<'E'\nprint(1)\nE\necho 'print(2)' >> /tmp/more.py; npm run build > build.log";
 
         $this->assertSame(['/work/shop/count.py', '/tmp/more.py'], $this->readingOf($line)->writtenPaths);
+    }
+
+    public function test_a_run_only_matches_writes_earlier_on_its_line(): void
+    {
+        $reading = $this->readingOf('sh script.sh; echo code > script.sh; sh script.sh');
+
+        $this->assertFalse($reading->runs[0]->hasPrecedingWrite);
+        $this->assertTrue($reading->runs[1]->hasPrecedingWrite);
     }
 
     /**

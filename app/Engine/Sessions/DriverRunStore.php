@@ -20,7 +20,6 @@ use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Shell\Models\Process;
 use Carbon\CarbonInterface;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -81,12 +80,13 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function createdFilesNamed(string $actorId, string $name): array
+    public function createdFilesNamed(string $actorId, string $name, Option $since = new None()): array
     {
-        return DriverRunFileChange::queryUnder(DriverRun::query()->forActors([$actorId]))
-            ->createdUnderName($name)
-            ->pluck('path')
-            ->all();
+        $runs = DriverRun::query()->forActors([$actorId]);
+        $changes = DriverRunFileChange::queryUnder($runs)->createdUnderName($name, $since);
+        $paths = $changes->pluck('path')->all();
+
+        return array_values(array_filter($paths, is_string(...)));
     }
 
     /**
@@ -115,14 +115,8 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function fileChangeOf(string $subject, string $changeId): Option
     {
-        $run = DriverRun::query()->withSubject($subject)->whereHas(
-            'fileChanges',
-            static fn (Builder $changes): Builder => $changes->byAgentItself()->whereKey($changeId),
-        )->option();
-
-        $change = $run->flatMap(static fn (DriverRun $found): Option => $found->fileChanges()->byAgentItself()->whereKey(
-            $changeId,
-        )->option());
+        $runs = DriverRun::query()->withSubject($subject);
+        $change = DriverRunFileChange::queryUnder($runs)->byAgentItself()->whereKey($changeId)->option();
 
         return $change->map(
             static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource(),
