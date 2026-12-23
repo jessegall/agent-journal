@@ -81,9 +81,28 @@ build_image() {
     image=$registry/$name:$commit
     run_buildctl build --progress=plain --frontend dockerfile.v0 --local "context=$release" --local "dockerfile=$recipe" \
         "$@" --output "type=docker,name=$image,dest=$WORK/$name.tar"
-    k3s ctr images import "$WORK/$name.tar"
-    protect_image "$image" || { k3s ctr images import "$WORK/$name.tar" && protect_image "$image"; }
+    hand_over_image "$WORK/$name.tar" "$image"
     rm -f -- "$WORK/$name.tar"
+}
+
+# Gives the image to k3s and has it kept, again when that fails: k3s restarts when the machine upgrades it.
+hand_over_image() {
+    local tries=1
+    until k3s ctr images import "$1" && protect_image "$2"; do
+        [ "$tries" -lt 3 ] || return 1
+        tries=$((tries + 1))
+        wait_for_k3s || return 1
+    done
+}
+
+# Waits until k3s takes images, for two minutes at most.
+wait_for_k3s() {
+    local waited=0
+    until k3s ctr version > /dev/null 2>&1; do
+        [ "$waited" -lt 120 ] || return 1
+        waited=$((waited + 1))
+        sleep 1
+    done
 }
 
 # Marks the image as one to keep: a clean-up of unused images, by Kubernetes or by the machine, would take it away before

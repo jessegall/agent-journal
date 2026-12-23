@@ -23,6 +23,28 @@ final readonly class WorldWithoutDocker
         SH;
 
     /**
+     * A k3s that notes the same and stops at the first image, as when the machine upgrades it: it takes no more until it
+     * was asked as many times as the file `away` says.
+     */
+    private const string RESTARTING_K3S = <<<'SH'
+        #!/bin/sh
+        if [ "$1" = kubectl ]; then echo "apiVersion: v1"; exit 0; fi
+        echo "k3s $*" >> "$HOME/calls"
+        away=$(cat "$HOME/away")
+        [ "$away" -gt 0 ] || exit 0
+        [ "$2" != version ] || echo $((away - 1)) > "$HOME/away"
+        exit 1
+        SH;
+
+    /**
+     * A sleep that skips a second, so a wait that counts them ends at once.
+     */
+    private const string SHORT_SLEEP = <<<'SH'
+        #!/bin/sh
+        [ "$1" = 1 ] || exec /bin/sleep "$@"
+        SH;
+
+    /**
      * A buildctl that notes each build, and writes the image where it was asked to.
      */
     private const string BUILDCTL = <<<'SH'
@@ -54,6 +76,17 @@ final readonly class WorldWithoutDocker
         File::chmod("$programs/buildctl", 0755);
 
         return new self($world);
+    }
+
+    /**
+     * Has k3s restart as it is given the first image, and be back once it was asked this many times.
+     */
+    public function restartK3s(int $timesAsked): void
+    {
+        $this->world->addExecutable('k3s', self::RESTARTING_K3S);
+        $this->world->addExecutable('sleep', self::SHORT_SLEEP);
+
+        File::put("{$this->world->home}/away", (string) $timesAsked);
     }
 
     /**

@@ -104,6 +104,32 @@ final class ClusterInstallScriptTest extends EngineTestCase
         $this->assertStringContainsString(self::NODE_ADDRESS.'/setup/open/ab12cd34ef56ab78', $run->output);
     }
 
+    public function test_a_k3s_that_restarts_as_it_is_given_an_image_gets_it_once_it_is_back(): void
+    {
+        $docker = $this->localCluster();
+        $world = WorldWithoutDocker::of($docker);
+        $commit = $this->publishRelease($docker);
+        $world->restartK3s(5);
+
+        $run = $this->install($docker, $world->settings());
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame(["journal/app:$commit", "journal/credentials:$commit", "journal/web:$commit"], $world->images());
+    }
+
+    public function test_a_k3s_that_stays_away_ends_the_install(): void
+    {
+        $docker = $this->localCluster();
+        $world = WorldWithoutDocker::of($docker);
+        $this->publishRelease($docker);
+        $world->restartK3s(1_000);
+
+        $run = $this->install($docker, $world->settings());
+
+        $this->assertFalse($run->hasSucceeded());
+        $this->assertTrue($world->isTidy());
+    }
+
     public function test_the_screens_offer_the_k3s_of_a_machine_without_docker_and_ask_for_docker_only_when_it_is_not_chosen(): void
     {
         $docker = $this->localCluster();
