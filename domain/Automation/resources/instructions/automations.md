@@ -1,0 +1,7 @@
+# Automations
+
+Use `automations_create` when the user asks for something to happen later or repeat in the current chat, or when you
+need a reminder to return to this chat. For a reminder, choose `chat.send_message` and give the message under
+`action.input.text`. Read the current definition and version with `automations_read`, or find it with
+`automations_index`. Use `automations_update`, `automations_switch`, or `automations_delete` when the request
+changes. Use `automations_run` to do the work immediately within the limit. Reuse the request key if the answer is lost.

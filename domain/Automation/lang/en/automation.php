@@ -55,6 +55,31 @@ return [
     'refused.time_skipped' => 'The clock in :timezone skips this time. Choose another.',
     'refused.used_once' => 'It ran the one time its limit allows. Change the limit to run it again.',
 
+    'refused.outside_home' => 'This needs approval outside your current chat. Choose an action in this chat.',
+    'refused.without_home' => 'Open a chat before using its automations.',
+    'refused.unexpected_tool_fields' => 'Use the tool’s fields. The journal sets the actor and permissions.',
+
+    // ----------[ Agent tools ]----------
+
+    'mcp.tools.index.description' => 'Lists automations in your chat.',
+    'mcp.tools.read.description' => 'Reads an automation and its latest result.',
+    'mcp.tools.create.description' => 'Creates an automation in your chat.',
+    'mcp.tools.update.description' => 'Changes an automation in your chat.',
+    'mcp.tools.switch.description' => 'Turns an automation on or off.',
+    'mcp.tools.run.description' => 'Runs an automation now, within its limit.',
+    'mcp.tools.delete.description' => 'Deletes an automation in your chat.',
+    'mcp.place' => 'The current chat reference. Leave empty to use your current chat.',
+    'mcp.target' => 'The automation ID returned by automations_index.',
+    'mcp.version' => 'The version returned by the automation tools.',
+    'mcp.request_key' => 'A unique key for this request. Reuse it if the answer is lost.',
+    'mcp.local_time' => 'Local time as YYYY-MM-DDTHH:mm.',
+    'mcp.timezone' => 'Time zone, such as Europe/Amsterdam.',
+    'mcp.days' => 'Days of the week, from 1 for Monday to 7 for Sunday.',
+    'mcp.until' => 'Last local date as YYYY-MM-DD.',
+    'mcp.action_key' => 'Use chat.send_message to send text in this chat.',
+    'mcp.switch_on' => 'Whether the automation should be on.',
+    'mcp.all' => 'All',
+
     // ----------[ Run ]----------
 
     'run.failed' => 'Something went wrong. Try it again at another time.',

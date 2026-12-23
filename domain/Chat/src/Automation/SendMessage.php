@@ -11,7 +11,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\Action;
+use Domain\Automation\Contracts\ActsInPlace;
 use Domain\Automation\Contracts\LinksReceipts;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ChosenActionData;
@@ -26,7 +26,7 @@ use Override;
  */
 #[ActionKey(self::KEY)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class SendMessage implements Action, LinksReceipts
+final readonly class SendMessage implements ActsInPlace, LinksReceipts
 {
     /**
      * The key an automation names it by.

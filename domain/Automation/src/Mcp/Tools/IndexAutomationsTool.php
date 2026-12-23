@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Mcp\Tools;
+
+use App\Mcp\IndexTool;
+use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Mcp\AutomationListFilter;
+use Domain\Automation\Mcp\AutomationToolAccess;
+use Domain\Automation\Models\Automation;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+/**
+ * Lists automations in the verified home.
+ *
+ * @extends IndexTool<Automation>
+ */
+#[Name('automations_index')]
+#[Description('automation.mcp.tools.index.description')]
+final class IndexAutomationsTool extends IndexTool
+{
+    public function __construct(private readonly AutomationToolAccess $access) {}
+
+    #[Override]
+    protected function arguments(JsonSchema $schema): array
+    {
+        return ['place' => $schema->string()->description(__('automation.mcp.place'))];
+    }
+
+    #[Override]
+    protected function query(Request $request): Builder
+    {
+        $place = $this->access->readableHome($request->string('place')->toString());
+
+        return Automation::query()->in($place)->newestNumberFirst();
+    }
+
+    #[Override]
+    protected function itemOf(Model $record): array
+    {
+        return [
+            'title' => $record->title,
+            'version' => $record->version,
+            'status' => $record->status->value,
+            'nextAt' => $record->next_at->getOrElse(null),
+            'needsYou' => $record->status->is(AutomationStatus::NeedsYou),
+        ];
+    }
+
+    #[Override]
+    protected function filterType(): string
+    {
+        return AutomationListFilter::class;
+    }
+}

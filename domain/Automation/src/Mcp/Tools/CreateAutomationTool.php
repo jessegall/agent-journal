@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Mcp\Tools;
+
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Engine\Bus\Command;
+use App\Mcp\CommandTool;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Mcp\AutomationToolAccess;
+use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Models\Automation;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+/** Creates an automation in the verified home. */
+#[Name('automations_create')]
+#[Description('automation.mcp.tools.create.description')]
+#[Policy(Automation::class, Authorize::Create)]
+final class CreateAutomationTool extends CommandTool
+{
+    protected string $command = CreateAutomationCommand::class;
+
+    public function __construct(private readonly AutomationToolAccess $access) {}
+
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            ...AutomationToolFields::definition($schema),
+            'place' => $schema->string()->description(__('automation.mcp.place')),
+            'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
+        ];
+    }
+
+    #[Override]
+    protected function commandFor(Request $request): Command
+    {
+        AutomationToolFields::assertArguments($request, $this->schema(...));
+        $home = $this->access->home($request->string('place')->toString());
+        $data = CreateAutomationData::validateAndCreate([...$request->all(), 'place' => $home->toText()]);
+        $this->access->assertActsInHome($data->action->key);
+
+        return new CreateAutomationCommand($data);
+    }
+}
