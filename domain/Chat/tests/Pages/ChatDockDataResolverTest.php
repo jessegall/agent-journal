@@ -105,6 +105,21 @@ final class ChatDockDataResolverTest extends EngineTestCase
             ->missing('dock.items.1.place'));
     }
 
+    public function test_six_cards_all_show_beside_newer_ones_whose_record_is_gone(): void
+    {
+        $chatId = $this->dockChat();
+        $tasks = array_map(fn (): string => $this->taskRecord(), range(1, 6));
+
+        $this->pinnedCardsIn($chatId, $tasks);
+        $this->travel(1)->seconds();
+
+        $goneCommand = RecordReference::to(Process::class, (string) Str::ulid());
+
+        $this->pinnedCardsIn($chatId, [$goneCommand->toText()]);
+
+        $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page->count('dock.items', 6));
+    }
+
     /**
      * Pinned cards of the records in the chat, as they were stored while their domain was on, by their count.
      *
