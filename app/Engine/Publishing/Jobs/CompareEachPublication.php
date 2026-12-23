@@ -16,9 +16,8 @@ use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\Attributes\UniqueFor;
 
 /**
- * Compares the files of every agent that runs and has a version in use with that version. One that stopped is compared
- * once it runs again. It may take a minute with many agents, so it runs with the workers for long work. The changes of a
- * few seconds share one run, which only its static dispatch sees to.
+ * Compares the files of every agent that runs with its version in use, with the workers for long work, as many agents
+ * take a minute. The changes of a few seconds share one run, which only its static dispatch sees to.
  */
 #[Connection('images'), Queue('images'), Delay(self::DELAY_SECONDS), UniqueFor(self::UNIQUE_SECONDS)]
 final class CompareEachPublication implements ShouldBeUniqueUntilProcessing, ShouldQueue

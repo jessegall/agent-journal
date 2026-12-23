@@ -116,6 +116,7 @@ final readonly class AgentFileInstaller
      * @param  int  $requestNumber
      * @param  PublicationMode  $mode
      * @param  list<AgentFile>  $files
+     * @return string
      */
     private function installFiles(Actor $agent, int $requestNumber, PublicationMode $mode, array $files): string
     {

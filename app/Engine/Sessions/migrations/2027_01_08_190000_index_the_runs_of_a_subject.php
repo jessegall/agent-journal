@@ -18,6 +18,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Takes the index away.
+     */
     public function down(): void
     {
         Schema::table('driver_runs', function (Blueprint $table): void {

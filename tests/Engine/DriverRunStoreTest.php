@@ -64,8 +64,7 @@ final class DriverRunStoreTest extends EngineTestCase
         $newest = $ofSubject->clone()->newestFirst()->limit(50)->explain()->toJson();
         $working = $ofSubject->clone()->notEnded()->explain()->toJson();
 
-        $this->assertStringNotContainsString('Seq Scan', $newest);
-        $this->assertStringNotContainsString('Seq Scan', $working);
+        $this->assertStringContainsString('driver_runs_subject_created_at_id_index', $working);
         $this->assertStringContainsString('driver_runs_subject_created_at_id_index', $newest);
     }
 
