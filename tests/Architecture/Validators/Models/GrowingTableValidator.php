@@ -47,7 +47,6 @@ final readonly class GrowingTableValidator extends CodeValidator
             'PhaseTask',
             'Plan',
             'Question',
-            'Reminder',
             'RemovedText',
             'Rule',
             'Script',

@@ -53,7 +53,6 @@ final readonly class SubjectWordValidator extends CodeValidator
         'Profiles' => ['profile'],
         'Projects' => ['project'],
         'Questions' => ['question'],
-        'Reminders' => ['reminder'],
         'Rules' => ['rule'],
         'Scripts' => ['script'],
         'Secrets' => ['secret'],

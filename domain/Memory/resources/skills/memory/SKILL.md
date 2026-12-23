@@ -22,9 +22,6 @@ A standing wish of the user ("no more", "always", "from now on") is always a mem
 
 When you promise something you cannot do yet, make the memory at once, weighed 9, naming who asked and what it waits on.
 
-When the user names a time or an interval ("at five", "every hour", "tomorrow morning"), also set a reminder for that
-time with `reminders_create`. The memory keeps it in mind; the reminder tells you when.
-
 ## Weigh them: the ladder
 
 When the journal asks, take each memory and go down this ladder. Stop at the first yes.
