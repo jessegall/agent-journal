@@ -6,7 +6,7 @@ namespace App\Engine\Actors;
 
 /**
  * The journal as an actor: one for the whole installation, which writes what no user or agent wrote, such as the message
- * of an automation. Only the journal's own code acts as it, through actingAs() of the current actor.
+ * of an automation. Only the journal's own code acts as it, through actingAsJournal() of the current actor.
  */
 final readonly class JournalActor
 {

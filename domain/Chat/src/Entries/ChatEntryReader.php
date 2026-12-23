@@ -229,9 +229,13 @@ final readonly class ChatEntryReader
      */
     private function authorsOf(array $actorIds): array
     {
-        $authors = array_map(ChatAuthorData::ofFormerActor(...), $this->names->namesOf($actorIds));
+        $authors = [];
 
-        $authors[JournalActor::ID] = ChatAuthorData::journal();
+        foreach ($this->names->namesOf($actorIds) as $actorId => $name) {
+            $authors[$actorId] = JournalActor::hasId($actorId)
+                ? ChatAuthorData::journal()
+                : ChatAuthorData::ofFormerActor($name);
+        }
 
         foreach (User::query()->findMany($actorIds) as $user) {
             $authors[$user->actorId()] = ChatAuthorData::ofUser($user->name);

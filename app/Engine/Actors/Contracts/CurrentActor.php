@@ -30,7 +30,8 @@ interface CurrentActor
     public function actAs(Actor $actor): void;
 
     /**
-     * Does the work as another actor, such as an agent answering a user's message, and acts as before once it is done.
+     * Does the work as another actor, such as an agent answering a user's message, and acts as before once it is done;
+     * refused for the journal itself.
      *
      * @template TResult
      *
@@ -39,6 +40,16 @@ interface CurrentActor
      * @return TResult
      */
     public function actingAs(string $actorId, Closure $work): mixed;
+
+    /**
+     * Does the work as the journal itself, such as the message of an automation, and acts as before once it is done.
+     *
+     * @template TResult
+     *
+     * @param  Closure(): TResult  $work
+     * @return TResult
+     */
+    public function actingAsJournal(Closure $work): mixed;
 
     /**
      * Does the work as nobody, such as preparing a text an agent may get later, and acts as before once it is done.

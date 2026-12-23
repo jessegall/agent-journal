@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\JournalActor;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -238,7 +237,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
             new CreateQuestionCommand(CreateQuestionData::new('Which database?', 'It matters later.')),
         );
 
-        $this->asActor(JournalActor::ID, function () use ($chatId, $question): void {
+        $this->current()->actingAsJournal(function () use ($chatId, $question): void {
             $message = $this->writeMessages($chatId, 1);
             $source = RecordReference::to(Message::class, $message->id)->toText();
             $maker = RecordReference::to(Question::class, $question->id)->toText();

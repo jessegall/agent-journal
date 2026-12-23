@@ -39,17 +39,23 @@ final class CurrentActorTest extends EngineTestCase
         $this->assertTrue($this->current()->acting()->isEmpty());
     }
 
-    public function test_nobody_signs_in_as_the_journal_and_only_its_own_code_acts_as_it(): void
+    public function test_the_journal_acts_through_its_own_method_and_never_by_its_id(): void
     {
         $user = $this->actor();
         $journal = $this->app->make(ActorResolver::class)->actorOf(JournalActor::ID);
 
         $this->assertThrows(fn () => $this->current()->actAs($journal), ActorRefused::class);
+        $this->assertThrows(
+            fn () => $this->current()->actingAs(JournalActor::ID, static fn () => null),
+            ActorRefused::class,
+        );
+
         $this->assertSame($user->actorId(), $this->current()->actor()->actorId());
 
-        $during = $this->current()->actingAs(JournalActor::ID, fn () => $this->current()->actor()->actorId());
+        $during = $this->current()->actingAsJournal(fn () => $this->current()->actor()->actorId());
 
         $this->assertSame(JournalActor::ID, $during);
+        $this->assertSame($user->actorId(), $this->current()->actor()->actorId());
     }
 
     public function test_a_queued_job_acts_as_whoever_queued_it(): void

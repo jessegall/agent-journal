@@ -45,8 +45,8 @@ final class CreateMessageTest extends EngineTestCase
 
         $body = 'A release is out.';
         $send = static fn (): string => $inboxes->sendKeyed($inbox->id, 'run-1', 1, $body, new None(), [])->id;
-        $first = $this->asActor(JournalActor::ID, $send);
-        $again = $this->asActor(JournalActor::ID, $send);
+        $first = $this->current()->actingAsJournal($send);
+        $again = $this->current()->actingAsJournal($send);
 
         $this->assertSame($first, $again);
         $this->assertDatabaseCount('messages', 1);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Pages;
 
-use App\Engine\Actors\JournalActor;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -56,7 +55,7 @@ final class InboxShowPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Team', members: [$this->actor()]);
 
-        $this->asActor(JournalActor::ID, static fn () => $inboxes->send($inbox->id, 'A release is out.'));
+        $this->current()->actingAsJournal(static fn () => $inboxes->send($inbox->id, 'A release is out.'));
 
         $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('messages.items.0.note', str_starts_with(?, 'Journal')));

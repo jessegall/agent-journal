@@ -7,7 +7,6 @@ namespace Domain\Core\Agents\Tests\Messages;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\JournalActor;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -73,7 +72,7 @@ final class MessageTextWriterTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $reader]);
         $ofUser = $inboxes->send($inbox->id, 'Go on.');
-        $ofJournal = $this->asActor(JournalActor::ID, static fn () => $inboxes->send($inbox->id, 'A release is out.'));
+        $ofJournal = $this->current()->actingAsJournal(static fn () => $inboxes->send($inbox->id, 'A release is out.'));
         $writer = $this->app->make(MessageTextWriter::class);
         $userLabel = __('agents.messages.text.user', ['name' => 'Journal']);
         $journalLabel = __('agents.messages.text.journal', ['name' => 'Journal']);

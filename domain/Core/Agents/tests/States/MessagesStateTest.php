@@ -170,7 +170,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->dispatch(new AddInboxMemberCommand($this->inboxId, $fellow->actorId()));
 
-        $messageId = $this->asActor(JournalActor::ID, fn (): string => $this->write($this->inboxId));
+        $messageId = $this->current()->actingAsJournal(fn (): string => $this->write($this->inboxId));
 
         $this->assertReplyQueued($this->agent, $messageId);
         $this->assertReplyQueued($fellow, $messageId);
@@ -194,7 +194,7 @@ final class MessagesStateTest extends EngineTestCase
         );
 
         $inboxId = $this->inboxes()->create(label: 'Talk', members: [$this->actor(), $agent])->id;
-        $messageId = $this->asActor(JournalActor::ID, fn (): string => $this->write($inboxId, self::QUESTION));
+        $messageId = $this->current()->actingAsJournal(fn (): string => $this->write($inboxId, self::QUESTION));
 
         $this->assertReplyQueued($agent, $messageId);
 
