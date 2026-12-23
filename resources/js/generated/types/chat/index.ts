@@ -428,6 +428,31 @@ readonly isFavorite: boolean,
 readonly pinnedPosition: number | null,
 readonly tabPosition: number | null,
 };
+export type ChatProcessData = {
+readonly reader: RecordReaderData,
+readonly card: CommandCardData | null,
+};
+export type ChatProcessPage = {
+process: ChatProcessData,
+chatSwitcher?: ChatSwitcherData,
+pins: ChatPinData[],
+layout: ChatLayoutData,
+panel: PagePanelData,
+openPanel: ChatPanelData | null,
+agentBar: ChatAgentBarData,
+agentStarts: AgentStartsData | null,
+entries: ChatEntryListData,
+newestEntries: ChatEntryChangesData | null,
+agentMessageStates: AgentMessageStateData[],
+subagentStates: SubagentStateData[],
+agentActivity: ChatAgentActivityData[],
+agentText: ChatAgentTextData | null,
+dock: ChatDockData,
+agentMenu: ChatAgentMenuData | null,
+conversation: ChatConversationData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type ChatReactionData = {
 readonly reaction: string,
 readonly count: number,
