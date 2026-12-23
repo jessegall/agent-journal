@@ -9,8 +9,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Http\Requests\GithubRepositoriesRequest;
-use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationSecretReader;
+use Domain\Integrations\Support\GithubRepositoryReader;
 use Override;
 
 /**
@@ -28,8 +27,7 @@ final readonly class GithubRepositoriesResolver implements PageResolver
     public function __construct(
         private GithubRepositoriesRequest $request,
         private SetupGithubAccountResolver $setup,
-        private IntegrationSecretReader $credentials,
-        private GithubClient $github,
+        private GithubRepositoryReader $repositories,
     ) {}
 
     /**
@@ -44,10 +42,14 @@ final readonly class GithubRepositoriesResolver implements PageResolver
         $words = $this->request->words();
 
         try {
-            $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
+            $repositories = $this->repositories->repositoriesOf(
+                $account->githubReference(),
+                $account->secretOwner(),
+                $words,
+            );
 
             return [
-                'repositories' => $this->github->repositoriesOf($token, $words),
+                'repositories' => $repositories,
                 'failure' => null,
             ];
         } catch (RepositoryImportRefused|SecretUnreadable $refusal) {
