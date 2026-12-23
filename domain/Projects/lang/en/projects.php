@@ -284,6 +284,7 @@ return [
     'mcp.tools.folder_result.description' => 'Gives what a command of folder_run printed so far and whether it ended. Waits up to 20 seconds for its end.',
     'mcp.tools.folder_result.done' => 'Read the output of a command on your computer',
     'mcp.tools.folder_result.id.description' => 'The id folder_run gave.',
+    'mcp.tools.folder_result.stop.description' => 'Leave it out. Stop a command with folder_stop.',
     'mcp.tools.folder_run.description' => 'Runs a shell command in the folder on the user\'s computer, in a container without network. Use it to search, list, test and use Git. After 20 seconds it answers that the command still runs, with an id for folder_result.',
     'mcp.tools.folder_run.done' => 'Ran a command on your computer',
     'mcp.tools.folder_run.line.description' => 'The shell command. It starts in the root of the folder.',
