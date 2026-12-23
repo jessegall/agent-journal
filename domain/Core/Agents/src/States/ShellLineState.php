@@ -37,6 +37,7 @@ use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\ShellLineRefusal;
+use Domain\Core\Agents\Support\SubagentReach;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 use Generator;
 
@@ -67,6 +68,7 @@ final class ShellLineState extends ActorState
         private readonly WalkedAgentReader $agents,
         private readonly DriverRunStore $runs,
         private readonly AccountProviderRegistry $providers,
+        private readonly SubagentReach $subagentReach,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -95,7 +97,7 @@ final class ShellLineState extends ActorState
             foreach ($this->reachOf($call) as $reach) {
                 $outside = $reach->outsideOf($line);
 
-                if ($outside !== []) {
+                if ($outside !== [] && ! $this->isReadAllowedOutside($line, $outside)) {
                     yield StateResponse::deny(__('agents.prompts.outside_own_folder', [
                         'folder' => $reach->folder,
                         'paths' => implode(', ', $outside),
@@ -155,6 +157,20 @@ final class ShellLineState extends ActorState
         }
 
         return ShellLineRefusal::reasonFor($line, $classification);
+    }
+
+    /**
+     * Whether the line only reads, at paths outside the folder that the subagent may read.
+     *
+     * @param  ShellLine  $line
+     * @param  list<string>  $outside
+     * @return bool
+     */
+    private function isReadAllowedOutside(ShellLine $line, array $outside): bool
+    {
+        return $line->outcome->is(LineOutcome::Complete)
+            && $this->classifier->classify($line)->isReadOnly()
+            && $this->subagentReach->letsRead($this->actorId, $outside);
     }
 
     /**

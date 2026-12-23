@@ -232,6 +232,8 @@ export const texts = {
     "chat.frontend.new_chat.placeholder": "Start a chat",
     "chat.frontend.new_chat.send": "Send",
     "chat.frontend.new_chat.start_command": "Run in the project folder · Opens chat in terminal",
+    "chat.frontend.panel.settings.read_outside": "Read outside their folder",
+    "chat.frontend.panel.settings.subagents": "Subagents",
     "chat.frontend.pins.close": "Close: :text",
     "chat.frontend.pins.label": "Pinned at the top",
     "chat.frontend.pins.more": ":count more pinned",

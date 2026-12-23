@@ -24,6 +24,7 @@ use Domain\Chat\Http\Controllers\ShowFileContentController;
 use Domain\Chat\Http\Controllers\UnarchiveChatController;
 use Domain\Chat\Http\Controllers\UnpinChatTabController;
 use Domain\Chat\Http\Controllers\UpdateChatAgentController;
+use Domain\Chat\Http\Controllers\UpdateChatSettingsController;
 use Domain\Chat\Http\Controllers\WriteChatMessageController;
 use Domain\Chat\Http\Middleware\GuardChat;
 use Illuminate\Support\Facades\Route;
@@ -51,6 +52,7 @@ Route::middleware(GuardChat::class.':'.GuardChat::WRITE)->group(static function 
         ->name('chats.messages.delete');
     Route::post('/chats/{inbox}/agent', UpdateChatAgentController::class)->name('chats.agent.update');
     Route::post('/chats/{inbox}/rename', RenameChatController::class)->name('chats.rename');
+    Route::post('/chats/{inbox}/settings', UpdateChatSettingsController::class)->name('chats.settings.update');
     Route::post('/chats/{inbox}/archive', ArchiveChatController::class)->name('chats.archive');
     Route::post('/chats/{inbox}/unarchive', UnarchiveChatController::class)->name('chats.unarchive');
     Route::post('/chats/{inbox}/delete', DeleteChatController::class)->name('chats.delete');

@@ -44,6 +44,7 @@ use Domain\Chat\Commands\CreateSubagentMark\CreateSubagentMarkCommand;
 use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\LetSubagentsReadOutside\LetSubagentsReadOutsideCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
 use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
@@ -66,6 +67,7 @@ use Domain\Chat\Http\AddressRequestCard;
 use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Chat\Http\AutomationRunMoments;
 use Domain\Chat\Http\Cards\AutomationsCard;
+use Domain\Chat\Http\Cards\ChatSettingsCard;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\ChatAgentCommandGuard;
 use Domain\Chat\Http\CommandCard;
@@ -144,10 +146,12 @@ use Domain\Chat\Mcp\Tools\UndockItemTool;
 use Domain\Chat\Models\ChatCardPlacement;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\ChatPreference;
+use Domain\Chat\Models\ChatSettings;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatBelongings;
+use Domain\Chat\Support\ChatReachRule;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
@@ -171,11 +175,13 @@ use Override;
 #[Registers(
     models: [
         'chat_preference' => ChatPreference::class,
+        'chat_settings' => ChatSettings::class,
         'chat_card_placement' => ChatCardPlacement::class,
     ],
     commands: [
         CreateChatCommand::class,
         PinChatCommand::class,
+        LetSubagentsReadOutsideCommand::class,
         UnpinChatCommand::class,
         MoveChatTabCommand::class,
         AddFavoriteChatCommand::class,
@@ -220,6 +226,7 @@ use Override;
         ChatActivityPage::class,
         SubagentsCard::class,
         AutomationsCard::class,
+        ChatSettingsCard::class,
         ChatSubagentPage::class,
         ChatSubagentOverviewPage::class,
         ChatSubagentChatPage::class,
@@ -236,6 +243,7 @@ use Override;
         DockItem::class,
         AgentCompactionSetting::class,
         ChatAgentCommandGuard::class,
+        ChatReachRule::class,
         AddressRequestCard::class,
         CommandCard::class,
         Http\ChatProcessAddress::class,

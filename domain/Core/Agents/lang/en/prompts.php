@@ -119,7 +119,7 @@ return [
 
     // ----------[ Outside Own Folder ]----------
 
-    'outside_own_folder' => 'Refused: :paths lies outside your own folder :folder. Search and read only inside it, with paths in it.',
+    'outside_own_folder' => 'Refused: :paths lies outside your own folder :folder. Search and read only inside it, with paths in it. Your user can allow reading outside it in the settings of the chat.',
 
     // ----------[ Subagent Silent ]----------
 

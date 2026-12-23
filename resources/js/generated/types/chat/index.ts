@@ -753,6 +753,20 @@ readonly title: string,
 readonly href: string | null,
 };
 export type ChatSection = 'favorites' | 'others';
+export type ChatSettingsCard = {
+settings: ChatSettingsData,
+panel: ChatPanelData,
+};
+export type ChatSettingsData = {
+readonly letsSubagentsReadOutside: boolean,
+readonly isEditable: boolean,
+readonly href: string,
+};
+export type ChatSettingsResource = {
+readonly id: string,
+readonly inboxId: string,
+readonly letsSubagentsReadOutside: boolean,
+};
 export type ChatShowPage = {
 automationChoices: ChatAutomationChoicesData | null,
 chatSwitcher?: ChatSwitcherData,

@@ -298,6 +298,8 @@ return [
     'frontend.project_menu.name' => 'Project name',
     'frontend.project_menu.workspace' => 'Workspace',
     'frontend.project_menu.search' => 'Search',
+    'frontend.panel.settings.subagents' => 'Subagents',
+    'frontend.panel.settings.read_outside' => 'Read outside their folder',
 
     // ----------[ Author ]----------
 
@@ -732,4 +734,10 @@ return [
 
     'working_time.hours' => ':hours h :minutes min',
     'working_time.minutes' => '{0} under a minute|[1,*] :count min',
+
+    // ----------[ Settings Card ]----------
+
+    'settings_card.empty.text' => 'Settings of this chat',
+    'settings_card.empty.title' => 'No settings',
+    'settings_card.label' => 'Chat settings',
 ];
