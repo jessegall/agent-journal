@@ -15,16 +15,12 @@ use Domain\Comments\Commands\ReopenComment\ReopenCommentCommand;
 use Domain\Comments\Commands\ResolveComment\ResolveCommentCommand;
 use Domain\Comments\Commands\TellAgentsOfComments\TellAgentsOfCommentsCommand;
 use Domain\Comments\Commands\UpdateComment\UpdateCommentCommand;
-use Domain\Comments\Events\CommentCreated;
-use Domain\Comments\Events\CommentTold;
 use Domain\Comments\Http\CommentMoments;
 use Domain\Comments\Http\CommentsReaderExtension;
 use Domain\Comments\Http\Menus\CommentMenuExtension;
 use Domain\Comments\Http\Pages\CommentShowPage;
 use Domain\Comments\Http\Pages\CommentsIndexPage;
-use Domain\Comments\Listeners\HandCommentToAgent;
 use Domain\Comments\Listeners\MarkCommentsRead;
-use Domain\Comments\Listeners\TellAgentsOfComment;
 use Domain\Comments\Mcp\CommentsOverviewExtension;
 use Domain\Comments\Mcp\Tools\CreateCommentTool;
 use Domain\Comments\Mcp\Tools\DeleteCommentTool;
@@ -83,8 +79,6 @@ final readonly class CommentsDomain implements Domain
     public function listeners(): array
     {
         return [
-            CommentCreated::class => [TellAgentsOfComment::class],
-            CommentTold::class => [HandCommentToAgent::class],
             AgentNoticesShown::class => [MarkCommentsRead::class],
         ];
     }
