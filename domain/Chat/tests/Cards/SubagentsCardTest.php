@@ -36,6 +36,7 @@ final class SubagentsCardTest extends EngineTestCase
         $card = $this->cardIn($chat->id, SubagentsCard::class);
 
         $this->assertSame([], $card['items']['items']);
+        $this->assertSame(['items'], array_keys($this->cardIn($chat->id, SubagentsCard::class, 'items')));
         $this->assertSame(__('chat.pages.subagents.empty_notice.title'), $card['panel']['emptyNotice']['title']);
     }
 

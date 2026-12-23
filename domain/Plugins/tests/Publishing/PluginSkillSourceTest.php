@@ -161,7 +161,7 @@ final class PluginSkillSourceTest extends EngineTestCase
         $pluginId = $release->pluginId;
 
         $this->dispatch(new ApprovePluginReleaseCommand($pluginId, $release->id, $release->digest));
-        $this->dispatch(new SwitchPluginOnCommand($pluginId, $release->id, self::PROJECT, self::CHECKOUT, 0));
+        $this->dispatch(new SwitchPluginOnCommand($pluginId, $release->id, self::PROJECT, 0, new Some(self::CHECKOUT)));
 
         return [$pluginId, $release->id, $owner];
     }

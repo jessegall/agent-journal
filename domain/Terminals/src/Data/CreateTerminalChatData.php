@@ -21,6 +21,7 @@ final class CreateTerminalChatData extends CommandData
      * @param  bool  $canType  whether the chat's terminal can type a waiting message into its driver
      * @param  string|null  $parentActorId  the agent whose subagent runs in it, without a window
      * @param  string|null  $copyBranch  the branch of the subagent's own copy of the project; none works in its parent's folder
+     * @param  bool  $isInCopy  whether the agent works in a copy of the linked folder
      */
     public function __construct(
         #[Max(64), Regex('/^[0-9a-z]+$/')]
@@ -32,6 +33,7 @@ final class CreateTerminalChatData extends CommandData
         public readonly string|null $parentActorId = null,
         #[Max(100)]
         public readonly string|null $copyBranch = null,
+        public readonly bool $isInCopy = false,
     ) {}
 
     /**
@@ -43,6 +45,7 @@ final class CreateTerminalChatData extends CommandData
      * @param  bool  $canType
      * @param  string|null  $parentActorId
      * @param  string|null  $copyBranch
+     * @param  bool  $isInCopy
      * @return static
      */
     public static function new(
@@ -52,6 +55,7 @@ final class CreateTerminalChatData extends CommandData
         bool $canType = true,
         string|null $parentActorId = null,
         string|null $copyBranch = null,
+        bool $isInCopy = false,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

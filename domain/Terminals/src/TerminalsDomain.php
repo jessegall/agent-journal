@@ -12,6 +12,7 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Plugins\PluginsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
@@ -34,6 +35,7 @@ use Domain\Terminals\Files\SkipFlagsFile;
 use Domain\Terminals\Http\Extensions\ContinuationPagePart;
 use Domain\Terminals\Http\Extensions\ContinuationReaderExtension;
 use Domain\Terminals\Http\Extensions\TerminalAgentMenuExtension;
+use Domain\Terminals\Http\Extensions\TerminalFolderShell;
 use Domain\Terminals\Http\Extensions\TerminalProjectAgents;
 use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Http\TerminalChatCard;
@@ -90,6 +92,7 @@ use Override;
         ContinuationPagePart::class,
         TerminalProjectAgents::class,
         TerminalWorkingProject::class,
+        TerminalFolderShell::class,
         DisconnectedMenu::class,
         JournalOfflineMenu::class,
         LeftoverLoginsMenu::class,
@@ -131,6 +134,7 @@ final readonly class TerminalsDomain implements Domain
                 ProfilesDomain::class,
                 ProjectsDomain::class,
             ],
+            optional: [PluginsDomain::class],
         );
     }
 

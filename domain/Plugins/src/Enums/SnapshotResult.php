@@ -13,4 +13,5 @@ enum SnapshotResult: string
     case Changing = 'changing';
     case UnsupportedSource = 'unsupported-source';
     case Unavailable = 'unavailable';
+    case TooLarge = 'too-large';
 }

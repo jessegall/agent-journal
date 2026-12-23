@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plugins\Tests\States;
 
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Options\None;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
+use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Enums\CheckRuns;
@@ -89,6 +91,28 @@ final class PluginCheckStateTest extends EngineTestCase
         $this->assertCount(1, $runs);
         $this->assertSame('style', $runs[0]->check_key);
         $this->assertSame($this->agent->actorId(), $runs[0]->actor_id);
+    }
+
+    public function test_an_edit_in_the_linked_folder_schedules_a_run_there_and_an_edit_in_a_checkout_does_not(): void
+    {
+        $this->asActor($this->owner, fn () => $this->dispatch(
+            new SwitchPluginOnCommand($this->release->pluginId, $this->release->id, self::PROJECT, 1),
+        ));
+
+        $this->edit('src/One.php');
+
+        $this->assertCount(0, $this->scheduledRuns($this->release->pluginId));
+
+        $this->moveTo(self::PROJECT, new None());
+        $this->edit('src/Two.php');
+
+        $run = $this->scheduledRuns($this->release->pluginId)->sole();
+
+        $this->assertTrue($run->checkout_id->isEmpty());
+
+        $this->endRun($run, CheckRunState::Passed, 0);
+
+        $this->assertStringContainsString($run->id, $this->afterTool()->context->getOrElse(''));
     }
 
     public function test_rapid_edits_while_a_run_is_under_way_give_one_new_run_and_only_its_result_is_told(): void

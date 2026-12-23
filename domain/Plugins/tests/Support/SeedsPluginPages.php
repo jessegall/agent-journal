@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Support;
 
+use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
 use Domain\Plugins\Models\Plugin;
@@ -11,8 +12,10 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
+use Domain\Projects\Tests\Support\SeedsLinks;
 use Tests\Support\Attributes\WritesRecords;
 
 /**
@@ -22,6 +25,7 @@ trait SeedsPluginPages
 {
     use SeedsAgentProjects;
     use SeedsImportedReleases;
+    use SeedsLinks;
 
     protected User $owner;
 
@@ -60,12 +64,39 @@ trait SeedsPluginPages
     }
 
     /**
+     * A project of the owner that is linked to a folder on their machine.
+     */
+    protected function linkedProject(): Project
+    {
+        [$project, $code] = $this->waitingProject($this->owner);
+
+        $this->sendReport($project, $code);
+
+        return $project;
+    }
+
+    /**
+     * A project of the owner that is linked to a folder on their machine and has a checkout as well.
+     */
+    protected function linkedProjectWithCheckout(): Project
+    {
+        $project = $this->projectWithCheckout();
+
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
+
+        $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get());
+
+        return $project;
+    }
+
+    /**
      * The release switched on for the project in its first checkout.
      */
     protected function switchedOnFor(Project $project, PluginReleaseResource $release): ProjectPluginResource
     {
         $checkout = $project->workingCheckouts()->firstOrFail();
-        $command = new SwitchPluginOnCommand($release->pluginId, $release->id, $project->id, $checkout->id, 0);
+        $checkoutId = new Some($checkout->id);
+        $command = new SwitchPluginOnCommand($release->pluginId, $release->id, $project->id, 0, $checkoutId);
 
         return $this->asActor($this->owner, fn (): ProjectPluginResource => $this->dispatch($command));
     }

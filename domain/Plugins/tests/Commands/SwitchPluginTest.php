@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Commands;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Models\User;
 use Closure;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
@@ -38,7 +41,7 @@ final class SwitchPluginTest extends EngineTestCase
     {
         [$pluginId, $releaseId] = $this->approvedRelease();
 
-        $this->dispatch(new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 0));
+        $this->dispatch(new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 0, new Some(self::CHECKOUT)));
 
         $choice = Plugin::query()->findOrFail($pluginId)->projectPlugins()->firstOrFail();
 
@@ -64,7 +67,7 @@ final class SwitchPluginTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->dispatch(new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 0));
+        $this->dispatch(new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 0, new Some(self::CHECKOUT)));
         $this->dispatch(new RevokePluginReleaseCommand($pluginId, $releaseId));
 
         $this->assertRaised(ProjectPluginSwitched::class, self::hasRevision(1));
@@ -81,7 +84,7 @@ final class SwitchPluginTest extends EngineTestCase
         );
         $this->assertThrows(
             fn () => $this->dispatch(
-                new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 2),
+                new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 2, new Some(self::CHECKOUT)),
             ),
             PluginRefused::class,
         );
@@ -100,7 +103,7 @@ final class SwitchPluginTest extends EngineTestCase
 
         $this->assertThrows(
             fn () => $this->dispatch(
-                new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 'elsewhere', 0),
+                new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 0, new Some('elsewhere')),
             ),
             PluginRefused::class,
         );
@@ -112,12 +115,44 @@ final class SwitchPluginTest extends EngineTestCase
 
         $this->assertThrows(
             fn () => $this->dispatch(
-                new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, self::CHECKOUT, 0),
+                new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 0, new Some(self::CHECKOUT)),
             ),
             PluginRefused::class,
         );
 
         $this->assertSame(0, Plugin::query()->findOrFail($pluginId)->projectPlugins()->count());
+    }
+
+    public function test_the_folder_a_project_is_linked_to_needs_no_checkout_and_no_link_is_refused(): void
+    {
+        [$pluginId, $releaseId] = $this->approvedRelease();
+        $command = new SwitchPluginOnCommand($pluginId, $releaseId, self::PROJECT, 0);
+
+        $this->useProjectLinkedTo(new None());
+        $this->assertThrows(fn () => $this->dispatch($command), PluginRefused::class);
+
+        $this->useProjectLinkedTo(new Some('/Users/someone/journal'));
+        $this->dispatch($command);
+
+        $choice = Plugin::query()->findOrFail($pluginId)->projectPlugins()->firstOrFail();
+
+        $this->assertSame(ProjectPluginState::On, $choice->state);
+        $this->assertTrue($choice->checkout_id->isEmpty());
+    }
+
+    /**
+     * Has every project found be linked to the folder.
+     *
+     * @param  Option<string>  $folder
+     */
+    private function useProjectLinkedTo(Option $folder): void
+    {
+        $project = $this->createStub(ProjectContract::class);
+        $project->method('linkedFolder')->willReturn($folder);
+
+        $projects = $this->createStub(ProjectsApi::class);
+        $projects->method('findMany')->willReturn(new Collection([$project]));
+        $this->app->instance(ProjectsApi::class, $projects);
     }
 
     /**
