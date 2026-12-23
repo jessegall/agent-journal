@@ -42,6 +42,23 @@ final class Child implements PropertyAttribute
     }
 
     /**
+     * The ids of the children the property names in the command, by their class; empty for an id left out.
+     *
+     * @param  Command  $command
+     * @return array<class-string<ChildModel>, list<string>>
+     */
+    public function childIdsIn(Command $command): array
+    {
+        $ids = $this->idsIn($command);
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return [$this->class => $ids];
+    }
+
+    /**
      * The target the child lives under, from the command's targets by their property; none for the root target.
      *
      * @param  array<string, mixed>  $targets

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
+use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -13,6 +16,7 @@ use Override;
 
 #[Name('project_plugins_update')]
 #[Description('plugins.mcp.tools.update.description')]
+#[Policy(ProjectPlugin::class, Authorize::Update)]
 final class UpdateProjectPluginTool extends CommandTool
 {
     protected string $command = UpdateProjectPluginCommand::class;

@@ -182,6 +182,13 @@ final class ProjectPluginToolsTest extends EngineTestCase
             JournalServer::tool(UpdateProjectPluginSettingsTool::class, $high)->assertHasNoErrors();
         });
 
+        $this->asActor($this->manager, static function () use ($settings, $choice): void {
+            JournalServer::tool(UpdateProjectPluginSettingsTool::class, [
+                ...$settings,
+                'seenRevision' => $choice->grantRevision + 1,
+            ])->assertHasErrors([__('core.policy.unavailable')]);
+        });
+
         $stored = Plugin::query()->findOrFail($choice->pluginId)->projectPlugins()->findOrFail($choice->id);
 
         $this->assertSame(['level' => 'high'], $stored->settings);

@@ -6,7 +6,7 @@ namespace App\Mcp;
 
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
-use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
@@ -23,7 +23,6 @@ use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\Events\ToolRefused;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
-use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use JsonException;
@@ -135,8 +134,7 @@ abstract class CommandTool extends JournalTool
      */
     private function authorizeTargets(Command $command, Policy $policy): void
     {
-        $app = Container::getInstance();
-        $gate = $app->make(Gate::class)->forUser($app->make(CurrentActor::class)->actor());
+        $gate = $this->gate();
         $model = $policy->model;
 
         if ($policy->ability->is(Authorize::Create)) {
@@ -148,10 +146,13 @@ abstract class CommandTool extends JournalTool
         $ids = [];
 
         foreach (Reflector::of($command)->properties() as $property) {
-            foreach ($property->findAttribute(Target::class) as $target) {
-                foreach (Option::fromArraysValue($target->rootIdsIn($command), $model) as $recordIds) {
-                    array_push($ids, ...$recordIds);
-                }
+            $named = $property->findAttribute(Target::class)
+                ->map(static fn (Target $target): array => $target->rootIdsIn($command))
+                ->orElse($property->findAttribute(Child::class)
+                    ->map(static fn (Child $child): array => $child->childIdsIn($command)));
+
+            foreach ($named as $idsByModel) {
+                array_push($ids, ...$idsByModel[$model] ?? []);
             }
         }
 

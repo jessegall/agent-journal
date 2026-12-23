@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Mcp\Tools;
 
-use App\Engine\Actors\CurrentActor;
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\JournalTool;
-use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
-use Domain\Plugins\Support\PluginUpdateAccess;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
@@ -23,12 +22,13 @@ use Override;
 #[Name('project_plugins_compare')]
 #[UseWords('plugins.mcp.tools.compare.done')]
 #[Description('plugins.mcp.tools.compare.description')]
+#[Policy(ProjectPlugin::class, Authorize::Read)]
 final class CompareProjectPluginTool extends JournalTool
 {
     /**
      * What changes when a project moves from its release to another, with the revision to confirm the update on.
      */
-    public function handle(Request $request, CurrentActor $current, PluginUpdateAccess $access): Response
+    public function handle(Request $request): Response
     {
         $choiceId = $request->string('projectPlugin')->toString();
         $releaseId = $request->string('release')->toString();
@@ -36,7 +36,7 @@ final class CompareProjectPluginTool extends JournalTool
 
         $choice = $plugin->flatMap(
             static fn (Plugin $found): Option => $found->projectPlugins()->whereKey($choiceId)->option(),
-        );
+        )->filter($this->allows(...));
 
         $release = $plugin->flatMap(
             static fn (Plugin $found): Option => $found->releases()->whereKey($releaseId)->option(),
@@ -44,7 +44,7 @@ final class CompareProjectPluginTool extends JournalTool
 
         foreach ($choice as $found) {
             foreach ($release as $candidate) {
-                return $this->comparisonFor($found, $candidate, $current, $access);
+                return self::comparisonFor($found, $candidate);
             }
         }
 
@@ -52,20 +52,10 @@ final class CompareProjectPluginTool extends JournalTool
     }
 
     /**
-     * The comparison for an actor who may read it.
+     * The comparison of the project's release with the candidate.
      */
-    private function comparisonFor(
-        ProjectPlugin $choice,
-        PluginRelease $candidate,
-        CurrentActor $current,
-        PluginUpdateAccess $access,
-    ): Response {
-        try {
-            $access->assertMayManage($current->actor(), $choice);
-        } catch (PluginRefused $refused) {
-            return Response::error($refused->getMessage());
-        }
-
+    private static function comparisonFor(ProjectPlugin $choice, PluginRelease $candidate): Response
+    {
         $comparison = $choice->comparisonWith($candidate);
 
         return Response::json([

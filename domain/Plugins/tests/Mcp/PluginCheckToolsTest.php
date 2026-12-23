@@ -57,10 +57,15 @@ final class PluginCheckToolsTest extends EngineTestCase
     {
         $pluginId = $this->switchedOnPlugin();
 
-        $this->asActor($this->agentActor(), static function () use ($pluginId): void {
+        JournalServer::tool(StartPluginCheckTool::class, ['plugin' => $pluginId, 'project' => self::PROJECT])
+            ->assertHasNoErrors();
+
+        $run = Plugin::query()->findOrFail($pluginId)->checkRuns()->firstOrFail();
+
+        $this->asActor($this->agentActor(), static function () use ($pluginId, $run): void {
             JournalServer::tool(StartPluginCheckTool::class, ['plugin' => $pluginId, 'project' => self::PROJECT])
                 ->assertHasErrors();
-            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => 'any'])
+            JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $pluginId, 'run' => $run->id])
                 ->assertHasErrors();
         });
     }

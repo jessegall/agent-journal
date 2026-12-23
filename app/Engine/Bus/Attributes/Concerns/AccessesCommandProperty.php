@@ -54,6 +54,20 @@ trait AccessesCommandProperty
     }
 
     /**
+     * The ids the property holds in the command: one, a list of them, or none for an Option left out.
+     *
+     * @param  Command  $command
+     * @return list<string>
+     */
+    private function idsIn(Command $command): array
+    {
+        $value = $this->valueIn($command);
+        $values = is_iterable($value) ? [...$value] : [$value];
+
+        return array_values(array_map(strval(...), $values));
+    }
+
+    /**
      * The value the property holds in the command.
      */
     private function valueIn(Command $command): mixed
