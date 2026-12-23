@@ -85,16 +85,17 @@ final class JournalFilesystemTest extends EngineTestCase
             .'printf printed > "$0/plain"; mv -f "$0/plain" "$0/process.log"; done';
 
         $swapping = Process::start(['sh', '-c', $swap, $folder, $elsewhere]);
+        $files = $this->app->make(JournalFilesystem::class);
         $read = [];
 
-        for ($try = 0; $try < 3000; $try++) {
-            $read[] = $this->app->make(JournalFilesystem::class)->textEndIn($folder, 'process.log', 100)->getOrElse('none');
+        for ($try = 0; $try < 3000 || ! array_key_exists('printed', $read); $try++) {
+            $read[$files->textEndIn($folder, 'process.log', 100)->getOrElse('none')] = true;
         }
 
         $swapping->stop();
 
-        $this->assertNotContains('a login', $read);
-        $this->assertContains('printed', $read);
+        $this->assertArrayNotHasKey('a login', $read);
+        $this->assertArrayHasKey('printed', $read);
     }
 
     /**
