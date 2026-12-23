@@ -5,13 +5,13 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 /**
- * The command of a check as the shell file its container runs. The token of a secret becomes a read of the file with its
- * value, so the value stands in no command and no quote in it can end the text around it.
+ * The command of a check as its container runs it. The token of a secret becomes a read of the file with its value, so the
+ * value stands in no command and no quote in it can end the text around it.
  */
 final readonly class CheckScript
 {
     /**
-     * The folder in the container that holds the file and the secrets.
+     * The folder in the container that holds the secrets.
      */
     public const string FOLDER = '/check';
 
@@ -35,7 +35,7 @@ final readonly class CheckScript
     }
 
     /**
-     * The shell file, with each token read from its file as the quotes around it need.
+     * The shell text, with each token read from its file as the quotes around it need.
      */
     public function source(): string
     {

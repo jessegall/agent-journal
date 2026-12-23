@@ -205,6 +205,7 @@ return [
     'check.reason.not_executable' => 'Command not executable',
     'check.reason.command_missing' => 'Command not found',
     'check.reason.secret_missing' => 'Secret not shared with this agent',
+    'check.reason.secret_unsaved' => 'Save it to run it with a secret',
     'check.reason.timed_out' => 'Timed out',
     'check.refused.target' => 'Not available here',
     'check.refused.run_check' => 'Run the check to trigger this automation.',
