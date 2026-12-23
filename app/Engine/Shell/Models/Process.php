@@ -193,6 +193,11 @@ final class Process extends RootModel implements
     private const int STOP_SECONDS = 120;
 
     /**
+     * The seconds a command has to start after it got its place in the line, before its start counts as lost.
+     */
+    private const int START_SECONDS = 180;
+
+    /**
      * The values a new row starts with.
      *
      * @var array<string, mixed>
@@ -599,6 +604,18 @@ final class Process extends RootModel implements
     public function isStopRequested(): bool
     {
         return $this->stop_requested_at->isDefined();
+    }
+
+    /**
+     * Whether the command got its place in the line so long ago that its start should be known by now.
+     */
+    public function isStartOverdue(): bool
+    {
+        $latest = now()->subSeconds(self::START_SECONDS);
+
+        return $this->started_at->isEmpty() && Option::fromValue($this->updated_at)
+            ->filter(static fn (Carbon $placed): bool => $placed->lessThanOrEqualTo($latest))
+            ->isDefined();
     }
 
     /**

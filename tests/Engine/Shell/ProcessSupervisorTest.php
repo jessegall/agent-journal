@@ -326,6 +326,29 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         );
     }
 
+    public function test_a_process_whose_start_was_lost_ends_with_the_reason_and_one_that_waits_for_its_terminal_stays(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+        $atTerminal = $this->processAtTerminal();
+        $lost = $this->startProcess();
+
+        $this->travel(20)->minutes();
+        Process::query()->findOrFail($lost->id)->reserve();
+        $this->travel(2)->minutes();
+        $this->superviseAll();
+
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
+
+        $this->travel(1)->minutes();
+        $this->superviseAll();
+
+        $ended = Process::query()->findOrFail($lost->id);
+
+        $this->assertSame(ProcessStatus::Finished, $ended->status);
+        $this->assertSame(__('core.engine.shell.start_lost'), $ended->output->get());
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($atTerminal->id)->status);
+    }
+
     public function test_a_process_whose_stop_failed_before_ends_once_nothing_of_it_is_seen(): void
     {
         $process = $this->processAtTerminal();

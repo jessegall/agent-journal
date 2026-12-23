@@ -20,6 +20,7 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
@@ -29,9 +30,9 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessorUse;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
-use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessorTimeCache;
+use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessStartOptions;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
@@ -44,7 +45,6 @@ use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Override;
@@ -223,23 +223,25 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
     public function test_a_process_that_waited_long_stays_while_its_start_is_on_its_way_to_the_terminal(): void
     {
-        Queue::fake([StartProcess::class]);
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
 
         $run = $this->startedChat(self::TOKEN);
         $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
 
         $data = CreateBackgroundProcessData::new('tests', 'npm test');
-        $process = $this->asActor($run->actorId, fn (): mixed => $this->dispatch(
-            new CreateBackgroundProcessCommand($data),
-        ));
+        [$first, $waiting] = $this->asActor($run->actorId, fn (): array => [
+            $this->dispatch(new CreateBackgroundProcessCommand($data)),
+            $this->dispatch(new CreateBackgroundProcessCommand($data)),
+        ]);
 
-        // Its row is as old as that of one that waited in the line, and says it runs before the terminal has its start.
+        // It gets its place, and the terminal asks for work before the start of it is there.
         $this->travel(1)->minutes();
-        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+        Process::query()->findOrFail($waiting->id)->reserve();
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$first->id}")
             ->post(route('terminals.processes'))
             ->assertSuccessful();
 
-        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
     }
 
     public function test_what_the_waiter_says_lives_is_seen_running_until_it_no_longer_says_so(): void

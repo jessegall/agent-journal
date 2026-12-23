@@ -28,6 +28,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Exceptions\ProcessRefused;
+use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use Spatie\LaravelData\Optional;
@@ -92,6 +93,7 @@ final readonly class ProcessSupervisor
         private Settings $settings,
         private ProcessActivityReader $activities,
         private ProcessorTimeCache $times,
+        private ProcessStartReader $starts,
     ) {}
 
     /**
@@ -190,6 +192,10 @@ final readonly class ProcessSupervisor
             return $this->overdueStepFor($process, $segments);
         }
 
+        if ($process->isStartOverdue() && ! $this->starts->isHandedOver($process)) {
+            return new Some($this->neverStarted($process));
+        }
+
         if ($segments->isRunning()) {
             return $this->timedStepFor($process);
         }
@@ -247,6 +253,16 @@ final readonly class ProcessSupervisor
         }
 
         return new Some(new RecordFailedStopCommand($process->id));
+    }
+
+    /**
+     * The end of a process whose start was lost on its way, such as when its worker stopped.
+     */
+    private function neverStarted(Process $process): FinishProcessCommand
+    {
+        $data = FinishProcessData::new(StartProcess::NOT_STARTED, __('core.engine.shell.start_lost'));
+
+        return new FinishProcessCommand($process->id, $data);
     }
 
     /**

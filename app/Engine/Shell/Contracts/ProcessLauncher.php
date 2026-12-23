@@ -26,6 +26,11 @@ interface ProcessLauncher
     public function start(ProcessStartOptions $start): bool;
 
     /**
+     * Whether the machine of the process got its start, or has it waiting, so that it runs without another one.
+     */
+    public function isHandedOver(string $actorId, string $processId): bool;
+
+    /**
      * The end of what the process printed so far; none when it printed nothing.
      *
      * @param  string  $actorId

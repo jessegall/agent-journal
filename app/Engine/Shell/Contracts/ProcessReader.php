@@ -73,6 +73,14 @@ interface ProcessReader
     public function runningInBackgroundOf(string $actorId): array;
 
     /**
+     * Those of them that began; one that waits in the line, or whose start is still on its way, has nothing to lose.
+     *
+     * @param  string  $actorId
+     * @return list<ProcessResource>
+     */
+    public function begunInBackgroundOf(string $actorId): array;
+
+    /**
      * The processes agents started in the background while they worked for the subject, each with the last lines it
      * printed, the newest first.
      *

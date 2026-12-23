@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 use Override;
 use Redis;
+use Symfony\Component\Yaml\Yaml;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -111,6 +112,14 @@ final class SignalListenerTest extends EngineTestCase
         $this->redis->xAdd('signals', '*', ['token' => 'line-token', 'report' => $report]);
         $this->listen();
         $this->assertRaised(ShellSegmentStopped::class, static fn (ShellSegmentStopped $event): bool => $event->exitCode === 3);
+    }
+
+    public function test_the_service_that_listens_reaches_the_containers_of_agents_and_what_their_commands_printed(): void
+    {
+        $volumes = Yaml::parseFile(base_path('compose.yaml'))['services']['signal-listener']['volumes'];
+
+        $this->assertContains('agent-docker-socket:/run/agent-docker', $volumes);
+        $this->assertContains('driver-stdio-data:/srv/journal/driver-stdio:ro', $volumes);
     }
 
     /**

@@ -114,6 +114,19 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
 
     /**
      * {@inheritDoc}
+     *
+     * The program beside the process first writes the file of its group.
+     */
+    #[Override]
+    public function isHandedOver(string $actorId, string $processId): bool
+    {
+        $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
+
+        return $this->files->writtenAtIn($folder, "{$processId}.group")->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     public function outputOf(string $actorId, string $processId): Option
