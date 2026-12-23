@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries;
 
 use App\Engine\Drivers\DriverRegistry;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Data\SubagentStateData;
+use Domain\Chat\Support\AccountLabelReader;
 use Domain\Chat\Support\SubagentFacts;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -22,6 +24,7 @@ final readonly class SubagentStateReader
     public function __construct(
         private AgentsApi $agents,
         private DriverRegistry $drivers,
+        private AccountLabelReader $accounts,
     ) {}
 
     /**
@@ -33,10 +36,17 @@ final readonly class SubagentStateReader
     public function statesOf(Collection $subagents): array
     {
         $agentsById = $subagents->keyBy('id');
+        $agentIds = $subagents->map(static fn (AgentContract $agent): string => $agent->id)->values()->all();
+        $progresses = $this->agents->subagentProgressOf($agentIds);
+        $accounts = $this->accounts->labelsOf($agentsById->only(array_keys($progresses)));
         $states = [];
 
-        foreach ($this->agents->subagentProgressOf($agentsById->keys()->all()) as $agentId => $progress) {
-            $states[$agentId] = $this->stateOf($agentsById[$agentId], $progress);
+        foreach ($progresses as $agentId => $progress) {
+            $states[$agentId] = $this->stateOf(
+                $agentsById[$agentId],
+                $progress,
+                Option::fromArraysValue($accounts, $agentId),
+            );
         }
 
         return $states;
@@ -44,16 +54,28 @@ final readonly class SubagentStateReader
 
     /**
      * How the subagent is doing.
+     *
+     * @param  AgentContract  $agent
+     * @param  SubagentProgress  $progress
+     * @param  Option<string>  $account
+     * @return SubagentStateData
      */
-    private function stateOf(AgentContract $agent, SubagentProgress $progress): SubagentStateData
-    {
+    private function stateOf(
+        AgentContract $agent,
+        SubagentProgress $progress,
+        Option $account = new None(),
+    ): SubagentStateData {
+        $driver = $this->drivers->markOf($agent->driver)->label;
+        $facts = SubagentFacts::of($agent, $driver, $account);
+        $workingSince = Option::when($progress->isRunning(), $progress->startedAt->toIso8601String());
+
         return new SubagentStateData(
             $agent->id,
             $progress->status,
             $progress->label(),
-            SubagentFacts::of($agent, $this->drivers->markOf($agent->driver)->label),
+            $facts,
             $progress->title,
-            Option::when($progress->isRunning(), $progress->startedAt->toIso8601String()),
+            $workingSince,
             SubagentMenu::reference($agent->id),
             $agent->isDismissed,
         );

@@ -52,7 +52,7 @@ final class HeadlessScriptTest extends EngineTestCase
     }
 
     #[TimeLimit(30, 'the script looks once a second, as it does for real')]
-    public function test_a_turn_the_driver_fails_ends_the_subagent_with_what_the_driver_said(): void
+    public function test_a_turn_the_driver_fails_ends_the_subagent_with_the_error_of_the_driver(): void
     {
         $turns = $this->turnsOfSubagent(['AFTER' => 'failure']);
 
@@ -95,6 +95,7 @@ final class HeadlessScriptTest extends EngineTestCase
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame("{\"session\":\"run9\"} token= parent=known\n", File::get("{$folder}/result"));
+        $this->assertStringContainsString('"body":"logins=1"', File::get("{$folder}/report.jsonl"));
     }
 
     #[TestWith(['nothing', ['on journal/ada-1', 'guides copied', 'again on journal/ada-1']])]

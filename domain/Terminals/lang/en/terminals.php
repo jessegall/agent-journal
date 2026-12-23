@@ -170,6 +170,9 @@ return [
 
     // ----------[ Subagent ]----------
 
+    'subagent.account_gone' => 'its account was deleted. Choose another one.',
+    'subagent.account_not_allowed' => ':account is not shared with you. Choose another account.',
+    'subagent.signed_out' => ':account is signed out. Sign in again.',
     'subagent.stopped' => 'I had to stop: :reason',
     'subagent.never_started' => 'the terminal of its parent never said it started it, after three tries.',
     'subagent.terminal_too_old' => 'the journal command on this computer is older than the journal. Run journal in a new terminal and choose Update.',
@@ -192,6 +195,7 @@ return [
     'terminal_texts.launcher.continuation_refused' => 'The journal did not let this terminal go on with that conversation.',
     'terminal_texts.launcher.copy_failed' => 'journal: a separate copy of this folder could not be made. Nothing was started.',
     'terminal_texts.launcher.gone' => 'this is no longer there',
+    'terminal_texts.launcher.login_unsent' => 'The journal did not send the sign-in of its account.',
     'terminal_texts.launcher.no_driver' => 'journal: there is no driver called :driver. Run journal to choose one.',
     'terminal_texts.launcher.no_panic' => 'journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"',
     'terminal_texts.launcher.no_run' => 'journal: no conversation runs in this folder; start one with journal.',

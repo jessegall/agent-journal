@@ -6,7 +6,9 @@ namespace Domain\Terminals\Support;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
@@ -42,6 +44,7 @@ final readonly class LocalSubagentLauncher
         private AgentsApi $agents,
         private CommandBus $commands,
         private LocalSubagentQueue $queue,
+        private SubagentLoginKey $loginKeys,
     ) {}
 
     /**
@@ -56,17 +59,21 @@ final readonly class LocalSubagentLauncher
         bool $isInCopy,
     ): OpenedLocalRun {
         $token = Str::random(self::TOKEN_LENGTH);
+        $tokenHash = DriverRun::hashOf($token);
+        $workingFolder = $project->folderLocation->filterNot(static fn (): bool => $isInCopy);
 
         $created = $this->commands->dispatch(new CreateDriverRunCommand(
             $agentActorId,
             $inboxId,
-            DriverRun::hashOf($token),
+            $tokenHash,
             $provider->relayDriver(),
             DriverRunType::Terminal,
-            workingFolder: $project->folderLocation->filterNot(static fn (): bool => $isInCopy),
+            workingFolder: $workingFolder,
         ));
 
-        return new OpenedLocalRun(DriverRun::query()->whereKey($created->id)->firstOrFail(), $token);
+        $run = DriverRun::query()->whereKey($created->id)->firstOrFail();
+
+        return new OpenedLocalRun($run, $token);
     }
 
     /**
@@ -83,21 +90,22 @@ final readonly class LocalSubagentLauncher
         TerminalChat $chat,
         OpenedLocalRun $start,
         AccountProvider $provider,
-        Option $previousRunId,
+        Option $previousRunId = new None(),
     ): void {
         $agent = $this->agents->findMany(AgentFilters::forActors($chat->agent_actor_id))->sole();
 
-        $values = TerminalSubagentStartData::from([
-            'session' => strtolower($start->run->id),
-            'token' => $start->token,
-            'driver' => $provider->key(),
-            'driverLabel' => $provider->label(),
-            'model' => $agent->model->value,
-            'effort' => $agent->effort->value,
-            'skipFlag' => $provider->skipFlagWhen($chat->skips_permissions)->getOrElse(''),
-            'branch' => $chat->copy_branch->getOrElse(''),
-            'previousRun' => $previousRunId->map(strtolower(...))->getOrElse(''),
-        ]);
+        $values = TerminalSubagentStartData::builder()
+            ->session(strtolower($start->run->id))
+            ->token($start->token)
+            ->driver($provider->key())
+            ->driverLabel($provider->label())
+            ->model($agent->model->key())
+            ->effort($agent->effort->key())
+            ->skipFlag($provider->skipFlagWhen($chat->skips_permissions)->getOrElse(''))
+            ->branch($chat->copy_branch->getOrElse(''))
+            ->previousRun($previousRunId->map(strtolower(...))->getOrElse(''))
+            ->loginKey(new Some($this->loginKeys->of($start->run->id)))
+            ->build();
 
         foreach ($chat->parent_actor_id as $parentActorId) {
             $this->queue->add($parentActorId, $start->run->id, $values);

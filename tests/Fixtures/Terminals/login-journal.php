@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+ * A journal answering a subagent that asks for its login: with the status STATUS and the file RESPONSE_FILE names, and
+ * only to the token of the run together with the key of its launcher. It adds a line per request to the file
+ * REPORT_FILE names.
+ */
+$path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
+
+file_put_contents((string) getenv('REPORT_FILE'), "{$path}\n", FILE_APPEND);
+
+$isLauncher = ($_SERVER['HTTP_AUTHORIZATION'] ?? '') === 'Bearer token-of-the-run'
+    && ($_POST['key'] ?? '') === 'key-of-the-launcher'
+    && $path === '/terminal/sessions/login';
+
+http_response_code($isLauncher ? (int) getenv('STATUS') : 403);
+
+if ($isLauncher) {
+    echo file_get_contents((string) getenv('RESPONSE_FILE'));
+}

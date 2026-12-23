@@ -268,6 +268,9 @@ export type ClassificationRuleSet = {
 readonly programs: Record<string, ProgramRuleSet>,
 readonly wrappers: Record<string, WrapperRule>,
 };
+export type ClaudeLogin = {
+readonly claudeAiOauth: Record<string, any>,
+};
 export type CodeBlockData = {
 readonly key: string,
 readonly code: string,

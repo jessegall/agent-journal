@@ -1,0 +1,102 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Support;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
+use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
+use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Terminals\Data\TerminalSubagentStartData;
+use Domain\Terminals\Models\TerminalChat;
+use Illuminate\Support\Str;
+
+/**
+ * Chooses the account a subagent on the user's machine works on: one the journal holds whose token signs in anywhere,
+ * or else the user's own login there.
+ */
+final readonly class LocalSubagentAccountChooser
+{
+    public function __construct(
+        private AgentsApi $agents,
+        private CommandBus $commands,
+        private CurrentActor $current,
+        private LoginFileWriter $logins,
+    ) {}
+
+    /**
+     * The account a new subagent of the user starts on: the newest with a setup token that the user may use, or else
+     * their local one.
+     */
+    public function idFor(string $ownerId, AccountProvider $provider): string
+    {
+        $held = Account::query()->heldFor($provider)->allowedFor($ownerId)->newestFirst()->get();
+
+        foreach ($held as $account) {
+            if ($this->logins->setupTokenOf($account->id, $provider)->isDefined()) {
+                return $account->id;
+            }
+        }
+
+        return $this->localIdOf($ownerId, $provider);
+    }
+
+    /**
+     * Moves the subagent to its user's local account, for a terminal that signs in with that alone.
+     */
+    public function moveToLocal(TerminalSubagentStartData $start): void
+    {
+        $run = DriverRun::query()->issuedToken($start->token)->firstOrFail();
+
+        foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
+            $this->moveChatToLocal($chat);
+        }
+    }
+
+    /**
+     * Moves the subagent of the chat to its user's local account, unless it works on one already.
+     */
+    private function moveChatToLocal(TerminalChat $chat): void
+    {
+        $agent = $this->agents->findMany(AgentFilters::forActors($chat->agent_actor_id))->sole();
+        $account = Account::query()->findOrFail($agent->accountId);
+
+        if ($account->isLocal()) {
+            return;
+        }
+
+        $localId = $this->localIdOf($chat->owner_id, $account->provider);
+        $model = $agent->model->key();
+        $effort = $agent->effort->key();
+
+        $this->current->actingAs(
+            $chat->owner_id,
+            fn () => $this->agents->switchAccount($agent->id, $localId, $model, $effort),
+        );
+    }
+
+    /**
+     * The user's account of the driver's login on this machine, made when they have none yet.
+     */
+    private function localIdOf(string $ownerId, AccountProvider $provider): string
+    {
+        foreach (Account::query()->localOf($ownerId, $provider)->option() as $account) {
+            return $account->id;
+        }
+
+        $accountId = (string) Str::ulid();
+
+        $this->current->actingAs($ownerId, fn (): mixed => $this->commands->dispatch(
+            new CreateLocalAccountCommand($accountId, CreateLocalAccountData::new($provider)),
+        ));
+
+        return $accountId;
+    }
+}
