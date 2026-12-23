@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, NextStepData, Mount, VolumeInspectionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, StateTone, WayData, ReaderFieldData, UsageData, MenuData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, StateTone, WayData, ReaderFieldData, UsageData, MenuData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice: DialogChoiceData,
@@ -294,6 +294,27 @@ readonly files: Record<string, ListedFile>,
 readonly unsupported: string[],
 readonly base: Record<string, ListedFile> | null,
 readonly digest: string,
+};
+export type LocalChatStartData = {
+words: {
+title: string,
+command: string,
+waiting: string,
+expires: string,
+endedTitle: string,
+endedText: string,
+cancel: string,
+},
+readonly option: CreationOptionData,
+readonly createHref: string,
+readonly connectingHref: string,
+readonly isConnecting: boolean,
+readonly command: string | null,
+readonly expiresAt: string | null,
+readonly renewal: PageActionData | null,
+readonly cancelHref: string,
+readonly startedChatHref: string | null,
+readonly component: PageComponentData,
 };
 export type LocalProjectDialog = {
 linkCommand: LinkCommandData,

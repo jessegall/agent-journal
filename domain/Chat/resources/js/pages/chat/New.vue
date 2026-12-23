@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, defineComponent } from "vue";
 import TerminalCommand from "@components/display/TerminalCommand.vue";
+import { pageComponent } from "@layouts/pageComponents";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
 import type { ChatNewPage } from "@generated/types/chat";
 import NewChatComposer from "../../components/form/NewChatComposer.vue";
 import AgentMenu from "../../components/menu/AgentMenu.vue";
 import ProjectMenu from "../../components/menu/ProjectMenu.vue";
-import { useLocalProjectStart } from "../../composables/useLocalProjectStart";
 import { useNewChat } from "../../composables/useNewChat";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
-import LocalProjectConnecting from "./partials/LocalProjectConnecting.vue";
 import NewChatLine from "./partials/NewChatLine.vue";
 
 /**
@@ -26,16 +25,24 @@ defineOptions({
     inheritAttrs: false,
 });
 
+const CHAT_FIELDS = defineComponent({
+    inheritAttrs: false,
+    setup:
+        (_, { slots }) =>
+        () => [slots.default?.({}), slots.notice?.()],
+});
+
 // ----------[ Composables ]----------
 
 const dialog = useDialog();
 const chat = useNewChat(() => props.form);
-const local = useLocalProjectStart(() => props.form);
 const { values, project, refusal, isAwaitingProject } = chat;
-const { shownStart, cancellation } = local;
 
 // ----------[ Computed ]----------
 
+const startSection = computed(() =>
+    props.form.startSection ? pageComponent(props.form.startSection.component) : CHAT_FIELDS,
+);
 const startCommand = computed(() => project.value?.startCommand ?? null);
 const isUnavailable = computed(() => project.value?.option.isUnavailable ?? false);
 const isSendable = computed(() => props.form.accounts.length > 0 && !isUnavailable.value && !startCommand.value);
@@ -66,62 +73,58 @@ function addAccount(): void {
 <template>
     <ChatPageLayout :layout="layout" :panel="panel">
         <div
-            class="mx-auto flex min-h-0 w-full max-w-170 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-[26vh] pb-6 max-[760px]:justify-end max-[760px]:px-2 max-[760px]:pt-2 max-[760px]:pb-2"
+            class="mx-auto mt-[26vh] mb-6 flex min-h-0 w-[calc(100%_-_2rem)] max-w-162 flex-1 flex-col gap-3
+                overflow-y-auto max-[760px]:my-2 max-[760px]:w-[calc(100%_-_1rem)] max-[760px]:justify-end"
             data-new-chat-page
         >
-            <NewChatComposer
-                v-model:body="values.body"
-                v-model:files="values.files"
-                :is-sending="values.processing"
-                :is-sendable="isSendable"
-                @send="chat.send"
-            >
-                <ProjectMenu
-                    :projects="form.projects"
-                    :local-starts="form.localStarts"
-                    :chosen="values.project"
-                    :folder="values.folder"
-                    :disabled="values.processing"
-                    @choose="chat.chooseProject"
-                    @choose-folder="values.folder = $event"
-                    @adding="isAwaitingProject = true"
-                    @connect="local.connect"
-                />
-                <AgentMenu
-                    :accounts="form.accounts"
-                    :chosen="values"
-                    :profiles="form.profiles"
-                    :profile="values.profile"
-                    :images="form.images"
-                    :image="values.image"
-                    :disabled="values.processing"
-                    @choose-model="chat.chooseModel"
-                    @choose-effort="chat.chooseEffort"
-                    @choose-profile="chat.chooseProfile"
-                    @choose-image="values.image = $event"
-                    @add-account="addAccount"
-                />
-            </NewChatComposer>
-            <template v-if="shownStart">
-                <LocalProjectConnecting
-                    :start="shownStart"
-                    :is-cancelling="cancellation.processing"
-                    @cancel="local.cancel"
-                />
-            </template>
-            <template v-else-if="line">
-                <div class="flex flex-col gap-2">
-                    <NewChatLine
-                        :text="line.text"
-                        :action="line.action"
-                        :is-refusal="line.isRefusal"
-                        @act="addAccount"
-                    />
-                    <template v-if="line.command">
-                        <TerminalCommand :command="line.command" />
-                    </template>
-                </div>
-            </template>
+            <component :is="startSection" :section="form.startSection">
+                <template #default="{ option, choose }">
+                    <NewChatComposer
+                        v-model:body="values.body"
+                        v-model:files="values.files"
+                        :is-sending="values.processing"
+                        :is-sendable="isSendable"
+                        @send="chat.send"
+                    >
+                        <ProjectMenu
+                            :projects="form.projects"
+                            :extra="option"
+                            :chosen="values.project"
+                            :folder="values.folder"
+                            :disabled="values.processing"
+                            @choose="chat.chooseProject"
+                            @choose-folder="values.folder = $event"
+                            @adding="isAwaitingProject = true"
+                            @choose-extra="choose"
+                        />
+                        <AgentMenu
+                            :accounts="form.accounts"
+                            :chosen="values"
+                            :profiles="form.profiles"
+                            :profile="values.profile"
+                            :images="form.images"
+                            :image="values.image"
+                            :disabled="values.processing"
+                            @choose-model="chat.chooseModel"
+                            @choose-effort="chat.chooseEffort"
+                            @choose-profile="chat.chooseProfile"
+                            @choose-image="values.image = $event"
+                            @add-account="addAccount"
+                        />
+                    </NewChatComposer>
+                </template>
+                <template #notice>
+                    <div v-if="line" class="flex flex-col gap-2">
+                        <NewChatLine
+                            :text="line.text"
+                            :action="line.action"
+                            :is-refusal="line.isRefusal"
+                            @act="addAccount"
+                        />
+                        <TerminalCommand v-if="line.command" :command="line.command" />
+                    </div>
+                </template>
+            </component>
         </div>
     </ChatPageLayout>
 </template>

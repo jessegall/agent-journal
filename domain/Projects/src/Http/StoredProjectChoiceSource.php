@@ -9,17 +9,16 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
-use App\Engine\Records\RecordReference;
+use App\Engine\Records\Events\LinkEvent;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Enums\Icon;
 use App\Http\Data\CreationOptionData;
-use App\Http\Data\PageActionData;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ProjectChoiceSource;
-use Domain\Chat\Data\LocalProjectStartData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
 use Domain\Projects\Contracts\SetupOptionReader;
-use Domain\Projects\Data\SetupProjectData;
+use Domain\Projects\Data\LocalChatStartData;
 use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Events\ProjectEvent;
@@ -29,18 +28,21 @@ use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
-use Illuminate\Contracts\Session\Session;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Override;
 
 /**
  * Every project, to choose from by its name, with where its files are and the workspaces it offers.
  */
-#[ReloadSignal(ProjectEvent::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[ReloadSignal(ProjectEvent::class, LinkEvent::class, DriverRunShownEvent::class)]
 final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
 {
-    public function __construct(private SetupOptionReader $setupOptions) {}
+    public function __construct(
+        private SetupOptionReader $setupOptions,
+        private LocalChatStart $localChat,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -55,40 +57,9 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
      * {@inheritDoc}
      */
     #[Override]
-    public function localStart(Session $session): LocalProjectStartData
+    public function startSection(Request $request): LocalChatStartData
     {
-        $option = CreationOptionData::from([
-            'value' => 'local-start',
-            'label' => __('projects.choices.local_start_label'),
-            'note' => __('projects.choices.local_start_line'),
-            'icon' => Icon::Laptop,
-        ]);
-
-        $project = SetupProjectData::fromSession($session)->flatMap(self::projectOf(...));
-        $command = $project->flatMap(static fn (Project $waiting): Option => $waiting->linkAndOpenCommand());
-        $expiresAt = $command->flatMap(static fn (): Option => $project->get()->linkCodeExpiry());
-        $renewal = $project->filter(self::hasEndedCommand(...))->map(self::renewalOf(...));
-        $projectReference = $project->map(self::referenceOf(...));
-        $startedAt = $project->map(static fn (Project $waiting): int => $waiting->created_at->getTimestamp());
-
-        return LocalProjectStartData::builder()
-            ->option($option)
-            ->startLabel(__('projects.choices.local_start.start_label'))
-            ->createHref(route('setup.connect.local.store'))
-            ->command($command)
-            ->expiresAt($expiresAt)
-            ->renewal($renewal)
-            ->endedTitle(__('projects.pages.setups.local.ended_title'))
-            ->endedText(__('projects.pages.setups.local.ended_text'))
-            ->connectingTitle(__('projects.choices.local_start.connecting_title'))
-            ->commandLine(__('projects.choices.local_start_command_line'))
-            ->waitingLabel(__('projects.pages.setups.local.waiting_label'))
-            ->expiresLabel(__('projects.pages.setups.local.expires_label'))
-            ->cancelLabel(__('projects.choices.local_start.cancel_label'))
-            ->cancelHref(route('setup.connect.local.destroy'))
-            ->project($projectReference)
-            ->startedAt($startedAt)
-            ->build();
+        return $this->localChat->section($request);
     }
 
     /**
@@ -186,17 +157,6 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
             'label' => $project->name,
             'href' => $project->address(),
         ]);
-    }
-
-    /**
-     * The project the session keeps for its setup, while it exists.
-     *
-     * @param  SetupProjectData  $kept
-     * @return Option<Project>
-     */
-    private static function projectOf(SetupProjectData $kept): Option
-    {
-        return Project::findById($kept->projectId);
     }
 
     /**
@@ -397,31 +357,5 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     private static function isLockNear(StorageLock $lock, ProjectStorage $storage): bool
     {
         return $lock->isNear($storage);
-    }
-
-    /**
-     * The project as a record reference, written type:id.
-     */
-    private static function referenceOf(Project $project): string
-    {
-        return RecordReference::of($project->holdingProject())->toText();
-    }
-
-    /**
-     * Whether the project's command ran out before its folder was linked.
-     */
-    private static function hasEndedCommand(Project $project): bool
-    {
-        return $project->linkAndOpenCommand()->isEmpty() && ! $project->isLinked();
-    }
-
-    /**
-     * The action that gives the project a new command.
-     */
-    private static function renewalOf(Project $project): PageActionData
-    {
-        $address = route('projects.link', $project->id);
-
-        return PageActionData::post(__('projects.pages.setups.local.new_command_label'), $address);
     }
 }

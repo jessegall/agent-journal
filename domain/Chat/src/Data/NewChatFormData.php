@@ -26,11 +26,7 @@ final class NewChatFormData extends JournalData
      * @param  list<NewChatProfileData>  $profiles
      * @param  list<NewChatImageData>  $images  those with a good build
      * @param  NewChatStartData  $start  what is chosen at first
-     * @param  list<LocalProjectStartData>  $localStarts  the items that start a chat for a folder on the user's machine
-     * @param  bool  $isConnecting  whether the page waits on the chat a local start opens from a terminal
-     * @param  string  $connectingHref  the address of the page while it waits on that chat
-     * @param  Option<string>  $startedChatHref  the chat an agent started in the folder a local start linked, which the
-     *                                           page opens by itself
+     * @param  Option<NewChatStartSectionData>  $startSection  extra controls supplied by the project choice source
      * @param  DialogReferenceData  $accountDialog  the dialog that adds an account
      * @param  string  $sendHref
      */
@@ -45,11 +41,7 @@ final class NewChatFormData extends JournalData
         #[DataCollectionOf(NewChatImageData::class)]
         public readonly array $images,
         public readonly NewChatStartData $start,
-        #[DataCollectionOf(LocalProjectStartData::class)]
-        public readonly array $localStarts,
-        public readonly bool $isConnecting,
-        public readonly string $connectingHref,
-        public readonly Option $startedChatHref,
+        public readonly Option $startSection,
         public readonly DialogReferenceData $accountDialog,
         public readonly string $sendHref,
     ) {}

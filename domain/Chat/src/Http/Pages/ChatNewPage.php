@@ -6,24 +6,15 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Models\Account;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Records\Contracts\LinkReader;
-use App\Engine\Records\Events\LinkEvent;
-use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Events\DriverRunShownEvent;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
-use Carbon\CarbonImmutable;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatTabData;
-use Domain\Chat\Data\LocalProjectStartData;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatStartData;
 use Domain\Chat\Data\ProjectChoiceData;
@@ -35,11 +26,8 @@ use Domain\Chat\Support\ChatTabReader;
 use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Http\Dialogs\AddAccountDialog;
-use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
@@ -80,12 +68,6 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(ProjectChoiceReader::class)]
     public ProjectChoiceReader $projectChoices;
-
-    #[Hidden, FromContainer(LinkReader::class)]
-    public LinkReader $links;
-
-    #[Hidden, FromContainer(DriverRunStore::class)]
-    public DriverRunStore $runs;
 
     #[Hidden, FromContainer(CurrentActor::class)]
     public CurrentActor $current;
@@ -133,16 +115,19 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * What the new chat form shows and offers, read again as the projects to choose from change, such as when a local
-     * project was linked and its chat started.
+     * What the new chat form offers, updated when its project choice source changes.
      */
     #[Computed]
-    public LiveProp|NewChatFormData $form {
-        get => DataResolver::liveReadOf($this->formOf(...), [
-            ...$this->projectChoices->reloadSignals(),
-            LinkEvent::class,
-            DriverRunShownEvent::class,
-        ]);
+    public ClosureLazy|LiveProp|NewChatFormData $form {
+        get {
+            $signals = $this->projectChoices->reloadSignals();
+
+            if ($signals === []) {
+                return Lazy::closure($this->formOf(...));
+            }
+
+            return DataResolver::liveReadOf($this->formOf(...), $signals);
+        }
     }
 
     /**
@@ -196,48 +181,6 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
-     * The address of the chat started in the project a local start connects; none before it started.
-     *
-     * @param  list<LocalProjectStartData>  $localStarts
-     * @return Option<string>
-     */
-    private function startedChatHrefOf(array $localStarts): Option
-    {
-        return Option::fromValue(array_last($localStarts))->flatMap($this->chatHrefStartedBy(...));
-    }
-
-    /**
-     * The address of the chat about the start's project that a terminal began to run in since the start; none while none
-     * did, so an earlier chat of a linked project opens only when a terminal continues it.
-     *
-     * @param  LocalProjectStartData  $start
-     * @return Option<string>
-     */
-    private function chatHrefStartedBy(LocalProjectStartData $start): Option
-    {
-        if ($start->project->isEmpty() || $start->startedAt->isEmpty()) {
-            return None::create();
-        }
-
-        $record = RecordReference::fromText($start->project->get());
-        $since = CarbonImmutable::createFromTimestamp($start->startedAt->get());
-        $subjects = array_map(InboxSubject::of(...), $this->links->idsWithSubject($record, Inbox::class));
-
-        return $this->runs->firstTerminalRunForSubjects($subjects, $since)
-            ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject))
-            ->flatMap($this->inboxes->findById(...))
-            ->map(self::chatHrefOf(...));
-    }
-
-    /**
-     * The address of the chat.
-     */
-    private static function chatHrefOf(InboxContract $inbox): string
-    {
-        return route('chats.show', $inbox->id);
-    }
-
-    /**
      * The tabs, without a menu, as there is no chat yet.
      */
     private function layoutOf(): ChatLayoutData
@@ -264,7 +207,6 @@ final class ChatNewPage extends PageObject implements Screen
         $images = $this->toolkits->findMany(ImageFilters::live()->limit(self::IMAGE_LIMIT))->values();
         $projects = $this->projectOptions();
         $accounts = Account::query()->held()->allowedFor($this->current->actor()->actorId())->newestFirst()->get();
-        $localStarts = $this->projectChoices->localStarts($this->request->session());
 
         return NewChatFormData::builder()
             ->name($this->request->requestedName())
@@ -273,10 +215,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->profiles($profiles->all())
             ->images($images->all())
             ->start($this->startOf($projects, $accounts, $profiles))
-            ->localStarts($localStarts)
-            ->isConnecting($this->request->isConnecting())
-            ->connectingHref($this->request->connectingAddress())
-            ->startedChatHref($this->startedChatHrefOf($localStarts))
+            ->startSection($this->projectChoices->startSection($this->request))
             ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
             ->sendHref(route('chats.store'))
             ->build();
