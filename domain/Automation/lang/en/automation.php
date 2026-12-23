@@ -10,6 +10,19 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.history.empty' => 'It has not run yet.',
+    'frontend.history.failed' => 'The runs could not be read. Open it again.',
+    'frontend.history.label' => 'Runs',
+    'frontend.history.more' => 'Show all :count',
+    'frontend.history.open' => 'Open',
+    'frontend.history.started_at' => 'Ran :time',
+    'frontend.history.until' => 'to :time',
+    'frontend.limit.daily' => 'Once a day',
+    'frontend.limit.hint_once' => 'It is done after its first run.',
+    'frontend.limit.hourly' => 'Once an hour',
+    'frontend.limit.label' => 'At most',
+    'frontend.limit.none' => 'No limit',
+    'frontend.limit.once' => 'One time',
     'frontend.repeat.days' => 'On these days',
     'frontend.repeat.hours' => 'Hours between',
     'frontend.repeat.hours_unit' => 'hours',
@@ -35,13 +48,25 @@ return [
 
     'refused.action_unavailable' => 'What it does is switched off in the journal. Choose something else.',
     'refused.changed_meanwhile' => ':title changed since you opened it. Open it again to see how it is now.',
+    'refused.limit_reached' => 'Its limit lets it run again at :time.',
     'refused.maker_may_not_write' => ':maker made this and may no longer write here. Make a new one.',
+    'refused.still_running' => 'It is still running. Try again in a moment.',
     'refused.time_passed' => 'Choose a time that is still ahead.',
     'refused.time_skipped' => 'The clock in :timezone skips this time. Choose another.',
+    'refused.used_once' => 'It ran the one time its limit allows. Change the limit to run it again.',
 
     // ----------[ Run ]----------
 
     'run.failed' => 'Something went wrong. Try it again at another time.',
+    'run.now' => 'Run now',
+    'run.now_uses_once' => 'It runs one time only. Use that run now?',
+    'run.skipped' => ':count time skipped|:count times skipped',
+    'run.try_again' => 'Try again',
+
+    // ----------[ Run Cause ]----------
+
+    'run_cause.run_now' => 'Run now',
+    'run_cause.time' => 'At its time',
 
     // ----------[ Run Status ]----------
 
@@ -53,6 +78,9 @@ return [
 
     // ----------[ Settings ]----------
 
+    'settings.kept_runs.description' => 'How many runs each automation keeps in its history. Older ones are deleted.',
+    'settings.kept_runs.label' => 'Runs an automation keeps',
+    'settings.kept_runs.unit' => 'runs',
     'settings.minutes_between.description' => 'How long an automation waits between two times it missed.',
     'settings.minutes_between.label' => 'Between missed times',
     'settings.minutes_between.unit' => 'minutes',

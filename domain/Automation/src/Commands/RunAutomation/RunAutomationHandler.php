@@ -12,12 +12,13 @@ use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\CatchUpPacer;
+use Domain\Automation\Support\HistoryPruner;
 use Generator;
 
 #[Handles(RunAutomationCommand::class)]
 final readonly class RunAutomationHandler extends CommandHandler
 {
-    public function __construct(private CatchUpPacer $pacer) {}
+    public function __construct(private CatchUpPacer $pacer, private HistoryPruner $history) {}
 
     /**
      * Stores the run, and has its work done once it is stored.
@@ -29,6 +30,8 @@ final readonly class RunAutomationHandler extends CommandHandler
     public function handle(Automation $automation, OccurrenceData $occurrence): Generator
     {
         $admitted = $automation->admit($occurrence, $this->pacer->nextStart());
+
+        $this->history->prune($automation);
 
         foreach ($admitted as $run) {
             yield new PerformAutomationRun($run->id);

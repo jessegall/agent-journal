@@ -9,6 +9,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Automation\Contracts\AutomationRunContract;
+use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -35,6 +36,7 @@ final class AutomationRunResource extends JournalResource implements AutomationR
      * @param  Carbon  $updatedAt
      * @param  int  $times
      * @param  Option<string>  $scheduledUntil
+     * @param  RunCause  $cause
      */
     public function __construct(
         public readonly string $id,
@@ -50,5 +52,6 @@ final class AutomationRunResource extends JournalResource implements AutomationR
         public readonly Carbon $updatedAt,
         public readonly int $times,
         public readonly Option $scheduledUntil,
+        public readonly RunCause $cause,
     ) {}
 }

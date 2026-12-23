@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Carbon\CarbonImmutable;
 
 /**
  * Thrown when a change to an automation is refused.
@@ -37,6 +38,32 @@ final class AutomationRefused extends DomainRefusal
         $message = __('automation.refused.maker_may_not_write', ['maker' => $maker]);
 
         return new self('automation.maker_may_not_write', $message);
+    }
+
+    /**
+     * The refusal for another run while one is not done yet.
+     */
+    public static function stillRunning(): self
+    {
+        return new self('automation.still_running', __('automation.refused.still_running'));
+    }
+
+    /**
+     * The refusal for a run before the time its limit allows one again.
+     */
+    public static function limitReached(CarbonImmutable $startsAgainAt): self
+    {
+        $message = __('automation.refused.limit_reached', ['time' => $startsAgainAt->isoFormat('D MMM HH:mm')]);
+
+        return new self('automation.limit_reached', $message);
+    }
+
+    /**
+     * The refusal for another run of an automation that runs once.
+     */
+    public static function usedOnce(): self
+    {
+        return new self('automation.used_once', __('automation.refused.used_once'));
     }
 
     /**

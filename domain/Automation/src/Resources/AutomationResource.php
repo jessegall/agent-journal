@@ -11,6 +11,7 @@ use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\Limit;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -36,6 +37,8 @@ final class AutomationResource extends JournalResource implements AutomationCont
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $slotAt
+     * @param  Limit  $limit
+     * @param  Option<string>  $lastRunAt
      */
     public function __construct(
         public readonly string $id,
@@ -51,5 +54,7 @@ final class AutomationResource extends JournalResource implements AutomationCont
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $slotAt,
+        public readonly Limit $limit,
+        public readonly Option $lastRunAt,
     ) {}
 }

@@ -13,6 +13,7 @@ use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Enums\Limit;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
 use Override;
@@ -44,18 +45,21 @@ trait MakesAutomations
     }
 
     /**
-     * A new automation at the desk of the actor that writes the note, at the time given in Amsterdam and as it repeats.
+     * A new automation at the desk of the actor that writes the note, at the time given in Amsterdam, with its
+     * repeat and its limit.
      */
     private function automationAt(
         string $localTime,
         string $text = 'What is missing?',
         RepeatData $repeat = new RepeatData(),
+        Limit $limit = Limit::None,
     ): AutomationResource {
         $data = CreateAutomationData::new(
             title: 'Release watch',
             place: $this->deskOf($this->current()->actor()),
             trigger: self::timeIn($localTime, $repeat),
             action: self::action($text),
+            limit: $limit,
         );
 
         return $this->dispatch(new CreateAutomationCommand($data));
@@ -69,6 +73,16 @@ trait MakesAutomations
         $domains = array_diff(config('journal.domains'), [DesksDomain::class]);
 
         config(['journal.domains' => array_values($domains)]);
+
+        $this->restartDomains();
+    }
+
+    /**
+     * Switches the domain of the desks on again.
+     */
+    private function withDesks(): void
+    {
+        config(['journal.domains' => [...config('journal.domains'), DesksDomain::class]]);
 
         $this->restartDomains();
     }

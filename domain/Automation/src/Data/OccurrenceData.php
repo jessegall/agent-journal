@@ -6,10 +6,11 @@ namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
+use Domain\Automation\Enums\RunCause;
 
 /**
- * One moment an automation may run for: the one key it has, its time, and the version of the automation it was
- * picked from.
+ * One moment an automation may run for: the one key it has, its time, the version of the automation it was
+ * picked from, and what set it off.
  */
 final class OccurrenceData extends JournalData
 {
@@ -17,6 +18,7 @@ final class OccurrenceData extends JournalData
         public readonly string $key,
         public readonly CarbonImmutable $scheduledAt,
         public readonly int $version,
+        public readonly RunCause $cause,
     ) {}
 
     /**
@@ -26,6 +28,14 @@ final class OccurrenceData extends JournalData
     {
         $moment = $scheduledAt->utc()->toIso8601ZuluString();
 
-        return new self("time:{$moment}", $scheduledAt, $version);
+        return new self("time:{$moment}", $scheduledAt, $version, RunCause::Time);
+    }
+
+    /**
+     * The request of a user to run now, one for each key.
+     */
+    public static function ofRequest(string $requestKey, int $version): self
+    {
+        return new self("now:{$requestKey}", CarbonImmutable::now(), $version, RunCause::RunNow);
     }
 }

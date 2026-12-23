@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Support;
 
 use App\Engine\Options\Option;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\Contracts\Action;
+use Domain\Automation\Contracts\LinksReceipts;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
@@ -23,7 +26,7 @@ use Tests\Fixtures\DockCards\Bookmark;
  * reason, "break" for none.
  */
 #[ActionKey('desks.note')]
-final readonly class WriteNote implements Action
+final readonly class WriteNote implements Action, LinksReceipts
 {
     public function __construct(private NotificationsApi $notifications) {}
 
@@ -64,5 +67,14 @@ final readonly class WriteNote implements Action
         };
 
         return OutcomeData::completed(RecordReference::to(Bookmark::class, $execution->runId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function receiptAddress(RecordReference $receipt, RecordReference $place): Option
+    {
+        return new Some("/desks/{$place->id}/notes/{$receipt->id}");
     }
 }
