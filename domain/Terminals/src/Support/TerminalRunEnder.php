@@ -39,14 +39,16 @@ final readonly class TerminalRunEnder
     }
 
     /**
-     * Writes to the parent of a subagent why it could not go on; nothing for one that ended well, or a
-     * chat of a user.
+     * Writes to the parent of a subagent why it could not go on, once for a run and also when its session ended the run
+     * first; nothing for one that ended well, or a chat of a user.
      */
     private function tellParent(DriverRun $run, string $failure): void
     {
-        $isTold = Option::fromValue($failure)->isEmpty() || $run->is_ended;
+        if (Option::fromValue($failure)->isEmpty()) {
+            return;
+        }
 
-        foreach ($isTold ? [] : TerminalChat::query()->forRun($run->id)->option() as $chat) {
+        foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
             foreach ($this->assignments->activeWorkOf($chat->inbox_id, $chat->agent_actor_id) as $work) {
                 $this->commands->dispatch(new ReportStoppedWorkCommand(
                     $work->id,

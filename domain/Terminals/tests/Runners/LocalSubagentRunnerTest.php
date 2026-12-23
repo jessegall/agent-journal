@@ -15,6 +15,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -254,6 +255,28 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             ->assertNoContent();
 
         $this->assertStringContainsString('Not signed in.', $this->bodiesWrittenBy($receipt->inboxId, Agent::query()->findOrFail($receipt->agentId)->actor_id)[0]);
+    }
+
+    public function test_a_subagent_whose_session_ended_first_still_tells_its_parent_why_it_stopped_once(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $start = $this->startsOf($parent)[0];
+        $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+        $run = DriverRun::query()->withToken($start->token)->sole();
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        foreach (range(1, 2) as $_) {
+            $this->withToken($start->token)
+                ->post('/terminal/sessions/end', ['failure' => 'Not signed in.'])
+                ->assertNoContent();
+        }
+
+        $bodies = $this->bodiesWrittenBy($receipt->inboxId, $child);
+
+        $this->assertCount(1, $bodies);
+        $this->assertStringContainsString('Not signed in.', $bodies[0]);
     }
 
     public function test_why_a_subagent_stopped_answers_its_brief_once(): void
