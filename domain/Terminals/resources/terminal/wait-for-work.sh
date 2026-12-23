@@ -10,9 +10,14 @@ set -u
 STOPPED_CODE=143
 # The seconds between two readings of the processor time that the agent's programs use.
 TIMES_SECONDS=60
+# A missed file change is picked up by the next full check.
+FULL_POLL_SECONDS=30
+# The journal can retry a line that did not start a turn after sixty seconds.
+WAKE_RETRY_SECONDS=61
 
 main() {
-    local driver folder root driver_pid origin response status delay endpoint last_sign last_times times now
+    local driver folder root driver_pid origin response status delay takes_wake last_sign last_times times now
+    local signal revision next_probe poll_fast last_poll wake_retry live interval
     driver=$1
     folder=$2
     root=$(real_folder "${3:-}")
@@ -24,39 +29,91 @@ main() {
     trap "release_lock '$folder'" EXIT
     response="$folder/wake.response"
     delay=2
-    endpoint=wake
     last_sign=0
     last_times=0
+    signal=
+    last_poll=0
+    wake_retry=0
+    next_probe=0
+    poll_fast=no
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
         last_sign=$(sign_when_due "$origin" "$last_sign")
-        times=
         now=$(date +%s)
+
+        # A waiting line leaves room only for process work and interrupts.
+        takes_wake=yes
+        [ ! -s "${JOURNAL_DISPLAY_FOLDER:-}/wake-line" ] || takes_wake=no
+        live=$(live_processes "$folder")
+        interval=$FULL_POLL_SECONDS
+        if [ "$poll_fast" = yes ] || [ "$takes_wake" = no ] || [ "$live" != ids= ]; then
+            interval=2
+        fi
+
+        if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ] && [ $(( now - last_poll )) -lt "$interval" ] &&
+            { [ "$wake_retry" -eq 0 ] || [ "$now" -lt "$wake_retry" ]; }; then
+            if revision=$(read_signal "$origin" "${signal%:*}"); then
+                if [ "$revision" = "${signal#*:}" ]; then
+                    sleep 1
+                    continue
+                fi
+            else
+                next_probe=$(( now + FULL_POLL_SECONDS ))
+            fi
+        fi
+
+        times=
         if [ $(( now - last_times )) -ge "$TIMES_SECONDS" ]; then
             times=$(processor_times "$folder" "$driver_pid")
             last_times=$now
             report_left_ends "$origin" "$folder"
         fi
-        # No other line is asked for while the driver still has to take the last one, which it would replace.
-        [ ! -s "${JOURNAL_DISPLAY_FOLDER:-}/wake-line" ] || endpoint=processes
-        status=$(post_with_token "$(address_of "$origin" "$endpoint")" "$response" "$response.headers" \
-            "$(live_processes "$folder")" "$times") || status=000
+        last_poll=$now
+        status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
+            "$live" "$times" "$takes_wake") || status=000
         case "$status" in
             200|204)
-                [ "$endpoint" != processes ] || take_interrupt "$response.headers" "$folder"
-                [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response" "$root"
+                signal=$(signal_offer "$response.headers")
+                poll_fast=no
+                if [ -n "$signal" ] && grep -qi '^Journal-Poll-Processes: yes' "$response.headers"; then
+                    poll_fast=yes
+                fi
+                take_interrupt "$response.headers" "$folder"
+                [ "$now" -lt "$wake_retry" ] || wake_retry=0
+                if [ "$status" = 200 ]; then
+                    take_reply "$origin" "$folder" "$response" "$root"
+                    if [ -s "$response.line" ]; then
+                        wake_retry=$(( $(date +%s) + WAKE_RETRY_SECONDS ))
+                    fi
+                fi
                 delay=2
-                if grep -qi '^Journal-Poll-Processes: yes' "$response.headers"; then
-                    [ "$endpoint" != processes ] || sleep "$delay"
-                    endpoint=processes
-                else
-                    [ "$endpoint" = wake ] || [ ! -s "${JOURNAL_DISPLAY_FOLDER:-}/wake-line" ] || sleep "$delay"
-                    endpoint=wake
+                if [ -n "$signal" ] && [ "$now" -ge "$next_probe" ]; then
+                    sleep 1
+                    continue
                 fi
                 ;;
             401|403|404) mark_disconnected "$folder"; exit 0 ;;
-            *) sleep "$delay"; delay=$(longer_delay "$delay") ;;
+            *) signal=; sleep "$delay"; delay=$(longer_delay "$delay"); continue ;;
         esac
+        sleep "$delay"
     done
+}
+
+# Reads the file without sending the run's bearer.
+read_signal() {
+    curl -q --silent --fail --max-time 1 --max-redirs 0 -- "$1/hooks/journal/terminal-work/$2"
+}
+
+# Accepts only an opaque file name and a numeric revision from the authenticated reply.
+signal_offer() {
+    local offer key revision
+    offer=$(tr -d '\r' < "$1" | sed -n 's/^[Jj]ournal-[Ww]ork-[Ss]ignal: *//p' | head -n 1)
+    case "$offer" in *:*) ;; *) return 0 ;; esac
+    key=${offer%:*}
+    revision=${offer#*:}
+    [ "${#key}" -eq 64 ] || return 0
+    case "$key" in *[!0-9a-f]*) return 0 ;; esac
+    case "$revision" in ''|*[!0-9]*) return 0 ;; esac
+    printf '%s\n' "$offer"
 }
 
 # The driver's wake file beside this script says how to reach it; a driver without one is not waited for.
@@ -91,7 +148,7 @@ acquire_wake_lock() {
 }
 
 release_lock() {
-    rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers"
+    rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers" "$1/wake.response.line"
 }
 
 # The journal refused the chat's token while the driver runs, so it ended the chat's run: the journal command shows
@@ -103,14 +160,6 @@ mark_disconnected() {
 
 is_driver_running() {
     kill -0 "$1" 2> /dev/null
-}
-
-# The address the waiter asks: whether work waits, or which processes to start and stop.
-address_of() {
-    case "$2" in
-        processes) printf '%s/hooks/journal/processes\n' "$1" ;;
-        *) printf '%s/hooks/journal/wake\n' "$1" ;;
-    esac
 }
 
 # The processes whose runner or command still lives or whose end still has to be reported, as ids=<id>,<id>, so the
@@ -162,15 +211,12 @@ take_interrupt() {
 # Process work runs beside the waiter and wake lines go to the driver.
 take_reply() {
     local parts
-    case "$1" in
-        processes)
-            stop_processes "$3" "$4"
-            parts=$(jq -r '.segments // [] | .[]' "$4")
-            [ -z "$parts" ] || stop_parts "$2" "$parts" &
-            start_processes "$2" "$3" "$4" "$5"
-            ;;
-        wake) wake_driver "$(read_wake_way "$4.headers" "$3")" "$3" "$4" ;;
-    esac
+    stop_processes "$2" "$3"
+    parts=$(jq -r '.segments // [] | .[]' "$3")
+    [ -z "$parts" ] || stop_parts "$1" "$parts" &
+    start_processes "$1" "$2" "$3" "$4"
+    jq -rj '.line // empty' "$3" > "$3.line"
+    [ ! -s "$3.line" ] || wake_driver "$(read_wake_way "$3.headers" "$2")" "$2" "$3.line"
 }
 
 # Every command runs in the project folder the waiter was started for:
@@ -225,13 +271,17 @@ post_with_token() {
         printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}"
         [ -z "${4:-}" ] || printf 'header = "Journal-Live-Processes: %s"\n' "$4"
         [ -z "${5:-}" ] || printf 'header = "Journal-Processor-Times: %s"\n' "$5"
+        if [ -n "${6:-}" ]; then
+            printf 'header = "Journal-Takes-Wake: %s"\n' "$6"
+            printf 'header = "Journal-Work-Signal: yes"\n'
+        fi
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
     } | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"
 }
 
-# Signs by elapsed time so a long wake request does not slow down connection renewal.
+# Renews the terminal chat's connection every thirty seconds.
 sign_when_due() {
     local now last
     now=$(date +%s)

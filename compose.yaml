@@ -150,6 +150,7 @@ services:
         command: ["php", "artisan", "schedule:work"]
         volumes:
             - agent-docker-socket:/run/agent-docker
+            - process-output-data:/app/storage/app/process-output
             # An agent that goes offline has its processes stopped, with their output read from here.
             - driver-stdio-data:/srv/journal/driver-stdio:ro
         healthcheck:
@@ -224,6 +225,7 @@ services:
         volumes:
             - ./storage/installation:/app/storage/installation:ro
             - signals-key:/run/journal-signals:ro
+            - process-output-data:/app/storage/app/process-output
 
     # Builds and checks the images agents run on, two at a time, so a long build holds no ordinary job and no turn. A
     # worker finishes its build before it stops.

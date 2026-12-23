@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Drivers\DriverWorkSignals;
 use App\Engine\Actors;
 use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\ActorResolver;
@@ -337,6 +338,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(AbandonedTurnCleaner::class)->everyMinute()->name('end-abandoned-turns');
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
         $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
+        $schedule->call(DriverWorkSignals::class.'@removeOrphans')->everyTenMinutes()->name('remove-old-driver-signals');
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();

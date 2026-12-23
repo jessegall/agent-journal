@@ -118,7 +118,7 @@ final readonly class WakeTerminalDriverController
     /**
      * The wake line that can be delivered now.
      */
-    private function lineFor(DriverRun $run): Response
+    public function lineFor(DriverRun $run): Response
     {
         $call = HookCall::ofHookType(HookType::WakeRequested);
         $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));

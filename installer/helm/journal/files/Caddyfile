@@ -26,6 +26,9 @@
 }
 
 :54708 {
+	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
+	log_skip @terminal_work
+
 	# At a domain the cluster serves, a visitor who came over plain HTTP goes on over HTTPS, where signing in works.
 	@plain header X-Forwarded-Proto {$JOURNAL_REDIRECTED_SCHEME}
 	redir @plain https://{$JOURNAL_AUTHORITY}{uri} 308
@@ -41,6 +44,9 @@
 }
 
 :54700 {
+	@terminal_work path /hooks/journal/terminal-work /hooks/journal/terminal-work/*
+	log_skip @terminal_work
+
 	@callback path /hooks/* /shell-lines /shell-segments/* /run-texts /secret-values/* /file-changes /agent/mcp/v1 /integrations/imports/credentials /git/github/* /up
 	handle @callback {
 		reverse_proxy app:54706 {
