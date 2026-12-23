@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Segments;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\SegmentOwnerReader;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Override;
@@ -25,6 +26,27 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
     public function accepts(string $segmentId, string $token): bool
     {
         return $this->segments->acceptsToken($segmentId, $token) || $this->isFromRunOfOwner($segmentId, $token);
+    }
+
+    /**
+     * Whether the token was made for a run of the actor whose tool calls hold every one of the segments.
+     *
+     * @param  list<string>  $segmentIds
+     * @param  string  $token
+     * @return bool
+     */
+    public function acceptsAll(array $segmentIds, #[SensitiveParameter] string $token): bool
+    {
+        $owners = $this->runs->runWithToken($token)->map(static fn (DriverRun $run): string => $run->actor_id);
+
+        if ($owners->isEmpty() || $segmentIds === []) {
+            return false;
+        }
+
+        return array_all(
+            $segmentIds,
+            fn (string $segmentId): bool => $this->segments->actorOf($segmentId)->isSameAs($owners),
+        );
     }
 
     /**

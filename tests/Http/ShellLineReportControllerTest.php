@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Drivers\Claude\StreamJsonDriver;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use App\Http\Controllers\Hooks\ShellLineReportController;
+use Illuminate\Testing\TestResponse;
+use Symfony\Component\HttpFoundation\Response;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(ShellLineReportController::class)]
+final class ShellLineReportControllerTest extends EngineTestCase
+{
+    /**
+     * A segment of the acting agent.
+     */
+    private const string SEGMENT_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC1';
+
+    /**
+     * A segment of another agent.
+     */
+    private const string OUTSIDE_SEGMENT_ID = '01M9MCQ7XKAE84GJKJ86Z3DTC2';
+
+    public function test_the_report_of_a_line_records_what_its_segments_did(): void
+    {
+        $this->runWithSegment($this->actor(), self::SEGMENT_ID, 'line-token');
+        $this->recordEvents();
+
+        $this->report('line-token', self::SEGMENT_ID)->assertNoContent();
+
+        $this->assertRaised(
+            ShellSegmentStopped::class,
+            static fn (ShellSegmentStopped $event): bool => $event->exitCode === 3,
+        );
+    }
+
+    public function test_a_report_with_a_wrong_token_or_with_a_segment_of_another_agent_records_nothing(): void
+    {
+        $this->runWithSegment($this->actor(), self::SEGMENT_ID, 'line-token');
+        $this->runWithSegment($this->newActor(), self::OUTSIDE_SEGMENT_ID, 'other-token');
+        $this->recordEvents();
+
+        $this->report('wrong', self::SEGMENT_ID)->assertUnauthorized();
+        $this->report('line-token', self::SEGMENT_ID, self::OUTSIDE_SEGMENT_ID)->assertUnauthorized();
+        $this->report('line-token', self::SEGMENT_ID, 'never-kept')->assertUnauthorized();
+
+        $this->assertNotRaised(ShellSegmentStopped::class);
+    }
+
+    /**
+     * Sends a report as the script beside a line does, in which each segment stopped with code 3.
+     *
+     * @return TestResponse<Response>
+     */
+    private function report(string $token, string ...$segmentIds): TestResponse
+    {
+        $runs = array_map(static fn (string $segmentId): array => [
+            'segment' => $segmentId,
+            'startedAt' => 1798035452.141001,
+            'stoppedAt' => 1798035452.141002,
+            'exitCode' => 3,
+        ], $segmentIds);
+
+        return $this->postJson('/shell-segments/line', ['runs' => $runs], ['Authorization' => "Bearer {$token}"]);
+    }
+
+    /**
+     * A run of the actor with one kept segment of a shell tool call.
+     */
+    private function runWithSegment(Actor $actor, string $segmentId, string $token): void
+    {
+        $this->dispatch(new CreateDriverRunCommand(
+            $actor->actorId(),
+            "chat of {$token}",
+            DriverRun::hashOf($token),
+            StreamJsonDriver::class,
+            workingFolder: None::create(),
+        ));
+
+        $this->dispatch(new RecordShellSegmentsCommand($actor->actorId(), "call of {$token}", 'make', 'make', [
+            WrappedSegmentData::from(['id' => $segmentId, 'text' => 'make']),
+        ]));
+    }
+}

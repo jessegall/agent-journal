@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Signals;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Segments\ShellSegmentTokenValidator;
+use App\Engine\Shell\Signals\Dto\ReceivedReport;
 use App\Engine\Shell\Signals\Dto\ReceivedSignal;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Throwable;
@@ -47,13 +50,43 @@ final readonly class SignalListener
     }
 
     /**
-     * Records the signal when its token may report about its segment; the id starts with the moment Redis received it.
+     * Records the report of a whole line, or the signal of one segment, as older images still send.
      *
      * @param  string  $id
      * @param  array<string, string>  $fields
      * @return void
      */
     private function record(string $id, array $fields): void
+    {
+        if (array_key_exists('report', $fields)) {
+            $this->recordReport(ReceivedReport::validateAndCreate($fields));
+
+            return;
+        }
+
+        $this->recordSignal($id, $fields);
+    }
+
+    /**
+     * Records what the report says of a line when its token may report about every segment in it.
+     */
+    private function recordReport(ReceivedReport $received): void
+    {
+        $data = RecordShellSegmentRunsData::ofReport($received->report);
+
+        if ($this->tokens->acceptsAll($data->segmentIds(), $received->token)) {
+            $this->commands->dispatch(new RecordShellSegmentRunsCommand($data));
+        }
+    }
+
+    /**
+     * Records the signal when its token may report about its segment; the id starts with the moment Redis received it.
+     *
+     * @param  string  $id
+     * @param  array<string, string>  $fields
+     * @return void
+     */
+    private function recordSignal(string $id, array $fields): void
     {
         $signal = ReceivedSignal::validateAndCreate([
             ...$fields,
