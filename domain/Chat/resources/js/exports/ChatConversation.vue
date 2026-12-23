@@ -1,28 +1,25 @@
 <script setup lang="ts">
 import { router, useForm, useHttp } from "@inertiajs/vue3";
-import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, provide, ref, useTemplateRef, watch } from "vue";
 import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import IconText from "@components/text/IconText.vue";
-import { useFollowBottom } from "@shared/useFollowBottom";
 import { useFileDrop } from "@shared/useFileDrop";
-import { useKeptPlace } from "@shared/useKeptPlace";
-import { useGlidingTurns } from "../composables/useGlidingTurns";
+import { useChatScroll } from "../composables/useChatScroll";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
-import { isReactionGiven, pressReaction } from "../chatReactions";
 import { standsInChat, turnToJoin } from "../components/conversation/turnEntries";
-import { useCardPlaces } from "../composables/useCardPlaces";
+import { useChatMarks } from "../composables/useChatMarks";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
-import { useShownMessage } from "../composables/useShownMessage";
 import { useShownStarts } from "../composables/useShownStarts";
 import { useStartShow } from "../composables/useStartShow";
-import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
-import { keepPictures } from "../sentImages";
+import { useSendQueue } from "../composables/useSendQueue";
+import { useMessageEdits } from "../composables/useMessageEdits";
+import { useMessageReactions } from "../composables/useMessageReactions";
 import AgentStarts from "@domain/agents/exports/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -37,16 +34,8 @@ import { saidDraft, suggestionOf, type AutomationDraft } from "../components/aut
 import { automationFromMessage, pendingAutomationDraft } from "../openAutomation";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
-import {
-    addReaction,
-    removeReaction,
-    store as writeChatMessage,
-    update as updateMessage,
-} from "@generated/routes/chats/messages";
-import { CAUSE_HEADER, AUTOMATIC } from "@shared/automaticRequests";
-import { useDialog } from "@shared/useDialog";
 import type { AgentStartsData } from "@generated/types/agents";
-import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowPage, DockItemData } from "@generated/types/chat";
+import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the
@@ -55,39 +44,6 @@ import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowP
  */
 
 // ----------[ Types ]----------
-
-type SentMessage = {
-    key: string;
-    chat: string;
-    body: string;
-    files: File[];
-    replyTo: ChatReplyData | null;
-    revision?: number;
-    isKept?: boolean;
-};
-
-type PendingMessage = Pick<SentMessage, "chat" | "body" | "files" | "replyTo"> & {
-    isUnderReply: boolean;
-};
-
-type MessageValues = {
-    key: string;
-    revision: number;
-    body: string;
-    files: File[];
-    repliesToMessageId: string | null;
-};
-
-type RefusedMessage = {
-    sent: SentMessage;
-    reason: string | null;
-};
-
-type EditedMessage = {
-    key: string | null;
-    draft: string;
-    save: (body: string) => void;
-};
 
 type Turn = {
     entry: ChatEntryData;
@@ -130,25 +86,11 @@ const emit = defineEmits<{
 }>();
 
 const SCROLL_BUFFER = 600;
-const SERVER_FAULT = 500;
-const RETRY_DELAYS = [1000, 3000, 8000];
-const TOO_LARGE = 413;
-const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
 const REPLY_TEXT_LENGTH = 140;
 
 // ----------[ State ]----------
 
 const replyingTo = ref<ChatReplyData | null>(null);
-const pending = ref<PendingMessage | null>(null);
-const refused = shallowRef<RefusedMessage[]>([]);
-const waiting = shallowRef<SentMessage[]>([]);
-const editing = shallowRef<EditedMessage | null>(null);
-const hasNews = ref(false);
-let sending: SentMessage | null = null;
-let givenBody = "";
-let sentEntryId: string | null = null;
-let isAwaited = false;
-let retryTimer: number | null = null;
 let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -156,18 +98,42 @@ const entriesBox = useTemplateRef<HTMLElement>("entriesBox");
 const startsBlock = useTemplateRef<HTMLElement>("startsBlock");
 
 const opening = useHttp({});
-const form = useForm({
-    body: "",
-    repliesToMessageId: null as string | null,
-    files: [] as File[],
-});
-
 // ----------[ Composables ]----------
 
 const { entries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries(props);
 const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const activity = useAgentActivity(props);
+const queue = useSendQueue({
+    chatKey: () => props.conversation.key,
+    entries: () => shownEntries.value,
+    changeEntry,
+    editingKey: () => editingKey.value,
+    hasReply: () => reply.value.length > 0,
+    onSend: () => emit("send"),
+});
+const {
+    body: draftBody,
+    files: draftFiles,
+    pending,
+    refused,
+    waitingHere,
+    isProcessing,
+    send,
+    sendAgain,
+    sendUnsent,
+    dropRefused,
+    refusedMessage,
+} = queue;
+const { editingKey, isEditing, startEdit, editLast, saveChange, endEdit } = useMessageEdits({
+    chatKey: () => props.conversation.key,
+    entries: () => shownEntries.value,
+    changeEntry,
+    body: draftBody,
+    focus: focusMessageBox,
+    queue,
+});
+const { react } = useMessageReactions(() => props.conversation, changeEntry, focusMessageBox);
 
 const {
     shown: shownStarts,
@@ -187,11 +153,6 @@ const {
     isAlone: isStartAlone,
     isFading: isStartFading,
 } = useStartShow(startsToShow, () => props.conversation.key);
-const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf, {
-    followsWhenAway: false,
-});
-const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
-const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(() => props.conversation.key, scrollToMessage);
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
 
 const {
@@ -202,17 +163,28 @@ const {
     stopLooking,
     toggleCard,
     joinDone,
-} = useCardPlaces({
-    list: messageLog,
-    content: entriesBox,
-    dock: () => props.dock,
+    openMark,
+    readAgain,
+} = useChatMarks({ props, entries: () => shownEntries.value, isAtEnd, messageLog, entriesBox });
+const {
+    isFollowing,
+    followAgain,
+    standAtNewest,
+    goToNewest,
+    forgetNamed,
+    followReplyLine,
+    litId,
+    toNewestLabel,
+    fadeWhereItStands,
+} = useChatScroll({
+    chatKey: () => props.conversation.key,
+    entryWindow: () => props.entries,
     entries: () => shownEntries.value,
     isAtEnd,
-    seen: closeSeen,
-    lost: readAgain,
+    messageLog,
+    shownText: shownTextOf,
+    joinedIds,
 });
-
-const dialog = useDialog();
 
 provide(automationFromMessage, openSaidDraft);
 
@@ -222,8 +194,8 @@ const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props
 const suggestedAutomation = computed(() => {
     const choices = props.automationChoices;
 
-    return canDraftAutomation.value && choices && editing.value === null && form.files.length === 0
-        ? suggestionOf(form.body, choices)
+    return canDraftAutomation.value && choices && !isEditing.value && draftFiles.value.length === 0
+        ? suggestionOf(draftBody.value, choices)
         : null;
 });
 
@@ -275,11 +247,6 @@ const newestSubagentIds = computed(() => {
     return new Set(new Map(newest).values());
 });
 
-const toNewestLabel = computed(() =>
-    hasNews.value
-        ? translate("chat.frontend.exports.conversation.new_messages")
-        : translate("chat.frontend.exports.conversation.to_newest"),
-);
 const pendingTimeLine = computed(() => {
     if (pending.value === null) return null;
 
@@ -288,16 +255,12 @@ const pendingTimeLine = computed(() => {
     return timeLineOf(sentAt, shownEntries.value.at(-1)?.at, new Date());
 });
 
-const waitingHere = computed(() => waiting.value.filter((message) => message.chat === props.conversation.key));
 const isBlank = computed(() => shownEntries.value.length === 0 && pending.value === null && refused.value.length === 0);
-const newestViewerMessageId = computed(() => shownEntries.value.findLast((entry) => entry.isByViewer)?.id);
 const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) => type === "message")?.id);
 
 // ----------[ Watchers ]----------
 
 watch(() => props.conversation.key, openChat);
-watch(() => props.newestEntries, readOpenMark);
-watch(() => props.dock, readOpenMark);
 watch(generation, openAtNewest);
 
 watch(
@@ -305,28 +268,14 @@ watch(
     () => composer.value?.focus(),
 );
 
-watch(newestViewerMessageId, forgetPending);
-watch(() => shownEntries.value.at(-1)?.id, noteNews);
-watch(isFollowing, forgetNews);
 watch(cardGroups, joinDone, { immediate: true });
-watch([arrivedIds, () => form.processing], tellOfArrivals);
+watch([arrivedIds, isProcessing], tellOfArrivals);
 watch(isStartAlone, tellOfStartShow, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
-useKeptPlace(messageLog, {
-    rows: "[data-turn]",
-    content: () => [shownEntries.value, joinedIds.value],
-    firstKey: () => shownEntries.value[0]?.id,
-    isFollowing,
-});
-
-useDraft(() => props.conversation.key, toRef(form, "body"));
+useDraft(() => props.conversation.key, draftBody);
 onMounted(openChat);
-
-onBeforeUnmount(() => {
-    if (retryTimer !== null) window.clearTimeout(retryTimer);
-});
 
 // ----------[ Methods ]----------
 
@@ -366,264 +315,21 @@ function newestOthersIdOf(): string | undefined {
 function addFiles(files: File[]): void {
     if (!props.conversation.mayWrite) return;
 
-    form.files = [...form.files, ...files];
+    draftFiles.value = [...draftFiles.value, ...files];
     composer.value?.focus();
 }
 
 function writeMessage(): void {
-    if (editing.value !== null) return saveChange(editing.value);
+    if (saveChange()) return;
 
-    const sent: SentMessage = {
-        key: newMessageKey(),
-        chat: props.conversation.key,
-        body: form.body,
-        files: form.files,
-        replyTo: replyingTo.value,
-    };
-
-    forgetNamed(() => queueMessage(sent));
-    form.body = "";
-    form.files = [];
+    send(replyingTo.value, forgetNamed);
     replyingTo.value = null;
 
     if (isFollowing.value) void followAgain();
 }
 
-function startEdit(entry: ChatEntryData): void {
-    if (isAwaited && sending !== null && entry.id === sentEntryId) return startChange(sending);
-
-    fillBox(entry.text, null, (body) => saveEdit(entry, body));
-}
-
-function startChange({ key, body }: SentMessage): void {
-    fillBox(body, key, (changed) => changeUnsent(key, changed));
-}
-
-function fillBox(text: string, key: string | null, save: (body: string) => void): void {
-    editing.value = { key, save, draft: editing.value?.draft ?? form.body };
-    form.body = text;
-    void nextTick(() => composer.value?.focus());
-}
-
-function editLast(): void {
-    const unsent = waitingHere.value.at(-1) ?? messageOnItsWay() ?? refused.value.at(-1)?.sent;
-
-    if (unsent !== undefined) return startChange(unsent);
-
-    const last = shownEntries.value.findLast(isViewerMessage);
-
-    if (last !== undefined) startEdit(last);
-}
-
-function messageOnItsWay(): SentMessage | undefined {
-    const isHere = sending?.chat === props.conversation.key;
-
-    return sending !== null && isHere && (isAwaited || pending.value !== null) ? sending : undefined;
-}
-
-function saveChange({ save }: EditedMessage): void {
-    save(form.body);
-    endEdit();
-}
-
-function endEdit(): void {
-    form.body = editing.value?.draft ?? "";
-    editing.value = null;
-
-    if (!isAwaited) sendNext();
-}
-
-function saveEdit(entry: ChatEntryData, body: string): void {
-    const restore = (): void => changeEntry(entry.id, { text: entry.text, isEdited: entry.isEdited });
-
-    changeEntry(entry.id, { text: body, isEdited: true });
-    useForm({ body }).submit(updateMessage({ inbox: props.conversation.key, message: entry.id }), {
-        preserveScroll: true,
-        preserveState: true,
-        onError: restore,
-        onHttpException: restore,
-        onNetworkError: restore,
-    });
-}
-
-function changeUnsent(key: string, body: string): void {
-    const change = (message: SentMessage): SentMessage =>
-        message.key === key ? { ...message, body, revision: (message.revision ?? 0) + 1 } : message;
-    const refusedMessage = refused.value.find(({ sent }) => sent.key === key)?.sent;
-
-    if (waiting.value.some((message) => message.key === key)) {
-        waiting.value = waiting.value.map(change);
-        waiting.value.filter((message) => message.key === key).forEach(keep);
-    } else if (refusedMessage !== undefined) {
-        dropRefused(key);
-        queueMessage(change(refusedMessage));
-    } else if (sending !== null) {
-        sending = change(sending);
-        keep(sending);
-        showOnItsWay(sending);
-
-        if (!isAwaited) sendChanged(sending);
-    }
-}
-
-function showOnItsWay({ body }: SentMessage): void {
-    if (pending.value !== null) {
-        pending.value = { ...pending.value, body };
-
-        return;
-    }
-
-    const entry = shownEntries.value.find(({ id }) => id === sentEntryId);
-
-    if (entry !== undefined && entry.text.trim() !== body.trim()) changeEntry(entry.id, { text: body, isEdited: true });
-}
-
-function sendChanged(sent: SentMessage): void {
-    sendMessage({ ...sent, files: [] });
-}
-
-function keep(sent: SentMessage): void {
-    if (sent.files.length === 0) keepUnsent(sent);
-}
-
-function sendAgain(key: string): void {
-    const message = refused.value.find(({ sent }) => sent.key === key);
-
-    if (message === undefined) return;
-
-    dropRefused(key);
-    queueMessage(message.sent);
-}
-
-function dropRefused(key: string): void {
-    refused.value = refused.value.filter(({ sent }) => sent.key !== key);
-}
-
-function queueMessage(sent: SentMessage): void {
-    emit("send");
-
-    keep(sent);
-
-    if (isAwaited) waiting.value = [...waiting.value, sent];
-    else sendMessage(sent);
-}
-
-function sendUnsent(): void {
-    const known = new Set([sending?.key, ...waiting.value.map(({ key }) => key)]);
-
-    for (const message of unsentMessages(props.conversation.key)) {
-        if (!known.has(message.key)) queueMessage({ ...message, files: [], isKept: true });
-    }
-}
-
-function sendNext(): void {
-    const [next, ...others] = waiting.value;
-
-    if (next === undefined || next.key === editing.value?.key) return;
-
-    waiting.value = others;
-    sendMessage(next);
-}
-
-function sendMessage(sent: SentMessage, attempt = 0): void {
-    let isSettled = false;
-    let hasArrived = false;
-
-    takeOnItsWay(sent);
-    form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
-        preserveScroll: true,
-        onSuccess: () => {
-            isSettled = true;
-            hasArrived = true;
-        },
-        onError: (errors: Record<string, string>) => {
-            isSettled = true;
-            refuse(lastWordsOf(sent), Object.values(errors)[0] ?? null);
-        },
-        onHttpException: (response: { status: number }) => {
-            if (response.status < SERVER_FAULT) {
-                isSettled = true;
-                refuse(lastWordsOf(sent), response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
-            }
-
-            return false;
-        },
-        onFinish: () => {
-            if (!isSettled && attempt < RETRY_DELAYS.length) return sendLater(sent, attempt);
-
-            const last = lastWordsOf(sent);
-
-            isAwaited = false;
-
-            if (hasArrived && last.body !== sent.body) return sendChanged(last);
-            if (hasArrived) forgetUnsent(sent);
-            if (!isSettled) refuse(last, null);
-
-            sendNext();
-        },
-    });
-}
-
-function takeOnItsWay(sent: SentMessage): void {
-    if (sending?.key !== sent.key) sentEntryId = shownIdOf(sent);
-
-    sending = sent;
-    givenBody = sent.body;
-    isAwaited = true;
-    retryTimer = null;
-
-    if (sentEntryId !== null) return showOnItsWay(sent);
-
-    pending.value = {
-        chat: sent.chat,
-        body: sent.body,
-        files: sent.files,
-        replyTo: sent.replyTo,
-        isUnderReply: reply.value.length > 0,
-    };
-}
-
-function sendLater(sent: SentMessage, attempt: number): void {
-    retryTimer = window.setTimeout(() => {
-        if (editing.value?.key === sent.key) sendLater(sent, attempt);
-        else sendMessage(lastWordsOf(sent), attempt + 1);
-    }, RETRY_DELAYS[attempt]);
-}
-
-function lastWordsOf(sent: SentMessage): SentMessage {
-    return sending?.key === sent.key ? sending : sent;
-}
-
-function shownIdOf({ isKept, body }: SentMessage): string | null {
-    const last = shownEntries.value.findLast(isViewerMessage);
-
-    return isKept === true && last?.text.trim() === body.trim() ? last.id : null;
-}
-
-function isViewerMessage(entry: ChatEntryData): boolean {
-    return entry.isByViewer && entry.type === "message";
-}
-
-function valuesOf(sent: SentMessage): MessageValues {
-    return {
-        key: sent.key,
-        revision: sent.revision ?? 0,
-        body: sent.body,
-        files: sent.files,
-        repliesToMessageId: sent.replyTo?.id ?? null,
-    };
-}
-
-function refuse(sent: SentMessage, reason: string | null): void {
-    forgetUnsent(sent);
-
-    pending.value = null;
-    // Each refused message stays apart, in the order written, with its own reply and files.
-    refused.value = [...refused.value.filter((message) => message.sent.key !== sent.key), { sent, reason }];
-}
-
 function tellOfArrivals(): void {
-    if (form.processing) return;
+    if (isProcessing.value) return;
 
     const arrived = shownEntries.value.filter(({ id }) => arrivedIds.value.has(id) && !toldIds.has(id));
 
@@ -632,25 +338,13 @@ function tellOfArrivals(): void {
     if (arrived.length > 0) emit("arrive", arrived);
 }
 
-function forgetPending(): void {
-    if (pending.value === null) return;
-
-    const { files } = pending.value;
-
-    pending.value = null;
-    sentEntryId = newestViewerMessageId.value ?? null;
-    keepPictures(files, shownEntries.value.find(({ id }) => id === sentEntryId)?.attachments ?? []);
-
-    if (sending !== null && sending.body !== givenBody) showOnItsWay(sending);
-}
-
 function putBackRefused(key: string): void {
-    const message = refused.value.find(({ sent }) => sent.key === key)?.sent;
+    const message = refusedMessage(key);
 
     if (message === undefined) return;
 
-    form.body = form.body === "" ? message.body : `${form.body}\n\n${message.body}`;
-    form.files = [...form.files, ...message.files];
+    draftBody.value = draftBody.value === "" ? message.body : `${draftBody.value}\n\n${message.body}`;
+    draftFiles.value = [...draftFiles.value, ...message.files];
     replyingTo.value = replyingTo.value ?? message.replyTo;
     dropRefused(key);
     void nextTick(() => composer.value?.focus());
@@ -665,52 +359,6 @@ function stopTurn(): void {
     useForm({})
         .optimistic(() => ({ agentBar: stopping }))
         .post(bar.stop.url, { preserveScroll: true, preserveState: true });
-}
-
-function react(entry: ChatEntryData, reaction: string): void {
-    if (!props.conversation.mayWrite) return;
-
-    const message = { inbox: props.conversation.key, message: entry.id };
-    const { reactions } = entry;
-    const isGiven = isReactionGiven(reactions, reaction);
-    const restore = (): void => changeEntry(entry.id, { reactions });
-    const options = {
-        preserveScroll: true,
-        preserveState: true,
-        preserveUrl: true,
-        only: ["entries"],
-        onError: restore,
-        onHttpException: restore,
-        onNetworkError: restore,
-    };
-    changeEntry(entry.id, { reactions: pressReaction(reactions, reaction) });
-    useForm({ reaction }).submit(isGiven ? removeReaction(message) : addReaction(message), options);
-    void nextTick(() => composer.value?.focus());
-}
-
-function readAgain(entry: ChatEntryData): void {
-    router.reload({
-        only: ["entries"],
-        data: { entries: `around:${entry.position}` },
-        preserveUrl: true,
-        preserveErrors: true,
-    });
-}
-
-/** Closes the docked card of a record whose end the reader has seen in the chat. */
-function closeSeen({ close }: DockItemData): void {
-    if (!props.conversation.mayWrite || close.href === null) return;
-
-    router.visit(close.href, {
-        method: close.method,
-        only: ["dock"],
-        headers: { [CAUSE_HEADER]: AUTOMATIC },
-        async: true,
-        showProgress: false,
-        preserveScroll: true,
-        preserveState: true,
-        preserveUrl: true,
-    });
 }
 
 function replyTo(entry: ChatEntryData): void {
@@ -767,7 +415,7 @@ function addQuote(text: string): void {
         .split("\n")
         .map((line) => `> ${line}`)
         .join("\n");
-    form.body = form.body === "" ? `${quoted}\n\n` : `${form.body}\n\n${quoted}\n\n`;
+    draftBody.value = draftBody.value === "" ? `${quoted}\n\n` : `${draftBody.value}\n\n${quoted}\n\n`;
     void nextTick(() => composer.value?.focus());
 }
 
@@ -783,29 +431,6 @@ function isNewSpeaker(
     if (!isOthersMessage(entry)) return false;
 
     return previousSpeaker === undefined ? hasSeveralOthers : previousSpeaker.actorId !== entry.actorId;
-}
-
-function openMark(id: string): void {
-    const found = shownEntries.value.find((entry) => entry.id === id);
-
-    if (!found) return;
-
-    if (found.href !== null) {
-        router.visit(found.href, { preserveScroll: true, preserveState: true });
-
-        return;
-    }
-
-    const markOf = () => shownEntries.value.find((entry) => entry.id === id) ?? found;
-
-    dialog.open(
-        { ...props.conversation.markDialog, recordId: id },
-        { title: found.text, props: () => ({ mark: markOf() }) },
-    );
-}
-
-function readOpenMark(): void {
-    if (dialog.opened.value?.reference.key === props.conversation.markDialog.key) dialog.reload();
 }
 
 function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEntryData): boolean {
@@ -824,15 +449,6 @@ function isReplyTo(previousMessage: ChatEntryData | undefined, entry: ChatEntryD
 function landsAnew({ id, subagentMessage }: ChatEntryData): boolean {
     // A subagent that starts has a moment of its own.
     return arrivedIds.value.has(id) && !writtenIds.value.has(id) && subagentMessage?.type !== "job";
-}
-
-function fadeWhereItStands(line: Element): void {
-    if (!(line instanceof HTMLElement)) return;
-
-    const isWrittenOut = line.querySelector("[data-chat-reply]") !== null;
-
-    line.hidden = isWrittenOut;
-    line.style.top = `${positionBefore(line)}px`;
 }
 
 function spaceBelow(index: number): string {
@@ -854,65 +470,6 @@ async function openAtNewest(): Promise<void> {
     await nextTick();
     standAtNewest();
     startLooking();
-}
-
-function standAtNewest(): void {
-    if (showNamed()) return;
-
-    const firstUnreadKey = props.entries.firstUnreadKey;
-    const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
-
-    standAt(
-        firstUnread === null || props.entries.isAtEnd ? (messageLog.value?.scrollHeight ?? 0) : firstUnread.offsetTop,
-    );
-}
-
-function followReplyLine(event: MouseEvent): void {
-    const line = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-chat-reply-to]");
-
-    if (line === null) return;
-
-    const id = line.hash.slice("#message-".length);
-
-    event.preventDefault();
-
-    showMessage(id);
-}
-
-/** Keeps that something came in below while the reader stands higher up; a newest entry that went is no news. */
-function noteNews(_: string | undefined, before: string | undefined): void {
-    const isAdded = shownEntries.value.some(({ id }) => id === before);
-
-    hasNews.value ||= isAdded && !isFollowing.value;
-}
-
-function forgetNews(): void {
-    hasNews.value = false;
-}
-
-function goToNewest(): void {
-    forgetNamed(() => {
-        if (isAtEnd.value) return void followAgain();
-
-        router.reload({
-            only: ["entries"],
-            reset: ["entries"],
-            preserveUrl: true,
-            onSuccess: () => void followAgain(),
-        });
-    });
-}
-
-function scrollToMessage(id: string): boolean {
-    const message = document.getElementById(`message-${id}`);
-
-    if (message === null) return false;
-
-    message.scrollIntoView({ block: "center" });
-    standAt(messageLog.value?.scrollTop ?? 0);
-    message.focus({ preventScroll: true });
-
-    return true;
 }
 
 function isLit(turn: Turn): boolean {
@@ -944,7 +501,8 @@ defineExpose({
     >
         <template v-if="isFileAbove">
             <div
-                class="pointer-events-none absolute inset-2 z-(--z-strip) flex items-center justify-center rounded-field border-2 border-dashed border-border-2 bg-bg/85"
+                class="pointer-events-none absolute inset-2 z-(--z-strip) flex items-center
+                    justify-center rounded-field border-2 border-dashed border-border-2 bg-bg/85"
                 data-file-drop
             >
                 <IconText icon="file" :text="translate('chat.frontend.exports.conversation.drop_files')" />
@@ -1077,7 +635,8 @@ defineExpose({
         </div>
         <template v-if="startShown">
             <div
-                class="absolute inset-0 flex items-center justify-center px-[clamp(12px,4%,24px)] transition-opacity duration-[600ms]"
+                class="absolute inset-0 flex items-center justify-center px-[clamp(12px,4%,24px)]
+                    transition-opacity duration-[600ms]"
                 :class="isStartFading ? 'pointer-events-none opacity-0' : 'opacity-100'"
                 data-chat-start-show
             >
@@ -1113,15 +672,15 @@ defineExpose({
                 />
                 <ChatComposer
                     ref="composer"
-                    v-model="form.body"
-                    v-model:files="form.files"
+                    v-model="draftBody"
+                    v-model:files="draftFiles"
                     :placeholder="conversation.composerPlaceholder"
                     :send-label="conversation.sendLabel"
                     :is-sending="false"
                     :reply-to="replyingTo"
                     :stop="agentBar.stop"
                     @send="writeMessage"
-                    :is-editing="editing !== null"
+                    :is-editing="isEditing"
                     @cancel-reply="replyingTo = null"
                     @cancel-edit="endEdit"
                     @edit-last="editLast"

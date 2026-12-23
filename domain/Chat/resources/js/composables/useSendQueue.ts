@@ -1,0 +1,319 @@
+import { useForm } from "@inertiajs/vue3";
+import { computed, onBeforeUnmount, ref, shallowRef, toRef, watch } from "vue";
+import { translate } from "@shared/translate";
+import { store as writeChatMessage } from "@generated/routes/chats/messages";
+import type { ChatEntryData, ChatReplyData } from "@generated/types/chat";
+import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
+import { keepPictures } from "../sentImages";
+
+type SentMessage = {
+    key: string;
+    chat: string;
+    body: string;
+    files: File[];
+    replyTo: ChatReplyData | null;
+    revision?: number;
+    isKept?: boolean;
+};
+
+type PendingMessage = Pick<SentMessage, "chat" | "body" | "files" | "replyTo"> & {
+    isUnderReply: boolean;
+};
+
+type MessageValues = {
+    key: string;
+    revision: number;
+    body: string;
+    files: File[];
+    repliesToMessageId: string | null;
+};
+
+type RefusedMessage = {
+    sent: SentMessage;
+    reason: string | null;
+};
+
+type SendQueueOptions = {
+    chatKey: () => string;
+    entries: () => readonly ChatEntryData[];
+    changeEntry: (id: string, changes: Partial<ChatEntryData>) => void;
+    editingKey: () => string | null | undefined;
+    hasReply: () => boolean;
+    onSend: () => void;
+};
+
+const SERVER_FAULT = 500;
+const RETRY_DELAYS = [1000, 3000, 8000];
+const TOO_LARGE = 413;
+const TOO_LARGE_REASON = translate("chat.frontend.exports.conversation.too_large");
+
+/** Sends one message at a time and keeps the key and revision across retries and reloads. */
+export function useSendQueue({ chatKey, entries, changeEntry, editingKey, hasReply, onSend }: SendQueueOptions) {
+    const form = useForm({
+        body: "",
+        repliesToMessageId: null as string | null,
+        files: [] as File[],
+    });
+    const body = toRef(form, "body");
+    const files = toRef(form, "files");
+    const pending = ref<PendingMessage | null>(null);
+    const refused = shallowRef<RefusedMessage[]>([]);
+    const waiting = shallowRef<SentMessage[]>([]);
+    const waitingHere = computed(() => waiting.value.filter((message) => message.chat === chatKey()));
+    const isProcessing = computed(() => form.processing);
+    const newestViewerMessageId = computed(() => entries().findLast((entry) => entry.isByViewer)?.id);
+    let sending: SentMessage | null = null;
+    let givenBody = "";
+    let sentEntryId: string | null = null;
+    let isAwaited = false;
+    let retryTimer: number | null = null;
+
+    watch(newestViewerMessageId, forgetPending);
+    onBeforeUnmount(() => {
+        if (retryTimer !== null) window.clearTimeout(retryTimer);
+    });
+
+    function send(replyTo: ChatReplyData | null, beforeSend: (send: () => void) => void): void {
+        const sent: SentMessage = {
+            key: newMessageKey(),
+            chat: chatKey(),
+            body: body.value,
+            files: files.value,
+            replyTo,
+        };
+
+        beforeSend(() => queueMessage(sent));
+        body.value = "";
+        files.value = [];
+    }
+
+    function resume(): void {
+        if (!isAwaited) sendNext();
+    }
+
+    function sendingEntry(id: string): SentMessage | undefined {
+        return isAwaited && sending !== null && id === sentEntryId ? sending : undefined;
+    }
+
+    function lastUnsent(): SentMessage | undefined {
+        return waitingHere.value.at(-1) ?? messageOnItsWay() ?? refused.value.at(-1)?.sent;
+    }
+
+    function refusedMessage(key: string): SentMessage | undefined {
+        return refused.value.find(({ sent }) => sent.key === key)?.sent;
+    }
+
+    function messageOnItsWay(): SentMessage | undefined {
+        const isHere = sending?.chat === chatKey();
+
+        return sending !== null && isHere && (isAwaited || pending.value !== null) ? sending : undefined;
+    }
+
+    function changeUnsent(key: string, body: string): void {
+        const change = (message: SentMessage): SentMessage =>
+            message.key === key ? { ...message, body, revision: (message.revision ?? 0) + 1 } : message;
+        const denied = refusedMessage(key);
+
+        if (waiting.value.some((message) => message.key === key)) {
+            waiting.value = waiting.value.map(change);
+            waiting.value.filter((message) => message.key === key).forEach(keep);
+        } else if (denied !== undefined) {
+            dropRefused(key);
+            queueMessage(change(denied));
+        } else if (sending !== null) {
+            sending = change(sending);
+            keep(sending);
+            showOnItsWay(sending);
+
+            if (!isAwaited) sendChanged(sending);
+        }
+    }
+
+    function showOnItsWay({ body }: SentMessage): void {
+        if (pending.value !== null) {
+            pending.value = { ...pending.value, body };
+
+            return;
+        }
+
+        const entry = entries().find(({ id }) => id === sentEntryId);
+
+        if (entry !== undefined && entry.text.trim() !== body.trim()) {
+            changeEntry(entry.id, { text: body, isEdited: true });
+        }
+    }
+
+    function sendChanged(sent: SentMessage): void {
+        sendMessage({ ...sent, files: [] });
+    }
+
+    function keep(sent: SentMessage): void {
+        if (sent.files.length === 0) keepUnsent(sent);
+    }
+
+    function sendAgain(key: string): void {
+        const message = refused.value.find(({ sent }) => sent.key === key);
+
+        if (message === undefined) return;
+
+        dropRefused(key);
+        queueMessage(message.sent);
+    }
+
+    function dropRefused(key: string): void {
+        refused.value = refused.value.filter(({ sent }) => sent.key !== key);
+    }
+
+    function queueMessage(sent: SentMessage): void {
+        onSend();
+
+        keep(sent);
+
+        if (isAwaited) waiting.value = [...waiting.value, sent];
+        else sendMessage(sent);
+    }
+
+    function sendUnsent(): void {
+        const known = new Set([sending?.key, ...waiting.value.map(({ key }) => key)]);
+
+        for (const message of unsentMessages(chatKey())) {
+            if (!known.has(message.key)) queueMessage({ ...message, files: [], isKept: true });
+        }
+    }
+
+    function sendNext(): void {
+        const [next, ...others] = waiting.value;
+
+        if (next === undefined || next.key === editingKey()) return;
+
+        waiting.value = others;
+        sendMessage(next);
+    }
+
+    function sendMessage(sent: SentMessage, attempt = 0): void {
+        let isSettled = false;
+        let hasArrived = false;
+
+        takeOnItsWay(sent);
+        form.transform(() => valuesOf(sent)).submit(writeChatMessage(sent.chat), {
+            preserveScroll: true,
+            onSuccess: () => {
+                isSettled = true;
+                hasArrived = true;
+            },
+            onError: (errors: Record<string, string>) => {
+                isSettled = true;
+                refuse(lastWordsOf(sent), Object.values(errors)[0] ?? null);
+            },
+            onHttpException: (response: { status: number }) => {
+                if (response.status < SERVER_FAULT) {
+                    isSettled = true;
+                    refuse(lastWordsOf(sent), response.status === TOO_LARGE ? TOO_LARGE_REASON : null);
+                }
+
+                return false;
+            },
+            onFinish: () => {
+                if (!isSettled && attempt < RETRY_DELAYS.length) return sendLater(sent, attempt);
+
+                const last = lastWordsOf(sent);
+
+                isAwaited = false;
+
+                if (hasArrived && last.body !== sent.body) return sendChanged(last);
+                if (hasArrived) forgetUnsent(sent);
+                if (!isSettled) refuse(last, null);
+
+                sendNext();
+            },
+        });
+    }
+
+    function takeOnItsWay(sent: SentMessage): void {
+        if (sending?.key !== sent.key) sentEntryId = shownIdOf(sent);
+
+        sending = sent;
+        givenBody = sent.body;
+        isAwaited = true;
+        retryTimer = null;
+
+        if (sentEntryId !== null) return showOnItsWay(sent);
+
+        pending.value = {
+            chat: sent.chat,
+            body: sent.body,
+            files: sent.files,
+            replyTo: sent.replyTo,
+            isUnderReply: hasReply(),
+        };
+    }
+
+    function sendLater(sent: SentMessage, attempt: number): void {
+        retryTimer = window.setTimeout(() => {
+            if (editingKey() === sent.key) sendLater(sent, attempt);
+            else sendMessage(lastWordsOf(sent), attempt + 1);
+        }, RETRY_DELAYS[attempt]);
+    }
+
+    function lastWordsOf(sent: SentMessage): SentMessage {
+        return sending?.key === sent.key ? sending : sent;
+    }
+
+    function shownIdOf({ isKept, body }: SentMessage): string | null {
+        const last = entries().findLast(isViewerMessage);
+
+        return isKept === true && last?.text.trim() === body.trim() ? last.id : null;
+    }
+
+    function isViewerMessage(entry: ChatEntryData): boolean {
+        return entry.isByViewer && entry.type === "message";
+    }
+
+    function valuesOf(sent: SentMessage): MessageValues {
+        return {
+            key: sent.key,
+            revision: sent.revision ?? 0,
+            body: sent.body,
+            files: sent.files,
+            repliesToMessageId: sent.replyTo?.id ?? null,
+        };
+    }
+
+    function refuse(sent: SentMessage, reason: string | null): void {
+        forgetUnsent(sent);
+
+        pending.value = null;
+        // Each refused message stays apart, in the order written, with its own reply and files.
+        refused.value = [...refused.value.filter((message) => message.sent.key !== sent.key), { sent, reason }];
+    }
+
+    function forgetPending(): void {
+        if (pending.value === null) return;
+
+        const { files } = pending.value;
+
+        pending.value = null;
+        sentEntryId = newestViewerMessageId.value ?? null;
+        keepPictures(files, entries().find(({ id }) => id === sentEntryId)?.attachments ?? []);
+
+        if (sending !== null && sending.body !== givenBody) showOnItsWay(sending);
+    }
+
+    return {
+        body,
+        files,
+        pending,
+        refused,
+        waitingHere,
+        isProcessing,
+        send,
+        sendAgain,
+        sendUnsent,
+        dropRefused,
+        refusedMessage,
+        sendingEntry,
+        lastUnsent,
+        changeUnsent,
+        resume,
+    };
+}

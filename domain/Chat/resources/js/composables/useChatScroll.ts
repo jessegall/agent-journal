@@ -1,0 +1,121 @@
+import { router } from "@inertiajs/vue3";
+import { computed, ref, watch, type Ref } from "vue";
+import { translate } from "@shared/translate";
+import { useFollowBottom } from "@shared/useFollowBottom";
+import { useKeptPlace } from "@shared/useKeptPlace";
+import type { ChatEntryData, ChatEntryListData } from "@generated/types/chat";
+import { useGlidingTurns } from "./useGlidingTurns";
+import { useShownMessage } from "./useShownMessage";
+
+type ChatScrollOptions = {
+    chatKey: () => string;
+    entryWindow: () => ChatEntryListData;
+    entries: () => readonly ChatEntryData[];
+    isAtEnd: Ref<boolean>;
+    messageLog: Ref<HTMLElement | null>;
+    shownText: () => string;
+    joinedIds: Ref<ReadonlySet<string>>;
+};
+
+/** Keeps the reader at the chosen message or follows newer turns at the bottom of the chat. */
+export function useChatScroll(options: ChatScrollOptions) {
+    const { chatKey, entryWindow, entries, isAtEnd, messageLog, shownText, joinedIds } = options;
+    const hasNews = ref(false);
+    const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownText, { followsWhenAway: false });
+    const { positionBefore } = useGlidingTurns(messageLog, shownText);
+    const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(chatKey, scrollToMessage);
+
+    const toNewestLabel = computed(() =>
+        hasNews.value
+            ? translate("chat.frontend.exports.conversation.new_messages")
+            : translate("chat.frontend.exports.conversation.to_newest"),
+    );
+
+    watch(() => entries().at(-1)?.id, noteNews);
+    watch(isFollowing, forgetNews);
+
+    useKeptPlace(messageLog, {
+        rows: "[data-turn]",
+        content: () => [entries(), joinedIds.value],
+        firstKey: () => entries()[0]?.id,
+        isFollowing,
+    });
+
+    function standAtNewest(): void {
+        if (showNamed()) return;
+
+        const { firstUnreadKey, isAtEnd: loadedAtEnd } = entryWindow();
+        const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
+
+        standAt(firstUnread === null || loadedAtEnd ? (messageLog.value?.scrollHeight ?? 0) : firstUnread.offsetTop);
+    }
+
+    function followReplyLine(event: MouseEvent): void {
+        const line = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-chat-reply-to]");
+
+        if (line === null) return;
+
+        const id = line.hash.slice("#message-".length);
+
+        event.preventDefault();
+
+        showMessage(id);
+    }
+
+    /** Keeps that something came in below while the reader stands higher up; a newest entry that went is no news. */
+    function noteNews(_: string | undefined, before: string | undefined): void {
+        const isAdded = entries().some(({ id }) => id === before);
+
+        hasNews.value ||= isAdded && !isFollowing.value;
+    }
+
+    function forgetNews(): void {
+        hasNews.value = false;
+    }
+
+    function goToNewest(): void {
+        forgetNamed(() => {
+            if (isAtEnd.value) return void followAgain();
+
+            router.reload({
+                only: ["entries"],
+                reset: ["entries"],
+                preserveUrl: true,
+                onSuccess: () => void followAgain(),
+            });
+        });
+    }
+
+    function scrollToMessage(id: string): boolean {
+        const message = document.getElementById(`message-${id}`);
+
+        if (message === null) return false;
+
+        message.scrollIntoView({ block: "center" });
+        standAt(messageLog.value?.scrollTop ?? 0);
+        message.focus({ preventScroll: true });
+
+        return true;
+    }
+
+    function fadeWhereItStands(line: Element): void {
+        if (!(line instanceof HTMLElement)) return;
+
+        const isWrittenOut = line.querySelector("[data-chat-reply]") !== null;
+
+        line.hidden = isWrittenOut;
+        line.style.top = `${positionBefore(line)}px`;
+    }
+
+    return {
+        isFollowing,
+        followAgain,
+        standAtNewest,
+        goToNewest,
+        forgetNamed,
+        followReplyLine,
+        litId,
+        toNewestLabel,
+        fadeWhereItStands,
+    };
+}
