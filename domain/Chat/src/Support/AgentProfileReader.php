@@ -79,7 +79,13 @@ final readonly class AgentProfileReader
             ->flatMap($this->images->findById(...))
             ->map(static fn (ToolkitImageContract $image): string => $image->name);
 
-        return [...$image, ...self::countOf(__('chat.agent_profile.addresses'), $profile->addressLabels())];
+        $addresses = $profile->addressLabels();
+
+        if ($addresses === []) {
+            return [...$image];
+        }
+
+        return [...$image, self::countOf(__('chat.agent_profile.addresses'), $addresses)];
     }
 
     /**
@@ -95,24 +101,26 @@ final readonly class AgentProfileReader
         foreach ($this->journal->extensions()->implementing(ProfileGrant::class)->all() as $grant) {
             $chosen = $profile->grantsOf($grant->attribute(GrantKey::class)->key);
 
-            $facts = [...$facts, ...self::countOf($grant->make()->label(), $chosen)];
+            if ($chosen !== []) {
+                $facts[] = self::countOf($grant->make()->label(), $chosen);
+            }
         }
 
         return $facts;
     }
 
     /**
-     * The label with how many there are; none for an empty list.
+     * The label with how many there are.
      *
      * @param  string  $label
      * @param  list<string>  $values
-     * @return Option<string>
+     * @return string
      */
-    private static function countOf(string $label, array $values): Option
+    private static function countOf(string $label, array $values): string
     {
-        return Option::when($values !== [], static fn (): string => __('chat.agent_profile.count', [
+        return __('chat.agent_profile.count', [
             'label' => $label,
             'count' => count($values),
-        ]));
+        ]);
     }
 }

@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Drivers\Claude\TerminalDriver;
-use App\Engine\Drivers\Contracts\Driver;
 use Domain\Chat\Support\AgentProfileReader;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
@@ -28,7 +27,9 @@ final class AgentProfileReaderTest extends EngineTestCase
 
     public function test_a_profile_shows_its_name_its_page_and_what_it_gives_the_agent(): void
     {
-        $agent = $this->agentOnFullProfile(StreamJsonDriver::class);
+        $this->actor();
+
+        $agent = $this->agentOnFullProfile($this->keptAccountId());
 
         $profile = $this->domain(AgentProfileReader::class)->profileOf($agent);
 
@@ -39,7 +40,9 @@ final class AgentProfileReaderTest extends EngineTestCase
 
     public function test_an_agent_on_the_users_own_machine_gets_no_image_and_no_addresses_from_its_profile(): void
     {
-        $agent = $this->agentOnFullProfile(TerminalDriver::class);
+        $this->actor();
+
+        $agent = $this->agentOnFullProfile($this->accountId());
 
         $profile = $this->domain(AgentProfileReader::class)->profileOf($agent);
 
@@ -50,7 +53,7 @@ final class AgentProfileReaderTest extends EngineTestCase
     {
         $this->actor();
 
-        $profile = $this->domain(AgentProfileReader::class)->profileOf($this->agentOn(StreamJsonDriver::class));
+        $profile = $this->domain(AgentProfileReader::class)->profileOf($this->agentOn($this->accountId()));
 
         $this->assertSame(__('chat.agent_profile.none'), $profile->name);
         $this->assertTrue($profile->line->isEmpty());
@@ -58,17 +61,13 @@ final class AgentProfileReaderTest extends EngineTestCase
     }
 
     /**
-     * An agent on a profile with an image, an address and a secret.
-     *
-     * @param  class-string<Driver>  $driver
-     * @return AgentContract
+     * An agent of the account on a profile with an image, an address and a secret.
      */
-    private function agentOnFullProfile(string $driver): AgentContract
+    private function agentOnFullProfile(string $accountId): AgentContract
     {
         $this->fakeSecrets();
-        $this->actor();
 
-        $agent = $this->agentOn($driver);
+        $agent = $this->agentOn($accountId);
 
         $profile = $this->profile([
             'name' => 'Server keeper',
@@ -85,16 +84,21 @@ final class AgentProfileReaderTest extends EngineTestCase
     }
 
     /**
-     * An agent that runs on the driver.
-     *
-     * @param  class-string<Driver>  $driver
-     * @return AgentContract
+     * An agent that runs on the account.
      */
-    private function agentOn(string $driver): AgentContract
+    private function agentOn(string $accountId): AgentContract
     {
         return $this->dispatch(new CreateAgentCommand(
-            $this->accountId(),
-            CreateAgentData::new(driver: $driver, model: 'haiku', effort: 'low', name: 'Ada'),
+            $accountId,
+            CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
         ));
+    }
+
+    /**
+     * An account whose sign-in the journal keeps, so its agents work in a container.
+     */
+    private function keptAccountId(): string
+    {
+        return $this->heldAccount(new ClaudeAccountProvider(), 'Claude');
     }
 }
