@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
@@ -206,10 +207,14 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
-     * Adds the actor to the inbox's members.
+     * Adds the actor to the inbox's members; the journal itself is refused.
      */
     public function addMember(Actor $actor, InboxAccess $access = InboxAccess::Full): void
     {
+        if (JournalActor::hasId($actor->actorId())) {
+            throw InboxRefused::journalIsNoMember();
+        }
+
         $this->assertNotMember($actor);
         $this->createMember($actor, $access);
         $this->raise(new InboxMemberAdded($this->id, $actor->actorId()));

@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Messages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\MessageBatch;
@@ -74,8 +75,10 @@ final readonly class MessageTextWriter
         $names = $this->names->namesOf($writerIds);
         $agentIds = Agent::query()->forActorIds($writerIds)->pluck('actor_id')->all();
 
-        foreach (array_diff($writerIds, $agentIds) as $userId) {
-            $names[$userId] = __('agents.messages.text.user', ['name' => $names[$userId]]);
+        foreach (array_diff($writerIds, $agentIds) as $writerId) {
+            $label = JournalActor::hasId($writerId) ? 'agents.messages.text.journal' : 'agents.messages.text.user';
+
+            $names[$writerId] = __($label, ['name' => $names[$writerId]]);
         }
 
         $texts = $messages->map(static function (MessageContract $message) use ($names, $files, $subject): string {

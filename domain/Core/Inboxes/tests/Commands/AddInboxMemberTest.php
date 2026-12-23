@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
+use App\Engine\Actors\JournalActor;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Core\Inboxes\Exceptions\InboxRefused;
@@ -44,6 +45,17 @@ final class AddInboxMemberTest extends EngineTestCase
         $this->assertThrows(
             fn () => $this->dispatch(new AddInboxMemberCommand($inbox->id, $member->actorId())),
             InboxRefused::class,
+        );
+    }
+
+    public function test_the_journal_itself_is_no_member_of_an_inbox(): void
+    {
+        $inbox = $this->inboxWith();
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new AddInboxMemberCommand($inbox->id, JournalActor::ID)),
+            InboxRefused::class,
+            __('inboxes.inbox_refused.journal_is_no_member'),
         );
     }
 }

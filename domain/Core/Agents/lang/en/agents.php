@@ -180,6 +180,7 @@ return [
     'messages.text.quote' => '> In answer to message::message: :start',
     'messages.text.changed' => 'changed since you may have read it',
     'messages.text.for_your_user' => 'This answers you. What you write now goes to your user: tell them what came back. For the agent itself, such as an answer to its question, use messages_create.',
+    'messages.text.journal' => ':name, an automatic message no user wrote',
     'messages.text.user' => ':name, your user',
 
     // ----------[ Model ]----------

@@ -6,6 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Exceptions\ActorMissing;
+use App\Engine\Actors\Exceptions\ActorRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -49,6 +50,10 @@ final readonly class CurrentActor implements Contracts\CurrentActor
     #[Override]
     public function actAs(Actor $actor): void
     {
+        if (JournalActor::hasId($actor->actorId())) {
+            throw ActorRefused::journalSignedIn();
+        }
+
         $this->context->addHidden(self::ACTOR_ID, $actor->actorId());
     }
 

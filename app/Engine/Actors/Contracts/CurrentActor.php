@@ -25,7 +25,7 @@ interface CurrentActor
     public function acting(): Option;
 
     /**
-     * Acts as the actor given from now on, as a test or a sign-in does.
+     * Acts as the actor given from now on, as a test or a sign-in does; refused for the journal itself.
      */
     public function actAs(Actor $actor): void;
 

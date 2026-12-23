@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\States;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Options\None;
 use App\Engine\States\Models\ActorFrame;
@@ -161,6 +162,53 @@ final class MessagesStateTest extends EngineTestCase
         $this->asActor($fellow, fn () => $this->inboxes()->send($this->inboxId, self::SECOND_TEXT, $questionId));
 
         Queue::assertPushed(ReplyToMessage::class, 2);
+    }
+
+    public function test_a_message_of_the_journal_wakes_every_agent_once_and_their_answers_wake_nobody(): void
+    {
+        $fellow = $this->agentActor();
+
+        $this->dispatch(new AddInboxMemberCommand($this->inboxId, $fellow->actorId()));
+
+        $messageId = $this->asActor(JournalActor::ID, fn (): string => $this->write($this->inboxId));
+
+        $this->assertReplyQueued($this->agent, $messageId);
+        $this->assertReplyQueued($fellow, $messageId);
+
+        foreach ([$this->agent, $fellow] as $agent) {
+            $this->asActor($agent, fn () => $this->inboxes()->send($this->inboxId, self::SECOND_TEXT, $messageId));
+        }
+
+        Queue::assertPushed(ReplyToMessage::class, 2);
+        Queue::assertNotPushed(ReplyToNotice::class);
+        $this->assertFalse(ActorFrame::query()->forActor(JournalActor::ID)->exists());
+    }
+
+    public function test_an_agent_answers_a_message_of_the_journal_in_its_chat(): void
+    {
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
+        );
+
+        $inboxId = $this->inboxes()->create(label: 'Talk', members: [$this->actor(), $agent])->id;
+        $messageId = $this->asActor(JournalActor::ID, fn (): string => $this->write($inboxId, self::QUESTION));
+
+        $this->assertReplyQueued($agent, $messageId);
+
+        $prompt = $this->app->make(MessageTextWriter::class)->textsOf($inboxId, [$messageId], $agent)->text;
+
+        $this->app->instance(DriverLauncher::class, $this->driverShowing(self::RECORDING, self::QUESTION, $prompt));
+
+        $this->letRepliesRun();
+
+        $this->app->call([new ReplyToMessage($agent->actorId(), $inboxId, $messageId), 'handle']);
+
+        $replies = $this->messagesWrittenBy($inboxId, $agent->actorId());
+
+        $this->assertSame(['apple'], array_column($replies, 'body'));
     }
 
     public function test_an_answer_to_a_requested_reply_wakes_only_the_agent_that_asked(): void

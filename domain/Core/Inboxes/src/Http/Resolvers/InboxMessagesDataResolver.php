@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use App\Http\Data\ScrollListData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -42,29 +41,24 @@ final readonly class InboxMessagesDataResolver implements PageResolver
     public function resolve(): ScrollListData
     {
         $inbox = $this->request->record();
-        $memberIds = $inbox->memberActorIds();
-        $authorNames = $this->names->namesOf($memberIds);
+        $messages = $inbox->newestMessages()->simplePaginate(self::PAGE_LIMIT, pageName: self::PAGE_NAME);
+        $authorNames = $this->names->namesOfOwners($messages->getCollection());
+        $lines = $messages->through(self::lineOf(?, $authorNames));
 
-        $page = $inbox->newestMessages()
-            ->simplePaginate(self::PAGE_LIMIT, pageName: self::PAGE_NAME)
-            ->through(self::lineOf(?, $authorNames));
-
-        return ScrollListData::ofPage(__('inboxes.inbox_messages.title'), $page);
+        return ScrollListData::ofPage(__('inboxes.inbox_messages.title'), $lines);
     }
 
     /**
      * The message as a line of its inbox's reader: its text, noted with its author and number.
      *
      * @param  Message  $message
-     * @param  array<string, string>  $authorNames  the names of the members who write, by actor id
+     * @param  array<string, string>  $authorNames  the names of who wrote the messages, by actor id
      * @return ReaderLineData
      */
     private static function lineOf(Message $message, array $authorNames): ReaderLineData
     {
-        $author = Option::fromArraysValue($authorNames, $message->actor_id)->getOrElse($message->actor_id);
-
         $note = __('inboxes.inbox_messages.line_note', [
-            'author' => $author,
+            'author' => $authorNames[$message->actor_id],
             'number' => $message->number,
         ]);
 

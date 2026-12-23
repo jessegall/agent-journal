@@ -56,6 +56,7 @@ return [
     // ----------[ Inbox Refused ]----------
 
     'inbox_refused.already_member' => ':actor_id is already a member of inbox :inbox_id.',
+    'inbox_refused.journal_is_no_member' => 'The journal cannot be a member of an inbox. Name a user or an agent.',
     'inbox_refused.message_to_oneself' => 'You cannot send a message to yourself. Name somebody else, or an inbox.',
     'inbox_refused.not_member' => ':actor_id is not a member of inbox :inbox_id.',
     'inbox_refused.upload_shared' => 'File :upload_id is already shared.',

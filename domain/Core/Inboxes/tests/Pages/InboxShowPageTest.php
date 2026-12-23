@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Pages;
 
+use App\Engine\Actors\JournalActor;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -48,6 +49,17 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('messages.items.0.note', str_starts_with(?, 'Tester')));
 
         $this->assertDatabaseCount('message_readers', 0);
+    }
+
+    public function test_a_message_of_the_journal_shows_its_name_though_it_is_no_member(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(label: 'Team', members: [$this->actor()]);
+
+        $this->asActor(JournalActor::ID, static fn () => $inboxes->send($inbox->id, 'A release is out.'));
+
+        $this->get("/inboxes/{$inbox->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('messages.items.0.note', str_starts_with(?, 'Journal')));
     }
 
     public function test_scrolling_down_reads_the_next_page_of_older_messages(): void

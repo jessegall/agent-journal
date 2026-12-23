@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -59,6 +61,7 @@ final readonly class ChatEntryReader
         private LinkReader $links,
         private SubagentTalkReader $talks,
         private RecordMomentRegistry $moments,
+        private ActorNameReader $names,
     ) {}
 
     /**
@@ -218,14 +221,17 @@ final readonly class ChatEntryReader
     }
 
     /**
-     * The author each actor shows as: an agent by its name and driver's mark, a user by their name.
+     * The author each actor shows as: an agent by its name and driver's mark, a user by their name, the journal as
+     * itself, and who is gone since by the name it had.
      *
      * @param  list<string>  $actorIds
      * @return array<string, ChatAuthorData>
      */
     private function authorsOf(array $actorIds): array
     {
-        $authors = [];
+        $authors = array_map(ChatAuthorData::ofFormerActor(...), $this->names->namesOf($actorIds));
+
+        $authors[JournalActor::ID] = ChatAuthorData::journal();
 
         foreach (User::query()->findMany($actorIds) as $user) {
             $authors[$user->actorId()] = ChatAuthorData::ofUser($user->name);
