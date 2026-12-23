@@ -22,6 +22,7 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHandedOut;
+use Domain\Tasks\Events\TaskNewsReported;
 use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Models\Task;
 use Generator;
@@ -136,6 +137,20 @@ final class TasksRootState extends ActorState
     public function onTaskEnded(TaskEnded $event): Generator
     {
         if ($this->isHolder($event->holderId)) {
+            yield from $this->startUnlessFollowed(NextTaskState::class);
+        }
+    }
+
+    /**
+     * Starts the notice state for a task assigned, returned or moved for this actor.
+     *
+     * @param  TaskNewsReported  $event
+     * @return Generator<mixed, StartWithHook>
+     */
+    #[ForActor('holderId')]
+    public function onTaskNewsReported(TaskNewsReported $event): Generator
+    {
+        if ($event->holderId === $this->actorId) {
             yield from $this->startUnlessFollowed(NextTaskState::class);
         }
     }

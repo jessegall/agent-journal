@@ -17,8 +17,8 @@ use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Jobs\LinkMessagesToTask;
 use Domain\Tasks\Jobs\LinkTaskToInbox;
 use Domain\Tasks\Jobs\MarkNewTask;
+use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Jobs\TaskMentionLinker;
-use Domain\Tasks\Jobs\TellHolder;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskProjects;
 use Domain\Tasks\Support\TaskReceivers;
@@ -62,7 +62,7 @@ final readonly class CreateTaskHandler extends CommandHandler
         yield new MarkNewTask($task->id, $this->run->origin());
 
         foreach ($holder as $receiver) {
-            yield new TellHolder($task->id, $receiver->actorId(), $actor->actorId(), TaskNews::Given);
+            yield new NotifyTaskChange($task->id, $receiver->actorId(), $actor->actorId(), TaskNews::Given);
         }
 
         return $task;
