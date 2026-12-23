@@ -10,12 +10,14 @@ use Error;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\Engine\Fixtures\Box;
 use Tests\Engine\Fixtures\BoxStocked;
 use Tests\Engine\Fixtures\StockTwoBoxesCommand;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\EngineTest;
+use Tests\Support\Attributes\WritesRecords;
 
 #[EngineTest(BusOutbox::class)]
 final class BusOutboxTest extends TestDomainTestCase
@@ -49,6 +51,28 @@ final class BusOutboxTest extends TestDomainTestCase
 
         $this->assertSame(['box-1'], $received);
         $this->assertSame(0, DB::table('bus_outbox')->count());
+    }
+
+    public function test_a_kept_message_is_encrypted_and_one_kept_before_that_is_still_sent(): void
+    {
+        $this->actor();
+        $received = [];
+        Event::listen(BoxStocked::class, static function (BoxStocked $event) use (&$received): void {
+            $received[] = $event->boxId;
+        });
+
+        $this->app->make(BusOutbox::class)->keep([new BoxStocked('new-box')]);
+
+        $stored = (string) DB::table('bus_outbox')->value('message');
+
+        $this->assertStringNotContainsString('new-box', $stored.base64_decode($stored));
+
+        $this->keepUnencrypted(new BoxStocked('old-box'));
+
+        $this->travel(2)->minutes();
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+
+        $this->assertEqualsCanonicalizing(['new-box', 'old-box'], $received);
     }
 
     public function test_a_message_that_fails_for_good_is_let_go_of_and_any_other_failure_is_tried_again(): void
@@ -92,5 +116,18 @@ final class BusOutboxTest extends TestDomainTestCase
         $this->app->call($this->app->make(LeftMessageSender::class)(...));
 
         $this->assertSame(0, DB::table('bus_outbox')->count());
+    }
+
+    /**
+     * Keeps the message the way the outbox did before it encrypted them.
+     */
+    #[WritesRecords('a message kept before the outbox encrypted them, which it writes no more')]
+    private function keepUnencrypted(BoxStocked $message): void
+    {
+        DB::table('bus_outbox')->insert([
+            'id' => (string) Str::ulid(),
+            'message' => base64_encode(serialize($message)),
+            'created_at' => now(),
+        ]);
     }
 }

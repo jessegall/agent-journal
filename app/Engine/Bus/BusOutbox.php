@@ -9,6 +9,8 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use Closure;
 use Error;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Date;
@@ -32,7 +34,11 @@ final readonly class BusOutbox
      */
     private const int ROUND_LIMIT = 200;
 
-    public function __construct(private ConnectionInterface $database, private ReflectorFactory $reflectors) {}
+    public function __construct(
+        private ConnectionInterface $database,
+        private ReflectorFactory $reflectors,
+        private StringEncrypter $encrypter,
+    ) {}
 
     /**
      * Keeps the messages that must reach their receivers, and gives the id each was kept under, by its place.
@@ -91,7 +97,7 @@ final readonly class BusOutbox
             ->pluck('message', 'id');
 
         foreach ($left as $id => $stored) {
-            $message = self::restored((string) $stored);
+            $message = $this->restored((string) $stored);
 
             try {
                 foreach ($message as $restored) {
@@ -115,10 +121,9 @@ final readonly class BusOutbox
      * @param  string  $stored
      * @return list<BusMessage>
      */
-    private static function restored(string $stored): array
+    private function restored(string $stored): array
     {
-        $serialized = base64_decode($stored, true);
-        $message = $serialized === false ? false : @unserialize($serialized);
+        $message = @unserialize($this->serializedIn($stored));
 
         if ($message instanceof BusMessage) {
             return [$message];
@@ -128,7 +133,19 @@ final readonly class BusOutbox
     }
 
     /**
-     * The message as it is stored, its serialized form in base64 so no byte of it is lost; none for one only for the
+     * The serialized form the stored one holds; one kept before messages were encrypted is only in base64.
+     */
+    private function serializedIn(string $stored): string
+    {
+        try {
+            return $this->encrypter->decryptString($stored);
+        } catch (DecryptException) {
+            return base64_decode($stored);
+        }
+    }
+
+    /**
+     * The message as it is stored, encrypted because it may hold a secret of the agent's tool; none for one only for the
      * screen, or one that cannot be stored.
      *
      * @param  BusMessage  $message
@@ -141,7 +158,7 @@ final readonly class BusOutbox
         }
 
         try {
-            return [base64_encode(serialize($message))];
+            return [$this->encrypter->encryptString(serialize($message))];
         } catch (Throwable) {
             return [];
         }
