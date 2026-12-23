@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Support;
 
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Contracts\HasWorkers;
 use App\Engine\Records\Contracts\LinkReader;
@@ -29,6 +30,7 @@ final readonly class CommentAudienceReader
         private AgentsApi $agents,
         private InboxesApi $inboxes,
         private LinkReader $links,
+        private UserReader $users,
     ) {}
 
     /**
@@ -82,7 +84,7 @@ final readonly class CommentAudienceReader
 
         return $this->inboxes->findMany($filters)
             ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
-            ->filter(fn (array $memberIds): bool => count($this->agentsAmong($memberIds)) < count($memberIds))
+            ->filter(fn (array $memberIds): bool => $this->users->among($memberIds) !== [])
             ->flatten()
             ->values()
             ->all();

@@ -10,6 +10,7 @@ use Domain\Delegation\DelegationDomain;
 use Domain\Documents\DocumentsDomain;
 use Domain\Instructions\InstructionsDomain;
 use Domain\Integrations\IntegrationsDomain;
+use Domain\JournalLinks\JournalLinksDomain;
 use Domain\Memory\MemoryDomain;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Plans\PlansDomain;
@@ -98,6 +99,7 @@ return [
         AutofillDomain::class,
         DelegationDomain::class,
         PluginsDomain::class,
+        JournalLinksDomain::class,
     ],
 
     'accounts' => [

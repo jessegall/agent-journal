@@ -295,10 +295,32 @@ final class TurnCollector implements DriverListener
     public function turnReply(): Option
     {
         foreach ($this->origin as $origin) {
-            return $this->reply()->map(static fn (string $text): TurnReply => new TurnReply($origin, $text));
+            return $this->reply()->map(
+                fn (string $text): TurnReply => new TurnReply($origin, $text, $this->closingWords()),
+            );
         }
 
         return None::create();
+    }
+
+    /**
+     * The words the turn closed with, or the last it wrote when the driver gave none; none after an answer it had just
+     * sent, which they only close.
+     *
+     * @return Option<string>
+     */
+    private function closingWords(): Option
+    {
+        if ($this->hasJustReplied) {
+            return None::create();
+        }
+
+        $written = $this->writtenTexts();
+
+        return $this->finalText
+            ->map(trim(...))
+            ->filter(static fn (string $text): bool => Option::fromValue($text)->isDefined())
+            ->orElse(Option::fromValue(array_last($written)));
     }
 
     /**

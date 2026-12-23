@@ -43,6 +43,7 @@ final class ShownTextWriterTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsAssignments;
+    use SeedsOutsiders;
 
     /**
      * The sample line.
@@ -153,6 +154,18 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->toolRequestOf($agent);
 
         $this->assertSame([], $this->bodies());
+    }
+
+    public function test_no_line_is_written_where_someone_of_another_journal_reads_along_also_not_of_a_stopped_turn(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->outsider());
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->toolRequestOf($agent);
+
+        $this->assertSame([], $this->bodies());
+        $this->assertSame([], $this->app->make(ShownTextWriter::class)->batchesOfStopped($origin));
     }
 
     public function test_a_line_right_before_a_reply_in_the_inbox_is_not_written_also_with_journal_tools_between(): void

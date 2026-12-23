@@ -24,6 +24,7 @@ use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -47,6 +48,7 @@ use Tests\Support\EngineTestCase;
 final class ClosingWordsStateTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsOutsiders;
     use StartsTerminalChats;
 
     /**
@@ -206,6 +208,50 @@ final class ClosingWordsStateTest extends EngineTestCase
             'Call it notes.',
             'Now it is called notes.',
         ], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_with_someone_of_another_journal_in_the_chat_only_the_closing_words_are_written(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $texts = $this->app->make(RunTextLog::class);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $inboxes = $this->domain(InboxesApi::class);
+        $outsider = $this->outsider();
+
+        $inboxes->addMember($chat->inbox_id, $outsider->actorId());
+
+        $texts->add($origin, RunTextPieceData::new('first', 0, 'I open the key file.'));
+
+        $this->asActor($outsider, static fn () => $inboxes->send($chat->inbox_id, 'Hello.'));
+
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $this->assertSame(
+            ['Hello.', self::SAMPLE_CLOSING_WORDS],
+            array_column($this->messagesOf($chat), 'body'),
+        );
+    }
+
+    public function test_the_closing_words_never_go_to_an_outsider_whose_message_the_agent_only_read(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $chat = $this->chat();
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $outsider = $this->outsider();
+        $shared = $inboxes->create(label: 'Shared', members: [$agent, $outsider]);
+        $question = $this->asActor($outsider, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => '']);
+        $this->asActor($agent, static fn () => $inboxes->read([$shared->id], [$question->id => $question->version]));
+        $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $inShared = $inboxes->findMessages(MessageFilters::inInbox($shared->id)->first(20));
+
+        $this->assertSame(['Do the tests pass?'], $inShared->pluck('body')->values()->all());
+        $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
     }
 
     public function test_what_the_agent_wrote_also_stands_before_a_message_someone_else_sends_with_the_tool(): void
