@@ -1,0 +1,137 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Plans\Tests\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
+use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
+use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Data\CreatePhaseData;
+use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Support\PlanTaskGuard;
+use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
+use Domain\Tasks\Data\CreateTaskData;
+use Domain\Tasks\Data\UpdateTaskData;
+use Domain\Tasks\Enums\TaskPriority;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resources\TaskResource;
+use Illuminate\Support\Facades\Queue;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
+
+#[EngineTest(PlanTaskGuard::class)]
+final class PlanTaskGuardTest extends EngineTestCase
+{
+    use SeedsAssignments;
+
+    public function test_stop_notice_and_start_name_the_free_task_and_never_one_of_an_unapproved_plan(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $held = $this->heldTaskOf($agent, 'Ship the release');
+        $free = $this->taskOf($agent, 'Write the docs');
+
+        $refusal = $this->hookOf($agent, 'Stop')->reason->getOrElse('');
+
+        $this->assertStringContainsString($free->id, $refusal);
+        $this->assertStringNotContainsString($held->id, $refusal);
+
+        $first = $this->taskOf($agent, 'Fix the socket');
+
+        $this->moveTo($first, TaskStatus::Started);
+        $this->moveTo($first, TaskStatus::Completed);
+
+        $notice = $this->toolRequestOf($agent)->context->getOrElse('');
+
+        $this->assertStringContainsString($free->id, $notice);
+        $this->assertStringNotContainsString($held->id, $notice);
+
+        $handedOut = $this->hookOf($agent, 'PostToolUse')->context->getOrElse('');
+
+        $this->assertStringContainsString($free->id, $handedOut);
+        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($free->id)->status);
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($held->id)->status);
+    }
+
+    public function test_an_agent_with_only_tasks_of_an_unapproved_plan_gets_no_notice_and_may_stop(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $first = $this->taskOf($agent, 'Fix the socket');
+        $held = $this->heldTaskOf($agent, 'Ship the release');
+
+        $this->moveTo($first, TaskStatus::Started);
+        $this->moveTo($first, TaskStatus::Completed);
+
+        Queue::assertNotPushed(StartWithNotice::class);
+
+        $wake = $this->dispatch(
+            new ListenHookCommand($agent->actorId(), HookCall::ofHookType(HookType::WakeRequested)),
+        );
+
+        $this->assertTrue($wake->context->isEmpty());
+        $this->assertTrue($this->hookOf($agent, 'Stop')->reason->isEmpty());
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($held->id)->status);
+    }
+
+    /**
+     * An open task of the agent with the highest priority, in a plan nobody approved yet.
+     */
+    private function heldTaskOf(Actor $agent, string $title): TaskResource
+    {
+        $task = $this->taskOf($agent, $title, TaskPriority::High);
+        $plan = $this->dispatch(new CreatePlanCommand(CreatePlanData::new(title: 'Release 6', brief: 'All of it.')));
+        $phase = $this->dispatch(
+            new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
+        );
+
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+
+        return $task;
+    }
+
+    /**
+     * An open task of the agent.
+     */
+    private function taskOf(Actor $agent, string $title, TaskPriority $priority = TaskPriority::Normal): TaskResource
+    {
+        $command = new CreateTaskCommand(CreateTaskData::new(title: $title, priority: $priority->value));
+
+        return $this->asActor($agent, fn (): TaskResource => $this->dispatch($command));
+    }
+
+    /**
+     * Has the user put the task in the status.
+     */
+    private function moveTo(TaskResource $task, TaskStatus $status): void
+    {
+        $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus($status)));
+    }
+
+    /**
+     * What the agent is answered at the hook of its driver.
+     */
+    private function hookOf(Actor $agent, string $event): HookResponse
+    {
+        $call = new HookCall($event, [], $event === 'Stop' ? ToolType::Other : ToolType::Journal);
+
+        return $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+    }
+}
