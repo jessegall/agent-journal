@@ -16,6 +16,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
@@ -79,6 +80,15 @@ final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contr
     public static function busyWhile(): BusyPeriod
     {
         return BusyPeriod::Terminal;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function lifetime(): RunLifetime
+    {
+        return RunLifetime::Session;
     }
 
     #[Override]

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
-use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Actors\Contracts\Actor;
@@ -34,6 +34,9 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\ListenerTest;
@@ -41,6 +44,8 @@ use Tests\Support\Attributes\ListenerTest;
 #[ListenerTest(StopProcessesOfEndedRun::class)]
 final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
 {
+    use SeedsAccounts;
+
     public function test_a_closed_terminal_leaves_no_running_process_or_waiting_start(): void
     {
         $actorId = $this->actor()->actorId();
@@ -144,6 +149,22 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->assertNotContains($this->statusOf($queued), [ProcessStatus::Stopped, ProcessStatus::Finished]);
     }
 
+    public function test_the_run_of_a_subagent_on_the_users_machine_stays_open_while_news_is_held_for_it(): void
+    {
+        $agent = $this->agentActor();
+        $run = $this->enterTurnOnUserMachine($agent);
+
+        $this->dispatch(new HoldAgentNoticeCommand(
+            $agent->actorId(),
+            HoldAgentNoticeData::new('process:1', 'Your process tests ended.'),
+        ));
+
+        $ended = HookCall::ofHookType(HookType::SessionEnded);
+        $this->dispatch(new RecordHookCallCommand($run->id, $ended, HookResponse::neutral()));
+
+        $this->assertFalse(DriverRun::query()->findOrFail($run->id)->is_ended);
+    }
+
     public function test_the_run_of_a_subagent_on_the_users_machine_ends_with_the_turn_that_leaves_nothing_running(): void
     {
         $run = $this->enterTurnOnUserMachine($this->actor());
@@ -212,7 +233,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
             $actor->actorId(),
             'chat',
             DriverRun::hashOf(Str::random()),
-            StreamJsonDriver::class,
+            RelayDriver::class,
             DriverRunType::Terminal,
         ));
 

@@ -8,13 +8,17 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Sessions\RunWorkReader;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Models\Process;
+use App\Engine\States\Enums\HookType;
 use App\Mcp\SensitiveToolReader;
 
 #[Handles(RecordHookCallCommand::class)]
@@ -24,12 +28,13 @@ final readonly class RecordHookCallHandler extends CommandHandler
         private ActorResolver $actors,
         private DriverRegistry $drivers,
         private SensitiveToolReader $sensitiveTools,
+        private RunWorkReader $work,
     ) {}
 
     /**
      * Records the hook call on the driver run, with the files the run's driver says it changed and the native child that
      * did, and gives it back; a shell command it lets through becomes a process only while the run works and nobody
-     * requested it to stop, and a terminal's driver that ends its session ends the run once nothing keeps it open.
+     * requested it to stop, and a terminal's driver that ends its session ends the run when it says so.
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
@@ -42,7 +47,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
 
         $run->recordFileChanges($this->changesOf($run, $command->call), $hookCall->native_subagent_key);
 
-        if ($run->isEndedBy($command->call) && ! $this->keepsOpen($run)) {
+        if ($this->isEndedBy($run, $command->call)) {
             $run->end();
         }
 
@@ -50,14 +55,19 @@ final readonly class RecordHookCallHandler extends CommandHandler
     }
 
     /**
-     * Whether the run outlives its turn: a subagent on the user's own machine that still has a process waiting or running,
-     * as the terminal's waiter starts and stops those only while the run is open.
+     * Whether the call ends the run of a terminal, as its driver says what ends one.
      */
-    private function keepsOpen(DriverRun $run): bool
+    private function isEndedBy(DriverRun $run, HookCall $call): bool
     {
-        $pending = Process::query()->pendingInBackground()->startedByTool()->forRun($run->id, $run->actor_id);
+        if (! $run->type->is(DriverRunType::Terminal) || ! $call->isOf(HookType::SessionEnded)) {
+            return false;
+        }
 
-        return $run->isTurnOnUserMachine() && $pending->exists();
+        return match ($run->driver::lifetime()) {
+            RunLifetime::Turn => false,
+            RunLifetime::Session => true,
+            RunLifetime::Work => ! $this->work->hasWorkLeft($run),
+        };
     }
 
     /**

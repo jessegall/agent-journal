@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Unit;
 
+use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Drivers\Enums\ToolType;
@@ -131,7 +132,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
             $child->actorId(),
             $inboxId,
             $token,
-            StreamJsonDriver::class,
+            RelayDriver::class,
             DriverRunType::Terminal,
         ));
     }

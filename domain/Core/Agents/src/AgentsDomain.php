@@ -95,6 +95,7 @@ use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
+use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -160,6 +161,7 @@ use Override;
         NoticeSilentSubagents::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
+        AgentRunWork::class,
         AgentRequestActor::class,
         AgentNamePlaceholder::class,
         AgentReferencePlaceholder::class,

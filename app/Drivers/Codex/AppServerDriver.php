@@ -14,6 +14,7 @@ use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -119,6 +120,15 @@ final readonly class AppServerDriver implements LaunchableDriver
     public static function busyWhile(): BusyPeriod
     {
         return BusyPeriod::Turn;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function lifetime(): RunLifetime
+    {
+        return RunLifetime::Turn;
     }
 
     /**

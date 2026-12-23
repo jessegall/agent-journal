@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\BusyPeriod;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Override;
@@ -54,6 +55,15 @@ abstract readonly class RelayDriver implements Contracts\RelayDriver
     public static function busyWhile(): BusyPeriod
     {
         return BusyPeriod::Turn;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function lifetime(): RunLifetime
+    {
+        return RunLifetime::Work;
     }
 
     /**

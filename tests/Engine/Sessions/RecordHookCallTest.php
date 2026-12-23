@@ -6,6 +6,9 @@ namespace Tests\Engine\Sessions;
 
 use App\Drivers\Claude;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Codex;
+use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
@@ -18,6 +21,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\ObservedHookCall;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -28,6 +32,10 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunHookCallResource;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
 use App\Http\Live\LiveGroup;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -305,7 +313,7 @@ final class RecordHookCallTest extends EngineTestCase
 
     public function test_a_terminal_that_ends_its_session_raises_the_call_and_the_end_of_its_run_once_each(): void
     {
-        $runId = $this->startRun(DriverRunType::Terminal);
+        $runId = $this->startRun(DriverRunType::Terminal, TerminalDriver::class);
 
         $this->recordEvents();
 
@@ -314,6 +322,37 @@ final class RecordHookCallTest extends EngineTestCase
         $this->assertTrue(DriverRun::query()->findOrFail($runId)->is_ended);
         $this->assertRaisedTimes(HookCalled::class, 1);
         $this->assertRaisedTimes(DriverRunEnded::class, 1);
+    }
+
+    /**
+     * @param  class-string<Driver>  $driver
+     */
+    #[TestWith([Claude\RelayDriver::class])]
+    #[TestWith([Codex\RelayDriver::class])]
+    public function test_a_subagent_that_waits_for_a_command_keeps_its_run_through_two_prompts(string $driver): void
+    {
+        $runId = $this->startRun(DriverRunType::Terminal, $driver);
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($runId)->asResource());
+
+        $data = CreateBackgroundProcessData::new('tests', 'npm test');
+        $process = $this->dispatch(new CreateBackgroundProcessCommand($data));
+
+        $this->record($runId, 'UserPromptSubmit');
+
+        $stop = $this->record($runId, 'Stop');
+        $end = $this->record($runId, 'SessionEnd');
+
+        $this->assertSame($stop->turnId->get(), $end->turnId->get());
+        $this->assertFalse(DriverRun::query()->findOrFail($runId)->is_ended);
+
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, 'passed')));
+
+        $next = $this->record($runId, 'UserPromptSubmit');
+        $this->record($runId, 'Stop');
+        $this->record($runId, 'SessionEnd');
+
+        $this->assertNotSame($end->turnId->get(), $next->turnId->get());
+        $this->assertTrue(DriverRun::query()->findOrFail($runId)->is_ended);
     }
 
     public function test_a_recorded_native_child_is_reported_in_order_under_one_key_at_its_start_and_stop(): void
@@ -335,16 +374,22 @@ final class RecordHookCallTest extends EngineTestCase
 
     /**
      * The id of a run of the test actor's driver.
+     *
+     * @param  DriverRunType  $type
+     * @param  class-string<Driver>  $driver
+     * @return string
      */
-    private function startRun(DriverRunType $type = DriverRunType::Turn): string
-    {
+    private function startRun(
+        DriverRunType $type = DriverRunType::Turn,
+        string $driver = StreamJsonDriver::class,
+    ): string {
         $actorId = $this->actor()->actorId();
 
         $command = new CreateDriverRunCommand(
             $actorId,
             'chat',
             DriverRun::hashOf('token'),
-            StreamJsonDriver::class,
+            $driver,
             $type,
             workingFolder: None::create(),
         );

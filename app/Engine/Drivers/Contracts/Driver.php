@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\BusyPeriod;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 
@@ -65,6 +66,11 @@ interface Driver
      * How long a run of the driver keeps its agent busy.
      */
     public static function busyWhile(): BusyPeriod;
+
+    /**
+     * What ends a run of the driver.
+     */
+    public static function lifetime(): RunLifetime;
 
     /**
      * The driver an agent of this driver works on once it moves to the account, in the same place it works now; none

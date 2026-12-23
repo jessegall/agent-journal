@@ -32,11 +32,11 @@ final readonly class RecordShellCall
 
     /**
      * Finishes the process of the request a shell tool's finish answers, with what it printed. A turn stops only once its
-     * tools are done, so a shell call left then is one whose end the driver never reported.
+     * tools are done, and a session ends with them, so a shell call left then is one whose end the driver never reported.
      */
     public function handle(HookCalled $call): void
     {
-        if ($call->isStop()) {
+        if ($call->isStop() || $call->isSessionEnd()) {
             $this->unreported->finishAllOf($call->runId);
 
             return;

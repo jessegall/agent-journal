@@ -20,6 +20,7 @@ use App\Engine\Drivers\Dto\NativeSubagentIdentity;
 use App\Engine\Drivers\Dto\NativeSubagentMessage;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\ClearableOption;
@@ -265,7 +266,7 @@ final class DriverRun extends RootModel
         $turnId = $this->turnIdFor($call);
         $nativeSubagentKey = $this->hooks()->callingSubagentOf($call->payload)->map($this->nativeSubagentKeyOf(...));
 
-        $this->current_turn_id = Some::create($turnId)->filterNot($observed->isAcceptedStop(...));
+        $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
         $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
 
         // What a native child reports is about its own context, never about that of the agent.
@@ -604,7 +605,7 @@ final class DriverRun extends RootModel
      */
     public function isTurnOnUserMachine(): bool
     {
-        return $this->type->is(DriverRunType::Terminal) && $this->driver !== $this->processDriver();
+        return $this->type->is(DriverRunType::Terminal) && $this->driver::lifetime()->is(RunLifetime::Work);
     }
 
     /**
@@ -628,14 +629,6 @@ final class DriverRun extends RootModel
             && $this->firstNewestHookCall()->filter(
                 static fn (DriverRunHookCall $call): bool => $call->event === HookType::SessionEnded->value,
             )->isDefined();
-    }
-
-    /**
-     * Whether the call ends the run: a terminal's driver that ends its session.
-     */
-    public function isEndedBy(HookCall $call): bool
-    {
-        return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
     }
 
     /**
@@ -703,7 +696,8 @@ final class DriverRun extends RootModel
 
     /**
      * The turn the hook call belongs to: the run itself for a headless run, a new turn for a session start that follows
-     * no compaction, a resumed session or a call between turns, and the turn in hand for every other call.
+     * no compaction, a resumed session or a call between turns, and the turn in hand for every other call. The end of a
+     * session belongs to the turn before it, also when that is over.
      */
     public function turnIdFor(HookCall $call): string
     {
@@ -718,7 +712,20 @@ final class DriverRun extends RootModel
             return (string) Str::ulid();
         }
 
-        return $this->current_turn_id->getOrCall(static fn (): string => (string) Str::ulid());
+        $isEnd = $call->isOf(HookType::SessionEnded);
+        $turnId = $isEnd ? $this->current_turn_id->orElse($this->lastTurnId()) : $this->current_turn_id;
+
+        return $turnId->getOrCall(static fn (): string => (string) Str::ulid());
+    }
+
+    /**
+     * The turn of the newest hook call.
+     *
+     * @return Option<string>
+     */
+    private function lastTurnId(): Option
+    {
+        return $this->firstNewestHookCall()->flatMap(static fn (DriverRunHookCall $last): Option => $last->turn_id);
     }
 
     /**
