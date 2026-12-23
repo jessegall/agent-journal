@@ -71,6 +71,7 @@ use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell;
 use App\Engine\Shell\Console\SignalListenerRunner;
 use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Listeners\FinishBackgroundProcess;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
@@ -149,7 +150,7 @@ final class EngineServiceProvider extends ServiceProvider
         DriverRunStarted::class => [RecordRunStartSign::class, CompareChange::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
         FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
-        SettingUpdated::class => [WriteUpdateSwitch::class],
+        SettingUpdated::class => [WriteUpdateSwitch::class, FillRaisedProcessLine::class],
         ActorLeft::class => [GiveAccountsOfDeletedUser::class],
         Looping::class => [RecordWorkerHeartbeat::class],
         ShellSegmentStopped::class => [FinishBackgroundProcess::class],
