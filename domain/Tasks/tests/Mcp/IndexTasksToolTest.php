@@ -7,6 +7,8 @@ namespace Domain\Tasks\Tests\Mcp;
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Contracts\TasksApi;
@@ -14,6 +16,7 @@ use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
@@ -83,6 +86,33 @@ final class IndexTasksToolTest extends EngineTestCase
 
         JournalServer::tool(IndexTasksTool::class, [])->assertDontSee('It drops.');
         JournalServer::tool(IndexTasksTool::class, ['number' => $task->number])->assertSee('"brief":"It drops."');
+    }
+
+    public function test_projects_for_the_tasks_on_a_page_are_fetched_together(): void
+    {
+        $this->actor();
+
+        foreach (['Website', 'Archive', 'Inbox'] as $name) {
+            $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new($name)));
+            $data = CreateTaskData::new(title: "Work on {$name}", project: $project->id);
+
+            $this->dispatch(new CreateTaskCommand($data));
+        }
+
+        DB::enableQueryLog();
+
+        JournalServer::tool(IndexTasksTool::class, [])->assertHasNoErrors()
+            ->assertSee(['"project":"Website"', '"project":"Archive"', '"project":"Inbox"']);
+
+        $projectReads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_starts_with(
+                $query['query'],
+                'select "id", "name", "short_name" from "projects"',
+            ),
+        );
+
+        $this->assertCount(1, $projectReads);
     }
 
     public function test_the_done_filter_lists_only_the_tasks_that_ended(): void

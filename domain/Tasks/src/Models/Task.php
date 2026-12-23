@@ -32,7 +32,7 @@ use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
-use Domain\Projects\Models\Project;
+use Domain\Projects\Dto\ProjectName;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Data\TaskActionsData;
@@ -54,6 +54,8 @@ use Domain\Tasks\Http\Dialogs\GiveTaskDialog;
 use Domain\Tasks\Http\Dialogs\MoveTaskDialog;
 use Domain\Tasks\Models\Concerns\Api\TaskRelationApi;
 use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Support\TaskProjectReader;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -110,6 +112,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> startedLowestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withProject()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatuses(\Domain\Tasks\Enums\TaskStatus $statuses)
  *
  * @mixin \Eloquent
@@ -138,6 +141,13 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      * The words column.
      */
     protected const string WORDS_COLUMN = 'title';
+
+    /**
+     * The project read for the task, including a known absence.
+     *
+     * @var Option<ProjectName>
+     */
+    private Option $selectedProject;
 
     /**
      * The values a new row starts with.
@@ -299,7 +309,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->is_project_known = false;
         $this->project_changes += 1;
 
-        $this->unsetRelation('project');
+        unset($this->selectedProject);
 
         $this->saveChange();
     }
@@ -339,16 +349,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Relations ]----------
-
-    /**
-     * The project the task is for.
-     *
-     * @return BelongsTo<Project, $this>
-     */
-    public function project(): BelongsTo
-    {
-        return $this->belongsTo(Project::class);
-    }
 
     /**
      * The actor that has the task.
@@ -500,8 +500,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function label(): string
     {
-        return Option::fromValue($this->project)
-            ->map(fn (Project $project): string => "{$project->short_name}-{$this->number}")
+        return $this->findProjectName()
+            ->map(fn (ProjectName $project): string => "{$project->shortName}-{$this->number}")
             ->getOrElse((string) $this->number);
     }
 
@@ -514,9 +514,35 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             return __('tasks.project.unknown');
         }
 
-        return Option::fromValue($this->project)
-            ->map(static fn (Project $project): string => $project->name)
+        return $this->findProjectName()
+            ->map(static fn (ProjectName $project): string => $project->name)
             ->getOrElse(__('tasks.project.none'));
+    }
+
+    /**
+     * The names of the task's current project, if it exists.
+     *
+     * @return Option<ProjectName>
+     */
+    public function findProjectName(): Option
+    {
+        if (! isset($this->selectedProject)) {
+            $projects = Container::getInstance()->make(TaskProjectReader::class);
+
+            $this->selectedProject = $this->project_id->flatMap($projects->findName(...));
+        }
+
+        return $this->selectedProject;
+    }
+
+    /**
+     * Supplies the project from a batch read, if the task has one.
+     *
+     * @param  Option<ProjectName>  $project
+     */
+    public function withProjectName(Option $project): void
+    {
+        $this->selectedProject = $project;
     }
 
     /**
@@ -665,7 +691,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->is_project_known = true;
         $this->project_changes += 1;
 
-        $this->unsetRelation('project');
+        unset($this->selectedProject);
 
         $this->saveChange();
     }
@@ -751,14 +777,16 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * The tasks with who holds them and the project they are for.
+     * Loads the project contracts for the selected tasks together.
      *
      * @param  Builder<Task>  $query
      */
     #[Scope]
-    protected function withHolderAndProject(Builder $query): void
+    protected function withProject(Builder $query): void
     {
-        $query->with(['holder', 'project']);
+        $projects = Container::getInstance()->make(TaskProjectReader::class);
+
+        $query->afterQuery($projects->load(...));
     }
 
     /**

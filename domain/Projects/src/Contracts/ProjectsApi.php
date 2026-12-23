@@ -9,10 +9,12 @@ use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Options\Option;
 use Domain\Projects;
 use Domain\Projects\Dto\ImportDestination;
+use Domain\Projects\Dto\ProjectName;
 use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Container\Attributes\Bind;
+use Illuminate\Support\Collection;
 
 /**
  * The projects as other domains reach them.
@@ -22,6 +24,13 @@ use Illuminate\Container\Attributes\Bind;
 #[Bind(Projects\ProjectsApi::class)]
 interface ProjectsApi extends ResourceApi
 {
+    /**
+     * The names of the bounded selection of projects, by project id.
+     *
+     * @return Collection<string, ProjectName>
+     */
+    public function findNames(ProjectFilters $filters): Collection;
+
     /**
      * Where a transfer of the project stands; none when the project has no transfer of that id.
      *

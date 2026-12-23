@@ -28,6 +28,7 @@ use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatComma
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\EngineTestCase;
 
@@ -105,6 +106,34 @@ final class TaskPlacePagesTest extends EngineTestCase
         $this->get(route('tasks.actor', $agent->actorId))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('frame.forms.0.fields.3.value', $agent->actorId));
+    }
+
+    public function test_the_list_loads_project_labels_together(): void
+    {
+        [, , $website] = $this->place();
+        $archive = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Archive')));
+        $first = $this->task('First', 'anyone', $website->id);
+        $second = $this->task('Second', 'anyone', $archive->id);
+        $third = $this->task('Third', 'anyone', $website->id);
+        $none = $this->task('No project', 'anyone', 'none');
+
+        DB::enableQueryLog();
+
+        $this->get('/tasks')->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('results.items.0.label', "Task {$none->number} · No project")
+            ->where('results.items.1.label', "Task {$website->shortName}-{$third->number} · Third")
+            ->where('results.items.2.label', "Task {$archive->shortName}-{$second->number} · Second")
+            ->where('results.items.3.label', "Task {$website->shortName}-{$first->number} · First"));
+
+        $projectReads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_starts_with(
+                $query['query'],
+                'select "id", "name", "short_name" from "projects"',
+            ),
+        );
+
+        $this->assertCount(2, $projectReads);
     }
 
     public function test_the_dialogs_offer_who_can_have_the_task_and_where_it_can_go(): void

@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Extensions;
 
-use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Projects\Dto\ProjectName;
 use Domain\Projects\Events\ProjectEvent;
-use Domain\Projects\Models\Project;
 use Domain\Tasks\Models\Task;
 use Override;
 
@@ -33,7 +32,7 @@ final readonly class TaskPlaceReaderExtension implements ReaderExtension
             return $reader;
         }
 
-        foreach (Task::query()->with(['holder', 'project'])->whereKey($record->id)->option() as $task) {
+        foreach (Task::query()->with('holder')->whereKey($record->id)->option() as $task) {
             return self::withProjectOf($this->withHolderOf($reader, $task), $task);
         }
 
@@ -90,8 +89,8 @@ final readonly class TaskPlaceReaderExtension implements ReaderExtension
     {
         $label = __('tasks.creation_forms.label.project');
 
-        return Option::fromValue($task->project)
-            ->map(static fn (Project $project): RecordReaderData => $reader->withLinkedField(
+        return $task->findProjectName()
+            ->map(static fn (ProjectName $project): RecordReaderData => $reader->withLinkedField(
                 $label,
                 $project->name,
                 route('projects.show', $project->id),
