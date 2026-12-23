@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Jobs;
 
+use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Memory\Dto\FadedMemory;
 use Domain\Memory\Marks\FadedMemoriesMark;
@@ -16,6 +19,8 @@ use Illuminate\Support\Str;
 /**
  * Marks in the chat of a run what a compaction did to the memories of its agent.
  */
+#[DisplayOnly]
+#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class MarkFadedMemories implements Job
 {
     /**

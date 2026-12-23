@@ -7,6 +7,7 @@ namespace Tests\Architecture\Validators\Domains;
 use App\Engine\Domains\DomainRegistry;
 use Override;
 use PhpParser\Node;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\New_;
@@ -24,7 +25,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * Finds a part of a domain that needs an optional domain and is not marked right: a mark for a domain that is not optional, a class
- * that names a marked one without its mark, a route file that reads a marked class, and code that asks whether a domain is there.
+ * that names a marked one or a class of the optional domain without its mark, a route file that reads a marked class, and code that asks whether a domain is there.
  *
  * @phpstan-type ClassFact array{
  *     path: string,
@@ -34,6 +35,7 @@ use Tests\Support\ScanCache\ParsedFile;
  *     optional: list<string>,
  *     marks: list<string>,
  *     uses: array<string, int>,
+ *     needs: array<string, int>,
  *     yielded: array<string, int>,
  *     reads: array<string, int>,
  *     questions: list<int>,
@@ -61,7 +63,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'optional-domain:2';
+        return 'optional-domain:3';
     }
 
     /**
@@ -120,6 +122,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
                 $findings,
                 ...self::wrongMarksOf($class, $optional),
                 ...self::unmarkedUsesOf($class, $marked),
+                ...self::unmarkedDomainsOf($class, $optional),
                 ...self::questionsOf($class),
             );
         }
@@ -159,6 +162,7 @@ final readonly class OptionalDomainValidator extends CodeValidator
                 : [],
             'marks' => $class === null ? [] : DomainDependencyReader::marksOf($class),
             'uses' => self::linesOf(NodeIndex::findInstanceOf($nodes, Name::class)),
+            'needs' => self::linesOf(self::namesOutsideLabelsIn($nodes)),
             'yielded' => self::linesOf(self::yieldedClassesIn($nodes)),
             'reads' => self::linesOf([
                 ...array_map(
@@ -191,6 +195,22 @@ final readonly class OptionalDomainValidator extends CodeValidator
         }
 
         return $lines;
+    }
+
+    /**
+     * The classes the code names in anything but an attribute: the label of a domain that is off does nothing.
+     *
+     * @param  array<Node>  $nodes
+     * @return list<Name>
+     */
+    private static function namesOutsideLabelsIn(array $nodes): array
+    {
+        $labels = NodeIndex::findInstanceOf(NodeIndex::findInstanceOf($nodes, Attribute::class), Name::class);
+
+        return array_values(array_filter(
+            NodeIndex::findInstanceOf($nodes, Name::class),
+            static fn (Name $name): bool => ! in_array($name, $labels, true),
+        ));
     }
 
     /**
@@ -281,6 +301,36 @@ final readonly class OptionalDomainValidator extends CodeValidator
     }
 
     /**
+     * Each optional domain of its own domain the class names a class of without being marked for it; a label of that
+     * domain is fine.
+     *
+     * @param  ClassFact  $class
+     * @param  array<string, list<string>>  $optional
+     * @return list<string>
+     */
+    private static function unmarkedDomainsOf(array $class, array $optional): array
+    {
+        if ($class['isDomain']) {
+            return [];
+        }
+
+        $findings = [];
+
+        foreach (array_diff($optional[self::domainOf($class['name'])] ?? [], $class['marks']) as $domain) {
+            foreach ($class['needs'] as $name => $line) {
+                if (self::domainOf($name) === self::domainOf($domain)) {
+                    $findings[] = "{$class['path']}:{$line}: names ".class_basename($name)
+                        .' of '.class_basename($domain).', which is optional';
+
+                    break;
+                }
+            }
+        }
+
+        return $findings;
+    }
+
+    /**
      * @param  ClassFact  $class
      * @return list<string>
      */
@@ -323,12 +373,13 @@ final readonly class OptionalDomainValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a wrong mark, an unmarked use, a read in a route file and a question are found, a marked part and a yielded one are fine',
+                        'a wrong mark, an unmarked use, a read in a route file and a question are found, a class of the optional domain without a mark too; a marked part, a yielded one and a label are fine',
                         ['tests/Fixtures/OptionalDomains'],
                         [
-                            'tests/Fixtures/OptionalDomains/Domains.php:24: marked for FieldsDomain, which its domain does not name as optional',
-                            'tests/Fixtures/OptionalDomains/Domains.php:40: uses ZebraStallPage, which needs an optional domain',
-                            'tests/Fixtures/OptionalDomains/Domains.php:43: asks whether something is there',
+                            'tests/Fixtures/OptionalDomains/Domains.php:26: marked for FieldsDomain, which its domain does not name as optional',
+                            'tests/Fixtures/OptionalDomains/Domains.php:42: uses ZebraStallPage, which needs an optional domain',
+                            'tests/Fixtures/OptionalDomains/Domains.php:45: asks whether something is there',
+                            'tests/Fixtures/OptionalDomains/Domains.php:64: names Stable of StablesDomain, which is optional',
                             'tests/Fixtures/OptionalDomains/routes.php:8: reads ZebraStallPage, which needs an optional domain',
                         ],
                     ),

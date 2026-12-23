@@ -23,11 +23,6 @@ use Override;
 final class ReadOverviewState extends ActorState
 {
     /**
-     * The tool of the memories, which an agent started before the journal had an overview uses in its place.
-     */
-    private const string MEMORIES_TOOL = 'memories_index';
-
-    /**
      * Whether the agent read the overview.
      */
     public bool $isRead = false;
@@ -85,11 +80,10 @@ final class ReadOverviewState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Whether the tool gives the agent its memories back.
+     * Whether the tool is the one that gives the agent its overview.
      */
     private static function showsOverview(string $toolName): bool
     {
-        return JournalTool::isNamed($toolName)
-            && in_array(JournalTool::nameOf($toolName), [ReadOverviewTool::NAME, self::MEMORIES_TOOL], true);
+        return JournalTool::isNamed($toolName) && JournalTool::nameOf($toolName) === ReadOverviewTool::NAME;
     }
 }

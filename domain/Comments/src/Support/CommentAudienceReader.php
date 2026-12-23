@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Comments\Support;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\Contracts\HasWorkers;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use Domain\Comments\Contracts\HasWorkers;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;

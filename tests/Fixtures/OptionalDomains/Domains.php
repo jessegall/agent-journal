@@ -9,7 +9,9 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\DomainRegistry;
 use Tests\Fixtures\OptionalDomains\Domain\Fields\FieldsDomain;
+use Tests\Fixtures\OptionalDomains\Domain\Stables\Stable;
 use Tests\Fixtures\OptionalDomains\Domain\Stables\StablesDomain;
+use Tests\Fixtures\OptionalDomains\Domain\Stables\TakesStraw;
 
 final class ZebrasDomain
 {
@@ -56,3 +58,11 @@ final class ZebraHandler
         yield new ZebraStallPage();
     }
 }
+
+final class ZebraFeeder
+{
+    public function __construct(public Stable $stable) {}
+}
+
+#[TakesStraw]
+final class ZebraFoal {}
