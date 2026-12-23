@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Records\Contracts\MomentEvent;
+use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\DriverRunStarted;
@@ -107,6 +108,7 @@ use Domain\Chat\Listeners\ForgetChatMembership;
 use Domain\Chat\Listeners\GiveChatsToHeir;
 use Domain\Chat\Listeners\LogAgentShellSegment;
 use Domain\Chat\Listeners\LogAgentToolCall;
+use Domain\Chat\Listeners\MarkCutOffRun;
 use Domain\Chat\Listeners\MarkPanic;
 use Domain\Chat\Listeners\MarkProcessOfChat;
 use Domain\Chat\Listeners\MarkSessionCompaction;
@@ -315,6 +317,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             SessionReplyPrepared::class => [MarkSessionCompaction::class, MarkSessionStart::class],
             ToolRefused::class => [MarkToolRefusal::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
+            DriverRunCutOff::class => [MarkCutOffRun::class],
             TurnReplyWritten::class => [MarkTurnDone::class],
             SubagentMessageCreated::class => [ShowSubagentMessage::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],

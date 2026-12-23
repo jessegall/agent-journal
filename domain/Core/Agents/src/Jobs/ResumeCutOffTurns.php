@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Jobs;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\TurnLock;
+use App\Engine\Sessions\TurnQueue;
+use Illuminate\Contracts\Queue\Factory;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Delay;
+
+/**
+ * Has every agent whose turn was cut off go on, one after another. It starts a moment into the minute, so it finds the
+ * turns the clean-up of that minute ended.
+ */
+#[RunEvery(1), Delay(15)]
+final class ResumeCutOffTurns implements BusMessage, ShouldQueue
+{
+    /**
+     * The seconds between the starts of two agents, as each may start a container.
+     */
+    private const int SECONDS_BETWEEN = 5;
+
+    /**
+     * How many agents start at most, which fits in the minute before the next look.
+     */
+    private const int MOST_AGENTS = 12;
+
+    /**
+     * Puts the turn of each agent that works on nothing else in line, the one cut off first at the front.
+     */
+    public function handle(TurnLock $lock, Factory $queues): void
+    {
+        $line = $queues->connection(TurnQueue::CONNECTION);
+
+        $runIds = DriverRun::query()->toGoOn()->get()
+            ->reject(static fn (DriverRun $run): bool => $lock->isTaken($run->actor_id))
+            ->take(self::MOST_AGENTS)
+            ->modelKeys();
+
+        foreach ($runIds as $place => $runId) {
+            $line->later($place * self::SECONDS_BETWEEN, new ResumeCutOffTurn($runId));
+        }
+    }
+}

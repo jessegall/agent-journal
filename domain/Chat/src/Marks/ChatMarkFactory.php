@@ -9,6 +9,7 @@ use App\Enums\Icon;
 use App\Mcp\Tools\StartProcessTool;
 use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Enums\MarkStep;
+use Domain\Chat\Listeners\MarkCutOffRun;
 use Domain\Chat\Listeners\MarkProcessOfChat;
 use Domain\Chat\Listeners\MarkSessionCompaction;
 use Domain\Chat\Listeners\MarkSessionStart;
@@ -81,6 +82,14 @@ final readonly class ChatMarkFactory
                 Icon::Stop,
                 MarkStep::Lifecycle,
                 writer: new Some(MarkStoppedRun::class),
+                isInline: true,
+            ),
+            new PlainMark(
+                MarkRegistry::RESTARTED,
+                __('chat.mark.restarted'),
+                Icon::Restart,
+                MarkStep::Lifecycle,
+                writer: new Some(MarkCutOffRun::class),
                 isInline: true,
             ),
             new PanicMark(),

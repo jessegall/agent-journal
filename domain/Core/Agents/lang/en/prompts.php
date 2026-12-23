@@ -11,6 +11,10 @@ return [
 
     'classify_commands_first' => 'Classify these shell commands with :tool first, each as shown: :commands.',
 
+    // ----------[ Cut Off ]----------
+
+    'cut_off' => 'The journal restarted and cut off your turn. Your last step may not have run, and subagents of your own have stopped: check that first, then go on.',
+
     // ----------[ Instructions Changed ]----------
 
     'instructions_changed' => 'Your instructions in the journal changed. Read them again with :tool.',

@@ -408,7 +408,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         $this->assertSame(AgentRefused::turnBroken()->getMessage(), $this->start()->failure->get()->reason);
     }
 
-    public function test_an_answer_whose_driver_ends_halfway_stays_and_the_chat_says_so(): void
+    public function test_an_answer_whose_driver_ends_halfway_stays_and_its_agent_is_to_go_on(): void
     {
         $lines = explode("\n", trim($this->recordingNamed(self::RECORDING)));
         $interrupted = array_slice($lines, 0, -1);
@@ -419,7 +419,9 @@ final class ReplyToMessageTest extends AgentContainerTestCase
 
         Exceptions::assertReported(TurnBrokenOff::class);
 
-        $this->assertSame([AgentRefused::turnBroken()->getMessage(), 'apple'], $this->replies());
+        $this->assertSame(['apple'], $this->replies());
+        $this->assertTrue(DriverRun::query()->sole()->is_to_go_on);
+        $this->assertSame(AgentStartStatus::Finished, $this->start()->status);
     }
 
     public function test_an_agent_that_answered_with_the_message_tool_gets_no_second_answer_from_its_closing_words(): void

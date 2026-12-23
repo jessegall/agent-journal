@@ -517,6 +517,7 @@ return [
     'mark.detail_label' => 'Looked for',
     'mark.refusal_label' => 'Refused',
     'mark.request' => 'Chat request',
+    'mark.restarted' => 'Restarted',
     'mark.start' => 'Started',
     'mark.started_chat' => 'Started a chat',
     'mark.stopped' => 'Stopped',

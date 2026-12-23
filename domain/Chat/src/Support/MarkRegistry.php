@@ -54,6 +54,11 @@ final readonly class MarkRegistry
     public const string STOPPED = 'stopped';
 
     /**
+     * The restarted.
+     */
+    public const string RESTARTED = 'restarted';
+
+    /**
      * The panic.
      */
     public const string PANIC = 'chat.panic';

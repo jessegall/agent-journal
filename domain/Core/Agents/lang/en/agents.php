@@ -261,6 +261,7 @@ return [
     'refused.busy' => ':name is busy. :reason Delete it with force to end its work.',
     'refused.cannot_dismiss' => 'Only a subagent whose work is over can be dismissed.',
     'refused.command_argument' => 'processes_await waits for a process, not a command. Start the command with processes_start and pass the id it gives as process.',
+    'refused.cut_off_too_often' => 'My work was cut off three times in a row. Send me a message to go on.',
     'refused.delivery_changed' => 'These messages are no longer waiting, or were resumed already.',
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
     'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',
