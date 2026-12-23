@@ -152,7 +152,7 @@ final class ShellLineState extends ActorState
         $classification = $this->classifier->classify($line);
 
         if ($call->isSubagentTool()) {
-            return ShellLineRefusal::processReasonFor($classification);
+            return ShellLineRefusal::processReasonFor($line, $classification);
         }
 
         return ShellLineRefusal::reasonFor($line, $classification);

@@ -62,19 +62,25 @@ final readonly class ShellLineRefusal
             return Option::fromValue(__('agents.prompts.no_waiting'));
         }
 
-        return self::processReasonFor($classification);
+        return self::processReasonFor($line, $classification);
     }
 
     /**
-     * The refusal for a line that belongs in a process, including a subagent's line.
+     * The refusal for a line that belongs in a process, including a subagent's line. A check of single files does not, as it
+     * is done in a moment.
      *
+     * @param  ShellLine  $line
      * @param  LineClassification  $classification
      * @return Option<string>
      */
-    public static function processReasonFor(LineClassification $classification): Option
+    public static function processReasonFor(ShellLine $line, LineClassification $classification): Option
     {
         return Option::when(
-            array_any($classification->segments, self::isTestOrBuild(...)),
+            array_any(
+                $classification->segments,
+                static fn (SegmentClassification $segment, int $index): bool => self::isTestOrBuild($segment)
+                    && ! FileCheckReader::isFileCheck($line->segments[$index]),
+            ),
             static fn (): string => __('agents.prompts.start_as_process'),
         );
     }
