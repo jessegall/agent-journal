@@ -1,0 +1,272 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Tasks\States;
+
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\Settings;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\Attributes\State;
+use App\Engine\States\ContextLine;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
+use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
+use Domain\Tasks\Enums\TaskNews;
+use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskEnded;
+use Domain\Tasks\Events\TaskHandedOut;
+use Domain\Tasks\Jobs\HandTaskNotice;
+use Domain\Tasks\Models\Task;
+use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\Support\NextTaskReader;
+use Generator;
+use Override;
+
+/**
+ * Notifies an agent of its next task and refuses a stop once for the same unfinished work.
+ */
+#[State(AgentActorType::class, 'tasks.next', uniqueBy: new Some([]))]
+final class NextTaskState extends ActorState
+{
+    /**
+     * Whether a task of the agent ended and it was not handed its next one yet.
+     */
+    public bool $needsNextTask = false;
+
+    /**
+     * The ids of the tasks named in the most recent stop refusal, cleared when the agent works again.
+     *
+     * @var Option<string>
+     */
+    public Option $refusedFor;
+
+    public function __construct(
+        private readonly Settings $settings,
+        private readonly WorkingProjectReader $projects,
+        private readonly AgentsApi $agents,
+        private readonly ActorNameReader $names,
+        private readonly NextTaskReader $tasks,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isFinished(): bool
+    {
+        return ! $this->needsNextTask && $this->refusedFor->isEmpty();
+    }
+
+    // ----------[ Hooks ]----------
+
+    /**
+     * Hands the agent its next task once one ended, and lets its next stop be refused again now that it worked.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, AtomicCommandBatch>
+     */
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    public function onToolFinished(HookCall $call): Generator
+    {
+        // A journal command, such as weighing memories or writing a log, is no work that lets the agent stop.
+        if ($call->toolType->isNot(ToolType::Journal)) {
+            $this->refusedFor = new None();
+        }
+
+        $isHandedOut = $this->shouldHandOutTask();
+
+        $this->needsNextTask = false;
+
+        if ($isHandedOut) {
+            yield new AtomicCommandBatch($this->handOutNextTask());
+        }
+    }
+
+    /**
+     * Refuses the stop while the agent has a task started or one it can start, unless it was refused for the same just
+     * before.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, StateResponse>
+     */
+    #[Hook(HookType::StopRequested)]
+    public function onStopRequested(HookCall $call): Generator
+    {
+        $started = $this->startedTasks();
+
+        if ($started !== []) {
+            yield from $this->refuseStopOnce('tasks.prompts.still_started', $started);
+
+            return;
+        }
+
+        $next = [...$this->taskInsteadOfStopping()];
+
+        yield from $this->refuseStopOnce('tasks.prompts.next_open', $next);
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Notifies an agent of its next startable task when its current task ends.
+     *
+     * @param  TaskEnded  $event
+     * @return Generator<mixed, HandTaskNotice>
+     */
+    #[ForActor('holderId')]
+    public function onTaskEnded(TaskEnded $event): Generator
+    {
+        if ($event->holderId->select($this->actorId)->isEmpty()) {
+            return;
+        }
+
+        $this->needsNextTask = true;
+
+        foreach ($this->tasks->startableBy($this->actorId) as $task) {
+            $line = TaskNews::Given->lineFor($task, $this->names->nameOf($task->actor_id));
+
+            yield new HandTaskNotice($this->actorId, $task->id, $line);
+        }
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Names the tasks blocking the stop if the state has yet to refuse it for those tasks.
+     *
+     * @param  string  $prompt
+     * @param  list<Task>  $tasks
+     * @return Generator<mixed, StateResponse>
+     */
+    private function refuseStopOnce(string $prompt, array $tasks): Generator
+    {
+        if ($tasks === []) {
+            return;
+        }
+
+        $refusedFor = implode(',', array_map(static fn (Task $task): string => $task->id, $tasks));
+
+        // Only this state's own refusal for the same tasks lets the next stop pass; a refusal of another state, such as a
+        // memory request, does not.
+        if ($this->refusedFor->select($refusedFor)->isDefined()) {
+            return;
+        }
+
+        $this->refusedFor = new Some($refusedFor);
+
+        $named = implode(', ', array_map(static fn (Task $task): string => $task->nameForAgents(), $tasks));
+
+        yield StateResponse::refuseStop(__($prompt, ['named' => $named]));
+    }
+
+    /**
+     * Whether the journal should start the next task automatically.
+     */
+    private function shouldHandOutTask(): bool
+    {
+        return $this->needsNextTask && ! $this->settings->isOn(TasksRootState::AGENTS_CHOOSE);
+    }
+
+    /**
+     * Starts the agent's next task, and gives back the notice about it, or about where its other tasks are.
+     *
+     * @return Generator<int, StartNextTaskCommand|TaskHandedOut, Option<TaskResource>, ContextLine|null>
+     */
+    private function handOutNextTask(): Generator
+    {
+        $started = yield new StartNextTaskCommand($this->actorId);
+
+        foreach ($started->flatMap(self::taskOf(...)) as $task) {
+            yield new TaskHandedOut($task->id, $this->actorId);
+
+            return new ContextLine(__('tasks.prompts.next_task', [
+                'task' => $task->nameForAgents(),
+                'left' => $this->settings->numberOf(TasksRootState::TOOL_USES_BEFORE_READING),
+            ]));
+        }
+
+        foreach ($this->tasksElsewhere() as $line) {
+            return $line;
+        }
+
+        return null;
+    }
+
+    /**
+     * Shows the agent the open tasks the journal does not start by itself: those of other projects, and those nobody
+     * chose the project of; nothing while it works on a task or has none of them.
+     *
+     * @return Option<ContextLine>
+     */
+    private function tasksElsewhere(): Option
+    {
+        if ($this->startedTasks() !== []) {
+            return new None();
+        }
+
+        $open = Task::query()->heldBy($this->actorId)->withStatuses(TaskStatus::Open);
+
+        $counts = [
+            'tasks.prompts.other_projects' => $open->clone()
+                ->ofOtherProjects($this->projects->projectOf($this->actorId))
+                ->count(),
+            'tasks.prompts.unknown_project' => $open->ofUnknownProject()->count(),
+        ];
+
+        $lines = array_map(trans_choice(...), array_keys(array_filter($counts)), array_filter($counts));
+
+        if ($lines === []) {
+            return new None();
+        }
+
+        return new Some(new ContextLine(implode("\n", $lines)));
+    }
+
+    /**
+     * The task a main agent should start instead of stopping; none for a subagent, which stops once it reported.
+     *
+     * @return Option<Task>
+     */
+    private function taskInsteadOfStopping(): Option
+    {
+        if ($this->agents->findMany(AgentFilters::parentOf($this->actorId))->isNotEmpty()) {
+            return new None();
+        }
+
+        return $this->tasks->startableBy($this->actorId);
+    }
+
+    /**
+     * The tasks the agent works on, the lowest number first.
+     *
+     * @return list<Task>
+     */
+    private function startedTasks(): array
+    {
+        return Task::query()->heldBy($this->actorId)->startedLowestNumberFirst()->get()->values()->all();
+    }
+
+    /**
+     * The task that was started, as it is now.
+     *
+     * @param  TaskResource  $started
+     * @return Option<Task>
+     */
+    private static function taskOf(TaskResource $started): Option
+    {
+        return Task::findById($started->id);
+    }
+}
