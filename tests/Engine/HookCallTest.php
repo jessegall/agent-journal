@@ -54,6 +54,16 @@ final class HookCallTest extends EngineTestCase
         $this->assertFalse($this->callWith(['source' => 'startup'])->isAfterCompaction());
     }
 
+    public function test_only_a_tool_of_the_journal_that_was_given_the_value_names_it(): void
+    {
+        $payload = ['tool_input' => ['inbox' => 'one', 'message' => 'two']];
+
+        $this->assertTrue(new HookCall('PostToolUse', $payload, ToolType::Journal)->isJournalToolWith('two'));
+        $this->assertFalse(new HookCall('PostToolUse', $payload, ToolType::Journal)->isJournalToolWith('three'));
+        $this->assertFalse(new HookCall('PostToolUse', $payload, ToolType::Shell)->isJournalToolWith('two'));
+        $this->assertFalse(new HookCall('PostToolUse', [], ToolType::Journal)->isJournalToolWith('two'));
+    }
+
     public function test_a_driver_id_is_kept_as_given_and_a_blank_one_is_none(): void
     {
         $this->assertSame(' toolu 1 ', $this->callWith(['tool_use_id' => ' toolu 1 '])->toolUseId()->get());

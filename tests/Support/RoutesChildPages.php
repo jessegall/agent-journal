@@ -14,6 +14,8 @@ use Tests\Fixtures\PageFamilies\BoardTasksPage;
 use Tests\Fixtures\PageFamilies\ClosedBoardsPage;
 use Tests\Fixtures\PageFamilies\NoteShowPage;
 use Tests\Fixtures\PageFamilies\NotesIndexPage;
+use Tests\Fixtures\PageFamilies\RoomFloorPage;
+use Tests\Fixtures\PageFamilies\RoomShowPage;
 use Tests\Fixtures\PageFamilies\ShelfNotesPage;
 use Tests\Fixtures\PageFamilies\ShelfShowPage;
 
@@ -34,6 +36,8 @@ trait RoutesChildPages
         self::routePage('/test-boards/{board}/cards/{card}', BoardCardPage::class);
         self::routePage('/test-notes', NotesIndexPage::class);
         self::routePage('/test-notes/{note}', NoteShowPage::class);
+        self::routePage('/test-rooms/{room}', RoomShowPage::class);
+        self::routePage('/test-rooms/{room}/floors/{floor}', RoomFloorPage::class);
         self::routePage('/test-shelves/{shelf}', ShelfShowPage::class);
         self::routePage('/test-shelves/{shelf}/notes', ShelfNotesPage::class);
     }

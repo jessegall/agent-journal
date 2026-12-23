@@ -136,6 +136,15 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function runOutputFolders(): array
+    {
+        return ['sessions'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function sharedTerminalFiles(): array
     {
         return [

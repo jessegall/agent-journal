@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Mcp\JournalTool;
+use Domain\Automation\Data\CheckStateData;
 use Domain\Automation\Data\NextTimesData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Mcp\AutomationToolAccess;
@@ -88,6 +89,8 @@ final class ReadAutomationTool extends JournalTool
             'nextAt' => $automation->next_at->getOrElse(null),
             'upcomingTriggerTimes' => $upcoming,
             'lastRun' => $latest->getOrElse(null),
+            'lastCheck' => $automation->check_state->map(self::checkOf(...))->getOrElse(null),
+            'isCheckRunning' => $automation->check_attempt->isDefined(),
             'availableActions' => $access->actionsInHome(),
         ]);
     }
@@ -111,6 +114,23 @@ final class ReadAutomationTool extends JournalTool
         }
 
         return ['key' => $key];
+    }
+
+    /**
+     * How the command of a check ended last, with what it printed.
+     *
+     * @param  CheckStateData  $state
+     * @return array<string, mixed>
+     */
+    private static function checkOf(CheckStateData $state): array
+    {
+        return [
+            'at' => $state->at,
+            'status' => $state->result->status->value,
+            'exitCode' => $state->result->exitCode->getOrElse(null),
+            'reason' => $state->result->reason,
+            'output' => $state->result->output,
+        ];
     }
 
     /** @return array<string, mixed> */

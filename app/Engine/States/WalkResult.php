@@ -102,6 +102,13 @@ final class WalkResult
      */
     private Option $frameReason;
 
+    /**
+     * The reminders for an agent that wants to stop, by their topic.
+     *
+     * @var array<string, string>
+     */
+    private array $stopReminders = [];
+
     public function __construct()
     {
         $this->reason = None::create();
@@ -237,6 +244,38 @@ final class WalkResult
     public function addContext(string $line): void
     {
         $this->context[] = $line;
+    }
+
+    /**
+     * Keeps the reminder, unless there is one of its topic already.
+     */
+    public function addStopReminder(StopReminder $reminder): void
+    {
+        $this->stopReminders[$reminder->topic] ??= $reminder->text;
+    }
+
+    /**
+     * Whether a state reminded the agent of work it has left.
+     */
+    public function hasStopReminders(): bool
+    {
+        return $this->stopReminders !== [];
+    }
+
+    /**
+     * Refuses the stop with every reminder of the walk in one text.
+     */
+    public function refuseStopWithReminders(): void
+    {
+        if (! $this->hasStopReminders()) {
+            return;
+        }
+
+        $response = StateResponse::refuseStop(implode("\n", $this->stopReminders));
+
+        $this->decision = $response->decision;
+        $this->reason = $response->reason;
+        $this->winner = new Some($response);
     }
 
     /**

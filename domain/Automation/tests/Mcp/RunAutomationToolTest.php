@@ -6,10 +6,20 @@ namespace Domain\Automation\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
+use Domain\Automation\Data\CheckResultData;
 use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Enums\ReachDecision;
+use Domain\Automation\Jobs\PerformCheck;
+use Domain\Automation\Mcp\Tools\CreateAutomationTool;
+use Domain\Automation\Mcp\Tools\ReadAutomationTool;
 use Domain\Automation\Mcp\Tools\RunAutomationTool;
+use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
+use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -98,5 +108,63 @@ final class RunAutomationToolTest extends EngineTestCase
             'inbox_id' => $chat,
             'body' => 'Check the release.',
         ]);
+    }
+
+    public function test_an_approved_check_runs_by_hand_and_its_result_can_be_read_also_when_it_passes(): void
+    {
+        Queue::fake([PerformCheck::class]);
+
+        [$agent, , $user] = $this->workingHome();
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
+        $trigger = [
+            'type' => 'check',
+            'explanation' => 'Looks and changes nothing.',
+            'target' => "project:{$project->id}",
+            'command' => 'npm test',
+            'everyMinutes' => 0,
+        ];
+
+        $this->asActor($agent, static function () use ($trigger): void {
+            JournalServer::tool(CreateAutomationTool::class, [...self::creation(), 'trigger' => $trigger])
+                ->assertHasNoErrors();
+        });
+
+        $check = $this->decided(Automation::query()->sole(), $user, true);
+
+        $this->asActor($agent, static function () use ($check, $trigger): void {
+            JournalServer::tool(UpdateAutomationTool::class, [
+                ...self::definition(),
+                'automation' => $check->id,
+                'version' => $check->version,
+                'title' => 'Another name',
+                'trigger' => $trigger,
+            ])->assertHasNoErrors();
+        });
+
+        $check->refresh();
+
+        $this->assertSame('Another name', $check->title);
+        $this->assertSame(ReachDecision::Approved, $check->decision);
+
+        $this->asActor($agent, static function () use ($check): void {
+            JournalServer::tool(RunAutomationTool::class, [
+                'automation' => $check->id,
+                'version' => $check->version,
+                'requestKey' => 'by-hand',
+            ])->assertHasNoErrors()->assertSee(__('automation.mcp.tools.run.check_started'));
+        });
+
+        Queue::assertPushed(PerformCheck::class, 1);
+
+        $check->refresh();
+        $result = CheckResultData::exited(0, 'all is well');
+        $attempt = $check->check_attempt->get();
+        $this->dispatch(new FinishCheckCommand($check->id, $attempt, $check->edited_version, $result, manual: true));
+
+        $this->asActor($agent, static function () use ($check): void {
+            JournalServer::tool(ReadAutomationTool::class, ['automation' => $check->id])
+                ->assertSee('all is well')
+                ->assertSee('exitCode');
+        });
     }
 }

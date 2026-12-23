@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Classifying\Dto\LineClassification;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
@@ -62,21 +63,26 @@ final readonly class ShellLineRefusal
             return Option::fromValue(__('agents.prompts.no_waiting'));
         }
 
-        return self::processReasonFor($classification);
+        return self::processReasonFor($line, $classification);
     }
 
     /**
-     * The refusal for a line that belongs in a process, including a subagent's line.
+     * The refusal for a line that belongs in a process, including a subagent's line. A lint of single files does not, as it
+     * ends within a second.
      *
+     * @param  ShellLine  $line
      * @param  LineClassification  $classification
      * @return Option<string>
      */
-    public static function processReasonFor(LineClassification $classification): Option
+    public static function processReasonFor(ShellLine $line, LineClassification $classification): Option
     {
-        return Option::when(
-            array_any($classification->segments, self::isTestOrBuild(...)),
-            static fn (): string => __('agents.prompts.start_as_process'),
-        );
+        foreach ($classification->segments as $index => $segment) {
+            if (self::isTestOrBuild($segment) && ! FileLintReader::isFileLint($line->segments[$index])) {
+                return Option::fromValue(__('agents.prompts.start_as_process'));
+            }
+        }
+
+        return new None();
     }
 
     /**
