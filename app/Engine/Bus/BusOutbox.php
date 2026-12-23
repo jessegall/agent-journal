@@ -12,7 +12,9 @@ use Error;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Log\Context\Repository;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Throwable;
@@ -38,6 +40,7 @@ final readonly class BusOutbox
         private ConnectionInterface $database,
         private ReflectorFactory $reflectors,
         private StringEncrypter $encrypter,
+        private Repository $context,
     ) {}
 
     /**
@@ -83,25 +86,37 @@ final readonly class BusOutbox
     }
 
     /**
-     * Sends each message its command left unsent for a while, and lets go of those that were sent. One that fails on
+     * Has the messages wait anew, as their command is still sending them.
+     *
+     * @param  list<string>  $ids
+     */
+    public function renew(array $ids): void
+    {
+        $this->database->table('bus_outbox')->whereIn('id', $ids)->update(['created_at' => Date::now()]);
+    }
+
+    /**
+     * Sends each message its command left unsent for a while as whoever the command ran for, and lets go of those that were sent. One that fails on
      * the code itself or whose record exists already is let go of too, any other failure is tried again.
      *
      * @param  Closure(BusMessage): void  $send
      */
     public function sendLeft(Closure $send): void
     {
-        $left = $this->database->table('bus_outbox')
-            ->where('created_at', '<', Date::now()->subSeconds(self::LEFT_AFTER_SECONDS))
+        $left = $this->leftMessages()
             ->orderBy('id')
             ->limit(self::ROUND_LIMIT)
             ->pluck('message', 'id');
 
         foreach ($left as $id => $stored) {
-            $message = $this->restored((string) $stored);
+            // Its command may have sent it while the ones before it were sent here.
+            if ($this->leftMessages()->where('id', $id)->doesntExist()) {
+                continue;
+            }
 
             try {
-                foreach ($message as $restored) {
-                    $send($restored);
+                foreach ($this->restored((string) $stored) as $kept) {
+                    $kept->sendWith($send, $this->context);
                 }
             } catch (Error|UniqueConstraintViolationException $failure) {
                 report($failure);
@@ -116,20 +131,30 @@ final readonly class BusOutbox
     }
 
     /**
-     * The message the stored form holds; none for a form that can never be a message again, which is let go of.
+     * The messages their command left unsent for a while.
+     */
+    private function leftMessages(): Builder
+    {
+        return $this->database->table('bus_outbox')
+            ->where('created_at', '<', Date::now()->subSeconds(self::LEFT_AFTER_SECONDS));
+    }
+
+    /**
+     * The message the stored form holds; none for a form that can never be a message again, which is let go of. One kept
+     * before is only the message itself, and goes out under what holds now.
      *
      * @param  string  $stored
-     * @return list<BusMessage>
+     * @return list<KeptMessage>
      */
     private function restored(string $stored): array
     {
-        $message = @unserialize($this->serializedIn($stored));
+        $kept = @unserialize($this->serializedIn($stored));
 
-        if ($message instanceof BusMessage) {
-            return [$message];
-        }
-
-        return [];
+        return match (true) {
+            $kept instanceof KeptMessage => [$kept],
+            $kept instanceof BusMessage => [KeptMessage::of($kept, $this->context)],
+            default => [],
+        };
     }
 
     /**
@@ -158,7 +183,7 @@ final readonly class BusOutbox
         }
 
         try {
-            return [$this->encrypter->encryptString(serialize($message))];
+            return [$this->encrypter->encryptString(serialize(KeptMessage::of($message, $this->context)))];
         } catch (Throwable) {
             return [];
         }

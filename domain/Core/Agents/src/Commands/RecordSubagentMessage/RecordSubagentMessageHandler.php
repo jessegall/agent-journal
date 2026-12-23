@@ -19,7 +19,8 @@ final readonly class RecordSubagentMessageHandler extends CommandHandler
     public function __construct(private SubagentProgressReader $progress) {}
 
     /**
-     * Keeps the message with the subagent, a report with how many files the subagent changed.
+     * Keeps the message with the subagent, a report with how many files the subagent changed. One that is kept already
+     * changes nothing.
      *
      * @param  RecordSubagentMessageCommand  $command
      * @param  Agent  $agent
@@ -27,6 +28,12 @@ final readonly class RecordSubagentMessageHandler extends CommandHandler
      */
     public function handle(RecordSubagentMessageCommand $command, Agent $agent): Generator
     {
+        foreach ($command->words->messageId as $messageId) {
+            foreach (SubagentMessage::query()->ofMessage($messageId)->option() as $kept) {
+                return $kept;
+            }
+        }
+
         $isReport = $command->words->type->is(SubagentMessageType::Report);
         $changedFiles = $isReport ? $this->countChangedFiles($agent) : 0;
 

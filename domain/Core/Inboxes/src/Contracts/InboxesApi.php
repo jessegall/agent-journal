@@ -180,14 +180,21 @@ interface InboxesApi extends ResourceApi
     ): MessageHeader;
 
     /**
-     * Sends what an agent wrote a moment ago, which stands in the inbox where it was written.
+     * Sends what an agent wrote a moment ago, which stands in the inbox where it was written. Sent again under the same
+     * key it stays one message, which takes the longer text.
      *
      * @param  string  $inboxId
      * @param  string  $body
      * @param  Option<CarbonInterface>  $writtenAt  none for right now
+     * @param  Option<string>  $key
      * @return MessageHeader
      */
-    public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader;
+    public function sendWritten(
+        string $inboxId,
+        string $body,
+        Option $writtenAt,
+        Option $key = new None(),
+    ): MessageHeader;
 
     /**
      * Adds the actor to the inbox as a member with full access.

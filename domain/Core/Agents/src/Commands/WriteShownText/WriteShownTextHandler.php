@@ -22,7 +22,12 @@ final readonly class WriteShownTextHandler extends CommandHandler
     {
         return $this->current->actingAs(
             $command->actorId,
-            fn (): MessageHeader => $this->inboxes->sendWritten($command->inboxId, $command->text, $command->writtenAt),
+            fn (): MessageHeader => $this->inboxes->sendWritten(
+                $command->inboxId,
+                $command->text,
+                $command->writtenAt,
+                $command->key,
+            ),
         );
     }
 }

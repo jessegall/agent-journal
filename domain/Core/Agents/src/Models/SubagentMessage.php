@@ -129,4 +129,16 @@ final class SubagentMessage extends RootModel
     {
         $query->where('agent_id', $agentId);
     }
+
+    /**
+     * Keeps the one that stands for the message of an inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $messageId
+     */
+    #[Scope]
+    protected function ofMessage(Builder $query, string $messageId): void
+    {
+        $query->where('message_id', $messageId);
+    }
 }

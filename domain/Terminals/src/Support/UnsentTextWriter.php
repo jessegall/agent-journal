@@ -10,7 +10,6 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
-use Carbon\CarbonImmutable;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Contracts\MessagePreparation;
@@ -51,7 +50,11 @@ final readonly class UnsentTextWriter implements MessagePreparation
      */
     private function writeTextsOf(RunOrigin $origin, string $inboxId): void
     {
-        $this->texts->writeUnwritten($origin, function (array $texts, Option $writtenAt) use ($origin, $inboxId): bool {
+        $this->texts->writeUnwritten($origin, function (
+            array $texts,
+            Option $writtenAt,
+            string $key,
+        ) use ($origin, $inboxId): bool {
             $body = implode("\n\n", $texts);
 
             if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
@@ -59,13 +62,7 @@ final readonly class UnsentTextWriter implements MessagePreparation
             }
 
             // A text that reached the journal after a later message still stands where the agent wrote it.
-            $send = fn (): MessageHeader => $writtenAt
-                ->map(fn (CarbonImmutable $moment): MessageHeader => $this->inboxes->sendWritten(
-                    $inboxId,
-                    $body,
-                    new Some($moment),
-                ))
-                ->getOrCall(fn (): MessageHeader => $this->inboxes->send($inboxId, $body));
+            $send = fn (): MessageHeader => $this->inboxes->sendWritten($inboxId, $body, $writtenAt, new Some($key));
 
             $this->current->actingAs($origin->actorId, $send);
 
