@@ -23,6 +23,11 @@ final readonly class EndedCommandReader
      */
     private const int SETTLE_SECONDS = 60;
 
+    /**
+     * The hours after which a command the journal does not know counts as one without an owner.
+     */
+    private const int UNOWNED_HOURS = 1;
+
     public function __construct(private ShellSegmentReader $segments) {}
 
     /**
@@ -49,6 +54,28 @@ final readonly class EndedCommandReader
             || (! in_array($callId, [...$followed, ...$kept], true) && self::isForgotten($callId, $commandId, $before));
 
         return array_map(strval(...), array_keys(array_filter($calls, $isEnded, ARRAY_FILTER_USE_BOTH)));
+    }
+
+    /**
+     * Those of the commands the journal does not know, long after they started: what runs of them has no owner here.
+     *
+     * @param  list<string>  $commandIds
+     * @return list<string>
+     */
+    public function unownedAmong(array $commandIds): array
+    {
+        $before = now()->subHours(self::UNOWNED_HOURS);
+
+        $isOldAndUnkept = fn (string $commandId): bool => $this->segments->segment($commandId)->isEmpty()
+            && Ulid::fromString($commandId)->getDateTime() <= $before;
+
+        $unkept = array_values(array_filter($commandIds, $isOldAndUnkept));
+
+        if ($unkept === []) {
+            return [];
+        }
+
+        return array_values(array_diff($unkept, Process::query()->whereKey($unkept)->pluck('id')->all()));
     }
 
     /**
