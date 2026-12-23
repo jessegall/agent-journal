@@ -96,6 +96,16 @@ final class StateTypeRegistry
     }
 
     /**
+     * Whether a state stored under the name can ever be done: a class that never says so stays until its actor goes.
+     */
+    public function canFinish(string $name): bool
+    {
+        $reflector = $this->reflectors->make($this->classOf($name));
+
+        return $reflector->declaringClassOf('isFinished') !== ActorState::class;
+    }
+
+    /**
      * The name the state is stored under.
      */
     public function nameOf(ActorState $state): string
