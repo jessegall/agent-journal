@@ -87,6 +87,7 @@ use App\Engine\States\StateTypeRegistry;
 use App\Engine\SystemBridge;
 use App\Engine\Updates;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
+use App\Engine\Updates\Console\GithubKeyPrinter;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Events\ActorLeft;
@@ -314,6 +315,7 @@ final class EngineServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 BuildCacheChoiceWriter::class,
+                GithubKeyPrinter::class,
                 SignalListenerRunner::class,
                 TurnDispatcherRunner::class,
                 UpdateChangeNotifier::class,

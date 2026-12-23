@@ -8,7 +8,8 @@ run_cluster_steps() {
     show_step images "$(print_text install.cluster_step_images)"
     allow_projects_docker "$release"
     provide_cluster_helm
-    build_cluster_images "$release" "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unbuilt)"
+    build_cluster_images "$release" "$registry" "$commit" "$context" "" || build_private_cluster_images ||
+        fail "$(print_text install.cluster_images_unbuilt)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
     show_step data "$(print_text install.cluster_step_data)"
     make_cluster_namespace "$namespace" || fail "$(print_text install.cluster_refused namespace "$namespace")"
@@ -22,6 +23,13 @@ run_cluster_steps() {
     start_cluster_stage serve
     await_certificate "$namespace" > "$INSTALL_WORK/certificate"
     show_step finished ""
+}
+
+# Builds the images once more with the key of GitHub's own command, for a private package; fails when it is not signed in.
+build_private_cluster_images() {
+    local key
+    key=$(read_gh_key) || return 1
+    build_cluster_images "$release" "$registry" "$commit" "$context" "$key"
 }
 
 # Waits up to three minutes for the certificate the cluster's cert-manager fetches for the domain, and prints why when it

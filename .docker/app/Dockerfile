@@ -61,15 +61,17 @@ WORKDIR /app
 # anything.
 FROM php AS vendor
 
-COPY composer.json composer.lock ./
-RUN --mount=type=cache,target=/root/.cache/composer COMPOSER_CACHE_DIR=/root/.cache/composer \
-    composer install --no-interaction --prefer-dist --no-scripts --no-dev
+COPY composer.json composer.lock .docker/app/install-packages.sh ./
+RUN --mount=type=secret,id=github_key --mount=type=cache,target=/root/.cache/composer \
+    COMPOSER_CACHE_DIR=/root/.cache/composer \
+    sh install-packages.sh /run/secrets/github_key --no-interaction --prefer-dist --no-scripts --no-dev
 
 # The same packages with those for tests and tools, which only the development image holds.
 FROM vendor AS development-vendor
 
-RUN --mount=type=cache,target=/root/.cache/composer COMPOSER_CACHE_DIR=/root/.cache/composer \
-    composer install --no-interaction --prefer-dist --no-scripts
+RUN --mount=type=secret,id=github_key --mount=type=cache,target=/root/.cache/composer \
+    COMPOSER_CACHE_DIR=/root/.cache/composer \
+    sh install-packages.sh /run/secrets/github_key --no-interaction --prefer-dist --no-scripts
 
 # The npm packages, from package.json and package-lock.json alone.
 FROM node AS node-modules
