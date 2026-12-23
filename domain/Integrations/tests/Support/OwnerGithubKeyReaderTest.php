@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
+use App\Engine\Domains\DomainRegistry;
 use App\Engine\DomainSwitches\Commands\UpdateDomainSwitch\UpdateDomainSwitchCommand;
 use App\Engine\DomainSwitches\Data\UpdateDomainSwitchData;
-use App\Engine\Domains\DomainRegistry;
 use App\Models\User;
 use Domain\Integrations\IntegrationsDomain;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
