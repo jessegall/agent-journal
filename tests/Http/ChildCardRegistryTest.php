@@ -7,7 +7,8 @@ namespace Tests\Http;
 use App\Http\Screens\ChildCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\Exceptions\ChildScreenRefused;
-use Inertia\OptionalProp;
+use Illuminate\Http\Request;
+use Inertia\Support\Header;
 use Tests\Fixtures\Screens\BoardCard;
 use Tests\Fixtures\Screens\BoardNotesScreen;
 use Tests\Fixtures\Screens\BoardOtherVisitorsCard;
@@ -36,14 +37,20 @@ final class ChildCardRegistryTest extends EngineTestCase
         $this->assertSame([BoardNotesScreen::class], $tabs);
     }
 
-    public function test_what_a_card_holds_is_read_only_when_it_is_asked_for(): void
+    public function test_only_the_cards_a_reload_names_are_read(): void
     {
         $this->runDomain(CardBoardsDomain::class);
 
         $contents = $this->domain(ChildCardRegistry::class)->contentsOf(BoardCard::class);
 
-        $this->assertContainsOnlyInstancesOf(OptionalProp::class, $contents);
-        $this->assertInstanceOf(BoardVisitorsCard::class, $contents['visitors']());
+        $this->app->make(Request::class)->headers->set(Header::PARTIAL_ONLY, 'cards,'.BoardVisitorsCard::contentName());
+
+        $this->assertSame(['visitors'], array_keys($contents()));
+        $this->assertInstanceOf(BoardVisitorsCard::class, $contents()['visitors']);
+
+        $this->app->make(Request::class)->headers->set(Header::PARTIAL_ONLY, 'cards');
+
+        $this->assertSame([], $contents());
     }
 
     public function test_a_second_card_with_a_key_its_page_has_already_is_refused(): void

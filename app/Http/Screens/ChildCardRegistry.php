@@ -12,7 +12,9 @@ use App\Http\Screens\Attributes\ChildPlace;
 use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Exceptions\ChildScreenRefused;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Http\Request;
 use Inertia\OptionalProp;
+use Inertia\Support\Header;
 use Override;
 
 /**
@@ -42,10 +44,7 @@ final readonly class ChildCardRegistry implements Contracts\ChildCardRegistry
     #[Override]
     public function cardsOf(string $parent, array $parameters, Option $openKey = new None()): array
     {
-        return array_map(
-            ChildCardData::ofCard(?, $parameters, $openKey),
-            $this->children->of($parent),
-        );
+        return array_map(ChildCardData::ofCard(?, $parameters, $openKey), $this->children->of($parent));
     }
 
     /**
@@ -81,12 +80,28 @@ final readonly class ChildCardRegistry implements Contracts\ChildCardRegistry
      * {@inheritDoc}
      */
     #[Override]
-    public function contentsOf(string $parent): array
+    public function contentsOf(string $parent): OptionalProp
     {
+        return new OptionalProp(fn (Request $request): array => $this->requestedContentsOf($parent, $request));
+    }
+
+    /**
+     * What the cards hold that the request asks for. Inertia sends everything a closure gives, so what the request does not
+     * name is left out here.
+     *
+     * @param  class-string<CardObject>  $parent
+     * @param  Request  $request
+     * @return array<string, CardObject>
+     */
+    private function requestedContentsOf(string $parent, Request $request): array
+    {
+        $names = explode(',', (string) $request->header(Header::PARTIAL_ONLY));
         $contents = [];
 
         foreach ($this->children->of($parent) as $card) {
-            $contents[ChildPlace::of($card)->key] = new OptionalProp(static fn (): CardObject => $card::from([]));
+            foreach ($card::namedIn($names) as $content) {
+                $contents[ChildPlace::of($card)->key] = $content;
+            }
         }
 
         return $contents;

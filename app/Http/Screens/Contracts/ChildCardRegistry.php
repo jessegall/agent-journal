@@ -44,10 +44,10 @@ interface ChildCardRegistry
     public function badgeSignalsOf(string $parent): array;
 
     /**
-     * What each card holds, by its key, read only once the card opens.
+     * What each card holds, by its key: only of the cards a request names, as each is read once it opens.
      *
      * @param  class-string<CardObject>  $parent
-     * @return array<string, OptionalProp>
+     * @return OptionalProp
      */
-    public function contentsOf(string $parent): array;
+    public function contentsOf(string $parent): OptionalProp;
 }
