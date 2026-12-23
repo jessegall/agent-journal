@@ -87,10 +87,9 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
      */
     private function domainSources(): array
     {
-        return array_map(
-            static fn (Domain $domain): string => DomainFolder::pathOf($domain).'/src',
-            $this->app->make(DomainRegistry::class)->listed(),
-        );
+        $domains = $this->app->make(DomainRegistry::class)->listed();
+
+        return array_map(static fn (Domain $domain): string => DomainFolder::pathOf($domain).'/src', $domains);
     }
 
     /**
