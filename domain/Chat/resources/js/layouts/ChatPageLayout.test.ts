@@ -91,13 +91,15 @@ describe("ChatPageLayout", () => {
         currentLayout = undefined;
     });
 
-    it("draws one header with the chat's name, the panel button and the chat's menu", () => {
+    it("draws one header with the chat's name, and at the right the chat's menu and then the panel button", () => {
         const page = mount(menuHosted(ChatPageLayout), { props: { layout, panel }, slots });
 
         expect(page.get("[data-chat-bar]").text()).toContain("Talk");
         expect(page.find("[data-page-panel]").exists()).toBe(false);
         expect(page.find("[data-new-chat]").exists()).toBe(false);
-        expect(page.find("[data-chat-toolbar-menu]").exists()).toBe(true);
+        expect(page.get("[data-chat-bar]").element.lastElementChild?.previousElementSibling).toBe(
+            page.get("[data-chat-toolbar-menu]").element,
+        );
         expect(page.get("[data-chat-panel-button]").attributes("href")).toBe(
             "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
         );

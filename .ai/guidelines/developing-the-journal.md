@@ -230,7 +230,7 @@ The browser may keep a shared `LiveProp`, `ScrollProp` or `OnceProp` only while 
 |---|---|
 | An editor or setup | Use `EditorPageLayout` for text. For setup, use `SetupStepPageLayout` and let `SetupRegistry` order the stages. |
 | A dialog | Use `#[Dialog]` on the model or layout and `#[DialogComponent]` on the dialog. Keep it out of the URL. Give each step one `StepDialog` with `StepButtons` and a `NextStepData`. |
-| A shared control | Use an existing button such as `PrimaryButton` or `DangerButton`. In the header of a page the dots follow the title. In the header of a panel the actions stand at the right, then the dots, and Close last. Use container queries. |
+| A shared control | Use an existing button such as `PrimaryButton` or `DangerButton`. In the header of a page the dots follow the title. In the header of a chat or a panel the actions stand at the right, then the dots, and last the button that opens or closes the panel. Use container queries. |
 
 **Choice of setting owner.** Trace the code that reads the value. After choosing, read through `Settings` and show the control in place. See `SettingsPageLayout`.
 
