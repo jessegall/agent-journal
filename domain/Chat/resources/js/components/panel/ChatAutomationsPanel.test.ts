@@ -56,6 +56,7 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
         nextAt: "2027-02-01T09:30:00+00:00",
         localTime: "2027-02-01T10:30",
         timezone: "Europe/Amsterdam",
+        repeat: { type: "once", hours: 1, days: [], missedTimes: "only-last", until: null },
         actionKey: "chat.send_message",
         actionLabel: "Send a message",
         text: "What is missing?",
