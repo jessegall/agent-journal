@@ -6,7 +6,7 @@ set -u
 main() {
     local driver=$1 folder=$2
     shift 2
-    sh "$(dirname "$0")/wait-for-work.sh" "$driver" "$folder" > /dev/null 2>&1 &
+    sh "$(dirname "$0")/wait-for-work.sh" "$driver" "$folder" "${JOURNAL_PROJECT_ROOT:-}" > /dev/null 2>&1 &
     # The driver takes this process over, so the waiter ends with it.
     exec "$@"
 }

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Scripts;
 
+use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -15,25 +17,28 @@ use Tests\Support\Terminal\KeepsRecordedRequests;
 #[ScriptTest('domain/Terminals/resources/terminal/run-process.sh')]
 final class ProcessRunnerScriptTest extends EngineTestCase
 {
+    use BundlesWaiter;
     use KeepsRecordedRequests;
 
     private const string KEY = 'key-of-process-1';
 
     private const string AUTHORIZATION = 'Bearer '.self::KEY;
 
-    public function test_the_process_runs_in_the_chat_folder_and_reports_its_start_output_and_end_with_its_key(): void
+    public function test_the_process_runs_in_the_project_folder_and_reports_its_start_output_and_end_with_its_key(): void
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);
         $report = "{$folder}/report.jsonl";
 
         File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/my project");
 
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => $report,
         ]);
 
-        $script = base_path('domain/Terminals/resources/terminal/run-process.sh');
-        $command = 'pwd; echo printed; exit 3';
+        $script = $this->runnerIn($folder);
+        $project = realpath("{$folder}/my project");
+        $command = 'pwd -P; pwd -P > ran-here; echo printed; exit 3';
 
         $result = Process::input(self::KEY."\n")->run([
             'sh',
@@ -42,6 +47,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
             "{$folder}/chat",
             'process-1',
             $command,
+            $project,
         ]);
 
         $journal->stop();
@@ -51,12 +57,14 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $requests = $this->requestsIn($report);
         $signals = $this->requestsTo($report, '/shell-segments/process-1')->pluck('body');
         $output = $this->requestsTo($report, '/shell-segments/process-1/output')->last();
-        $chat = realpath("{$folder}/chat");
 
         $this->assertSame('/shell-segments/process-1', $requests->first()['path'] ?? '');
         $this->assertSame('started', json_decode((string) $signals->first(), true)['signal']);
         $this->assertSame(3, json_decode((string) $signals->last(), true)['exitCode']);
-        $this->assertStringContainsString("{$chat}\nprinted\n", $output['body'] ?? '');
+        $this->assertSame("{$project}\nprinted\n", $output['body'] ?? '');
+        $this->assertSame("{$project}\n", File::get("{$project}/ran-here"));
+        $this->assertCount(1, File::allFiles($project));
+        $this->assertSame("{$project}\nprinted\n", File::get("{$folder}/chat/processes/process-1.log"));
         $this->assertSame([self::AUTHORIZATION], $requests->pluck('authorization')->unique()->values()->all());
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.pid");
     }
@@ -67,6 +75,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $report = "{$folder}/report.jsonl";
 
         File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/my project");
 
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => $report,
@@ -75,11 +84,12 @@ final class ProcessRunnerScriptTest extends EngineTestCase
 
         $result = Process::timeout(20)->input(self::KEY."\n")->run([
             'sh',
-            base_path('domain/Terminals/resources/terminal/run-process.sh'),
+            $this->runnerIn($folder),
             $journal->address(),
             "{$folder}/chat",
             'process-1',
             'exit 0',
+            realpath("{$folder}/my project"),
         ]);
 
         $journal->stop();
@@ -98,10 +108,12 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $token = '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]';
 
         File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/my project");
         File::ensureDirectoryExists("{$folder}/bundle/bin");
-        File::copy(base_path('domain/Terminals/resources/terminal/run-process.sh'), "{$folder}/bundle/run-process.sh");
         File::copy(base_path('app/Drivers/resources/journal-command-executor.sh'), "{$folder}/bundle/bin/journal-command-executor");
         File::chmod("{$folder}/bundle/bin/journal-command-executor", 0755);
+
+        $project = realpath("{$folder}/my project");
 
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => $report,
@@ -109,11 +121,12 @@ final class ProcessRunnerScriptTest extends EngineTestCase
 
         $result = Process::input(self::KEY."\n")->run([
             'sh',
-            "{$folder}/bundle/run-process.sh",
+            $this->runnerIn($folder),
             $journal->address(),
             "{$folder}/chat",
             'process-1',
-            "printf %s '{$token}' | wc -c; echo 'key {$token}'; echo \"run token \${JOURNAL_TOKEN:-none}\"; exit 4",
+            "printf %s '{$token}' | wc -c; echo 'key {$token}'; echo \"run token \${JOURNAL_TOKEN:-none}\"; pwd -P; exit 4",
+            $project,
         ]);
 
         $journal->stop();
@@ -125,6 +138,54 @@ final class ProcessRunnerScriptTest extends EngineTestCase
 
         $this->assertCount(2, $signals);
         $this->assertSame(4, json_decode((string) $signals->last(), true)['exitCode']);
-        $this->assertStringContainsString("9\nkey {$token}\nrun token none\n", $output);
+        $this->assertStringContainsString("9\nkey {$token}\nrun token none\n{$project}\n", $output);
+    }
+    #[TestWith([''])]
+    #[TestWith(['/gone'])]
+    #[TestWith(['/link'])]
+    public function test_a_process_whose_project_folder_is_gone_or_moved_never_runs_and_fails(string $root): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/elsewhere");
+        File::link("{$folder}/elsewhere", "{$folder}/link");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+        ]);
+
+        $project = $root === '' ? '' : realpath($folder).$root;
+
+        $result = Process::input(self::KEY."\n")->run([
+            'sh',
+            $this->runnerIn($folder),
+            $journal->address(),
+            "{$folder}/chat",
+            'process-1',
+            "touch {$folder}/ran",
+            $project,
+        ]);
+
+        $journal->stop();
+
+        $signals = $this->requestsTo($report, '/shell-segments/process-1')->pluck('body');
+        $output = $this->requestsTo($report, '/shell-segments/process-1/output')->last();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertFileDoesNotExist("{$folder}/ran");
+        $this->assertCount(2, $signals);
+        $this->assertSame(126, json_decode((string) $signals->last(), true)['exitCode']);
+        $this->assertNotSame('', trim((string) ($output['body'] ?? '')));
+        $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.runner");
+    }
+
+    /**
+     * The process runner in a bundle folder inside the folder, as the journal command holds it.
+     */
+    private function runnerIn(string $folder): string
+    {
+        return dirname($this->waiterIn($folder, 'codex')).'/run-process.sh';
     }
 }

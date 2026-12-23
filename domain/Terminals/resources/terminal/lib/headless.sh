@@ -83,7 +83,7 @@ run_headless() {
     export JOURNAL_DISPLAY_FOLDER
     mkdir -p "$JOURNAL_DISPLAY_FOLDER"
     session=$(cat "$config/resumed" 2> /dev/null)
-    sh "$JOURNAL_BUNDLE/wait-for-work.sh" "$driver" "$config" > /dev/null 2>&1 &
+    sh "$JOURNAL_BUNDLE/wait-for-work.sh" "$driver" "$config" "$JOURNAL_PROJECT_ROOT" > /dev/null 2>&1 &
     waiter=$!
     while [ -z "$failure" ] && is_subagent_wanted "$config"; do
         if [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then

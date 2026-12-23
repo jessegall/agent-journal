@@ -1,17 +1,23 @@
 #!/bin/sh
-# Runs a process the journal started for a terminal chat's agent in the chat's folder, and reports its start, its output
-# and its exit code with the process's own key, read from the input so no other program of the machine sees it.
-#   run-process.sh <journal address> <chat folder> <process id> <command>
+# Runs a process the journal started for a terminal chat's agent in the project folder the agent works in, and reports
+# its start, its output and its exit code with the process's own key, read from the input so no other program sees it.
+# What it prints and the marks of the process are kept in the chat's folder.
+#   run-process.sh <journal address> <chat folder> <process id> <command> <project folder>
 set -u
 
 OUTPUT_BYTES_LIMIT=262144
+MISSING_FOLDER_CODE=126
 BUNDLE=$(cd "$(dirname "$0")" && pwd)
+JOURNAL_BUNDLE=$BUNDLE
+
+. "$BUNDLE/lib/texts.sh"
 
 main() {
-    local origin folder process key log pid code
+    local origin folder process root key log pid code
     origin=$1
     folder=$2
     process=$3
+    root=${5:-}
     read -r key
     log=$(log_file "$folder" "$process")
     # The journal sends a start again until it sees it arrived; one this terminal already has never runs twice.
@@ -25,7 +31,15 @@ main() {
         rm -f -- "$log.stop" "$log.runner"
         return 0
     fi
-    start_command "$folder" "$4" "$log" "$origin" "$process" "$key"
+    if ! is_real_folder "$root"; then
+        print_text launcher.project_folder_missing > "$log"
+        post_output "$origin" "$process" "$key" "$log"
+        post_end "$origin" "$process" "$key" \
+            "{\"signal\":\"stopped\",\"exitCode\":$MISSING_FOLDER_CODE,\"at\":$(now)}"
+        rm -f -- "$log.end" "$log.runner"
+        return 0
+    fi
+    start_command "$root" "$4" "$log" "$origin" "$process" "$key"
     pid=$!
     printf '%s\n' "$pid" > "$log.pid"
     # A stop that came while the command started finds it now.
@@ -43,12 +57,17 @@ log_file() {
     printf '%s/processes/%s.log\n' "$1" "$2"
 }
 
+# Whether the folder is still there under the path it had when the agent started, and is no link to another one.
+is_real_folder() {
+    [ -n "$1" ] && [ "$(cd -P -- "$1" 2> /dev/null && pwd -P)" = "$1" ]
+}
+
 now() {
     date +%s
 }
 
-# The command runs in the chat's folder with nothing to read, beside this script, which waits for it. One with the token
-# of a secret runs in the journal's own wrapper, which fills in the value and masks it.
+# The command runs in the project folder with nothing to read, beside this script, which waits for it. One with the
+# token of a secret runs in the journal's own wrapper, which fills in the value and masks it.
 start_command() {
     case "$2" in
         *'[[secret:'*)

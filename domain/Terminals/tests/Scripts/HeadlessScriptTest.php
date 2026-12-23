@@ -46,6 +46,7 @@ final class HeadlessScriptTest extends EngineTestCase
             'exec '.self::FLAGS.' < first line',
             'exec resume thread-1 '.self::FLAGS.' < second line',
             'exec resume thread-1 '.self::FLAGS.' < a long turn',
+            'waiter works in the project',
             'failure=',
         ], $this->turnsOfSubagent([]));
     }
@@ -88,7 +89,7 @@ final class HeadlessScriptTest extends EngineTestCase
             'RESULT' => "{$folder}/result",
         ])
             ->timeout(20)
-            ->run(['sh', '-c', 'sh "$0" codex "$1" & sleep 4', $waiter, "{$folder}/chat"]);
+            ->run(['sh', '-c', 'sh "$0" codex "$1" "$2" & sleep 4', $waiter, "{$folder}/chat", $folder]);
 
         $journal->stop();
 

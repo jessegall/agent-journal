@@ -1,7 +1,7 @@
 #!/bin/sh
 # Waits beside a driver in a terminal until work waits for its agent, then reaches the driver the way its owner chose,
 # or the driver's own way from its wake file. One waiter lives for each chat, until its driver ends or its folder goes.
-# Usage: wait-for-work.sh <driver> <chat folder>
+# Usage: wait-for-work.sh <driver> <chat folder> <project folder>
 set -u
 
 . "$(dirname "$0")/lib/end-programs.sh"
@@ -12,9 +12,10 @@ STOPPED_CODE=143
 TIMES_SECONDS=60
 
 main() {
-    local driver folder driver_pid origin response status delay endpoint last_sign last_times times now
+    local driver folder root driver_pid origin response status delay endpoint last_sign last_times times now
     driver=$1
     folder=$2
+    root=$(real_folder "${3:-}")
     driver_pid=$PPID
     load_wake_file "$driver" || exit 0
     origin=$(read_origin) || exit 0
@@ -38,7 +39,7 @@ main() {
             "$(live_processes "$folder")" "$times") || status=000
         case "$status" in
             200|204)
-                [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response"
+                [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response" "$root"
                 delay=2
                 if grep -qi '^Journal-Poll-Processes: yes' "$response.headers"; then
                     [ "$endpoint" != processes ] || sleep "$delay"
@@ -120,6 +121,11 @@ live_processes() {
     printf 'ids=%s\n' "${ids#,}"
 }
 
+# The folder without links in its path; nothing for one that is not there.
+real_folder() {
+    [ -z "$1" ] || (cd -P -- "$1" 2> /dev/null && pwd -P)
+}
+
 # Process work runs beside the waiter and wake lines go to the driver.
 take_reply() {
     local parts
@@ -128,12 +134,14 @@ take_reply() {
             stop_processes "$3" "$4"
             parts=$(jq -r '.segments // [] | .[]' "$4")
             [ -z "$parts" ] || stop_parts "$2" "$parts" &
-            start_processes "$2" "$3" "$4"
+            start_processes "$2" "$3" "$4" "$5"
             ;;
         wake) wake_driver "$(read_wake_way "$4.headers" "$3")" "$3" "$4" ;;
     esac
 }
 
+# Every command runs in the project folder the waiter was started for:
+# start_processes <origin> <chat folder> <reply> <project folder>
 start_processes() {
     local count index process key command
     count=$(jq '.starts | length' "$3")
@@ -143,7 +151,7 @@ start_processes() {
         key=$(jq -r ".starts[$index].key" "$3")
         command=$(jq -r ".starts[$index].command" "$3")
         printf '%s\n' "$key" |
-            sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" > /dev/null 2>&1 &
+            sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" "$4" > /dev/null 2>&1 &
         index=$(( index + 1 ))
     done
 }

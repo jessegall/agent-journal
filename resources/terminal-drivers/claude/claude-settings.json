@@ -15,7 +15,7 @@
                     },
                     {
                         "type": "command",
-                        "command": "sh __WAKE__ claude \"$CLAUDE_CONFIG_DIR\"",
+                        "command": "sh __WAKE__ claude \"$CLAUDE_CONFIG_DIR\" \"$JOURNAL_PROJECT_ROOT\"",
                         "asyncRewake": true,
                         "timeout": 604800
                     }
@@ -32,7 +32,7 @@
                     },
                     {
                         "type": "command",
-                        "command": "sh __WAKE__ claude \"$CLAUDE_CONFIG_DIR\"",
+                        "command": "sh __WAKE__ claude \"$CLAUDE_CONFIG_DIR\" \"$JOURNAL_PROJECT_ROOT\"",
                         "asyncRewake": true,
                         "timeout": 604800
                     }
@@ -115,7 +115,7 @@
                     },
                     {
                         "type": "command",
-                        "command": "sh __WAKE__ claude \"$CLAUDE_CONFIG_DIR\"",
+                        "command": "sh __WAKE__ claude \"$CLAUDE_CONFIG_DIR\" \"$JOURNAL_PROJECT_ROOT\"",
                         "asyncRewake": true,
                         "timeout": 604800
                     }
