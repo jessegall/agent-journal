@@ -8,6 +8,18 @@ return [
     'domain.description' => 'Agents start subagents of their own on a profile, each with one job, working in their project folder or a copy of it.',
     'domain.title' => 'Delegation',
 
+    // ----------[ Automation ]----------
+
+    'automation.start' => 'Start subagent',
+    'automation.started' => 'Started subagent',
+    'automation.parent' => 'Parent agent',
+    'automation.profile' => 'Profile',
+    'automation.role' => 'Role',
+    'automation.work' => 'Work',
+    'automation.needs_chat' => 'Chat required',
+    'automation.parent_unavailable' => 'Parent agent unavailable in this chat',
+    'automation.profile_unavailable' => 'Profile unavailable',
+
     // ----------[ Mcp ]----------
 
     'mcp.tools.dispatch.description' => 'Starts a subagent of yours with one job: the profile gives its brief and what it may use, and any profile runs on any model and effort. It gets an inbox with you, whose first message is the work. A subagent that only reads works in your project folder, one that changes files in a copy on a branch of its own. A repeated call with the same work or key gives back the first receipt.',

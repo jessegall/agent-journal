@@ -8,19 +8,24 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\AutomationRunContract;
 use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Enums\ReachDecision;
+use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\TriggerRegistry;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\PlaceAccessRegistry;
+use Domain\Automation\Support\TriggerRegistry;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
 
 /**
@@ -39,8 +44,27 @@ final readonly class AutomationsApi implements Contracts\AutomationsApi, DomainA
         private AutomationAccess $access,
         private PlaceAccessRegistry $places,
         private TriggerRegistry $triggers,
+        private CurrentRun $currentRun,
+        private Dispatcher $jobs,
     ) {}
 
+    #[Override]
+    public function resumeRun(string $runId, int $version, RunOrigin $origin): void
+    {
+        foreach ($this->currentRun->origin()->filter($origin->equals(...)) as $live) {
+            $job = PerformAutomationRun::inTurn($runId, $live, $version);
+
+            $this->jobs->dispatch($job);
+        }
+    }
+
+    #[Override]
+    public function runIsWaiting(string $runId, int $version): bool
+    {
+        return AutomationRun::findById($runId)->filter(
+            static fn (AutomationRun $run): bool => $run->status === RunStatus::Waiting && $run->version === $version,
+        )->isDefined();
+    }
 
     #[Override]
     public function eventTriggers(): array

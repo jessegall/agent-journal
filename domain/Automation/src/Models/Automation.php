@@ -962,7 +962,15 @@ final class Automation extends RootModel implements ApiRecordProvider
     private function raiseEndOf(AutomationRun $run): void
     {
         $this->advanceHistory();
-        $this->raise(new AutomationRunEnded($this->id, $this->place, $run->id, $run->status));
+        $event = new AutomationRunEnded(
+            $this->id,
+            $this->place,
+            $run->id,
+            $run->status,
+            $run->version,
+            $run->receipt,
+        );
+        $this->raise($event);
     }
 
     /**

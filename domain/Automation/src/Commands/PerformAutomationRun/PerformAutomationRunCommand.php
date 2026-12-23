@@ -12,6 +12,7 @@ use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
@@ -31,10 +32,14 @@ final readonly class PerformAutomationRunCommand extends AutomationCommand imple
     use HasAuthenticatedActor;
 
     /**
+     * @param  string  $automationId
+     * @param  string  $runId
      * @param  Option<string>  $homeInboxId
      * @param  Option<string>  $sourceInboxId
      * @param  Option<string>  $destinationInboxId
      * @param  Option<string>  $callerActorId
+     * @param  Option<RunOrigin>  $origin
+     * @param  Option<int>  $version
      */
     public function __construct(
         #[Target(Automation::class)]
@@ -48,21 +53,40 @@ final readonly class PerformAutomationRunCommand extends AutomationCommand imple
         #[Target(Inbox::class)]
         public Option $destinationInboxId = new None(),
         public Option $callerActorId = new None(),
+        public Option $origin = new None(),
+        public Option $version = new None(),
     ) {}
 
     /**
      * The run and the inboxes it may read or write, locked for the final permission check.
      *
+     * @param  AutomationRun  $run
      * @param  Option<string>  $caller
+     * @param  Option<RunOrigin>  $origin
+     * @param  Option<int>  $version
+     * @return self
      */
-    public static function forRun(AutomationRun $run, Option $caller): self
-    {
+    public static function forRun(
+        AutomationRun $run,
+        Option $caller,
+        Option $origin = new None(),
+        Option $version = new None(),
+    ): self {
         $home = $run->automation->placeReference();
         $source = $run->source_place->map(self::inboxId(...));
         $destination = $run->destination_place->map(self::inboxId(...));
         $homeId = Option::when($home->isOf(Inbox::class), static fn (): string => $home->id);
 
-        return new self($run->automation_id, $run->id, $homeId, $source, $destination, $caller);
+        return new self(
+            $run->automation_id,
+            $run->id,
+            $homeId,
+            $source,
+            $destination,
+            $caller,
+            $origin,
+            $version,
+        );
     }
 
     /** The inbox id in a stored reach address. */

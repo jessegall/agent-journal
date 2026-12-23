@@ -122,6 +122,7 @@ return [
 
     // ----------[ Run ]----------
 
+    'run.actor_did_not_start' => 'Agent did not start',
     'run.chain_too_long' => ':count automations and scripts already followed each other.',
     'run.failed' => 'Something went wrong. Try it again at another time.',
     'run.own_doing' => 'Already ran in this chain.',

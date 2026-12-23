@@ -1,0 +1,252 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Delegation\Tests\States;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Contracts\KnownFrameReader;
+use App\Engine\States\Enums\HookType;
+use Carbon\CarbonImmutable;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
+use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
+use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
+use Domain\Automation\Data\ChosenActionData;
+use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\RunNowData;
+use Domain\Automation\Data\SwitchAutomationData;
+use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Exceptions\AutomationRefused;
+use Domain\Automation\Jobs\PerformAutomationRun;
+use Domain\Automation\Models\AutomationRun;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Delegation\Automation\StartSubagent;
+use Domain\Delegation\Automation\StartSubagentData;
+use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
+use Domain\Delegation\States\StartChildState;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Illuminate\Support\Facades\Queue;
+use Override;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
+
+#[CoversClass(StartSubagent::class)]
+#[StateTest(StartChildState::class)]
+final class StartChildStateTest extends EngineTestCase
+{
+    use SeedsInbox;
+    use SeedsProfiles;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([ReplyToMessage::class, ReplyToNotice::class]);
+    }
+
+    public function test_only_the_chosen_parent_in_the_home_turn_starts_the_saved_child(): void
+    {
+        $owner = $this->actor();
+        $parent = $this->agentActor();
+        $other = $this->agentActor();
+        $home = $this->inboxWith($owner, $parent, $other);
+        $definition = $this->definition($parent, $home->id);
+        $rule = $this->dispatch(new CreateAutomationCommand($definition));
+        $action = $this->app->make(StartSubagent::class);
+        $this->assertSame('parent', $action->describe()->assigneeField->get());
+        $now = new RunAutomationNowCommand($rule->id, new RunNowData('start-child'));
+
+        $first = $this->dispatch($now);
+        $again = $this->dispatch($now);
+
+        $this->assertSame($first->id, $again->id);
+        $this->assertSame(RunStatus::Waiting, $this->runStatus($first->id));
+        $this->assertDatabaseCount('agent_assignments', 0);
+        Queue::assertPushed(ReplyToNotice::class, 1);
+        Queue::assertPushed(
+            ReplyToNotice::class,
+            static fn (ReplyToNotice $job): bool => $job->actorId === $parent->actorId() && $job->inboxId === $home->id,
+        );
+
+        $otherInbox = $this->inboxWith($owner, $parent);
+        $this->prompt($parent, $this->workInRun($parent, $otherInbox->id));
+        $this->prompt($other, $this->workInRun($other, $home->id));
+        $this->assertSame(RunStatus::Waiting, $this->runStatus($first->id));
+        $this->assertDatabaseCount('agent_assignments', 0);
+
+        $this->travel(11)->minutes();
+        $this->app->call([new PerformAutomationRun($first->id), 'handle']);
+        Queue::assertPushed(ReplyToNotice::class, 2);
+
+        $turn = $this->workInRun($parent, $home->id);
+        $this->prompt($parent, $turn);
+        $this->prompt($parent, $turn);
+        $assignment = AgentAssignment::query()->sole();
+        $receipt = RecordReference::to(Inbox::class, $assignment->inbox_id);
+        $run = AutomationRun::query()->findOrFail($first->id);
+
+        $this->assertSame(RunStatus::Succeeded, $run->status);
+        $this->assertSame($receipt->toText(), $run->receipt->get());
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $assignment->inbox_id,
+            'body' => 'Review the release notes.',
+        ]);
+        $frames = $this->app->make(KnownFrameReader::class)->statesOf($parent);
+        $this->assertFalse(array_any($frames, static fn ($frame): bool => $frame instanceof StartChildState));
+    }
+
+    public function test_a_child_already_dispatched_for_the_request_becomes_the_receipt(): void
+    {
+        $owner = $this->actor();
+        $parent = $this->agentActor();
+        $home = $this->inboxWith($owner, $parent);
+        $definition = $this->definition($parent, $home->id);
+        $rule = $this->dispatch(new CreateAutomationCommand($definition));
+        $first = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('recover')));
+        $turn = $this->workInRun($parent, $home->id);
+        $saved = StartSubagentData::read($rule->action->input);
+        $data = $saved->dispatchData($first->id);
+        $command = new DispatchAgentCommand($saved->profile, $data);
+        $child = $this->asActor($parent, fn () => $this->dispatch($command));
+
+        $this->prompt($parent, $turn);
+
+        $receipt = RecordReference::to(Inbox::class, $child->inboxId);
+        $run = AutomationRun::query()->findOrFail($first->id);
+        $this->assertSame(RunStatus::Succeeded, $run->status);
+        $this->assertSame($receipt->toText(), $run->receipt->get());
+        $this->assertDatabaseCount('agent_assignments', 1);
+    }
+
+    public function test_a_paused_rule_cannot_dispatch_from_an_already_installed_state(): void
+    {
+        $owner = $this->actor();
+        $parent = $this->agentActor();
+        $home = $this->inboxWith($owner, $parent);
+        $definition = $this->definition($parent, $home->id);
+        $rule = $this->dispatch(new CreateAutomationCommand($definition));
+        $run = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('pause')));
+        $pause = SwitchAutomationData::new(false, $rule->version);
+        $this->dispatch(new SwitchAutomationCommand($rule->id, $pause));
+
+        $this->prompt($parent, $this->workInRun($parent, $home->id));
+
+        $this->assertSame(RunStatus::Cancelled, $this->runStatus($run->id));
+        $this->assertDatabaseCount('agent_assignments', 0);
+    }
+
+    public function test_losing_access_to_the_chat_refuses_the_pending_start(): void
+    {
+        $owner = $this->actor();
+        $parent = $this->agentActor();
+        $home = $this->inboxWith($owner, $parent);
+        $definition = $this->definition($parent, $home->id);
+        $rule = $this->dispatch(new CreateAutomationCommand($definition));
+        $run = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('remove-parent')));
+        $turn = $this->workInRun($parent, $home->id);
+        $this->domain(InboxesApi::class)->removeMember($home->id, $parent->actorId());
+
+        $this->prompt($parent, $turn);
+
+        $this->assertSame(RunStatus::Failed, $this->runStatus($run->id));
+        $this->assertDatabaseCount('agent_assignments', 0);
+    }
+
+    public function test_an_expired_request_cannot_dispatch_and_can_be_retried(): void
+    {
+        $owner = $this->actor();
+        $parent = $this->agentActor();
+        $home = $this->inboxWith($owner, $parent);
+        $definition = $this->definition($parent, $home->id);
+        $rule = $this->dispatch(new CreateAutomationCommand($definition));
+        $run = $this->dispatch(new RunAutomationNowCommand($rule->id, new RunNowData('expire')));
+
+        $this->travel(31)->minutes();
+        $this->app->call([new PerformAutomationRun($run->id), 'handle']);
+
+        $this->assertSame(RunStatus::Failed, $this->runStatus($run->id));
+        $this->assertDatabaseCount('agent_assignments', 0);
+
+        $retry = new TryAutomationRunAgainCommand($rule->id, $run->id);
+        $this->dispatch($retry);
+        $this->prompt($parent, $this->workInRun($parent, $home->id));
+
+        $this->assertSame(RunStatus::Succeeded, $this->runStatus($run->id));
+        $this->assertDatabaseCount('agent_assignments', 1);
+    }
+
+    public function test_an_agent_made_rule_waits_for_its_owner_before_it_can_request_a_child(): void
+    {
+        $owner = $this->actor();
+        $parent = $this->agentActor();
+        $home = $this->inboxWith($owner, $parent);
+        $turn = $this->workInRun($parent, $home->id);
+        $definition = $this->definition($parent, $home->id);
+        $create = new CreateAutomationCommand($definition);
+        $rule = $this->asActor($parent, fn () => $this->dispatch($create));
+        $now = new RunAutomationNowCommand($rule->id, new RunNowData('approved-child'));
+
+        $this->assertSame(AutomationStatus::NeedsYou, $rule->status);
+        $this->assertThrows(fn () => $this->dispatch($now), AutomationRefused::class);
+        Queue::assertNotPushed(ReplyToNotice::class);
+
+        $this->dispatch(new DecideAutomationReachCommand($rule->id, $rule->version, true));
+        $first = $this->dispatch($now);
+        $this->prompt($parent, $turn);
+
+        $this->assertSame(RunStatus::Succeeded, $this->runStatus($first->id));
+        $this->assertDatabaseCount('agent_assignments', 1);
+    }
+
+    /** Sends the prompt hook from the chosen test driver run. */
+    private function prompt(Actor $actor, DriverRun $turn): void
+    {
+        $call = HookCall::ofHookType(HookType::PromptSubmitted);
+        $command = new ReceiveHookCallCommand($turn->id, $call);
+        $this->asActor($actor, fn () => $this->dispatch($command));
+    }
+
+    /** The state of the saved run after any synchronous hook or queue work. */
+    private function runStatus(string $runId): RunStatus
+    {
+        return AutomationRun::query()->findOrFail($runId)->status;
+    }
+
+    /** A scheduled automation with a fixed parent, profile and job. */
+    private function definition(Actor $parent, string $inboxId): CreateAutomationData
+    {
+        $place = RecordReference::to(Inbox::class, $inboxId);
+        $schedule = CarbonImmutable::now()->addHour();
+        $trigger = TimeTriggerData::at($schedule, 'UTC');
+        $profile = $this->profile([
+            'driver' => 'codex',
+            'model' => 'gpt-6-luna',
+            'effort' => 'low',
+            'access' => ['tools' => ['read']],
+        ]);
+
+        $action = new ChosenActionData(StartSubagent::KEY, [
+            'parent' => $parent->actorId(),
+            'profile' => $profile->id,
+            'role' => 'Release reviewer',
+            'work' => 'Review the release notes.',
+        ]);
+
+        return CreateAutomationData::new('Review the release', $place->toText(), $trigger, $action);
+    }
+}

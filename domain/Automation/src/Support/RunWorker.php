@@ -5,29 +5,102 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Contracts\Job;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Automation\Contracts\DeferredAction;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Domain\Automation\Exceptions\AutomationRefused;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationRun;
 
 /**
  * Does the work of a run through its action.
  */
 final readonly class RunWorker
 {
-    public function __construct(private ActionRegistry $actions, private PlaceAccessRegistry $places) {}
+    /** How long an actor can take a deferred run. */
+    private const int WAIT_MINUTES = 30;
+
+    public function __construct(
+        private ActionRegistry $actions,
+        private PlaceAccessRegistry $places,
+        private CurrentActor $current,
+        private DriverRunStore $runs,
+    ) {}
 
     /**
      * What the action did for the maker; refused while the domain of the action is off, and when the maker may no
      * longer write where the automation stands.
+     *
+     * @param  Actor  $maker
+     * @param  Automation  $automation
+     * @param  AutomationRun  $run
+     * @param  Option<RunOrigin>  $origin
+     * @return Option<OutcomeData>|Job the receipt, a request to the actor, or none for an unrelated turn
      */
-    public function work(Actor $maker, Execution $execution): OutcomeData
-    {
-        $action = $this->actions->actionOf($execution->action->key);
+    public function work(
+        Actor $maker,
+        Automation $automation,
+        AutomationRun $run,
+        Option $origin = new None(),
+    ): Option|Job {
+        $action = $this->actions->actionOf($automation->action->key);
+        $execution = Execution::ofRun($automation, $run);
 
         if (! $this->places->mayWrite($maker, $execution->place)) {
             throw AutomationRefused::makerMayNotWrite($maker->name());
         }
 
-        return $action->perform($execution);
+        if ($action instanceof DeferredAction) {
+            if ($run->updated_at?->isBefore(now()->subMinutes(self::WAIT_MINUTES))) {
+                throw AutomationRefused::actorDidNotStart();
+            }
+
+            return $this->deferredWork($action, $execution, $run, $origin);
+        }
+
+        if ($origin->isDefined()) {
+            return new None();
+        }
+
+        return new Some($action->perform($execution));
+    }
+
+    /**
+     * Requests the actor's work or completes it in a verified turn in the automation's home.
+     *
+     * @param  DeferredAction  $action
+     * @param  Execution  $execution
+     * @param  AutomationRun  $run
+     * @param  Option<RunOrigin>  $origin
+     * @return Option<OutcomeData>|Job
+     */
+    private function deferredWork(
+        DeferredAction $action,
+        Execution $execution,
+        AutomationRun $run,
+        Option $origin,
+    ): Option|Job {
+        if ($origin->isEmpty()) {
+            return $action->request($execution, $run->version);
+        }
+
+        $live = $origin->get();
+        $subject = $execution->place->toText();
+        $actorId = $action->actorId($execution->action);
+
+        if ($live->actorId !== $actorId || $live->subject !== $subject || $this->runs->active($live)->isEmpty()) {
+            return new None();
+        }
+
+        $outcome = $this->current->actingAs($actorId, static fn (): OutcomeData => $action->perform($execution));
+
+        return new Some($outcome);
     }
 }
