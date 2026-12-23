@@ -70,9 +70,9 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 6. **Would the whole calling domain lose its main function without the other domain?** List it directly as `required`. You can name its subject.
 7. **Can the entire class disappear when the other domain is off?** List that dependency as `optional`. Mark each dependent class, including callers, with `#[RequiresOptionalDomain(...)]`. Register it normally. `IntegrationsDomain` registers `IntegrationsCard`. Its `#[RequiresOptionalDomain(ChatDomain::class)]` makes it disappear with Chat. Never check a switch yourself.
 
-If neither kind of dependency fits, move the work. Only the domain registration and marked classes may name an optional subject. For other foreign subjects, declare the domain you require. `SubjectWordValidator` follows required links and checks even local names. `DomainRequirementValidator` checks direct use. Never rename to hide chat, task, plan, inbox, project or terminal.
+If neither kind of dependency fits, move the work. Ordinary words, such as chat and task, are free everywhere. What the code knows is not. `DomainRequirementValidator` refuses a class, model, event, table, route, text, setting or record id of a domain you do not require. It also refuses a contract about a record that only the other domain fills in. Only the domain registration and marked classes may know an optional domain. Renaming repairs nothing.
 
-A lower domain may take a foreign word in one case: an optional input that it hands to an extension unread, such as the `task` argument of `DispatchAgentData`. It never decides anything about that subject.
+A lower domain may take an optional input about a foreign subject when it hands it to an extension unread, such as the `task` argument of `DispatchAgentData`. It never decides anything about that subject.
 
 ## 3. Decide whether to change an Api or filter
 
@@ -339,6 +339,8 @@ For web menus, a selection or text field gets `TextMenu`. A marked target gets i
 4. Add a path to `InstallerWorld` or `JournalCommandWorld`, then follow section 16.
 
 ## 13. Choose words
+
+Use the ordinary word in code, also when a domain is called the same. Section 2 says what a domain may know.
 
 **Choice for each text**
 
