@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import CheckReview from "./CheckReview.vue";
 import { computed } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
@@ -140,11 +141,10 @@ function flip(): void {
             </template>
         </div>
         <div v-if="automation.trigger.command && (isOpen || automation.hasReview)" class="grid min-w-0 gap-2 px-4 pb-3">
-            <pre
-                class="m-0 rounded-md bg-hover p-3 font-mono text-meta wrap-anywhere whitespace-pre-wrap text-text"
-                data-saved-check-command
-                >{{ automation.trigger.command }}</pre
-            >
+            <CheckReview :trigger="automation.trigger" :interval="schedule" />
+            <p v-if="automation.hasReview && automation.madeBy" class="m-0 text-text-2" data-automation-maker>
+                {{ automation.madeBy }}
+            </p>
             <div v-if="automation.approve || automation.decline" class="flex flex-wrap gap-2">
                 <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
                 <PageActionButton v-if="automation.approve" :action="automation.approve" data-automation-approve />
@@ -152,10 +152,14 @@ function flip(): void {
         </div>
         <template v-if="isOpen">
             <div class="grid gap-3 px-4 pt-1 pb-4 text-small" data-automation-details>
-                <p v-if="automation.madeBy && !inReader" class="m-0 text-text-2" data-automation-maker>
+                <p
+                    v-if="automation.madeBy && !inReader && !(automation.trigger.command && automation.hasReview)"
+                    class="m-0 text-text-2"
+                    data-automation-maker
+                >
                     {{ automation.madeBy }}
                 </p>
-                <p v-if="schedule" class="m-0 text-text-2">{{ schedule }}</p>
+                <p v-if="schedule && !automation.trigger.command" class="m-0 text-text-2">{{ schedule }}</p>
                 <template v-if="automation.check">
                     <CheckOutput :output="automation.check.output" :reason="automation.check.reason" />
                     <PageActionButton

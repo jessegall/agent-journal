@@ -44,10 +44,13 @@ const failed = ref(false);
 
 // ----------[ Watchers ]----------
 
-watch(() => [trigger.value.command, trigger.value.target], () => {
-    result.value = null;
-    failed.value = false;
-});
+watch(
+    () => [trigger.value.command, trigger.value.target],
+    () => {
+        result.value = null;
+        failed.value = false;
+    },
+);
 
 // ----------[ Methods ]----------
 
@@ -90,9 +93,13 @@ async function run(): Promise<void> {
         :maxlength="4000"
         multiline
         data-check-command
-        @update:model-value="change({ command: String($event) })"
+        @update:model-value="change({ command: String($event), explanation: '' })"
     />
-    <Field v-slot="{ id }" :label="translate('automation.frontend.check.every')" :error="errors['trigger.everyMinutes']">
+    <Field
+        v-slot="{ id }"
+        :label="translate('automation.frontend.check.every')"
+        :error="errors['trigger.everyMinutes']"
+    >
         <div class="flex items-center gap-2">
             <Input
                 v-if="unit !== 'hand'"
@@ -104,10 +111,19 @@ async function run(): Promise<void> {
                 data-check-interval
                 @update:model-value="interval(String($event), unit)"
             />
-            <Select :id="id" :model-value="unit" :options="units" @update:model-value="interval(amount, $event ?? 'hand')" />
+            <Select
+                :id="id"
+                :model-value="unit"
+                :options="units"
+                @update:model-value="interval(amount, $event ?? 'hand')"
+            />
         </div>
     </Field>
-    <Field v-slot="{ id, invalid }" :label="translate('automation.frontend.check.project')" :error="errors['trigger.target']">
+    <Field
+        v-slot="{ id, invalid }"
+        :label="translate('automation.frontend.check.project')"
+        :error="errors['trigger.target']"
+    >
         <Select
             :id="id"
             :model-value="trigger.target"
@@ -126,7 +142,9 @@ async function run(): Promise<void> {
         >
             {{ translate(request.processing ? "automation.frontend.check.running" : "automation.frontend.check.run") }}
         </SecondaryButton>
-        <p v-if="failed" class="m-0 text-tone-warn" role="status">{{ translate("automation.frontend.check.could_not_run") }}</p>
+        <p v-if="failed" class="m-0 text-tone-warn" role="status">
+            {{ translate("automation.frontend.check.could_not_run") }}
+        </p>
         <div v-if="result" class="grid w-full min-w-0 gap-1" role="status">
             <p class="m-0 text-small">{{ translate(`automation.frontend.check.${result.status}`) }}</p>
             <CheckOutput :output="result.output" :reason="result.reason" />

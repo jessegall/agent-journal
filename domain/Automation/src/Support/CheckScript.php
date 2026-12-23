@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Support;
 
+use App\Engine\Options\Option;
+
 /**
  * The command of a check as its container runs it. The token of a secret becomes a read of the file with its value, so the
  * value stands in no command and no quote in it can end the text around it.
@@ -16,11 +18,10 @@ final readonly class CheckScript
     public const string FOLDER = '/check';
 
     /**
-     * The token of a secret, with its id.
+     * @param  string  $command
+     * @param  array<string, string>  $tokens  the tokens of secrets in the command, with the id of its secret
      */
-    private const string TOKEN = '/\G\[\[secret:([0-9a-z]{26})]]/';
-
-    public function __construct(private string $command) {}
+    public function __construct(private string $command, private array $tokens) {}
 
     /**
      * The ids of the secrets the command names, once each.
@@ -29,9 +30,7 @@ final readonly class CheckScript
      */
     public function secretIds(): array
     {
-        preg_match_all('/\[\[secret:([0-9a-z]{26})]]/', $this->command, $tokens);
-
-        return array_values(array_unique($tokens[1]));
+        return array_values($this->tokens);
     }
 
     /**
@@ -43,11 +42,11 @@ final readonly class CheckScript
         $quote = '';
 
         for ($at = 0; $at < strlen($this->command); $at++) {
-            if (preg_match(self::TOKEN, $this->command, $token, 0, $at) === 1) {
-                $source .= self::readOf($token[1], $quote);
-                $at += strlen($token[0]) - 1;
+            foreach ($this->tokenAt($at) as $token) {
+                $source .= self::readOf($this->tokens[$token], $quote);
+                $at += strlen($token) - 1;
 
-                continue;
+                continue 2;
             }
 
             $character = $this->command[$at];
@@ -70,22 +69,40 @@ final readonly class CheckScript
      * What the command printed, with the token back in the place of each value and of each longer line of one.
      *
      * @param  string  $output
-     * @param  array<string, string>  $values
+     * @param  array<string, string>  $values  the value of each secret the command names, by its id
      * @return string
      */
-    public static function masked(string $output, array $values): string
+    public function masked(string $output, array $values): string
     {
-        $tokens = [];
+        $masks = [];
 
-        foreach ($values as $id => $value) {
+        foreach ($this->tokens as $token => $id) {
+            $value = $values[$id];
+
             foreach ([$value, trim($value), ...explode("\n", $value)] as $part) {
                 if (strlen(trim($part)) >= 6) {
-                    $tokens[$part] = "[[secret:{$id}]]";
+                    $masks[$part] = $token;
                 }
             }
         }
 
-        return $tokens === [] ? $output : strtr($output, $tokens);
+        return $masks === [] ? $output : strtr($output, $masks);
+    }
+
+    /**
+     * The token that starts at the position of the command.
+     *
+     * @param  int  $at
+     * @return Option<string>
+     */
+    private function tokenAt(int $at): Option
+    {
+        $token = array_find(
+            array_keys($this->tokens),
+            fn (string $token): bool => substr_compare($this->command, $token, $at, strlen($token)) === 0,
+        );
+
+        return Option::fromValue($token);
     }
 
     /**

@@ -16,6 +16,7 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Contracts\ChildCardRegistry;
+use App\Http\Screens\Contracts\RootPageLayout;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use App\Http\Screens\Data\ChildCardData;
@@ -64,7 +65,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  * open beside it, each a child page at an address of its own.
  */
 #[Dialog(MarkDialog::class)]
-abstract class ChatPageLayout extends PageObject implements Screen
+abstract class ChatPageLayout extends PageObject implements RootPageLayout, Screen
 {
     use HasConversation;
 

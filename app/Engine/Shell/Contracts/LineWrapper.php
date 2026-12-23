@@ -25,7 +25,12 @@ interface LineWrapper
     public function wrap(ShellLine $line, bool $fillsSecrets = true, bool $marksLine = false): WrappedLine;
 
     /**
-     * The tokens of secrets the wrapper cannot fill in, since they stand outside the arguments of a program it runs: in
+     * Whether the line holds a token whose value is filled in as it runs.
+     */
+    public function hasTokens(ShellLine $line): bool;
+
+    /**
+     * The tokens the wrapper cannot fill in, since they stand outside the arguments of a program it runs: in
      * a loop, a subshell, a variable or the text a program reads.
      *
      * @param  ShellLine  $line

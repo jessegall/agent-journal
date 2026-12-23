@@ -18,6 +18,7 @@ final class CheckDisplayData extends JournalData
      * @param  Option<CheckStatus>  $status
      * @param  Option<string>  $at
      * @param  Option<PageActionData>  $run
+     * @param  Option<string>  $targetName  the project it runs in, or the agent it runs as
      */
     public function __construct(
         public readonly Option $status,
@@ -26,5 +27,6 @@ final class CheckDisplayData extends JournalData
         public readonly string $output,
         public readonly string $reason,
         public readonly Option $run,
+        public readonly Option $targetName,
     ) {}
 }

@@ -14,6 +14,7 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\CreationOptionData;
@@ -66,6 +67,12 @@ final readonly class ProjectCheckRunner implements CheckRunner
     public function allows(Actor $actor, RecordReference $target): bool
     {
         return Project::findById($target->id)->filter($this->mayRun($actor, ?))->isDefined();
+    }
+
+    #[Override]
+    public function nameOf(RecordReference $target): Option
+    {
+        return Project::findById($target->id)->map(static fn (Project $project): string => $project->name);
     }
 
     #[Override]

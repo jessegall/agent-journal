@@ -10,6 +10,14 @@ namespace Domain\Automation\Contracts;
 interface CheckSecrets
 {
     /**
+     * The tokens of secrets in the command, each once, with the id of its secret.
+     *
+     * @param  string  $command
+     * @return array<string, string>
+     */
+    public function tokensIn(string $command): array;
+
+    /**
      * The values of those of the secrets the agent can use, by their ids.
      *
      * @param  string  $agentId

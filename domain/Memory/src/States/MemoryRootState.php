@@ -37,6 +37,11 @@ final class MemoryRootState extends ActorState
      */
     public const string WEIGH_AT_CONTEXT_PERCENTS = 'memory.review_marks';
 
+    /**
+     * The topic of the reminders an agent gets when it wants to stop.
+     */
+    public const string STOP_TOPIC = 'memory';
+
     public function __construct(
         private readonly StateBuilder $states,
     ) {}

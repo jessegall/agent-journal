@@ -27,6 +27,7 @@ use Domain\Secrets\Instructions\SharedSecretsPlaceholder;
 use Domain\Secrets\Models\Secret;
 use Domain\Secrets\Support\AgentCheckSecrets;
 use Domain\Secrets\Support\ProfileSecretGrant;
+use Domain\Secrets\Support\SecretTokens;
 use Override;
 
 /**
@@ -40,6 +41,7 @@ use Override;
         InsertSecret::class,
         ProfileSecretGrant::class,
         AgentCheckSecrets::class,
+        SecretTokens::class,
         SharedSecretsPlaceholder::class,
     ],
 )]

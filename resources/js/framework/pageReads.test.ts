@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { createApp, h, nextTick, type App } from "vue";
 import { createInertiaApp, http, router, usePage } from "@inertiajs/vue3";
 import { HttpCancelledError, type HttpRequestConfig, type HttpResponse } from "@inertiajs/core";
-import { reloadAutomatically } from "@shared/automaticRequests";
+import { reloadAutomatically, visitAutomatically } from "@shared/automaticRequests";
 import { ChildPageMiddleware } from "./childPage";
 import { PageReadsMiddleware } from "./pageReads";
 import { useRouterMiddleware } from "./routerMiddleware";
@@ -196,6 +196,33 @@ describe("opening another page", () => {
 
         expect(usePage().url).toBe("/shelves/1");
         expect(askedFor().slice(2)).toEqual(["/shelves/1 live"]);
+    });
+
+    test("lets no page the journal opens by itself take its place", async () => {
+        const opened = await openNotes();
+
+        await start(() => visitAutomatically("/shelves/1/loans"));
+        await opened.answer(notes());
+
+        expect([opened.isCancelled, asked.length, usePage().url]).toEqual([false, 1, "/shelves/1/notes"]);
+    });
+
+    test("goes on while something is saved on the page left", async () => {
+        const opened = await openNotes();
+        const saved = await start(() => router.post("/shelves/1/books", { title: "New" }));
+
+        await saved.answer(shelf());
+        await opened.answer(notes());
+
+        expect([opened.isCancelled, saved.isCancelled, usePage().url]).toEqual([false, false, "/shelves/1/notes"]);
+    });
+
+    test("opens a page by itself when the viewer goes nowhere", async () => {
+        const opened = await start(() => visitAutomatically("/shelves/1/notes"));
+
+        await opened.answer(notes());
+
+        expect(usePage().url).toBe("/shelves/1/notes");
     });
 
     test("only the last of two quick clicks goes on", async () => {

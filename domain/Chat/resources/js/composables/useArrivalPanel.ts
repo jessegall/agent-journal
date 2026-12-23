@@ -1,5 +1,5 @@
-import { router } from "@inertiajs/vue3";
 import { watch } from "vue";
+import { visitAutomatically } from "@shared/automaticRequests";
 import { useMediaMatch } from "@shared/useMediaMatch";
 import type { ChatEntryData } from "@generated/types/chat";
 import type { PagePanelData } from "@generated/types/core";
@@ -28,7 +28,7 @@ export function useArrivalPanel(
 
         if (!href || !isBeside.value || panel().openKey !== undefined || closedChats.has(chatKey())) return;
 
-        router.visit(href, { preserveScroll: true, preserveState: true });
+        visitAutomatically(href, { preserveScroll: true, preserveState: true });
     }
 
     function allowOpening(): void {

@@ -48,6 +48,14 @@ interface AccountProviderRegistry
     public function homeCacheFolders(): array;
 
     /**
+     * The folders the registered drivers save a run's output in, in the folder the run keeps its files in on the user's
+     * machine.
+     *
+     * @return list<string>
+     */
+    public function runOutputFolders(): array;
+
+    /**
      * The drivers of every provider.
      *
      * @return list<class-string<Driver>>

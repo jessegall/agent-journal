@@ -62,6 +62,17 @@ final class ReaderLineData extends JournalData
     }
 
     /**
+     * A line of text with a time under it, shown in the viewer's own time zone.
+     */
+    public static function withTime(string $text, CarbonImmutable $time): self
+    {
+        return self::from([
+            'text' => $text,
+            'time' => $time,
+        ]);
+    }
+
+    /**
      * A line of text with a line under it.
      */
     public static function withLineUnder(string $text, string $line): self

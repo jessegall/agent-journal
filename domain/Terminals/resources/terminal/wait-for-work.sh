@@ -245,7 +245,7 @@ forget_lost_runners() {
         [ -n "$processes" ] || processes=$(list_processes)
         # A list without this script itself is not whole, so it does not show that a runner is gone.
         [ -n "$(parent_of "$processes" "$$")" ] || return 0
-        printf '%s\n' "$processes" | grep -q "^$(cat "$file") .*run-process\.sh" ||
+        printf '%s\n' "$processes" | grep "^$(cat "$file") .*run-process\.sh" > /dev/null ||
             rm -f -- "$file" "${file%.runner}.pid"
     done
 }
