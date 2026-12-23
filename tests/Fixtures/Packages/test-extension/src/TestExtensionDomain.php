@@ -10,21 +10,24 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Enums\Icon;
+use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
+use Domain\Scripts\ScriptsDomain;
 use Domain\TestExtension\Commands\CreateNote\CreateNoteCommand;
 use Domain\TestExtension\Http\Pages\NotesIndexPage;
 use Domain\TestExtension\Models\Note;
 use Override;
 
 /**
- * Journal Test Extension: notes, on a page of their own.
+ * Journal Test Extension: notes, on a page of their own and beside every chat, in a journal without scripts.
  */
 #[Registers(
     models: ['note' => Note::class],
     commands: [CreateNoteCommand::class],
     pages: [NotesIndexPage::class],
+    disables: [ScriptsDomain::class],
 )]
-final readonly class TestExtensionDomain implements Domain
+final readonly class TestExtensionDomain implements Domain, SharedPropsProvider
 {
     #[Override]
     public function title(): string
@@ -74,5 +77,11 @@ final readonly class TestExtensionDomain implements Domain
         return Navigation::of(
             new NavigationItem('notes.index', __('test_extension.navigation.label'), Icon::Lines, position: 5),
         );
+    }
+
+    #[Override]
+    public function sharedProps(): array
+    {
+        return ['notes' => static fn (): array => Note::query()->latest('id')->pluck('title')->all()];
     }
 }
