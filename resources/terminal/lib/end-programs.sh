@@ -68,7 +68,7 @@ end_lines() {
     protected=" $(ancestors_of "$1" "$$" | tr '\n' ' ') 1 "
     all=
     for executor in $3; do
-        for pid in $(tree_of "$1" "$(line_of "$1" "$2" "$executor")"); do
+        for pid in $(with_children "$1" "$(line_of "$1" "$2" "$executor")"); do
             case "$protected" in *" $pid "*) return 1 ;; esac
             all="$pid $all"
         done
@@ -81,23 +81,21 @@ end_lines() {
 # executor gave it, until nothing with the mark is left; 1 when something of it still runs. It ends nothing at all when
 # one of them has to stay.
 end_leftovers() {
-    local marks processes marked pid tries
+    local marks processes marked tries
     tries=0
     while :; do
         # The marks come first, so what started a program is in the list as well.
         marks=$(list_marks)
         processes=$(list_processes)
         [ -n "$(parent_of "$processes" "$$")" ] || return 1
-        marks=$(marks_beside_others "$marks" "$processes" "$1")
+        marks=$(correct_marks "$marks" "$processes" "$1")
         marked=$(marked_with "$marks" "$processes" "$1")
         [ -n "$marked" ] || return 0
-        for pid in $marked; do
-            is_leftover "$processes" "$pid" || return 0
-        done
+        are_leftovers "$processes" "$marked" || return 0
         [ "$tries" -lt "$END_TRIES" ] || return 1
         tries=$((tries + 1))
         # shellcheck disable=SC2046
-        end_programs $(with_unmarked_children "$marks" "$processes" "$marked")
+        end_programs $(with_children "$processes" "$marked" "$(print_ids "$marks")")
     done
 }
 
@@ -123,13 +121,10 @@ reads_every_mark() {
 }
 
 # Every process that carries a mark: its id and the id of its part. One with the mark of a newer part belongs to that
-# one. The rest of an environment never leaves the pipe that reads it. A Mac hides the environment of its own programs.
+# one. A Mac hides the environment of its own programs.
 list_marks() {
-    local pid
     if [ -d /proc/self ]; then
-        for pid in $(LC_ALL=C grep -ls JOURNAL_SEGMENT= /proc/[0-9]*/environ | cut -d / -f 3); do
-            mark_of "$pid" | sed "s/^/$pid /"
-        done
+        print_marks /proc/[0-9]*/environ
     else
         ps -xwwE -o pid=,command= -U "$(id -u)" | LC_ALL=C grep ' JOURNAL_SEGMENT=' |
             LC_ALL=C grep -Ev 'JOURNAL_SEGMENT=.*JOURNAL_SEGMENT=' |
@@ -137,70 +132,140 @@ list_marks() {
     fi
 }
 
-# The mark in the environment of a process on a Linux machine.
-mark_of() {
-    { tr '\000\n' '\n ' < "/proc/$1/environ"; } 2> /dev/null |
-        LC_ALL=C sed -n 's/^JOURNAL_SEGMENT=\([0-9A-Za-z]*\)$/\1/p' | tail -n 1
+# The marks in the environments of processes on a Linux machine.
+#   print_marks <environ file>...
+print_marks() {
+    local marks files tries=0
+    marks=$(read_marks "$@")
+    # A process shows no environment for a moment while another program takes its place, as when setsid becomes what it
+    # starts: it is read again. One without memory is over or belongs to the kernel.
+    while [ "$tries" -lt 3 ]; do
+        files=$(printf '%s\n' "$marks" | sed -n 's#^\([0-9]*\) ?$#/proc/\1/statm#p')
+        # shellcheck disable=SC2086
+        [ -z "$files" ] || files=$(LC_ALL=C grep -ls '^[1-9]' $files | sed 's/statm$/environ/')
+        [ -n "$files" ] || break
+        sleep 0.1
+        # shellcheck disable=SC2086
+        marks=$(printf '%s\n' "$marks" | sed '/ ?$/d' && read_marks $files)
+        tries=$((tries + 1))
+    done
+    printf '%s\n' "$marks" | sed '/ ?$/d'
+}
+
+# The mark in each environment, all read at once, and a question mark for one that shows nothing. The rest of an
+# environment never leaves the pipe that reads it.
+#   read_marks <environ file>...
+read_marks() {
+    print_files "$@" | tr '\000\n' '\n ' |
+        LC_ALL=C sed -E 's#==> /[a-z]*/([0-9]*)[^ ]* <== #\n==> \1\n#g' | LC_ALL=C sed -En '
+        # A name begins a process: the mark of the one before it is known then.
+        /^==> [0-9]*$/{
+            s/^==> (.*)$/\1 ?/
+            x
+            /^[0-9]+ [^-]*$/p
+            d
+        }
+        /^ *$/d
+        /^JOURNAL_SEGMENT=[0-9A-Za-z]*$/{
+            s/^[^=]*=//
+            H
+            x
+            s/^([0-9]*) .*\n/\1 /
+            x
+            d
+        }
+        x
+        s/ \?$/ -/
+        x'
+}
+
+# The files, each behind a line with its name, also when there is only one. An empty one ends the list.
+print_files() {
+    head -c 4194304 /dev/null "$@" /dev/null 2> /dev/null
 }
 
 # The marks, with each executor of another part given to that part. A command the part started may start one: that one
 # still has the mark it was started with, and only its command gets its own.
-#   marks_beside_others <marks> <processes> <part id>
-marks_beside_others() {
-    local others pid mark
+#   correct_marks <marks> <processes> <part id>
+correct_marks() {
+    local others
     others=$(printf '%s\n' "$2" | LC_ALL=C sed -En "s#^([0-9]+) [0-9]+ $EXECUTOR#\\1 \\8#p" | sed "/ $3\$/d")
-    printf '%s\n' "$1" | while read -r pid mark; do
-        printf '%s\n' "$others" | grep -q "^$pid " || printf '%s %s\n' "$pid" "$mark"
-    done
+    printf '%s\n' "$1" | sed "$(printf '%s\n' "$others" | sed 's#^\([0-9]*\) .*#/^\1 /d#')"
     printf '%s\n' "$others"
+}
+
+# The first word of each line, all on one line with a space around each.
+print_ids() {
+    printf ' %s ' "$(printf '%s\n' "$1" | cut -d ' ' -f 1 | tr '\n' ' ')"
 }
 
 # The processes whose own mark is the part. One that only mentions a mark in its command line is none, and neither is
 # one that became the command of another part since the marks were read.
 #   marked_with <marks> <processes> <part id>
 marked_with() {
-    local pid
-    for pid in $(printf '%s\n' "$1" | sed -n "s/^\([0-9]*\) $3\$/\1/p"); do
-        [ ! -d /proc/self ] || [ "$(mark_of "$pid")" = "$3" ] || continue
-        [ "$pid" = 1 ] || printf '%s\n' "$2" | LC_ALL=C grep -E "^$pid " | LC_ALL=C grep -Fv JOURNAL_SEGMENT= |
-            cut -d ' ' -f 1
+    local marks ids pid
+    marks=$(printf '%s\n' "$1" | sed -n "/ $3\$/p")
+    [ -n "$marks" ] || return 0
+    if [ -d /proc/self ]; then
+        # shellcheck disable=SC2046
+        marks=$(print_marks $(printf '%s\n' "$marks" | sed 's#^\([0-9]*\) .*#/proc/\1/environ#') | sed -n "/ $3\$/p")
+    fi
+    ids=$(print_ids "$(printf '%s\n' "$2" | LC_ALL=C grep -Fv JOURNAL_SEGMENT=)")
+    for pid in $(printf '%s\n' "$marks" | cut -d ' ' -f 1); do
+        [ "$pid" != 1 ] || continue
+        case "$ids" in *" $pid "*) printf '%s\n' "$pid" ;; esac
     done
-    return 0
 }
 
-# The processes, and what they started that lost its mark, such as a command run as another user; what has a mark of
-# another part stays out.
-with_unmarked_children() {
-    local pid child
-    for pid in $3; do
-        for child in $(printf '%s\n' "$2" | sed -n "s/^\([0-9]*\) $pid .*/\1/p"); do
-            printf '%s\n' "$1" | grep -q "^$child " || with_unmarked_children "$1" "$2" "$child"
+# The processes with everything under them, each before the one that started it. What is in the last list stays out,
+# with what is under it, such as a program with a mark of another part.
+#   with_children <processes> <process ids> [<ids that stay out>]
+with_children() {
+    local pair pid pairs family is_grown=yes
+    pairs=$(print_parents "$1")
+    family=" $(printf '%s' "$2" | tr '\n' ' ') "
+    while [ "$is_grown" = yes ]; do
+        is_grown=no
+        for pair in $pairs; do
+            pid=${pair%:*}
+            case "$family${3:-}" in *" $pid "*) continue ;; esac
+            case "$family" in *" ${pair#*:} "*) family=" $pid$family" is_grown=yes ;; esac
         done
-        printf '%s\n' "$pid"
     done
+    # shellcheck disable=SC2086
+    printf '%s\n' $family
 }
 
-# Whether the marked process may end: neither it nor anything above it stays, it is not above this script, and it runs
-# in no terminal of its own.
-is_leftover() {
-    local above terminal
-    case " $(ancestors_of "$1" "$$" | tr '\n' ' ')" in *" $2 "*) return 1 ;; esac
-    for above in $(ancestors_of "$1" "$2"); do
-        printf '%s\n' "$1" | sed -n "s/^$above [0-9]* //p" | cut -d ' ' -f 1-3 |
-            LC_ALL=C grep -Eiq "$STAYING" && return 1
+# Whether all of the marked processes may end: neither one of them nor anything above it stays, none is above this
+# script, and none runs in a terminal of its own.
+#   are_leftovers <processes> <process ids>
+are_leftovers() {
+    local pid protected staying terminal other
+    protected=" $(ancestors_of "$1" "$$" | tr '\n' ' ')"
+    for pid in $2; do
+        case "$protected" in *" $pid "*) return 1 ;; esac
+    done
+    staying=$(print_ids "$(printf '%s\n' "$1" | cut -d ' ' -f 1,3-5 | LC_ALL=C grep -Ei "$STAYING")")
+    # shellcheck disable=SC2086
+    for pid in $(ancestors_of "$1" $2); do
+        case "$staying" in *" $pid "*) return 1 ;; esac
     done
     [ "$IN_CONTAINER" = no ] || return 0
-    terminal=$(terminal_of "$2")
-    [ -z "$terminal" ] || [ "$terminal" = "$(terminal_of "$$")" ]
+    terminal=$(print_terminals "$$")
+    # shellcheck disable=SC2086
+    for other in $(print_terminals $2); do
+        [ "$other" = "$terminal" ] || return 1
+    done
 }
 
-# The terminal the process runs in; nothing for one without.
-terminal_of() {
+# The terminals the processes run in, each once; nothing for those without.
+print_terminals() {
     if [ -d /proc/self ]; then
-        sed 's/.*) //' "/proc/$1/stat" 2> /dev/null | cut -d ' ' -f 5 | grep -vx 0
+        # shellcheck disable=SC2046
+        sed 's/.*) //' $(printf '/proc/%s/stat\n' "$@") 2> /dev/null | cut -d ' ' -f 5 | grep -vx 0
     else
-        ps -o tty= -p "$1" | tr -d ' ' | grep -v '^?'
-    fi
+        ps -o tty= -p "$(IFS=, && printf '%s' "$*")" | tr -d ' ' | grep -v '^?'
+    fi | sort -u
 }
 
 # Every process of this user, one on a line: its id, the id of its parent and its command line.
@@ -212,18 +277,29 @@ list_processes() {
     fi | sed 's/^ *\([0-9][0-9]*\)  *\([0-9][0-9]*\)  */\1 \2 /'
 }
 
-# The same from the folders of a Linux machine, as the image of an agent has no ps. It never uses find for them: that
-# breaks off when a process ends while it looks.
+# The same from the folders of a Linux machine, all read at once, as the image of an agent has no ps. It never uses find
+# for them: that breaks off when a process ends while it looks.
 list_process_folders() {
-    local folder user ids
-    user=$(id -u)
+    local folder files='' user='[0-9]+'
+    [ "$IN_CONTAINER" = yes ] || user=$(id -u)
     for folder in /proc/[0-9]*; do
-        ids=$(sed -n 's/^PPid:[[:space:]]*//p; s/^Uid:[[:space:]]*\([0-9]*\).*/\1/p' "$folder/status" 2> /dev/null |
-            tr '\n' ' ')
-        # The parent stands first, then the user.
-        [ "$IN_CONTAINER" = yes ] || [ "${ids#* }" = "$user " ] || continue
-        printf '%s %s %s\n' "${folder##*/}" "${ids%% *}" "$({ tr '\000\n' '  ' < "$folder/cmdline"; } 2> /dev/null)"
+        files="$files $folder/status $folder/cmdline"
     done
+    # shellcheck disable=SC2086
+    print_files $files | tr '\000' ' ' | LC_ALL=C sed -En '
+        # Of the status only the parent and the user count.
+        /^==> \/proc\/[0-9]+\/status <==$/,/^==> \/proc\/[0-9]+\/cmdline <==$/{
+            /^(==> |PPid:|Uid:)/!d
+        }
+        # A name begins the next process: the one before it is whole then.
+        /^==> \/(proc\/[0-9]+\/status|dev\/null) <==$/{
+            x
+            s/\n/ /g
+            s/^==> \/proc\/([0-9]+)[^ ]* <== PPid:[[:space:]]*([0-9]+) Uid:[[:space:]]*'"$user"'[[:space:]]/\1 \2 /
+            s/^([0-9]+ [0-9]+ )[0-9[:space:]]*==> [^ ]* <== ?/\1/p
+            d
+        }
+        H'
 }
 
 # Whether a process names the executor with the part, as the executor itself and the shell of its line do.
@@ -260,30 +336,36 @@ parent_of() {
     printf '%s\n' "$1" | sed -n "s/^$2 \([0-9]*\) .*/\1/p"
 }
 
-# The process and every one above it.
-ancestors_of() {
-    local current
-    current=$2
-    while [ -n "$current" ] && [ "$current" -gt 1 ]; do
-        printf '%s\n' "$current"
-        current=$(parent_of "$1" "$current")
-    done
+# The parent of every process, as words such as 12:1. A walk through them starts no program.
+print_parents() {
+    printf '%s\n' "$1" | sed 's/^\([0-9]*\) \([0-9]*\) .*/\1:\2/'
 }
 
-# The process and every one under it, the deepest first.
-tree_of() {
-    local child
-    for child in $(printf '%s\n' "$1" | sed -n "s/^\([0-9]*\) $2 .*/\1/p"); do
-        tree_of "$1" "$child"
+# The processes and every one above them, each once.
+#   ancestors_of <processes> <process id>...
+ancestors_of() {
+    local pairs pair current parent seen=' '
+    pairs=$(print_parents "$1")
+    shift
+    for current in "$@"; do
+        while [ -n "$current" ] && [ "$current" -gt 1 ]; do
+            case "$seen" in *" $current "*) break ;; esac
+            seen="$seen$current "
+            printf '%s\n' "$current"
+            parent=
+            for pair in $pairs; do
+                case "$pair" in "$current":*) parent=${pair#*:} && break ;; esac
+            done
+            current=$parent
+        done
     done
-    printf '%s\n' "$2"
 }
 
 # Ends the process and every one under it: all of them are named first, so none escapes when its parent ends.
 #   end_tree <process id>
 end_tree() {
     # shellcheck disable=SC2046
-    end_programs $(tree_of "$(list_processes)" "$1")
+    end_programs $(with_children "$(list_processes)" "$1")
 }
 
 # Ends every program of the process group, also those whose parent ended before them.
