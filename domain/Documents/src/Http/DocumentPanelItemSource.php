@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
+use App\Http\Support\PanelListEntry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Documents\Data\DocumentPanelItemData;
@@ -21,6 +22,17 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class DocumentPanelItemSource implements PanelItemSource
 {
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function entriesOf(array $recordIds): array
+    {
+        $documents = Document::offeredQuery()->forPanelList()->findMany($recordIds);
+
+        return array_values($documents->map(PanelListEntry::ofUngroupedRecord(...))->all());
+    }
+
     /**
      * {@inheritDoc}
      */

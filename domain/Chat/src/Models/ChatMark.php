@@ -91,19 +91,23 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
- * @method static \App\Engine\Domains\ModelQuery<static> forRecords(array<array-key, string> $records)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecords(array $records)
  * @method static \App\Engine\Domains\ModelQuery<static> forToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
- * @method static \App\Engine\Domains\ModelQuery<static> inInboxes(array<array-key, string> $inboxIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInboxes(array $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
+ * @method static \App\Engine\Domains\ModelQuery<static> messageBoxes()
+ * @method static \App\Engine\Domains\ModelQuery<static> messageBoxesOf(array|string $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readableBy(\App\Engine\Actors\Contracts\Actor $viewer, \Domain\Core\Inboxes\Contracts\InboxContract $inbox)
- * @method static \App\Engine\Domains\ModelQuery<static> summaries()
+ * @method static \App\Engine\Domains\ModelQuery<static> steps()
  * @method static \App\Engine\Domains\ModelQuery<static> subagentMessages(list<string> $messageIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> summaries()
  * @method static \App\Engine\Domains\ModelQuery<static> withIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> withOccurrence(string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> writtenAfter(\App\Engine\Domains\ChronologicalPosition $after)
@@ -521,7 +525,7 @@ final class ChatMark extends RootModel implements Prunable
         }
 
         if ($this->type->is(ChatMarkType::Record)) {
-            return __('chat.mark.text', ['type' => $this->record()->get()->type]);
+            return __('chat.mark.text', ['type' => str_replace('_', ' ', $this->record()->get()->type)]);
         }
 
         return trim("{$this->type->value} {$this->subject}");

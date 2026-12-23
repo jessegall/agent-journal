@@ -4,34 +4,29 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Domains\Paginated;
 use App\Engine\Drivers\Contracts\DriverRegistry;
-use App\Http\Data\ListPagePagerData;
+use App\Engine\Options\Some;
 use App\Http\Data\PanelItemData;
 use App\Http\Data\PanelListData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Support\PanelListEntry;
 use App\Http\Support\PanelListReader;
 use Domain\Chat\Data\SubagentPanelItemData;
 use Domain\Chat\Http\Requests\ChatRequest;
-use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\SubagentProgress;
-use Illuminate\Support\Collection;
+use Domain\Core\Agents\Dto\SubagentStanding;
 use Override;
 
 /**
- * Reads one page of the subagents started in the chat and those they started themselves, in the groups of their status.
+ * Reads the subagents started in the chat and those they started themselves, in the groups of their status, the newest
+ * first.
  *
  * @implements PageResolver<PanelListData>
  */
 final readonly class ChatSubagentsDataResolver implements PageResolver
 {
-    /**
-     * The most subagents one page lists.
-     */
-    private const int PAGE_SIZE_LIMIT = 100;
-
     public function __construct(
         private ChatRequest $request,
         private AgentsApi $agents,
@@ -45,28 +40,48 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     #[Override]
     public function resolve(): PanelListData
     {
-        $filters = AgentFilters::startedUnder($this->request->runSubject())->undismissed();
-        $page = $this->agents->findMany($filters, new Paginated(self::PAGE_SIZE_LIMIT));
-        $items = $this->itemsOf(new Collection($page->items()));
+        $standings = $this->agents->subagentStandingsUnder($this->request->runSubject());
 
-        return $this->lists->listOf($items)->withPager(ListPagePagerData::fromPaginator($page));
+        return $this->lists->listOf(array_map(self::entryOf(...), $standings), $this->itemsOf($standings, ?));
     }
 
     /**
-     * The subagents as the items of the list, each opening beside the chat.
+     * Where the subagent stands in the list.
+     */
+    private static function entryOf(SubagentStanding $standing): PanelListEntry
+    {
+        return new PanelListEntry($standing->agentId, $standing->facts, new Some($standing->status->group()));
+    }
+
+    /**
+     * The subagents with these ids as the items of the list, each opening beside the chat. How far one is whose work may
+     * go on was read with its standing.
      *
-     * @param  Collection<int, AgentContract>  $agents
+     * @param  list<SubagentStanding>  $standings
+     * @param  list<string>  $agentIds
      * @return list<PanelItemData>
      */
-    private function itemsOf(Collection $agents): array
+    private function itemsOf(array $standings, array $agentIds): array
     {
-        $progress = $this->agents->subagentProgressOf($agents->pluck('id')->values()->all());
+        $progress = [];
 
-        return $agents
-            ->filter(static fn (AgentContract $agent): bool => array_key_exists($agent->id, $progress))
-            ->map(fn (AgentContract $agent): PanelItemData => $this->itemOf($agent, $progress[$agent->id]))
-            ->values()
-            ->all();
+        foreach ($standings as $standing) {
+            foreach ($standing->progress as $known) {
+                $progress[$standing->agentId] = $known;
+            }
+        }
+
+        $unread = array_values(array_diff($agentIds, array_keys($progress)));
+        $progress = [...$progress, ...$this->agents->subagentProgressOf($unread)];
+        $items = [];
+
+        foreach ($this->agents->findManyById($agentIds) as $agent) {
+            if (array_key_exists($agent->id, $progress)) {
+                $items[] = $this->itemOf($agent, $progress[$agent->id]);
+            }
+        }
+
+        return $items;
     }
 
     /**

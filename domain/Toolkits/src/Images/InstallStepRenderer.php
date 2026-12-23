@@ -44,7 +44,7 @@ final readonly class InstallStepRenderer
         $tag = "journal-toolkit-step:{$step->reference->key}";
         $image = $this->builder->installImage($tag, $recipe->dockerfile, $recipe->reviewedFiles);
 
-        return ImageDefinition::of($key, $prefix, [], $image);
+        return ImageDefinition::of($key, $tag, $prefix, [], $image);
     }
 
     /**
@@ -61,12 +61,13 @@ final readonly class InstallStepRenderer
      * The plan of the agent image: the driver's image with the Dockerfile lines run, the steps' folders copied in and the
      * offered programs linked onto the PATH.
      *
+     * @param  string  $name  what it is a build of
      * @param  SourceImage  $provider
      * @param  list<SourceImage>  $sources
      * @param  BuildWork  $work
      * @return ImageDefinition
      */
-    public function assembly(SourceImage $provider, array $sources, BuildWork $work): ImageDefinition
+    public function assembly(string $name, SourceImage $provider, array $sources, BuildWork $work): ImageDefinition
     {
         $steps = Collection::make($sources)->map(self::keyedSource(...))->sortBy('key', SORT_STRING)->values();
 
@@ -88,7 +89,7 @@ final readonly class InstallStepRenderer
             $lines,
         );
 
-        return ImageDefinition::of($key, '/', [$provider, ...$sources], $image);
+        return ImageDefinition::of($key, $name, '/', [$provider, ...$sources], $image);
     }
 
     /**

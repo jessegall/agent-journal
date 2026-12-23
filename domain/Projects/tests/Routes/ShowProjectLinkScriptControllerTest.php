@@ -526,10 +526,11 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
         File::copy(base_path('installer/lib/client.sh'), "{$source}/installer/lib/client.sh");
         File::copy(base_path('scripts/lib/release.sh'), "{$source}/scripts/lib/release.sh");
 
-        File::copy(
-            base_path('domain/Terminals/resources/terminal/launcher.sh'),
-            "{$source}/domain/Terminals/resources/terminal/launcher.sh",
-        );
+        $terminalFiles = 'domain/Terminals/resources/terminal';
+
+        foreach (['launcher.sh', 'run-newest.sh'] as $file) {
+            File::copy(base_path("{$terminalFiles}/{$file}"), "{$source}/{$terminalFiles}/{$file}");
+        }
 
         $projectFiles = 'domain/Projects/resources/terminal';
 
@@ -541,7 +542,8 @@ final class ShowProjectLinkScriptControllerTest extends EngineTestCase
 
         File::put(
             "{$source}/installer/client-files.txt",
-            "launcher.sh\tdomain/Terminals/resources/terminal/launcher.sh\n"
+            "launcher.sh\t{$terminalFiles}/launcher.sh\n"
+            ."run-newest.sh\t{$terminalFiles}/run-newest.sh\n"
             ."journal-command.sh\t{$projectFiles}/journal-command.sh\n"
             ."lib/linked-folders.sh\t{$projectFiles}/lib/linked-folders.sh\n",
         );

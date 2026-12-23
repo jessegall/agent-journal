@@ -25,6 +25,10 @@ use App\Enums\Icon;
 use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Mcp\Events\ToolRefused;
+use Domain\Automation\AutomationDomain;
+use Domain\Automation\Events\AutomationRunEnded;
+use Domain\Chat\Automation\ChatPlaceAccess;
+use Domain\Chat\Automation\SendMessage;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -53,6 +57,8 @@ use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Data\ComposerPropsData;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\AgentCompactionSetting;
+use Domain\Chat\Http\AutomationRunMoments;
+use Domain\Chat\Http\Cards\AutomationsCard;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\ChatAgentCommandGuard;
 use Domain\Chat\Http\CommandCard;
@@ -103,6 +109,7 @@ use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
+use Domain\Chat\Listeners\ShowAutomationRun;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
 use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
@@ -187,6 +194,7 @@ use Override;
         ChatShowPage::class,
         ChatActivityPage::class,
         SubagentsCard::class,
+        AutomationsCard::class,
         ChatSubagentPage::class,
         ChatSubagentOverviewPage::class,
         ChatSubagentChatPage::class,
@@ -223,6 +231,9 @@ use Override;
         SearchMark::class,
         StartedChatMark::class,
         ChatBelongings::class,
+        ChatPlaceAccess::class,
+        SendMessage::class,
+        AutomationRunMoments::class,
     ],
 )]
 final readonly class ChatDomain implements Domain, SharedPropsProvider
@@ -253,6 +264,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class, ProfilesDomain::class, ToolkitsDomain::class],
+            optional: [AutomationDomain::class],
         );
     }
 
@@ -264,7 +276,12 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     {
         return [
             ActorLeft::class => [GiveChatsToHeir::class],
-            HookCalled::class => [MarkToolUse::class, LogAgentToolCall::class, MarkPanic::class, ShowSubagentStep::class],
+            HookCalled::class => [
+                MarkToolUse::class,
+                LogAgentToolCall::class,
+                MarkPanic::class,
+                ShowSubagentStep::class,
+            ],
             DriverRunStarted::class => [ClearAgentActivity::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
             AgentWaitEvent::class => [],
@@ -278,6 +295,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
+            AutomationRunEnded::class => [ShowAutomationRun::class],
         ];
     }
 

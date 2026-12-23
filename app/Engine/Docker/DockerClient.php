@@ -18,6 +18,7 @@ use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
 use App\Engine\Docker\Dto\ImageInspection;
 use App\Engine\Docker\Dto\ImageMachine;
+use App\Engine\Docker\Dto\ImageSummary;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Enums\VolumeLabel;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
@@ -156,6 +157,20 @@ final readonly class DockerClient
     }
 
     /**
+     * Every image Docker holds under a tag of the repository.
+     *
+     * @param  string  $repository
+     * @return list<ImageSummary>
+     */
+    public function imagesOf(string $repository): array
+    {
+        $filters = json_encode(['reference' => [$repository]], JSON_THROW_ON_ERROR);
+        $listed = $this->endpoint()->get('images/json', ['filters' => $filters])->throw()->json();
+
+        return array_values(ImageSummary::collect($listed, 'array'));
+    }
+
+    /**
      * Removes the one tag, without force, so an image a container still uses stays; a tag that is gone counts as
      * removed.
      */
@@ -169,6 +184,28 @@ final readonly class DockerClient
         }
 
         $response->throw();
+    }
+
+    /**
+     * Removes the image when it has no name any more, because a newer build took it. One a container or another image
+     * still uses stays.
+     */
+    public function removeNamelessImage(string $id): void
+    {
+        $isNameless = $this->inspectImage($id)
+            ->filter(static fn (ImageInspection $image): bool => $image->repoTags === [])
+            ->isDefined();
+
+        if (! $isNameless) {
+            return;
+        }
+
+        $response = $this->endpoint()->delete('images/'.rawurlencode($id));
+        $isKept = $response->notFound() || $response->conflict();
+
+        if (! $isKept) {
+            $response->throw();
+        }
     }
 
     /**

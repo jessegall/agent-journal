@@ -1,11 +1,22 @@
 // @vitest-environment happy-dom
 import { Editor } from "@tiptap/core";
-import { expect, test } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import { TEXT_EXTENSIONS } from "./textExtensions";
 import { insertFile, rememberPosition } from "./textFiles";
 
+const editors: Editor[] = [];
+
+// An editor that stays open looks at the page once more after the test, when there is none any more.
+afterEach(() => editors.splice(0).forEach((editor) => editor.destroy()));
+
+function opened(editor: Editor): Editor {
+    editors.push(editor);
+
+    return editor;
+}
+
 function editorWith(content: string): Editor {
-    return new Editor({ extensions: TEXT_EXTENSIONS, content });
+    return opened(new Editor({ extensions: TEXT_EXTENSIONS, content }));
 }
 
 test("what is typed after a picture was added stands behind it", () => {

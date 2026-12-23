@@ -1,5 +1,6 @@
-import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageComponentData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartsData, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
+import { RepeatData } from '../automation';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -53,6 +54,20 @@ agentMenu: ChatAgentMenuData | null,
 conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type AutomatedMessageData = {
+readonly text: string,
+};
+export type AutomationRunMomentData = {
+readonly automationId: string,
+readonly run: ChatAutomationRunData,
+readonly component: PageComponentData,
+readonly about: string,
+readonly label: string,
+};
+export type AutomationsCard = {
+automations: ChatAutomationsData,
+panel: ChatPanelData,
 };
 export type CardSupport = {
 readonly types: string[],
@@ -167,6 +182,44 @@ readonly name: string,
 readonly initials: string,
 readonly mark: DriverMarkData | null,
 readonly isPerson: boolean,
+};
+export type ChatAutomationActionData = {
+readonly value: string,
+readonly label: string,
+readonly needsText: boolean,
+};
+export type ChatAutomationData = {
+readonly id: string,
+readonly title: string,
+readonly status: string,
+readonly isOn: boolean,
+readonly needsSomeone: boolean,
+readonly nextAt: string | null,
+readonly localTime: string,
+readonly timezone: string,
+readonly repeat: RepeatData,
+readonly actionKey: string,
+readonly actionLabel: string,
+readonly text: string | null,
+readonly version: number,
+readonly runs: ChatAutomationRunData[],
+readonly updateHref: string,
+readonly switch: PageActionData | null,
+readonly delete: PageActionData,
+};
+export type ChatAutomationRunData = {
+readonly id: string,
+readonly at: string,
+readonly outcome: string,
+readonly hasFailed: boolean,
+readonly reason: string | null,
+};
+export type ChatAutomationsData = {
+readonly items: ChatAutomationData[],
+readonly actions: ChatAutomationActionData[],
+readonly canChange: boolean,
+readonly place: string,
+readonly createHref: string,
 };
 export type ChatCard = {
 panel: ChatPanelData,
@@ -1342,6 +1395,7 @@ readonly number: number | null,
 readonly mark: PanelItemMarkData | null,
 readonly aside: string | null,
 readonly noteLine: string | null,
+readonly version: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,

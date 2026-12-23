@@ -54,8 +54,13 @@ final readonly class DockerService implements Contracts\DockerService
     public function buildImage(DockerImage $image): void
     {
         $deadline = CarbonImmutable::now()->addSeconds(self::BUILD_SECONDS_LIMIT);
+        $earlier = $this->client->inspectImage($image->name());
 
         $this->buildWithOutput($image, $deadline, self::discard(...));
+
+        foreach ($earlier as $replaced) {
+            $this->client->removeNamelessImage($replaced->id);
+        }
     }
 
     /**
@@ -122,6 +127,15 @@ final readonly class DockerService implements Contracts\DockerService
     public function removeImageTag(string $tag): void
     {
         $this->client->removeImageTag($tag);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function imagesOf(string $repository): array
+    {
+        return $this->client->imagesOf($repository);
     }
 
     /**

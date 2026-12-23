@@ -14,7 +14,7 @@ use Domain\Automation\Resources\AutomationRunResource;
 
 /**
  * Has an automation run for an occurrence that was picked from it, once. Gives back the run, or none when the automation
- * changed since the pick or already ran for it.
+ * changed since the pick, already ran for it or still has a run to do.
  *
  * @extends AutomationCommand<Option<AutomationRunResource>>
  */

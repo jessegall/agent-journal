@@ -1,14 +1,25 @@
 // @vitest-environment happy-dom
 import { Editor } from "@tiptap/core";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { MarkdownText } from "./markdownText";
 import { findWords } from "./markedWords";
 import type { QuotedWords } from "./quotedWords";
 import { changesBetween } from "./textChanges";
 import { TEXT_EXTENSIONS } from "./textExtensions";
 
+const editors: Editor[] = [];
+
+// An editor that stays open looks at the page once more after the test, when there is none any more.
+afterEach(() => editors.splice(0).forEach((editor) => editor.destroy()));
+
+function opened(editor: Editor): Editor {
+    editors.push(editor);
+
+    return editor;
+}
+
 function docOf(text: string) {
-    const editor = new Editor({ extensions: TEXT_EXTENSIONS });
+    const editor = opened(new Editor({ extensions: TEXT_EXTENSIONS }));
 
     new MarkdownText(editor).open(text);
 

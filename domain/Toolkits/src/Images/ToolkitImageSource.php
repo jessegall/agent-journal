@@ -49,21 +49,32 @@ final readonly class ToolkitImageSource implements AgentImageSource
     {
         $images = [];
 
-        $live = [];
-
-        foreach (ToolkitImage::query()->live()->get() as $image) {
-            foreach ($image->live_digest as $digest) {
-                $live[] = $digest;
-            }
-        }
-
-        foreach (ToolkitBuild::query()->forSelections($live)->publishing($digests)->get() as $build) {
+        foreach (ToolkitBuild::query()->forSelections($this->liveDigests())->publishing($digests)->get() as $build) {
             foreach ($build->publishedImage() as $image) {
                 $images[$image->imageDigest] = $image->imageDigest;
             }
         }
 
         return array_values($images);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function forgottenImages(array $names): array
+    {
+        $idByName = [];
+
+        foreach ($names as $name) {
+            foreach (ToolkitImage::idInBuildName($name) as $id) {
+                $idByName[$name] = $id;
+            }
+        }
+
+        $presentIds = ToolkitImage::query()->whereKey(array_values($idByName))->pluck('id')->all();
+
+        return array_keys(array_diff($idByName, $presentIds));
     }
 
     /**
@@ -80,5 +91,23 @@ final readonly class ToolkitImageSource implements AgentImageSource
     private static function hasProof(string $proofDigest): bool
     {
         return ToolkitBuild::query()->withProof($proofDigest)->exists();
+    }
+
+    /**
+     * The digests of the selections the images are live with.
+     *
+     * @return list<string>
+     */
+    private function liveDigests(): array
+    {
+        $digests = [];
+
+        foreach (ToolkitImage::query()->live()->get() as $image) {
+            foreach ($image->live_digest as $digest) {
+                $digests[] = $digest;
+            }
+        }
+
+        return $digests;
     }
 }

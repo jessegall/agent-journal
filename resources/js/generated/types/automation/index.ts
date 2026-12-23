@@ -1,6 +1,12 @@
 export type ActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
+readonly recipientId: string,
+};
+export type ActionDescriptionData = {
+readonly label: string,
+readonly doneLabel: string,
+readonly needsText: boolean,
 };
 export type AutomationResource = {
 readonly id: string,
@@ -15,6 +21,7 @@ readonly nextAt: string | null,
 readonly version: number,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly slotAt: string | null,
 };
 export type AutomationRunResource = {
 readonly id: string,
@@ -28,23 +35,37 @@ readonly reason: string | null,
 readonly finishedAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly times: number,
+readonly scheduledUntil: string | null,
 };
 export type AutomationStatus = 'on' | 'off' | 'needs_you' | 'done';
+export type CatchUp = 'only-last' | 'every-one';
+export type ChosenActionData = {
+readonly key: string,
+readonly input: Record<string, string>,
+};
 export type CreateAutomationData = {
 readonly title: string,
 readonly place: string,
 readonly trigger: TimeTriggerData,
-readonly action: ActionData,
+readonly action: ChosenActionData,
 };
 export type Execution = {
 readonly runId: string,
 readonly title: string,
 readonly makerId: string,
 readonly place: undefined,
-readonly input: Record<string, string>,
+readonly action: ActionData,
 };
 export type FailureData = {
 readonly reason: string,
+};
+export type NextTimeData = {
+readonly at: string,
+readonly isMoved: boolean,
+};
+export type NextTimesData = {
+readonly times: NextTimeData[],
 };
 export type OccurrenceData = {
 readonly key: string,
@@ -54,7 +75,20 @@ readonly version: number,
 export type OutcomeData = {
 readonly receipt: string,
 };
-export type RunStatus = 'waiting' | 'succeeded' | 'failed' | 'cancelled';
+export type RepeatData = {
+readonly type: RepeatType,
+readonly hours: number,
+readonly days: number[],
+readonly missedTimes: CatchUp,
+readonly until: string | null,
+};
+export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
+export type RunStatus = 'waiting' | 'succeeded' | 'failed' | 'cancelled' | 'skipped';
+export type SkippedTimesData = {
+readonly times: number,
+readonly scheduledAt: string,
+readonly scheduledUntil: string,
+};
 export type SwitchAutomationData = {
 readonly isOn: boolean,
 readonly version: number,
@@ -62,10 +96,11 @@ readonly version: number,
 export type TimeTriggerData = {
 readonly localTime: string,
 readonly timezone: string,
+readonly repeat: RepeatData,
 };
 export type UpdateAutomationData = {
 readonly title: string,
 readonly trigger: TimeTriggerData,
-readonly action: ActionData,
+readonly action: ChosenActionData,
 readonly version: number,
 };

@@ -21,6 +21,7 @@ use Domain\Toolkits\Exceptions\ImageContextRefused;
 use Domain\Toolkits\Exceptions\ReleaseFileRefused;
 use Domain\Toolkits\Jobs\RunToolkitBuild;
 use Domain\Toolkits\Models\ToolkitBuild;
+use Domain\Toolkits\Models\ToolkitImage;
 use Illuminate\Support\Str;
 use Throwable;
 
@@ -34,6 +35,11 @@ final readonly class ToolkitImageInstaller
      * The build seconds.
      */
     private const int BUILD_SECONDS = 1800;
+
+    /**
+     * What the name of an image built only to test a tool starts with.
+     */
+    private const string TEST_NAME_PREFIX = 'journal-toolkit-test:';
 
     public function __construct(
         private CommandBus $commands,
@@ -132,7 +138,7 @@ final readonly class ToolkitImageInstaller
             return $provider;
         }
 
-        $assembly = $this->renderer->assembly($provider, $sources, $work);
+        $assembly = $this->renderer->assembly(self::nameFor($work), $provider, $sources, $work);
         $image = $this->images->obtain($assembly, $work->deadline, self::nothingToPrepare(...), $printed->add(...));
 
         foreach ($work->lineSteps as $step) {
@@ -140,6 +146,22 @@ final readonly class ToolkitImageInstaller
         }
 
         return $image;
+    }
+
+    /**
+     * What the assembled image is a build of: the image that asked for it, or else a test on the driver, whose builds
+     * count together.
+     */
+    private static function nameFor(BuildWork $work): string
+    {
+        $selection = ToolkitBuild::query()->findOrFail($work->buildId)->selection_digest;
+
+        return ToolkitImage::query()
+            ->builtFrom($selection)
+            ->oldest('id')
+            ->option()
+            ->map(static fn (ToolkitImage $image): string => $image->buildNameOn($work->provider))
+            ->getOrElse(self::TEST_NAME_PREFIX.$work->provider);
     }
 
     /**

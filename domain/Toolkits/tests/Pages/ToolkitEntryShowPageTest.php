@@ -10,6 +10,7 @@ use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Http\Pages\ToolkitEntryShowPage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Override;
 use Tests\Support\Attributes\PageTest;
@@ -51,6 +52,16 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->where('reader.sections.0.lines.0.href', $this->addressOf('javascript'))
             ->where('reader.sections.0.lines.1.line', 'curl, jq, git')
             ->where('reader.sections.1.lines.0.text', __('toolkits.reader.images_none')));
+    }
+
+    public function test_removing_a_toolkit_from_its_page_ends_at_the_list(): void
+    {
+        $toolkit = $this->createEntry('my-tools', $this->kitValue(['rg@1']));
+        $address = $this->addressOf('my-tools');
+
+        $this->from($address)
+            ->post("/actions/ArchiveToolkitEntryCommand/{$toolkit->id}", ['version' => 1])
+            ->assertRedirect(Str::before($address, "/{$toolkit->id}"));
     }
 
     public function test_a_toolkit_shows_its_tools(): void

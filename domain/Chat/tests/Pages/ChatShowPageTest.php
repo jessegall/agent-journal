@@ -944,7 +944,11 @@ final class ChatShowPageTest extends EngineTestCase
                 'questions',
                 'file-edits',
             ])
-            ->where('cards', fn ($cards): bool => collect($cards)->pluck('key')->all() === ['subagents', 'integrations'])
+            ->where('cards', fn ($cards): bool => collect($cards)->pluck('key')->all() === [
+                'subagents',
+                'automations',
+                'integrations',
+            ])
             ->missing('items'));
     }
 

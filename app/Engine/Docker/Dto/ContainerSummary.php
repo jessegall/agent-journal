@@ -49,11 +49,12 @@ final class ContainerSummary extends JournalDto
     ) {}
 
     /**
-     * Whether the container was started for one piece of work.
+     * Whether the container is of no use once it ended: it was started for one piece of work, or runs an agent's
+     * driver.
      */
-    public function isTemporary(): bool
+    public function isOfOneRun(): bool
     {
-        return isset($this->labels[ContainerStart::TEMPORARY_LABEL]);
+        return isset($this->labels[ContainerStart::TEMPORARY_LABEL]) || $this->actorId()->isDefined();
     }
 
     /**

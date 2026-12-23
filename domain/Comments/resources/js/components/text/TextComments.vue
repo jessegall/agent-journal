@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { useForm } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
-import SecondaryButton from "@components/button/SecondaryButton.vue";
-import Icon from "@components/icon/Icon.vue";
+import ChosenWordsOffer from "@components/text/ChosenWordsOffer.vue";
 import type { TextCommentsData } from "@generated/types/comments";
-import { overlayTarget } from "@shared/overlayLayer";
 import { findQuote, quoteBetween, type QuotedWords } from "@shared/quotedWords";
 import { translate } from "@shared/translate";
+import { useChosenWords } from "@shared/useChosenWords";
 import { useMediaMatch } from "@shared/useMediaMatch";
 import { quotedWordsOf } from "../../commentQuotes";
 import { talksOf, type CommentTalk } from "../../commentTalks";
 import { useCardPlace } from "../../composables/useCardPlace";
-import { useChosenWords } from "../../composables/useChosenWords";
 import { openedKey, placedKeys } from "../../openComment";
 import {
     clearMarks,
@@ -41,7 +39,6 @@ const props = defineProps<{
 
 const NEW = "new";
 const PHONE_SCREEN = "(max-width: 760px)";
-const TOUCH_SCREEN = "(pointer: coarse)";
 
 // ----------[ State ]----------
 
@@ -54,9 +51,8 @@ const form = useForm({});
 // ----------[ Composables ]----------
 
 const isPhone = useMediaMatch(PHONE_SCREEN);
-const isTouch = useMediaMatch(TOUCH_SCREEN);
 const { chosen, letGo } = useChosenWords(() => props.text);
-const { place, roomBelow, placeOffer, placeCard, showWords } = useCardPlace(() => props.text);
+const { place, roomBelow, placeCard, showWords } = useCardPlace(() => props.text);
 
 // ----------[ Computed ]----------
 
@@ -163,7 +159,6 @@ function focusWords(key: string): void {
 
 function followChoice(range: Range | null): void {
     if (range === null) markText();
-    else if (cardKey.value === null) placeOffer([...range.getClientRects()]);
 }
 
 function startWriting(): void {
@@ -295,26 +290,14 @@ function undo(): void {
 </script>
 
 <template>
-    <Teleport :to="overlayTarget()" :disabled="!isTouch">
-        <template v-if="isOffered">
-            <div
-                class="z-(--z-comment) flex"
-                :class="isTouch ? 'fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))]' : 'absolute'"
-                :style="isTouch ? undefined : place"
-            >
-                <SecondaryButton
-                    size="small"
-                    class="flex-1 shadow-pop pointer-coarse:h-11"
-                    data-comment-offer
-                    @mousedown.prevent
-                    @click="startWriting"
-                >
-                    <Icon name="speech" :size="14" />
-                    {{ translate("comments.frontend.panel.comment") }}
-                </SecondaryButton>
-            </div>
-        </template>
-    </Teleport>
+    <ChosenWordsOffer
+        :chosen="isOffered ? chosen : null"
+        :frame="text"
+        icon="speech"
+        :label="translate('comments.frontend.panel.comment')"
+        data-comment-offer
+        @choose="startWriting"
+    />
     <div :style="{ height: `${roomBelow}px` }" aria-hidden="true" />
     <CommentCardFrame
         :is-open="cardKey !== null"

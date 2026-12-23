@@ -81,6 +81,41 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertContains('artisan agent-images:build', $this->phpCalls());
     }
 
+    public function test_requests_wait_from_before_the_files_change_until_the_server_is_a_new_one(): void
+    {
+        File::put("{$this->folder}/storage/installation/updates/request", "yes\n");
+        File::ensureDirectoryExists("{$this->folder}/storage/logs");
+        File::put("{$this->folder}/storage/logs/octane-server-state.json", 'old');
+
+        $this->assertTrue($this->round(['UPDATER_RESTART_SECONDS' => '1'])->successful());
+
+        $calls = array_values(array_filter(
+            $this->phpCalls(),
+            static fn (string $call): bool => str_starts_with($call, 'artisan ') && $call !== 'artisan journal:update-reported',
+        ));
+
+        $expected = [
+            'artisan down',
+            'artisan migrate --force',
+            'artisan journal:hand-over',
+            'artisan up',
+            'artisan agent-images:build',
+        ];
+
+        $this->assertSame($expected, $calls);
+        $this->assertFileDoesNotExist("{$this->folder}/storage/framework/handed-over");
+    }
+
+    public function test_requests_go_on_after_an_update_that_failed(): void
+    {
+        File::put("{$this->folder}/storage/installation/updates/request", "yes\n");
+
+        $this->round(['MIGRATE_STATUS' => '1']);
+
+        $this->assertContains('artisan up', $this->phpCalls());
+        $this->assertNotContains('artisan journal:hand-over', $this->phpCalls());
+    }
+
     public function test_a_failed_migration_keeps_the_installed_commit_and_reports_the_failure(): void
     {
         File::put("{$this->folder}/storage/installation/updates/request", "yes\n");

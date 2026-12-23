@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Automation\Commands\UpdateAutomation;
 
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Data\UpdateAutomationData;
 use Domain\Automation\Models\Automation;
@@ -15,8 +17,10 @@ use Domain\Automation\Resources\AutomationResource;
  *
  * @extends AutomationCommand<AutomationResource>
  */
-final readonly class UpdateAutomationCommand extends AutomationCommand
+final readonly class UpdateAutomationCommand extends AutomationCommand implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
         #[Target(Automation::class)]
         public string $automationId,

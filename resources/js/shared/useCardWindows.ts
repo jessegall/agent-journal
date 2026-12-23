@@ -8,7 +8,7 @@ type CardWindow = { isOpen: boolean; position: WindowPosition };
 const STORAGE_KEY = "child-card-windows";
 const EDGE = 16;
 const FIRST_SIZE = { width: 400, height: 480 };
-const FIRST_TOP = 56;
+const GAP = 8;
 
 const windows: Ref<Record<string, CardWindow>> = ref(readStoredJson("session", STORAGE_KEY, windowsOf) ?? {});
 
@@ -25,7 +25,7 @@ function isOpen(key: string): boolean {
 }
 
 function positionOf(key: string): WindowPosition {
-    return windows.value[key]?.position ?? firstPosition();
+    return windows.value[key]?.position ?? firstPositionOf(key);
 }
 
 function setOpen(key: string, isNowOpen: boolean): void {
@@ -41,9 +41,12 @@ function keep(key: string, changed: CardWindow): void {
     keepStoredJson("session", STORAGE_KEY, windows.value);
 }
 
-/** Under the right end of the bar, where the card hung before it became a window. */
-function firstPosition(): WindowPosition {
-    return { ...FIRST_SIZE, left: window.innerWidth - FIRST_SIZE.width - EDGE, top: FIRST_TOP };
+/** Under its button at the right end of the bar, also when a notice above moves the bar down. */
+function firstPositionOf(key: string): WindowPosition {
+    const button = document.querySelector(`[data-child-card="${key}"]`);
+    const bottom = button?.getBoundingClientRect().bottom ?? EDGE;
+
+    return { ...FIRST_SIZE, left: window.innerWidth - FIRST_SIZE.width - EDGE, top: bottom + GAP };
 }
 
 function windowsOf(decoded: unknown): Record<string, CardWindow> | null {

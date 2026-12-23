@@ -84,7 +84,8 @@ make_archive() {
     local top=$HOME/pack/journal-main
     mkdir -p "$top/installer/lib"
     cp "$RELEASE/installer/lib/client.sh" "$top/installer/lib/client.sh"
-    printf 'launcher.sh\tlauncher.sh\n' > "$top/installer/client-files.txt"
+    printf 'launcher.sh\tlauncher.sh\nrun-newest.sh\trun-newest.sh\n' > "$top/installer/client-files.txt"
+    cp "$RELEASE/domain/Terminals/resources/terminal/run-newest.sh" "$top/run-newest.sh"
     printf '#!/bin/sh\nprintf "%%s %%s\\n" "$JOURNAL_BUNDLE" "$*" > "$HOME/ran"\n' > "$top/launcher.sh"
     tar -czf "$HOME/archive.tar.gz" -C "$HOME/pack" journal-main
 }

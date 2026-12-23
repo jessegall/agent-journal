@@ -19,6 +19,7 @@ final class ImageInspection extends JournalDto
      * @param  string  $architecture
      * @param  array<string, mixed>  $config  the image's own settings: its command, environment and working folder
      * @param  array{Type?: string, Layers?: list<string>}  $rootFs
+     * @param  list<string>  $repoTags  the names Docker holds the image under; none once a newer build took its name
      */
     public function __construct(
         #[MapInputName('Id')]
@@ -32,6 +33,8 @@ final class ImageInspection extends JournalDto
         public readonly array $config,
         #[MapInputName('RootFS')]
         public readonly array $rootFs,
+        #[MapInputName('RepoTags')]
+        public readonly array $repoTags = [],
     ) {}
 
     /**

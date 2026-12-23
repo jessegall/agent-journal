@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
+use Domain\Automation\Contracts\AutomationRunContract;
 use Domain\Automation\Enums\RunStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -18,7 +19,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class AutomationRunResource extends JournalResource
+final class AutomationRunResource extends JournalResource implements AutomationRunContract
 {
     /**
      * @param  string  $id
@@ -32,6 +33,8 @@ final class AutomationRunResource extends JournalResource
      * @param  Option<string>  $finishedAt
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  int  $times
+     * @param  Option<string>  $scheduledUntil
      */
     public function __construct(
         public readonly string $id,
@@ -45,5 +48,7 @@ final class AutomationRunResource extends JournalResource
         public readonly Option $finishedAt,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly int $times,
+        public readonly Option $scheduledUntil,
     ) {}
 }

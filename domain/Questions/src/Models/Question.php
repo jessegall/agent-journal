@@ -70,6 +70,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -348,5 +349,16 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     protected function newestOpenFirst(Builder $query, int $count): void
     {
         $query->where('status', QuestionStatus::Open)->orderByDesc('number')->limit($count);
+    }
+
+    /**
+     * Gives the questions with only what an item of a list shows, the last changed first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forPanelList(Builder $query): void
+    {
+        $query->select(['id', 'number', 'title', 'context', 'status', 'created_at', 'updated_at'])->latest('updated_at');
     }
 }

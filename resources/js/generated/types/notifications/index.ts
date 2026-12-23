@@ -1,4 +1,7 @@
 import { PageActionData, CreationFormData, ListPageItemData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData } from '../core';
+export type AutomatedNoticeData = {
+readonly text: string,
+};
 export type CreateNotificationData = {
 readonly title: string,
 readonly text: string,

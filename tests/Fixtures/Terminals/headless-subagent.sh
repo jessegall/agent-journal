@@ -14,6 +14,7 @@ export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT
 mkdir -p "$JOURNAL_BUNDLE/lib" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config" "$JOURNAL_PROJECT_ROOT"
 : > "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 : > "$JOURNAL_BUNDLE/lib/project-skills.sh"
+cp "$root/domain/Terminals/resources/terminal/lib/newest-script.sh" "$JOURNAL_BUNDLE/lib/"
 
 cat > "$JOURNAL_BUNDLE/wait-for-work.sh" <<'MOCK'
 give() {

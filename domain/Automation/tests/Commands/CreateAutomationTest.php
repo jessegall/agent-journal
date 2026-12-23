@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Commands;
 
+use App\Engine\Options\Some;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
-use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Events\AutomationCreated;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Tests\Support\MakesAutomations;
@@ -38,6 +41,7 @@ final class CreateAutomationTest extends EngineTestCase
         $this->assertSame(1, $first->version);
         $this->assertSame('desks.note', $first->action->key);
         $this->assertSame(['text' => 'What is missing?'], $first->action->input);
+        $this->assertSame($actor->actorId(), $first->action->recipientId);
         $this->assertSame($first->number + 1, $second->number);
 
         $winter = self::moment($first->nextAt->get());
@@ -51,6 +55,42 @@ final class CreateAutomationTest extends EngineTestCase
             static fn (AutomationCreated $event): bool => $event->automationId === $first->id
                 && $event->place === $first->place,
         );
+    }
+
+    public function test_a_repeat_whose_first_time_is_over_waits_for_the_next_one(): void
+    {
+        $this->actor();
+
+        $automation = $this->automationAt('2027-01-04T08:00', repeat: new RepeatData(RepeatType::EveryDay));
+
+        $this->assertSame(RepeatType::EveryDay, $automation->trigger->repeat->type);
+        $this->assertTrue(self::moment($automation->nextAt->get())->equalTo('2027-02-02T08:00:00+01:00'));
+    }
+
+    #[DataProvider('repeatsWithoutATime')]
+    public function test_a_repeat_without_a_time_ahead_is_refused(RepeatData $repeat): void
+    {
+        $this->actor();
+
+        $this->assertThrows(
+            fn () => $this->automationAt('2027-01-04T08:00', repeat: $repeat),
+            AutomationRefused::class,
+        );
+
+        $this->assertDatabaseCount('automations', 0);
+    }
+
+    /**
+     * The repeats that never come again after the first of February.
+     *
+     * @return array<string, array{RepeatData}>
+     */
+    public static function repeatsWithoutATime(): array
+    {
+        return [
+            'its last day is over' => [new RepeatData(RepeatType::EveryDay, until: new Some('2027-01-31'))],
+            'no day is chosen' => [new RepeatData(RepeatType::ChosenDays)],
+        ];
     }
 
     #[DataProvider('refusedTimes')]
@@ -102,6 +142,27 @@ final class CreateAutomationTest extends EngineTestCase
         );
     }
 
+    public function test_values_the_action_cannot_work_with_are_refused(): void
+    {
+        $this->actor();
+
+        $this->assertThrows(fn () => $this->automationAt('2027-02-01T10:30', ''), ValidationException::class);
+        $this->assertDatabaseCount('automations', 0);
+    }
+
+    public function test_an_action_no_domain_supplies_is_refused(): void
+    {
+        $values = CreateAutomationData::new(
+            title: 'Release watch',
+            place: $this->deskOf($this->actor()),
+            trigger: self::timeIn('2027-02-01T10:30'),
+            action: new ChosenActionData('nowhere.nothing'),
+        );
+
+        $this->assertThrows(fn () => $this->dispatch(new CreateAutomationCommand($values)), AutomationRefused::class);
+        $this->assertDatabaseCount('automations', 0);
+    }
+
     /**
      * One wrong value each.
      *
@@ -114,7 +175,19 @@ final class CreateAutomationTest extends EngineTestCase
             'no record to stand in' => [['place' => 'nowhere']],
             'no time' => [['trigger' => new TimeTriggerData('tomorrow', 'Europe/Amsterdam')]],
             'no time zone' => [['trigger' => new TimeTriggerData('2027-02-01T10:30', 'Mars')]],
-            'no action' => [['action' => new ActionData('')]],
+            'no day of the week' => [[
+                'trigger' => self::timeIn('2027-02-01T10:30', new RepeatData(RepeatType::ChosenDays, days: [8])),
+            ]],
+            'no hours between' => [[
+                'trigger' => self::timeIn('2027-02-01T10:30', new RepeatData(RepeatType::Hours, hours: 0)),
+            ]],
+            'no last day' => [[
+                'trigger' => self::timeIn(
+                    '2027-02-01T10:30',
+                    new RepeatData(RepeatType::EveryDay, until: new Some('one day')),
+                ),
+            ]],
+            'no action' => [['action' => new ChosenActionData('')]],
         ];
     }
 }

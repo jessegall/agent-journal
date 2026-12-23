@@ -471,6 +471,12 @@ readonly startedAt: string,
 readonly changedAt: string,
 readonly waitingFor: SubagentWait | null,
 };
+export type SubagentStanding = {
+readonly agentId: string,
+readonly status: SubagentStatus,
+readonly facts: any[],
+readonly progress: SubagentProgress | null,
+};
 export type SubagentStartOptions = {
 readonly provider: string,
 readonly model: string,

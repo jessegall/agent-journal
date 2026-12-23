@@ -6,6 +6,7 @@ namespace Domain\Automation\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Domains\Attributes\ChildValue;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
 
@@ -19,7 +20,8 @@ final class UpdateAutomationData extends CommandData
         #[Max(120)]
         public readonly string $title,
         public readonly TimeTriggerData $trigger,
-        public readonly ActionData $action,
+        #[ChildValue]
+        public readonly ChosenActionData $action,
         #[Min(1)]
         public readonly int $version,
     ) {}
@@ -27,7 +29,7 @@ final class UpdateAutomationData extends CommandData
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $title, TimeTriggerData $trigger, ActionData $action, int $version): static
+    public static function new(string $title, TimeTriggerData $trigger, ChosenActionData $action, int $version): static
     {
         return self::validateAndCreate(get_defined_vars());
     }

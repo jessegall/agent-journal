@@ -82,7 +82,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
 
         $key = $this->keys->keyOf('provider', $inputs);
 
-        return ImageDefinition::of($key, '/', [], $recipe);
+        return ImageDefinition::of($key, self::IMAGE_PREFIX.$provider->key(), '/', [], $recipe);
     }
 
     /**
