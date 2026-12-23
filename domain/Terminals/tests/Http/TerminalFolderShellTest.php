@@ -20,7 +20,7 @@ use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
-use Domain\Plugins\Support\ReceivedFileStore;
+use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
@@ -146,7 +146,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->assertSame(hash('sha256', 'two'), $snapshot->files['src/edited.php']);
         $this->assertContains(' M src/edited.php', $snapshot->changes);
         $this->assertSame('private', $snapshot->denied['CLAUDE.local.md']);
-        $this->assertFalse($this->app->make(ReceivedFileStore::class)->has($run->id));
+        $this->assertFalse($this->app->make(ReceivedFileDisk::class)->has($run->id));
         $this->assertStringEqualsFile("{$this->importsRoot}/copy/src/edited.php", 'two');
     }
 
@@ -268,7 +268,7 @@ final class TerminalFolderShellTest extends EngineTestCase
      */
     private function unpacked(): ContainerResult
     {
-        $archive = File::glob("{$this->importsRoot}/received/*/".ReceivedFileStore::ARCHIVE)[0];
+        $archive = File::glob("{$this->importsRoot}/received/*/".ReceivedFileDisk::ARCHIVE)[0];
         $result = Process::env(['ARCHIVE' => $archive, 'TARGET' => "{$this->importsRoot}/copy"])
             ->run(['sh', base_path('domain/Plugins/resources/received/unpack.sh')]);
 

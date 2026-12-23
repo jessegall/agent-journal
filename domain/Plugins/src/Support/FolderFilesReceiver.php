@@ -16,8 +16,8 @@ use Illuminate\Contracts\Events\Dispatcher;
 final readonly class FolderFilesReceiver
 {
     public function __construct(
-        private FolderRequestStore $requests,
-        private ReceivedFileStore $received,
+        private FolderRequestLock $requests,
+        private ReceivedFileDisk $received,
         private Dispatcher $events,
     ) {}
 

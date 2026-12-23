@@ -46,7 +46,7 @@ final readonly class FolderFilesRequester
         private AccountProviderRegistry $providers,
         private JournalFilesystem $files,
         private UrlGenerator $urls,
-        private FolderRequestStore $requests,
+        private FolderRequestLock $requests,
     ) {}
 
     /**

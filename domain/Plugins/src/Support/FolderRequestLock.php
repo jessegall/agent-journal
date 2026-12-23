@@ -10,7 +10,7 @@ use Illuminate\Contracts\Cache\Repository;
  * Keeps which process on a user's machine is to send the files of which check run: one at a time for a run, for as
  * long as sending them may take, and each of them lets files in once.
  */
-final readonly class FolderRequestStore
+final readonly class FolderRequestLock
 {
     /**
      * How long a request stays open, in seconds.

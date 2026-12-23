@@ -42,6 +42,7 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
             $withoutKey = str_replace($script->key, '***', $script->text);
 
             $this->segments->registerProcess($chat->agent_actor_id, $start->process, $withoutKey, $start->key);
+
             $this->processes->addStart($chat->agent_actor_id, $start);
 
             return true;

@@ -32,7 +32,7 @@ final readonly class LinkedFolderSnapshotter
      */
     private const int SECONDS_LIMIT = 300;
 
-    public function __construct(private ShortLivedContainerRunner $containers, private ReceivedFileStore $received) {}
+    public function __construct(private ShortLivedContainerRunner $containers, private ReceivedFileDisk $received) {}
 
     /**
      * The snapshot of the files that were sent for the run.
@@ -42,7 +42,7 @@ final readonly class LinkedFolderSnapshotter
         $folder = strtolower((string) Str::ulid());
 
         $environment = new EnvironmentVariableBag()
-            ->with('ARCHIVE', '/received/'.ReceivedFileStore::ARCHIVE)
+            ->with('ARCHIVE', '/received/'.ReceivedFileDisk::ARCHIVE)
             ->with('TARGET', "/snapshots/{$folder}");
 
         $result = $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $environment, [

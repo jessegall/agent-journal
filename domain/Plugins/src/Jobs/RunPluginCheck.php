@@ -9,7 +9,7 @@ use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\FolderFilesRequester;
-use Domain\Plugins\Support\ReceivedFileStore;
+use Domain\Plugins\Support\ReceivedFileDisk;
 use Domain\Plugins\Support\RunSnapshotter;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -40,7 +40,7 @@ final class RunPluginCheck implements Job, ShouldQueue
         RunSnapshotter $snapshotter,
         PluginChecker $checker,
         FolderFilesRequester $requester,
-        ReceivedFileStore $received,
+        ReceivedFileDisk $received,
         Dispatcher $events,
     ): void {
         $run = Plugin::query()->findOrFail($this->pluginId)->checkRuns()->findOrFail($this->runId);
@@ -63,7 +63,7 @@ final class RunPluginCheck implements Job, ShouldQueue
     /**
      * Removes the files a machine sent for the run once it ended.
      */
-    private function forgetFilesOnceEnded(PluginCheckRun $run, ReceivedFileStore $received): void
+    private function forgetFilesOnceEnded(PluginCheckRun $run, ReceivedFileDisk $received): void
     {
         if ($run->state->isEnded()) {
             $received->forget($run->id);

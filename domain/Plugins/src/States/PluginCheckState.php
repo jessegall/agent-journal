@@ -33,10 +33,10 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * Waits for one check of a plugin an agent's edits made due in one folder, and tells the agent what it found with
- * the next prompt or tool result. Edits while a run is under way make that run's result stale: one new run follows when
- * it ends, however many edits came. Only the result of the current run, on the checkout and grant it was planned on,
- * is told. It never refuses a stop or a tool.
+ * Waits for one check of a plugin an agent's edits made due in one folder, and adds its result to the agent's next
+ * prompt or tool result without ever refusing a stop or a tool. Edits while a run is under way make its result stale:
+ * one new run follows when it ends, however many edits came. Only the current run counts, on the checkout and grant it
+ * was planned on.
  */
 #[State(AgentActorType::class, 'plugins.check', uniqueBy: new Some(['pluginId', 'checkKey', 'projectId']))]
 final class PluginCheckState extends ActorState

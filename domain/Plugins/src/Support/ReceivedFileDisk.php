@@ -10,7 +10,7 @@ use Illuminate\Container\Attributes\Config;
 /**
  * Keeps the archive a machine sent for a check run until the run has read it, where the agents' Docker can mount it.
  */
-final readonly class ReceivedFileStore
+final readonly class ReceivedFileDisk
 {
     /**
      * The name of an archive in the folder of its run.
