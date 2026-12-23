@@ -7,6 +7,9 @@
 # result is changing; a folder that is no repository is refused.
 set -eu
 
+NEWLINE='
+'
+
 main() {
     local folder=${FOLDER:?} target=${TARGET:?} before after
     mkdir -p "$target"
@@ -15,16 +18,15 @@ main() {
         printf 'result\tunsupported-source\n'
         return 0
     fi
-    LISTED=$(mktemp "${TMPDIR:-/tmp}/listed.XXXXXX")
-    trap 'rm -f "$LISTED"' EXIT
+    WORK=$(mktemp -d "${TMPDIR:-/tmp}/listed.XXXXXX")
+    trap 'rm -rf -- "$WORK"' EXIT
     before=$(state_of_checkout)
     printf 'head\t%s\n' "$(head_of_checkout)"
     git_plainly status --porcelain=v1 --untracked-files=all | sed 's/^\(..\) /change	\1	/' | leave_out_private_changes
     print_changed_lines
-    copy_allowed "$target" > "$LISTED"
-    cat "$LISTED"
+    copy_allowed "$target"
     after=$(state_of_checkout)
-    if [ "$before" != "$after" ] || ! copies_still_match "$target" < "$LISTED"; then
+    if [ "$before" != "$after" ] || ! copies_still_match; then
         find "$target" -mindepth 1 -delete
         printf 'result\tchanging\n'
         return 0
@@ -47,11 +49,12 @@ state_of_checkout() {
     git_plainly status --porcelain=v1 --untracked-files=all
 }
 
-hash_of() {
+# The sha256 and the path of each path read, many files at a time.
+hashes_of() {
     if command -v sha256sum > /dev/null 2>&1; then
-        sha256sum -- "$1" | cut -d' ' -f1
+        tr '\n' '\0' | xargs -0 sha256sum --
     else
-        shasum -a 256 -- "$1" | cut -d' ' -f1
+        tr '\n' '\0' | xargs -0 shasum -a 256 --
     fi
 }
 
@@ -62,7 +65,11 @@ is_private() {
         /.git/* | */.git/* | /.journal/* | */.journal/*) return 0 ;;
     esac
     name=${1##*/}
-    printf '%s\n' "${PRIVATE_FILES:-}" | grep -qxF -- "$name"
+    # Only words of the shell itself: a program started here would run once for each file.
+    case "$NEWLINE${PRIVATE_FILES:-}$NEWLINE" in
+        *"$NEWLINE$name$NEWLINE"*) return 0 ;;
+    esac
+    return 1
 }
 
 # Whether the path is a link or lies behind one, which may lead out of the folder.
@@ -110,38 +117,66 @@ list_paths() {
     { git_plainly ls-files --cached; git_plainly ls-files --others --exclude-standard; } | sort -u
 }
 
-# Copies each tracked or untracked file present in the folder, within the limits, and prints what it did.
+# Copies each tracked or untracked file present in the folder, within the limits, and prints what it did. Each step takes
+# all files together, as a program started for each one takes minutes in a large project.
 copy_allowed() {
-    local target=$1 total=0 limit=${MAX_FILE_BYTES:-1048576} all=${MAX_TOTAL_BYTES:-52428800} path bytes
-    list_paths | while IFS= read -r path; do
+    list_paths | print_readable > "$WORK/readable"
+    grep '^denied' "$WORK/readable" || :
+    sed -n 's/^read	//p' "$WORK/readable" | sizes_of | leave_out_large > "$WORK/sized"
+    grep '^denied' "$WORK/sized" || :
+    sed -n 's/^copy	[0-9]*	//p' "$WORK/sized" > "$WORK/paths"
+    [ -s "$WORK/paths" ] || return 0
+    COPYFILE_DISABLE=1 tar -cf "$WORK/copy.tar" -T "$WORK/paths"
+    tar -xpf "$WORK/copy.tar" -C "$1"
+    rm -f "$WORK/copy.tar"
+    (cd "$1" && hashes_of < "$WORK/paths") > "$WORK/hashes"
+    print_copied
+}
+
+# Each path as "read", or as "denied" for a private one; a link, what lies behind one and a file that is gone say nothing.
+# A name with a backslash is left out too, as tar and shasum write it in a way of their own.
+print_readable() {
+    local path
+    while IFS= read -r path; do
         if is_private "$path"; then
             printf 'denied\tprivate\t%s\n' "$path"
-            continue
+        elif [ -f "$path" ] && ! is_linked "$path"; then
+            case $path in
+                *\\*) printf 'denied\tunreadable-name\t%s\n' "$path" ;;
+                *) printf 'read\t./%s\n' "$path" ;;
+            esac
         fi
-        [ -f "$path" ] && ! is_linked "$path" || continue
-        bytes=$(wc -c < "$path" | tr -d ' ')
-        if [ "$bytes" -gt "$limit" ]; then
-            printf 'denied\ttoo-large\t%s\n' "$path"
-            continue
-        fi
-        total=$((total + bytes))
-        if [ "$total" -gt "$all" ]; then
-            printf 'denied\tover-total\t%s\n' "$path"
-            continue
-        fi
-        mkdir -p "$target/$(dirname "$path")"
-        cp -p -- "$path" "$target/$path"
-        printf 'file\t%s\t%s\t%s\n' "$(hash_of "$target/$path")" "$bytes" "$path"
     done
+}
+
+# The size and the path of each path read; the totals that wc adds have no ./ before them.
+sizes_of() {
+    tr '\n' '\0' | xargs -0 wc -c 2> /dev/null | sed -n 's|^ *\([0-9][0-9]*\) \./|\1	./|p'
+}
+
+leave_out_large() {
+    awk -F '\t' -v limit="${MAX_FILE_BYTES:-1048576}" -v all="${MAX_TOTAL_BYTES:-52428800}" '{
+        path = substr($0, length($1) + 2)
+        name = substr(path, 3)
+        if ($1 + 0 > limit + 0) { print "denied\ttoo-large\t" name; next }
+        total += $1
+        if (total > all + 0) { print "denied\tover-total\t" name; next }
+        print "copy\t" $1 "\t" path
+    }'
+}
+
+# One line for each copied file: its sha256, its size and its path.
+print_copied() {
+    awk -F '\t' '
+        NR == FNR { size[substr($0, length($1) + length($2) + 3)] = $2; next }
+        { path = substr($0, 67); print "file\t" substr($0, 1, 64) "\t" size[path] "\t" substr(path, 3) }
+    ' "$WORK/sized" "$WORK/hashes"
 }
 
 # Whether every copied file still has, in the folder, the bytes its copy has.
 copies_still_match() {
-    local word hash bytes path
-    while IFS='	' read -r word hash bytes path; do
-        [ "$word" = file ] || continue
-        [ -f "$path" ] && [ "$(hash_of "$path")" = "$hash" ] || return 1
-    done
+    [ -s "$WORK/paths" ] || return 0
+    hashes_of < "$WORK/paths" 2> /dev/null | cmp -s - "$WORK/hashes"
 }
 
 main "$@"

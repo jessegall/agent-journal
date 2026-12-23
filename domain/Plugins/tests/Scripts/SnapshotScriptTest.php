@@ -94,11 +94,12 @@ final class SnapshotScriptTest extends EngineTestCase
     public function test_a_file_edited_while_it_is_copied_empties_the_copy_and_reports_changing(): void
     {
         $shims = "{$this->root}/shims";
-        $real = trim(Process::run(['sh', '-c', 'command -v cp'])->output());
+        $real = trim(Process::run(['sh', '-c', 'command -v tar'])->output());
 
         File::ensureDirectoryExists($shims);
-        File::put("{$shims}/cp", "#!/bin/sh\n{$real} \"\$@\"\nprintf edited >> \"\$3\"\n");
-        File::chmod("{$shims}/cp", 0755);
+        // The file changes right after tar read it for the copy.
+        File::put("{$shims}/tar", "#!/bin/sh\n{$real} \"\$@\"\n[ \"\$1\" != -cf ] || printf edited >> edited.php\n");
+        File::chmod("{$shims}/tar", 0755);
 
         $lines = $this->capture(['PATH' => $shims.':'.getenv('PATH')]);
 
