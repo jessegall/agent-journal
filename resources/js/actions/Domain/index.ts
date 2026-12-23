@@ -8,6 +8,7 @@ import Profiles from './Profiles'
 import Scripts from './Scripts'
 import Terminals from './Terminals'
 import Autofill from './Autofill'
+import Plugins from './Plugins'
 
 const Domain = {
     Chat: Object.assign(Chat, Chat),
@@ -20,6 +21,7 @@ const Domain = {
     Scripts: Object.assign(Scripts, Scripts),
     Terminals: Object.assign(Terminals, Terminals),
     Autofill: Object.assign(Autofill, Autofill),
+    Plugins: Object.assign(Plugins, Plugins),
 }
 
 export default Domain
