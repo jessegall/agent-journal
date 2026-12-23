@@ -54,6 +54,22 @@ imagePullSecrets: [{name: {{ . | quote }}}]
 {{- $connections | toJson -}}
 {{- end }}
 
+{{/* Every address of the internet, without the private ranges and those the cluster closes. */}}
+{{- define "journal.publicAddresses" -}}
+- ipBlock:
+    cidr: 0.0.0.0/0
+    except:
+      - 10.0.0.0/8
+      - 172.16.0.0/12
+      - 192.168.0.0/16
+      - 169.254.0.0/16
+      - 100.64.0.0/10
+      - 127.0.0.0/8
+      {{- range .Values.network.blockedRanges }}
+      - {{ . }}
+      {{- end }}
+{{- end }}
+
 {{/* The queue workers of the runtime pod, as a JSON list of each one's name and arguments. */}}
 {{- define "journal.workers" -}}
 {{- $workers := list (dict "name" "queue" "args" (list "php" "artisan" "queue:work" "--tries=3" "--backoff=5")) -}}

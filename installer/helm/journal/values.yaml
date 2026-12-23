@@ -33,8 +33,6 @@ network:
   # The cluster's DNS service, which agents' containers may ask, and every range of the cluster they may never reach.
   dnsAddress: ""
   blockedRanges: []
-  # What agents may reach besides HTTPS on the internet, such as {range: 203.0.113.7/32, port: 22} for SSH on one server.
-  openAddresses: []
   # Where the cluster's DNS pods are, which every pod of the journal may ask, and the Ingress controller's pods, which
   # alone may reach the front door from outside; without one named, the front door takes requests from any address.
   dnsNamespace: kube-system

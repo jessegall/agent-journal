@@ -49,21 +49,48 @@ final class AgentsNetworkScriptTest extends EngineTestCase
         $this->assertSame([
             '-d 203.0.113.0/24 -j DROP',
             '-d 198.51.100.0/24 -j DROP',
+            '-j JOURNAL-OPEN',
             '-p tcp --dport 443 -j ACCEPT',
             '-j DROP',
-        ], array_slice($rules, -4));
+        ], array_slice($rules, -5));
     }
 
-    public function test_an_address_the_installation_opens_comes_before_what_is_closed(): void
+    public function test_what_one_container_may_reach_comes_after_every_closed_range(): void
     {
-        $rules = $this->rulesOf('10.43.0.9 54700 10.43.0.10 10.210.0.0/16 "" 443 "203.0.113.7/32:22 10.1.0.0/16:5432 "');
+        $rules = $this->rulesOf('10.43.0.9 54700 10.43.0.10 10.210.0.0/16 "203.0.113.0/24" 443');
+
+        $this->assertSame(['-d 203.0.113.0/24 -j DROP', '-j JOURNAL-OPEN'], array_slice($rules, -4, 2));
+    }
+
+    public function test_an_address_opens_for_the_address_and_the_network_card_of_one_container(): void
+    {
+        $docker = 'docker() { case "$*" in *Annotations*) echo "203.0.113.7:22 db.example.com:5432";; '
+            .'*) echo "172.29.0.2 02:42:ac:1d:00:02";; esac; }';
 
         $this->assertSame([
-            '-d 10.210.0.0/16 -j RETURN',
-            '-d 203.0.113.7/32 -p tcp --dport 22 -j ACCEPT',
-            '-d 10.1.0.0/16 -p tcp --dport 5432 -j ACCEPT',
-            '-d 0.0.0.0/8 -j DROP',
-        ], array_slice($rules, 5, 4));
+            '-A JOURNAL-OPEN -s 172.29.0.2 -m mac --mac-source 02:42:ac:1d:00:02 -d 203.0.113.7 -p tcp --dport 22'
+                .' -m comment --comment c1 -j ACCEPT',
+            '-A JOURNAL-OPEN -s 172.29.0.2 -m mac --mac-source 02:42:ac:1d:00:02 -d db.example.com -p tcp --dport 5432'
+                .' -m comment --comment c1 -j ACCEPT',
+        ], $this->linesOf("{$docker}; open_addresses_of c1"));
+    }
+
+    public function test_a_container_without_addresses_opens_nothing(): void
+    {
+        $this->assertSame([], $this->linesOf('docker() { echo ""; }; open_addresses_of c1'));
+    }
+
+    public function test_the_pods_own_containers_keep_one_port_outside_and_the_addresses_of_the_cluster(): void
+    {
+        $lines = $this->linesOf('restrict_pod 443 10.43.0.9 10.43.0.10 "203.0.113.0/24"');
+
+        $this->assertContains('-A JOURNAL-POD -d 203.0.113.0/24 -j RETURN', $lines);
+
+        $this->assertSame([
+            '-A JOURNAL-POD -p tcp --dport 443 -j RETURN',
+            '-A JOURNAL-POD -j DROP',
+            '-C OUTPUT -j JOURNAL-POD',
+        ], array_slice($lines, -3));
     }
 
     public function test_the_port_agents_are_sent_to_answers_every_address_a_run_calls(): void
@@ -96,11 +123,26 @@ final class AgentsNetworkScriptTest extends EngineTestCase
      */
     private function rulesOf(string $arguments): array
     {
-        $script = base_path(self::SCRIPT);
-        $run = Process::run(['sh', '-c', "iptables() { echo \"\$*\"; }; . {$script}; restrict_agents {$arguments}"])->throw();
-
-        preg_match_all('/^-A JOURNAL-[0-9a-f]{8} (.+)$/m', $run->output(), $rules);
+        preg_match_all(
+            '/^-A JOURNAL-[0-9a-f]{8} (.+)$/m',
+            implode("\n", $this->linesOf("restrict_agents {$arguments}")),
+            $rules,
+        );
 
         return $rules[1];
+    }
+
+    /**
+     * What the script gives iptables when it runs the command, a line for each call.
+     *
+     * @param  string  $command
+     * @return list<string>
+     */
+    private function linesOf(string $command): array
+    {
+        $script = base_path(self::SCRIPT);
+        $run = Process::run(['sh', '-c', "iptables() { echo \"\$*\"; }; . {$script}; {$command}"])->throw();
+
+        return array_values(array_filter(explode("\n", $run->output())));
     }
 }
