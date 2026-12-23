@@ -144,9 +144,7 @@ final class ValidateChangesState extends ActorState
             return StateResponse::refuseStop(self::refusalFor($due));
         }
 
-        $this->isDone = true;
-
-        return new OnDelivery(fn (): iterable => $this->notifyOwner($profile, $due));
+        return new OnDelivery(fn (): iterable => $this->giveUp($profile, $due));
     }
 
     /**
@@ -162,14 +160,16 @@ final class ValidateChangesState extends ActorState
     }
 
     /**
-     * Tells the owner of the profile which requirements did not pass.
+     * Ends the checks once the stop goes through, and tells the owner of the profile which requirements did not pass.
      *
      * @param  Profile  $profile
      * @param  list<ProfileRequirementData>  $due
      * @return iterable<never>
      */
-    private function notifyOwner(Profile $profile, array $due): iterable
+    private function giveUp(Profile $profile, array $due): iterable
     {
+        $this->isDone = true;
+
         $agentName = $this->names->namesOf([$this->actorId])[$this->actorId]
             ?? __('profiles.notices.failed_requirements.agent_name');
 

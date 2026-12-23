@@ -77,9 +77,11 @@ final class UpdateTaskTool extends CommandTool
     protected function outputOf(mixed $result): mixed
     {
         if ($this->startsTask && $result instanceof TaskResource) {
+            $overview = $this->overviews->overviewOf($result->id);
+
             $this->events->dispatch(new TaskRead($result->id, $this->current->actor()->actorId()));
 
-            return $this->overviews->overviewOf($result->id);
+            return $overview;
         }
 
         return parent::outputOf($result);
