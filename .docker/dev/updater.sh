@@ -1,7 +1,7 @@
 #!/bin/sh
 # Keeps the updates folder of a development checkout as the host updater keeps an installation's, with the commit the
 # checkout points to as the newest version. An update migrates and writes that commit to .installed-commit, which
-# restarts the services. A journal that runs from a checkout of its own follows a branch of the project in
+# restarts the services; requests wait meanwhile, so none meets old code in memory with new files beside it. A journal that runs from a checkout of its own follows a branch of the project in
 # JOURNAL_PROJECT_REPOSITORY, and an update moves the checkout there first. Runs as a service of the development stack;
 # UPDATER_ROUND=once runs one round.
 set -eu
@@ -85,17 +85,48 @@ run_update() {
     started=$(date +%s)
     write_status "$updates" "$installed" "$newest" yes running install "$started" "$newest"
     notify_update
+    hold_requests
     if move_checkout "$newest" > "$updates/last.log" 2>&1 && migrate_database >> "$updates/last.log" 2>&1; then
-        printf '%s\n' "$newest" > .installed-commit
+        restart_on "$newest"
         installed=$newest
-        build_agent_images
     else
         result=failed
         step=install
         ! follows_project || [ -z "$before" ] || move_checkout "$before" >> "$updates/last.log" 2>&1 || :
     fi
+    release_requests
+    [ "$result" = failed ] || build_agent_images
     write_status "$updates" "$installed" "$newest" no "$result" "$step" "$started" "$newest" "$(date +%s)"
     notify_update
+}
+
+# Has every request wait, from before the files change until the services run the new code.
+hold_requests() {
+    php artisan down > /dev/null 2>&1 || :
+}
+
+# Lets the requests that waited go on.
+release_requests() {
+    php artisan up > /dev/null 2>&1 || :
+}
+
+# Writes the commit as installed, which restarts the services, and waits until the app's server is a new one. The
+# requests the old one holds are sent on to the new one just before it stops.
+restart_on() {
+    local before waited=0
+    before=$(read_server)
+    php artisan journal:hand-over > /dev/null 2>&1 || :
+    printf '%s\n' "$1" > .installed-commit
+    while [ -n "$before" ] && [ "$(read_server)" = "$before" ] && [ "$waited" -lt "${UPDATER_RESTART_SECONDS:-60}" ]; do
+        sleep 1
+        waited=$((waited + 1))
+    done
+    rm -f storage/framework/handed-over
+}
+
+# What the app's server last wrote about itself as it started; nothing when none runs.
+read_server() {
+    cat storage/logs/octane-server-state.json 2> /dev/null || :
 }
 
 # A new domain brings a namespace of its own: the class map learns it before the journal boots to migrate.
