@@ -84,12 +84,7 @@ final class WaitingState extends ActorState
     #[Override]
     public function onEnter(): array
     {
-        $this->hasProcessEnded = Process::findById($this->processId)
-            ->filter(
-                static fn (Process $process): bool => ! $process->status->isPending()
-                    || $process->stop_failed_at->isDefined(),
-            )
-            ->isDefined();
+        $this->hasProcessEnded = $this->isProcessGone();
 
         return [];
     }
@@ -193,15 +188,31 @@ final class WaitingState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Ends the wait once the process ended.
+     * Ends the wait once the process ended, also when the news of its end never came.
      *
      * @return list<never>
      */
     private function goOn(): array
     {
-        $this->isDone = $this->hasProcessEnded;
+        $this->isDone = $this->hasProcessEnded || $this->isProcessGone();
 
         return [];
+    }
+
+    /**
+     * Whether the process ended, or could not be stopped, so that its true end may never come.
+     */
+    private function isProcessGone(): bool
+    {
+        return Process::findById($this->processId)->filter(self::hasNoEndToCome(...))->isDefined();
+    }
+
+    /**
+     * Whether nothing more is heard of the process.
+     */
+    private static function hasNoEndToCome(Process $process): bool
+    {
+        return ! $process->status->isPending() || $process->stop_failed_at->isDefined();
     }
 
     /**

@@ -23,6 +23,7 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\StateTest;
@@ -92,6 +93,21 @@ final class WaitingStateTest extends EngineTestCase
         $this->assertSame(0, $this->waitCountOf($agent));
 
         $this->waitFor($agent, $processId);
+        $this->hookOf($agent, 'PostToolUse');
+
+        $this->assertSame(0, $this->waitCountOf($agent));
+    }
+
+    public function test_the_wait_ends_when_the_news_of_the_end_never_came(): void
+    {
+        $agent = $this->agentActor();
+        $processId = $this->suiteOf($agent);
+
+        $this->waitFor($agent, $processId);
+
+        // Written past the model, as no event tells the state of it.
+        DB::table('processes')->where('id', $processId)->update(['stop_failed_at' => now()]);
+
         $this->hookOf($agent, 'PostToolUse');
 
         $this->assertSame(0, $this->waitCountOf($agent));
