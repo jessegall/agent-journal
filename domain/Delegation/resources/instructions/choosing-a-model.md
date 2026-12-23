@@ -8,5 +8,6 @@ model without thinking is not a choice.
 - The strongest model designs, reviews risky work and finds a cause nobody understands yet.
 
 A profile says what a subagent does, and any profile runs on any model and effort. Name the `model` in
-`agents_dispatch`; what you leave out is the profile's default. For a subagent of your own driver, name the model in the
+`agents_dispatch`; what you leave out is the profile's default. Name the
+`provider` too when more than one runs the model. For a subagent of your own driver, name the model in the
 call too, also when it is the same as yours.

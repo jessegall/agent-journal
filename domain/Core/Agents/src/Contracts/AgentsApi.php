@@ -144,6 +144,10 @@ interface AgentsApi extends ResourceApi
         string $subject,
         string $requestDigest,
         string $inputDigest,
+        string $provider,
+        string $model,
+        string $effort,
+        string $workspaceMode,
     ): void;
 
     /**

@@ -19,7 +19,8 @@ final class DispatchRequest extends JournalDto
     /**
      * @param  string  $subject  what the parent was working on when it asked
      * @param  string  $requestDigest  the digest of the subject with the key, or with the values when no key was given
-     * @param  string  $inputDigest  the digest of the profile, name, work, mode, task and image
+     * @param  string  $inputDigest  the digest of the profile, name, work, mode and task, and of the image, provider, model
+     *                               and effort the parent chose
      */
     public function __construct(
         public readonly string $subject,
@@ -49,6 +50,9 @@ final class DispatchRequest extends JournalDto
             $data->modeKey(),
             ...$data->taskName(),
             ...$data->imageChoice()->map(static fn (string $image): array => ['image' => $image]),
+            ...$data->providerChoice()->map(static fn (string $provider): array => ['provider' => $provider]),
+            ...$data->modelChoice()->map(static fn (string $model): array => ['model' => $model]),
+            ...$data->effortChoice()->map(static fn (string $effort): array => ['effort' => $effort]),
         ]);
         $token = self::tokenOf($data->key(), $inputDigest);
 

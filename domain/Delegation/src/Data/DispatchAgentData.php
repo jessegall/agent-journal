@@ -19,7 +19,7 @@ use Spatie\LaravelData\Attributes\Validation\Regex;
 use Spatie\LaravelData\Optional;
 
 /**
- * What a parent gives agents_dispatch: the subagent's role, its work, the model and effort it runs on, where it works,
+ * What a parent gives agents_dispatch: the subagent's role, its work, the provider, model and effort it runs on, where it works,
  * a key that finds the same dispatch again, the task it is for and the image it starts on.
  */
 final class DispatchAgentData extends CommandData
@@ -31,6 +31,7 @@ final class DispatchAgentData extends CommandData
         'profile',
         'role',
         'work',
+        'provider',
         'model',
         'effort',
         'image',
@@ -61,6 +62,9 @@ final class DispatchAgentData extends CommandData
         #[Trimmed]
         #[Filled, Max(120)]
         public readonly string|Optional $image = new Optional(),
+        #[Trimmed]
+        #[Filled, Max(32)]
+        public readonly string|Optional $provider = new Optional(),
     ) {}
 
     /**
@@ -75,6 +79,7 @@ final class DispatchAgentData extends CommandData
         string|Optional $requestKey = new Optional(),
         string|Optional $task = new Optional(),
         string|Optional $image = new Optional(),
+        string|Optional $provider = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
@@ -135,6 +140,20 @@ final class DispatchAgentData extends CommandData
     {
         if (is_string($this->requestKey)) {
             return Some::create($this->requestKey);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The key of the provider the parent chose; none to follow the model it chose, or the profile.
+     *
+     * @return Option<string>
+     */
+    public function providerChoice(): Option
+    {
+        if (is_string($this->provider)) {
+            return Some::create($this->provider);
         }
 
         return None::create();

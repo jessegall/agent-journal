@@ -35,6 +35,7 @@ use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
@@ -45,6 +46,7 @@ use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\LaravelData\Optional;
@@ -216,6 +218,27 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertCount(1, $starts);
         $this->assertSame(strtolower($firstRunId), $starts[0]->previousRun);
         $this->assertTrue($chat->refresh()->isOpen());
+    }
+
+    public function test_the_same_request_gives_the_same_receipt_after_the_settings_of_the_subagent_changed(): void
+    {
+        $parent = $this->startedParent();
+        $first = $this->dispatchedBy($parent, ['read', 'edit']);
+
+        $child = Agent::query()->findOrFail($first->agentId);
+        $child->model = 'gpt-6.3-astra';
+        $child->save();
+
+        $profileId = (string) DB::table('profiles')->where('name', 'Critic')->value('id');
+        $command = new DispatchAgentCommand($profileId, DispatchAgentData::new('Ada', 'Judge the plan.'));
+        $again = $this->asActor($parent->agent_actor_id, function () use ($parent, $command): DispatchedAgentData {
+            $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
+
+            return $this->dispatch($command);
+        });
+
+        $this->assertSame(DispatchMode::Worktree, $first->workspaceMode);
+        $this->assertEquals($first, $again);
     }
 
     public function test_a_subagent_that_had_to_stop_tells_its_parent_why(): void

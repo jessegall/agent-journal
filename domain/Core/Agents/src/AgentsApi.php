@@ -265,8 +265,20 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         string $subject,
         string $requestDigest,
         string $inputDigest,
+        string $provider,
+        string $model,
+        string $effort,
+        string $workspaceMode,
     ): void {
-        $data = AssignmentReceiptData::new($subject, $requestDigest, $inputDigest);
+        $data = AssignmentReceiptData::new(
+            $subject,
+            $requestDigest,
+            $inputDigest,
+            $provider,
+            $model,
+            $effort,
+            $workspaceMode,
+        );
 
         $command = new AssignSubagentCommand($parentId, $childId, $inboxId, $work, $data);
 

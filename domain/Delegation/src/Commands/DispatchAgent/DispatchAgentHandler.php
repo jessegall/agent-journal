@@ -121,7 +121,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $work = implode("\n\n", [$data->work, ...$taskId->map(fn (string $id): string => $this->tasks()->textOf($id))]);
 
-        $this->assign($child, $conversation->inbox->id, $work, $parent, $request);
+        $this->assign($child, $conversation->inbox->id, $work, $parent, $request, $choice, $mode);
 
         foreach ($taskId as $id) {
             $this->tasks()->giveTo($id, $child->actorId);
@@ -134,7 +134,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $mode,
         );
 
-        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inbox->id);
+        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inbox->id, $choice);
     }
 
     /**
@@ -185,6 +185,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
         string $work,
         AgentContract $parent,
         DispatchRequest $request,
+        AgentChoice $choice,
+        DispatchMode $mode,
     ): void {
         $this->agents->assignSubagent(
             $parent->id,
@@ -194,6 +196,10 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $request->subject,
             $request->requestDigest,
             $request->inputDigest,
+            provider: $choice->driver->key(),
+            model: $choice->model,
+            effort: $choice->effort,
+            workspaceMode: $mode->value,
         );
     }
 
@@ -212,7 +218,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $found = $this->agents->findMany(AgentFilters::forActors($assignment->childActorId))->first();
         $child = Option::fromValue($found)->getOrThrow($gone);
 
-        return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment->inboxId);
+        return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment);
     }
 
     /**

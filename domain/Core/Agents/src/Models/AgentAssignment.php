@@ -82,6 +82,10 @@ final class AgentAssignment extends RootModel
             'received_message_id' => ClearableOption::class,
             'received_message_number' => ClearableOption::class,
             'received_message_version' => ClearableOption::class,
+            'provider' => ClearableOption::class,
+            'model' => ClearableOption::class,
+            'effort' => ClearableOption::class,
+            'workspace_mode' => ClearableOption::class,
         ];
     }
 
