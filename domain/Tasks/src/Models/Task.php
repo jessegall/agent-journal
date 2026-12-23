@@ -65,6 +65,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
+use ValueError;
 
 /**
  * One unit of work: the root of the Tasks domain.
@@ -84,6 +85,7 @@ use Override;
  * @property string $title
  * @property ClearableOption<string> $brief
  * @property TaskStatus $status
+ * @property int $priority
  * @property ClearableOption<string> $outcome
  * @property ClearableOption<string> $started_at
  * @property Carbon|null $created_at
@@ -614,6 +616,10 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $changes = array_filter([$this->updated_at, $this->lastLog?->created_at]);
 
+        if ($changes === []) {
+            throw new ValueError('A task needs a timestamp for its last change.');
+        }
+
         return max($changes);
     }
 
@@ -798,7 +804,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     #[Scope]
     protected function heldByAnyOf(Builder $query, array $actorIds): void
     {
-        $this->heldBy($query, ...$actorIds);
+        $query->scopes(['heldBy' => $actorIds]);
     }
 
     /**
@@ -1030,6 +1036,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
 
     /**
      * In the order they are to be done: the highest priority first, then the lowest number.
+     *
+     * @param  Builder<self>  $query
      */
     #[Scope]
     protected function nextFirst(Builder $query): void

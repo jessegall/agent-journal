@@ -306,16 +306,22 @@ abstract class TasksPageLayout extends ListPageLayout
 
         $this->projectNames->load($tasks);
 
+        $needingLines = $needing->map(self::stateLineOf(...))->values()->all();
+        $waitingLines = $waiting->map(self::stateLineOf(...))->values()->all();
+        $workingLines = $working->map(self::workLineOf(...))->values()->all();
+        $nextLines = $next->map(self::stateLineOf(...))->values()->all();
+        $finishedLines = $finished->map(self::resultLineOf(...))->values()->all();
+
         return [
             ReaderSectionData::from([
                 'title' => __('tasks.old_tasks.section'),
                 'lines' => $this->oldTaskLines(),
             ]),
-            ReaderSectionData::counted(__('tasks.landing.needs_holder'), $needing->map(self::stateLineOf(...))->all()),
-            ReaderSectionData::counted(__('tasks.landing.waiting'), $waiting->map(self::stateLineOf(...))->all()),
-            ReaderSectionData::counted(__('tasks.landing.working'), $working->map(self::workLineOf(...))->all()),
-            ReaderSectionData::counted(__('tasks.landing.next'), $next->map(self::stateLineOf(...))->all()),
-            ReaderSectionData::counted(__('tasks.landing.finished'), $finished->map(self::resultLineOf(...))->all()),
+            ReaderSectionData::counted(__('tasks.landing.needs_holder'), $needingLines),
+            ReaderSectionData::counted(__('tasks.landing.waiting'), $waitingLines),
+            ReaderSectionData::counted(__('tasks.landing.working'), $workingLines),
+            ReaderSectionData::counted(__('tasks.landing.next'), $nextLines),
+            ReaderSectionData::counted(__('tasks.landing.finished'), $finishedLines),
         ];
     }
 
