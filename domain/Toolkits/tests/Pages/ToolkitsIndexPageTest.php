@@ -58,7 +58,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', __('toolkits.title'))
-            ->has('results.items', 22)
+            ->has('results.items', 23)
             ->where('results.items', $this->hasLines([
                 'Python' => 'python, python3, pip, pip3',
                 'Search' => 'rg, fd',
