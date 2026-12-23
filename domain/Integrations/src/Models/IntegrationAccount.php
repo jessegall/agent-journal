@@ -32,7 +32,6 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
-use App\Models\User;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Integrations\Actions\ActionReference;
@@ -121,7 +120,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> ofJournalOwners()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingOnCode(string $code)
@@ -1269,14 +1267,15 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Limits the query to the accounts an owner of the journal manages.
+     * Limits the query to the accounts these actors manage.
      *
      * @param  Builder<self>  $query
+     * @param  list<string>  $ownerIds
      */
     #[Scope]
-    protected function ofJournalOwners(Builder $query): void
+    protected function forOwners(Builder $query, array $ownerIds): void
     {
-        $query->whereIn('owner_actor_id', User::query()->owners()->select('id'));
+        $query->whereIn('owner_actor_id', $ownerIds);
     }
 
     /**

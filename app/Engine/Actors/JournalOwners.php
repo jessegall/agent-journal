@@ -22,6 +22,16 @@ final readonly class JournalOwners
     }
 
     /**
+     * The actor id of every owner.
+     *
+     * @return list<string>
+     */
+    public function ids(): array
+    {
+        return User::query()->owners()->pluck('id')->values()->all();
+    }
+
+    /**
      * The owner the journal has longest; none before it has a user.
      *
      * @return Option<Actor>

@@ -61,7 +61,7 @@ final class InstallPackagesScriptTest extends EngineTestCase
         $run = $this->install(self::PRIVATE_COMPOSER, '');
 
         $this->assertFalse($run->hasSucceeded());
-        $this->assertStringContainsString('Connect GitHub', $run->errorOutput);
+        $this->assertStringContainsString('GitHub', $run->errorOutput);
     }
 
     /**

@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import type { NotesIndexPage } from "@generated/types/testextension";
-
 /** The newest note, above the list. */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{ results: NotesIndexPage["results"] }>();
+defineOptions({
+    inheritAttrs: false,
+});
 
-// ----------[ Computed ]----------
-
-const newest = computed(() => props.results.items[0]);
+defineProps<{ notes: string[] }>();
 </script>
 
 <template>
-    <p v-if="newest" class="border-brand mx-3 mt-3 border-l-[7px] pl-3" data-newest-note>{{ newest.label }}</p>
+    <p v-if="notes[0]" class="border-brand mx-3 mt-3 border-l-[7px] pl-3" data-newest-note>{{ notes[0] }}</p>
 </template>

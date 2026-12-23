@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { createServer, type ViteDevServer } from "vite";
 import { replacedFiles } from "../../../vite.replaced-files";
 
-const OWN = "domain/Chat/resources/js/Chat.vue";
+const OWN = "domain/Notes/resources/js/List.vue";
 const REPLACEMENT = `vendor/acme/box-labels/replaces/${OWN}`;
 const PAGE = "resources/js/page.ts";
 
@@ -53,7 +53,7 @@ async function resolved(source: string, importer: string): Promise<string | unde
 it("gives the file of the package for the file of the journal at the same path", async () => {
     await serve(OWN, REPLACEMENT, PAGE);
 
-    expect(await resolved("../../domain/Chat/resources/js/Chat.vue", PAGE)).toBe(REPLACEMENT);
+    expect(await resolved("../../domain/Notes/resources/js/List.vue", PAGE)).toBe(REPLACEMENT);
 });
 
 it("gives the file of the package the journal's own", async () => {
@@ -65,5 +65,5 @@ it("gives the file of the package the journal's own", async () => {
 it("leaves every file as it is without such a package", async () => {
     await serve(OWN, PAGE);
 
-    expect(await resolved("../../domain/Chat/resources/js/Chat.vue", PAGE)).toBe(OWN);
+    expect(await resolved("../../domain/Notes/resources/js/List.vue", PAGE)).toBe(OWN);
 });

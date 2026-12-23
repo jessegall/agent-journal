@@ -16,7 +16,7 @@ use Tests\Support\EngineTestCase;
  * A page a package disables makes room for one of its own at the same address.
  */
 #[PageTest(OtherScriptsPage::class)]
-final class DisabledPageTest extends EngineTestCase
+final class OtherScriptsPageTest extends EngineTestCase
 {
     public function test_the_page_of_the_package_stands_at_the_address_of_the_one_it_disables(): void
     {

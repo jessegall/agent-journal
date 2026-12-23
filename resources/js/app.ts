@@ -21,7 +21,7 @@ import { MaintenanceWaitMiddleware } from "@/framework/maintenanceWait";
 import { versionReloader } from "@/framework/versionReloader";
 import AppSidebarLayout from "@layouts/AppSidebarLayout.vue";
 
-// The colours of the packages, after the journal's own, so theirs count.
+// The colours of the packages, after the journal's own, so those of a package count.
 import.meta.glob("../../vendor/*/*/resources/css/journal.css", { eager: true });
 
 // Signing in and the first-run setup come before anyone has signed in: they draw no frame.

@@ -9,7 +9,7 @@ use Symfony\Component\Finder\SplFileInfo;
 use Tests\Support\RecordedDocker;
 
 /**
- * A stand-in for GitHub with one private repository, which it only shows to who signs in with the made-up key. It answers
+ * A mock of GitHub with one private repository, which it only shows to who signs in with the made-up key. It answers
  * each curl of the world to that repository, and passes any other on to the machine's own.
  */
 final readonly class PrivateGithub
@@ -118,7 +118,7 @@ final readonly class PrivateGithub
 
     /**
      * Every file of the world that holds the key, the notes of each command line included, beside the programs of the
-     * stand-in itself.
+     * mock itself.
      *
      * @return list<string>
      */
@@ -142,7 +142,7 @@ final readonly class PrivateGithub
     }
 
     /**
-     * Puts the docker of the stand-in before the recorded one.
+     * Puts the docker of the mock before the recorded one.
      */
     private function noteBuilds(): void
     {

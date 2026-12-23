@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\IntegrationRegistry;
@@ -17,6 +18,7 @@ final readonly class OwnerGithubKeyReader
     public function __construct(
         private IntegrationRegistry $services,
         private IntegrationSecretReader $credentials,
+        private JournalOwners $owners,
     ) {}
 
     /**
@@ -27,7 +29,7 @@ final readonly class OwnerGithubKeyReader
     public function read(): Option
     {
         return $this->services->find(IntegrationManifestData::GITHUB)
-            ->flatMap(self::accountOf(...))
+            ->flatMap($this->accountOf(...))
             ->map($this->keyOf(...));
     }
 
@@ -37,11 +39,13 @@ final readonly class OwnerGithubKeyReader
      * @param  IntegrationManifestData  $github
      * @return Option<IntegrationAccount>
      */
-    private static function accountOf(IntegrationManifestData $github): Option
+    private function accountOf(IntegrationManifestData $github): Option
     {
-        $account = IntegrationAccount::query()->approvedFor($github)->ofJournalOwners()->newestNumberFirst()->first();
-
-        return Option::fromValue($account);
+        return IntegrationAccount::query()
+            ->approvedFor($github)
+            ->forOwners($this->owners->ids())
+            ->newestNumberFirst()
+            ->option();
     }
 
     /**

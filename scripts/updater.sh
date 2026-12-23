@@ -82,16 +82,16 @@ newest_commit() {
 # Reads the commit at the tip of the branch the journal was installed from, the way git fetches one: GitHub counts no such
 # reads, while its API allows 60 an hour. A repository it refuses is read with the journal's GitHub key.
 branch_tip() {
-    local repository reference key answer code=0
+    local repository reference key listing code=0
     repository=$(read_installation_setting "$1" JOURNAL_REPOSITORY "https://github.com/jessegall/agent-journal")
     reference=refs/heads/$(read_installation_setting "$1" JOURNAL_BRANCH "version-6")
-    answer=$(request_reference "$repository" "$reference" < /dev/null) || code=$?
+    listing=$(request_reference "$repository" "$reference" < /dev/null) || code=$?
     # curl ends with 22 when the server refused.
     if [ "$code" -eq 22 ]; then
         key=$(cd "$1" && read_repository_key "$repository") || return 0
-        answer=$(print_curl_login "$key" | request_reference "$repository" "$reference") || return 0
+        listing=$(print_curl_login "$key" | request_reference "$repository" "$reference") || return 0
     fi
-    printf '%s\n' "$answer" | sed -n "s#^....\\([0-9a-f]\\{40\\}\\) $reference\$#\\1#p"
+    printf '%s\n' "$listing" | sed -n "s#^....\\([0-9a-f]\\{40\\}\\) $reference\$#\\1#p"
 }
 
 # Requests one reference of a repository the way git does, with the sign-in curl reads from standard input, if any.

@@ -237,8 +237,9 @@ download_private_branch() {
         curl -fsL --retry 3 --connect-timeout 15 -K - "https://api.github.com/repos/$name/tarball/$2" -o "$3"; then
         return 0
     fi
-    # Texts before the journal's files are on this machine, so no texts file can hold them.
+    # A text before the journal's files are on this machine, so no texts file can hold it.
     echo "There is no version $2 of Agent Journal: check the install line, then run it again." >&2
+    # A text before the journal's files are on this machine, so no texts file can hold it.
     echo "Is its repository private? Sign in with gh auth login first. Without gh, install the public journal, connect GitHub there, and put your repository in its .env as JOURNAL_REPOSITORY." >&2
     exit 1
 }
