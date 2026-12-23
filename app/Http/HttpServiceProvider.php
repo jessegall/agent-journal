@@ -27,6 +27,7 @@ use App\Http\Support\RouteClass;
 use App\Http\TerminalMenus\Console\TerminalFileWriter;
 use App\Mcp;
 use App\Mcp\ToolIndex;
+use App\Mcp\ToolSnapshotRegistry;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Routing\RouteCollection;
@@ -70,6 +71,8 @@ final class HttpServiceProvider extends ServiceProvider
         $this->app->scoped(ToolIndex::class);
 
         $this->app->bind(Mcp\Contracts\ToolIndex::class, ToolIndex::class);
+
+        $this->app->singleton(ToolSnapshotRegistry::class);
 
         $this->app->bind(Contracts\AgentFilesDeletionReader::class, AgentFilesDeletionReader::class);
 
