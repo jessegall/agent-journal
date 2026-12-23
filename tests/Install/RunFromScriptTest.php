@@ -76,7 +76,25 @@ final class RunFromScriptTest extends EngineTestCase
             File::get("{$this->folder}/project/.env"),
         );
 
-        $this->assertSame("compose up --detach --remove-orphans\n", File::get("{$this->folder}/docker-calls"));
+        $calls = explode("\n", trim(File::get("{$this->folder}/docker-calls")));
+
+        $this->assertStringStartsWith('compose run --rm --no-deps updater sh -c', $calls[0]);
+        $this->assertStringContainsString('page-files.sh build HEAD', $calls[0]);
+
+        $this->assertSame(
+            ['compose rm --stop --force vite', 'compose up --detach --remove-orphans'],
+            array_slice($calls, 1),
+        );
+        $this->assertFileDoesNotExist("{$checkout}/public/hot");
+    }
+
+    public function test_page_files_that_do_not_build_leave_the_running_journal_as_it_was(): void
+    {
+        File::append("{$this->folder}/bin/docker", "exit 1\n");
+
+        $this->assertFalse($this->runFrom('checkout')->successful());
+        $this->assertSame("APP_NAME=Journal\nAPP_KEY=secret\n", File::get("{$this->folder}/project/.env"));
+        $this->assertCount(1, File::lines("{$this->folder}/docker-calls")->filter());
     }
 
     public function test_choosing_the_checkout_again_keeps_it_and_the_local_files_leave_the_settings_as_they_were(): void

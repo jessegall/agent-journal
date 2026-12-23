@@ -411,7 +411,7 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 - Tests always run in one process: `--parallel` only with `--processes=1`. Several agents work on this machine, and
   their hooks wait for the same processor.
 
-**Where the running journal gets its code.** A journal in development runs from its own checkout, so changing files in the project changes nothing in it. It takes over what is committed on `version-6` once an update is started. `sh .docker/dev/run-from.sh checkout` chooses the checkout and `local` the files of the project.
+**Where the running journal gets its code.** A journal in development runs from its own checkout, so changing files in the project changes nothing in it. It takes over what is committed on `version-6` once an update is started, which also builds the page files; Vite’s development server runs only for the files of the project. `sh .docker/dev/run-from.sh checkout` chooses the checkout and `local` the files of the project.
 
 ## 17. Code style
 
