@@ -24,6 +24,21 @@ use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
 {
     /**
+     * The addresses that the shell scripts beside an agent call. They follow no redirect, but try an unavailable journal
+     * again.
+     *
+     * @var list<string>
+     */
+    private const array SCRIPT_PATHS = [
+        'file-changes',
+        'hooks/*',
+        'run-texts',
+        'secret-values/*',
+        'shell-segments/*',
+        'terminal/*',
+    ];
+
+    /**
      * How long, in milliseconds, a request waits between two looks at the hold.
      */
     private const int LOOK_INTERVAL = 250;
@@ -131,11 +146,16 @@ final class HoldRequestsDuringUpdate extends PreventRequestsDuringMaintenance
     }
 
     /**
-     * The answer that has the browser make the same request again, its method and body included.
+     * The answer that has the caller make the same request again: a browser with its method and body included, a script
+     * because the journal is unavailable for a moment.
      */
     private function sendBack(Request $request): Response
     {
         Sleep::for(self::HAND_OVER_DELAY)->milliseconds();
+
+        if ($request->is(...self::SCRIPT_PATHS)) {
+            throw new ServiceUnavailableHttpException(self::SECONDS_UNTIL_RETRY);
+        }
 
         return redirect($request->fullUrl(), Response::HTTP_TEMPORARY_REDIRECT);
     }

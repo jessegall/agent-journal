@@ -8,6 +8,7 @@ use App\Engine\Updates\UpdateHold;
 use App\Http\Middleware\HoldRequestsDuringUpdate;
 use Illuminate\Support\Sleep;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -47,6 +48,21 @@ final class HoldRequestsDuringUpdateTest extends EngineTestCase
         $this->app->make(UpdateHold::class)->handOver();
 
         $this->get('/login?from=chat')->assertStatus(307)->assertRedirect(url('/login?from=chat'));
+    }
+
+    #[TestWith(['/hooks/claude'])]
+    #[TestWith(['/hooks/journal/terminal-wake'])]
+    #[TestWith(['/shell-segments/01hold'])]
+    #[TestWith(['/terminal/sessions/sign'])]
+    public function test_a_script_beside_an_agent_hears_that_it_can_try_again(string $address): void
+    {
+        $this->withExceptionHandling();
+
+        $this->app->maintenanceMode()->activate(['status' => 503]);
+
+        $this->app->make(UpdateHold::class)->handOver();
+
+        $this->post($address)->assertServiceUnavailable()->assertHeader('Retry-After', 1);
     }
 
     public function test_a_sign_in_is_refused_at_once_and_never_sent_a_second_time(): void
