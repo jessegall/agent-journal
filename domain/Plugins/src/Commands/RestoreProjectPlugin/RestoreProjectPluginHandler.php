@@ -37,7 +37,7 @@ final readonly class RestoreProjectPluginHandler extends CommandHandler
 
         $plugin->restoreProject($projectPlugin, $command->data);
 
-        yield new ForgetRetiredReleases($plugin->id);
+        yield new ForgetRetiredReleases($command->pluginId);
 
         return $projectPlugin;
     }

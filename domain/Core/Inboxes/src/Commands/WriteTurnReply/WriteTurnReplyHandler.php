@@ -53,7 +53,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $named = self::messagesNamedBy($tagged->replies);
         $writtenReplies = $this->writtenRepliesTo($tagged->replies, $named, $inbox, $run, $actor, $repliesToMessage);
 
-        $chain = $this->causes->chainInRun($actor, $run->id, self::chainsOf([$repliesToMessage, ...$named]));
+        $chain = $this->causes->chainInRun($actor, $command->runId, self::chainsOf([$repliesToMessage, ...$named]));
 
         self::keepChain($writtenReplies, $chain);
 

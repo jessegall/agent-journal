@@ -36,7 +36,7 @@ final readonly class UpdateProjectPluginHandler extends CommandHandler
 
         $plugin->updateProject($projectPlugin, $release, $command->data);
 
-        yield new ForgetRetiredReleases($plugin->id);
+        yield new ForgetRetiredReleases($command->pluginId);
 
         return $projectPlugin;
     }

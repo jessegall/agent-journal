@@ -32,7 +32,7 @@ final readonly class CreateTaskLogHandler extends CommandHandler
 
         $log = $task->addLog($actor, $command->data);
 
-        yield new TellWorkerOfComments($task->id);
+        yield new TellWorkerOfComments($command->taskId);
 
         return $log;
     }

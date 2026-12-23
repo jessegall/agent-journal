@@ -32,7 +32,7 @@ final readonly class RevokePluginReleaseHandler extends CommandHandler
 
         $plugin->revoke($release);
 
-        yield new ForgetRetiredReleases($plugin->id);
+        yield new ForgetRetiredReleases($command->pluginId);
 
         return true;
     }

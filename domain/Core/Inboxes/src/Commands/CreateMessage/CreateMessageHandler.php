@@ -64,7 +64,7 @@ final readonly class CreateMessageHandler extends CommandHandler
         }
 
         foreach ($command->deliveryRequestId as $requestId) {
-            $subject = RecordReference::to(Inbox::class, $inbox->id)->toText();
+            $subject = RecordReference::to(Inbox::class, $command->inboxId)->toText();
             $this->deliveries->record($requestId, $subject);
         }
 

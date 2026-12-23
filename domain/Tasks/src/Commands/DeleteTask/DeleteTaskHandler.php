@@ -32,7 +32,7 @@ final readonly class DeleteTaskHandler extends CommandHandler
 
         $task->delete();
 
-        yield from WithdrawTaskNotice::forHolder($task->id, $task->holder_actor_id);
+        yield from WithdrawTaskNotice::forHolder($command->taskId, $task->holder_actor_id);
         yield new UndockTask($command->taskId);
     }
 }

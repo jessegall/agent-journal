@@ -48,8 +48,8 @@ final readonly class AssignTaskHandler extends CommandHandler
 
         $previousHolderId = $task->handTo($receiver, new Some($actor));
 
-        yield from WithdrawTaskNotice::forHolder($task->id, $previousHolderId);
-        yield new TellWorkerOfComments($task->id);
+        yield from WithdrawTaskNotice::forHolder($command->taskId, $previousHolderId);
+        yield new TellWorkerOfComments($command->taskId);
 
         foreach ($receiver as $holder) {
             yield new NotifyTaskChange($command->taskId, $holder->actorId(), $actor->actorId(), TaskNews::Given);

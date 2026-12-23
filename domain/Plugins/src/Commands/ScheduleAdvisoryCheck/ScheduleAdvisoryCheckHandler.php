@@ -25,7 +25,7 @@ final readonly class ScheduleAdvisoryCheckHandler extends CommandHandler
     {
         $run = $plugin->scheduleCheck($command->data, $actor);
 
-        yield new RunPluginCheck($plugin->id, $run->id);
+        yield new RunPluginCheck($command->pluginId, $run->id);
 
         return $run;
     }
