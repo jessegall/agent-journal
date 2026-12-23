@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers;
 
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\FileWatcher;
+use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use Illuminate\Container\Container;
@@ -34,6 +37,34 @@ final readonly class DriverRegistry extends KeyedClassRegistry implements Contra
     public function driverFor(string $class): Driver
     {
         return self::current()->make($class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function launchableFor(string $class, Account $account): LaunchableDriver
+    {
+        $provider = $class::provider();
+
+        $account->assertProvider(new $provider());
+
+        $driver = $this->driverFor($class);
+
+        if (! $driver instanceof LaunchableDriver) {
+            throw DriverStartRefused::notLaunchable();
+        }
+
+        return $driver;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function has(string $class): bool
+    {
+        return in_array($class, $this->classes, true);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace Domain\Terminals\Tests\Runners;
 
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
+use App\Drivers\Codex\RelayDriver;
 use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
@@ -49,6 +50,11 @@ final class LocalSubagentRunnerTest extends EngineTestCase
     use SeedsToolkitImages;
     use StartsTerminalChats;
 
+    /**
+     * The migration that gives a subagent on the user's machine its own driver.
+     */
+    private const string MIGRATION = 'domain/Terminals/database/migrations/2027_01_06_100000_move_local_subagents_to_the_relay_drivers.php';
+
     public function test_a_subagent_of_an_agent_in_a_terminal_is_started_by_that_terminal_and_not_in_a_container(): void
     {
         $parent = $this->startedParent();
@@ -68,7 +74,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             [$chat->driver_run_id, $child->actor_id, DriverRunType::Terminal],
             [$run->id, $run->actor_id, $run->type],
         );
-        $this->assertSame([AppServerDriver::class, AppServerDriver::class], [$child->driver, $run->driver]);
+        $this->assertSame([RelayDriver::class, RelayDriver::class], [$child->driver, $run->driver]);
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
         $this->assertTrue($receipt->checkout->isEmpty());
         $this->assertSame([], $this->startsOf($parent));
@@ -111,7 +117,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $run = DriverRun::query()->withToken($this->startsOf($parent)[0]->token)->sole();
 
         $this->assertTrue($run->busyNotice()->isEmpty());
-        $this->assertSame(AppServerDriver::class, Agent::query()->findOrFail($receipt->agentId)->driver);
+        $this->assertSame(RelayDriver::class, Agent::query()->findOrFail($receipt->agentId)->driver);
     }
 
     public function test_a_subagent_started_again_stays_on_its_headless_driver(): void
@@ -126,7 +132,25 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $run = DriverRun::query()->withToken($this->startsOf($parent)[0]->token)->sole();
 
-        $this->assertSame([AppServerDriver::class, DriverRunType::Terminal], [$run->driver, $run->type]);
+        $this->assertSame([RelayDriver::class, DriverRunType::Terminal], [$run->driver, $run->type]);
+    }
+
+    public function test_a_subagent_from_before_its_own_driver_moves_to_it_with_its_runs_and_its_parent_stays(): void
+    {
+        $parent = $this->startedParent();
+        $child = Agent::query()->findOrFail($this->dispatchedBy($parent)->agentId);
+        $parentDriver = Agent::query()->forActorId($parent->agent_actor_id)->sole()->driver;
+
+        Agent::query()->whereKey($child->id)->update(['driver' => AppServerDriver::key()]);
+        DriverRun::query()->forActorId($child->actor_id)->update(['driver' => AppServerDriver::key()]);
+
+        $migration = require base_path(self::MIGRATION);
+
+        $migration->up();
+
+        $this->assertSame(RelayDriver::class, $child->refresh()->driver);
+        $this->assertSame(RelayDriver::class, DriverRun::query()->forActorId($child->actor_id)->sole()->driver);
+        $this->assertSame($parentDriver, Agent::query()->forActorId($parent->agent_actor_id)->sole()->driver);
     }
 
     public function test_a_subagent_that_may_change_files_gets_a_branch_of_its_own_and_keeps_it(): void

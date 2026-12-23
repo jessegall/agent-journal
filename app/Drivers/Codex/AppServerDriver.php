@@ -6,10 +6,10 @@ namespace App\Drivers\Codex;
 
 use App\Drivers\FolderScanWatcher;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
+use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
@@ -24,7 +24,7 @@ use Override;
  * Codex as its app server: one long-running driver spoken to in JSON-RPC over its standard input and output, with a
  * thread that holds the session and a turn for each prompt.
  */
-final readonly class AppServerDriver implements Driver
+final readonly class AppServerDriver implements LaunchableDriver
 {
     /**
      * The arguments.
@@ -65,6 +65,15 @@ final readonly class AppServerDriver implements Driver
     public static function provider(): string
     {
         return CodexAccountProvider::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function sessionKey(): string
+    {
+        return self::key();
     }
 
     /**

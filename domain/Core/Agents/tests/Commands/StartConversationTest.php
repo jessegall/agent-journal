@@ -8,6 +8,7 @@ use App\Drivers\Claude;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Codex;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -86,6 +87,22 @@ final class StartConversationTest extends EngineTestCase
                 new StartConversationCommand('01ARZ3NDEKTSV4RRFFQ69G5FAV', $this->conversationData()),
             ),
             ModelNotFoundException::class,
+        );
+
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($user)));
+        $this->assertDatabaseCount('agents', 0);
+    }
+
+    public function test_a_driver_of_another_provider_than_the_account_starts_nothing(): void
+    {
+        $user = $this->actor();
+        $accountId = $this->accountId();
+
+        $this->assertThrows(
+            fn () => $this->dispatch(
+                new StartConversationCommand($accountId, $this->nameless(Codex\AppServerDriver::class)),
+            ),
+            AccountRefused::class,
         );
 
         $this->assertCount(0, $this->domain(InboxesApi::class)->findMany(InboxFilters::forActor($user)));

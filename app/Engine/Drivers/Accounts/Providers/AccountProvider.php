@@ -15,6 +15,7 @@ use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Drivers\Contracts\TerminalDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\DeliveryMethod;
@@ -129,6 +130,13 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      * @return class-string<TerminalDriver>
      */
     abstract public function terminalDriver(): string;
+
+    /**
+     * The driver a subagent on the user's machine runs on, started by the terminal of its parent.
+     *
+     * @return class-string<RelayDriver>
+     */
+    abstract public function relayDriver(): string;
 
     /**
      * The ways a waiting message can reach the provider's driver in a terminal, the default first.

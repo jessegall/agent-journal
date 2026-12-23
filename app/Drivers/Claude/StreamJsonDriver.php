@@ -7,10 +7,10 @@ namespace App\Drivers\Claude;
 use App\Drivers\FolderScanWatcher;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
-use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverListener;
 use App\Engine\Drivers\Contracts\FileWatcher;
+use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\Contracts\RunningDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
@@ -25,7 +25,7 @@ use Override;
  * Claude in its stream-json mode: one long-running driver that takes user messages as JSON lines on its input and
  * writes its answers as JSON lines.
  */
-final readonly class StreamJsonDriver implements Driver
+final readonly class StreamJsonDriver implements LaunchableDriver
 {
     /**
      * The arguments.
@@ -114,6 +114,15 @@ final readonly class StreamJsonDriver implements Driver
     public static function provider(): string
     {
         return ClaudeAccountProvider::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function sessionKey(): string
+    {
+        return self::key();
     }
 
     /**

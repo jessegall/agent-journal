@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Drivers\Contracts;
 
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 
@@ -19,6 +20,21 @@ interface DriverRegistry
      * @return Driver
      */
     public function driverFor(string $class): Driver;
+
+    /**
+     * The driver of the class for a start by the journal itself on the account; refused for a driver only a terminal
+     * starts, and for an account of another provider.
+     *
+     * @param  class-string<Driver>  $class
+     * @param  Account  $account
+     * @return LaunchableDriver
+     */
+    public function launchableFor(string $class, Account $account): LaunchableDriver;
+
+    /**
+     * Whether a driver of the class is listed.
+     */
+    public function has(string $class): bool;
 
     /**
      * The class of the driver stored under the key.

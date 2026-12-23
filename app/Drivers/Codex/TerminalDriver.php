@@ -23,7 +23,7 @@ use Override;
 /**
  * Codex as its own driver in a terminal: its hooks report what it does, and its Stop hook ends each turn.
  */
-final readonly class TerminalDriver implements Contracts\TerminalDriver
+final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contracts\TerminalDriver
 {
     public function __construct(private DriverLauncher $launcher, private HookLog $hookLog) {}
 
@@ -43,6 +43,12 @@ final readonly class TerminalDriver implements Contracts\TerminalDriver
     public static function provider(): string
     {
         return CodexAccountProvider::class;
+    }
+
+    #[Override]
+    public static function sessionKey(): string
+    {
+        return self::key();
     }
 
     #[Override]

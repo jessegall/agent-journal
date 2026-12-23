@@ -217,6 +217,9 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public static function create(Account $account, CreateAgentData $data, Option $owner = new None()): self
     {
         $agent = new self();
+        $provider = $data->driver::provider();
+
+        $account->assertProvider(new $provider());
 
         $agent->setAccount($account);
 

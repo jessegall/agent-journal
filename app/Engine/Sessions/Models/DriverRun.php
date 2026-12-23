@@ -1343,13 +1343,13 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The key of a native child: the same for all its hook calls, and distinct for every driver, session and child.
+     * The key of a native child: the same for all its hook calls, and distinct for every session and child.
      */
     private function nativeSubagentKeyOf(NativeSubagentIdentity $child): string
     {
-        $driverKey = $this->driver::key();
+        $sessionKey = $this->driver::sessionKey();
 
-        return hash('sha256', "{$driverKey}|{$child->session}|{$child->occurrence}");
+        return hash('sha256', "{$sessionKey}|{$child->session}|{$child->occurrence}");
     }
 
     /**

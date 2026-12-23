@@ -66,7 +66,7 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     #[Override]
     public function drivers(): array
     {
-        return [StreamJsonDriver::class, PrintDriver::class, TerminalDriver::class];
+        return [StreamJsonDriver::class, PrintDriver::class, TerminalDriver::class, RelayDriver::class];
     }
 
     /**
@@ -156,6 +156,15 @@ final readonly class ClaudeAccountProvider extends AccountProvider
     public function terminalDriver(): string
     {
         return TerminalDriver::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function relayDriver(): string
+    {
+        return RelayDriver::class;
     }
 
     /**

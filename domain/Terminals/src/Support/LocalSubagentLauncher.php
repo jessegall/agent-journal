@@ -59,7 +59,7 @@ final readonly class LocalSubagentLauncher
             $agentActorId,
             $inboxId,
             DriverRun::hashOf($token),
-            $provider->agentDriver(),
+            $provider->relayDriver(),
             DriverRunType::Terminal,
             workingFolder: $project->folderLocation,
         ));

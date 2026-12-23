@@ -217,6 +217,7 @@ return [
     'engine.drivers.commands_still_running' => 'The agent has to restart first, which it does once this has ended: :commands. Stop it to restart now.',
     'engine.drivers.driver_start_refused.ambiguous_image' => 'More than one part of the journal offers this agent toolkits. Switch one of them off.',
     'engine.drivers.driver_start_refused.image_unavailable' => 'The image this agent ran on is gone. Start fresh to run on the current one.',
+    'engine.drivers.driver_start_refused.not_launchable' => 'This agent works in a terminal. Start it again from there.',
     'engine.drivers.driver_start_refused.session_busy' => 'The agent is still working in this session. Start fresh once it is done.',
     'engine.drivers.driver_start_refused.session_changed' => 'This session changed since you opened it. Look again, then start fresh.',
     'engine.drivers.tool_type.label.editing_files' => 'editing files',

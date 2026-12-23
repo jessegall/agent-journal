@@ -7,8 +7,11 @@ namespace Tests\Engine;
 use App\Drivers\Claude\Effort;
 use App\Drivers\Claude\Model;
 use App\Drivers\Claude\PrintDriver;
+use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -73,6 +76,29 @@ final class SessionRunnerTest extends EngineTestCase
 
         $this->assertSame($failure, $caught);
         $this->assertRaised(DriverRunEnded::class);
+    }
+
+    public function test_a_turn_on_a_driver_of_another_provider_or_of_a_terminal_starts_no_run_and_no_driver(): void
+    {
+        $recording = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+
+        $this->app->instance(DriverLauncher::class, $recording);
+
+        $actor = $this->actor();
+        $accountId = $this->accountId();
+        $runner = $this->app->make(SessionRunner::class);
+
+        foreach ([AppServerDriver::class, RelayDriver::class] as $driver) {
+            $settings = new SessionSettings($driver, $accountId, Model::Haiku, Effort::Low, '/work', 'chat');
+
+            $this->assertThrows(
+                fn () => $runner->request($actor, $settings, 'Hello', PromptDelivery::unfollowed()),
+                DomainRefusal::class,
+            );
+        }
+
+        $this->assertSame([], $recording->starts);
+        $this->assertDatabaseCount('driver_runs', 0);
     }
 
     public function test_the_reply_of_a_turn_holds_what_the_agent_wrote_at_a_refused_stop(): void

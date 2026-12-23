@@ -52,7 +52,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
         $conversation = $this->agents->startConversation(
             $this->localAccountIdOf($parentChat->owner_id, $options->provider),
             label: $options->role,
-            driver: $options->provider->agentDriver(),
+            driver: $options->provider->relayDriver(),
             model: $options->model,
             effort: $options->effort,
             role: $options->role,

@@ -48,14 +48,6 @@ interface AccountProviderRegistry
     public function drivers(): array;
 
     /**
-     * The provider whose agents run on the driver; none for a driver no provider's agents use.
-     *
-     * @param  string  $driver
-     * @return Option<AccountProvider>
-     */
-    public function ofAgentDriver(string $driver): Option;
-
-    /**
      * The provider the driver names as its own, an interactive driver's too.
      *
      * @param  class-string<Driver>  $driver
