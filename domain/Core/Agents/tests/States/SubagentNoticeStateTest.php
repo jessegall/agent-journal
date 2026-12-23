@@ -17,6 +17,7 @@ use App\Engine\States\Models\ActorFrame;
 use App\Engine\States\StateTypeRegistry;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\SubagentNoticeState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -135,6 +136,20 @@ final class SubagentNoticeStateTest extends EngineTestCase
         $this->app->call([new NotifySubagentProgress(), 'handle']);
 
         $this->assertSame([], $this->noticesOf($parent->actorId()));
+    }
+
+    public function test_only_a_subagent_that_still_owes_a_report_is_watched(): void
+    {
+        Queue::fake();
+        [, $child, $inboxId, $briefId] = $this->assignedFamily();
+
+        $this->assertSame(1, AgentAssignment::query()->forChildrenPossiblyAtWork()->count());
+
+        $this->asActor($child, fn (): mixed => $this->dispatch(
+            new CreateMessageCommand($inboxId, CreateMessageData::new('Done.'), Some::create($briefId)),
+        ));
+
+        $this->assertSame(0, AgentAssignment::query()->forChildrenPossiblyAtWork()->count());
     }
 
     public function test_a_dismissed_subagent_is_no_reason_for_a_notice(): void
