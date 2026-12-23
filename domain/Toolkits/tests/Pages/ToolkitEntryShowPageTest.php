@@ -67,7 +67,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
         $this->createEntry('mine', $this->kitValue(['python@1']));
 
         $this->get($this->addressOf('search'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('reader.menu.groups', 1)
+            ->where('reader.menu.groups.2.items', [])
             ->where('reader.menu.groups.0.items', $this->hasLabels([__('toolkits.actions.copy')])));
 
         $this->get($this->addressOf('mine'))->assertInertia(fn (AssertableInertia $page) => $page
@@ -76,7 +76,7 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
                 __('toolkits.actions.copy'),
                 __('toolkits.actions.edit'),
             ]))
-            ->where('reader.menu.groups.1.items', $this->hasLabels([__('toolkits.actions.remove')])));
+            ->where('reader.menu.groups.2.items', $this->hasLabels([__('toolkits.actions.remove')])));
     }
 
     public function test_a_step_shows_its_platforms_its_recipe_and_the_tools_it_brings(): void
