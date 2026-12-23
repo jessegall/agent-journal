@@ -9,7 +9,6 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Models\Inbox;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Expression;
 
 /**
@@ -82,17 +81,12 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the inboxes selected by an id subquery.
+     * Orders the inboxes with the given ids first, then each group newest first.
+     *
+     * @param  list<string>  $ids
+     * @return self
      */
-    public function matchingIds(Builder $ids): self
-    {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->whereIn('inboxes.id', $ids));
-    }
-
-    /**
-     * Orders the inboxes selected by an id subquery first, then each group newest first.
-     */
-    public function prioritizingIds(Builder $ids): self
+    public function prioritizingIds(array $ids): self
     {
         return $this->inOrder(
             static fn (ModelQuery $query): ModelQuery => $query->prioritizingIds($ids)->newestFirst(),

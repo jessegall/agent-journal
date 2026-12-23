@@ -96,7 +96,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> notArchived()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyBetween(\App\Engine\Actors\Contracts\Actor $actor, \App\Engine\Actors\Contracts\Actor $other)
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(list<string> $actorIds)
- * @method static \App\Engine\Domains\ModelQuery<static> prioritizingIds(\Illuminate\Database\Query\Builder $ids)
+ * @method static \App\Engine\Domains\ModelQuery<static> prioritizingIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
@@ -802,18 +802,17 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
-     * Orders the inboxes selected by an id subquery first.
+     * Orders the inboxes with the given ids first.
      *
      * @param  Builder<self>  $query
-     * @param  \Illuminate\Database\Query\Builder  $ids
+     * @param  list<string>  $ids
      */
     #[Scope]
-    protected function prioritizingIds(Builder $query, \Illuminate\Database\Query\Builder $ids): void
+    protected function prioritizingIds(Builder $query, array $ids): void
     {
-        $sql = $ids->toSql();
-        $bindings = $ids->getBindings();
+        $encoded = json_encode($ids, JSON_THROW_ON_ERROR);
 
-        $query->orderByRaw("(inboxes.id in ({$sql})) desc", $bindings);
+        $query->orderByRaw('(inboxes.id in (select jsonb_array_elements_text(?::jsonb))) desc', [$encoded]);
     }
 
     /**

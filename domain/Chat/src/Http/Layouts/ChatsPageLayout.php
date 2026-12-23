@@ -84,16 +84,15 @@ abstract class ChatsPageLayout extends ListPageLayout
     {
         $actor = $this->current->actor();
         $favoriteIds = ChatPreferences::favoriteIds($actor);
+        $this->favorites = array_fill_keys($favoriteIds, true);
+
         $inboxes = InboxFilters::visibleTo($actor)->prioritizingIds($favoriteIds);
         $filters = $this->narrowed($inboxes)->withMembers()->withUnreadCount($actor);
 
         $page = $this->inboxes->findMany($filters, new Paginated(self::PAGE_SIZE));
 
         $chats = new Collection($page->items());
-        $inboxIds = $chats->pluck('id')->all();
-
         $this->agents = $this->agentMarks->marksOf($chats);
-        $this->favorites = ChatPreferences::ofChats($actor, $inboxIds)->pluck('is_favorite', 'inbox_id')->all();
 
         return new FinishedPage($page);
     }
@@ -113,8 +112,8 @@ abstract class ChatsPageLayout extends ListPageLayout
     final protected function sections(int $total): array
     {
         $actor = $this->current->actor();
-        $favoriteIds = ChatPreferences::favoriteIds($actor);
-        $inboxes = InboxFilters::visibleTo($actor)->matchingIds($favoriteIds);
+        $favoriteIds = array_keys($this->favorites);
+        $inboxes = InboxFilters::visibleTo($actor)->only($favoriteIds);
         $filters = $this->narrowed($inboxes);
         $favoriteCount = $this->inboxes->findMany($filters, new Paginated(1))->total();
 

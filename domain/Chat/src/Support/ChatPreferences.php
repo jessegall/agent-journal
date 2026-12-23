@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use Domain\Chat\Exceptions\ChatPreferenceRefused;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Core\Inboxes\Contracts\InboxContract;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -33,11 +32,16 @@ final readonly class ChatPreferences
     }
 
     /**
-     * The viewer's favorite chat ids as a subquery for a filtered, paginated list.
+     * The ids of the viewer's favorite chats.
+     *
+     * @param  Actor  $actor
+     * @return list<string>
      */
-    public static function favoriteIds(Actor $actor): Builder
+    public static function favoriteIds(Actor $actor): array
     {
-        return ChatPreference::query()->forActor($actor)->favorites()->select('inbox_id')->toBase();
+        $ids = ChatPreference::query()->forActor($actor)->favorites()->pluck('inbox_id')->all();
+
+        return array_map(strval(...), array_values($ids));
     }
 
     /**
