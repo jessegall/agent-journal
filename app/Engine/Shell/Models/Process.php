@@ -6,6 +6,11 @@ namespace App\Engine\Shell\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
+use App\Engine\Domains\Attributes\SequenceNumber;
+use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
@@ -14,8 +19,16 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
+use App\Engine\Records\Contracts\NumberedReference;
+use App\Engine\Records\Exceptions\RecordMissing;
+use App\Engine\Records\RecordReference;
+use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\PrivateRecord;
+use App\Engine\Search\Contracts\SearchableRecord;
+use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -41,12 +54,15 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Http\Pages\Contracts\AddressedRecord;
+use App\Http\Pages\Contracts\ProcessAddress;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -73,6 +89,7 @@ use Override;
  * @property ClearableOption<string> $stop_requested_at
  * @property ClearableOption<string> $stop_failed_at
  * @property ProcessType $type
+ * @property ClearableOption<int> $number
  * @property-read DriverRun $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
@@ -80,7 +97,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
- * @method static \App\Engine\Domains\ModelQuery<static> holdingPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
@@ -91,6 +107,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onMachineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -104,17 +121,38 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> runningUnseenBy(string $runId, list<string> $liveIds, \Illuminate\Support\Carbon $before)
  * @method static \App\Engine\Domains\ModelQuery<static> startedByTool()
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
+ * @method static \App\Engine\Domains\ModelQuery<static> usingQueueSlot()
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withReference(string $reference)
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
  *
  * @mixin \Eloquent
  */
 #[Table('processes')]
 #[KeepsNewest(self::KEPT)]
-final class Process extends RootModel implements Prunable
+#[SequenceNumber('number', isAutomatic: false)]
+#[SequenceNumber('queue_order', isAutomatic: false)]
+#[Searchable('name', 'command')]
+final class Process extends RootModel implements
+    AddressedRecord,
+    NumberedReference,
+    PrivateRecord,
+    Prunable,
+    SearchableRecord
 {
     use BelongsToOneActor;
+    use MatchesNumber;
+    use MatchesWords {
+        holdingWordsIn as protected holdingText;
+        namedFirst as protected textNamedFirst;
+    }
     use ProcessRelationApi;
+
+    /**
+     * The column that names a process in search.
+     */
+    protected const string WORDS_COLUMN = 'name';
 
     /**
      * The key of the setting that holds how many commands of agents are kept.
@@ -148,11 +186,18 @@ final class Process extends RootModel implements Prunable
     ];
 
     /**
-     * The queue order is used only to calculate a process's current place, and the times only for its limit.
+     * The queue order, stop times and native subagent key are internal to the engine.
      *
      * @var list<string>
      */
-    protected $hidden = ['queue_order', 'asked_at', 'kept_at', 'stop_requested_at', 'stop_failed_at'];
+    protected $hidden = [
+        'queue_order',
+        'asked_at',
+        'kept_at',
+        'stop_requested_at',
+        'stop_failed_at',
+        'native_subagent_key',
+    ];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -176,6 +221,7 @@ final class Process extends RootModel implements Prunable
             'stop_requested_at' => ClearableOption::class,
             'stop_failed_at' => ClearableOption::class,
             'driver' => DriverCast::class,
+            'number' => ClearableOption::class,
         ];
     }
 
@@ -245,7 +291,8 @@ final class Process extends RootModel implements Prunable
         $process->id = $process->newUniqueId();
         $process->tool_call_id = $process->id;
         $process->status = ProcessStatus::Queued;
-        $process->queue_order = (int) self::query()->queuedInBackground()->max('queue_order') + 1;
+        $queue = new SequenceNumber('queue_order', isAutomatic: false);
+        $queue->assignTo($process);
 
         $process->saveIn($actor, $run);
 
@@ -301,6 +348,7 @@ final class Process extends RootModel implements Prunable
 
         $this->name = self::nameOf($this->command);
 
+        $this->assignNumber();
         $this->save();
 
         $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id, $this->isOfSubagent()));
@@ -357,6 +405,7 @@ final class Process extends RootModel implements Prunable
             $activity,
             $stopsAfterMinutes,
             $this->isOfSubagent(),
+            $this->number,
         ));
     }
 
@@ -401,7 +450,13 @@ final class Process extends RootModel implements Prunable
 
         $this->save();
 
-        $this->raise(new ProcessStopFailed($this->id, $this->actor_id, $this->run->subject, $this->shownName()));
+        $this->raise(new ProcessStopFailed(
+            $this->id,
+            $this->actor_id,
+            $this->run->subject,
+            $this->shownName(),
+            $this->number,
+        ));
     }
 
     // ----------[ Relations ]----------
@@ -581,6 +636,59 @@ final class Process extends RootModel implements Prunable
         return $this->name->getOrElse($this->command);
     }
 
+    #[Override]
+    public function address(): string
+    {
+        $pages = app(Journal::class)->extensions()->implementing(ProcessAddress::class)->make();
+
+        foreach ($pages as $page) {
+            foreach ($page->addressOf($this->run->subject, $this->id) as $address) {
+                return $address;
+            }
+        }
+
+        return url('/');
+    }
+
+    #[Override]
+    public function openLabel(): string
+    {
+        return __('core.process.open');
+    }
+
+    #[Override]
+    public function searchHit(): SearchHit
+    {
+        $reference = RecordReference::of($this);
+        $number = __('core.process.number', ['number' => $this->number->get()]);
+        $title = __('core.process.search_title', ['process' => $number, 'name' => $this->shownName()]);
+
+        return new SearchHit($reference, $title, $this->address());
+    }
+
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        if (! app(JournalOwners::class)->includes($viewer)) {
+            $query->forActor($viewer->actorId());
+        }
+    }
+
+    /**
+     * Gives the id of the process a tool names by id or number.
+     */
+    #[Override]
+    public static function idNamedBy(string $reference): string
+    {
+        foreach (self::numberNamedBy($reference) as $number) {
+            $id = (string) self::query()->withNumber($number)->value('id');
+
+            return Option::fromValue($id)->getOrThrow(RecordMissing::of(self::class));
+        }
+
+        return Str::chopStart($reference, ['process:', 'command:']);
+    }
+
     /**
      * The actor whose container or terminal runs the process: its own, or for a native child that of the agent whose
      * driver started it.
@@ -706,8 +814,26 @@ final class Process extends RootModel implements Prunable
 
         return DriverRunHookCall::queryUnder($runs)
             ->requestedSince(Carbon::parse($time))
-            ->mentioning($this->id)
+            ->where($this->matchingMentions(...))
             ->exists();
+    }
+
+    /**
+     * Keeps tool calls that refer to this process by id or number.
+     *
+     * @param  Builder<DriverRunHookCall>  $calls
+     */
+    private function matchingMentions(Builder $calls): void
+    {
+        $calls->mentioning($this->id);
+
+        foreach ($this->number as $number) {
+            $argument = "^(process[:[:space:]]+)?#?0*{$number}$";
+            $mention = "\\mprocess[[:space:]:]+#?0*{$number}\\M";
+
+            $calls->orWhereRaw("payload->'tool_input'->>'process' ~* ?", [$argument]);
+            $calls->orWhereRaw('payload::text ~* ?', [$mention]);
+        }
     }
 
     /**
@@ -730,6 +856,7 @@ final class Process extends RootModel implements Prunable
                 $this->isOfSubagent(),
                 Option::fromValue($this->exit_code->getOrElse(null)),
                 $isEndUnknown,
+                $this->number,
             ));
         }
     }
@@ -746,11 +873,38 @@ final class Process extends RootModel implements Prunable
         $this->driver = $run->driver;
         $this->working_folder = $run->working_folder;
 
-        $this->save();
-
         $isInBackground = $this->name->isDefined();
 
+        if ($isInBackground) {
+            $this->assignNumber();
+        }
+
+        $this->save();
+
         $this->raise(new ProcessCreated($this->id, $this->actor_id, $isInBackground, $this->isOfSubagent()));
+    }
+
+    /**
+     * Gives the process its journal number when it goes to the background.
+     */
+    private function assignNumber(): void
+    {
+        $sequence = new SequenceNumber('number', isAutomatic: false);
+        $sequence->assignTo($this);
+    }
+
+    /**
+     * The number in a reference such as 12, #12, process 12 or process:12.
+     *
+     * @return Option<int>
+     */
+    private static function numberNamedBy(string $reference): Option
+    {
+        if (preg_match('/^(?:process[:\s]+)?#?(\d{1,18})$/i', trim($reference), $found) === 1) {
+            return new Some((int) $found[1]);
+        }
+
+        return new None();
     }
 
     // ----------[ Scopes ]----------
@@ -764,6 +918,63 @@ final class Process extends RootModel implements Prunable
     protected function ended(Builder $query): void
     {
         $query->whereNotIn('status', ProcessStatus::pending());
+    }
+
+    /**
+     * Keeps the process named by its id or number.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $reference
+     */
+    #[Scope]
+    protected function withReference(Builder $query, string $reference): void
+    {
+        foreach (self::numberNamedBy($reference) as $number) {
+            $query->where('number', $number);
+
+            return;
+        }
+
+        $query->whereKey(Str::chopStart($reference, ['process:', 'command:']));
+    }
+
+    /**
+     * Keeps the numbered process named by the words, or the processes whose name or command holds them.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $attributes
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
+    {
+        $query->whereNotNull('number')
+            ->select(['id', 'actor_id', 'run_id', 'number', 'name', 'command'])
+            ->with('run');
+
+        $query->where(static function (Builder $matches) use ($attributes, $words): void {
+            $matches->scopes(['holdingText' => [$attributes, $words]]);
+
+            foreach (self::numberNamedBy($words) as $number) {
+                $matches->orWhere('number', $number);
+            }
+        });
+    }
+
+    /**
+     * Puts the process named by its number first, followed by those whose names hold the words.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $words
+     */
+    #[Scope]
+    protected function namedFirst(Builder $query, string $words): void
+    {
+        foreach (self::numberNamedBy($words) as $number) {
+            $query->orderByRaw('case when number = ? then 0 else 1 end', [$number]);
+        }
+
+        $query->scopes(['textNamedFirst' => [$words]]);
     }
 
     /**
@@ -807,6 +1018,7 @@ final class Process extends RootModel implements Prunable
             'started_at',
             'queue_order',
             'name',
+            'number',
             'exit_code',
             'working_folder',
             'type',
@@ -871,7 +1083,7 @@ final class Process extends RootModel implements Prunable
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function holdingPlace(Builder $query): void
+    protected function usingQueueSlot(Builder $query): void
     {
         $query->runningInBackground()->whereNull('stop_failed_at');
     }

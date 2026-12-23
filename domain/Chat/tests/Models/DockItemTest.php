@@ -23,6 +23,21 @@ final class DockItemTest extends EngineTestCase
     use PrunesRecords;
     use SeedsDockItems;
 
+    public function test_a_process_stays_docked_when_its_record_type_changes_on_upgrade(): void
+    {
+        $chatId = $this->dockChat();
+        $processId = $this->commandIn($chatId, 'upgraded-process');
+        $dock = new CreateDockItemCommand($chatId, CreateDockItemData::new("process:{$processId}"));
+        $card = $this->dispatch($dock);
+
+        $path = base_path('domain/Chat/database/migrations/2027_01_08_160100_rename_docked_process_references.php');
+        $migration = require $path;
+        $migration->down();
+        $migration->up();
+
+        $this->assertSame("process:{$processId}", DockItem::query()->findOrFail($card->id)->record);
+    }
+
     public function test_only_the_command_cards_closed_last_stay_beside_open_cards_and_cards_of_records(): void
     {
         $chatId = $this->dockChat();

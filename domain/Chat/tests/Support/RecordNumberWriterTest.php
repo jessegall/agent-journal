@@ -4,16 +4,46 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Support;
 
+use App\Engine\Options\Some;
+use App\Engine\Search\Dto\SearchQuery;
+use App\Engine\Search\Search;
+use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Support\RecordNumberWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MovesCommandsToBackground;
 
 #[Tests(RecordNumberWriter::class)]
 final class RecordNumberWriterTest extends EngineTestCase
 {
+    use MovesCommandsToBackground;
+
+    public function test_a_background_process_is_linked_and_found_by_its_number(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Atlas', members: [$actor]);
+        $run = $this->workInRun($actor, $chat->id);
+        $process = $this->moveCommandToBackground($run->id, 'npm test');
+        $number = $process->number->get();
+        $address = CommandCard::addressOf($chat->id, $process->id);
+        $label = __('core.process.number', ['number' => $number]);
+        $reference = "process:{$process->id}";
+        $writer = $this->app->make(RecordNumberWriter::class);
+
+        $this->assertSame("[{$label}]({$address})", $writer->textOf($reference));
+        $this->assertSame("[{$label}]({$address})", $writer->textOf("command:{$process->id}"));
+
+        $query = new SearchQuery("process {$number}", 10, type: new Some('process'), viewer: new Some($actor));
+        $hits = $this->app->make(Search::class)->find($query);
+
+        $this->assertCount(1, $hits);
+        $this->assertSame($reference, $hits[0]->record->toText());
+        $this->assertSame($address, $hits[0]->address);
+    }
+
     public function test_a_record_named_by_its_id_shows_as_its_number_linked_to_its_page(): void
     {
         $this->actor();

@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Mcp;
 
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Models\Process;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
@@ -33,10 +34,11 @@ final class AwaitProcessToolTest extends EngineTestCase
 
         $agent = $this->agentActor();
         $processId = $this->backgroundProcessOf($agent, self::INBOX_ID, 'tests', 'npm test');
+        $number = Process::query()->findOrFail($processId)->number->get();
 
         $this->recordEvents();
 
-        $this->asActor($agent, fn () => JournalServer::tool(AwaitProcessTool::class, ['process' => $processId])
+        $this->asActor($agent, fn () => JournalServer::tool(AwaitProcessTool::class, ['process' => $number])
             ->assertHasNoErrors()
             ->assertSee(__('agents.mcp.tools.await_process.answer')));
 

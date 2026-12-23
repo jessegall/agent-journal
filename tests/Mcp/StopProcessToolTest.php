@@ -28,7 +28,8 @@ final class StopProcessToolTest extends AgentContainerTestCase
 
         $this->recordEvents();
 
-        JournalServer::tool(StopProcessTool::class, ['process' => $process->id])->assertHasNoErrors();
+        JournalServer::tool(StopProcessTool::class, ['process' => $process->number->get()])
+            ->assertHasNoErrors();
 
         $stopped = Process::query()->findOrFail($process->id);
 

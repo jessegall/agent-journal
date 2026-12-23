@@ -36,7 +36,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function read(string $processId, int $linesLimit): ProcessObservation
     {
-        $process = Process::query()->withOutputEnd()->findOrFail($processId);
+        $process = Process::query()->withOutputEnd()->withReference($processId)->firstOrFail();
 
         return $this->observationOf($process, $linesLimit);
     }

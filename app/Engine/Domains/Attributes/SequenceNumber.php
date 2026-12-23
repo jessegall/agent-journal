@@ -18,8 +18,9 @@ final readonly class SequenceNumber
 {
     /**
      * @param  string  $column  the column the number fills
+     * @param  bool  $isAutomatic  whether to assign a number each time a record is created
      */
-    public function __construct(public string $column) {}
+    public function __construct(public string $column, public bool $isAutomatic = true) {}
 
     /**
      * Whether records of the model are called by their number: one of its sequences fills the number column.
@@ -65,7 +66,7 @@ final readonly class SequenceNumber
             return (int) $highest + 1;
         }
 
-        $sequence = self::sequenceOf($record);
+        $sequence = self::sequenceOf($record, $this->column);
         $next = $record->getConnection()->selectOne('select nextval(?) as number', [$sequence]);
 
         return (int) $next->number;
@@ -88,8 +89,8 @@ final readonly class SequenceNumber
     /**
      * The name of the sequence that numbers the records of the root model.
      */
-    private static function sequenceOf(Model $record): string
+    private static function sequenceOf(Model $record, string $column = 'number'): string
     {
-        return "{$record->getTable()}_number_seq";
+        return "{$record->getTable()}_{$column}_seq";
     }
 }

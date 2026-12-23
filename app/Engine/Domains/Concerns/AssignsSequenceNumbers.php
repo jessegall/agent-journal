@@ -29,7 +29,9 @@ trait AssignsSequenceNumbers
     private static function assignSequenceNumbers(Model $record): void
     {
         foreach (Reflector::of($record)->attributes(SequenceNumber::class) as $sequenceNumber) {
-            $sequenceNumber->assignTo($record);
+            if ($sequenceNumber->isAutomatic) {
+                $sequenceNumber->assignTo($record);
+            }
         }
     }
 }
