@@ -22,7 +22,7 @@ final readonly class TakeWaitingSubagentsController
 
     /**
      * The subagents that wait for the run's terminal, each given once. One that cannot start them ends each with the
-     * reason for its parent, and an older one, which knows no login of the journal, starts them on the user's own.
+     * reason for its parent, and an older one, without logins of the journal, starts them on the user's own.
      */
     public function __invoke(TerminalSubagentsRequest $request): JsonResponse
     {

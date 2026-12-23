@@ -130,13 +130,10 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
         DriverRun $run,
         CreateTerminalChatData $data,
     ): TerminalChat {
-        $owner = $this->actors->actorOf($hostChat->owner_id);
-        $agent = $this->actors->actorOf($conversation->agentActorId);
-
         return TerminalChat::create(
-            $owner,
+            $this->actors->actorOf($hostChat->owner_id),
             $project,
-            $agent,
+            $this->actors->actorOf($conversation->agentActorId),
             $conversation->inbox,
             $run,
             $data,

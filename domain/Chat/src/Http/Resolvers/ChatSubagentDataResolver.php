@@ -98,11 +98,13 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         $newest = Option::fromArraysValue($activity->toolCalls, 0);
 
         if (! $progress->isRunning()) {
+            $inboxId = (string) $this->request->route('inbox');
+
             $line = match (true) {
                 $agent->isNative && $progress->status->is(SubagentStatus::Interrupted) => new Some(__('chat.pages.subagents.interrupted_reason')),
                 $progress->status->is(SubagentStatus::Waiting) => $this->agents->statusIn(
                     $agent->actorId,
-                    (string) $this->request->route('inbox'),
+                    $inboxId,
                 )->awaited,
                 default => $newest->map($this->activities->pastWordsOf(...)),
             };

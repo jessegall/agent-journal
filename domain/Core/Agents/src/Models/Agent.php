@@ -1119,7 +1119,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Gives the agents with only what a list shows of them: when a run of theirs last changed, whether they were given
+     * Gives the agents with only what a list shows of them: when one of their runs last changed, whether they were given
      * work, and the native child each may be.
      *
      * @param  Builder<self>  $query

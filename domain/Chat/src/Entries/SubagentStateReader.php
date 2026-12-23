@@ -42,9 +42,11 @@ final readonly class SubagentStateReader
         $states = [];
 
         foreach ($progresses as $agentId => $progress) {
-            $account = Option::fromArraysValue($accounts, $agentId);
-
-            $states[$agentId] = $this->stateOf($agentsById[$agentId], $progress, $account);
+            $states[$agentId] = $this->stateOf(
+                $agentsById[$agentId],
+                $progress,
+                Option::fromArraysValue($accounts, $agentId),
+            );
         }
 
         return $states;

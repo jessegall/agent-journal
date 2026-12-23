@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Terminals\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use SensitiveParameter;
 
@@ -21,6 +20,14 @@ final class SubagentLoginData extends JournalData
     public function __construct(
         public readonly string $refusal,
         #[SensitiveParameter]
-        public readonly Option $token = new None(),
+        public readonly Option $token,
     ) {}
+
+    /**
+     * A login without a token, with why there is none.
+     */
+    public static function withoutToken(string $refusal): self
+    {
+        return self::from(['refusal' => $refusal]);
+    }
 }

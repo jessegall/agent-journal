@@ -36,7 +36,7 @@ final readonly class SubagentLoginReader
             return Option::when(! $account->isLocal(), fn (): SubagentLoginData => $this->loginOn($account, $chat));
         }
 
-        return new Some(self::refusalWith(__('terminals.subagent.account_gone')));
+        return new Some(SubagentLoginData::withoutToken(__('terminals.subagent.account_gone')));
     }
 
     /**
@@ -47,20 +47,12 @@ final readonly class SubagentLoginReader
         $label = ['account' => $account->label];
 
         if (! $account->isAllowedFor($chat->owner_id)) {
-            return self::refusalWith(__('terminals.subagent.account_not_allowed', $label));
+            return SubagentLoginData::withoutToken(__('terminals.subagent.account_not_allowed', $label));
         }
 
         return SubagentLoginData::from([
             'refusal' => __('terminals.subagent.signed_out', $label),
             'token' => $this->logins->setupTokenOf($account->id, $account->provider),
         ]);
-    }
-
-    /**
-     * A login without a token, with why there is none.
-     */
-    private static function refusalWith(string $refusal): SubagentLoginData
-    {
-        return SubagentLoginData::from(['refusal' => $refusal]);
     }
 }

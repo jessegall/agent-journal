@@ -6,7 +6,6 @@ namespace Domain\Terminals\Data;
 
 use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Terminals\Data\Builders\TerminalSubagentStartDataBuilder;
 use SensitiveParameter;
@@ -42,6 +41,6 @@ final class TerminalSubagentStartData extends JournalData
         public readonly string $branch,
         public readonly string $previousRun,
         #[SensitiveParameter]
-        public readonly Option $loginKey = new None(),
+        public readonly Option $loginKey,
     ) {}
 }
