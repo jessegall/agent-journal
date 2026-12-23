@@ -119,6 +119,10 @@ return [
 
     'reply_before_stop' => 'Message :number has no answer yet. Answer it with messages_create, repliesToMessage :message; when what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
 
+    // ----------[ Reply Elsewhere Before Stop ]----------
+
+    'reply_elsewhere_before_stop' => 'Message :number in inbox :inbox has no answer yet, and nobody there sees what you write here. Answer it there with messages_create, repliesToMessage :message, or react to it. Then stop without a word about it.',
+
     // ----------[ Reply Covered ]----------
 
     'reply_covered' => 'Your answer also counts for message :number. Did you never see that one? Read it with messages_read, message :message, and answer it.',

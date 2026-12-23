@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -20,20 +22,24 @@ use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Replies\TaggedReply;
 use Generator;
 use Override;
 
 /**
  * The answer an agent owes to one message, until it answers or reacts, or the message or its place in the inbox is gone.
- * One to a user's message that comes while it works refuses its tools after a few uses, and its stop; any other ends
- * with the turn in which the agent took the message.
+ * One to a user's message refuses the stop of a turn that leaves it open, and the tools after a few uses when it came
+ * during that turn; one to an agent's message ends with the turn in which it was taken.
  */
 #[State(Actor::class, 'agents.reply_to_message', uniqueBy: new Some(['inboxId', 'messageId']))]
 final class ReplyToMessageState extends ActorState implements ReplyOwingState, ToolUseCounter
@@ -99,6 +105,9 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
         private readonly Settings $settings,
         private readonly InboxesApi $inboxes,
         private readonly ActorResolver $actors,
+        private readonly DriverRunStore $runs,
+        private readonly ReplyTriggerResolver $triggers,
+        private readonly TaggedReply $replies,
     ) {}
 
     /**
@@ -198,8 +207,8 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     /**
-     * Keeps the agent working while a user's message it got during its turn has no answer; of several only the newest.
-     * Any other debt lasts until the end of the turn in which the agent took the message, answered or not.
+     * Keeps the agent working while a user's message that this turn leaves open has no answer; of several only the newest.
+     * The debt to an agent ends with the turn in which its message was taken.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse|OnDelivery>
@@ -207,14 +216,15 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
     {
-        if ($this->isCounting() && ! $this->isFollowed) {
-            yield StateResponse::deny(__('agents.prompts.reply_before_stop', [
-                'number' => $this->number,
-                'message' => $this->messageId,
-            ]));
+        if (! $this->isFollowed && $this->isCounting()) {
+            yield $this->refusalOf('agents.prompts.reply_before_stop');
         }
 
-        if (! $this->isUrgent && ! $this->isCovered) {
+        if (! $this->isFollowed && $this->isLeftOpenBy($call)) {
+            yield $this->refusalOf('agents.prompts.reply_elsewhere_before_stop');
+        }
+
+        if (! $this->isCovered && ! $this->isOwedToUser()) {
             yield new OnDelivery($this->endWithTurn(...));
         }
     }
@@ -222,7 +232,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     // ----------[ Events ]----------
 
     /**
-     * Ends the debt with the agent's answer, and leaves the telling to a later message of someone else in the same inbox.
+     * Ends the debt with the agent's answer, and leaves the telling to a later message of a user in the same inbox.
      *
      * @param  MessageCreated  $event
      * @return list<never>
@@ -232,7 +242,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     {
         $isLaterMessage = $event->inboxId === $this->inboxId && $event->messageId > $this->messageId;
 
-        if ($isLaterMessage && $event->writerId !== $this->actorId) {
+        if ($isLaterMessage && ! $this->isFollowed && $this->triggers->isUser($event->writerId)) {
             $this->isFollowed = true;
         }
 
@@ -282,6 +292,65 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The refused stop, with the words that name the message.
+     */
+    private function refusalOf(string $prompt): StateResponse
+    {
+        return StateResponse::deny(__($prompt, [
+            'number' => $this->number,
+            'message' => $this->messageId,
+            'inbox' => $this->inboxId,
+        ]));
+    }
+
+    /**
+     * Whether the turn ends in another inbox without an answer to this message of a user, which the agent took.
+     */
+    private function isLeftOpenBy(HookCall $call): bool
+    {
+        if ($this->isUrgent || $this->isCovered || ! $this->worksElsewhere()) {
+            return false;
+        }
+
+        return $this->isOwedToUser() && $this->hasTakenMessage() && ! $this->isNamedInClosingWordsOf($call);
+    }
+
+    /**
+     * Whether the agent's running turn is in another inbox, so its closing words are no answer in this one.
+     */
+    private function worksElsewhere(): bool
+    {
+        $subject = InboxSubject::of($this->inboxId);
+        $run = $this->runs->openRunOfActor($this->actorId);
+
+        return $run->filter(static fn (DriverRun $open): bool => $open->subject !== $subject)->isDefined();
+    }
+
+    /**
+     * Whether the closing words hold a reply command for the message, which is written as its answer after the stop.
+     */
+    private function isNamedInClosingWordsOf(HookCall $call): bool
+    {
+        $replies = $this->replies->textOf((string) $call->closingWords())->replies;
+
+        return in_array($this->messageId, array_column($replies, 'messageId'), true);
+    }
+
+    /**
+     * Whether a user wrote the message.
+     */
+    private function isOwedToUser(): bool
+    {
+        if ($this->isUrgent) {
+            return true;
+        }
+
+        $headers = $this->inboxes->messageHeaders(MessageFilters::inInbox($this->inboxId)->only($this->messageId));
+
+        return $headers->contains(fn (MessageHeader $message): bool => $this->triggers->isUser($message->actorId));
+    }
 
     /**
      * Ends the debt of a message the agent took, as its turn is over.
