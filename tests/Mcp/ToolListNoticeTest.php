@@ -49,7 +49,7 @@ final class ToolListNoticeTest extends EngineTestCase
         $this->assertStringNotContainsString(self::NOTICE, $this->callTool());
     }
 
-    public function test_a_call_builds_only_the_tool_it_uses_once_the_list_is_known(): void
+    public function test_a_call_builds_no_tool_a_second_time_for_the_notice(): void
     {
         $this->startRun();
         $this->ask('tools/list');
@@ -57,13 +57,13 @@ final class ToolListNoticeTest extends EngineTestCase
         $built = [];
 
         $this->app->resolving(Tool::class, static function (Tool $tool) use (&$built): void {
-            $built[$tool::class] = true;
+            $built[] = $tool::class;
         });
 
         $this->callTool();
 
-        $this->assertArrayHasKey(ReadOverviewTool::class, $built);
-        $this->assertLessThan(5, count($built));
+        $this->assertContains(ReadOverviewTool::class, $built);
+        $this->assertSame(array_unique($built), $built);
     }
 
     /**
