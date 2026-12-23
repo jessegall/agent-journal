@@ -76,6 +76,23 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame([true, false], $sent);
     }
 
+    public function test_a_stop_refuses_the_tool_before_it_runs_and_ends_the_turn_after_it(): void
+    {
+        $hooks = new HookProtocol();
+        $stop = new HookResponse(HookDecision::Stop, new Some('Stop working now.'));
+
+        $replyAt = static fn (string $event): array => $hooks->replyOf(
+            $hooks->callOf(['hook_event_name' => $event, 'tool_name' => 'Bash'], None::create()),
+            $stop,
+        );
+
+        $this->assertSame(['stderr' => 'Stop working now.', 'exitCode' => 2], $replyAt('PreToolUse'));
+        $this->assertSame(
+            ['stdout' => '{"continue":false,"stopReason":"Stop working now."}', 'exitCode' => 0],
+            $replyAt('PostToolUse'),
+        );
+    }
+
     public function test_a_finished_tools_context_lines_go_to_the_hooks_json_output(): void
     {
         $hooks = new HookProtocol();

@@ -27,9 +27,19 @@ final class StopTurnState extends ActorState
     public string $runId;
 
     /**
-     * Whether the stop was given or no longer applies.
+     * Whether the stop no longer applies.
      */
     public bool $isDone = false;
+
+    /**
+     * Whether the driver was given the stop.
+     */
+    public bool $isGiven = false;
+
+    /**
+     * Whether the waiter beside the driver is to interrupt the turn.
+     */
+    public bool $isInterruptDue = true;
 
     /**
      * {@inheritDoc}
@@ -89,7 +99,7 @@ final class StopTurnState extends ActorState
 
     /**
      * Interrupts the turn of a driver in a terminal at the waiter's next question, as a user pressing Escape would,
-     * also while the driver works.
+     * also while the driver works; once, unless the driver goes on after it.
      *
      * @param  HookCall  $call
      * @return list<StateResponse>
@@ -97,11 +107,11 @@ final class StopTurnState extends ActorState
     #[Hook(HookType::InterruptRequested)]
     public function onInterruptRequested(HookCall $call): array
     {
-        return $this->stop($call);
+        return $this->isInterruptDue ? $this->stop($call) : [];
     }
 
     /**
-     * Stops the turn before the tool runs.
+     * Stops the turn before the tool runs, each time the driver goes on after a stop.
      *
      * @param  HookCall  $call
      * @return list<StateResponse>
@@ -109,11 +119,11 @@ final class StopTurnState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
-        return $this->stop($call);
+        return $this->stop($call, isInterruptDue: $this->isGiven);
     }
 
     /**
-     * Stops the turn after the tool ran.
+     * Stops the turn after the tool ran, each time the driver goes on after a stop.
      *
      * @param  HookCall  $call
      * @return list<StateResponse>
@@ -121,7 +131,7 @@ final class StopTurnState extends ActorState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
-        return $this->stop($call);
+        return $this->stop($call, isInterruptDue: $this->isGiven);
     }
 
     // ----------[ Events ]----------
@@ -152,18 +162,20 @@ final class StopTurnState extends ActorState
     }
 
     /**
-     * The stop, given once and only to the run it was meant for.
+     * The stop, given only to the run it was meant for.
      *
      * @param  HookCall  $call
+     * @param  bool  $isInterruptDue  whether the waiter interrupts the turn as well, as an earlier stop did not end it
      * @return list<StateResponse>
      */
-    private function stop(HookCall $call): array
+    private function stop(HookCall $call, bool $isInterruptDue = false): array
     {
         if ($this->isDone || ! $call->mayComeFrom($this->runId)) {
             return [];
         }
 
-        $this->isDone = true;
+        $this->isGiven = true;
+        $this->isInterruptDue = $isInterruptDue;
 
         return [StateResponse::stop(__('agents.prompts.turn_stopped'))];
     }

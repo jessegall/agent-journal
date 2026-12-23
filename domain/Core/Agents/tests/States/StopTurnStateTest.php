@@ -42,7 +42,7 @@ final class StopTurnStateTest extends EngineTestCase
         $this->app->instance(DockerService::class, new SeenDocker());
     }
 
-    public function test_a_stopped_turn_ends_at_its_next_tool_call_once(): void
+    public function test_a_stopped_turn_ends_at_its_next_tool_call_and_again_when_it_goes_on(): void
     {
         $actorId = $this->agentActor()->actorId();
 
@@ -61,7 +61,7 @@ final class StopTurnStateTest extends EngineTestCase
         $stopped = $this->toolRequestOf($actorId);
         $next = $this->toolRequestOf($actorId);
 
-        $this->assertSame([HookDecision::Stop, HookDecision::Neutral], [$stopped->decision, $next->decision]);
+        $this->assertSame([HookDecision::Stop, HookDecision::Stop], [$stopped->decision, $next->decision]);
     }
 
     public function test_a_new_turn_forgets_a_stop_requested_for_before_it(): void
@@ -116,6 +116,26 @@ final class StopTurnStateTest extends EngineTestCase
         $next = $this->wakeOf($actorId);
 
         $this->assertSame([HookDecision::Stop, HookDecision::Neutral], [$interrupt->decision, $next->decision]);
+    }
+
+    public function test_a_terminal_that_goes_on_after_a_stop_at_a_tool_is_interrupted(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+        $token = DriverRun::hashOf('token');
+
+        $run = $this->dispatch(
+            new CreateDriverRunCommand($actorId, 'chat', $token, TerminalDriver::class, DriverRunType::Terminal),
+        );
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+        $this->toolRequestOf($actorId);
+
+        $this->assertSame(HookDecision::Neutral, $this->wakeOf($actorId)->decision);
+
+        $this->toolRequestOf($actorId);
+
+        $this->assertSame(HookDecision::Stop, $this->wakeOf($actorId)->decision);
+        $this->assertSame(HookDecision::Neutral, $this->wakeOf($actorId)->decision);
     }
 
     public function test_a_stop_reaches_only_the_run_it_was_meant_for_and_goes_when_the_next_prompt_came_first(): void
