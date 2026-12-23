@@ -25,6 +25,8 @@ final readonly class StartSaidAutomations implements Job, ShouldQueue
      */
     private const int WORDS_AT_ONCE = 1000;
 
+    private const int RULES_AT_ONCE = 100;
+
     public function __construct(public BusMessage $event) {}
 
     /**
@@ -33,8 +35,10 @@ final readonly class StartSaidAutomations implements Job, ShouldQueue
     public function handle(EventSourceRegistry $sources, CommandBus $commands): void
     {
         foreach ($sources->routesOf($this->event) as $route) {
-            foreach (array_chunk(SpokenWords::of($route->text)->distinct(), self::WORDS_AT_ONCE) as $words) {
-                self::startThoseWaitingFor($words, $route, $commands);
+            $body = SpokenWords::of($route->text);
+
+            foreach (array_chunk($body->distinct(), self::WORDS_AT_ONCE) as $words) {
+                self::startThoseWaitingFor($words, $route, $body, $commands);
             }
         }
     }
@@ -44,12 +48,19 @@ final readonly class StartSaidAutomations implements Job, ShouldQueue
      *
      * @param  list<string>  $words
      * @param  EventRouteData  $route
+     * @param  SpokenWords  $body
      * @param  CommandBus  $commands
      */
-    private static function startThoseWaitingFor(array $words, EventRouteData $route, CommandBus $commands): void
-    {
-        foreach (Automation::query()->waitingForWords($route->place, $words)->oldest('number')->get() as $automation) {
-            if ($automation->hears($route)) {
+    private static function startThoseWaitingFor(
+        array $words,
+        EventRouteData $route,
+        SpokenWords $body,
+        CommandBus $commands,
+    ): void {
+        $waiting = Automation::query()->waitingForWords($route->place, $words, $route->actorId);
+
+        foreach ($waiting->lazyById(self::RULES_AT_ONCE) as $automation) {
+            if ($automation->hears($route, $body)) {
                 $occurrence = OccurrenceData::ofEvent($route, $automation->version);
 
                 rescue(static fn () => $commands->dispatch(new RunAutomationCommand($automation->id, $occurrence)));

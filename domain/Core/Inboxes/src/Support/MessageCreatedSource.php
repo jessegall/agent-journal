@@ -10,6 +10,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\EventSource;
 use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
@@ -29,7 +30,7 @@ final readonly class MessageCreatedSource implements EventSource
     #[Override]
     public function routesOf(BusMessage $event): array
     {
-        return self::routesIn(self::messageOf($event));
+        return self::routesIn($event, self::messageOf($event));
     }
 
     /**
@@ -40,21 +41,32 @@ final readonly class MessageCreatedSource implements EventSource
     #[Override]
     public function routesFor(BusMessage $event, Actor $actor): array
     {
-        return self::routesIn(self::messageOf($event)->inInboxOf($actor));
+        $visible = self::messageOf($event)->inInboxOf($actor);
+
+        return self::routesIn($event, $visible);
     }
 
     /**
      * The route of the message, while it is still there.
      *
+     * @param  MessageCreated  $event
      * @param  ModelQuery<Message>  $messages
      * @return list<EventRouteData>
      */
-    private static function routesIn(ModelQuery $messages): array
+    private static function routesIn(MessageCreated $event, ModelQuery $messages): array
     {
         $routes = [];
 
         foreach ($messages->get() as $message) {
-            $routes[] = $message->asRoute();
+            $body = $event->bodyAtCreation();
+
+            if ($body->isEmpty() && $message->version === 1) {
+                $body = new Some($message->body);
+            }
+
+            foreach ($body as $text) {
+                $routes[] = $message->asRoute($text);
+            }
         }
 
         return $routes;

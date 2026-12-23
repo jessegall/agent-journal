@@ -188,6 +188,7 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         $writerId = $actor->actorId();
         $repliesToMessageId = $repliesTo->map(self::idOf(...));
+        $originalBody = new Some($message->body);
 
         $message->raise(new MessageCreated(
             $inbox->id,
@@ -195,6 +196,7 @@ final class Message extends ChildModel implements ApiRecordProvider
             $message->number,
             $writerId,
             $repliesToMessageId,
+            $originalBody,
         ));
 
         return $message;
@@ -584,14 +586,14 @@ final class Message extends ChildModel implements ApiRecordProvider
     /**
      * The message as the facts others may read of it.
      */
-    public function asRoute(): EventRouteData
+    public function asRoute(string $originalBody): EventRouteData
     {
         return new EventRouteData(
             key: RecordReference::to(self::class, $this->id)->toText(),
             place: RecordReference::to(Inbox::class, $this->inbox_id)->toText(),
             actorId: $this->actor_id,
             happenedAt: $this->created_at->toImmutable(),
-            text: $this->body,
+            text: $originalBody,
             cause: $this->cause,
         );
     }
@@ -855,9 +857,10 @@ final class Message extends ChildModel implements ApiRecordProvider
     #[Scope]
     protected function causedAndReadSince(Builder $query, Actor $actor, CarbonInterface $since): void
     {
-        $read = MessageReader::queryUnder(self::query())->forActor($actor)->where('created_at', '>=', $since);
-
-        $query->whereNotNull('cause')->whereIn('id', $read->select('message_id'));
+        $query->whereNotNull('cause')->whereHas(
+            'readers',
+            static fn (Builder $readers) => $readers->forActor($actor)->where('created_at', '>=', $since),
+        );
     }
 
     /**

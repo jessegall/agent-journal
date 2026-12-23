@@ -71,10 +71,10 @@ final class SaidTriggerData extends TriggerData
     /**
      * Whether the event holds the words, from the one who has to write them.
      */
-    public function isIn(EventRouteData $route): bool
+    public function isIn(EventRouteData $route, SpokenWords $body): bool
     {
         $isByOther = $this->actorId->filter(static fn (string $id): bool => $id !== $route->actorId)->isDefined();
 
-        return ! $isByOther && SpokenWords::of($route->text)->hold(SpokenWords::of($this->phrase));
+        return ! $isByOther && $body->hold(SpokenWords::of($this->phrase));
     }
 }

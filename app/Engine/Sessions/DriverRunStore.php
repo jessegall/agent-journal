@@ -21,7 +21,6 @@ use App\Engine\Shell\Models\Process;
 use Carbon\CarbonInterface;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -158,11 +157,12 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     public function startOfTurn(string $runId): CarbonInterface
     {
         $calls = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId));
-        $newest = $calls->whereNotNull('turn_id')->latest('number')->option();
-        $turnId = $newest->flatMap(static fn (DriverRunHookCall $call): Option => $call->turn_id);
+        $latestTurn = (clone $calls)->whereNotNull('turn_id')->latest('number')->limit(1)->select('turn_id');
+        $firstCall = $calls->where('turn_id', $latestTurn)->oldest('number')->option();
 
-        // The id of a turn holds the moment it was made; a run no hook was called in yet is its own first turn.
-        return Carbon::createFromId($turnId->getOrElse($runId))->startOfSecond();
+        return $firstCall
+            ->flatMap(static fn (DriverRunHookCall $call): Option => Option::fromValue($call->created_at))
+            ->getOrCall(fn (): CarbonInterface => $this->startOf($runId));
     }
 
     /**

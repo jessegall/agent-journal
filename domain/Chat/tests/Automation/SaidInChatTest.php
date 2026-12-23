@@ -8,6 +8,7 @@ use App\Engine\Actors\JournalActor;
 use App\Engine\Bus\Data\CauseData;
 use App\Engine\Options\None;
 use Domain\Automation\Data\SaidTriggerData;
+use Domain\Automation\Jobs\StartSaidAutomations;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Chat\Listeners\ShowAutomationRun;
 use Domain\Chat\Models\ChatMark;
@@ -64,6 +65,26 @@ final class SaidInChatTest extends EngineTestCase
         $this->assertDatabaseCount('automation_runs', 0);
     }
 
+    public function test_a_delayed_creation_matches_the_original_words(): void
+    {
+        Bus::fake([StartSaidAutomations::class]);
+
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+        $this->sayingOn(SaidTriggerData::word('blocked'), 'What is missing?', $chat->id);
+        $inboxes = $this->domain(InboxesApi::class);
+        $original = $inboxes->send($chat->id, 'Blocked!');
+        $edited = $inboxes->send($chat->id, 'All is well');
+
+        $this->dispatch(new UpdateMessageCommand($chat->id, $original->id, UpdateMessageData::new('All is well')));
+        $this->dispatch(new UpdateMessageCommand($chat->id, $edited->id, UpdateMessageData::new('Blocked!')));
+
+        foreach (Bus::dispatched(StartSaidAutomations::class) as $job) {
+            $this->app->call([$job, 'handle']);
+        }
+
+        $this->assertSame("message:{$original->id}", AutomationRun::query()->sole()->occurrence);
+    }
+
     public function test_an_automation_that_says_its_own_word_goes_off_once_and_has_one_line_about_it(): void
     {
         $chat = $this->inboxWith($this->actor(), $this->newActor());
@@ -73,7 +94,7 @@ final class SaidInChatTest extends EngineTestCase
 
         $this->assertSame(['Blocked!', 'Who is blocked?'], $this->bodiesIn($chat->id));
         $this->assertSame(['stopped' => 1, 'succeeded' => 1], $this->endings());
-        $this->assertSame(2, ChatMark::queryUnder(Inbox::query()->whereKey($chat->id))->count());
+        $this->assertSame(2, ChatMark::query()->inInbox($chat->id)->count());
     }
 
     public function test_automations_that_set_each_other_off_stop_after_ten(): void

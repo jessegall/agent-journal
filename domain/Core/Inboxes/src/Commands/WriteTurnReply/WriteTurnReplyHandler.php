@@ -103,7 +103,9 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     {
         foreach ($found as $cause) {
             foreach ($messages as $message) {
-                $message->keepCause($cause);
+                if ($message->wasRecentlyCreated) {
+                    $message->keepCause($cause);
+                }
             }
         }
     }

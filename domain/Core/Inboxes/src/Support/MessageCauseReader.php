@@ -52,11 +52,13 @@ final readonly class MessageCauseReader
     {
         $causes = [...$this->chain->current(), ...$answered, ...$this->causesReadBy($writer, $runId)];
 
-        return Option::fromValue(array_first($causes))->map(static fn (CauseData $cause): CauseData => array_reduce(
-            array_slice($causes, 1),
-            static fn (CauseData $joined, CauseData $other): CauseData => $joined->joinedWith($other),
-            $cause,
-        ));
+        return Option::fromValue(array_first($causes))
+            ->map(static fn (CauseData $cause): CauseData => array_reduce(
+                array_slice($causes, 1),
+                static fn (CauseData $joined, CauseData $other): CauseData => $joined->joinedWith($other),
+                $cause,
+            ))
+            ->map(static fn (CauseData $cause): CauseData => $cause->deeper());
     }
 
     /**

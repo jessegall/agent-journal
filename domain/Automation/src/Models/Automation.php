@@ -39,6 +39,7 @@ use Domain\Automation\Events\AutomationUpdated;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Concerns\Api\AutomationRelationApi;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Support\SpokenWords;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -66,6 +67,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $said_word
+ * @property ClearableOption<string> $said_actor_id
  * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
  *
@@ -77,7 +79,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -108,6 +110,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @column action \Domain\Automation\Data\ActionData
      * @column next_at \App\Engine\Options\ClearableOption<string>
      * @column said_word \App\Engine\Options\ClearableOption<string>
+     * @column said_actor_id \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -120,6 +123,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             'action' => ActionData::class,
             'next_at' => ClearableOption::class,
             'said_word' => ClearableOption::class,
+            'said_actor_id' => ClearableOption::class,
             'version' => 'integer',
         ];
     }
@@ -306,9 +310,9 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * Whether what happened is what the automation waits for, and happened after it was made.
      */
-    public function hears(EventRouteData $route): bool
+    public function hears(EventRouteData $route, SpokenWords $body): bool
     {
-        $said = $this->trigger->said()->filter(static fn (SaidTriggerData $said): bool => $said->isIn($route));
+        $said = $this->trigger->said()->filter(static fn (SaidTriggerData $said): bool => $said->isIn($route, $body));
 
         return $said->isDefined() && $route->happenedAt->greaterThanOrEqualTo($this->created_at);
     }
@@ -384,11 +388,14 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function listenForWords(): void
     {
-        $this->said_word = $this->trigger->said()->map(
+        $said = $this->trigger->said();
+
+        $this->said_word = $said->map(
             static fn (SaidTriggerData $said): string => $said->selectiveWord()->getOrThrow(
                 AutomationRefused::nothingToSay(),
             ),
         );
+        $this->said_actor_id = $said->flatMap(static fn (SaidTriggerData $trigger): Option => $trigger->actorId);
     }
 
     /**
@@ -474,16 +481,19 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Keeps the automations that are on, stand in the record and wait for one of the words.
+     * Keeps active automations in the record waiting for one of the words from this speaker or anyone.
      *
      * @param  Builder<self>  $query
      * @param  string  $place
      * @param  list<string>  $words
+     * @param  string  $actorId
      */
     #[Scope]
-    protected function waitingForWords(Builder $query, string $place, array $words): void
+    protected function waitingForWords(Builder $query, string $place, array $words, string $actorId): void
     {
-        $query->where('status', AutomationStatus::On)->where('place', $place)->whereIn('said_word', $words);
+        $query->where('status', AutomationStatus::On)->where('place', $place)->whereIn('said_word', $words)
+            ->where(static fn (Builder $waiting) => $waiting->whereNull('said_actor_id')
+                ->orWhere('said_actor_id', $actorId));
     }
 
     /**
