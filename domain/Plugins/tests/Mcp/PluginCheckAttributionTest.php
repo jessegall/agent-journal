@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Mcp;
 
+use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -93,15 +94,15 @@ final class PluginCheckAttributionTest extends EngineTestCase
         $run = $this->scheduledRuns($this->release->pluginId)->sole();
 
         $this->assertSame(CheckoutScope::Own, $run->checkout_scope);
-        $this->assertSame($this->choice->checkoutId, $run->checkout_id);
+        $this->assertTrue($run->checkout_id->isSameAs($this->choice->checkoutId));
 
         $this->asActor($this->agent, function () use ($run): void {
             JournalServer::tool(ReadPluginCheckTool::class, ['plugin' => $run->plugin_id, 'run' => $run->id])
                 ->assertHasNoErrors()
-                ->assertSee(__('plugins.checkout.own', ['checkout' => $this->choice->checkoutId]));
+                ->assertSee(__('plugins.checkout.own', ['checkout' => $this->choice->checkoutId->get()]));
         });
 
-        $this->moveTo(self::PROJECT, self::SUBAGENT_CHECKOUT);
+        $this->moveTo(self::PROJECT, new Some(self::SUBAGENT_CHECKOUT));
         $this->edit('src/Other.php');
 
         $this->assertCount(1, $this->scheduledRuns($this->release->pluginId));
@@ -114,7 +115,7 @@ final class PluginCheckAttributionTest extends EngineTestCase
         $run = $this->scheduledRuns($this->release->pluginId)->sole();
 
         $this->endRun($run, CheckRunState::Findings, 2);
-        $this->moveTo('01JANOTHERPROJECTAAAAAAAAA', '01JANOTHERCHECKOUTAAAAAAAA');
+        $this->moveTo('01JANOTHERPROJECTAAAAAAAAA', new Some('01JANOTHERCHECKOUTAAAAAAAA'));
 
         $this->assertFalse($this->afterTool()->context->isDefined());
 

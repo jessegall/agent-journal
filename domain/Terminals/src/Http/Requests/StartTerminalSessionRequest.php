@@ -12,6 +12,7 @@ use Domain\Terminals\Data\CreateTerminalChatData;
 use Domain\Terminals\Data\TerminalAgentData;
 use Domain\Terminals\Dto\StartSelection;
 use Domain\Terminals\Http\Requests\Concerns\ParsesTypingSupport;
+use Domain\Terminals\Menus\StartOptions;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -71,7 +72,8 @@ final class StartTerminalSessionRequest extends TerminalRequest
 
     /**
      * The chat's start code, which the launcher sends again when it retries the same start, what was chosen on the tabs
-     * of the start screen, whether the driver skips its permission questions and whether the terminal can type into it.
+     * of the start screen, whether the driver skips its permission questions, whether the terminal can type into
+     * it and whether the agent works in a copy of the folder.
      */
     public function chat(): CreateTerminalChatData
     {
@@ -80,6 +82,7 @@ final class StartTerminalSessionRequest extends TerminalRequest
             StartSelection::tabChoicesIn($this->all()),
             $this->string('skip')->toString() === 'on',
             $this->canType(),
+            isInCopy: $this->string('folder')->toString() === StartOptions::COPY,
         );
     }
 

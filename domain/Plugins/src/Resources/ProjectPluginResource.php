@@ -22,7 +22,7 @@ final class ProjectPluginResource extends JournalResource
      * @param  string  $pluginId
      * @param  string  $releaseId
      * @param  string  $projectId
-     * @param  string  $checkoutId
+     * @param  Option<string>  $checkoutId
      * @param  ProjectPluginState  $state
      * @param  int  $grantRevision
      * @param  array<array-key, mixed>  $settings
@@ -41,7 +41,7 @@ final class ProjectPluginResource extends JournalResource
         public readonly string $pluginId,
         public readonly string $releaseId,
         public readonly string $projectId,
-        public readonly string $checkoutId,
+        public readonly Option $checkoutId,
         public readonly ProjectPluginState $state,
         public readonly int $grantRevision,
         public readonly array $settings,

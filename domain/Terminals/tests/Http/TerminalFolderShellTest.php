@@ -1,0 +1,374 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Http;
+
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerResult;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
+use App\Models\User;
+use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
+use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
+use Domain\Plugins\Contracts\PluginChecker;
+use Domain\Plugins\Dto\CheckoutSnapshot;
+use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Enums\CheckRunState;
+use Domain\Plugins\Enums\WaitReason;
+use Domain\Plugins\Jobs\RecoverPluginCheckRuns;
+use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginCheckRun;
+use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Support\ReceivedFileDisk;
+use Domain\Plugins\Tests\Support\SeedsImportedReleases;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
+use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
+use Domain\Projects\Data\LinkProjectFolderData;
+use Domain\Projects\Models\Project;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
+use Domain\Terminals\Http\Extensions\TerminalFolderShell;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
+use Tests\Support\EngineTestCase;
+
+/**
+ * A check of a linked folder from its start to its end: the terminal on the machine runs the real scripts on a real
+ * repository, and the journal unpacks what they send.
+ */
+#[Tests(TerminalFolderShell::class)]
+final class TerminalFolderShellTest extends EngineTestCase
+{
+    use SeedsImportedReleases;
+    use StartsTerminalChats;
+
+    /**
+     * Keeps what the script sends, its login and its address, in folder of curl.
+     */
+    private const string CURL = <<<'SH'
+        #!/bin/sh
+        cat > "$SENT/login"
+        while [ "$#" -gt 1 ]; do
+            [ "$1" != --upload-file ] || cp "$2" "$SENT/body"
+            shift
+        done
+        printf '%s' "$1" > "$SENT/address"
+        SH;
+
+    private User $owner;
+
+    private TerminalChat $chat;
+
+    private string $folder;
+
+    private string $pluginId;
+
+    /**
+     * The snapshots the checker was given.
+     *
+     * @var list<CheckoutSnapshot>
+     */
+    private array $snapshots = [];
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->useImportFolders();
+
+        config(['plugins.received_folder' => "{$this->importsRoot}/received"]);
+
+        foreach (['bin', 'sent', 'temporary', "machine/it's here/src"] as $folder) {
+            File::ensureDirectoryExists("{$this->importsRoot}/{$folder}");
+        }
+
+        $this->folder = (string) realpath("{$this->importsRoot}/machine/it's here");
+        $this->makeRepository();
+
+        $run = $this->startedChat();
+
+        $this->chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $this->owner = $this->journalOwner();
+        $this->linkFolder();
+        $this->useReports();
+
+        $release = $this->approvedImport($this->owner, '1.0.0', ['project.read', 'checks.run']);
+
+        $this->pluginId = $release->pluginId;
+        $this->switchedOnIn($this->owner, $release, $this->chat->project_id, new None());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function tearDown(): void
+    {
+        $this->forgetImportedReleases();
+
+        parent::tearDown();
+    }
+
+    public function test_a_check_reads_the_files_of_the_linked_folder_and_leaves_nothing_on_the_machine(): void
+    {
+        $before = $this->stateOfFolder();
+        $run = $this->startRun();
+
+        $this->assertSame([CheckRunState::Queued, WaitReason::Files->value], [$run->state, $run->reason]);
+
+        $start = $this->takenStarts()[0];
+
+        $this->runOnMachine($start['command']);
+
+        $this->assertSame([], File::allFiles("{$this->importsRoot}/temporary", true));
+        $this->assertSame([], File::directories("{$this->importsRoot}/temporary"));
+        $this->assertSame($before, $this->stateOfFolder());
+
+        $this->sendWhatCurlGot();
+
+        $ended = $this->storedRun($run->id);
+        $snapshot = $this->snapshots[0];
+
+        $this->assertSame([CheckRunState::Passed, null], [$ended->state, $ended->reason]);
+        $this->assertEqualsCanonicalizing(
+            ['.gitignore', 'src/edited.php', 'src/new.php'],
+            array_keys($snapshot->files),
+        );
+        $this->assertSame(hash('sha256', 'two'), $snapshot->files['src/edited.php']);
+        $this->assertContains(' M src/edited.php', $snapshot->changes);
+        $this->assertSame('private', $snapshot->denied['CLAUDE.local.md']);
+        $this->assertFalse($this->app->make(ReceivedFileDisk::class)->has($run->id));
+        $this->assertStringEqualsFile("{$this->importsRoot}/copy/src/edited.php", 'two');
+    }
+
+    public function test_a_check_waits_for_a_machine_and_asks_it_once_when_one_connects(): void
+    {
+        $this->dispatch(new DisconnectTerminalChatCommand($this->chat->id));
+
+        $run = $this->startRun();
+
+        $this->assertSame([CheckRunState::Queued, WaitReason::Machine->value], [$run->state, $run->reason]);
+
+        $this->connect();
+
+        $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
+        $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
+
+        $this->assertSame(WaitReason::Files->value, $this->storedRun($run->id)->reason);
+        $this->assertCount(1, $this->takenStarts());
+
+        $this->travel(6)->minutes();
+        $this->connect();
+        $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
+
+        $this->assertNotEmpty($this->takenStarts());
+    }
+
+    public function test_a_waiting_check_asks_no_machine_once_the_plugin_is_switched_off(): void
+    {
+        $this->dispatch(new DisconnectTerminalChatCommand($this->chat->id));
+
+        $run = $this->startRun();
+
+        $this->asActor($this->owner, fn () => $this->dispatch(
+            new SwitchPluginOffCommand($this->pluginId, $this->chat->project_id, $run->grant_revision),
+        ));
+
+        $this->connect();
+        $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
+
+        $ended = $this->storedRun($run->id);
+
+        $this->assertSame([CheckRunState::Failed, PluginCheckRun::GRANT_CHANGED], [$ended->state, $ended->reason]);
+        $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertNoContent();
+    }
+
+    public function test_a_folder_without_git_ends_the_check_with_that_reason(): void
+    {
+        File::deleteDirectory("{$this->folder}/.git");
+
+        $run = $this->startRun();
+
+        $this->runOnMachine($this->takenStarts()[0]['command']);
+        $this->sendWhatCurlGot();
+
+        $ended = $this->storedRun($run->id);
+
+        $this->assertSame([CheckRunState::Failed, 'unsupported-source'], [$ended->state, $ended->reason]);
+    }
+
+    /**
+     * A repository with a changed, a new, an ignored and a private file, and a link that leads out of it.
+     */
+    private function makeRepository(): void
+    {
+        File::put("{$this->importsRoot}/machine/outside.php", 'outside');
+        File::put("{$this->folder}/.gitignore", "ignored.php\n");
+        File::put("{$this->folder}/src/edited.php", 'one');
+
+        Process::path($this->folder)->run(['sh', '-c', 'git init -q -b main && git add -A'
+            .' && git -c user.name=t -c user.email=t@t commit -qm one'])->throw();
+
+        File::put("{$this->folder}/src/edited.php", 'two');
+        File::put("{$this->folder}/src/new.php", 'new');
+        File::put("{$this->folder}/ignored.php", 'ignored');
+        File::put("{$this->folder}/CLAUDE.local.md", 'secret');
+        File::link("{$this->importsRoot}/machine/outside.php", "{$this->folder}/link.php");
+    }
+
+    /**
+     * Links the project of the chat to the repository.
+     */
+    private function linkFolder(): void
+    {
+        $this->dispatch(new CreateProjectLinkCommand($this->chat->project_id));
+
+        $project = Project::query()->findOrFail($this->chat->project_id);
+        $code = $project->findLink()->get()->oneTimeCode()->get();
+        $data = LinkProjectFolderData::new(code: $code, machine: 'laptop', folder: $this->folder);
+
+        $this->dispatch(new LinkProjectFolderCommand($project->id, $data));
+    }
+
+    /**
+     * A checker that keeps the snapshot it is given, and a container that runs the real script.
+     */
+    private function useReports(): void
+    {
+        $reports = $this->createStub(PluginChecker::class);
+        $reports->method('reportOn')->willReturnCallback($this->reportOn(...));
+        $this->app->instance(PluginChecker::class, $reports);
+
+        $containers = $this->createStub(ShortLivedContainerRunner::class);
+        $containers->method('resultWithoutNetwork')->willReturnCallback($this->unpacked(...));
+        $this->app->instance(ShortLivedContainerRunner::class, $containers);
+    }
+
+    /**
+     * Keeps the snapshot the checker is given and reports that it passed.
+     */
+    private function reportOn(PluginRelease $release, string $key, CheckoutSnapshot $snapshot): CheckReport
+    {
+        $this->snapshots[] = $snapshot;
+
+        return new CheckReport(CheckRunState::Passed, [], []);
+    }
+
+    /**
+     * What the container prints that unpacks the one archive that was sent.
+     */
+    private function unpacked(): ContainerResult
+    {
+        $archive = File::glob("{$this->importsRoot}/received/*/".ReceivedFileDisk::ARCHIVE)[0];
+        $result = Process::env(['ARCHIVE' => $archive, 'TARGET' => "{$this->importsRoot}/copy"])
+            ->run(['sh', base_path('domain/Plugins/resources/received/unpack.sh')]);
+
+        return new ContainerResult(new Some((int) $result->exitCode()), $result->output());
+    }
+
+    /**
+     * The terminal of the chat is connected from now on.
+     */
+    #[WritesRecords('a connection only a terminal that signs its requests keeps')]
+    private function connect(): void
+    {
+        $this->chat->refresh()->forceFill(['is_connected' => true, 'connected_until' => now()->addMinutes(5)]);
+
+        $this->seedAsCommand(fn (): bool => $this->chat->save());
+    }
+
+    /**
+     * The run of a check the owner starts, as it is once its job ran.
+     */
+    private function startRun(): PluginCheckRun
+    {
+        $run = $this->asActor($this->owner, fn () => $this->dispatch(
+            new StartPluginCheckCommand($this->pluginId, $this->chat->project_id),
+        ));
+
+        return $this->storedRun($run->id);
+    }
+
+    /**
+     * The check run as it is now.
+     */
+    private function storedRun(string $runId): PluginCheckRun
+    {
+        return Plugin::query()->findOrFail($this->pluginId)->checkRuns()->findOrFail($runId);
+    }
+
+    /**
+     * The commands the terminal takes to run.
+     *
+     * @return list<array{process: string, command: string, key: string}>
+     */
+    private function takenStarts(): array
+    {
+        $response = $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+
+        $this->flushHeaders();
+
+        return $response->json('starts') ?? [];
+    }
+
+    /**
+     * Runs the command as the terminal on the machine does, with a curl that keeps what is sent.
+     */
+    private function runOnMachine(string $command): void
+    {
+        File::put("{$this->importsRoot}/bin/curl", self::CURL);
+        File::chmod("{$this->importsRoot}/bin/curl", 0755);
+        File::put("{$this->importsRoot}/origin", "https://journal.test\n");
+
+        Process::env([
+            'PATH' => "{$this->importsRoot}/bin:".getenv('PATH'),
+            'TMPDIR' => "{$this->importsRoot}/temporary",
+            'JOURNAL_ORIGIN_FILE' => "{$this->importsRoot}/origin",
+            'SENT' => "{$this->importsRoot}/sent",
+        ])->run(['sh', '-c', $command])->throw();
+    }
+
+    /**
+     * Sends the journal what the script gave to curl, with the login it gave.
+     */
+    private function sendWhatCurlGot(): void
+    {
+        $sent = "{$this->importsRoot}/sent";
+        $address = File::get("{$sent}/address");
+
+        preg_match('/^user = "([^:]+):([^"]+)"$/m', File::get("{$sent}/login"), $login);
+
+        $this->assertStringStartsWith('https://journal.test/plugins/', $address);
+
+        $this->call('POST', str_replace('https://journal.test', '', $address), server: [
+            'PHP_AUTH_USER' => $login[1],
+            'PHP_AUTH_PW' => $login[2],
+            'CONTENT_TYPE' => 'application/octet-stream',
+        ], content: File::get("{$sent}/body"))->assertNoContent();
+    }
+
+    /**
+     * Every file of the folder with its bytes and when it was written, those of Git too.
+     *
+     * @return array<string, string>
+     */
+    private function stateOfFolder(): array
+    {
+        $state = [];
+
+        foreach (File::allFiles($this->folder, true) as $file) {
+            $state[$file->getPathname()] = $file->getMTime().' '.hash_file('sha256', $file->getPathname());
+        }
+
+        return $state;
+    }
+}

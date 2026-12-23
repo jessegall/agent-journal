@@ -6,6 +6,7 @@ namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use Domain\Plugins\Data\ProjectPluginAccessData;
 use Domain\Plugins\Data\ReleaseComparisonData;
 use Domain\Plugins\Data\RestoreProjectPluginData;
@@ -13,30 +14,66 @@ use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Dto\PluginSettingField;
+use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Events\ProjectPluginSwitched;
 use Domain\Plugins\Events\ProjectPluginUpdated;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\Concerns\Api\ProjectPluginRelationApi;
+use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\ProjectPluginResource;
 use Domain\Plugins\Support\PathPattern;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * A plugin chosen for one project: the checkout it works in, the release, whether it is on, the revision of its grant
+ * A plugin chosen for one project: the folder it works in, the release, whether it is on, the revision of its grant
  * and its settings. Reading the release gives no say over it.
+ *
+ * @property string $id
+ * @property string $plugin_id
+ * @property string $release_id
+ * @property string $project_id
+ * @property ClearableOption<string> $checkout_id
+ * @property ProjectPluginState $state
+ * @property int $grant_revision
+ * @property array<array-key, mixed> $settings
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property array<array-key, mixed> $permissions
+ * @property bool $managers_may_update
+ * @property ClearableOption<string> $previous_release_id
+ * @property array<array-key, mixed> $previous_settings
+ * @property array<array-key, mixed> $previous_permissions
+ * @property array<array-key, mixed> $eligible_paths
+ * @property CheckRuns $check_runs
+ * @property-read PluginRelease|null $previousRelease
+ * @property-read PluginRelease $release
+ * @property-read Plugin $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> onUnderGrant(string $pluginId, string $projectId, int $revision)
+ * @method static \App\Engine\Domains\ModelQuery<static> onWithoutRelease(string $releaseId)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('project_plugins')]
 final class ProjectPlugin extends ChildModel
 {
     use ProjectPluginRelationApi;
+    use WorksInFolder;
 
     protected $attributes = [
+        'checkout_id' => Option::NONE,
         'state' => ProjectPluginState::Off,
         'grant_revision' => 0,
         'managers_may_update' => false,
@@ -54,6 +91,7 @@ final class ProjectPlugin extends ChildModel
     {
         return [
             'state' => ProjectPluginState::class,
+            'checkout_id' => ClearableOption::class,
             'grant_revision' => 'integer',
             'settings' => 'array',
             'permissions' => 'array',
@@ -86,14 +124,14 @@ final class ProjectPlugin extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Switches it on with the release in the checkout, a new revision of the grant.
+     * Switches it on with the release in the folder, a new revision of the grant.
      */
-    public function switchOn(PluginRelease $release, string $checkoutId, int $seenRevision): void
+    public function switchOn(PluginRelease $release, WorkingFolder $workingFolder, int $seenRevision): void
     {
         $this->assertRevision($seenRevision);
 
         $this->release_id = $release->id;
-        $this->checkout_id = $checkoutId;
+        $this->checkout_id = $workingFolder->checkoutId;
         $this->permissions = $release->capabilities;
         $this->state = ProjectPluginState::On;
         $this->grant_revision = $seenRevision + 1;
@@ -281,6 +319,23 @@ final class ProjectPlugin extends ChildModel
     protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the choice of the plugin for the project while it is on under that revision of its grant.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $pluginId
+     * @param  string  $projectId
+     * @param  int  $revision
+     */
+    #[Scope]
+    protected function onUnderGrant(Builder $query, string $pluginId, string $projectId, int $revision): void
+    {
+        $query->forProject($projectId)
+            ->where('plugin_id', $pluginId)
+            ->where('grant_revision', $revision)
+            ->where('state', ProjectPluginState::On);
     }
 
     /**

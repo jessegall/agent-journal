@@ -8,14 +8,16 @@ use App\Engine\Bus\Contracts\Job;
 use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
-use Domain\Plugins\Support\CheckoutSnapshotter;
+use Domain\Plugins\Support\FolderFilesRequester;
+use Domain\Plugins\Support\ReceivedFileDisk;
+use Domain\Plugins\Support\RunSnapshotter;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Runs one check, by hand or after edits: claims it, takes the snapshot of its checkout and ends it with the checker's
+ * Runs one check, by hand or after edits: claims it, takes the snapshot of its folder and ends it with the checker's
  * report, or as failed with the reason, and tells the actor that started it. A run another worker holds, or one that
- * ended, is left alone.
+ * ended, is left alone, and one of a linked folder waits until a machine sent its files.
  */
 final class RunPluginCheck implements Job, ShouldQueue
 {
@@ -32,16 +34,39 @@ final class RunPluginCheck implements Job, ShouldQueue
     public function __construct(public string $pluginId, public string $runId) {}
 
     /**
-     * Runs the check when it can claim it.
+     * Runs the check when it can claim it, or requests the files it still needs.
      */
-    public function handle(CheckoutSnapshotter $snapshotter, PluginChecker $checker, Dispatcher $events): void
-    {
+    public function handle(
+        RunSnapshotter $snapshotter,
+        PluginChecker $checker,
+        FolderFilesRequester $requester,
+        ReceivedFileDisk $received,
+        Dispatcher $events,
+    ): void {
         $run = Plugin::query()->findOrFail($this->pluginId)->checkRuns()->findOrFail($this->runId);
+
+        if ($run->isWaitingForFolder() && ! $received->has($run->id)) {
+            $requester->request($run) || $this->tellEnd($run->refresh(), $events);
+
+            return;
+        }
 
         foreach ($run->claimFor(self::CLAIM_SECONDS) as $claim) {
             $this->runHeld($run, $claim, $snapshotter, $checker);
 
             $this->tellEnd($run->refresh(), $events);
+        }
+
+        $this->forgetFilesOnceEnded($run->refresh(), $received);
+    }
+
+    /**
+     * Removes the files a machine sent for the run once it ended.
+     */
+    private function forgetFilesOnceEnded(PluginCheckRun $run, ReceivedFileDisk $received): void
+    {
+        if ($run->state->isEnded()) {
+            $received->forget($run->id);
         }
     }
 
@@ -61,10 +86,10 @@ final class RunPluginCheck implements Job, ShouldQueue
     private function runHeld(
         PluginCheckRun $run,
         string $claim,
-        CheckoutSnapshotter $snapshotter,
+        RunSnapshotter $snapshotter,
         PluginChecker $checker,
     ): void {
-        $snapshot = $snapshotter->snapshotOf($run->project_id, $run->checkout_id);
+        $snapshot = $snapshotter->snapshotFor($run);
 
         if (! $snapshot->isCaptured()) {
             $run->failWith($claim, $snapshot->result->value);
@@ -75,6 +100,6 @@ final class RunPluginCheck implements Job, ShouldQueue
         $report = $checker->reportOn($run->release, $run->check_key, $snapshot);
 
         $run->endWith($claim, $report->state, $snapshot, $report->findings, $report->coverage)
-            || $run->failWith($claim, 'grant-changed');
+            || $run->failWith($claim, PluginCheckRun::GRANT_CHANGED);
     }
 }

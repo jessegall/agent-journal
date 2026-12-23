@@ -2,9 +2,9 @@
 # Copies the allowed files of the repository checkout at FOLDER into the new folder TARGET for a check, and prints one
 # line each, fields split by tabs: its head, each changed path with its Git status, the first and last line of each part
 # changed since HEAD, each file copied with its sha256 and size, each file left out and why, then the result. .git,
-# .journal, the names in PRIVATE_FILES and files over MAX_FILE_BYTES or past MAX_TOTAL_BYTES stay out. When HEAD, the
-# index or a copied file changes during the copy, the copy is emptied and the result is changing; a folder that is no
-# repository is refused.
+# .journal, links and what lies behind one, the names in PRIVATE_FILES and files over MAX_FILE_BYTES or past
+# MAX_TOTAL_BYTES stay out. When HEAD, the index or a copied file changes during the copy, the copy is emptied and the
+# result is changing; a folder that is no repository is refused.
 set -eu
 
 main() {
@@ -15,7 +15,7 @@ main() {
         printf 'result\tunsupported-source\n'
         return 0
     fi
-    LISTED=$(mktemp)
+    LISTED=$(mktemp "${TMPDIR:-/tmp}/listed.XXXXXX")
     trap 'rm -f "$LISTED"' EXIT
     before=$(state_of_checkout)
     printf 'head\t%s\n' "$(head_of_checkout)"
@@ -65,6 +65,19 @@ is_private() {
     printf '%s\n' "${PRIVATE_FILES:-}" | grep -qxF -- "$name"
 }
 
+# Whether the path is a link or lies behind one, which may lead out of the folder.
+is_linked() {
+    local rest=$1 seen=''
+    while :; do
+        seen=$seen${rest%%/*}
+        [ ! -L "$seen" ] || return 0
+        case $rest in
+            */*) rest=${rest#*/} seen=$seen/ ;;
+            *) return 1 ;;
+        esac
+    done
+}
+
 leave_out_private_changes() {
     local word state path
     while IFS='	' read -r word state path; do
@@ -105,7 +118,7 @@ copy_allowed() {
             printf 'denied\tprivate\t%s\n' "$path"
             continue
         fi
-        [ -f "$path" ] && [ ! -L "$path" ] || continue
+        [ -f "$path" ] && ! is_linked "$path" || continue
         bytes=$(wc -c < "$path" | tr -d ' ')
         if [ "$bytes" -gt "$limit" ]; then
             printf 'denied\ttoo-large\t%s\n' "$path"

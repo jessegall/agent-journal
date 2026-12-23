@@ -14,6 +14,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\LinksFolders;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -30,6 +31,25 @@ final class StartTerminalSessionControllerTest extends EngineTestCase
         'id' => 1,
         'method' => 'tools/list',
     ];
+
+    #[TestWith(['here', false])]
+    #[TestWith(['copy', true])]
+    public function test_the_chat_keeps_whether_its_agent_works_in_a_copy(string $folder, bool $isInCopy): void
+    {
+        $key = $this->linkedFolderKey($this->actor());
+
+        $this->withToken($key)->postJson('/terminal/sessions', [
+            'command' => 'codex',
+            'name' => 'Grace',
+            'model' => 'gpt-6-luna',
+            'effort' => 'high',
+            'token_digest' => DriverRun::hashOf(self::TOKEN),
+            'start' => 'a1b2c3',
+            'folder' => $folder,
+        ])->assertOk();
+
+        $this->assertSame($isInCopy, TerminalChat::query()->sole()->is_in_copy);
+    }
 
     public function test_a_new_chat_gets_an_agent_and_a_run_its_token_opens(): void
     {

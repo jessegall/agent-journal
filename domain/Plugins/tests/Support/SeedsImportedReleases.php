@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Support;
 
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
@@ -47,7 +48,7 @@ trait SeedsImportedReleases
     }
 
     /**
-     * Uses temporary folders, and has every project found belong to the owner given.
+     * Uses temporary folders, and has every project found belong to the owner given and linked to a folder.
      */
     protected function useImportedReleases(string $projectOwnerId): void
     {
@@ -55,6 +56,7 @@ trait SeedsImportedReleases
 
         $project = $this->createStub(ProjectContract::class);
         $project->method(PropertyHook::get('actorId'))->willReturn($projectOwnerId);
+        $project->method('linkedFolder')->willReturn(new Some('/Users/someone/journal'));
 
         $projects = $this->createStub(ProjectsApi::class);
         $projects->method('findMany')->willReturn(new Collection([$project]));
@@ -138,10 +140,26 @@ trait SeedsImportedReleases
      */
     protected function switchedOn(User $owner, PluginReleaseResource $release, string $projectId): ProjectPluginResource
     {
-        $checkoutId = strtoupper((string) Str::ulid());
+        return $this->switchedOnIn($owner, $release, $projectId, new Some(strtoupper((string) Str::ulid())));
+    }
 
-        return $this->asActor($owner, fn (): ProjectPluginResource => $this->dispatch(
-            new SwitchPluginOnCommand($release->pluginId, $release->id, $projectId, $checkoutId, 0),
-        ));
+    /**
+     * The release switched on by the owner for the project in the checkout, or in its linked folder without one.
+     *
+     * @param  User  $owner
+     * @param  PluginReleaseResource  $release
+     * @param  string  $projectId
+     * @param  Option<string>  $checkoutId
+     * @return ProjectPluginResource
+     */
+    protected function switchedOnIn(
+        User $owner,
+        PluginReleaseResource $release,
+        string $projectId,
+        Option $checkoutId,
+    ): ProjectPluginResource {
+        $command = new SwitchPluginOnCommand($release->pluginId, $release->id, $projectId, 0, $checkoutId);
+
+        return $this->asActor($owner, fn (): ProjectPluginResource => $this->dispatch($command));
     }
 }

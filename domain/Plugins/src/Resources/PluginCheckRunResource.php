@@ -13,7 +13,7 @@ use Domain\Plugins\Enums\CheckTrigger;
 use Illuminate\Support\Carbon;
 
 /**
- * A manual check run of a plugin on one project's checkout.
+ * A manual check run of a plugin in one folder of a project.
  */
 #[Generated('resource-shapes')]
 final class PluginCheckRunResource extends JournalResource
@@ -23,7 +23,7 @@ final class PluginCheckRunResource extends JournalResource
      * @param  string  $pluginId
      * @param  string  $releaseId
      * @param  string  $projectId
-     * @param  string  $checkoutId
+     * @param  Option<string>  $checkoutId
      * @param  string  $actorId
      * @param  int  $grantRevision
      * @param  CheckRunState  $state
@@ -47,7 +47,7 @@ final class PluginCheckRunResource extends JournalResource
         public readonly string $pluginId,
         public readonly string $releaseId,
         public readonly string $projectId,
-        public readonly string $checkoutId,
+        public readonly Option $checkoutId,
         public readonly string $actorId,
         public readonly int $grantRevision,
         public readonly CheckRunState $state,

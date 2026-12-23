@@ -10,6 +10,7 @@ return [
 
     // ----------[ Checkout ]----------
 
+    'checkout.linked_folder' => 'Project folder',
     'checkout.own' => 'Checkout :checkout',
     'checkout.shared' => 'Shared checkout',
 
@@ -32,12 +33,15 @@ return [
     'reasons.file-outside-project' => 'Outside the project',
     'reasons.file-unreadable' => 'File could not be read',
     'reasons.grant-changed' => 'Access changed meanwhile',
+    'reasons.files-requested' => 'Reads the project folder on the machine',
+    'reasons.no-machine' => 'Waits for a connected machine',
     'reasons.no-php-files' => 'No PHP files to check',
     'reasons.package-not-required' => 'Package not used',
     'reasons.parser_unavailable' => 'File could not be read',
     'reasons.reads-beyond-one-file' => 'Needs the whole project',
     'reasons.rule-failed' => 'Rule stopped',
     'reasons.too-many-files' => 'Too many files',
+    'reasons.too-large' => 'Project folder is too large',
     'reasons.unavailable' => 'Checkout not available',
     'reasons.unreadable-report' => 'Report could not be read',
     'reasons.unsupported-source' => 'Not a Git checkout',
@@ -56,10 +60,13 @@ return [
     // ----------[ Refused ]----------
 
     'refused.already_approved' => 'Release :version is approved already.',
-    'refused.checkout_elsewhere' => 'That checkout is not one of this project\'s.',
+    'refused.checkout_elsewhere' => 'This project has no such checkout or linked folder.',
     'refused.commit_missing' => 'Name a tag, a branch or a commit.',
     'refused.digest_changed' => 'Release :version is not the copy you reviewed. Review it again.',
     'refused.duplicate_file' => 'The package names :path twice.',
+    'refused.files_not_requested' => 'No check needs these files.',
+    'refused.files_too_large' => 'The files are too large for a check.',
+    'refused.files_unknown_key' => 'This key is not known.',
     'refused.folder_refused' => 'There is no folder :name in the imports folder.',
     'refused.grant_expanded' => 'This update asks for more access. An owner of the journal has to apply it.',
     'refused.grant_moved' => 'The project\'s access changed meanwhile (now :revision). Look again.',

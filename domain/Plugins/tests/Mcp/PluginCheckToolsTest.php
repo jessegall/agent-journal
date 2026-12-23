@@ -92,8 +92,8 @@ final class PluginCheckToolsTest extends EngineTestCase
             $release->pluginId,
             $release->id,
             self::PROJECT,
-            '01JCHECKOUTAAAAAAAAAAAAAAA',
             0,
+            new Some('01JCHECKOUTAAAAAAAAAAAAAAA'),
         ));
 
         return $release->pluginId;
