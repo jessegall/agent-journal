@@ -12,6 +12,8 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
+use Domain\Automation\AutomationDomain;
+use Domain\Notifications\Automation\NotifyRecipient;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
@@ -32,6 +34,7 @@ use Override;
     commands: [CreateNotificationCommand::class, UpdateNotificationCommand::class, DeleteNotificationCommand::class],
     tools: [CreateNotificationTool::class, UpdateNotificationTool::class, DeleteNotificationTool::class],
     pages: [NotificationsIndexPage::class, NotificationShowPage::class],
+    extensions: [NotifyRecipient::class],
 )]
 final readonly class NotificationsDomain implements Domain, SharedPropsProvider
 {
@@ -59,7 +62,7 @@ final readonly class NotificationsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration();
+        return new DependencyDeclaration(optional: [AutomationDomain::class]);
     }
 
     /**

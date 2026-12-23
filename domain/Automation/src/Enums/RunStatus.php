@@ -17,4 +17,17 @@ enum RunStatus: string
     case Succeeded = 'succeeded';
     case Failed = 'failed';
     case Cancelled = 'cancelled';
+
+    /**
+     * The words a user reads.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Waiting => __('automation.run_status.waiting'),
+            self::Succeeded => __('automation.run_status.succeeded'),
+            self::Failed => __('automation.run_status.failed'),
+            self::Cancelled => __('automation.run_status.cancelled'),
+        };
+    }
 }

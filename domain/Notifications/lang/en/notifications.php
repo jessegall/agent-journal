@@ -19,6 +19,11 @@ return [
     'actions.deleted' => 'Notification deleted',
     'actions.label' => 'Mark all as read',
 
+    // ----------[ Automation ]----------
+
+    'automation.done' => 'Notified',
+    'automation.label' => 'Notify me',
+
     // ----------[ Bell ]----------
 
     'bell.empty_label' => 'No notifications yet',

@@ -47,6 +47,22 @@ final class PerformAutomationRunTest extends EngineTestCase
         $this->assertDatabaseCount('notifications', 0);
     }
 
+    public function test_an_action_whose_domain_is_off_makes_the_automation_need_someone(): void
+    {
+        $this->actor();
+
+        $job = $this->jobFor('What is missing?');
+
+        $this->withoutDesks();
+        $this->work($job);
+
+        $run = AutomationRun::query()->sole();
+
+        $this->assertSame(RunStatus::Failed, $run->status);
+        $this->assertSame(__('automation.refused.action_unavailable'), $run->reason->get());
+        $this->assertSame(AutomationStatus::NeedsYou, $this->stored($run->automation_id)->status);
+    }
+
     public function test_a_run_the_queue_gave_up_on_fails(): void
     {
         $this->actor();
