@@ -1,0 +1,25 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Commands\SwitchAutomation;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Automation\Commands\AutomationCommand;
+use Domain\Automation\Data\SwitchAutomationData;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Resources\AutomationResource;
+
+/**
+ * Switches an automation on or off.
+ *
+ * @extends AutomationCommand<AutomationResource>
+ */
+final readonly class SwitchAutomationCommand extends AutomationCommand
+{
+    public function __construct(
+        #[Target(Automation::class)]
+        public string $automationId,
+        public SwitchAutomationData $data,
+    ) {}
+}

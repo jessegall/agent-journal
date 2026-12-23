@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Resources;
+
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
+use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Enums\AutomationStatus;
+use Illuminate\Support\Carbon;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+
+/**
+ * An automation as it is sent out.
+ */
+#[Generated('resource-shapes')]
+#[MapInputName(SnakeCaseMapper::class)]
+final class AutomationResource extends JournalResource
+{
+    /**
+     * @param  string  $id
+     * @param  string  $actorId
+     * @param  int  $number
+     * @param  string  $title
+     * @param  string  $place
+     * @param  AutomationStatus  $status
+     * @param  TimeTriggerData  $trigger
+     * @param  ActionData  $action
+     * @param  Option<string>  $nextAt
+     * @param  int  $version
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly string $actorId,
+        public readonly int $number,
+        public readonly string $title,
+        public readonly string $place,
+        public readonly AutomationStatus $status,
+        public readonly TimeTriggerData $trigger,
+        public readonly ActionData $action,
+        public readonly Option $nextAt,
+        public readonly int $version,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+    ) {}
+}

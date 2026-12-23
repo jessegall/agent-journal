@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Http;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Command;
+use App\Engine\Records\RecordReference;
+use App\Http\Contracts\PageCommandGuard;
+use Domain\Automation\Commands\AutomationCommand;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Policies\AutomationPolicy;
+use Domain\Automation\Support\PlaceAccessRegistry;
+use Override;
+
+/**
+ * Lets a user make or change an automation only where they may write.
+ */
+final readonly class AutomationCommandGuard implements PageCommandGuard
+{
+    public function __construct(private AutomationPolicy $policy, private PlaceAccessRegistry $places) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function allows(Command $command, Actor $user): bool
+    {
+        if ($command instanceof CreateAutomationCommand) {
+            $place = RecordReference::fromText($command->data->place);
+
+            return $this->places->mayWrite($user, $place);
+        }
+
+        if (! $command instanceof AutomationCommand) {
+            return true;
+        }
+
+        return Automation::findById($command->automationId)
+            ->filter($this->policy->update($user, ?))
+            ->isDefined();
+    }
+}

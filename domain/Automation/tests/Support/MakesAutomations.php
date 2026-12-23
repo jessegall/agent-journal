@@ -1,0 +1,99 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Tests\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\RecordReference;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Resources\AutomationResource;
+use Override;
+use Tests\Fixtures\DockCards\Bookmark;
+
+/**
+ * Makes automations at the desk of the acting user, on a clock that stands still at nine in the morning in Amsterdam.
+ */
+trait MakesAutomations
+{
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->travelTo('2027-02-01T09:00:00+01:00');
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [DesksDomain::class];
+    }
+
+    /**
+     * A new automation at the desk of the actor, at the time given in Amsterdam.
+     */
+    private function automationAt(string $localTime): AutomationResource
+    {
+        $data = CreateAutomationData::new(
+            title: 'Release watch',
+            place: $this->deskOf($this->current()->actor()),
+            trigger: self::timeIn($localTime),
+            action: self::action(),
+        );
+
+        return $this->dispatch(new CreateAutomationCommand($data));
+    }
+
+    /**
+     * The automation as it is stored now.
+     */
+    private function stored(string $automationId): Automation
+    {
+        return Automation::query()->findOrFail($automationId);
+    }
+
+    /**
+     * The desk only the actor may write at.
+     */
+    private function deskOf(Actor $actor): string
+    {
+        return RecordReference::to(Bookmark::class, $actor->actorId())->toText();
+    }
+
+    /**
+     * What the automations of a test do.
+     */
+    private static function action(): ActionData
+    {
+        return new ActionData('desks.note', ['text' => 'What is missing?']);
+    }
+
+    /**
+     * The time on the clock of Amsterdam.
+     */
+    private static function timeIn(string $localTime): TimeTriggerData
+    {
+        return new TimeTriggerData($localTime, 'Europe/Amsterdam');
+    }
+
+    /**
+     * The moment as the database or the model keeps it.
+     */
+    private static function moment(CarbonInterface|string $kept): CarbonImmutable
+    {
+        return CarbonImmutable::parse($kept);
+    }
+}
