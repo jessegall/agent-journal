@@ -8,6 +8,7 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
