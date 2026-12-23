@@ -222,7 +222,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function handTo(Option $holder): void
     {
-        if ($holder->isEmpty() && $this->status === TaskStatus::Blocked) {
+        if ($holder->isEmpty() && $this->status->is(TaskStatus::Blocked)) {
             throw TaskRefused::blocked($this->number);
         }
 
@@ -524,7 +524,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $priority = TaskPriority::nearestTo($this->priority);
 
-        if ($priority === TaskPriority::Normal || $this->hasEnded()) {
+        if ($priority->is(TaskPriority::Normal) || $this->hasEnded()) {
             return $this->status->label();
         }
 

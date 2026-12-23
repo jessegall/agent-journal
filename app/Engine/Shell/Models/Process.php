@@ -218,7 +218,7 @@ final class Process extends RootModel
      */
     public function moveToBackground(): void
     {
-        if ($this->name->isDefined() || $this->status !== ProcessStatus::Running) {
+        if ($this->name->isDefined() || $this->status->isNot(ProcessStatus::Running)) {
             return;
         }
 
