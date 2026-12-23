@@ -9,6 +9,8 @@ use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
@@ -63,6 +65,21 @@ final readonly class LoginFileWriter implements Contracts\LoginFileWriter
     public function hasLogin(string $accountId, AccountProvider $provider): bool
     {
         return $this->files->exists($this->loginPathOf($accountId, $provider));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function setupTokenOf(string $accountId, AccountProvider $provider): Option
+    {
+        if (! $this->hasLogin($accountId, $provider)) {
+            return None::create();
+        }
+
+        $path = $this->loginPathOf($accountId, $provider);
+
+        return $provider->setupTokenIn($this->files->get($path));
     }
 
     /**
