@@ -11,12 +11,13 @@ use Domain\Automation\Dto\Execution;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\RunWorker;
 
 #[Handles(PerformAutomationRunCommand::class)]
 final readonly class PerformAutomationRunHandler extends CommandHandler
 {
-    public function __construct(private RunWorker $worker) {}
+    public function __construct(private RunWorker $worker, private HistoryPruner $history) {}
 
     /**
      * The run with its receipt; cancelled when the automation changed or was switched off since it started, and refused
@@ -30,6 +31,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
 
         if (! $automation->stillAsksFor($run)) {
             $automation->cancel($run);
+            $this->history->prune($automation);
 
             return $run;
         }
@@ -38,6 +40,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         $outcome = $this->worker->work($actor, $execution);
 
         $automation->complete($run, $outcome);
+        $this->history->prune($automation);
 
         return $run;
     }

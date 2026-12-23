@@ -15,6 +15,7 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Throwable;
 
 /**
  * Does the work of a run as the actor who made its automation. A worker that tries again after the work was done finds
@@ -51,6 +52,13 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
                 $current->actingAs($run->automation->actor_id, static fn () => $commands->dispatch($command));
             } catch (DomainRefusal $refusal) {
                 self::fail($run, $refusal->getMessage(), $commands);
+            } catch (Throwable $failure) {
+                if ($this->connection !== 'sync') {
+                    throw $failure;
+                }
+
+                report($failure);
+                self::fail($run, __('automation.run.failed'), $commands);
             }
         }
     }

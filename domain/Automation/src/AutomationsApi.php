@@ -13,7 +13,6 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\ActionRegistry;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Override;
 
 /**
@@ -27,24 +26,6 @@ final readonly class AutomationsApi implements Contracts\AutomationsApi, DomainA
     use AccessesResources;
 
     public function __construct(private ActionRegistry $registry) {}
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function newestRunsOf(array $automationIds, int $most): array
-    {
-        $newest = static fn (HasMany $runs): HasMany => $runs->latest('scheduled_at')->limit($most);
-        $runs = array_fill_keys($automationIds, []);
-
-        foreach (Automation::query()->with(['runs' => $newest])->findMany($automationIds) as $automation) {
-            foreach ($automation->runs as $run) {
-                $runs[$automation->id][] = $run->asResource();
-            }
-        }
-
-        return $runs;
-    }
 
     /**
      * {@inheritDoc}

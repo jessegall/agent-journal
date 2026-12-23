@@ -10,10 +10,13 @@ use Domain\Automation\Data\FailureData;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Support\HistoryPruner;
 
 #[Handles(FailAutomationRunCommand::class)]
 final readonly class FailAutomationRunHandler extends CommandHandler
 {
+    public function __construct(private HistoryPruner $history) {}
+
     /**
      * The run, failed for the reason unless it ended before.
      */
@@ -21,6 +24,7 @@ final readonly class FailAutomationRunHandler extends CommandHandler
     {
         if ($run->status->is(RunStatus::Waiting)) {
             $automation->fail($run, FailureData::because($command->reason));
+            $this->history->prune($automation);
         }
 
         return $run;

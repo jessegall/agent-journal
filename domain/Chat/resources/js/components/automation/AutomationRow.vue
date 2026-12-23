@@ -37,9 +37,12 @@ const now = useNow();
 // ----------[ Computed ]----------
 
 const line = computed(() => {
-    const { nextAt, status, actionLabel } = props.automation;
+    const { nextAt, status, actionLabel, limit } = props.automation;
+    const parts = [nextAt === null ? status : dayTime(nextAt, now.value), actionLabel];
 
-    return [nextAt === null ? status : dayTime(nextAt, now.value), actionLabel].join(" · ");
+    if (limit !== "none") parts.push(translate(`automation.frontend.limit.${limit}`));
+
+    return parts.join(" · ");
 });
 
 // ----------[ Methods ]----------
@@ -82,7 +85,7 @@ function flip(): void {
                 <template v-if="automation.text">
                     <p class="m-0 wrap-anywhere whitespace-pre-line text-text-2" v-text="automation.text" />
                 </template>
-                <AutomationRuns :runs="automation.runs" />
+                <AutomationRuns :automation="automation" />
                 <template v-if="canChange">
                     <div class="flex gap-2">
                         <SecondaryButton size="touch" data-automation-edit @click="emit('edit')">

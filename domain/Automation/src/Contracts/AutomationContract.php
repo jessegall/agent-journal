@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\Limit;
 
 /**
  * An automation as other domains get it: what it is called, when it runs and what it does then.
@@ -41,6 +42,16 @@ interface AutomationContract extends ApiRecord
      * @var Option<string>
      */
     public Option $nextAt { get; }
+
+    /**
+     * How often it may run at most.
+     */
+    public Limit $limit { get; }
+
+    /**
+     * Which state of the run history the card represents.
+     */
+    public int $historyVersion { get; }
 
     /**
      * Which version of it this is.

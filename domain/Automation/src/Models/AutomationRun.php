@@ -6,6 +6,7 @@ namespace Domain\Automation\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -13,6 +14,7 @@ use Domain\Automation\Data\FailureData;
 use Domain\Automation\Data\OccurrenceData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Data\SkippedTimesData;
+use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationEvent;
 use Domain\Automation\Models\Concerns\Api\AutomationRunRelationApi;
@@ -41,8 +43,12 @@ use Override;
  * @property Carbon|null $updated_at
  * @property int $times
  * @property ClearableOption<string> $scheduled_until
+ * @property RunCause $cause
+ * @property ClearableOption<string> $action_key
  * @property-read Automation $automation
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> failed()
  * @method static \App\Engine\Domains\ModelQuery<static> forOccurrence(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -66,6 +72,7 @@ final class AutomationRun extends RootModel
     protected $attributes = [
         'status' => RunStatus::Waiting,
         'times' => 1,
+        'cause' => RunCause::Time,
     ];
 
     /**
@@ -75,6 +82,7 @@ final class AutomationRun extends RootModel
      * @column reason \App\Engine\Options\ClearableOption<string>
      * @column finished_at \App\Engine\Options\ClearableOption<string>
      * @column scheduled_until \App\Engine\Options\ClearableOption<string>
+     * @column action_key \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -90,6 +98,8 @@ final class AutomationRun extends RootModel
             'finished_at' => ClearableOption::class,
             'times' => 'integer',
             'scheduled_until' => ClearableOption::class,
+            'cause' => RunCause::class,
+            'action_key' => ClearableOption::class,
         ];
     }
 
@@ -107,6 +117,8 @@ final class AutomationRun extends RootModel
         $run->occurrence = $occurrence->key;
         $run->scheduled_at = $occurrence->scheduledAt;
         $run->version = $occurrence->version;
+        $run->cause = $occurrence->cause;
+        $run->action_key = $automation->action->key;
 
         $run->save();
 
@@ -126,6 +138,7 @@ final class AutomationRun extends RootModel
 
         $run->occurrence = "skipped:{$automation->version}:{$skipped->scheduledAt->toIso8601ZuluString()}";
         $run->version = $automation->version;
+        $run->reason = __('automation.run.missed_time');
 
         $run->endAs(RunStatus::Skipped);
 
@@ -159,7 +172,23 @@ final class AutomationRun extends RootModel
      */
     public function cancel(): void
     {
+        $this->reason = __('automation.run.changed');
+
         $this->endAs(RunStatus::Cancelled);
+    }
+
+    /**
+     * Has a run that failed wait for its work again, for the version its automation has now.
+     */
+    public function waitAgain(int $version): void
+    {
+        $this->status = RunStatus::Waiting;
+        $this->version = $version;
+
+        $this->reason->clear();
+        $this->finished_at->clear();
+
+        $this->save();
     }
 
     // ----------[ Relations ]----------
@@ -175,6 +204,19 @@ final class AutomationRun extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * When it went off, if that was more than a minute after its time; none for times that were skipped.
+     *
+     * @return Option<Carbon>
+     */
+    public function lateStart(): Option
+    {
+        $isLate = $this->status->isNot(RunStatus::Skipped)
+            && $this->created_at->isAfter($this->scheduled_at->addMinute());
+
+        return Option::when($isLate, $this->created_at);
+    }
 
     /**
      * {@inheritDoc}
@@ -209,6 +251,28 @@ final class AutomationRun extends RootModel
     protected function waiting(Builder $query): void
     {
         $query->where('status', RunStatus::Waiting);
+    }
+
+    /**
+     * Keeps the runs that do not wait for their work any more.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ended(Builder $query): void
+    {
+        $query->whereNot('status', RunStatus::Waiting);
+    }
+
+    /**
+     * Keeps the runs that failed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function failed(Builder $query): void
+    {
+        $query->where('status', RunStatus::Failed);
     }
 
     /**
