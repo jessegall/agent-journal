@@ -8,6 +8,7 @@ use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
@@ -193,8 +194,9 @@ final class LineReporterScriptTest extends EngineTestCase
         $request = (string) file_get_contents("{$this->folder}/requests");
 
         $this->assertStringContainsString('http://journal.test/shell-segments/line', $request);
-        $this->assertSame(1, preg_match('/\{"runs":.*]}/', $request, $report));
 
-        return json_decode($report[0], true, flags: JSON_THROW_ON_ERROR)['runs'];
+        $report = Str::betweenFirst($request, '--data-raw ', ' --output');
+
+        return json_decode($report, true, flags: JSON_THROW_ON_ERROR)['runs'];
     }
 }
