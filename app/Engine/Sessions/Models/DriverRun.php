@@ -714,19 +714,9 @@ final class DriverRun extends RootModel
      */
     public function hasJustAnswered(): bool
     {
-        $answer = $this->deliveryRequests()->where('delivery_subject', $this->subject)->option();
-
-        foreach ($answer as $call) {
-            $callsAfter = $this->hookCallsAfter($call->number);
-            $later = $this->ownCallsInTurn($callsAfter);
-            $hasWorked = $later->clone()->toolRequestsAndFinishes()->forToolTypes(self::WORK_TYPES)->exists();
-            $hasNewPrompt = $later->clone()->where('event', HookType::PromptSubmitted->value)->exists();
-            $hasOtherDelivery = $later->where('delivery_subject', '<>', $this->subject)->exists();
-
-            return ! $hasWorked && ! $hasNewPrompt && ! $hasOtherDelivery;
-        }
-
-        return false;
+        return $this->newestAnswer()
+            ->filter(fn (DriverRunHookCall $answer): bool => $this->firstWorkAfter($answer)->isEmpty())
+            ->isDefined();
     }
 
     /**
@@ -954,6 +944,62 @@ final class DriverRun extends RootModel
         $finishes = $this->getFinishesOfDriverCall($toolName, $callId)->all();
 
         return new ToolCallMatcher([...$requests, ...$finishes])->requestOf($toolName, $callId)->map(self::idOf(...));
+    }
+
+    /**
+     * What the agent wrote at each stop the journal refused after its newest answer and before any other work: words that
+     * only close that answer.
+     *
+     * @return list<string>
+     */
+    public function wordsClosingAnswer(): array
+    {
+        foreach ($this->newestAnswer() as $answer) {
+            $stops = $this->ownCallsAfter($answer)->refusedStops();
+
+            foreach ($this->firstWorkAfter($answer) as $work) {
+                $stops->where('number', '<', $work->number);
+            }
+
+            return $stops->get()
+                ->flatMap(static fn (DriverRunHookCall $stop): array => [...$stop->asResource()->closingWords()])
+                ->values()
+                ->all();
+        }
+
+        return [];
+    }
+
+    /**
+     * The request of the tool the agent last answered with in this turn, in what the run works for.
+     *
+     * @return Option<DriverRunHookCall>
+     */
+    private function newestAnswer(): Option
+    {
+        return $this->deliveryRequests()->where('delivery_subject', $this->subject)->option();
+    }
+
+    /**
+     * The first call after the answer that is no part of it: other work, a new prompt or a message elsewhere.
+     *
+     * @param  DriverRunHookCall  $answer
+     * @return Option<DriverRunHookCall>
+     */
+    private function firstWorkAfter(DriverRunHookCall $answer): Option
+    {
+        return $this->ownCallsAfter($answer)->beyondAnswerIn($this->subject, self::WORK_TYPES)->option();
+    }
+
+    /**
+     * The run's own calls in this turn after the given one, in their order.
+     *
+     * @param  DriverRunHookCall  $call
+     * @return ModelQuery<DriverRunHookCall>
+     */
+    private function ownCallsAfter(DriverRunHookCall $call): ModelQuery
+    {
+        return $this->ownCallsInTurn($this->hookCallsAfter($call->number));
     }
 
     /**

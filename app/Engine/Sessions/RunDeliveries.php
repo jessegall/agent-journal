@@ -80,6 +80,20 @@ final readonly class RunDeliveries
     }
 
     /**
+     * What the agent wrote at the stops the journal refused right after its newest answer, which only closes that answer;
+     * nothing it wrote after other work.
+     *
+     * @param  RunOrigin  $origin
+     * @return list<string>
+     */
+    public function wordsClosingAnswer(RunOrigin $origin): array
+    {
+        return self::runOf($origin)
+            ->map(static fn (DriverRun $run): array => $run->wordsClosingAnswer())
+            ->getOrElse([]);
+    }
+
+    /**
      * The run that owns the request, while it can still receive tool calls.
      *
      * @param  RunOrigin  $origin

@@ -149,6 +149,22 @@ final readonly class RunTextLog implements Contracts\RunTextLog
      * {@inheritDoc}
      */
     #[Override]
+    public function letGo(RunOrigin $origin, string $closingWords): void
+    {
+        $this->whileFree($origin, function () use ($origin, $closingWords): void {
+            $words = trim($closingWords);
+            $closing = array_filter($this->textsOf($origin), static fn (string $text): bool => trim($text) === $words);
+
+            $this->markWritten($origin, array_values($closing));
+
+            $this->cache->put(self::closingKeyOf($origin), $words, self::KEPT_SECONDS_LIMIT);
+        });
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function stayingTextsOf(RunOrigin $origin): array
     {
         return $this->waitingIn($origin)->stayingOf($this->textsOf($origin));

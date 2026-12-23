@@ -116,7 +116,7 @@ final class ClosingWordsState extends ActorState
             $this->writtenWords = new Some($words);
 
             $subject = InboxSubject::of($chat->inbox_id);
-            $hasJustAnswered = $this->deliveries->hasJustAnswered($subject);
+            $hasJustAnswered = $this->deliveries->hasJustAnswered($subject) || $this->isClosingAnswer($words);
             $body = $this->bodyOf($chat, $words, $hasJustAnswered);
 
             if (Option::fromValue($body)->isEmpty()) {
@@ -179,8 +179,19 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
+     * Whether these are the words of a refused stop that only closed an answer the agent sent with a tool.
+     */
+    private function isClosingAnswer(string $words): bool
+    {
+        $closing = $this->run->origin()->map($this->deliveries->wordsClosingAnswer(...))->getOrElse([]);
+
+        return in_array($words, array_map(trim(...), $closing), true);
+    }
+
+    /**
      * The words of a refused stop that stand in no message yet, as a refusal of another state ends the walk before this
-     * one gets the stop; empty when they are among the texts or the words the agent closes with now.
+     * one gets the stop; empty when they are among the texts or the words the agent closes with now, or only closed an
+     * answer.
      *
      * @param  TerminalChat  $chat
      * @param  list<string>  $texts
@@ -190,7 +201,7 @@ final class ClosingWordsState extends ActorState
     {
         $refused = $this->refusedWords();
 
-        if (Option::fromValue($refused)->isEmpty()) {
+        if (Option::fromValue($refused)->isEmpty() || $this->isClosingAnswer($refused)) {
             return '';
         }
 

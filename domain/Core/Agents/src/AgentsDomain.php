@@ -67,6 +67,7 @@ use Domain\Core\Agents\Listeners\FinishAbandonedStart;
 use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
+use Domain\Core\Agents\Listeners\LetGoOfClosingWords;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
 use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
@@ -243,6 +244,7 @@ final readonly class AgentsDomain implements Domain
                 ObserveNativeSubagent::class,
                 RecordUsageReport::class,
                 FinishStartAtFirstTool::class,
+                LetGoOfClosingWords::class,
                 RecordNativeSubagentMessage::class,
             ],
             DriverRunEnded::class => [

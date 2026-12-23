@@ -56,6 +56,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSubagent()
+ * @method static \App\Engine\Domains\ModelQuery<static> beyondAnswerIn(string $subject, list<\App\Engine\Drivers\Enums\ToolType> $workTypes)
  * @method static \App\Engine\Domains\ModelQuery<static> byAnySubagent()
  * @method static \App\Engine\Domains\ModelQuery<static> bySubagents(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> dispatchingSubagents(list<string> $keys)
@@ -470,6 +471,27 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     protected function forToolTypes(Builder $query, array $types): void
     {
         $query->whereIn('tool_type', $types);
+    }
+
+    /**
+     * Limits the query to the calls that are no part of an answer in the subject: a tool of one of the types, a prompt, or
+     * a message delivered elsewhere.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     * @param  list<ToolType>  $workTypes
+     */
+    #[Scope]
+    protected function beyondAnswerIn(Builder $query, string $subject, array $workTypes): void
+    {
+        $query->where(static function (Builder $call) use ($subject, $workTypes): void {
+            $call->where('event', HookType::PromptSubmitted->value)
+                ->orWhere('delivery_subject', '<>', $subject)
+                ->orWhere(static function (Builder $tool) use ($workTypes): void {
+                    $tool->whereIn('event', [HookType::ToolRequested->value, HookType::ToolFinished->value])
+                        ->whereIn('tool_type', $workTypes);
+                });
+        });
     }
 
     /**
