@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Publishing;
 
+use App\Engine\Publishing\AutomaticPublishing;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Jobs\InstallAgentPublication;
@@ -28,17 +29,20 @@ final class PublishChangeTest extends EngineTestCase
     {
         Bus::fake([InstallAgentPublication::class]);
 
-        $actorId = $this->actor()->actorId();
+        $actor = $this->actor();
+        $actorId = $actor->actorId();
 
         $this->dispatch(
             new CreatePublicationVersionCommand($actorId, 0, CreatePublicationVersionData::new([])),
         );
 
+        $this->workInRun($actor, 'inbox:chat');
+
         $this->skill('Deploy');
 
         $deliveriesWhileOff = count(Bus::dispatched(InstallAgentPublication::class));
 
-        $this->dispatch(new UpdateSettingCommand(PublishAgentFilesAutomatically::AUTOMATIC, true));
+        $this->dispatch(new UpdateSettingCommand(AutomaticPublishing::SETTING, true));
         $this->skill('Review');
 
         $this->assertSame(0, $deliveriesWhileOff);

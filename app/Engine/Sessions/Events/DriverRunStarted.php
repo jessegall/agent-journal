@@ -6,12 +6,13 @@ namespace App\Engine\Sessions\Events;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Publishing\Contracts\OneAgentChange;
 use App\Engine\Sessions\Enums\DriverRunType;
 
 /**
  * A driver run's turn started: its agent works for the subject until the run ends.
  */
-final readonly class DriverRunStarted implements DriverRunEvent, DriverRunShownEvent
+final readonly class DriverRunStarted implements DriverRunEvent, DriverRunShownEvent, OneAgentChange
 {
     /**
      * @param  string  $runId

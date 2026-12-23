@@ -11,7 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Attributes\Publishes;
-use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
+use App\Engine\Publishing\AutomaticPublishing;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
@@ -115,7 +115,7 @@ final readonly class InstructionsDomain implements Domain
     {
         return [
             SettingDeclaration::switch(
-                PublishAgentFilesAutomatically::AUTOMATIC,
+                AutomaticPublishing::SETTING,
                 __('instructions.settings.publish_automatically.label'),
                 __('instructions.settings.publish_automatically.description'),
                 SettingGroup::Domain,

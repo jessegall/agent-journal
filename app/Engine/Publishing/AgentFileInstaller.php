@@ -8,11 +8,16 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
+use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublicationCommand;
+use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
+use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
+use App\Engine\Publishing\Exceptions\PublicationRefused;
 use App\Engine\Publishing\Models\AgentPublication;
+use ErrorException;
 use Illuminate\Cache\CacheManager;
 
 /**
@@ -31,16 +36,20 @@ final readonly class AgentFileInstaller
         private CommandBus $commands,
         private FilePublisher $publisher,
         private CacheManager $cache,
+        private AutomaticPublishing $automatic,
     ) {}
 
     /**
-     * The folder with the version of the agent's files in use; an agent that has none yet gets the files of now.
+     * The folder with the files an agent that starts gets: those of now for one that has none yet, else its version in
+     * use, brought up to date while changes publish by themselves.
      */
     public function folderInUseOf(Actor $agent): string
     {
         $publication = AgentPublication::query()->forActor($agent->actorId())->option();
 
-        if ($publication->filter(self::hasVersionInUse(...))->isDefined()) {
+        foreach ($publication->filter(self::hasVersionInUse(...)) as $inUse) {
+            $this->updateVersion($agent, $inUse);
+
             return $this->publisher->folderOf($agent->actorId());
         }
 
@@ -53,6 +62,63 @@ final readonly class AgentFileInstaller
     public function install(Actor $agent, int $requestNumber, PublicationMode $mode = PublicationMode::ByHand): string
     {
         $files = $this->gatherer->filesFor(PublicationRequest::inMode($agent, $mode));
+
+        return $this->installFiles($agent, $requestNumber, $mode, $files);
+    }
+
+    /**
+     * Brings the files of an agent that started up to date, while changes publish by themselves; nothing for one without
+     * a version in use.
+     */
+    public function update(Actor $agent): void
+    {
+        foreach (AgentPublication::query()->forActor($agent->actorId())->inUse()->option() as $inUse) {
+            $this->updateVersion($agent, $inUse);
+        }
+    }
+
+    /**
+     * Records why the delivery of that number failed; the agent keeps the version it used.
+     */
+    public function recordFailure(string $actorId, int $requestNumber, PublicationRefused|ErrorException $failure): void
+    {
+        $data = UpdateAgentPublicationData::new($requestNumber, $failure->getMessage());
+
+        $this->commands->dispatch(new UpdateAgentPublicationCommand($actorId, $data));
+    }
+
+    /**
+     * Installs the changes that were published by themselves while the agent did not run; nothing when there are none.
+     */
+    private function updateVersion(Actor $agent, AgentPublication $inUse): void
+    {
+        if (! $this->automatic->reachesStartingAgents()) {
+            return;
+        }
+
+        $mode = PublicationMode::Automatically;
+
+        try {
+            $files = $this->gatherer->filesFor(PublicationRequest::inMode($agent, $mode));
+
+            if (! $inUse->isUsing(CreatePublicationVersionData::new($files)->digest())) {
+                $this->installFiles($agent, $inUse->requested_number, $mode, $files);
+            }
+        } catch (PublicationRefused|ErrorException $failure) {
+            $this->recordFailure($agent->actorId(), $inUse->requested_number, $failure);
+        }
+    }
+
+    /**
+     * Writes the files as a version of the agent, puts the chosen version in use and gives the agent's folder.
+     *
+     * @param  Actor  $agent
+     * @param  int  $requestNumber
+     * @param  PublicationMode  $mode
+     * @param  list<AgentFile>  $files
+     */
+    private function installFiles(Actor $agent, int $requestNumber, PublicationMode $mode, array $files): string
+    {
         $data = CreatePublicationVersionData::new($files);
 
         $this->publisher->write($agent->actorId(), $data->digest(), $files);

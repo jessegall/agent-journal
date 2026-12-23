@@ -10,6 +10,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Data\ComparePublicationData;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\PublishedFileData;
@@ -208,6 +209,14 @@ final class AgentPublication extends RootModel
     public function hasVersionInUse(): bool
     {
         return $this->selected_digest->isDefined();
+    }
+
+    /**
+     * Whether the version in use holds exactly the files of the digest.
+     */
+    public function isUsing(string $digest): bool
+    {
+        return $this->selected_digest->isSameAs(new Some($digest));
     }
 
     /**
