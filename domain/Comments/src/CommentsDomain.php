@@ -27,6 +27,7 @@ use Domain\Comments\Mcp\Tools\DeleteCommentTool;
 use Domain\Comments\Mcp\Tools\IndexCommentsTool;
 use Domain\Comments\Mcp\Tools\UpdateCommentTool;
 use Domain\Comments\Models\Comment;
+use Domain\Comments\States\CommentsRootState;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Agents\Events\AgentNoticesShown;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -48,6 +49,7 @@ use Override;
     ],
     tools: [IndexCommentsTool::class, CreateCommentTool::class, UpdateCommentTool::class, DeleteCommentTool::class],
     pages: [CommentsIndexPage::class, CommentShowPage::class],
+    states: [CommentsRootState::class],
     extensions: [
         CommentMoments::class,
         CommentMenuExtension::class,

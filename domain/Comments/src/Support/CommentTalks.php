@@ -49,6 +49,27 @@ final readonly class CommentTalks
     }
 
     /**
+     * Whether an answer to the comment is still due: its talk is not dealt with, and nobody but its writer wrote in it
+     * since.
+     */
+    public static function awaitsAnswer(Comment $comment): bool
+    {
+        $record = RecordReference::fromText($comment->record);
+
+        foreach (self::onRecord($record)->open() as $talk) {
+            if (in_array($comment->id, array_column($talk, 'id'), true)) {
+                return array_all(
+                    $talk,
+                    static fn (Comment $one): bool => $one->number <= $comment->number
+                        || $one->actor_id === $comment->actor_id,
+                );
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Every talk.
      *
      * @return list<non-empty-list<Comment>>
