@@ -325,11 +325,11 @@ return [
 
     // ----------[ Starts ]----------
 
-    'starts.description.first' => 'This only happens the first time in this chat. After that :name starts in a few seconds. You can go on writing.',
+    'starts.description.first' => 'This only happens the first time in this chat. After that :name starts in a few seconds.',
     'starts.description.others_go_on' => 'The others go on without it.',
-    'starts.description.several' => 'This only happens the first time in this chat. Each one answers as soon as it is ready. You can go on writing.',
-    'starts.description.several_updated' => 'The journal was updated, so the programs of your agents are installed again. This happens once after such an update. You can go on writing.',
-    'starts.description.update' => 'The journal was updated, so the programs of :name are installed again. This happens once after such an update. You can go on writing.',
+    'starts.description.several' => 'This only happens the first time in this chat. Each one answers as soon as it is ready.',
+    'starts.description.several_updated' => 'The journal was updated, so the programs of your agents are installed again. This happens once after such an update.',
+    'starts.description.update' => 'The journal was updated, so the programs of :name are installed again. This happens once after such an update.',
     'starts.doing.container' => 'Making its container',
     'starts.doing.driver' => 'Starting',
     'starts.doing.image' => 'Installing its programs',
@@ -342,6 +342,7 @@ return [
     'starts.failed.prompt' => 'Could not read your message',
     'starts.failure.build' => 'Program installation failed',
     'starts.failure.disk_full' => 'There was not enough space to install the programs. Make some room and try again.',
+    'starts.failure.not_taken' => 'Not started in time',
     'starts.failure.signed_out' => 'The account it works with is signed out. Sign in again, and then try again.',
     'starts.few_minutes' => 'a few minutes',
     'starts.ready' => 'Ready',

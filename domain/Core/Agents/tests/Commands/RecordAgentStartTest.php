@@ -52,6 +52,25 @@ final class RecordAgentStartTest extends EngineTestCase
         $this->assertCount(3, $this->start()->steps);
     }
 
+    public function test_a_start_that_is_to_come_waits_at_every_step_and_goes_on_as_the_same_one(): void
+    {
+        $this->record(StartObservation::expected());
+
+        $id = $this->start()->id;
+
+        $this->assertSame(AgentStartStatus::Running, $this->start()->status);
+        $this->assertSame(
+            [StartStep::MakeContainer, StartStep::StartDriver, StartStep::ReadPrompt],
+            $this->start()->stepsThatAre(StartStepStatus::Waiting),
+        );
+
+        $this->record(StartObservation::running([StartStep::CopyProject]));
+
+        $this->assertSame($id, $this->start()->id);
+        $this->assertSame([StartStep::CopyProject], $this->start()->stepsThatAre(StartStepStatus::Running));
+        $this->assertCount(4, $this->start()->steps);
+    }
+
     public function test_two_preparations_run_at_once_and_the_one_that_is_ready_first_is_done(): void
     {
         $this->record(StartObservation::running([StartStep::CopyProject, StartStep::BuildImage]));

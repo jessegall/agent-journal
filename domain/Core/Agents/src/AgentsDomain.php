@@ -58,6 +58,7 @@ use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
+use Domain\Core\Agents\Jobs\FailLostStarts;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
@@ -178,6 +179,7 @@ use Override;
     extensions: [
         TurnDelivery::class,
         NotifySubagentProgress::class,
+        FailLostStarts::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRunWork::class,
