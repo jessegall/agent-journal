@@ -81,7 +81,11 @@ final readonly class LiveGroup
     {
         $isPlaced = Reflector::of($group)->findAttribute(PlacedIn::class)->isDefined();
 
-        return $isPlaced ? self::nameAt($group, $place) : self::nameOf($group);
+        if ($isPlaced) {
+            return self::nameAt($group, $place);
+        }
+
+        return self::nameOf($group);
     }
 
     /**

@@ -230,7 +230,11 @@ final readonly class ImagePageReader
     {
         $definition = $entry->definition->typed();
 
-        return $definition instanceof ToolkitDefinitionData ? $definition->group : ToolkitGroup::Custom;
+        if ($definition instanceof ToolkitDefinitionData) {
+            return $definition->group;
+        }
+
+        return ToolkitGroup::Custom;
     }
 
     /**

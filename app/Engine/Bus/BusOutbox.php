@@ -120,7 +120,11 @@ final readonly class BusOutbox
         $serialized = base64_decode($stored, true);
         $message = $serialized === false ? false : @unserialize($serialized);
 
-        return $message instanceof BusMessage ? [$message] : [];
+        if ($message instanceof BusMessage) {
+            return [$message];
+        }
+
+        return [];
     }
 
     /**

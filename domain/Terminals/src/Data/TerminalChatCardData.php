@@ -40,7 +40,11 @@ final class TerminalChatCardData extends RecordCardData
             route('projects.show', $chat->project_id),
         );
 
-        return $isWaiting ? $card->withValue(RecordCardValueData::waitsForViewer()) : $card;
+        if ($isWaiting) {
+            return $card->withValue(RecordCardValueData::waitsForViewer());
+        }
+
+        return $card;
     }
 
     /**
@@ -59,6 +63,10 @@ final class TerminalChatCardData extends RecordCardData
             $words[] = __('terminals.continuation.code', ['code' => $code]);
         }
 
-        return $words === [] ? __('terminals.continuation.ended') : implode(' · ', $words);
+        if ($words === []) {
+            return __('terminals.continuation.ended');
+        }
+
+        return implode(' · ', $words);
     }
 }

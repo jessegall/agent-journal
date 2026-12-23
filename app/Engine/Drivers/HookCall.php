@@ -343,7 +343,11 @@ final readonly class HookCall
     {
         $prompt = $this->promptText();
 
-        return is_string($prompt) ? BackgroundEnd::allIn($prompt) : [];
+        if (is_string($prompt)) {
+            return BackgroundEnd::allIn($prompt);
+        }
+
+        return [];
     }
 
     /**

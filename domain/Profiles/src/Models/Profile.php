@@ -575,7 +575,11 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
      */
     private static function columnValueOf(mixed $value, string $property): mixed
     {
-        return $property === 'toolkitImageId' ? Option::fromValue($value) : null;
+        if ($property === 'toolkitImageId') {
+            return Option::fromValue($value);
+        }
+
+        return null;
     }
 
     /**

@@ -65,6 +65,10 @@ final readonly class AgentCompactionSetting implements AgentMenuSetting
      */
     private static function sizeOf(int $window): string
     {
-        return $window >= 1_000_000 ? intdiv($window, 1_000_000).'M' : intdiv($window, 1_000).'k';
+        if ($window >= 1_000_000) {
+            return intdiv($window, 1_000_000).'M';
+        }
+
+        return intdiv($window, 1_000).'k';
     }
 }

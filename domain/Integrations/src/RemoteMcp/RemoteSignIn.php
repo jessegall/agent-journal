@@ -89,7 +89,11 @@ final readonly class RemoteSignIn
             throw RemoteMcpRefused::signInFailed($failed);
         }
 
-        return parse_url($page, PHP_URL_HOST) === self::GOOGLE_HOST ? $page.self::GOOGLE_RENEWAL : $page;
+        if (parse_url($page, PHP_URL_HOST) === self::GOOGLE_HOST) {
+            return $page.self::GOOGLE_RENEWAL;
+        }
+
+        return $page;
     }
 
     /**

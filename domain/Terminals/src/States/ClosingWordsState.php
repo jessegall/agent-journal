@@ -214,7 +214,11 @@ final class ClosingWordsState extends ActorState
 
         $isKnown = array_any([...$bodies, ...$texts], static fn (string $text): bool => str_contains($text, $refused));
 
-        return $isKnown ? '' : $refused;
+        if ($isKnown) {
+            return '';
+        }
+
+        return $refused;
     }
 
     /**
