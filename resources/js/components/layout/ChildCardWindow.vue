@@ -47,7 +47,7 @@ const { positionOf, move } = useCardWindows();
             <CardPlaceButtons :card="card" @move="emit('move', $event)" />
             <IconButton icon="close" :label="CLOSE_LABEL" data-child-card-close @click="emit('close')" />
         </template>
-        <div class="flex h-full flex-col" data-child-card-content>
+        <div class="relative flex h-full flex-col" data-child-card-content>
             <ChildCardContent :card="card" :content="content" is-open />
         </div>
     </FloatingWindow>

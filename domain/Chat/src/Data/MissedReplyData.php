@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Engine\Data\JournalData;
+use Carbon\CarbonInterface;
+use Domain\Core\Inboxes\Contracts\MessageContract;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A reply to the viewer that was not on the screen yet: when it came and the start of its text.
+ */
+#[TypeScript]
+final class MissedReplyData extends JournalData
+{
+    /**
+     * The shown characters.
+     */
+    private const int SHOWN_CHARACTERS = 140;
+
+    public function __construct(
+        #[Ulid]
+        public readonly string $id,
+        public readonly CarbonInterface $at,
+        public readonly string $text,
+    ) {}
+
+    /**
+     * The line of the message in the list.
+     */
+    public static function fromMessage(MessageContract $message): self
+    {
+        return self::from([
+            'id' => $message->id,
+            'at' => $message->createdAt,
+            'text' => ChatReplyData::startOf($message->body, self::SHOWN_CHARACTERS),
+        ]);
+    }
+}

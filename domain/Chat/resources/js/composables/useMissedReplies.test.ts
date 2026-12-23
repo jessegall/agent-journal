@@ -2,118 +2,123 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defineComponent, h, nextTick, ref } from "vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import type { ChatEntryData, MissedReplyData } from "@generated/types/chat";
 
 const CHAT = "01JAAAAAAAAAAAAAAAAAAAAAAA";
+const LIST_HEIGHT = 500;
 const post = vi.fn();
-const observed: string[] = [];
-let see: (ids: string[], isIntersecting?: boolean) => void;
+const tops: Record<string, number> = {};
 
 vi.mock("@inertiajs/vue3", () => ({
     useHttp: (data: { messages: string[] }) => ({
         ...data,
         post(url: string) {
-            post(url, this.messages);
-
-            return Promise.resolve();
+            return post(url, this.messages) ?? Promise.resolve();
         },
     }),
 }));
 
 const { useMissedReplies } = await import("./useMissedReplies");
 
-function entry(id: string, isMissed: boolean): ChatEntryData {
-    return { id, isMissed } as ChatEntryData;
+function reply(id: string): MissedReplyData {
+    return { id, at: "2026-12-23T12:00:00Z", text: `Reply ${id}` };
 }
 
-function chatWith(...entries: ChatEntryData[]) {
-    const shown = ref(entries);
+/** A chat whose list shows the first 500 pixels; each message stands where `tops` says. */
+function chatWith(entryIds: string[], missedIds: string[]) {
+    const entries = ref(entryIds.map((id) => ({ id }) as ChatEntryData));
+    const missedReplies = ref(missedIds.map(reply));
     const list = ref<HTMLElement | null>(null);
+    let replies!: ReturnType<typeof useMissedReplies>;
+
     const view = mount(
         defineComponent({
             setup() {
-                useMissedReplies(
-                    () => CHAT,
-                    () => shown.value,
+                replies = useMissedReplies({
+                    chatKey: () => CHAT,
+                    entries: () => entries.value,
+                    missedReplies: () => missedReplies.value,
                     list,
-                );
+                });
 
                 return () =>
                     h(
                         "div",
-                        { ref: list },
-                        shown.value.map(({ id }) => h("p", { id: `message-${id}` })),
+                        { ref: list, id: "list" },
+                        entries.value.map(({ id }) => h("p", { id: `message-${id}` })),
                     );
             },
         }),
         { attachTo: document.body },
     );
 
-    return { view, shown };
+    return { view, entries, missedReplies, replies };
 }
 
 beforeEach(() => {
     vi.useFakeTimers();
-    observed.length = 0;
-    post.mockClear();
-    vi.stubGlobal(
-        "IntersectionObserver",
-        class {
-            constructor(tell: (changes: unknown[]) => void) {
-                see = (ids, isIntersecting = true) =>
-                    tell(ids.map((id) => ({ target: document.getElementById(`message-${id}`), isIntersecting })));
-            }
+    post.mockReset();
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+        if (this.id === "list") return new DOMRect(0, 0, 400, LIST_HEIGHT);
 
-            observe(element: Element): void {
-                observed.push(element.id);
-            }
-
-            disconnect(): void {}
-        },
-    );
+        return new DOMRect(0, tops[this.id.slice("message-".length)] ?? 0, 400, 100);
+    });
 });
 
 afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    document.body.innerHTML = "";
 });
 
 describe("useMissedReplies", () => {
-    it("watches only missed replies, and tells those that stood on the screen in one request", async () => {
-        const { view } = chatWith(entry("a", true), entry("b", false), entry("c", true), entry("d", true));
+    it("places each missed reply above or below what the list shows, also one that is not loaded", async () => {
+        Object.assign(tops, { c: -300, d: 900 });
+        const { replies } = chatWith(["b", "c", "d"], ["a", "c", "d", "e"]);
         await nextTick();
 
-        expect(new Set(observed)).toEqual(new Set(["message-a", "message-c", "message-d"]));
+        expect(replies.missed.value.map(({ id, place }) => [id, place])).toEqual([
+            ["a", "above"],
+            ["c", "above"],
+            ["d", "below"],
+            ["e", "below"],
+        ]);
+    });
 
-        see(["a", "c"]);
+    it("tells the replies that stood on the screen for a moment, together, and calls them new until the next", async () => {
+        Object.assign(tops, { a: 100, b: 250, c: 900 });
+        const { replies } = chatWith(["a", "b", "c"], ["a", "b", "c"]);
+        await nextTick();
+
         vi.advanceTimersByTime(1000);
 
         expect(post).toHaveBeenCalledOnce();
         expect(post.mock.calls[0]?.[0]).toContain(`/chats/${CHAT}/read`);
-        expect(post.mock.calls[0]?.[1]).toEqual(["a", "c"]);
-        view.unmount();
+        expect(post.mock.calls[0]?.[1]).toEqual(["a", "b"]);
+        await nextTick();
+        expect(replies.missed.value.map(({ id }) => id)).toEqual(["c"]);
+        expect(replies.newIds.value).toEqual(new Set(["a", "b", "c"]));
     });
 
     it("tells nothing of a reply that only passed by", async () => {
-        const { view } = chatWith(entry("a", true));
+        Object.assign(tops, { a: 100 });
+        const { view } = chatWith(["a"], ["a"]);
         await nextTick();
 
-        see(["a"]);
         vi.advanceTimersByTime(200);
-        see(["a"], false);
+        tops.a = -900;
+        view.element.dispatchEvent(new Event("scroll"));
         vi.advanceTimersByTime(1000);
 
         expect(post).not.toHaveBeenCalled();
-        view.unmount();
     });
 
     it("waits until the page is visible", async () => {
+        Object.assign(tops, { a: 100 });
         const visibility = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
-        const { view } = chatWith(entry("a", true));
+        chatWith(["a"], ["a"]);
         await nextTick();
 
-        see(["a"]);
         vi.advanceTimersByTime(1000);
         expect(post).not.toHaveBeenCalled();
 
@@ -122,6 +127,34 @@ describe("useMissedReplies", () => {
         vi.advanceTimersByTime(1000);
 
         expect(post).toHaveBeenCalledOnce();
-        view.unmount();
+    });
+
+    it("notes a reply that arrives below", async () => {
+        Object.assign(tops, { a: -300, b: 900 });
+        const { replies, entries, missedReplies } = chatWith(["a"], ["a"]);
+        await nextTick();
+
+        expect(replies.hasArrived.value).toBe(false);
+
+        entries.value = [...entries.value, { id: "b" } as ChatEntryData];
+        missedReplies.value = [...missedReplies.value, reply("b")];
+        await nextTick();
+        await nextTick();
+
+        expect(replies.hasArrived.value).toBe(true);
+    });
+
+    it("reads all of them at once, and has them back when that fails", async () => {
+        Object.assign(tops, { a: -300, b: -100 });
+        post.mockReturnValueOnce(Promise.reject(new Error("offline")));
+        const { replies } = chatWith(["a", "b"], ["a", "b"]);
+        await nextTick();
+
+        replies.readAll();
+        await nextTick();
+        expect(post.mock.calls[0]?.[1]).toEqual(["a", "b"]);
+
+        await vi.runAllTimersAsync();
+        expect(replies.missed.value).toHaveLength(2);
     });
 });

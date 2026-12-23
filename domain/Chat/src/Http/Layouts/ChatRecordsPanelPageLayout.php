@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Layouts;
 
 use App\Http\Attributes\DataResolver;
+use App\Http\Attributes\OfOpenPage;
 use App\Http\Data\PanelListData;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Http\Resolvers\PanelRecordItemsDataResolver;
@@ -23,7 +24,7 @@ abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
     /**
      * The records of the tab's type the chat used, read again as the chat gets another or one of them changes.
      */
-    #[Computed]
+    #[Computed, OfOpenPage]
     public LiveProp|PanelListData $items {
         get => DataResolver::liveReadOfNamedEvents(
             $this->recordItems->resolve(...),

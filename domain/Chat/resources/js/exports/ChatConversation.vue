@@ -21,6 +21,8 @@ import { useSendQueue } from "../composables/useSendQueue";
 import { useMessageEdits } from "../composables/useMessageEdits";
 import { useMessageReactions } from "../composables/useMessageReactions";
 import { useMissedReplies } from "../composables/useMissedReplies";
+import { newReplies } from "../newReplies";
+import MissedReplies from "../components/conversation/MissedReplies.vue";
 import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -77,6 +79,7 @@ const props = defineProps<
         | "agentStarts"
         | "dock"
         | "agentMessageStates"
+        | "missedReplies"
         | "subagentStates"
     > & { automationChoices?: ChatAutomationChoicesData | null; automationHref?: string }
 >();
@@ -179,6 +182,7 @@ const {
     goToNewest,
     forgetNamed,
     followReplyLine,
+    showMessage,
     litId,
     toNewestLabel,
     fadeWhereItStands,
@@ -192,11 +196,19 @@ const {
     joinedIds,
 });
 
-useMissedReplies(
-    () => props.conversation.key,
-    () => shownEntries.value,
-    messageLog,
-);
+const {
+    missed,
+    hasArrived: hasMissedArrived,
+    newIds,
+    readAll,
+} = useMissedReplies({
+    chatKey: () => props.conversation.key,
+    entries: () => shownEntries.value,
+    missedReplies: () => props.missedReplies,
+    list: messageLog,
+});
+
+provide(newReplies, newIds);
 
 provide(automationFromMessage, openSaidDraft);
 
@@ -664,9 +676,19 @@ defineExpose({
             :class="isStartAlone ? 'invisible opacity-0' : 'opacity-100'"
             data-chat-footer
         >
-            <template v-if="!isFollowing && !isBlank">
+            <template v-if="!isBlank && (!isFollowing || missed.length > 0)">
                 <div class="pointer-events-none absolute inset-x-0 bottom-full z-(--z-strip) mb-4 flex justify-center">
+                    <MissedReplies
+                        v-if="missed.length > 0"
+                        :replies="missed"
+                        :has-arrived="hasMissedArrived"
+                        :is-at-newest="isFollowing"
+                        @show="showMessage"
+                        @newest="goToNewest"
+                        @read-all="readAll"
+                    />
                     <SecondaryButton
+                        v-else
                         size="small"
                         class="pointer-events-auto shadow-pop"
                         data-to-newest

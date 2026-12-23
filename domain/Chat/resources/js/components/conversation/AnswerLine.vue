@@ -7,22 +7,30 @@ import WrittenText from "../display/WrittenText.vue";
 
 /**
  * Whom a message of somebody else answers: a filled label for the viewer, so an answer to them stands out, and plain
- * words for anyone else. The start of the answered message stands behind it. Pressing it goes to that message.
+ * words for anyone else. One the viewer has just reached is called new. The start of the answered message stands behind it. Pressing it goes to that message.
  */
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    message: ChatReplyData;
-}>();
+const props = withDefaults(
+    defineProps<{
+        message: ChatReplyData;
+        isNew?: boolean;
+    }>(),
+    { isNew: false },
+);
 
 // ----------[ Computed ]----------
 
-const label = computed(() =>
-    props.message.isByViewer
-        ? translate("chat.frontend.conversation.answer.to_you")
-        : translate("chat.frontend.conversation.answer.to", { name: props.message.authorName }),
-);
+const label = computed(() => {
+    if (!props.message.isByViewer) {
+        return translate("chat.frontend.conversation.answer.to", { name: props.message.authorName });
+    }
+
+    return props.isNew
+        ? translate("chat.frontend.conversation.answer.new")
+        : translate("chat.frontend.conversation.answer.to_you");
+});
 const quote = computed(() => props.message.text || translate("chat.frontend.conversation.answer.picture"));
 </script>
 

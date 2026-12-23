@@ -157,6 +157,25 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertSame($replies, $this->unreadIdsOf($chatId, $viewer));
     }
 
+    public function test_the_page_lists_every_missed_reply_the_oldest_first(): void
+    {
+        $writer = $this->newActor();
+        $chatId = $this->chatWith($this->actor(), $writer);
+        $question = $this->writeMessages($chatId, 1, 'Question');
+
+        $replies = $this->asActor($writer, function () use ($chatId, $question): array {
+            $first = $this->reply($chatId, $question);
+            $this->writeHistory($chatId, 2 * ChatEntryPager::PAGE_SIZE, 'New');
+
+            return [$first->id, $this->reply($chatId, $question)->id];
+        });
+
+        $missed = $this->get(route('chats.show', $chatId))->inertiaProps('missedReplies');
+
+        $this->assertSame($replies, array_column($missed, 'id'));
+        $this->assertSame(['Answer', 'Answer'], array_column($missed, 'text'));
+    }
+
     public function test_a_missed_reply_among_the_newest_messages_opens_the_newest_page(): void
     {
         $writer = $this->newActor();

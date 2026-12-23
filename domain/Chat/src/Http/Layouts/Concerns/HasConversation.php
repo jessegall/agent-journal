@@ -27,6 +27,7 @@ use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Data\ChatStopData;
+use Domain\Chat\Data\MissedReplyData;
 use Domain\Chat\Data\SubagentStateData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\DockItemEvent;
@@ -41,6 +42,7 @@ use Domain\Chat\Http\Resolvers\ChatAgentBarDataResolver;
 use Domain\Chat\Http\Resolvers\ChatAgentTextResolver;
 use Domain\Chat\Http\Resolvers\ChatDockDataResolver;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Chat\Http\Resolvers\MissedRepliesResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
 use Domain\Chat\Policies\ChatPolicy;
@@ -141,6 +143,9 @@ trait HasConversation
     #[Hidden, FromContainer(NewestChatEntriesDataResolver::class)]
     public NewestChatEntriesDataResolver $newest;
 
+    #[Hidden, FromContainer(MissedRepliesResolver::class)]
+    public MissedRepliesResolver $missed;
+
     #[Hidden, FromContainer(AgentMessageStatesResolver::class)]
     public AgentMessageStatesResolver $messageStates;
 
@@ -161,6 +166,22 @@ trait HasConversation
     #[TypeScriptType(Option::class.'<'.ChatEntryChangesData::class.'>')]
     public LiveProp|Option $newestEntries {
         get => DataResolver::liveReadOfNamedEvents($this->newest->resolve(...), $this->newest->reloadEvents(...));
+    }
+
+    /**
+     * The replies to the viewer that were not on the screen yet, read again as messages come and go.
+     *
+     * @var list<MissedReplyData>
+     */
+    #[Computed]
+    #[DataCollectionOf(MissedReplyData::class)]
+    #[TypeScriptType('list<'.MissedReplyData::class.'>')]
+    public LiveProp|array $missedReplies {
+        get => DataResolver::liveReadAt(
+            $this->missed->resolve(...),
+            [MessageEvent::class],
+            $this->chatRequest->place(),
+        );
     }
 
     /**

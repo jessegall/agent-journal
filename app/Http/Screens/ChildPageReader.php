@@ -9,6 +9,7 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
+use App\Http\Attributes\OfOpenPage;
 use App\Http\Attributes\Scoped;
 use App\Http\Dialogs\OpenDialogReader;
 use App\Http\Screens\Dto\PageAddress;
@@ -100,7 +101,7 @@ final readonly class ChildPageReader
 
     /**
      * Whether the browser may keep the prop: one of a kept type, which both pages have from the class they share, with the
-     * same value.
+     * same value. One whose value follows the open page is never kept.
      *
      * @param  ReflectedProperty  $property
      * @param  Reflector<object>  $shared
@@ -114,7 +115,8 @@ final readonly class ChildPageReader
         PageAddress $shown,
         PageAddress $destination,
     ): bool {
-        return $this->isTyped($property, self::KEPT_TYPES)
+        return ! $property->isMarkedWith(OfOpenPage::class)
+            && $this->isTyped($property, self::KEPT_TYPES)
             && $this->isDeclaredFor($shown->page, $property)
             && $this->isDeclaredFor($destination->page, $property)
             && $this->isSameOn($shown, $destination, $property, $shared);

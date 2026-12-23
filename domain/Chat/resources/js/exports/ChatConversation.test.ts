@@ -118,6 +118,7 @@ const chat = {
     agentStarts: null,
     dock: { chatKey: conversation.key, items: [], label: "Docked", closeFinished: null },
     agentMessageStates: [],
+    missedReplies: [],
     subagentStates: [],
 };
 

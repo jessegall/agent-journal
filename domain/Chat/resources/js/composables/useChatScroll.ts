@@ -128,6 +128,7 @@ export function useChatScroll(options: ChatScrollOptions) {
         goToNewest,
         forgetNamed,
         followReplyLine,
+        showMessage,
         litId,
         toNewestLabel,
         fadeWhereItStands,

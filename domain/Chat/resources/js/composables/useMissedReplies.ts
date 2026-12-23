@@ -1,77 +1,149 @@
 import { useHttp } from "@inertiajs/vue3";
-import { onBeforeUnmount, onMounted, watch, type Ref } from "vue";
-import type { ChatEntryData } from "@generated/types/chat";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, type Ref } from "vue";
+import type { ChatEntryData, MissedReplyData } from "@generated/types/chat";
 import { read as readMessages } from "@generated/routes/chats";
 
 /** For how long a reply stands on the screen before it counts as seen, in milliseconds. */
 const SEEN_AFTER = 600;
 
-/** How far a reply has to reach into the list, from below and from above. */
-const EDGE = "-48px 0px";
+/** How far a reply has to reach into the list before it counts as on the screen, in pixels. */
+const EDGE = 48;
+
+interface MissedReplyOptions {
+    chatKey: () => string;
+    entries: () => readonly ChatEntryData[];
+    missedReplies: () => readonly MissedReplyData[];
+    list: Ref<HTMLElement | null>;
+}
+
+/** Where a reply stands for the reader: above what the list shows, below it, or in it. */
+export type ReplyPlace = "above" | "below" | "shown";
+
+export type PlacedReply = MissedReplyData & { place: ReplyPlace };
 
 /**
- * Says which replies the reader missed until now were on the screen: those that stood in the list for a moment while
- * the page was visible, sent together.
+ * The replies the reader missed: where each stands, and which were on the screen. One that stood in the list for a
+ * moment while the page was visible is read, and those are told together.
  */
-export function useMissedReplies(
-    chatKey: () => string,
-    entries: () => readonly ChatEntryData[],
-    list: Ref<HTMLElement | null>,
-): void {
+export function useMissedReplies({ chatKey, entries, missedReplies, list }: MissedReplyOptions) {
     const reading = useHttp<{ messages: string[] }>({ messages: [] });
-    const seenIds = new Set<string>();
-    const inView = new Set<string>();
-    let observer: IntersectionObserver | null = null;
+    const seenIds = ref<ReadonlySet<string>>(new Set());
+    const lastSeenIds = ref<ReadonlySet<string>>(new Set());
+    const arrivedIds = ref<ReadonlySet<string>>(new Set());
+    const placed = shallowRef<readonly PlacedReply[]>([]);
     let timer: number | undefined;
+    let frame: number | undefined;
 
-    function watchReplies(): void {
-        observer?.disconnect();
-        window.clearTimeout(timer);
-        inView.clear();
-        observer = new IntersectionObserver(noteView, { root: list.value, rootMargin: EDGE });
+    const left = computed(() => missedReplies().filter(({ id }) => !seenIds.value.has(id)));
+    const missed = computed(() => placed.value.filter(({ place }) => place !== "shown"));
+    const hasArrived = computed(() =>
+        missed.value.some(({ id, place }) => place === "below" && arrivedIds.value.has(id)),
+    );
+    const newIds = computed<ReadonlySet<string>>(
+        () => new Set([...left.value.map(({ id }) => id), ...lastSeenIds.value]),
+    );
 
-        for (const { id, isMissed } of entries()) {
-            const reply = isMissed && !seenIds.has(id) ? document.getElementById(`message-${id}`) : null;
+    function placeOf(id: string): ReplyPlace {
+        const reply = document.getElementById(`message-${id}`);
+        const box = list.value?.getBoundingClientRect();
 
-            if (reply !== null) observer.observe(reply);
-        }
+        if (reply === null || box === undefined) return id < (entries()[0]?.id ?? "") ? "above" : "below";
+
+        const { top, bottom } = reply.getBoundingClientRect();
+
+        if (bottom <= box.top + EDGE) return "above";
+
+        return top >= box.bottom - EDGE ? "below" : "shown";
     }
 
-    function noteView(changes: IntersectionObserverEntry[]): void {
-        for (const { target, isIntersecting } of changes) {
-            const id = target.id.slice("message-".length);
-
-            if (isIntersecting) inView.add(id);
-            else inView.delete(id);
-        }
-
+    function place(): void {
+        frame = undefined;
+        placed.value = left.value.map((reply) => ({ ...reply, place: placeOf(reply.id) }));
         waitUntilSeen();
     }
 
-    function waitUntilSeen(): void {
-        window.clearTimeout(timer);
+    function placeSoon(): void {
+        frame ??= window.requestAnimationFrame(place);
+    }
 
-        if (inView.size > 0 && document.visibilityState === "visible") timer = window.setTimeout(tellSeen, SEEN_AFTER);
+    function shownIds(): string[] {
+        return placed.value.filter((reply) => reply.place === "shown").map(({ id }) => id);
+    }
+
+    function waitUntilSeen(): void {
+        const isAnyShown = shownIds().length > 0 && document.visibilityState === "visible";
+
+        if (!isAnyShown) {
+            window.clearTimeout(timer);
+            timer = undefined;
+
+            return;
+        }
+
+        timer ??= window.setTimeout(tellSeen, SEEN_AFTER);
     }
 
     function tellSeen(): void {
-        const messages = [...inView];
+        timer = undefined;
+        place();
 
-        for (const id of messages) {
-            seenIds.add(id);
-            inView.delete(id);
+        const ids = shownIds();
+
+        if (ids.length === 0) return;
+
+        lastSeenIds.value = new Set(ids);
+        read(ids);
+    }
+
+    function read(ids: string[]): void {
+        seenIds.value = new Set([...seenIds.value, ...ids]);
+        reading.messages = ids;
+        reading.post(readMessages(chatKey()).url).catch(() => forgetSeen(ids));
+    }
+
+    function forgetSeen(ids: string[]): void {
+        seenIds.value = new Set([...seenIds.value].filter((id) => !ids.includes(id)));
+    }
+
+    function readAll(): void {
+        if (left.value.length > 0) read(left.value.map(({ id }) => id));
+    }
+
+    function noteArrivals(
+        [key, ids]: readonly [string, readonly string[]],
+        [keyBefore, idsBefore]: readonly [string, readonly string[]],
+    ): void {
+        if (key !== keyBefore) {
+            arrivedIds.value = new Set();
+            lastSeenIds.value = new Set();
+
+            return;
         }
 
-        reading.messages = messages;
-        reading.post(readMessages(chatKey()).url).catch(() => messages.forEach((id) => seenIds.delete(id)));
+        const arrived = ids.filter((id) => !idsBefore.includes(id) && id > (idsBefore.at(-1) ?? ""));
+
+        if (arrived.length > 0) arrivedIds.value = new Set([...arrivedIds.value, ...arrived]);
     }
 
     onMounted(() => document.addEventListener("visibilitychange", waitUntilSeen));
-    watch([entries, list], watchReplies, { immediate: true, flush: "post" });
+    watch(() => [chatKey(), missedReplies().map(({ id }) => id)] as const, noteArrivals);
+    watch([entries, left], place, { immediate: true, flush: "post" });
+    watch(
+        list,
+        (element, _, onCleanup) => {
+            element?.addEventListener("scroll", placeSoon, { passive: true });
+            onCleanup(() => element?.removeEventListener("scroll", placeSoon));
+            place();
+        },
+        { immediate: true, flush: "post" },
+    );
 
     onBeforeUnmount(() => {
         document.removeEventListener("visibilitychange", waitUntilSeen);
         window.clearTimeout(timer);
-        observer?.disconnect();
+
+        if (frame !== undefined) window.cancelAnimationFrame(frame);
     });
+
+    return { missed, hasArrived, newIds, readAll };
 }

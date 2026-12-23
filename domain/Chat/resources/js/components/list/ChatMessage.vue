@@ -2,6 +2,7 @@
 import { computed, inject } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import { useCopy } from "@shared/useCopy";
+import { newReplies } from "../../newReplies";
 import AnswerRequested from "../display/AnswerRequested.vue";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import { messageTime } from "@shared/format";
@@ -56,6 +57,7 @@ const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 const { copy } = useCopy();
 const menuHost = useMenuHost();
 const openDraft = inject(automationFromMessage, undefined);
+const newIds = inject(newReplies, undefined);
 
 const messageTarget = useMenuTarget(() => ({
     key: "chat.message",
@@ -75,6 +77,7 @@ const messageTarget = useMenuTarget(() => ({
 // ----------[ Computed ]----------
 
 const time = computed(() => messageTime(props.message.at, new Date()));
+const isNew = computed(() => newIds?.value.has(props.message.id) ?? false);
 
 // ----------[ Methods ]----------
 
@@ -93,6 +96,11 @@ function run(item: MenuItemData): void {
         tabindex="0"
         :aria-label="`${message.author.name}, ${time}`"
         class="group/message flex max-w-full flex-col gap-1 rounded-field focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus"
+        :class="{
+            'relative before:absolute before:top-0 before:bottom-1 before:-left-2.5 before:w-[3px] before:rounded-full before:bg-brand':
+                isNew,
+        }"
+        :data-new-reply="isNew || undefined"
         data-chat-message
         :data-context-menu="messageTarget.mark"
     >
@@ -104,7 +112,7 @@ function run(item: MenuItemData): void {
         </template>
         <ChatBubble :is-own="message.isByViewer" :is-person="message.author.isPerson" class="flex flex-col gap-0.5">
             <template v-if="message.replyTo && !message.isByViewer">
-                <AnswerLine :message="message.replyTo" />
+                <AnswerLine :message="message.replyTo" :is-new="isNew" />
             </template>
             <ChatMessageBody
                 :text="message.text"

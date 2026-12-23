@@ -67,7 +67,7 @@ function findCorner(): void {
             <template #trigger>
                 <ChildCardBarButton :card="card" :badge="badge" :is-open="isOpen" @click="isOpen = !isOpen" />
             </template>
-            <div class="flex max-h-[min(532px,80dvh)] flex-col" data-child-card-content>
+            <div class="relative flex max-h-[min(532px,80dvh)] flex-col" data-child-card-content>
                 <PanelHeader :title="card.label" @close="isOpen = false">
                     <CardPlaceButtons :card="card" @move="emit('move', $event)" />
                     <template v-if="VIEW_OPTIONS.length > 0" #menu>

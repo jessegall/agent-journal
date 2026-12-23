@@ -47,6 +47,7 @@ const props =
             | "dock"
             | "pins"
             | "agentMessageStates"
+            | "missedReplies"
         >
     >();
 
@@ -102,6 +103,7 @@ function followStartShow(isAlone: boolean): void {
             :agent-usage="agentUsage"
             :agent-activity="agentActivity"
             :agent-message-states="agentMessageStates"
+            :missed-replies="missedReplies"
             :agent-text="agentText"
             :agent-starts="agentStarts"
             :subagent-states="subagentStates"
