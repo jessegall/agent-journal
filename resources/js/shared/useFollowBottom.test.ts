@@ -5,6 +5,7 @@ import { defineComponent, h, nextTick, ref, shallowRef } from "vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
 
 const messages = ref(["first"]);
+const followsWhenAway = ref(true);
 let following: ReturnType<typeof useFollowBottom>["isFollowing"];
 let followAgain: ReturnType<typeof useFollowBottom>["followAgain"];
 let standAt: ReturnType<typeof useFollowBottom>["standAt"];
@@ -12,7 +13,11 @@ let standAt: ReturnType<typeof useFollowBottom>["standAt"];
 const List = defineComponent({
     setup() {
         const list = shallowRef<HTMLElement | null>(null);
-        ({ isFollowing: following, followAgain, standAt } = useFollowBottom(list, () => messages.value.length));
+        ({
+            isFollowing: following,
+            followAgain,
+            standAt,
+        } = useFollowBottom(list, () => messages.value.length, { followsWhenAway: followsWhenAway.value }));
 
         return () => h("div", { ref: list, "data-list": "" }, messages.value.join(" "));
     },
@@ -42,6 +47,7 @@ afterEach(() => {
     vi.restoreAllMocks();
     vi.useRealTimers();
     messages.value = ["first"];
+    followsWhenAway.value = true;
 });
 
 describe("useFollowBottom", () => {
@@ -63,7 +69,7 @@ describe("useFollowBottom", () => {
         expect(element.scrollTo).toHaveBeenCalled();
     });
 
-    it("follows again and shows the bottom when asked, as after sending, also while scrolled up", async () => {
+    it("follows again and shows the bottom when asked, also while scrolled up", async () => {
         const view = await mountList();
         const element = view.find("[data-list]").element as HTMLElement;
         element.scrollTo = vi.fn();
@@ -136,5 +142,19 @@ describe("useFollowBottom", () => {
         vi.advanceTimersByTime(1_000);
 
         expect(following.value).toBe(true);
+    });
+
+    it("stays where the reader is, however long the pointer is elsewhere, when told so", async () => {
+        vi.useFakeTimers();
+        followsWhenAway.value = false;
+        const view = await mountList();
+        const element = view.find("[data-list]").element as HTMLElement;
+
+        scrollList(element, 800);
+        scrollList(element, 300);
+        element.dispatchEvent(new Event("pointerleave"));
+        vi.advanceTimersByTime(60_000);
+
+        expect(following.value).toBe(false);
     });
 });

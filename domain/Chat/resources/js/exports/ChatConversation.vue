@@ -139,6 +139,7 @@ const pending = ref<PendingMessage | null>(null);
 const refused = shallowRef<RefusedMessage[]>([]);
 const waiting = shallowRef<SentMessage[]>([]);
 const editing = shallowRef<EditedMessage | null>(null);
+const hasNews = ref(false);
 let sending: SentMessage | null = null;
 let givenBody = "";
 let sentEntryId: string | null = null;
@@ -182,7 +183,9 @@ const {
     isAlone: isStartAlone,
     isFading: isStartFading,
 } = useStartShow(startsToShow, () => props.conversation.key);
-const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf);
+const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf, {
+    followsWhenAway: false,
+});
 const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
 const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(() => props.conversation.key, scrollToMessage);
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
@@ -257,6 +260,11 @@ const newestSubagentIds = computed(() => {
     return new Set(new Map(newest).values());
 });
 
+const toNewestLabel = computed(() =>
+    hasNews.value
+        ? translate("chat.frontend.exports.conversation.new_messages")
+        : translate("chat.frontend.exports.conversation.to_newest"),
+);
 const pendingTimeLine = computed(() => {
     if (pending.value === null) return null;
 
@@ -283,6 +291,8 @@ watch(
 );
 
 watch(newestViewerMessageId, forgetPending);
+watch(() => shownEntries.value.at(-1)?.id, noteNews);
+watch(isFollowing, forgetNews);
 watch(cardGroups, joinDone, { immediate: true });
 watch([arrivedIds, () => form.processing], tellOfArrivals);
 watch(isStartAlone, tellOfStartShow, { immediate: true });
@@ -360,7 +370,8 @@ function writeMessage(): void {
     form.body = "";
     form.files = [];
     replyingTo.value = null;
-    void followAgain();
+
+    if (isFollowing.value) void followAgain();
 }
 
 function startEdit(entry: ChatEntryData): void {
@@ -809,6 +820,17 @@ function followReplyLine(event: MouseEvent): void {
     showMessage(id);
 }
 
+/** Keeps that something came in below while the reader stands higher up; a newest entry that went is no news. */
+function noteNews(_: string | undefined, before: string | undefined): void {
+    const isAdded = shownEntries.value.some(({ id }) => id === before);
+
+    hasNews.value ||= isAdded && !isFollowing.value;
+}
+
+function forgetNews(): void {
+    hasNews.value = false;
+}
+
 function goToNewest(): void {
     forgetNamed(() => {
         if (isAtEnd.value) return void followAgain();
@@ -1008,10 +1030,7 @@ defineExpose({
                         data-to-newest
                         @click="goToNewest"
                     >
-                        <IconText
-                            icon="chevron-down"
-                            :text="translate('chat.frontend.exports.conversation.to_newest')"
-                        />
+                        <IconText icon="chevron-down" :text="toNewestLabel" />
                     </SecondaryButton>
                 </div>
             </template>
