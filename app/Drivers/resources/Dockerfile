@@ -4,6 +4,8 @@
 FROM {{ base }}
 COPY debs/ /tmp/debs/
 RUN apt-get install -y --no-install-recommends /tmp/debs/*.deb && rm -rf /tmp/debs
+# In a cluster an image reaches the outside over HTTPS alone, so what a toolkit installs with apt comes over HTTPS too.
+RUN sed -i 's|^URIs: http://|URIs: https://|' /etc/apt/sources.list.d/debian.sources
 COPY node.tar.xz /tmp/node.tar.xz
 RUN tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1 --no-same-owner && rm /tmp/node.tar.xz
 # Every tool that uses Docker (make, compose, a test library, a script of the project) reaches the project's own Docker

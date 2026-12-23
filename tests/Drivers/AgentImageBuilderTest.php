@@ -83,6 +83,16 @@ final class AgentImageBuilderTest extends EngineTestCase
         }
     }
 
+    public function test_what_a_toolkit_installs_with_apt_comes_over_https(): void
+    {
+        $builder = $this->app->make(AgentImageBuilder::class);
+        $step = "RUN sed -i 's|^URIs: http://|URIs: https://|' /etc/apt/sources.list.d/debian.sources";
+
+        foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
+            $this->assertStringContainsString($step, File::get($builder->imageFor($provider)->dockerfile()));
+        }
+    }
+
     public function test_a_build_fetches_every_locked_file_of_the_machine_s_platform_only(): void
     {
         $downloads = new SeenFileSource();
