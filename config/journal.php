@@ -302,6 +302,9 @@ return [
         'hand_over_file' => storage_path('framework/handed-over'),
     ],
 
+    // Shared by the HTTP server and the workers that queue work for a driver.
+    'driver_work_signals' => storage_path('app/process-output/terminal-work'),
+
     /*
     |--------------------------------------------------------------------------
     | Development

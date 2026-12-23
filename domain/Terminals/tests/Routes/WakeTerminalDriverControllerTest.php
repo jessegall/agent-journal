@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Tests\Routes;
 
 use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Contracts\TerminalProcessQueue;
+use App\Drivers\DriverWorkSignals;
 use App\Drivers\TerminalProcessLauncher;
 use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\ToolType;
@@ -33,6 +35,8 @@ use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
 use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Sleep;
 use Override;
 use Tests\Support\Attributes\Tests;
@@ -389,6 +393,101 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
             ->post(route('terminals.processes'))
             ->assertOk()
             ->assertJsonPath('line', JournalPrompt::of(__('agents.prompts.message_waiting')));
+    }
+
+    public function test_the_signal_advances_only_after_a_notice_is_committed(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $signal = $this->workSignal();
+        $original = File::get($signal);
+
+        DB::transaction(function () use ($run, $signal, $original): void {
+            $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
+            $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
+
+            $this->assertSame($original, File::get($signal));
+        });
+
+        $afterFirst = File::get($signal);
+        $this->assertGreaterThan((int) $original, (int) $afterFirst);
+
+        $next = HoldAgentNoticeData::new('message:8', 'Message 8 waits for you.');
+        $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $next));
+        $afterNext = File::get($signal);
+        $this->assertGreaterThan((int) $afterFirst, (int) $afterNext);
+
+        DB::beginTransaction();
+
+        try {
+            $rolledBack = HoldAgentNoticeData::new('message:9', 'Message 9 waits for you.');
+            $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $rolledBack));
+        } finally {
+            DB::rollBack();
+        }
+
+        $this->assertSame($afterNext, File::get($signal));
+    }
+
+    public function test_process_starts_stops_and_interrupts_advance_the_same_signal(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $signal = $this->workSignal();
+        $original = (int) File::get($signal);
+        $queue = $this->domain(TerminalProcessQueue::class);
+        $start = new ProcessStartOptions('process-1', $run->actorId, $run->id, 'npm test', 'process-token');
+        $this->domain(TerminalProcessLauncher::class)->start($start);
+
+        $started = (int) File::get($signal);
+        $this->assertGreaterThan($original, $started);
+
+        $queue->take($run->id, [], []);
+        $queue->addStop($run->id, 'process-1');
+        $stopped = (int) File::get($signal);
+        $this->assertGreaterThan($started, $stopped);
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+        $this->assertGreaterThan($stopped, (int) File::get($signal));
+    }
+
+    public function test_signal_cleanup_keeps_a_live_file_and_removes_it_when_the_run_ends(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $signal = $this->workSignal();
+        $orphan = dirname($signal).'/'.str_repeat('f', 64);
+        File::put($orphan, '1');
+
+        $this->domain(DriverWorkSignals::class)->removeOrphans();
+
+        $this->assertFileExists($signal);
+        $this->assertFileDoesNotExist($orphan);
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+        $this->assertFileDoesNotExist($signal);
+    }
+
+    /**
+     * Gets an authenticated waiter's signal and verifies the revision from before its first poll.
+     */
+    private function workSignal(): string
+    {
+        $folder = sys_get_temp_dir().'/driver-work-'.bin2hex(random_bytes(6));
+        config(['journal.driver_work_signals' => $folder]);
+        $this->beforeApplicationDestroyed(static fn () => File::deleteDirectory($folder));
+        $header = TakeTerminalProcessWorkController::SIGNAL_HEADER;
+
+        $reply = $this->withToken(self::TOKEN)
+            ->withHeader($header, 'yes')
+            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+            ->post(route('terminals.processes'))
+            ->assertNoContent();
+
+        $offer = (string) $reply->headers->get($header);
+        $this->assertMatchesRegularExpression('/\A[0-9a-f]{64}:[0-9]+\z/', $offer);
+        [$name, $revision] = explode(':', $offer);
+        $signal = $folder.'/'.$name;
+        $this->assertSame($revision, File::get($signal));
+
+        return $signal;
     }
 
     /**

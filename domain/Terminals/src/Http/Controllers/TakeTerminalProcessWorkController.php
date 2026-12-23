@@ -6,6 +6,7 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Drivers\Data\TerminalProcessWorkData;
+use App\Drivers\DriverWorkSignals;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Support\LocalSubagentQueue;
@@ -37,6 +38,11 @@ final readonly class TakeTerminalProcessWorkController
      */
     public const string WAKE_HEADER = 'Journal-Takes-Wake';
 
+    /**
+     * The waiter asks for a signal and receives its file name and the revision seen before taking work.
+     */
+    public const string SIGNAL_HEADER = 'Journal-Work-Signal';
+
     public function __construct(
         private TerminalProcessQueue $queue,
         private LostProcesses $lost,
@@ -45,6 +51,7 @@ final readonly class TakeTerminalProcessWorkController
         private TerminalRunEnder $runs,
         private TurnInterrupts $interrupts,
         private WakeTerminalDriverController $wake,
+        private DriverWorkSignals $signals,
     ) {}
 
     /**
@@ -53,18 +60,36 @@ final readonly class TakeTerminalProcessWorkController
     public function __invoke(Request $request): Response|JsonResponse
     {
         $run = ActAsDriverRun::runOf($request);
+        $usesSignal = $request->header(self::SIGNAL_HEADER) === 'yes';
+        $headers = [];
+
+        if ($usesSignal) {
+            foreach ($this->signals->offerFor($run) as $signal) {
+                $headers[self::SIGNAL_HEADER] = $signal;
+            }
+        }
 
         foreach ($this->subagents->sendAgainWhenLost($run->actor_id) as $subagent) {
             $this->runs->end($subagent->token, __('terminals.subagent.never_started'));
         }
 
-        $work = $this->processesFor($run, $request);
+        $hasWork = $this->queue->hasWork($run->id);
+        $work = $hasWork ? $this->processesFor($run, $request) : new TerminalProcessWorkData([], []);
         $this->lost->endFor($run, $request);
         $this->times->record($run->actor_id, $request);
 
         $takesWake = $request->header(self::WAKE_HEADER);
         $isWorking = ($takesWake === null || $takesWake === 'yes') && $run->isWorkingOnTurn();
-        $headers = $takesWake === null && $isWorking ? [self::POLL_HEADER => 'yes'] : [];
+
+        if ($takesWake === null && $isWorking) {
+            $headers[self::POLL_HEADER] = 'yes';
+        }
+
+        $needsFastPoll = $isWorking || $takesWake === 'no' || $hasWork;
+
+        if ($usesSignal && ($needsFastPoll || $this->subagents->hasWaiting($run->actor_id))) {
+            $headers[self::POLL_HEADER] = 'yes';
+        }
 
         if ($request->hasHeader(self::INTERRUPTS_HEADER) && $this->interrupts->takeFor($run)) {
             $headers = [
@@ -80,7 +105,11 @@ final readonly class TakeTerminalProcessWorkController
 
             if ($wake->getStatusCode() === Response::HTTP_OK) {
                 $way = $wake->headers->get(WakeTerminalDriverController::DELIVERY_METHOD_HEADER);
-                $headers = $way === null ? [] : [WakeTerminalDriverController::DELIVERY_METHOD_HEADER => $way];
+
+                if ($way !== null) {
+                    $headers[WakeTerminalDriverController::DELIVERY_METHOD_HEADER] = $way;
+                }
+
                 $body = [...$work->toArray(), 'line' => $wake->getContent()];
 
                 return new JsonResponse($body, headers: $headers);
@@ -95,10 +124,6 @@ final readonly class TakeTerminalProcessWorkController
      */
     private function processesFor(DriverRun $run, Request $request): TerminalProcessWorkData
     {
-        if (! $this->queue->hasWork($run->id)) {
-            return new TerminalProcessWorkData([], []);
-        }
-
         $starts = $this->queue->waitingStartsOf($run->id);
         $started = $this->lost->startedAmong($starts);
         $live = $this->lost->liveIdsIn($request)->getOrElse([]);

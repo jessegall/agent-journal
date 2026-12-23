@@ -48,6 +48,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
         private CacheManager $cache,
         private ConnectionInterface $database,
         private Encrypter $encrypter,
+        private DriverWorkSignals $signals,
     ) {}
 
     /**
@@ -139,6 +140,8 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             ->where('type', TerminalWorkType::Start)
             ->orderBy('id')
             ->pluck('reference')
+            ->map(strval(...))
+            ->values()
             ->all();
     }
 
@@ -192,7 +195,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     {
         $this->table()->where('created_at', '<', Date::now()->subSeconds(self::KEPT_SECONDS_LIMIT))->delete();
 
-        $this->table()->insertOrIgnore([
+        $added = $this->table()->insertOrIgnore([
             'id' => (string) Str::ulid(),
             'run_id' => $runId,
             'type' => $type,
@@ -200,6 +203,10 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             'payload' => $payload,
             'created_at' => Date::now(),
         ]);
+
+        if ($added > 0) {
+            $this->signals->changedForRun($runId);
+        }
     }
 
     /**

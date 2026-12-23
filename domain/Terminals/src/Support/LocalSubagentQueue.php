@@ -112,6 +112,14 @@ final readonly class LocalSubagentQueue
     }
 
     /**
+     * Whether a local subagent still needs the terminal to report its start.
+     */
+    public function hasWaiting(string $parentActorId): bool
+    {
+        return $this->waitingFor($parentActorId)->exists();
+    }
+
+    /**
      * Has the terminal start again the subagents whose answer was lost, each at most three times in all, and gives those
      * it gave up on. One whose run reported anything has started, also when its terminal, such as an older one, never
      * confirms it.
@@ -122,7 +130,7 @@ final readonly class LocalSubagentQueue
     public function sendAgainWhenLost(string $parentActorId): array
     {
         // Most polls of a terminal find nothing: they read one index and take no lock.
-        if ($this->waitingFor($parentActorId)->doesntExist()) {
+        if (! $this->hasWaiting($parentActorId)) {
             return [];
         }
 

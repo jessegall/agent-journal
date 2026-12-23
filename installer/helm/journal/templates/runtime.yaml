@@ -109,6 +109,7 @@ spec:
           {{- include "journal.php" . | nindent 10 }}
           volumeMounts:
             - {name: start, mountPath: /opt/journal, readOnly: true}
+            - {name: work-data, subPath: output, mountPath: /app/storage/app/process-output}
             - {name: installation-data, subPath: sockets/agent-docker, mountPath: /run/agent-docker}
             - {name: journal-network, mountPath: /run/journal-network, readOnly: true}
             - {name: work-data, subPath: driver-stdio, mountPath: /srv/journal/driver-stdio, readOnly: true}

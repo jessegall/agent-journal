@@ -23,6 +23,35 @@ $line = [
 
 file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_APPEND);
 
+$signal = getenv('SIGNAL_REVISION_FILE');
+if ($signal !== false) {
+    $name = str_repeat('a', 64);
+    if ($path === "/hooks/journal/terminal-work/{$name}") {
+        $revision = is_file($signal) ? file_get_contents($signal) : '';
+        if ($revision === '') {
+            http_response_code(404);
+        }
+
+        echo $revision;
+
+        return;
+    }
+
+    if ($path === '/hooks/journal/processes') {
+        $revision = is_file($signal) ? file_get_contents($signal) : '1';
+        header("Journal-Work-Signal: {$name}:{$revision}");
+        if ($revision === '2' && $line['takesWake'] === 'yes') {
+            header('Journal-Wake-Way: typing');
+            header('Content-Type: application/json');
+            echo json_encode(['line' => "A message waits.\n", 'starts' => [], 'stops' => []]);
+        } else {
+            http_response_code(204);
+        }
+
+        return;
+    }
+}
+
 $given = getenv('REPORT_FILE').'.given';
 
 $isPlaceFree = getenv('QUEUED_COMMAND') !== false

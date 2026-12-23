@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Drivers\DriverWorkSignals;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
@@ -72,7 +73,21 @@ final class HeldNoticesState extends ActorState
      */
     public Option $wakeSentAt;
 
-    public function __construct(private readonly DriverRunStore $runs) {}
+    public function __construct(
+        private readonly DriverRunStore $runs,
+        private readonly DriverWorkSignals $signals,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function onEnter(): iterable
+    {
+        $this->signals->changedForActor($this->actorId);
+
+        return [];
+    }
 
     /**
      * {@inheritDoc}
@@ -88,6 +103,8 @@ final class HeldNoticesState extends ActorState
             $this->heldVersions = [...$this->heldVersions, ...$incoming->heldVersions];
 
             $this->wakeSentAt = new None();
+
+            $this->signals->changedForActor($this->actorId);
         }
     }
 

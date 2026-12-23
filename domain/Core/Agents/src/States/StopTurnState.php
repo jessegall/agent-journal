@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Drivers\DriverWorkSignals;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -40,6 +41,19 @@ final class StopTurnState extends ActorState
      * Whether the waiter beside the driver is to interrupt the turn.
      */
     public bool $isInterruptDue = true;
+
+    public function __construct(private readonly DriverWorkSignals $signals) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function onEnter(): iterable
+    {
+        $this->signals->changedForRun($this->runId);
+
+        return [];
+    }
 
     /**
      * {@inheritDoc}
@@ -172,6 +186,10 @@ final class StopTurnState extends ActorState
     {
         if ($this->isDone || ! $call->mayComeFrom($this->runId)) {
             return [];
+        }
+
+        if ($isInterruptDue && ! $this->isInterruptDue) {
+            $this->signals->changedForRun($this->runId);
         }
 
         $this->isGiven = true;

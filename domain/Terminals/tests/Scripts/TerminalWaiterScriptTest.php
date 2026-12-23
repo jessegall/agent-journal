@@ -29,6 +29,70 @@ final class TerminalWaiterScriptTest extends EngineTestCase
      */
     private const int DRIVER_SECONDS = 5;
 
+    public function test_a_changed_signal_wakes_the_waiter_after_it_skipped_unchanged_revisions(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+        $revision = "{$folder}/revision";
+        $display = "{$folder}/display";
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists($display);
+        File::put($revision, '1');
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'SIGNAL_REVISION_FILE' => $revision,
+        ]);
+        File::put("{$folder}/origin", $journal->address()."\n");
+        $waiter = $this->waiterIn($folder, 'codex');
+        $signal = '/hooks/journal/terminal-work/'.str_repeat('a', 64);
+        $driver = 'sh "$0" codex "$1" "$2" & '
+            .'until test "$(grep -c terminal-work "$3")" -ge 2; do sleep 0.1; done; '
+            .'printf 2 > "$4"; until test -s "$5/wake-line"; do sleep 0.1; done';
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+            'JOURNAL_DISPLAY_FOLDER' => $display,
+        ])->timeout(30)->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder, $report, $revision, $display]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame("A message waits.\n", File::get("{$display}/wake-line"));
+        $this->assertSame([''], $this->requestsTo($report, $signal)->pluck('authorization')->unique()->all());
+        $this->assertCount(2, $this->requestsTo($report, '/hooks/journal/processes'));
+        $this->assertGreaterThanOrEqual(2, $this->requestsTo($report, $signal)->count());
+    }
+
+    public function test_a_missing_signal_returns_to_polling_without_disconnecting(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+        File::ensureDirectoryExists("{$folder}/chat");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'SIGNAL_REVISION_FILE' => "{$folder}/missing",
+        ]);
+        File::put("{$folder}/origin", $journal->address()."\n");
+        $waiter = $this->waiterIn($folder, 'codex');
+        $driver = 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS;
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])->timeout(30)->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertFileDoesNotExist("{$folder}/chat/disconnected");
+        $signal = '/hooks/journal/terminal-work/'.str_repeat('a', 64);
+        $this->assertCount(1, $this->requestsTo($report, $signal));
+        $this->assertGreaterThanOrEqual(2, $this->requestsTo($report, '/hooks/journal/processes')->count());
+    }
+
     public function test_a_process_the_journal_started_runs_beside_the_chat_and_reports_with_its_own_key(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
