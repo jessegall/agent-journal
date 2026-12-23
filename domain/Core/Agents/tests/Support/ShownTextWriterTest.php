@@ -7,21 +7,29 @@ namespace Domain\Core\Agents\Tests\Support;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\DriverTextType;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
+use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Dto\TurnTextPiece;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\RunTextKeeper;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use Carbon\CarbonImmutable;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Sleep;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -142,6 +150,122 @@ final class ShownTextWriterTest extends EngineTestCase
         $this->assertSame([], $this->bodies());
     }
 
+    public function test_a_line_right_before_a_reply_in_the_inbox_is_not_written_also_with_journal_tools_between(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->useJournalTool($agent, 'tasks_update');
+        $this->replyIn($agent, $origin);
+        $this->toolRequestOf($agent);
+
+        $reported = ['journal_texts' => [['id' => 'a', 'text' => 'It is there.', 'secondsAgo' => 2]]];
+
+        $this->replyIn($agent, $origin, $reported);
+        $this->show($origin, 2, 'It is there.');
+        $this->toolRequestOf($agent, $reported);
+
+        $this->assertSame([], $this->bodies());
+        $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
+        $this->assertSame(
+            ['text-1' => 21, 'text-2' => 12],
+            $this->app->make(RunTextLog::class)->lengthsInMessagesOf($origin),
+        );
+    }
+
+    public function test_a_line_that_waited_for_a_reply_stands_where_it_was_written_once_the_agent_works_on(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->freezeSecond();
+        $writtenAt = now();
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->useJournalTool($agent, 'tasks_update');
+
+        $this->assertSame([], $this->bodies());
+
+        $this->travel(5)->seconds();
+        $this->toolRequestOf($agent);
+        $this->replyIn($agent, $origin);
+
+        $message = DB::table('messages')->sole();
+
+        $this->assertSame(self::SAMPLE_LINE, $message->body);
+        $this->assertTrue($writtenAt->equalTo($message->created_at));
+    }
+
+    public function test_only_the_newest_line_waits_for_a_reply(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->useJournalTool($agent, 'documents_create');
+        $this->show($origin, 2, 'It is there.');
+        $this->replyIn($agent, $origin);
+
+        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+        $this->assertSame([], $this->app->make(RunTextLog::class)->textsOf($origin));
+    }
+
+    #[TestWith(['PostToolUse', false, true])]
+    #[TestWith(['PostToolUse', true, false])]
+    #[TestWith(['PreToolUse', false, false])]
+    public function test_a_line_before_a_message_that_is_no_reply_in_the_inbox_stays(
+        string $event,
+        bool $isFailed,
+        bool $isElsewhere,
+    ): void {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        $recipient = $isElsewhere ? 'agent:7' : (string) InboxSubject::inboxIdOf($origin->subject)->get();
+        $payload = ['tool_input' => ['to' => $recipient]];
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->journalHookOf($agent, 'PreToolUse', 'messages_create', $payload);
+        $this->journalHookOf($agent, $event, 'messages_create', $payload, $isFailed);
+        $this->toolRequestOf($agent);
+
+        $this->assertSame([self::SAMPLE_LINE], $this->bodies());
+    }
+
+    public function test_a_line_that_comes_in_after_the_tool_it_stood_before_finds_its_place(): void
+    {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        $texts = $this->app->make(RunTextLog::class);
+
+        $this->freezeSecond();
+        $beforeWork = now()->toIso8601String();
+
+        $this->travel(5)->seconds();
+        $this->toolRequestOf($agent);
+        $this->travel(5)->seconds();
+        $beforeReply = now()->toIso8601String();
+        $this->travel(5)->seconds();
+        $this->replyIn($agent, $origin);
+        $this->travel(5)->seconds();
+        $afterReply = now()->toIso8601String();
+        $this->travel(5)->seconds();
+
+        $texts->add($origin, RunTextPieceData::new('replaced', 0, 'I reply.', new Some($beforeReply)));
+
+        $this->assertSame([], $texts->textsOf($origin));
+
+        $texts->add($origin, RunTextPieceData::new('worked', 0, self::SAMPLE_LINE, new Some($beforeWork)));
+        $texts->add($origin, RunTextPieceData::new('after', 0, 'It is there.', new Some($afterReply)));
+        $this->replyIn($agent, $origin);
+
+        $message = DB::table('messages')->sole();
+
+        $this->assertSame(self::SAMPLE_LINE, $message->body);
+        $this->assertTrue(CarbonImmutable::parse($beforeWork)->equalTo($message->created_at));
+        $this->assertSame([], $texts->textsOf($origin));
+    }
+
     /**
      * A turn of the agent in an inbox it shares with the other one, which its hooks call with.
      */
@@ -171,6 +295,55 @@ final class ShownTextWriterTest extends EngineTestCase
 
         $keeper->receive($origin, new TurnTextPiece(DriverTextType::Thinking, $number, 1, 'I wonder.'));
         $keeper->receive($origin, new TurnTextPiece(DriverTextType::Reply, $number, 1, $words));
+    }
+
+    /**
+     * Has the agent send a reply in the inbox of its run with its tool.
+     *
+     * @param  Actor  $agent
+     * @param  RunOrigin  $origin
+     * @param  array<string, mixed>  $payload  what else the hooks carry
+     */
+    private function replyIn(Actor $agent, RunOrigin $origin, array $payload = []): void
+    {
+        $input = ['tool_input' => ['to' => InboxSubject::inboxIdOf($origin->subject)->get()]];
+
+        $this->useJournalTool($agent, 'messages_create', [...$payload, ...$input]);
+    }
+
+    /**
+     * Has the agent use a tool of the journal, from its request to its end.
+     *
+     * @param  Actor  $agent
+     * @param  string  $name
+     * @param  array<string, mixed>  $payload
+     */
+    private function useJournalTool(Actor $agent, string $name, array $payload = []): void
+    {
+        $this->journalHookOf($agent, 'PreToolUse', $name, $payload);
+        $this->journalHookOf($agent, 'PostToolUse', $name, $payload);
+    }
+
+    /**
+     * Has the agent's driver call a hook about a tool of the journal.
+     *
+     * @param  Actor  $agent
+     * @param  string  $event
+     * @param  string  $name
+     * @param  array<string, mixed>  $payload
+     * @param  bool  $isFailed
+     */
+    private function journalHookOf(
+        Actor $agent,
+        string $event,
+        string $name,
+        array $payload,
+        bool $isFailed = false,
+    ): void {
+        $toolName = new Some("mcp__journal__{$name}");
+        $call = new HookCall($event, $payload, ToolType::Journal, toolName: $toolName, isFailedTool: $isFailed);
+
+        $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($agent->actorId(), $call)));
     }
 
     /**

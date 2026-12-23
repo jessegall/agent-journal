@@ -105,19 +105,21 @@ final class AgentsRootState extends ActorState
 
     /**
      * Writes what the agent showed since its last message before it uses the next tool, whether the tool goes on or not,
-     * so the text stands above that tool and above the messages that follow.
+     * so the text stands above that tool and above the messages that follow. Before a tool of the journal the newest text
+     * waits, as a reply may follow it.
      *
      * @param  HookCall  $call
-     * @return list<OnDelivery>
+     * @return list<UpdateAgentCommand|OnDelivery>
      */
     #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): array
     {
-        $told = $call->writtenTexts();
-        $writtenAt = $call->writtenAt();
-        $write = fn (): array => $this->shownTexts->batchesOf($told, $writtenAt);
+        $write = new OnDelivery(
+            fn (): array => $this->shownTexts->batchesBefore($call),
+            otherwise: new Some(fn (): array => $this->shownTexts->batchesBefore($call)),
+        );
 
-        return [...$this->modelChangeOf($call), new OnDelivery($write, otherwise: new Some($write))];
+        return [...$this->modelChangeOf($call), $write];
     }
 
     /**
@@ -133,7 +135,8 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Keeps the Git branch the agent works on once a tool finished, as that tool may have switched it.
+     * Keeps the Git branch the agent works on once a tool finished, as that tool may have switched it, and lets go of what
+     * the agent wrote right before its reply when the tool sent one.
      *
      * @param  HookCall  $call
      * @return list<RecordAgentBranchCommand>
@@ -141,6 +144,8 @@ final class AgentsRootState extends ActorState
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): array
     {
+        $this->shownTexts->dropReplaced($call);
+
         return $this->branchChangeOf($call);
     }
 
@@ -252,7 +257,7 @@ final class AgentsRootState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The change to the model the driver tells it runs on, for an agent that works outside a container and has another;
+     * The change to the model the driver reports, for an agent that works outside a container and has another;
      * the journal itself chooses the model of an agent in one.
      *
      * @param  HookCall  $call
@@ -263,34 +268,56 @@ final class AgentsRootState extends ActorState
         $agent = Agent::query()->forActorIds([$this->actorId])->option()
             ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer());
 
-        $command = $agent->flatMap(static fn (Agent $agent): Option => $call->reportedModel()
-            ->flatMap(new ($agent->driver::provider())()->modelReportedAs(...))
-            ->filterNot(static fn (DriverModel $model): bool => $model->key() === $agent->model->key())
-            ->map(static fn (DriverModel $model): UpdateAgentCommand => new UpdateAgentCommand(
-                $agent->id,
-                UpdateAgentData::new(model: $model->key()),
-            )));
-
-        return [...$command];
+        return [...$agent->flatMap(self::modelChangeFor(?, $call))];
     }
 
     /**
-     * The change to the Git branch the agent works on, when it tells another one than the journal knows.
+     * The change of the agent to the model its driver reports; none when it reports none or the one it has.
+     *
+     * @param  Agent  $agent
+     * @param  HookCall  $call
+     * @return Option<UpdateAgentCommand>
+     */
+    private static function modelChangeFor(Agent $agent, HookCall $call): Option
+    {
+        return $call->reportedModel()
+            ->flatMap(new ($agent->driver::provider())()->modelReportedAs(...))
+            ->filterNot(static fn (DriverModel $model): bool => $model->key() === $agent->model->key())
+            ->map(self::commandForModel($agent, ?));
+    }
+
+    /**
+     * The command that gives the agent the model.
+     */
+    private static function commandForModel(Agent $agent, DriverModel $model): UpdateAgentCommand
+    {
+        return new UpdateAgentCommand($agent->id, UpdateAgentData::new(model: $model->key()));
+    }
+
+    /**
+     * The change to the Git branch the agent works on, when it is another one than the journal has.
      *
      * @param  HookCall  $call
      * @return list<RecordAgentBranchCommand>
      */
     private function branchChangeOf(HookCall $call): array
     {
-        $command = $call->workingBranch()->flatMap(fn (string $branch): Option => Agent::query()
-            ->forActorIds([$this->actorId])
-            ->option()
+        return [...$call->workingBranch()->flatMap($this->branchChangeTo(...))];
+    }
+
+    /**
+     * The change of the agent to the Git branch; none when it is on it already.
+     *
+     * @param  string  $branch
+     * @return Option<RecordAgentBranchCommand>
+     */
+    private function branchChangeTo(string $branch): Option
+    {
+        return Agent::query()->forActorIds([$this->actorId])->option()
             ->filterNot(static fn (Agent $agent): bool => $agent->isOnBranch($branch))
             ->map(
                 static fn (Agent $agent): RecordAgentBranchCommand => new RecordAgentBranchCommand($agent->id, $branch),
-            ));
-
-        return [...$command];
+            );
     }
 
     /**
