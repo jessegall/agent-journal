@@ -36,6 +36,9 @@ $environment = [
 $application = require $root.'/bootstrap/app.php';
 $application->make(Kernel::class)->bootstrap();
 
+// The framework shows an uncaught error and still ends with 0, so a run that broke off would count as passed.
+restore_exception_handler();
+
 $arguments = array_slice($_SERVER['argv'] ?? [], 1);
 $since = null;
 $base = null;
