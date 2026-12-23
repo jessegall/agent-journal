@@ -146,7 +146,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             ->run([
                 'sh',
                 '-c',
-                'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS,
+                "sh \"\$0\" codex \"\$1\" \"\$2\" & until grep -q signal=stopped {$report}; do sleep 0.1; done",
                 $this->waiterIn($folder, 'codex'),
                 "{$folder}/chat",
                 $folder,

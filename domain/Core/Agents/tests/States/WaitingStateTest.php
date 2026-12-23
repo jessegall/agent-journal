@@ -13,6 +13,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
+use App\Engine\Shell\Models\Process;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
@@ -131,10 +132,12 @@ final class WaitingStateTest extends EngineTestCase
         $this->hookOf($agent, 'Stop');
         $this->dispatch(new RequestProcessReviewCommand($processId));
 
+        $number = Process::query()->findOrFail($processId)->number->get();
+
         Queue::assertPushed(
             ReplyToNotice::class,
             static fn (ReplyToNotice $job): bool => $job->actorId === $agent->actorId()
-                && str_contains($job->notice, $processId)
+                && str_contains($job->notice, "process {$number}")
                 && str_contains($job->notice, 'processes_update'),
         );
         $this->assertSame(1, $this->waitCountOf($agent));
