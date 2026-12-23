@@ -90,6 +90,29 @@ final class ContainerProgramsScriptTest extends EngineTestCase
         $this->assertSame([], $this->records());
     }
 
+    public function test_nothing_a_command_started_in_a_container_stays_whatever_it_is(): void
+    {
+        $agent = "{$this->folder}/claude";
+        $part = (string) Str::ulid();
+
+        // An agent, a command of it, and a program that lost its mark and its parent.
+        File::put($agent, "#!/bin/sh\ntrap '' TERM\n{$this->commandLine}\n");
+        File::chmod($agent, 0755);
+        File::put("{$this->folder}/tests.sh", <<<SH
+            {$agent} &
+            setsid {$this->folder}/bundle/bin/journal-command-executor {$part} {$this->commandLine} &
+            (env -i {$this->commandLine} &)
+            JOURNAL_SEGMENT={$this->segmentId} {$this->commandLine}
+            SH);
+
+        $this->start("docker exec app sh {$this->folder}/tests.sh");
+        $this->awaitCommands($this->commandLine, 4);
+
+        $this->assertTrue($this->stop()->successful());
+        $this->assertSame([], $this->runningCommands($this->commandLine));
+        $this->assertSame([], $this->runningCommands("/bin/sh {$agent}"));
+    }
+
     public function test_what_a_killed_client_left_in_a_container_ends_with_the_stop(): void
     {
         $command = $this->start("docker exec app {$this->commandLine}");

@@ -6,7 +6,8 @@
 END_TRIES=5
 END_PAUSE=0.3
 
-# In a container the programs of every user are looked at, and a program may run in a terminal of its own there.
+# In a container a command reached with docker, all it started is its own: the programs of every user are looked at, and
+# none stays.
 IN_CONTAINER=no
 
 # The programs that stay when a part ends: agents, the scripts that run them, and programs that keep terminals open.
@@ -78,24 +79,31 @@ end_lines() {
 }
 
 # Ends what a part left running after it ended itself, such as a browser in a session of its own, found by the mark the
-# executor gave it, until nothing with the mark is left; 1 when something of it still runs. It ends nothing at all when
-# one of them has to stay.
+# executor gave it, until nothing with the mark is left; 1 when something of it still runs. On the machine of a user it
+# ends nothing at all when one of them has to stay.
 end_leftovers() {
-    local marks processes marked tries
+    local marks processes marked others tries
     tries=0
     while :; do
         # The marks come first, so what started a program is in the list as well.
         marks=$(list_marks)
         processes=$(list_processes)
         [ -n "$(parent_of "$processes" "$$")" ] || return 1
-        marks=$(correct_marks "$marks" "$processes" "$1")
+        [ "$IN_CONTAINER" = yes ] || marks=$(correct_marks "$marks" "$processes" "$1")
         marked=$(marked_with "$marks" "$processes" "$1")
         [ -n "$marked" ] || return 0
-        are_leftovers "$processes" "$marked" || return 0
+        if [ "$IN_CONTAINER" = yes ]; then
+            # shellcheck disable=SC2086
+            marked=$(print_sessions_of $marked)
+            others=
+        else
+            are_leftovers "$processes" "$marked" || return 0
+            others=$(print_ids "$marks")
+        fi
         [ "$tries" -lt "$END_TRIES" ] || return 1
         tries=$((tries + 1))
         # shellcheck disable=SC2046
-        end_programs $(with_children "$processes" "$marked" "$(print_ids "$marks")")
+        end_programs $(with_children "$processes" "$marked" "$others")
     done
 }
 
@@ -108,6 +116,22 @@ tell_leftovers() {
     elif reads_every_mark; then
         echo journal-left=no
     fi
+}
+
+# These processes and all others in their sessions. Docker gives each exec a session of its own, so a program of it is
+# found there also when it was started without the mark. The sessions of the container and of this script stay out.
+print_sessions_of() {
+    local sessions session pid seen
+    sessions=$(LC_ALL=C sed -En 's/^([0-9]+) .*\) [A-Za-z]( [0-9]+){2} ([0-9]+) .*/\1 \3/p' /proc/[0-9]*/stat \
+        2> /dev/null)
+    seen=" 0 $(printf '%s\n' "$sessions" | sed -En "s/^(1|$$) //p" | tr '\n' ' ') "
+    for pid in "$@"; do
+        printf '%s\n' "$pid"
+        session=$(printf '%s\n' "$sessions" | sed -n "s/^$pid //p")
+        case "$seen" in *" ${session:-0} "*) continue ;; esac
+        seen="$seen$session "
+        printf '%s\n' "$sessions" | sed -n "s/ $session\$//p"
+    done
 }
 
 # Whether the marks of all programs can be read. One that ended while nobody asked for its end has no marks any more, and
@@ -199,18 +223,20 @@ print_ids() {
     printf ' %s ' "$(printf '%s\n' "$1" | cut -d ' ' -f 1 | tr '\n' ' ')"
 }
 
-# The processes whose own mark is the part. One that only mentions a mark in its command line is none, and neither is
-# one that became the command of another part since the marks were read.
+# The processes whose own mark is the part. One that became the command of another part since the marks were read is
+# none, and on a Mac, which shows both in one, neither is one that only mentions a mark in its command line.
 #   marked_with <marks> <processes> <part id>
 marked_with() {
-    local marks ids pid
+    local marks ids pid processes=$2
     marks=$(printf '%s\n' "$1" | sed -n "/ $3\$/p")
     [ -n "$marks" ] || return 0
     if [ -d /proc/self ]; then
         # shellcheck disable=SC2046
         marks=$(print_marks $(printf '%s\n' "$marks" | sed 's#^\([0-9]*\) .*#/proc/\1/environ#') | sed -n "/ $3\$/p")
+    else
+        processes=$(printf '%s\n' "$2" | LC_ALL=C grep -Fv JOURNAL_SEGMENT=)
     fi
-    ids=$(print_ids "$(printf '%s\n' "$2" | LC_ALL=C grep -Fv JOURNAL_SEGMENT=)")
+    ids=$(print_ids "$processes")
     for pid in $(printf '%s\n' "$marks" | cut -d ' ' -f 1); do
         [ "$pid" != 1 ] || continue
         case "$ids" in *" $pid "*) printf '%s\n' "$pid" ;; esac
@@ -250,7 +276,6 @@ are_leftovers() {
     for pid in $(ancestors_of "$1" $2); do
         case "$staying" in *" $pid "*) return 1 ;; esac
     done
-    [ "$IN_CONTAINER" = no ] || return 0
     terminal=$(print_terminals "$$")
     # shellcheck disable=SC2086
     for other in $(print_terminals $2); do
