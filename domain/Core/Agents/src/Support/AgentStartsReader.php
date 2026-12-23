@@ -6,7 +6,7 @@ namespace Domain\Core\Agents\Support;
 
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Option;
-use Domain\Core\Agents\Data\AgentStartStepData;
+use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Models\AgentStart;
@@ -59,8 +59,8 @@ final readonly class AgentStartsReader
      */
     private static function lineFor(AgentStart $start): string
     {
-        $steps = $start->steps->values()->all();
+        $steps = $start->steps->items();
 
-        return AgentStartStepData::lineOf($start->status, $steps);
+        return StartProgressData::lineOf($start->status, $steps);
     }
 }

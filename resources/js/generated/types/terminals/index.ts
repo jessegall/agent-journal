@@ -1,5 +1,6 @@
 import { TerminalMenuItemData, MenuNoticeData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageActionData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
+import { TransferChangeData, TransferDirection, TransferStep } from '../projects';
 export type AllowTerminalChatContinuationData = {
 readonly continueCode: string,
 };
@@ -113,4 +114,15 @@ readonly effort: string,
 readonly skipFlag: string,
 readonly branch: string,
 readonly previousRun: string,
+};
+export type TransferChoice = {
+readonly change: TransferChangeData,
+readonly isChosen: boolean,
+};
+export type TransferState = {
+readonly transferId: string,
+readonly direction: TransferDirection,
+readonly step: TransferStep,
+readonly choices: TransferChoice[],
+readonly unsupported: string[],
 };

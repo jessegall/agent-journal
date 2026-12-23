@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Projects\Data\TransferChangeData;
 use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\TransferDirection;
@@ -62,4 +63,26 @@ final class ProjectTransferResource extends JournalResource
         #[RelatedResourceOf(Project::class)]
         public readonly Option $root,
     ) {}
+
+    /**
+     * The changes in the transfer's direction, once a preview exists.
+     *
+     * @return list<TransferChangeData>
+     */
+    public function previewedChanges(): array
+    {
+        return $this->preview
+            ->map(fn (TransferPreviewData $preview): array => $preview->changesToward($this->direction))
+            ->getOrElse([]);
+    }
+
+    /**
+     * The paths the transfer moves with its current choices.
+     *
+     * @return list<string>
+     */
+    public function selectedPaths(): array
+    {
+        return TransferPreviewData::selectedPaths($this->chosenPaths, $this->direction, $this->preview);
+    }
 }

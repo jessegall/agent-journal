@@ -23,7 +23,7 @@ import { useShownStarts } from "../composables/useShownStarts";
 import { useStartShow } from "../composables/useStartShow";
 import { forgetUnsent, keepUnsent, newMessageKey, unsentMessages } from "../outbox";
 import { keepPictures } from "../sentImages";
-import AgentStarts from "@domain/agents/exports/AgentStarts.vue";
+import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
@@ -45,8 +45,14 @@ import {
 } from "@generated/routes/chats/messages";
 import { CAUSE_HEADER, AUTOMATIC } from "@shared/automaticRequests";
 import { useDialog } from "@shared/useDialog";
-import type { AgentStartsData } from "@generated/types/agents";
-import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowPage, DockItemData } from "@generated/types/chat";
+import type {
+    AgentStartsData,
+    ChatAutomationChoicesData,
+    ChatEntryData,
+    ChatReplyData,
+    ChatShowPage,
+    DockItemData,
+} from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the

@@ -20,6 +20,7 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
@@ -229,7 +230,9 @@ final class MessagesState extends ActorState
         $filters = InboxFilters::all()->withMembers()->only($inboxId);
         $inbox = $this->inboxes->findMany($filters)->get($inboxId);
 
-        return $inbox?->memberAccessOf($this->actorId)->isDefined() ?? false;
+        return Option::fromValue($inbox)
+            ->flatMap(fn (InboxContract $record): Option => $record->memberAccessOf($this->actorId))
+            ->isDefined();
     }
 
     /**

@@ -881,12 +881,6 @@ readonly sending: TransferChangeData[],
 readonly getting: TransferChangeData[],
 readonly unsupported: string[],
 };
-export type TransferState = {
-readonly transferId: string,
-readonly direction: TransferDirection,
-readonly step: TransferStep,
-readonly view: TransferViewData,
-};
 export type TransferStep = 'comparing' | 'choosing' | 'moving' | 'completed' | 'failed';
 export type TransferViewData = {
 readonly direction: string,

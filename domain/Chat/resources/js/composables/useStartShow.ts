@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref, shallowRef, watch, type ComputedRef } from "vue";
-import type { AgentStartsData } from "@generated/types/agents";
+import type { AgentStartsData } from "@generated/types/chat";
 
 /** How long each step still to come takes to be drawn once the agent is ready, in milliseconds. */
 const STEP_MS = 600;

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Data;
+namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Data\DriverMarkData;

@@ -17,6 +17,7 @@ use Domain\Chat\Support\AgentUserChat;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxFilters;
@@ -141,7 +142,11 @@ final readonly class BoxAgentMessage
     {
         $filters = InboxFilters::all()->withMembers()->only($inboxId);
 
-        return $this->inboxes->findMany($filters)->get($inboxId)?->memberActorIds() ?? [];
+        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+
+        return Option::fromValue($inbox)
+            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
+            ->getOrElse([]);
     }
 
     /**
@@ -155,7 +160,7 @@ final readonly class BoxAgentMessage
     {
         return ChatMark::query()
             ->messageBoxesOf($inboxId)
-            ->where('actor_id', $agent->actorId())
+            ->forActor($agent)
             ->latest('id')
             ->option()
             ->map(static fn (ChatMark $box): string => $box->inbox_id);

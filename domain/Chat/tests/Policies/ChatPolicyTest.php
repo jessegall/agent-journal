@@ -8,10 +8,10 @@ use App\Engine\Actors\Exceptions\ActorMissing;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Str;
-use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(ChatPolicy::class)]
+#[Tests(ChatPolicy::class)]
 final class ChatPolicyTest extends EngineTestCase
 {
     public function test_nobody_may_view_or_write_a_missing_chat(): void
@@ -28,6 +28,8 @@ final class ChatPolicyTest extends EngineTestCase
             $this->asActor($actor, function () use ($policy, $missing): void {
                 $this->assertFalse($policy->view($missing));
                 $this->assertFalse($policy->write($missing));
+                $this->assertFalse($policy->view(''));
+                $this->assertFalse($policy->write(''));
             });
         }
     }

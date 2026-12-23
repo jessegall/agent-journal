@@ -139,11 +139,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
 
         return TurnDelivery::query()
             ->inInbox($inboxId)
-            ->whereIn('actor_id', $actorIds)
-            ->waiting()
-            ->distinct('actor_id')
-            ->orderBy('actor_id')
-            ->latest('id')
+            ->newestWaitingForActors($actorIds)
             ->get()
             ->mapWithKeys(static fn (TurnDelivery $delivery): array => [
                 $delivery->actor_id => new TurnDeliveryAddress($delivery->id, $delivery->version),
@@ -156,7 +152,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     #[Override]
     public function newestUsableAccountId(string $actorId, AccountProvider $provider): Option
     {
-        return $this->access->newestUsableAccountId($actorId, $provider);
+        $account = $this->access->usableAccounts($actorId, $provider)->first(['id']);
+
+        return Option::fromValue($account?->id);
     }
 
     /**
@@ -165,7 +163,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     #[Override]
     public function accountsFor(string $actorId, AccountProvider $provider): Collection
     {
-        return $this->access->accountsFor($actorId, $provider);
+        return $this->access->usableAccounts($actorId, $provider)->get();
     }
 
     /**

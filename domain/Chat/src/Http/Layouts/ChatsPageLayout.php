@@ -210,7 +210,7 @@ abstract class ChatsPageLayout extends ListPageLayout
      */
     private function isFavorite(InboxContract $chat): bool
     {
-        return $this->favorites[$chat->id] ?? false;
+        return isset($this->favorites[$chat->id]);
     }
 
     /**

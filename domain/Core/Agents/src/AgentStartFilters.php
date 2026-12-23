@@ -32,9 +32,9 @@ final readonly class AgentStartFilters extends ResourceFilters
      */
     public function exceptCauseUnlessStatus(StartCause $cause, AgentStartStatus $status): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->where(
-            static fn (ModelQuery $group): ModelQuery => $group->whereNot('cause', $cause)->orWhere('status', $status),
-        ));
+        return $this->where(
+            static fn (ModelQuery $query): ModelQuery => $query->exceptCauseUnlessStatus($cause, $status),
+        );
     }
 
     /**
@@ -42,14 +42,8 @@ final readonly class AgentStartFilters extends ResourceFilters
      */
     public function overlappingStatuses(AgentStartStatus ...$statuses): self
     {
-        return $this->where(static function (ModelQuery $query) use ($statuses): void {
-            $earliest = (clone $query)->whereIn('status', $statuses)->selectRaw('min(created_at)');
+        $selected = array_values($statuses);
 
-            $query->where(
-                static fn (ModelQuery $group): ModelQuery => $group
-                    ->whereIn('status', $statuses)
-                    ->orWhere('updated_at', '>=', $earliest),
-            );
-        });
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->overlappingStatuses($selected));
     }
 }

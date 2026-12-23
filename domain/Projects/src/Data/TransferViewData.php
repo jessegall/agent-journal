@@ -141,13 +141,11 @@ final class TransferViewData extends JournalData
      */
     private static function choicesOf(ProjectTransferResource $transfer): array
     {
-        $chosen = TransferPreviewData::selectedPaths($transfer->chosenPaths, $transfer->direction, $transfer->preview);
-        $changes = $transfer->preview
-            ->map(static fn (TransferPreviewData $preview): array => $preview->changesToward($transfer->direction))
-            ->getOrElse([]);
+        $chosen = $transfer->selectedPaths();
+
         $choices = [];
 
-        foreach ($changes as $change) {
+        foreach ($transfer->previewedChanges() as $change) {
             $choices[] = TransferChoiceData::of($transfer, $change, in_array($change->path, $chosen, true));
         }
 

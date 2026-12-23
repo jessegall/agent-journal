@@ -26,14 +26,15 @@ final readonly class DeleteTerminalChatHandler extends CommandHandler
         $agent = $this->agents->findMany(AgentFilters::forActors($terminalChat->agent_actor_id))->sole();
         $provider = Account::query()->findOrFail($agent->accountId)->provider;
 
-        $accountId = $this->agents->newestUsableAccountId($agent->actorId, $provider)
-            ->getOrThrow(TerminalChatRefused::accountMissing($provider->label()));
+        $accountId = $this->agents->newestUsableAccountId($agent->actorId, $provider);
+        $refusal = TerminalChatRefused::accountMissing($provider->label());
+        $id = $accountId->getOrThrow($refusal);
 
         $terminalChat->delete();
 
         $this->agents->switchAccount(
             $agent->id,
-            $accountId,
+            $id,
             model: $agent->model->key(),
             effort: $agent->effort->key(),
             isHandover: true,

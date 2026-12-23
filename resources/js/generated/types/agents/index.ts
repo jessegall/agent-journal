@@ -265,21 +265,6 @@ selectedKey: string | null,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
-export type AgentStartData = {
-readonly id: string,
-readonly name: string,
-readonly mark: DriverMarkData,
-readonly status: AgentStartStatus,
-readonly secondsRunning: number,
-readonly line: string,
-readonly steps: AgentStartStepData[],
-readonly failure: AgentStartFailureData | null,
-};
-export type AgentStartFailureData = {
-readonly reason: string,
-readonly output: string | null,
-readonly actions: PageActionData[],
-};
 export type AgentStartResource = {
 readonly id: string,
 readonly actorId: string,
@@ -292,18 +277,6 @@ readonly createdAt: string,
 readonly updatedAt: string,
 };
 export type AgentStartStatus = 'running' | 'finished' | 'failed';
-export type AgentStartStepData = {
-readonly key: string,
-readonly label: string,
-readonly status: StartStepStatus,
-readonly secondsRunning: number | null,
-readonly duration: string | null,
-};
-export type AgentStartsData = {
-readonly title: string,
-readonly description: string | null,
-readonly starts: AgentStartData[],
-};
 export type AgentStatus = {
 readonly actorId: string,
 readonly owesReply: boolean,
@@ -521,6 +494,10 @@ export type TextNotice = {
 readonly agentActorId: string,
 readonly inboxId: string,
 readonly notice: string,
+};
+export type TurnDeliveryAddress = {
+readonly id: string,
+readonly version: number,
 };
 export type TurnDeliveryResource = {
 readonly id: string,

@@ -1,5 +1,5 @@
-import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageComponentData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CreationFieldData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
-import { AgentStartsData, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
+import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, PageComponentData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CreationFieldData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 import { Limit, TriggerType, RepeatData } from '../automation';
 export type AgentAccountChoiceData = {
 readonly id: string,
@@ -55,6 +55,33 @@ agentMenu: ChatAgentMenuData | null,
 conversation: ChatConversationData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type AgentStartData = {
+readonly id: string,
+readonly name: string,
+readonly mark: DriverMarkData,
+readonly status: AgentStartStatus,
+readonly secondsRunning: number,
+readonly line: string,
+readonly steps: AgentStartStepData[],
+readonly failure: AgentStartFailureData | null,
+};
+export type AgentStartFailureData = {
+readonly reason: string,
+readonly output: string | null,
+readonly actions: PageActionData[],
+};
+export type AgentStartStepData = {
+readonly key: string,
+readonly label: string,
+readonly status: StartStepStatus,
+readonly secondsRunning: number | null,
+readonly duration: string | null,
+};
+export type AgentStartsData = {
+readonly title: string,
+readonly description: string | null,
+readonly starts: AgentStartData[],
 };
 export type AutomateMessageMenuActionData = {
 readonly phrase: string,

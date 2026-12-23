@@ -95,9 +95,16 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function memberActorIds(string $inboxId): array
     {
-        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        if (Option::fromValue(trim($inboxId))->isEmpty()) {
+            return [];
+        }
 
-        return $this->findMany($filters)->get($inboxId)?->memberActorIds() ?? [];
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $inbox = $this->findMany($filters)->get($inboxId);
+
+        return Option::fromValue($inbox)
+            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
+            ->getOrElse([]);
     }
 
     /**

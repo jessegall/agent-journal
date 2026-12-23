@@ -40,27 +40,13 @@ final readonly class AgentAccountAccess
     }
 
     /**
-     * The newest account the actor may use with the provider. None when no account is available.
-     *
-     * @param  string  $actorId
-     * @param  AccountProvider  $provider
-     * @return Option<string>
-     */
-    public function newestUsableAccountId(string $actorId, AccountProvider $provider): Option
-    {
-        $account = $this->usableAccounts($actorId, $provider)->first(['id']);
-
-        return Option::fromValue($account?->id);
-    }
-
-    /**
      * Accounts the actor may use with the provider, newest first.
      *
      * @param  string  $actorId
      * @param  AccountProvider  $provider
      * @return ModelQuery<Account>
      */
-    private function usableAccounts(string $actorId, AccountProvider $provider): ModelQuery
+    public function usableAccounts(string $actorId, AccountProvider $provider): ModelQuery
     {
         $accounts = Account::query()->heldFor($provider)->newestFirst();
 
@@ -69,7 +55,7 @@ final readonly class AgentAccountAccess
 
             return $accounts->where(static fn (Builder $usable) => $usable
                 ->where('id', $agent->account_id)
-                ->orWhere(static fn (Builder $shared) => $shared->allowedFor(...$userIds)));
+                ->orWhere->allowedFor(...$userIds));
         }
 
         return $accounts->allowedFor($actorId);
@@ -146,7 +132,9 @@ final readonly class AgentAccountAccess
         }
 
         foreach ($agent->parent_id as $parentId) {
-            return $this->userIdsOf(Agent::query()->findOrFail($parentId));
+            $parent = Agent::query()->findOrFail($parentId);
+
+            return $this->userIdsOf($parent);
         }
 
         return [];

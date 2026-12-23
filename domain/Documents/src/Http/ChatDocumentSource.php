@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
@@ -15,6 +16,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -67,7 +69,10 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     private function agentsIn(string $inboxId): Collection
     {
         $filters = InboxFilters::all()->withMembers()->only($inboxId);
-        $memberIds = $this->inboxes->findMany($filters)->get($inboxId)?->memberActorIds() ?? [];
+        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+        $memberIds = Option::fromValue($inbox)
+            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
+            ->getOrElse([]);
 
         $subject = InboxSubject::of($inboxId);
         $agents = $this->agents->findMany(AgentFilters::forActors($memberIds));

@@ -139,7 +139,11 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
     public function checkoutSourceOf(string $projectId, string $checkoutId): Option
     {
         return Project::findById($projectId)
-            ->flatMap(static fn (Project $project): Option => $project->checkouts()->whereKey($checkoutId)->option())
+            ->flatMap(static function (Project $project) use ($checkoutId): Option {
+                $checkout = $project->getCheckouts([$checkoutId])->first();
+
+                return Option::fromValue($checkout);
+            })
             ->map(fn (ProjectCheckout $checkout): MountSource => $this->folderSources->sourceOf(
                 $checkout->storage->asResource(),
             ));

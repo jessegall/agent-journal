@@ -43,6 +43,15 @@ readonly openedAt: string,
 readonly access: InboxAccess,
 readonly root: InboxResource | null,
 };
+export type InboxMemberRow = {
+readonly id: string,
+readonly inbox_id: string,
+readonly actor_id: string,
+readonly created_at: string,
+readonly is_hidden: boolean,
+readonly opened_at: string,
+readonly access: string,
+};
 export type InboxReaderData = {
 readonly title: string,
 readonly icon?: Icon,

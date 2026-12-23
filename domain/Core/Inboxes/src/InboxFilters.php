@@ -9,7 +9,6 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Models\Inbox;
-use Illuminate\Database\Query\Expression;
 
 /**
  * Which inboxes to read, and which facts come with them.
@@ -88,8 +87,10 @@ final readonly class InboxFilters extends ResourceFilters
      */
     public function prioritizingIds(array $ids): self
     {
+        $encodedIds = json_encode($ids, JSON_THROW_ON_ERROR);
+
         return $this->inOrder(
-            static fn (ModelQuery $query): ModelQuery => $query->prioritizingIds($ids)->newestFirst(),
+            static fn (ModelQuery $query): ModelQuery => $query->prioritizingIds($encodedIds)->newestFirst(),
         );
     }
 
@@ -127,13 +128,7 @@ final readonly class InboxFilters extends ResourceFilters
      */
     public function withMembers(): self
     {
-        $members = new Expression(
-            "coalesce(jsonb_agg(to_jsonb(inbox_members) order by inbox_members.id), '[]'::jsonb)",
-        );
-
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query
-            ->withAggregate('members as selected_members', $members)
-            ->withCasts(['selected_members' => 'array']));
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withSelectedMembers());
     }
 
     /**

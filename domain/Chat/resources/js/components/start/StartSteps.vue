@@ -3,7 +3,8 @@ import { useNow } from "@vueuse/core";
 import { ref, watch } from "vue";
 import StepMark from "@components/feedback/StepMark.vue";
 import { translate } from "@shared/translate";
-import type { AgentStartStepData, StartStepStatus } from "@generated/types/agents";
+import type { StartStepStatus } from "@generated/types/agents";
+import type { AgentStartStepData } from "@generated/types/chat";
 
 /**
  * The steps of an agent's start under each other, the one that runs with how many minutes it runs already.

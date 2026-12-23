@@ -11,6 +11,10 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Data\AgentStartData;
+use Domain\Chat\Data\AgentStartFailureData;
+use Domain\Chat\Data\AgentStartsData;
+use Domain\Chat\Data\AgentStartStepData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\AgentStartFilters;
@@ -18,10 +22,6 @@ use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\AddAccountDialogData;
-use Domain\Core\Agents\Data\AgentStartData;
-use Domain\Core\Agents\Data\AgentStartFailureData;
-use Domain\Core\Agents\Data\AgentStartsData;
-use Domain\Core\Agents\Data\AgentStartStepData;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Dto\TurnDeliveryAddress;
@@ -55,16 +55,17 @@ final readonly class AgentStartsDataResolver implements PageResolver
         $filters = AgentStartFilters::inInbox($inboxId)
             ->exceptCauseUnlessStatus(StartCause::Again, AgentStartStatus::Failed)
             ->overlappingStatuses(AgentStartStatus::Running, AgentStartStatus::Failed);
-        $starts = new Collection($this->agents->findAgentStarts($filters));
+        $starts = $this->agents->findAgentStarts($filters);
 
-        if ($starts->isEmpty()) {
+        if ($starts === []) {
             return new None();
         }
 
-        $actors = $starts->pluck('actorId')->all();
+        $actors = array_map(static fn (AgentStartResource $start): string => $start->actorId, $starts);
         $agentFilters = AgentFilters::forActors($actors);
         $agents = $this->agents->findMany($agentFilters)->keyBy('actorId');
-        $known = $starts->filter(static fn (AgentStartResource $start): bool => $agents->has($start->actorId));
+        $known = new Collection($starts)
+            ->filter(static fn (AgentStartResource $start): bool => $agents->has($start->actorId));
 
         if ($known->isEmpty()) {
             return new None();
@@ -76,8 +77,8 @@ final readonly class AgentStartsDataResolver implements PageResolver
         $data = $known->map(fn (AgentStartResource $start): AgentStartData => $this->dataOf(
             $start,
             $agents[$start->actorId],
-            Option::fromValue($waiting->get($start->actorId)),
             $isAlone,
+            Option::fromValue($waiting->get($start->actorId)),
         ));
 
         $first = $known->firstOrFail();
@@ -85,7 +86,13 @@ final readonly class AgentStartsDataResolver implements PageResolver
         $title = self::titleOf($first, $name, $known->count(), $failed->count());
         $description = self::descriptionOf($known, $name);
 
-        return new Some(new AgentStartsData($title, $description, $data->values()->all()));
+        $banner = AgentStartsData::from([
+            'title' => $title,
+            'description' => $description,
+            'starts' => $data->values()->all(),
+        ]);
+
+        return new Some($banner);
     }
 
     /**
@@ -93,18 +100,18 @@ final readonly class AgentStartsDataResolver implements PageResolver
      *
      * @param  AgentStartResource  $start
      * @param  AgentContract  $agent
-     * @param  Option<TurnDeliveryAddress>  $waiting
      * @param  bool  $isAlone
+     * @param  Option<TurnDeliveryAddress>  $waiting
      * @return AgentStartData
      */
     private function dataOf(
         AgentStartResource $start,
         AgentContract $agent,
-        Option $waiting,
         bool $isAlone,
+        Option $waiting = new None(),
     ): AgentStartData {
         $steps = array_map(AgentStartStepData::fromProgress(?, $agent->name), $start->steps);
-        $failure = $start->failure->map(self::failureOf(?, $agent, $waiting, $isAlone));
+        $failure = $start->failure->map(self::failureOf(?, $agent, $isAlone, $waiting));
 
         return AgentStartData::from([
             'id' => $start->id,
@@ -112,7 +119,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
             'mark' => $this->drivers->markOf($agent->driver),
             'status' => $start->status,
             'secondsRunning' => (int) $start->createdAt->diffInSeconds(),
-            'line' => AgentStartStepData::lineOf($start->status, $start->steps),
+            'line' => StartProgressData::lineOf($start->status, $start->steps),
             'steps' => $steps,
             'failure' => $failure,
         ]);
@@ -123,37 +130,35 @@ final readonly class AgentStartsDataResolver implements PageResolver
      *
      * @param  StartFailureData  $failure
      * @param  AgentContract  $agent
-     * @param  Option<TurnDeliveryAddress>  $waiting
      * @param  bool  $isAlone
+     * @param  Option<TurnDeliveryAddress>  $waiting
      * @return AgentStartFailureData
      */
     private static function failureOf(
         StartFailureData $failure,
         AgentContract $agent,
-        Option $waiting,
         bool $isAlone,
+        Option $waiting = new None(),
     ): AgentStartFailureData {
         $label = $isAlone
             ? __('agents.starts.try_again')
             : __('agents.starts.try_again_with', ['name' => $agent->name]);
 
-        $tryAgain = $waiting->map(static fn (TurnDeliveryAddress $delivery): PageActionData => PageActionData::ofCommand(
-            $label,
-            ResumeTurnDeliveryCommand::class,
-            $delivery->id,
-            ['version' => $delivery->version],
-        ));
+        $tryAgain = $waiting->map(
+            static fn (TurnDeliveryAddress $delivery): PageActionData => PageActionData::ofCommand(
+                $label,
+                ResumeTurnDeliveryCommand::class,
+                $delivery->id,
+                ['version' => $delivery->version],
+            ),
+        );
 
         $signIn = Option::when(
             $failure->isSignInNeeded,
             static fn (): PageActionData => AddAccountDialogData::signInAgainAction($agent->accountId),
         );
 
-        return AgentStartFailureData::from([
-            'reason' => $failure->reason,
-            'output' => $failure->output,
-            'actions' => [...$signIn, ...$tryAgain],
-        ]);
+        return AgentStartFailureData::forStart($failure, [...$signIn, ...$tryAgain]);
     }
 
     /**
@@ -208,7 +213,9 @@ final readonly class AgentStartsDataResolver implements PageResolver
             ]));
         }
 
-        $isUpdate = $starts->every(static fn (AgentStartResource $start): bool => $start->cause->is(StartCause::Update));
+        $isUpdate = $starts->every(
+            static fn (AgentStartResource $start): bool => $start->cause->is(StartCause::Update),
+        );
 
         if ($starts->count() > 1) {
             $key = $isUpdate ? 'agents.starts.description.several_updated' : 'agents.starts.description.several';

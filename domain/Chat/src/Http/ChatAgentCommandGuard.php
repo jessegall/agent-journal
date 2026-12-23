@@ -58,9 +58,15 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
             return false;
         }
 
-        return $agents->every(fn (AgentContract $agent): bool => $this->userChat->of($agent)
-            ->map(fn (string $chatId): bool => $this->mayChange($chatId, $user))
-            ->getOrElse(true));
+        return $agents->every($this->mayChangeAgent(?, $user));
+    }
+
+    /**
+     * Whether the user may change the agent in the chat it uses with a user.
+     */
+    private function mayChangeAgent(AgentContract $agent, Actor $user): bool
+    {
+        return $this->userChat->of($agent)->map($this->mayChange(?, $user))->getOrElse(true);
     }
 
     /**
@@ -88,8 +94,8 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
         }
 
         $memberIds = $chat->memberActorIds();
-        $agents = AgentFilters::forActors($memberIds);
+        $agentsFilters = AgentFilters::forActors($memberIds);
 
-        return $this->agents->findMany($agents)->count() === count($memberIds);
+        return $this->agents->findMany($agentsFilters)->count() === count($memberIds);
     }
 }

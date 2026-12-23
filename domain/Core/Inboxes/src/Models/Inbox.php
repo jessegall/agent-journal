@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Models;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\JournalActorType;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\ModelQuery;
@@ -33,6 +34,7 @@ use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\Data\InboxActionsData;
 use Domain\Core\Inboxes\Data\InboxListItemData;
+use Domain\Core\Inboxes\Data\InboxMemberRow;
 use Domain\Core\Inboxes\Data\InboxReaderData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
@@ -57,6 +59,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -83,6 +86,7 @@ use Override;
  * @property-read Collection<int, Upload> $uploads
  * @property-read int|null $uploads_count
  * @property-read int $unread_count
+ * @property-read DataCollection<int, InboxMemberRow> $selected_members
  *
  * @method static \App\Engine\Domains\ModelQuery<static> archived()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -96,12 +100,13 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> notArchived()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyBetween(\App\Engine\Actors\Contracts\Actor $actor, \App\Engine\Actors\Contracts\Actor $other)
  * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(list<string> $actorIds)
- * @method static \App\Engine\Domains\ModelQuery<static> prioritizingIds(list<string> $ids)
+ * @method static \App\Engine\Domains\ModelQuery<static> prioritizingIds(string $encodedIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withAnyMember(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withSelectedMembers()
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUserMember()
  * @method static \App\Engine\Domains\ModelQuery<static> withWriter(\App\Engine\Actors\Contracts\Actor $actor)
@@ -144,6 +149,10 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
 
     /**
      * A new inbox with no members yet.
+     *
+     * @param  CreateInboxData  $data
+     * @param  Option<string>  $ownerId
+     * @return self
      */
     public static function create(CreateInboxData $data, Option $ownerId): self
     {
@@ -218,8 +227,10 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function delete(): bool
     {
         $inboxId = $this->id;
+        $paths = $this->uploads()->pluck('stored_path')->all();
+        $storedPaths = array_map(strval(...), array_values($paths));
 
-        Upload::deleteFilesOnceUnused($this->uploads()->pluck('stored_path')->all());
+        Upload::deleteFilesOnceUnused($storedPaths);
 
         $deleted = (bool) parent::delete();
 
@@ -393,15 +404,6 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         return new Some($this->getMessage($messageId));
     }
 
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->visibleTo($viewer);
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -545,7 +547,8 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function asResource(): InboxResource
     {
         if ($this->hasAttribute('selected_members')) {
-            $members = $this->members()->getQuery()->hydrate($this->getAttribute('selected_members'));
+            $members = $this->members()->getQuery()->hydrate($this->selected_members->toArray());
+
             $this->setRelation('members', $members);
         }
 
@@ -805,14 +808,38 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      * Orders the inboxes with the given ids first.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string  $encodedIds  inbox ids in a JSON array
      */
     #[Scope]
-    protected function prioritizingIds(Builder $query, array $ids): void
+    protected function prioritizingIds(Builder $query, string $encodedIds): void
     {
-        $encoded = json_encode($ids, JSON_THROW_ON_ERROR);
+        $query->orderByRaw('(inboxes.id in (select jsonb_array_elements_text(?::jsonb))) desc', [$encodedIds]);
+    }
 
-        $query->orderByRaw('(inboxes.id in (select jsonb_array_elements_text(?::jsonb))) desc', [$encoded]);
+    /**
+     * Selects all members of each inbox returned by the query.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withSelectedMembers(Builder $query): void
+    {
+        $members = Relation::noConstraints($this->members(...))->getQuery()
+            ->whereColumn('inbox_members.inbox_id', 'inboxes.id')
+            ->selectRaw("coalesce(jsonb_agg(to_jsonb(inbox_members) order by inbox_members.id), '[]'::jsonb)");
+
+        $query->addSelect(['selected_members' => $members])->withCasts([
+            'selected_members' => DataCollection::asCast(InboxMemberRow::class),
+        ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->visibleTo($viewer);
     }
 
     /**

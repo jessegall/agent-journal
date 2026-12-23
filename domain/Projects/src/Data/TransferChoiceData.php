@@ -7,7 +7,6 @@ namespace Domain\Projects\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
-use Domain\Projects\Enums\TransferChangeType;
 use Domain\Projects\Resources\ProjectTransferResource;
 use Illuminate\Support\Number;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -34,24 +33,11 @@ final class TransferChoiceData extends JournalData
     {
         return self::from([
             'path' => $change->path,
-            'change' => self::changeLabelOf($change->type),
+            'change' => $change->type->label(),
             'size' => Number::fileSize($change->bytes),
             'isChosen' => $isChosen,
             'choiceAction' => self::choiceActionOf($transfer, $change->path, $isChosen),
         ]);
-    }
-
-    /**
-     * What happens to the file, in words.
-     */
-    private static function changeLabelOf(TransferChangeType $type): string
-    {
-        return match ($type) {
-            TransferChangeType::Added => __('projects.transfer_dialog.change.added'),
-            TransferChangeType::Changed => __('projects.transfer_dialog.change.changed'),
-            TransferChangeType::ChangedOnBothSides => __('projects.transfer_dialog.change.changed_on_both_sides'),
-            TransferChangeType::Deleted => __('projects.transfer_dialog.change.deleted'),
-        };
     }
 
     /**

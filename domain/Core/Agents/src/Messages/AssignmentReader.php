@@ -85,7 +85,10 @@ final readonly class AssignmentReader
         $agentIds = [$assignment->parentActorId, $assignment->childActorId];
 
         $filters = InboxFilters::all()->withMembers()->only($assignment->inboxId);
-        $memberIds = $this->inboxes->findMany($filters)->get($assignment->inboxId)?->memberActorIds() ?? [];
+        $inbox = $this->inboxes->findMany($filters)->get($assignment->inboxId);
+        $memberIds = Option::fromValue($inbox)
+            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
+            ->getOrElse([]);
 
         return array_diff($agentIds, $memberIds) === [];
     }

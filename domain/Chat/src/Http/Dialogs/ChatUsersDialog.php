@@ -7,6 +7,7 @@ namespace Domain\Chat\Http\Dialogs;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Bus\Command;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderChoiceData;
@@ -76,16 +77,20 @@ final readonly class ChatUsersDialog implements PageDialog
             ! $isMember,
         )];
 
+        $command = $isMember ? ChangeInboxAccessCommand::class : AddInboxMemberCommand::class;
+
         foreach ([InboxAccess::Read, InboxAccess::Full] as $access) {
+            $isCurrent = $currentAccess->select($access)->isDefined();
+
             $choices[] = self::choiceOf(
                 $access->label(),
-                $isMember ? ChangeInboxAccessCommand::class : AddInboxMemberCommand::class,
+                $command,
                 $chat->id,
                 [
                     'member' => $userId,
                     'access' => $access->value,
                 ],
-                $currentAccess->select($access)->isDefined(),
+                $isCurrent,
             );
         }
 
@@ -99,7 +104,7 @@ final readonly class ChatUsersDialog implements PageDialog
      * One choice of what a user may do.
      *
      * @param  string  $label
-     * @param  class-string  $command
+     * @param  class-string<Command>  $command
      * @param  string  $chatId
      * @param  array<string, string>  $values
      * @param  bool  $isCurrent
