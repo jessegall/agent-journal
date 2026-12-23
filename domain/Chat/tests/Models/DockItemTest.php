@@ -13,7 +13,9 @@ use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
 
@@ -22,6 +24,12 @@ final class DockItemTest extends EngineTestCase
 {
     use PrunesRecords;
     use SeedsDockItems;
+
+    /**
+     * The migration that closes the open cards of commands that are gone.
+     */
+    private const string CLOSES_DEAD_CARDS =
+        'domain/Chat/database/migrations/2027_01_08_200000_close_the_dock_cards_of_processes_that_are_gone.php';
 
     public function test_a_process_stays_docked_when_its_record_type_changes_on_upgrade(): void
     {
@@ -59,6 +67,25 @@ final class DockItemTest extends EngineTestCase
             [$task->id, $cardIds[0], $cardIds[3]],
             DockItem::query()->pluck('id')->all(),
         );
+    }
+
+    #[WritesRecords('a command deleted without a word, as they were before the pruner named them')]
+    public function test_an_upgrade_closes_the_cards_of_commands_that_are_gone_alone(): void
+    {
+        $chatId = $this->dockChat();
+        $task = $this->dockTask($chatId);
+        $goneId = $this->dockCommand($chatId, 'gone');
+        $keptId = $this->dockCommand($chatId, 'kept');
+        $goneRecord = DockItem::query()->findOrFail($goneId)->record;
+
+        DB::table('processes')->where('id', RecordReference::fromText($goneRecord)->id)->delete();
+
+        $migration = require base_path(self::CLOSES_DEAD_CARDS);
+        $migration->up();
+
+        $openIds = DockItem::query()->openIn($chatId)->pluck('id')->all();
+
+        $this->assertEqualsCanonicalizing([$task->id, $keptId], $openIds);
     }
 
     /**
