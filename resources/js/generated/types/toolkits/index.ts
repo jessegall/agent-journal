@@ -1,4 +1,4 @@
-import { PageActionData, ReaderStateData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, CreationFormData, Icon, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
+import { PageActionData, ReaderStateData, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, RecordReaderData, CreationFormData, Icon, IconStatus, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData } from '../core';
 export type ArchiveDialog = {
 archive: ToolkitArchiveFormData,
 };
@@ -208,6 +208,7 @@ readonly updateHref: string,
 readonly buildHref: string,
 readonly saveToolHref: string,
 readonly testToolHref: string,
+readonly contextMenu: MenuReferenceData,
 readonly failure: string | null,
 readonly retryHref: string | null,
 readonly failedTool: CustomToolData | null,
@@ -558,6 +559,12 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type ToolkitGroup = 'languages' | 'databases' | 'cloud' | 'build' | 'containers' | 'custom';
+export type ToolkitImageActionsData = {
+readonly actions: PageActionData[],
+readonly primaryActions: PageActionData[],
+readonly forms: CreationFormData[],
+readonly delete: PageActionData | null,
+};
 export type ToolkitImageResource = {
 readonly id: string,
 readonly name: string,

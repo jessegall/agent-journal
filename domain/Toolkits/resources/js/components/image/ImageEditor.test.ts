@@ -40,6 +40,7 @@ function imageWith(change: Partial<ImagePageData>): ImagePageData {
         buildHref: "/build",
         saveToolHref: "/save",
         testToolHref: "/test",
+        contextMenu: { mark: "record:toolkit_image:1" },
         failure: null,
         retryHref: null,
         failedTool: null,

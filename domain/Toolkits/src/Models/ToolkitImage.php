@@ -12,14 +12,18 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Toolkits\Data\CreateToolkitImageData;
+use Domain\Toolkits\Data\ToolkitImageActionsData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Data\UpdateToolkitImageData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitImageCreated;
+use Domain\Toolkits\Events\ToolkitImageDeleted;
 use Domain\Toolkits\Events\ToolkitImageEvent;
 use Domain\Toolkits\Events\ToolkitImageUpdated;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -66,7 +70,7 @@ use Override;
  */
 #[Table('toolkit_images')]
 #[ReloadSignal(ToolkitImageEvent::class, ToolkitBuildEvent::class)]
-final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedRecord
+final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord
 {
     /**
      * @var array<string, int|string>
@@ -207,6 +211,19 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new ToolkitImageDeleted($this->id));
+
+        return $deleted;
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -280,6 +297,15 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
             'icon' => Icon::Layers,
             'href' => route('toolkits.images.show', $this->id),
         ]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return ToolkitImageActionsData::from($this);
     }
 
     /**

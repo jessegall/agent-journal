@@ -9,6 +9,7 @@ use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderStateData;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Toolkits\Data\CustomToolData;
 use Domain\Toolkits\Data\ImagePageData;
 use Domain\Toolkits\Data\ImageTestData;
@@ -30,6 +31,7 @@ final class ImagePageDataBuilding extends ValueBuilding
         'buildHref',
         'saveToolHref',
         'testToolHref',
+        'contextMenu',
     ];
 
     /**
@@ -184,6 +186,17 @@ final class ImagePageDataBuilding extends ValueBuilding
     public function testToolHref(string $testToolHref): self
     {
         return $this->with('testToolHref', $testToolHref);
+    }
+
+    /**
+     * The builder with the context menu set.
+     *
+     * @param  MenuReferenceData  $contextMenu
+     * @return self
+     */
+    public function contextMenu(MenuReferenceData $contextMenu): self
+    {
+        return $this->with('contextMenu', $contextMenu);
     }
 
     /**

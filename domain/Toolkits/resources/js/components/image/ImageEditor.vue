@@ -5,6 +5,7 @@ import IconButton from "@components/button/IconButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import StateBadge from "@components/feedback/StateBadge.vue";
+import ItemMenuButton from "/list/ItemMenuButton.vue";
 import QuietField from "@components/form/QuietField.vue";
 import SearchField from "@components/form/SearchField.vue";
 import Icon from "@components/icon/Icon.vue";
@@ -128,6 +129,7 @@ function editFailedTool(): void {
                             />
                         </div>
                         <StateBadge :label="image.state.label" :tone="image.state.tone" />
+                        <ItemMenuButton :mark="image.contextMenu.mark" :subject="image.name" />
                     </div>
                     <p class="text-small text-text-3">{{ image.facts }}</p>
                     <p class="text-small text-text-2" data-image-used-by>

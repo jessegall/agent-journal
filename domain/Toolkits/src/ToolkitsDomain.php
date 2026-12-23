@@ -18,6 +18,7 @@ use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
+use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
 use Domain\Toolkits\Commands\ImportToolkitArchive\ImportToolkitArchiveCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
 use Domain\Toolkits\Commands\RecordArchiveFindings\RecordArchiveFindingsCommand;
@@ -45,19 +46,24 @@ use Domain\Toolkits\Mcp\Tools\BuildToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\CopyToolkitTool;
 use Domain\Toolkits\Mcp\Tools\CreateToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\CreateToolkitTool;
+use Domain\Toolkits\Mcp\Tools\DeleteToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\IndexToolkitImagesTool;
 use Domain\Toolkits\Mcp\Tools\IndexToolkitsTool;
 use Domain\Toolkits\Mcp\Tools\RetryToolkitBuildTool;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitTool;
 use Domain\Toolkits\Models\ToolkitEntry;
+use Domain\Toolkits\Models\ToolkitImage;
 use Override;
 
 /**
  * Toolkits: the command-line programs agents run, from a catalogue of kits and tools, and the images built with them.
  */
 #[Registers(
-    models: ['toolkit' => ToolkitEntry::class],
+    models: [
+        'toolkit' => ToolkitEntry::class,
+        'toolkit_image' => ToolkitImage::class,
+    ],
     commands: [
         CreateToolkitEntryCommand::class,
         UpdateToolkitEntryCommand::class,
@@ -74,6 +80,7 @@ use Override;
         RecordToolkitAttemptCommand::class,
         CreateToolkitImageCommand::class,
         UpdateToolkitImageCommand::class,
+        DeleteToolkitImageCommand::class,
         BuildToolkitImageCommand::class,
         SaveCustomToolCommand::class,
         TestCustomToolCommand::class,
@@ -88,6 +95,7 @@ use Override;
         IndexToolkitImagesTool::class,
         CreateToolkitImageTool::class,
         UpdateToolkitImageTool::class,
+        DeleteToolkitImageTool::class,
         BuildToolkitImageTool::class,
     ],
     pages: [

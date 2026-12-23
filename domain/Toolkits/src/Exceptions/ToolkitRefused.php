@@ -66,6 +66,20 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to delete an image profiles still pick, naming them.
+     *
+     * @param  list<string>  $users
+     * @return self
+     */
+    public static function imageInUse(array $users): self
+    {
+        $names = implode(', ', $users);
+        $text = trans_choice('toolkits.refused.image_in_use', count($users), ['names' => $names]);
+
+        return new self('toolkit.image_in_use', $text);
+    }
+
+    /**
      * Refuses a new entry under a key that is taken, also by an archived entry.
      */
     public static function keyTaken(string $key): self

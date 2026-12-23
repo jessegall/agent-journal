@@ -58,7 +58,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('list/Index')
             ->where('frame.title', __('toolkits.title'))
-            ->has('results.items', 21)
+            ->has('results.items', 22)
             ->where('results.items', $this->hasLines([
                 'Python' => 'python, python3, pip, pip3',
                 'Search' => 'rg, fd',
@@ -230,7 +230,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
         $data = $this->servedArchive($this->zipOf(['duckdb' => $this->program('linux/arm64')]));
 
         $this->get(route('toolkits.index'))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('frame.actions.secondary.0.label', __('toolkits.actions.archive'))
+            ->where('frame.actions.secondary.1.label', __('toolkits.actions.archive'))
             ->missing('dialog'));
 
         $this->post(
