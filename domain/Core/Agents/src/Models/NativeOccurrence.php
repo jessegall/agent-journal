@@ -94,13 +94,12 @@ final class NativeOccurrence extends ChildModel
     // ----------[ Mutations ]----------
 
     /**
-     * Takes a later report of the child: a stop from the run it started in, or a new start in the same session after
-     * it ended. A repeated, older or unproved report changes nothing.
+     * Applies a later stop or start and reports whether it was accepted.
      */
-    public function recordReport(Agent $child, DriverRun $run, OccurrenceChange $change): void
+    public function recordReport(Agent $child, DriverRun $run, OccurrenceChange $change): bool
     {
         if (! $this->isAccepted($run, $change)) {
-            return;
+            return false;
         }
 
         $this->fillFromData($change);
@@ -108,6 +107,8 @@ final class NativeOccurrence extends ChildModel
         $this->save();
 
         $this->raiseChange($child);
+
+        return true;
     }
 
     /**

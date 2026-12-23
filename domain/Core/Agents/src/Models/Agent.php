@@ -224,7 +224,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     #[Override]
     public function newCollection(array $models = []): Collection
     {
-        return parent::newCollection($models)->withRelationshipAutoloading();
+        return new Collection($models)->withRelationshipAutoloading();
     }
 
     // ----------[ Constructors ]----------
@@ -372,19 +372,29 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Records a later report of the native child.
+     * The native occurrence after accepting a later report, or none for a report that changed nothing.
+     *
+     * @param  DriverRun  $run
+     * @param  OccurrenceChange  $data
+     * @return Option<NativeOccurrence>
      */
-    public function recordNativeReport(DriverRun $run, OccurrenceChange $data): void
+    public function recordNativeReport(DriverRun $run, OccurrenceChange $data): Option
     {
-        $this->getNativeOccurrence()->recordReport($this, $run, $data);
+        $occurrence = $this->getNativeOccurrence();
+        $accepted = $occurrence->recordReport($this, $run, $data);
+
+        return Option::when($accepted, $occurrence);
     }
 
     /**
      * Marks the native child interrupted, as its host's run ended first.
      */
-    public function interruptNativeOccurrence(): void
+    public function interruptNativeOccurrence(): NativeOccurrence
     {
-        $this->getNativeOccurrence()->interrupt($this);
+        $occurrence = $this->getNativeOccurrence();
+        $occurrence->interrupt($this);
+
+        return $occurrence;
     }
 
     /**

@@ -6,13 +6,13 @@ namespace Domain\Core\Agents\Tests\Listeners;
 
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Core\Agents\Enums\SubagentMessageType;
-use Domain\Core\Agents\Listeners\RecordNativeSubagentTurn;
+use Domain\Core\Agents\Jobs\RecordNativeSubagentTurn;
 use Domain\Core\Agents\Models\SubagentMessage;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
-use Tests\Support\Attributes\ListenerTest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RecordNativeSubagentTurn::class)]
+#[CoversClass(RecordNativeSubagentTurn::class)]
 final class RecordNativeSubagentTurnTest extends EngineTestCase
 {
     use RecordsNativeChildren;
