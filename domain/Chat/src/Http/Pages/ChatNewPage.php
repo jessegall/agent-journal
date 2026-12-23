@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
@@ -48,6 +49,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/chats/new', 'chats.new')]
+#[PageRequest(NewChatRequest::class)]
 final class ChatNewPage extends PageObject implements Screen
 {
     /**

@@ -8,6 +8,7 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
+use Domain\Integrations\Http\Requests\ChatIntegrationAllowRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -22,7 +23,7 @@ final readonly class AllowAllActionsInChatController
     /**
      * Lets the chat's agents do everything with the account, and goes back to the chat.
      */
-    public function __invoke(string $inbox, string $integration): RedirectResponse
+    public function __invoke(ChatIntegrationAllowRequest $request, string $inbox, string $integration): RedirectResponse
     {
         $this->commands->dispatch(new AllowAllActionsInChatCommand($integration, $inbox));
 

@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildCard;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Chat\Attributes\EmptyNotice;
@@ -15,6 +16,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatCard;
 use Domain\Integrations\Data\ChatIntegrationsData;
 use Domain\Integrations\Events\IntegrationAccountEvent;
+use Domain\Integrations\Http\Requests\ChatIntegrationsRequest;
 use Domain\Integrations\Http\Resolvers\ChatIntegrationsResolver;
 use Inertia\LiveProp;
 use Override;
@@ -39,6 +41,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
     30,
     staysOnPhone: false,
 )]
+#[PageRequest(ChatIntegrationsRequest::class)]
 final class IntegrationsCard extends ChatCard
 {
     #[Hidden, FromContainer(ChatIntegrationsResolver::class)]

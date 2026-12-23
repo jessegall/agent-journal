@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildCard;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Automation\AutomationDomain;
@@ -15,6 +16,7 @@ use Domain\Automation\Events\AutomationEvent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatAutomationsData;
 use Domain\Chat\Http\Layouts\ChatCard;
+use Domain\Chat\Http\Requests\ChatAutomationsRequest;
 use Domain\Chat\Http\Resolvers\ChatAutomationsResolver;
 use Inertia\LiveProp;
 use Override;
@@ -31,6 +33,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PanelComponent('components/panel/ChatAutomationsPanel')]
 #[EmptyNotice('chat.automations.empty_notice.title', 'chat.automations.empty_notice.text')]
 #[ChildCard('automations', 'chats.automations', 'chat.automations.label', Icon::Effort, 20)]
+#[PageRequest(ChatAutomationsRequest::class)]
 final class AutomationsCard extends ChatCard
 {
     #[Hidden, FromContainer(ChatAutomationsResolver::class)]

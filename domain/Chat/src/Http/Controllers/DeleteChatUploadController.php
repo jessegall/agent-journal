@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Http\Responses\Contracts\PageActionResponder;
+use Domain\Chat\Http\Requests\ChatUploadDeleteRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,7 +22,7 @@ final readonly class DeleteChatUploadController
     /**
      * Deletes the file and goes back with a notice, to the list of files when its own page was open.
      */
-    public function __invoke(string $inbox, string $upload): RedirectResponse
+    public function __invoke(ChatUploadDeleteRequest $request, string $inbox, string $upload): RedirectResponse
     {
         $this->inboxes->deleteUpload($inbox, $upload);
 

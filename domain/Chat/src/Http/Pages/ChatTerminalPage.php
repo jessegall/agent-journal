@@ -7,11 +7,13 @@ namespace Domain\Chat\Http\Pages;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
+use Domain\Chat\Http\Requests\ChatTerminalRequest;
 use Domain\Chat\Http\Resolvers\ChatTerminalDataResolver;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -24,6 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PanelComponent('components/display/ChatTerminalPanel')]
 #[EmptyNotice('chat.pages.terminal.empty_notice.title', 'chat.pages.terminal.empty_notice.text')]
 #[ChildScreen('terminal', 'chats.terminal', 'chat.pages.terminal.label', Icon::Terminal, 20, isTab: false)]
+#[PageRequest(ChatTerminalRequest::class)]
 final class ChatTerminalPage extends ChatPanelPageLayout
 {
     /**

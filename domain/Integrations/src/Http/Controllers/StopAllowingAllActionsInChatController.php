@@ -8,6 +8,7 @@ use App\Engine\Bus\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
+use Domain\Integrations\Http\Requests\ChatIntegrationStopRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -22,7 +23,7 @@ final readonly class StopAllowingAllActionsInChatController
     /**
      * Makes the chat's agents ask the owner again, and goes back to the chat.
      */
-    public function __invoke(string $inbox, string $integration): RedirectResponse
+    public function __invoke(ChatIntegrationStopRequest $request, string $inbox, string $integration): RedirectResponse
     {
         $this->commands->dispatch(new StopAllowingAllActionsInChatCommand($integration, $inbox));
 

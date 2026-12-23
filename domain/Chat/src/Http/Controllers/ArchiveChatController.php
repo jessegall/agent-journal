@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Http\Responses\Contracts\PageActionResponder;
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Requests\ChatArchiveRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 
@@ -22,7 +22,7 @@ final readonly class ArchiveChatController
     /**
      * Archives the chat and goes back with a notice.
      */
-    public function __invoke(ChatRequest $request): RedirectResponse
+    public function __invoke(ChatArchiveRequest $request): RedirectResponse
     {
         $this->inboxes->archive($request->recordId());
 

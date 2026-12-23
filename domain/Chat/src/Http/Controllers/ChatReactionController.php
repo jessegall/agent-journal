@@ -8,6 +8,8 @@ use App\Engine\Domains\ChronologicalPosition;
 use Closure;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatEntryCursor;
+use Domain\Chat\Http\Requests\ChatMessageAddReactionRequest;
+use Domain\Chat\Http\Requests\ChatMessageRemoveReactionRequest;
 use Domain\Chat\Http\Requests\ChatReactionRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -28,7 +30,7 @@ final readonly class ChatReactionController
     /**
      * Gives the message the viewer's reaction, and goes back to the page of the chat the message is on.
      */
-    public function add(ChatReactionRequest $request): RedirectResponse
+    public function add(ChatMessageAddReactionRequest $request): RedirectResponse
     {
         return $this->changeReaction($request, $this->inboxes->addReaction(...));
     }
@@ -36,7 +38,7 @@ final readonly class ChatReactionController
     /**
      * Takes the viewer's reaction from the message, and goes back to the page of the chat the message is on.
      */
-    public function remove(ChatReactionRequest $request): RedirectResponse
+    public function remove(ChatMessageRemoveReactionRequest $request): RedirectResponse
     {
         return $this->changeReaction($request, $this->inboxes->removeReaction(...));
     }

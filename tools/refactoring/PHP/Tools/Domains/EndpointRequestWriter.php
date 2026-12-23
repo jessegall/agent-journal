@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Tools\Refactoring\PHP\Tools\Domains;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Screens\Attributes\PageRequest;
+use Domain\Chat\ChatDomain;
+use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Requests\Concerns\ChecksChatInput;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\Request;
@@ -59,7 +63,13 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         foreach ($arguments as $argument) {
             if (str_starts_with($argument, '--concern=')) {
                 $pair = substr($argument, strlen('--concern='));
-                [$request, $trait] = explode(':', $pair, limit: 2);
+                $names = explode(':', $pair, limit: 2);
+
+                if (count($names) !== 2 || in_array('', $names, true)) {
+                    throw new InvalidArgumentException('Use --concern=RequestClass:TraitClass.');
+                }
+
+                [$request, $trait] = $names;
                 $concerns[$request] = $trait;
 
                 continue;
@@ -216,12 +226,43 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
                 $this->giveBase($sources, $file, $class, $parent, $base);
             }
 
-            $this->addRequest($tree, $sources, $folder, $namespace, $short, $parent, true, $concern);
+            $interfaces = $this->needsChatChecks($endpoint, $base, $previous) ? [ChecksChatInput::class] : [];
+            $needsChat = $base === ChatRequest::class
+                && EndpointSyntax::attribute($endpoint->class, RequiresOptionalDomain::class)->isDefined();
+            $optional = $needsChat ? [ChatDomain::class] : [];
+            $this->addRequest(
+                $tree,
+                $sources,
+                $folder,
+                $namespace,
+                $short,
+                $parent,
+                true,
+                $concern,
+                $interfaces,
+                $optional,
+            );
         }
 
         $this->bindEndpoint($endpoint, $own, $parameters);
 
         return $own;
+    }
+
+    /**
+     * Preserves the checks that ran when a chat page or action used ChatRequest directly.
+     */
+    private function needsChatChecks(EndpointSource $endpoint, string $base, string $previous): bool
+    {
+        if ($base !== ChatRequest::class || $endpoint->card) {
+            return false;
+        }
+
+        if ($endpoint->method === '') {
+            return str_starts_with($endpoint->path, '/chats/{inbox}');
+        }
+
+        return $previous === ChatRequest::class;
     }
 
     /**
@@ -416,6 +457,9 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
 
     /**
      * Writes a scoped request declaration into the supplied tree.
+     *
+     * @param  list<string>  $interfaces
+     * @param  list<string>  $optional
      */
     private function addRequest(
         CodebaseTree $tree,
@@ -426,8 +470,10 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         string $parent,
         bool $final,
         string $concern = '',
+        array $interfaces = [],
+        array $optional = [],
     ): void {
-        $imports = [Scoped::class];
+        $imports = [Scoped::class, ...$interfaces];
 
         if (ClassNameText::namespaceOf($parent) !== $namespace) {
             $imports[] = $parent;
@@ -437,14 +483,26 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
             $imports[] = $concern;
         }
 
+        $scoped = new Attribute(new Name('Scoped', ['resolvedName' => new FullyQualified(Scoped::class)]));
+        $groups = [new AttributeGroup([$scoped])];
+
+        foreach ($optional as $domain) {
+            $imports[] = RequiresOptionalDomain::class;
+            $imports[] = $domain;
+            $domainName = new Name(ClassNameText::shortName($domain));
+            $arguments = [new Arg(new ClassConstFetch($domainName, 'class'))];
+            $groups[] = new AttributeGroup([new Attribute(new Name('RequiresOptionalDomain'), $arguments)]);
+        }
+
         sort($imports);
         $uses = array_map(static fn (string $name): Use_ => new Use_([new UseItem(new Name($name))]), $imports);
         $parentType = new Name(ClassNameText::shortName($parent), ['resolvedName' => new FullyQualified($parent)]);
-        $scoped = new Attribute(new Name('Scoped', ['resolvedName' => new FullyQualified(Scoped::class)]));
+        $names = array_map(static fn (string $name): Name => new Name(ClassNameText::shortName($name)), $interfaces);
         $declaration = new Class_($short, [
             'flags' => $final ? Modifiers::FINAL : 0,
             'extends' => $parentType,
-            'attrGroups' => [new AttributeGroup([$scoped])],
+            'implements' => $names,
+            'attrGroups' => $groups,
             'stmts' => $concern === '' ? [] : [new TraitUse([new Name(ClassNameText::shortName($concern))])],
         ]);
         $file = $tree->addFile("{$folder}/{$short}.php", [

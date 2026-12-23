@@ -7,10 +7,12 @@ namespace Tools\Refactoring\PHP\Tools\Domains;
 use App\Engine\Options\Option;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\ChildCard;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Attributes\SharedTab;
+use App\Http\Screens\CardObject;
 use Generator;
 use LogicException;
 use PhpParser\Node\Attribute;
@@ -135,17 +137,21 @@ final class EndpointSources
     public function endpoints(CodebaseTree $tree): Generator
     {
         foreach ($this->classes as $name => [$file, $class]) {
-            if ($class->isAbstract() || ! $this->extends($name, PageObject::class)) {
+            $card = $this->extends($name, CardObject::class);
+
+            if ($class->isAbstract() || (! $card && ! $this->extends($name, PageObject::class))) {
                 continue;
             }
 
             foreach ($this->pageRoute($class) as [$path, $route]) {
-                yield new EndpointSource($file, $class, $path, $route);
+                yield new EndpointSource($file, $class, $path, $route, card: $card);
             }
         }
 
+        $engine = $tree->root().'/app/';
+
         foreach ($tree->files('Route::') as $file) {
-            if (! str_ends_with($file->path, '/routes/web.php')) {
+            if (! str_ends_with($file->path, '/routes/web.php') && ! str_starts_with($file->path, $engine)) {
                 continue;
             }
 
@@ -177,7 +183,8 @@ final class EndpointSources
             return Option::fromValue([$this->text($address, 0, 'path'), $this->text($address, 1, 'name')]);
         }
 
-        $place = EndpointSyntax::attribute($class, ChildScreen::class);
+        $card = EndpointSyntax::attribute($class, ChildCard::class);
+        $place = EndpointSyntax::attribute($class, ChildScreen::class)->orElse($card);
         $tab = EndpointSyntax::attribute($class, SharedTab::class);
 
         if ($place->isEmpty() && $tab->isEmpty()) {

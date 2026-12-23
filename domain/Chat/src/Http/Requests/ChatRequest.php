@@ -12,6 +12,7 @@ use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
 use Domain\Chat\Entries\ChatChangeCursor;
 use Domain\Chat\Entries\ChatEntryCursor;
+use Domain\Chat\Http\Requests\Concerns\ChecksChatInput;
 use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatInboxReader;
@@ -26,7 +27,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The request of a page about one chat, the chat of the inbox the address names.
  */
 #[Scoped]
-final class ChatRequest extends RecordRequest
+class ChatRequest extends RecordRequest
 {
     use ParsesOptionalInput;
     use ReadsFileEditKeys;
@@ -150,6 +151,10 @@ final class ChatRequest extends RecordRequest
     #[Override]
     public function rules(): array
     {
+        if (! $this->checksChatInput()) {
+            return [];
+        }
+
         return [
             ChatEntryListData::PAGE_NAME => ['nullable', 'regex:'.ChatEntryCursor::PATTERN],
             self::CARD_FIELD => ['nullable', 'string', 'max:40'],
@@ -174,7 +179,19 @@ final class ChatRequest extends RecordRequest
     #[Override]
     protected function prepareForValidation(): void
     {
-        $this->record();
+        $inbox = Option::fromValue($this->route($this->routeParameter()));
+
+        if ($this->checksChatInput() && $inbox->isDefined()) {
+            $this->record();
+        }
+    }
+
+    /**
+     * Whether the endpoint validates chat input as part of opening the chat.
+     */
+    private function checksChatInput(): bool
+    {
+        return $this instanceof ChecksChatInput || static::class === self::class;
     }
 
     /**
@@ -217,7 +234,7 @@ final class ChatRequest extends RecordRequest
      *
      * @return Option<string>
      */
-    public function messageId(): Option
+    public function openedMessageId(): Option
     {
         return $this->optionalString('message');
     }

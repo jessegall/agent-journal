@@ -87,6 +87,7 @@ final class EndpointSyntax
     public static function baseName(string $family): string
     {
         return match ($family) {
+            'credentials' => 'CredentialServiceRequest',
             'files' => 'UploadRequest',
             'images' => 'ToolkitImageRequest',
             'records' => 'RecordRouteRequest',

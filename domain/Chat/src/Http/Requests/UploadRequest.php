@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The request of a page about one file given in a chat.
  */
 #[Scoped]
-final class UploadRequest extends RecordRequest
+class UploadRequest extends RecordRequest
 {
     /**
      * The file the address names, read once for the request.

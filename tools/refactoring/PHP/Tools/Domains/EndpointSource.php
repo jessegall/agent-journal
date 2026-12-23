@@ -19,5 +19,6 @@ final readonly class EndpointSource
         public string $name,
         public string $method = '',
         public string $verb = 'get',
+        public bool $card = false,
     ) {}
 }

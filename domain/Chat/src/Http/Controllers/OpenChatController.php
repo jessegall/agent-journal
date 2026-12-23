@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Requests\ChatOpenRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\Response;
 
@@ -19,7 +19,7 @@ final readonly class OpenChatController
     /**
      * Opens the chat and answers with no content.
      */
-    public function __invoke(ChatRequest $request): Response
+    public function __invoke(ChatOpenRequest $request): Response
     {
         $this->inboxes->open($request->recordId());
 

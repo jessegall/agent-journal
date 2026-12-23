@@ -6,14 +6,13 @@ namespace Domain\Chat\Http\Requests;
 
 use App\Http\Enums\CardPlace;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * The place a user opens a floating card of the chat at.
  */
 #[Scoped]
-final class PlaceChatCardRequest extends FormRequest
+final class PlaceChatCardRequest extends ChatCardRequest
 {
     /**
      * The rules the place follows.

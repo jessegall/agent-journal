@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Http\Responses\Contracts\PageActionResponder;
+use Domain\Chat\Http\Requests\ChatUploadShareRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 
@@ -21,7 +22,7 @@ final readonly class ShareChatUploadController
     /**
      * Shares the file and goes back with a notice.
      */
-    public function __invoke(string $inbox, string $upload): RedirectResponse
+    public function __invoke(ChatUploadShareRequest $request, string $inbox, string $upload): RedirectResponse
     {
         $this->inboxes->shareUpload($inbox, $upload);
 

@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Attributes\EndedNotice;
@@ -17,6 +18,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
 use Domain\Tasks\Data\CurrentTaskData;
 use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Http\Requests\ChatTasksRequest;
 use Domain\Tasks\Http\Resolvers\CurrentTaskResolver;
 use Domain\Tasks\Models\Task;
 use Inertia\LiveProp;
@@ -32,6 +34,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildScreen('tasks', 'chats.tasks', 'tasks.chat_panel.label', Icon::Todos, 60)]
 #[EmptyNotice('tasks.chat_panel.empty_notice.title', 'tasks.chat_panel.empty_notice.text')]
 #[EndedNotice('tasks.chat_panel.ended_notice.title', 'tasks.chat_panel.ended_notice.text')]
+#[PageRequest(ChatTasksRequest::class)]
 final class ChatTasksPage extends ChatRecordsPanelPageLayout
 {
     /**

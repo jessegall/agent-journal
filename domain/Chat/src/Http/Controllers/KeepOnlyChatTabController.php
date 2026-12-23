@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\SeparateCommands;
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Requests\ChatCloseOthersRequest;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -28,7 +28,7 @@ final readonly class KeepOnlyChatTabController
      * Closes the other tabs and goes back.
      */
     #[SeparateCommands('Each other tab is closed on its own, and one that is already closed changes nothing.')]
-    public function __invoke(ChatRequest $request): RedirectResponse
+    public function __invoke(ChatCloseOthersRequest $request): RedirectResponse
     {
         $others = $this->inboxes->findMany(
             InboxFilters::shownTo($this->current->actor())->except($request->recordId()),

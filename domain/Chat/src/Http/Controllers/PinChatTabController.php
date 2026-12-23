@@ -6,7 +6,7 @@ namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Bus\CommandBus;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Requests\ChatPinRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -20,7 +20,7 @@ final readonly class PinChatTabController
     /**
      * Changes the tab and goes back.
      */
-    public function __invoke(ChatRequest $request): RedirectResponse
+    public function __invoke(ChatPinRequest $request): RedirectResponse
     {
         $this->commands->dispatch(new PinChatCommand($request->recordId()));
 

@@ -7,12 +7,14 @@ namespace Domain\Chat\Http\Pages;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatEditedFileData;
 use Domain\Chat\Data\ChatFileEditDetailsData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
+use Domain\Chat\Http\Requests\ChatFileEditsRequest;
 use Domain\Chat\Http\Resolvers\ChatFileEditsDataResolver;
 use Inertia\Inertia;
 use Inertia\LiveProp;
@@ -30,6 +32,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PanelComponent('components/display/ChatFileEditPanel')]
 #[ChildScreen('file-edits', 'chats.file-edits', 'chat.pages.file_edits.label', Icon::File, 90)]
 #[EmptyNotice('chat.pages.file_edits.empty_notice.title', 'chat.pages.file_edits.empty_notice.text')]
+#[PageRequest(ChatFileEditsRequest::class)]
 final class ChatFileEditsPage extends ChatPanelPageLayout
 {
     #[Hidden, FromContainer(ChatFileEditsDataResolver::class)]
