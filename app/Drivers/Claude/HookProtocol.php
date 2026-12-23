@@ -15,6 +15,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
+use Illuminate\Support\Arr;
 use Override;
 
 /**
@@ -57,6 +58,16 @@ final readonly class HookProtocol extends JsonHookProtocol
      * The tool that runs a command.
      */
     private const string SHELL_TOOL = 'Bash';
+
+    /**
+     * The names Claude has used for the tool that stops a background command.
+     */
+    private const array STOP_TOOLS = ['TaskStop', 'KillShell', 'KillBash'];
+
+    /**
+     * The inputs that name the background command to stop.
+     */
+    private const array STOPPED_ID_FIELDS = ['task_id', 'shell_id'];
 
     /**
      * The input of the shell tool that says what the command does.
@@ -121,9 +132,51 @@ final readonly class HookProtocol extends JsonHookProtocol
         'SendMessage' => 'summary',
     ];
 
+    #[Override]
+    public function callOf(array $payload, Option $projectFolder = new None()): HookCall
+    {
+        $call = parent::callOf($payload, $projectFolder);
+        $prompt = $call->promptText();
+        $ends = is_string($prompt) ? BackgroundNotice::endsIn($prompt) : [];
+        $isMoved = $this->isMovedToBackground($call);
+        $stoppedId = $this->stoppedBackgroundId($call);
+
+        return $call->withBackgroundWork($isMoved, $ends, $stoppedId);
+    }
+
     /**
-     * {@inheritDoc}
+     * Whether Claude reports a background command id in its structured or plain answer.
      */
+    private function isMovedToBackground(HookCall $call): bool
+    {
+        $response = $call->payload['tool_response'] ?? null;
+        $taskId = is_array($response) ? ($response['backgroundTaskId'] ?? null) : null;
+        $answer = $call->responseText()->getOrElse('');
+
+        return (is_string($taskId) && $taskId !== '') || BackgroundedAnswer::isIn($answer);
+    }
+
+    /**
+     * The id of the background command Claude stopped successfully, if any.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function stoppedBackgroundId(HookCall $call): Option
+    {
+        $isStopTool = $call->toolName->filter(in_array(?, self::STOP_TOOLS, true))->isDefined();
+
+        if (! $isStopTool || $call->isFailedTool || ! $call->isOf(HookType::ToolFinished)) {
+            return new None();
+        }
+
+        $input = Arr::only((array) ($call->payload['tool_input'] ?? []), self::STOPPED_ID_FIELDS);
+        $stoppedId = array_first($input);
+
+        return Option::fromValue($stoppedId)
+            ->filter(static fn (mixed $id): bool => is_string($id) && ctype_alnum($id));
+    }
+
     #[Override]
     public static function runsRewrittenShellLines(): bool
     {

@@ -39,6 +39,39 @@ final class HookProtocolTest extends EngineTestCase
      */
     private const string SAMPLE_LIST_FILES = 'List files';
 
+    public function test_task_notifications_report_finished_commands_in_order(): void
+    {
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'UserPromptSubmit',
+            'prompt' => <<<'NOTICE'
+                <task-notification><tool-use-id>first</tool-use-id>
+                <status>failed</status><summary>Command failed (exit code -2)</summary></task-notification>
+                <task-notification><tool-use-id>second</tool-use-id>
+                <status>killed</status><summary>Command stopped</summary></task-notification>
+                NOTICE,
+        ]);
+        [$first, $second] = $call->backgroundEnds;
+
+        $this->assertCount(2, $call->backgroundEnds);
+        $this->assertSame('first', $first->driverCallId);
+        $this->assertSame(-2, $first->exitCode->get());
+        $this->assertFalse($first->isStopped);
+        $this->assertSame('second', $second->driverCallId);
+        $this->assertTrue($second->exitCode->isEmpty());
+        $this->assertTrue($second->isStopped);
+    }
+
+    public function test_a_background_answer_can_be_in_text_blocks(): void
+    {
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_name' => 'Bash',
+            'tool_response' => [['type' => 'text', 'text' => 'Command running in background with ID: abc.']],
+        ]);
+
+        $this->assertTrue($call->isMovedToBackground);
+    }
+
     public function test_a_refused_tool_ends_with_two_and_its_reason(): void
     {
         $hooks = new HookProtocol();

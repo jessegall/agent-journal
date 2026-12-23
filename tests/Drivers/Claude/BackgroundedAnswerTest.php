@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Tests\Engine\Shell;
+namespace Tests\Drivers\Claude;
 
-use App\Engine\Shell\BackgroundedAnswer;
+use App\Drivers\Claude\BackgroundedAnswer;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;

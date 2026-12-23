@@ -10,12 +10,10 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\BackgroundedAnswer;
 use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\ToolUse;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Arr;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -110,16 +108,6 @@ final readonly class HookCall
     private const string SUBAGENT_ID = 'agent_id';
 
     /**
-     * The tools a driver stops a command in the background with, by the names it has had for them.
-     */
-    private const array STOP_TOOLS = ['TaskStop', 'KillShell', 'KillBash'];
-
-    /**
-     * The keys in their input of the driver's id of that command.
-     */
-    private const array STOPPED_ID_FIELDS = ['task_id', 'shell_id'];
-
-    /**
      * The payload key and the value of a driver that runs every tool without the user's permission.
      */
     private const string PERMISSION_MODE = 'permission_mode';
@@ -163,6 +151,9 @@ final readonly class HookCall
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ShellCall>  $shellCall
      * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
+     * @param  bool  $isMovedToBackground  whether the driver moved the shell command to the background
+     * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background commands the driver reported
+     * @param  Option<string>  $stoppedBackgroundId  the driver's id of the background command just stopped
      */
     public function __construct(
         public string $event,
@@ -173,6 +164,9 @@ final readonly class HookCall
         public Option $toolName = new None(),
         public Option $shellCall = new None(),
         public Option $toolSummary = new None(),
+        public bool $isMovedToBackground = false,
+        public array $backgroundEnds = [],
+        public Option $stoppedBackgroundId = new None(),
     ) {
         $this->hookId = None::create();
         $this->runId = None::create();
@@ -204,6 +198,26 @@ final readonly class HookCall
     public function fromRun(string $runId, bool $isOfOwnRun = false): self
     {
         return clone ($this, ['runId' => new Some($runId), 'isOfOwnRun' => $isOfOwnRun]);
+    }
+
+    /**
+     * The call with the background work reported by its driver.
+     *
+     * @param  bool  $isMovedToBackground
+     * @param  list<BackgroundEnd>  $backgroundEnds
+     * @param  Option<string>  $stoppedBackgroundId
+     * @return self
+     */
+    public function withBackgroundWork(
+        bool $isMovedToBackground,
+        array $backgroundEnds,
+        Option $stoppedBackgroundId,
+    ): self {
+        return clone ($this, [
+            'isMovedToBackground' => $isMovedToBackground,
+            'backgroundEnds' => $backgroundEnds,
+            'stoppedBackgroundId' => $stoppedBackgroundId,
+        ]);
     }
 
     /**
@@ -333,46 +347,6 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the driver answered that it moved the tool's command to the background: a background task id in a
-     * structured answer, or the words of a plain one.
-     */
-    public function isMovedToBackground(): bool
-    {
-        $response = $this->payload[self::TOOL_RESPONSE] ?? null;
-        $taskId = is_array($response) ? ($response['backgroundTaskId'] ?? null) : null;
-
-        return (is_string($taskId) && $taskId !== '') || BackgroundedAnswer::isIn($this->responseText()->getOrElse(''));
-    }
-
-    /**
-     * The driver's id of the background work its agent just stopped; none for any other call.
-     *
-     * @return Option<string>
-     */
-    public function stoppedBackgroundId(): Option
-    {
-        if (! $this->isFinishedStop()) {
-            return new None();
-        }
-
-        $input = Arr::only((array) ($this->payload['tool_input'] ?? []), self::STOPPED_ID_FIELDS);
-        $stoppedId = array_first($input);
-
-        return Option::fromValue($stoppedId)
-            ->filter(static fn (mixed $id): bool => is_string($id) && ctype_alnum($id));
-    }
-
-    /**
-     * Whether the agent stopped background work with the tool, and the tool did it.
-     */
-    private function isFinishedStop(): bool
-    {
-        $isStopTool = $this->toolName->filter(in_array(?, self::STOP_TOOLS, true))->isDefined();
-
-        return $isStopTool && ! $this->isFailedTool && $this->isOf(HookType::ToolFinished);
-    }
-
-    /**
      * Whether the agent requests a subagent from its driver with the call.
      */
     public function isSubagentRequest(): bool
@@ -478,22 +452,6 @@ final readonly class HookCall
         $scheduled = $this->payload[self::SCHEDULED_PROMPTS] ?? [];
 
         return is_array($scheduled) && in_array($this->payload['prompt_id'] ?? null, $scheduled, true);
-    }
-
-    /**
-     * The ends of shell commands in the background that the prompt of the driver names.
-     *
-     * @return list<BackgroundEnd>
-     */
-    public function backgroundEnds(): array
-    {
-        $prompt = $this->promptText();
-
-        if (! is_string($prompt)) {
-            return [];
-        }
-
-        return BackgroundEnd::allIn($prompt);
     }
 
     /**

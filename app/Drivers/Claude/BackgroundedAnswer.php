@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\Engine\Shell;
+namespace App\Drivers\Claude;
 
 /**
  * The answer a driver gives a shell command it moved to the background: the command goes on, it did not end.

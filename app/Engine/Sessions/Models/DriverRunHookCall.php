@@ -168,9 +168,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             loadedSkill: $call->loadedSkill(),
             isSubagentRequest: $call->isSubagentRequest(),
             subagentMessage: $run->subagentMessageOf($call->payload),
-            isMovedToBackground: $call->isMovedToBackground(),
-            backgroundEnds: $call->backgroundEnds(),
-            stoppedBackgroundId: $call->stoppedBackgroundId(),
+            isMovedToBackground: $call->isMovedToBackground,
+            backgroundEnds: $call->backgroundEnds,
+            stoppedBackgroundId: $call->stoppedBackgroundId,
             changesWhatShows: self::changesWhatShows($call),
         ));
 
@@ -400,7 +400,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             || $call->usageReport()->isDefined()
             || $call->isSubagentTool()
             || $call->isSubagentRequest()
-            || $call->isMovedToBackground();
+            || $call->isMovedToBackground;
     }
 
     // ----------[ Scopes ]----------
