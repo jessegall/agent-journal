@@ -29,7 +29,7 @@ const emit = defineEmits<{
         </EmptyState>
     </template>
     <template v-else-if="isLoading">
-        <div class="grid shown-late flex-1 place-items-center text-text-3" aria-busy="true" data-panel-loading>
+        <div class="grid shown-late flex-1 place-items-center p-4 text-text-3" aria-busy="true" data-panel-loading>
             <Spinner size="md" />
         </div>
     </template>
