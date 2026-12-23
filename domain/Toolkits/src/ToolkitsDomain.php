@@ -51,6 +51,7 @@ use Domain\Toolkits\Mcp\Tools\DeleteToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\IndexToolkitImagesTool;
 use Domain\Toolkits\Mcp\Tools\IndexToolkitsTool;
 use Domain\Toolkits\Mcp\Tools\RetryToolkitBuildTool;
+use Domain\Toolkits\Mcp\Tools\SaveCustomToolTool;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitImageTool;
 use Domain\Toolkits\Mcp\Tools\UpdateToolkitTool;
 use Domain\Toolkits\Models\ToolkitEntry;
@@ -97,6 +98,7 @@ use Override;
         IndexToolkitImagesTool::class,
         CreateToolkitImageTool::class,
         UpdateToolkitImageTool::class,
+        SaveCustomToolTool::class,
         DeleteToolkitImageTool::class,
         BuildToolkitImageTool::class,
     ],
