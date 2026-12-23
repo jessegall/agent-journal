@@ -62,11 +62,12 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->has('reader.factSections.0.lines.0.href'));
     }
 
-    public function test_a_toolkit_is_copied_and_edited_only_when_it_was_made_here(): void
+    public function test_a_toolkit_is_copied_and_edited_or_removed_only_when_it_was_made_here(): void
     {
         $this->createEntry('mine', $this->kitValue(['python@1']));
 
         $this->get($this->addressOf('search'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('reader.menu.groups.2.items', [])
             ->where('reader.menu.groups.0.items', $this->hasLabels([__('toolkits.actions.copy')])));
 
         $this->get($this->addressOf('mine'))->assertInertia(fn (AssertableInertia $page) => $page
@@ -74,7 +75,8 @@ final class ToolkitEntryShowPageTest extends EngineTestCase
             ->where('reader.menu.groups.0.items', $this->hasLabels([
                 __('toolkits.actions.copy'),
                 __('toolkits.actions.edit'),
-            ])));
+            ]))
+            ->where('reader.menu.groups.2.items', $this->hasLabels([__('toolkits.actions.remove')])));
     }
 
     public function test_a_step_shows_its_platforms_its_recipe_and_the_tools_it_brings(): void

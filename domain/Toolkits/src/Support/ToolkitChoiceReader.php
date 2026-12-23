@@ -83,13 +83,19 @@ final readonly class ToolkitChoiceReader
     }
 
     /**
-     * The image the actor's record picked, from the first source that has one.
+     * The image the agent was started on; else the one its record picked, from the first source that has one.
      *
      * @param  string  $actorId
      * @return Option<ToolkitImage>
      */
     public function imageOfActor(string $actorId): Option
     {
+        $chosen = ToolkitImage::query()->chosenFor($actorId)->option();
+
+        if ($chosen->isDefined()) {
+            return $chosen;
+        }
+
         foreach ($this->sources() as $source) {
             $imageId = $source->imageOfActor($actorId);
 
