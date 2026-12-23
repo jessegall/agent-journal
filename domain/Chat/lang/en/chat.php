@@ -43,8 +43,7 @@ return [
     // ----------[ Agent Chat ]----------
 
     'agent_chat.open_chat' => 'Open chat',
-    'agent_chat.show_activity' => 'Show activity',
-    'agent_chat.show_terminal' => 'Show terminal',
+    'agent_chat.show_panel' => 'Show :panel',
 
     // ----------[ Agent Mark ]----------
 
@@ -554,6 +553,13 @@ return [
     'pages.subagents.empty_notice.title' => 'No agents yet',
     'pages.subagents.interrupted_reason' => 'Parent session ended · No report',
     'pages.subagents.label' => 'Agents',
+    'pages.subagents.now.journal' => 'Uses the journal',
+    'pages.subagents.now.other' => 'Uses a tool',
+    'pages.subagents.now.read' => 'Reads files',
+    'pages.subagents.now.shell' => 'Runs a command',
+    'pages.subagents.now.skill' => 'Reads a skill',
+    'pages.subagents.now.subagent' => 'Starts an agent',
+    'pages.subagents.now.write' => 'Changes files',
     'pages.subagents.numbered' => 'Agent :number',
     'pages.subagents.started_by' => 'Started by :parent',
     'pages.subagents.stop' => 'Stop',

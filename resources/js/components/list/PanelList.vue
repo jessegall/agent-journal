@@ -179,8 +179,8 @@ function scroller(): HTMLElement | null {
             :move-class="
                 isResizing ? undefined : 'transition-transform duration-240 ease-out motion-reduce:transition-none'
             "
-            enter-active-class="transition-opacity duration-240 ease-out motion-reduce:transition-none"
-            enter-from-class="opacity-0"
+            enter-active-class="transition-[opacity,translate] duration-240 ease-out motion-reduce:transition-none"
+            enter-from-class="opacity-0 has-data-item-mark:-translate-x-1.5"
             leave-active-class="hidden"
         >
             <template v-for="shown in groups" :key="shown.key">

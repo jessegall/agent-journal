@@ -14,6 +14,7 @@ use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\ExpireEndedProcessDock;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
@@ -22,25 +23,18 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
 {
     use SeedsDockItems;
 
-    public function test_a_command_that_ended_well_has_its_card_closed_after_the_wait(): void
+    #[TestWith([0], 'passed')]
+    #[TestWith([2], 'failed')]
+    public function test_a_command_that_ended_has_its_card_closed_after_the_wait(int $exitCode): void
     {
         Queue::fake();
 
-        $this->finish($this->dockedProcess(), 0);
+        $this->finish($this->dockedProcess(), $exitCode);
 
         Queue::assertPushed(
             CloseRecordDockLater::class,
             static fn (CloseRecordDockLater $job): bool => $job->delay === ExpireEndedProcessDock::SECONDS,
         );
-    }
-
-    public function test_a_command_that_failed_keeps_its_card(): void
-    {
-        Queue::fake();
-
-        $this->finish($this->dockedProcess(), 2);
-
-        Queue::assertNotPushed(CloseRecordDockLater::class);
     }
 
     public function test_a_command_with_no_open_card_closes_nothing(): void

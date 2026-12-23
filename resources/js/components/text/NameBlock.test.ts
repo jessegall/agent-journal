@@ -4,14 +4,12 @@ import { describe, expect, it } from "vitest";
 import NameBlock from "./NameBlock.vue";
 
 describe("NameBlock", () => {
-    it("shows a title and optional feedback independently of the subline", () => {
-        const view = mount(NameBlock, {
-            props: { tight: true, mono: true },
-            slots: { title: "Worker", extra: '<span role="alert">Read failed</span>' },
-        });
+    it("shows a title alone, and a subline under it only when there is one", () => {
+        const alone = mount(NameBlock, { props: { mono: true }, slots: { title: "Worker" } });
+        const both = mount(NameBlock, { props: { mono: true }, slots: { title: "Worker", subline: "Reads files" } });
 
-        expect(view.get(".truncate").text()).toBe("Worker");
-        expect(view.find(".font-mono").exists()).toBe(false);
-        expect(view.find('[role="alert"]').exists()).toBe(true);
+        expect(alone.get(".truncate").text()).toBe("Worker");
+        expect(alone.find(".font-mono").exists()).toBe(false);
+        expect(both.get(".font-mono").text()).toBe("Reads files");
     });
 });

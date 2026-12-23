@@ -1062,6 +1062,7 @@ return [
     'mcp.tools.start_process.description' => 'Starts a command that keeps running while you go on, such as a server, a build or a long test run. It answers at once with the id of the process: read what it prints with processes_read, wait for its end with processes_await and stop it with processes_stop.',
     'mcp.tools.start_process.name.description' => 'A few words on what it is, such as frontend test suite.',
     'mcp.tools.start_process.type.description' => 'What it is, which the user sees before its name: test for tests and checks such as a type check or a linter, build for what makes files such as a bundle, an image or a generator, server for what has to stay on until you stop it, command for anything else.',
+    'mcp.tools.start_process.type.missing' => 'Give type as well: test, build, server or command.',
     'mcp.tools.stop_process.description' => 'Stops a process that was started with processes_start, with everything it started itself.',
     'mcp.tools.stop_process.process.description' => 'The id of the process.',
     'mcp.tools.update_process.description' => 'Changes what a running process is. You are asked every few minutes to check on a running process, which is stopped after a while without an answer; a server is left alone.',

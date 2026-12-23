@@ -20,6 +20,6 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[ListsRecords(Memory::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
-#[ChildScreen('memories', 'chats.memories', 'memory.chat_panel.label', Icon::Bulb, 90)]
+#[ChildScreen('memories', 'chats.memories', 'memory.chat_panel.label', Icon::Bulb, 30, isTab: false)]
 #[EmptyNotice('memory.chat_panel.empty_notice.title', 'memory.chat_panel.empty_notice.text')]
 final class ChatMemoriesPage extends ChatRecordsPanelPageLayout {}

@@ -10,8 +10,8 @@ import SubagentHead from "./SubagentHead.vue";
 import SubagentText from "./SubagentText.vue";
 
 /**
- * What an agent and its subagent wrote each other: the messages meanwhile with the newest in full, or the report. It
- * hangs on the thread of the agent's texts by a branch: a message runs along it, a report leads back to it.
+ * What an agent and its subagent wrote each other, as a card of its own between the agent's texts: the messages
+ * meanwhile with the newest in full, or the report.
  */
 
 // ----------[ Types ]----------
@@ -59,11 +59,7 @@ const footer = computed((): Footer | null => {
 
 <template>
     <article
-        class="subagent-box relative ml-4.5 w-[calc(100%-18px)] max-w-120 rounded-[10px] border bg-bg px-3 pt-[9px] pb-2 text-text-2 @min-[400px]:ml-6 @min-[400px]:w-[calc(100%-24px)]"
-        :class="[
-            isReport ? 'subagent-box-report border-border-3' : 'subagent-box-message border-border-2',
-            { 'subagent-box-question': isQuestion },
-        ]"
+        class="w-full max-w-120 rounded-[10px] bg-bg-2 px-3 pt-[9px] pb-2 text-text-2"
         :aria-label="spokenName"
         data-subagent-box
         :data-type="message.type"
@@ -106,48 +102,3 @@ const footer = computed((): Footer | null => {
         </footer>
     </article>
 </template>
-
-<style>
-.subagent-box {
-    --branch: 13px;
-}
-
-@container (min-width: 400px) {
-    .subagent-box {
-        --branch: 17px;
-    }
-}
-
-.subagent-box-question {
-    border-color: color-mix(in srgb, var(--tone-warn) 45%, var(--line));
-}
-
-.subagent-box::before,
-.subagent-box::after {
-    content: "";
-    position: absolute;
-    left: calc(-1 * var(--branch));
-    width: calc(var(--branch) - 1px);
-    border: 0 solid var(--border-3);
-    pointer-events: none;
-}
-
-.subagent-box-message::before {
-    top: -9px;
-    bottom: -9px;
-    border-left-width: 1.5px;
-}
-
-.subagent-box-message::after {
-    top: 17px;
-    border-top-width: 1.5px;
-}
-
-.subagent-box-report::before {
-    top: 17px;
-    bottom: -11px;
-    border-top-width: 1.5px;
-    border-left-width: 1.5px;
-    border-top-left-radius: 9px;
-}
-</style>
