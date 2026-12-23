@@ -46,7 +46,7 @@ final class OwnerGithubKeyReaderTest extends EngineTestCase
         $this->dispatch(new UpdateDomainSwitchCommand('integrations', UpdateDomainSwitchData::new(false)));
         $this->restartDomains();
 
-        $this->assertFalse($this->app->make(DomainRegistry::class)->loads(IntegrationsDomain::class));
+        $this->assertFalse($this->app->make(DomainRegistry::class)->runs(IntegrationsDomain::class));
         $this->artisan('journal:github-key')->expectsOutput(self::FAKE_TOKEN)->assertSuccessful();
     }
 

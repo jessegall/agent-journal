@@ -22,6 +22,9 @@ final class NotesIndexPageTest extends EngineTestCase
 {
     public function test_a_note_made_with_the_form_shows_on_the_page(): void
     {
+        // The other tests keep a database without the table of this package.
+        $this->artisan('migrate');
+
         $this->actor();
 
         $this->post(ReaderActionAddress::withoutRecord(CreateNoteCommand::class), ['title' => 'Buy milk'])
