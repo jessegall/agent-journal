@@ -126,7 +126,12 @@ final class ShellLineState extends ActorState
             }
 
             if ($isRewritten) {
-                yield from $this->wrapped($shell, $line, folder: $call->workingFolder());
+                yield from $this->wrapped(
+                    $shell,
+                    $line,
+                    marksLine: $call->isUnrestricted(),
+                    folder: $call->workingFolder(),
+                );
             }
 
             yield from $this->unclassifiedCommandsOf($line);
@@ -224,7 +229,13 @@ final class ShellLineState extends ActorState
     private function wrappedForSubagent(HookCall $call, ShellCall $shell, ShellLine $line): Generator
     {
         if ($call->isUnrestricted() && $this->runsRewrittenShellLines()) {
-            yield from $this->wrapped($shell, $line, isOfSubagent: true, folder: $call->workingFolder());
+            yield from $this->wrapped(
+                $shell,
+                $line,
+                marksLine: true,
+                isOfSubagent: true,
+                folder: $call->workingFolder(),
+            );
         }
     }
 
@@ -234,6 +245,7 @@ final class ShellLineState extends ActorState
      *
      * @param  ShellCall  $shell
      * @param  ShellLine  $line
+     * @param  bool  $marksLine  whether a line such as a loop gets an id too; a rewritten line runs without a question
      * @param  bool  $isOfSubagent  whether a native child of the agent runs the line
      * @param  Option<string>  $folder
      * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand>
@@ -241,10 +253,11 @@ final class ShellLineState extends ActorState
     private function wrapped(
         ShellCall $shell,
         ShellLine $line,
+        bool $marksLine,
         bool $isOfSubagent = false,
         Option $folder = new None(),
     ): Generator {
-        $wrapped = $this->wrapper->wrap($line, fillsSecrets: ! $isOfSubagent);
+        $wrapped = $this->wrapper->wrap($line, fillsSecrets: ! $isOfSubagent, marksLine: $marksLine);
         $segments = [];
 
         foreach ($wrapped->segments as $segment) {

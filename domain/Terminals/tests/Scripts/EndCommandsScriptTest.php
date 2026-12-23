@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Scripts;
 
+use App\Engine\Shell\Contracts\LineWrapper;
+use App\Engine\Shell\Contracts\ShellLineReader;
+use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Wrapping\Dto\WrappedLine;
 use Illuminate\Contracts\Process\InvokedProcess;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -181,6 +185,59 @@ final class EndCommandsScriptTest extends EngineTestCase
         $this->assertSame([], $this->runningCommands($this->commandLine));
         $this->assertSame([], $this->runningCommands("sh {$this->folder}/sheet.sh"));
         $this->assertCount(1, $this->runningCommands("{$this->commandLine}0"));
+    }
+
+    public function test_what_a_loop_left_ends_also_when_its_own_shell_goes_on_with_it(): void
+    {
+        $launcher = $this->openChat();
+
+        // Only a subshell goes on, which starts the program again each time it ends.
+        $line = $this->markedLine("for one in 1 2; do ( while :; do {$this->commandLine}; done & ); done");
+
+        Process::env($this->environment)->run($line->source)->throw();
+        $this->awaitCommands($this->commandLine, 2);
+
+        $this->answerWith($line->segments[0]->id);
+        $this->look('http://journal.test');
+
+        $this->assertSame([], $this->runningCommands($this->commandLine));
+        $this->assertStringContainsString("swept={$line->segments[0]->id}\n", File::get("{$this->folder}/requests"));
+
+        $launcher->signal(SIGKILL);
+    }
+
+    public function test_a_loop_that_runs_is_left_alone_and_ends_in_its_container_once_it_is_gone(): void
+    {
+        $launcher = $this->openChat();
+        $line = $this->markedLine("for one in 1 2; do docker exec app {$this->commandLine}; done");
+        $command = Process::env($this->environment)->start(['sh', '-c', $line->source]);
+
+        $this->awaitCommands($this->commandLine, 1);
+        $this->look();
+
+        $this->assertTrue($command->running());
+        $this->assertCount(1, $this->runningCommands($this->commandLine));
+
+        $command->signal(SIGKILL);
+        $command->wait();
+
+        File::delete("{$this->folder}/chats/.commands-checked");
+        $this->look();
+
+        $this->assertSame([], $this->runningCommands($this->commandLine));
+        $this->assertSame([], File::glob("{$this->folder}/chats/one/commands/*"));
+
+        $launcher->signal(SIGKILL);
+    }
+
+    /**
+     * The line as the journal has an agent run it: a loop gets one id for all of it.
+     */
+    private function markedLine(string $source): WrappedLine
+    {
+        $line = $this->app->make(ShellLineReader::class)->read($source, ShellDialect::Bash);
+
+        return $this->app->make(LineWrapper::class)->wrap($line, marksLine: true);
     }
 
     /**

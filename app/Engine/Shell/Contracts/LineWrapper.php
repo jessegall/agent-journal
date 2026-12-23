@@ -15,11 +15,12 @@ interface LineWrapper
 {
     /**
      * The line rewritten with every segment that runs a program inside the wrapper; a line that is not complete is
-     * left as it is.
+     * left as it is, or gets one id for all of it.
      *
      * @param  ShellLine  $line
      * @param  bool  $fillsSecrets  whether the wrapper puts the value of a secret in the place of its token
+     * @param  bool  $marksLine  whether a line that starts programs outside the wrapper, such as a loop, gets an id
      * @return WrappedLine
      */
-    public function wrap(ShellLine $line, bool $fillsSecrets = true): WrappedLine;
+    public function wrap(ShellLine $line, bool $fillsSecrets = true, bool $marksLine = false): WrappedLine;
 }

@@ -44,6 +44,7 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         'texts.tsv',
         'lib/end-programs.sh',
         'lib/container-programs.sh',
+        'lib/mark-line.sh',
         'end-commands.sh',
         'programs/docker',
     ];

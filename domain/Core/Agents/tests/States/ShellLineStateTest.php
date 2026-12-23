@@ -53,6 +53,11 @@ final class ShellLineStateTest extends EngineTestCase
     private const string SAMPLE_CAT_NOTES = 'cat notes.md';
 
     /**
+     * The sample loop.
+     */
+    private const string SAMPLE_LOOP = 'for name in a b; do cat $name; done';
+
+    /**
      * The reused driver id.
      */
     private const string REUSED_DRIVER_ID = 'toolu_7';
@@ -174,6 +179,33 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertLessThan(strpos($wrapped, $test->id), strpos($wrapped, $install->id));
         $this->assertSame($actorId, $cache->actorOf($install->id)->get());
         $this->assertSame($actorId, $cache->actorOf($test->id)->get());
+    }
+
+    #[TestWith([['permission_mode' => 'bypassPermissions']])]
+    #[TestWith([['permission_mode' => 'bypassPermissions', 'agent_id' => 'a63b']])]
+    public function test_a_loop_gets_one_id_that_the_journal_keeps(array $payload): void
+    {
+        $actorId = $this->claudeAgentId();
+
+        $line = $this->shellRequestOf($actorId, 'toolu_4', self::SAMPLE_LOOP, $payload)->shellCommand->get();
+
+        $this->assertStringEndsWith('; '.self::SAMPLE_LOOP, $line);
+        $this->assertMatchesRegularExpression('/^export JOURNAL_SEGMENT=\w{26};/', $line);
+
+        $id = substr($line, strlen('export JOURNAL_SEGMENT='), 26);
+        $cache = $this->app->make(ShellSegmentCache::class);
+
+        $this->assertSame($actorId, $cache->actorOf($id)->get());
+        $this->assertSame(self::SAMPLE_LOOP, $cache->segment($id)->get()->text);
+    }
+
+    public function test_a_loop_the_user_may_refuse_is_left_as_requested(): void
+    {
+        $payload = ['permission_mode' => 'default'];
+
+        $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_5', self::SAMPLE_LOOP, $payload);
+
+        $this->assertTrue($reply->shellCommand->isEmpty());
     }
 
     public function test_a_line_with_nothing_to_wrap_is_left_as_requested(): void

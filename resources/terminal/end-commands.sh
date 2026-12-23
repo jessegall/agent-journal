@@ -76,12 +76,13 @@ sweep_commands() {
     [ -z "$swept" ] || request_ended "$2" "swept=${swept#,}" > /dev/null
 }
 
-# The commands of which something runs, each once: by the marks, by the programs that wait for a part of a shell line
-# and by the runners of processes, whose chat folder ends with an id as well.
+# The commands of which something runs, each once: by the marks, by the programs that wait for a part of a shell line,
+# by the shells of lines with an id and by the runners of processes, whose chat folder ends with an id as well.
 list_ids() {
     {
         printf '%s\n' "$MARKS" | cut -d ' ' -f 2
         printf '%s\n' "$PROCESSES" | LC_ALL=C sed -En "s#^[0-9]+ [0-9]+ $EXECUTOR#\\7#p"
+        print_marked_lines "$PROCESSES" | cut -d ' ' -f 2
         printf '%s\n' "$PROCESSES" |
             LC_ALL=C sed -En 's#^.*run-process\.sh .*/[0-9A-Za-z]{26} ([0-9A-Za-z]{26}) .*#\1#p'
     } | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}' | sort -u
@@ -159,11 +160,14 @@ is_chat_running() {
     [ -n "$pid" ] && printf '%s\n' "$1" | grep -q "^$pid .*wait-for-work\.sh"
 }
 
-# Whether the program that waits for the command is there: the one before a part of a shell line, or the runner of a
-# process.
+# Whether the program that waits for the command is there: the one before a part of a shell line, the shell of a line
+# with an id, or the runner of a process.
 is_command_running() {
     case "$1" in
         *"journal-command-executor $2 "* | *"journal-command-executor --"*" $2 "*) is_named_in "$1" "$2" && return 0 ;;
+    esac
+    case "$1" in
+        *"export JOURNAL_SEGMENT=$2;"*) print_marked_lines "$1" | grep -q " $2\$" && return 0 ;;
     esac
     case "$1" in
         *run-process.sh*" $2 "*) printf '%s\n' "$1" | grep -q "run-process\.sh .* $2 " && return 0 ;;

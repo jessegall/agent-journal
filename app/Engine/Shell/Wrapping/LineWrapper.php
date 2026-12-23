@@ -55,6 +55,14 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     private const string LITERAL_VARIABLE = 'JOURNAL_LINE_LITERAL';
 
     /**
+     * What goes before a line that gets one id for all of it: every program it starts finds the id in its environment,
+     * and the script beside it notes the id, where the terminal or the image has one.
+     */
+    private const string MARK_FORMAT = 'export JOURNAL_SEGMENT=%s; '
+        .'[ ! -r "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/mark-line.sh" ] || '
+        .'. "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/mark-line.sh"; ';
+
+    /**
      * The token of a secret, with its id.
      */
     private const string SECRET_TOKEN = '/\[\[secret:([0-9a-z]{26})]]/';
@@ -73,7 +81,11 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         'cd',
         'command',
         'continue',
+        'coproc',
         'declare',
+        'dirs',
+        'disown',
+        'enable',
         'eval',
         'exec',
         'exit',
@@ -82,15 +94,21 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         'getopts',
         'hash',
         'jobs',
+        'kill',
         'let',
         'local',
+        'mapfile',
+        'noglob',
         'popd',
         'pushd',
         'read',
+        'readarray',
         'readonly',
         'return',
         'set',
+        'setopt',
         'shift',
+        'shopt',
         'source',
         'time',
         'times',
@@ -101,14 +119,50 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         'umask',
         'unalias',
         'unset',
+        'unsetopt',
         'wait',
+    ];
+
+    /**
+     * The built-ins that start the programs they are given, which then run outside the wrapper.
+     */
+    private const array STARTING_BUILT_INS = [
+        '.',
+        'builtin',
+        'command',
+        'coproc',
+        'eval',
+        'exec',
+        'noglob',
+        'source',
+        'time',
+        'trap',
     ];
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function wrap(ShellLine $line, bool $fillsSecrets = true): WrappedLine
+    public function wrap(ShellLine $line, bool $fillsSecrets = true, bool $marksLine = false): WrappedLine
+    {
+        $wrapped = $this->wrapSegments($line, $fillsSecrets);
+
+        if (! $marksLine || ! $this->startsOutsideWrapper($line)) {
+            return $wrapped;
+        }
+
+        $mark = WrappedSegmentData::from([
+            'id' => (string) Str::ulid(),
+            'text' => $line->source,
+        ]);
+
+        return new WrappedLine(sprintf(self::MARK_FORMAT, $mark->id).$wrapped->source, [...$wrapped->segments, $mark]);
+    }
+
+    /**
+     * The line with every segment that runs a program inside the wrapper; one that is not complete as it is.
+     */
+    private function wrapSegments(ShellLine $line, bool $fillsSecrets): WrappedLine
     {
         if ($line->outcome->isNot(LineOutcome::Complete)) {
             return new WrappedLine($line->source, []);
@@ -121,6 +175,30 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         $secrets = self::wordsFor($line->source, $fillsSecrets);
 
         return new WrappedLine($this->rewrite($line->source, $wrappable, $segments, $secrets), $segments);
+    }
+
+    /**
+     * Whether the line may start a program outside the wrapper: it is not complete, as a loop, or a segment names its
+     * program with a variable or gives it to a built-in.
+     */
+    private function startsOutsideWrapper(ShellLine $line): bool
+    {
+        return $line->outcome->isNot(LineOutcome::Complete)
+            || array_any($line->segments, $this->isStartedByShell(...));
+    }
+
+    /**
+     * Whether the shell itself starts what the segment runs.
+     */
+    private function isStartedByShell(CommandSegment $segment): bool
+    {
+        if ($segment->program->isEmpty() || $this->isWrappable($segment)) {
+            return false;
+        }
+
+        $name = $segment->programName();
+
+        return $name->isEmpty() || in_array($name->get(), self::STARTING_BUILT_INS, true);
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Engine\Shell\Parsing\ShellLineReader;
 use App\Engine\Shell\Wrapping\Dto\WrappedLine;
 use App\Engine\Shell\Wrapping\LineWrapper;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -75,12 +76,39 @@ final class LineWrapperTest extends EngineTestCase
                 'nohup make > build.log 2>&1 &',
                 'journal-command-executor --detach <id> nohup make > build.log 2>&1 &',
             ],
+            'the shell itself lets go of a job' => [
+                'node watch.js & disown',
+                'journal-command-executor --detach <id> node watch.js & disown',
+            ],
+            'the shell itself ends a job by its number' => ['kill %1', 'kill %1'],
             'a segment of only assignments stays as it is' => ['A=1', 'A=1'],
             'a program that is not written out stays as it is' => ['$TOOL --version', '$TOOL --version'],
             'a here document keeps its body' => [
                 "cat <<'EOF'\nhello\nEOF",
                 "journal-command-executor <id> cat <<'EOF'\nhello\nEOF",
             ],
+        ];
+    }
+
+    /**
+     * Lines that start programs outside the wrapper, and what stands behind their mark, with each segment id written as
+     * <id>.
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function markedLines(): array
+    {
+        $loop = 'for i in 1 2; do node a.js & done; wait';
+
+        return [
+            'a loop' => [$loop, $loop],
+            'a condition' => ['if [ -f a.js ]; then node a.js & fi', 'if [ -f a.js ]; then node a.js & fi'],
+            'a line that cannot be read' => [self::UNCLOSED, self::UNCLOSED],
+            'a built-in that runs what it is given' => [
+                'eval "node a.js &"; ls',
+                'eval "node a.js &"; journal-command-executor <id> ls',
+            ],
+            'a program that is not written out' => ['$TOOL a.js &', '$TOOL a.js &'],
         ];
     }
 
@@ -133,6 +161,27 @@ final class LineWrapperTest extends EngineTestCase
         );
     }
 
+    #[DataProvider('markedLines')]
+    public function test_a_line_that_starts_programs_outside_the_wrapper_gets_an_id(string $source, string $rest): void
+    {
+        $line = $this->wrap($source, marksLine: true);
+        $mark = array_last($line->segments);
+
+        $this->assertStringStartsWith("export JOURNAL_SEGMENT={$mark->id}; ", $line->source);
+        $this->assertStringEndsWith("/lib/mark-line.sh\"; {$rest}", $this->withoutIds($line));
+        $this->assertSame($source, $mark->text);
+    }
+
+    #[TestWith(['npm ci && npm test | tee log.txt'])]
+    #[TestWith(['cd src && A=1 && export B=2'])]
+    #[TestWith(['node a.js & disown'])]
+    public function test_a_line_whose_programs_all_have_an_id_gets_none_itself(string $source): void
+    {
+        $line = $this->wrap($source, marksLine: true);
+
+        $this->assertStringNotContainsString('JOURNAL_SEGMENT', $line->source);
+    }
+
     public function test_a_line_that_is_not_complete_stays_as_it_is(): void
     {
         $line = $this->wrap(self::UNCLOSED);
@@ -144,11 +193,11 @@ final class LineWrapperTest extends EngineTestCase
     /**
      * The line the wrapper makes of a source.
      */
-    private function wrap(string $source): WrappedLine
+    private function wrap(string $source, bool $marksLine = false): WrappedLine
     {
         $line = $this->app->make(ShellLineReader::class)->read($source, ShellDialect::Bash);
 
-        return $this->app->make(LineWrapper::class)->wrap($line);
+        return $this->app->make(LineWrapper::class)->wrap($line, marksLine: $marksLine);
     }
 
     /**
