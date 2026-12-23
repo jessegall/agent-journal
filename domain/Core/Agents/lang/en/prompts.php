@@ -69,7 +69,7 @@ return [
 
     // ----------[ Process Stop Failed ]----------
 
-    'process_stop_failed' => 'Your command ":name" (:process) could not be stopped: it still runs and keeps its place in the queue. End it yourself in your shell.',
+    'process_stop_failed' => 'Your command ":name" (:process) could not be stopped: the journal does not know its end. Look whether it still runs and end it yourself in your shell.',
 
     // ----------[ Process Unreachable ]----------
 
