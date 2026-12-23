@@ -54,10 +54,13 @@ use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
+use App\Engine\Shell\Commands\AskAboutProcess\AskAboutProcessCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
+use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
@@ -209,6 +212,9 @@ final class CoreClassRegistry
         MoveProcessToBackgroundCommand::class,
         CreateBackgroundProcessCommand::class,
         StopProcessCommand::class,
+        AskAboutProcessCommand::class,
+        KeepProcessCommand::class,
+        RecordFailedStopCommand::class,
         RecordShellSegmentsCommand::class,
         RecordShellSegmentSignalCommand::class,
         RecordActorPresenceCommand::class,

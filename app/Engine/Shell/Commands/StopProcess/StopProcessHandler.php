@@ -9,6 +9,8 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -26,10 +28,15 @@ final readonly class StopProcessHandler extends CommandHandler
      */
     private const int STOPPED_EXIT_CODE = 143;
 
-    public function __construct(private DriverRegistry $drivers, private ProcessQueue $queue) {}
+    public function __construct(
+        private DriverRegistry $drivers,
+        private ProcessQueue $queue,
+        private ShellSegmentReader $segments,
+    ) {}
 
     /**
-     * Stops the process, keeps what it printed, and reports its end, as a stopped program reports none itself.
+     * Stops the process, keeps what it printed, and reports its end, as a stopped program reports none itself. A
+     * command its driver moved to the background is asked to end while a segment of it runs, and stops once none does.
      *
      * @param  StopProcessCommand  $command
      * @param  Process  $process
@@ -44,6 +51,28 @@ final readonly class StopProcessHandler extends CommandHandler
         }
 
         $launcher = $this->drivers->processLauncherFor($process->processDriver());
+
+        if ($process->isMovedByDriver()) {
+            $segments = $this->segments->segmentsOfCall($process->tool_call_id);
+            $isReachable = $this->isReachable($process, $launcher);
+
+            if ($isReachable && $segments->isRunning()) {
+                $process->requestStop();
+                $launcher->stopSegments($process->actor_id, $segments->ids());
+
+                return $process;
+            }
+
+            $isContainerGone = $process->worksInAgentContainer() && ! $isReachable;
+            $mayStillRun = ! $isContainerGone && ! $segments->hasEnded();
+
+            $process->stop(new StopProcessData(new None()), $mayStillRun);
+
+            yield from $this->queue->fill();
+
+            return $process;
+        }
+
         $output = $launcher->outputOf($process->actor_id, $command->processId);
 
         $process->stop(StopProcessData::from(['output' => $output]));
@@ -57,5 +86,17 @@ final readonly class StopProcessHandler extends CommandHandler
         yield from $this->queue->fill();
 
         return $process;
+    }
+
+    /**
+     * Whether something beside the agent can end its programs: its container, or the waiter of its terminal.
+     */
+    private function isReachable(Process $process, ProcessLauncher $launcher): bool
+    {
+        if ($process->worksInAgentContainer()) {
+            return $launcher->refusalFor($process->actor_id)->isEmpty();
+        }
+
+        return $process->hasOpenTerminal();
     }
 }

@@ -10,16 +10,22 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\MovedCommandChecker;
 
 /**
  * Finishes a background process once it reported its end.
  */
 final readonly class FinishBackgroundProcess
 {
-    public function __construct(private DriverRegistry $drivers, private CommandBus $commands) {}
+    public function __construct(
+        private DriverRegistry $drivers,
+        private CommandBus $commands,
+        private MovedCommandChecker $moved,
+    ) {}
 
     /**
-     * Finishes the process with the end of its output and its exit code; nothing for a command of a shell line.
+     * Finishes the process with the end of its output and its exit code. For a segment of a shell line it does nothing,
+     * unless the line was asked to end and this was the last of it.
      */
     public function handle(ShellSegmentStopped $stopped): void
     {
@@ -33,5 +39,7 @@ final readonly class FinishBackgroundProcess
 
             $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
         }
+
+        $this->moved->checkStopOf($stopped->segmentId);
     }
 }

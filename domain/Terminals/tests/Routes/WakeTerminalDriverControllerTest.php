@@ -33,10 +33,12 @@ use Illuminate\Support\Sleep;
 use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MovesCommandsToBackground;
 
 #[Tests(WakeTerminalDriverController::class)]
 final class WakeTerminalDriverControllerTest extends EngineTestCase
 {
+    use MovesCommandsToBackground;
     use SeedsAccounts;
     use StartsTerminalChats;
 
@@ -182,6 +184,18 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->assertNotSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live->id)->status);
+    }
+
+    public function test_a_command_the_driver_moved_to_the_background_is_no_lost_process_of_the_waiter(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $moved = $this->moveCommandToBackground($run->id);
+
+        $this->travel(5)->minutes();
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+            ->post(route('terminals.processes'));
+
+        $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
     }
 
     public function test_a_process_whose_start_never_arrived_is_sent_again_and_ended_only_once_the_sends_run_out(): void

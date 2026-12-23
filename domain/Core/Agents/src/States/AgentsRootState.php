@@ -12,6 +12,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
+use App\Engine\Shell\Events\ProcessAskedAbout;
+use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -242,14 +244,67 @@ final class AgentsRootState extends ActorState
 
         $notice = $event->exitCode
             ->map(static fn (int $code): string => __('agents.prompts.process_ended', [...$values, 'code' => $code]))
-            ->getOrElse(__('agents.prompts.process_stopped', $values));
+            ->getOrElse($event->mayStillRun
+                ? __('agents.prompts.process_unreachable', $values)
+                : __('agents.prompts.process_stopped', $values));
 
-        foreach (InboxSubject::inboxIdOf($event->subject) as $inboxId) {
-            yield new ReplyToNotice($this->actorId, $inboxId, $notice);
+        yield from $this->noticesIn($event->subject, $notice);
+    }
+
+    /**
+     * Asks the agent whether it still needs a command that has run in the background for long.
+     *
+     * @param  ProcessAskedAbout  $event
+     * @return Generator<mixed, ReplyToNotice>
+     */
+    #[ForActor('actorId')]
+    public function onProcessAskedAbout(ProcessAskedAbout $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
         }
+
+        yield from $this->noticesIn($event->subject, __('agents.prompts.process_asked_about', [
+            'name' => $event->name,
+            'process' => $event->processId,
+            'minutes' => $event->minutesLeft,
+        ]));
+    }
+
+    /**
+     * Tells the agent that a command of it still runs after it was asked to end.
+     *
+     * @param  ProcessStopFailed  $event
+     * @return Generator<mixed, ReplyToNotice>
+     */
+    #[ForActor('actorId')]
+    public function onProcessStopFailed(ProcessStopFailed $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
+        }
+
+        yield from $this->noticesIn($event->subject, __('agents.prompts.process_stop_failed', [
+            'name' => $event->name,
+            'process' => $event->processId,
+        ]));
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The notice to the agent in the inbox the subject names; none for a subject that is no inbox.
+     *
+     * @param  string  $subject
+     * @param  string  $notice
+     * @return Generator<mixed, ReplyToNotice>
+     */
+    private function noticesIn(string $subject, string $notice): Generator
+    {
+        foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
+            yield new ReplyToNotice($this->actorId, $inboxId, $notice);
+        }
+    }
 
     /**
      * The change to the model the driver tells it runs on, for an agent that works outside a container and has another;

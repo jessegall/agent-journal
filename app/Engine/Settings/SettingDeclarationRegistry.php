@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\OldActivityCleaner;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Shell\MovedCommandChecker;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Updates\UpdateFolder;
 use Illuminate\Container\Attributes\Config;
@@ -113,6 +114,24 @@ final class SettingDeclarationRegistry
                 SettingGroup::System,
                 SettingType::Number,
                 default: ProcessQueue::DEFAULT_LIMIT,
+            ),
+            new SettingDeclaration(
+                MovedCommandChecker::ASK_AFTER_MINUTES,
+                __('core.engine.settings.declaration_registry.engine_settings.background_command_ask'),
+                __('core.engine.settings.declaration_registry.engine_settings.background_command_ask_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: MovedCommandChecker::ASK_AFTER_MINUTES_DEFAULT,
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.minutes')),
+            ),
+            new SettingDeclaration(
+                MovedCommandChecker::STOP_AFTER_MINUTES,
+                __('core.engine.settings.declaration_registry.engine_settings.background_command_stop'),
+                __('core.engine.settings.declaration_registry.engine_settings.background_command_stop_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: MovedCommandChecker::STOP_AFTER_MINUTES_DEFAULT,
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.minutes')),
             ),
             new SettingDeclaration(
                 UpdateFolder::HOT_RELOAD,

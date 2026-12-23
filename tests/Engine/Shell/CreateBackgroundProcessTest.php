@@ -7,22 +7,15 @@ namespace Tests\Engine\Shell;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Contracts\TerminalProcessQueue;
-use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\HookResponse;
-use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
-use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
-use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessReader;
@@ -38,13 +31,14 @@ use App\Engine\Shell\Resources\ProcessResource;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Support\Str;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\MovesCommandsToBackground;
 
 #[CommandTest(CreateBackgroundProcessCommand::class)]
 final class CreateBackgroundProcessTest extends AgentContainerTestCase
 {
+    use MovesCommandsToBackground;
     use SeedsAccounts;
 
     /**
@@ -133,27 +127,22 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->assertSame($third->id, $terminalWork->take($third->actorId, [], [])->starts[0]->process);
     }
 
-    public function test_a_command_its_driver_moved_to_the_background_holds_no_place(): void
+    public function test_a_command_its_driver_moved_to_the_background_takes_a_place_and_frees_it_once_it_ends(): void
     {
         $this->workingAgent();
         $runId = DriverRun::query()->sole()->id;
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
 
-        $call = new HookCall(
-            'PreToolUse',
-            ['tool_use_id' => 'call-1'],
-            ToolType::Shell,
-            shellCall: new Some(new ShellCall('git log')),
-        );
+        $moved = $this->moveCommandToBackground($runId);
+        $waiting = $this->startProcess();
 
-        $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId((string) Str::ulid()), HookResponse::neutral()));
+        $this->assertTrue($moved->name->isDefined());
+        $this->assertSame(ProcessStatus::Queued, $waiting->status);
 
-        $moved = Process::query()->where('run_id', $runId)->sole();
-        $this->dispatch(new MoveProcessToBackgroundCommand($moved->id));
+        $this->reportMovedCommandEnded($runId, 0);
 
-        $this->assertTrue($moved->refresh()->name->isDefined());
-        $this->assertSame(ProcessStatus::Running, $this->startProcess()->status);
-        $this->assertSame(ProcessStatus::Queued, $this->startProcess()->status);
+        $this->assertSame(ProcessStatus::Finished, $moved->refresh()->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
     }
 
     /**

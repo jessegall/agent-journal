@@ -55,11 +55,13 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> forJournalTool(string $toolName)
  * @method static \App\Engine\Domains\ModelQuery<static> forToolTypes(list<\App\Engine\Drivers\Enums\ToolType> $types)
+ * @method static \App\Engine\Domains\ModelQuery<static> mentioning(string $recordId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
+ * @method static \App\Engine\Domains\ModelQuery<static> requestedSince(\Illuminate\Support\Carbon $moment)
  * @method static \App\Engine\Domains\ModelQuery<static> subagentStartsAndStopsNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsAndFinishes()
@@ -418,6 +420,30 @@ final class DriverRunHookCall extends ChildModel
         $query->where(static fn (Builder $named): Builder => $named
             ->where('tool_name', $toolName)
             ->orWhere('tool_name', 'like', '%\\_\\_'.$toolName));
+    }
+
+    /**
+     * Limits the query to the requests to use a tool that came at the moment or after it.
+     *
+     * @param  Builder<self>  $query
+     * @param  Carbon  $moment
+     */
+    #[Scope]
+    protected function requestedSince(Builder $query, Carbon $moment): void
+    {
+        $query->where('event', HookType::ToolRequested->value)->where('created_at', '>=', $moment);
+    }
+
+    /**
+     * Limits the query to the calls whose payload holds the id of a record.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $recordId
+     */
+    #[Scope]
+    protected function mentioning(Builder $query, string $recordId): void
+    {
+        $query->whereRaw('payload::text ilike ?', ["%{$recordId}%"]);
     }
 
     /**
