@@ -96,8 +96,9 @@ final readonly class BusOutbox
     }
 
     /**
-     * Sends each message its command left unsent for a while as whoever the command ran for, and lets go of those that were sent. One that fails on
-     * the code itself or whose record exists already is let go of too, any other failure is tried again.
+     * Sends each message its command left unsent for a while as whoever the command ran for, and lets go of those that
+     * were sent. One that fails on the code itself or whose record exists already is let go of too, any other failure is
+     * tried again.
      *
      * @param  Closure(BusMessage): void  $send
      */
