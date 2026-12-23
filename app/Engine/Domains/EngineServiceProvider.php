@@ -166,6 +166,7 @@ final class EngineServiceProvider extends ServiceProvider
      */
     public array $bindings = [
         Contracts\ActorDriverReader::class => Actors\ActorDriverReader::class,
+        Contracts\ActorOriginReader::class => Actors\ActorOriginReader::class,
         Bus\Contracts\DisplayDelivery::class => Bus\DisplayDelivery::class,
         Docker\Contracts\DiskSpaceReader::class => Docker\DiskSpaceReader::class,
         Docker\Contracts\VolumeDiskReader::class => Docker\VolumeDiskReader::class,

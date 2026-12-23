@@ -1,0 +1,11 @@
+{
+    "speaks": [1],
+    "knows": ["message.written", "message.deleted", "link.ended"],
+    "code": "CODE",
+    "key": "KEY",
+    "journal": { "name": "Journal of Grace" },
+    "members": [
+        { "id": "01MAHFKM28G9R3SVPBA2RK6HR3", "name": "Grace", "kind": "user" },
+        { "id": "01MAHFKM28G9R3SVPBA2RK6HR4", "name": "Bolt", "kind": "agent" }
+    ]
+}

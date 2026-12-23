@@ -1,0 +1,63 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    // ----------[ Domain ]----------
+
+    'domain.description' => 'Share a chat with someone in another journal.',
+    'domain.title' => 'Other journals',
+
+    // ----------[ Invite ]----------
+
+    'invite.created' => 'Invite made',
+    'invite.withdrawn' => 'Invite withdrawn',
+
+    // ----------[ Invite Filter ]----------
+
+    'invite_filter.all' => 'All',
+    'invite_filter.open' => 'Open',
+
+    // ----------[ Invite Page ]----------
+
+    'invite_page.text' => 'Open your own journal · New chat · Join another journal · Paste this link',
+    'invite_page.title' => 'Invite to a chat',
+
+    // ----------[ Invite Refused ]----------
+
+    'invite_refused.expired' => 'Expired',
+    'invite_refused.no_address' => 'Needs a public address',
+    'invite_refused.too_many' => 'You have :limit open invites. Withdraw one first.',
+    'invite_refused.used' => 'Already used',
+    'invite_refused.withdrawn' => 'Withdrawn',
+
+    // ----------[ Journal Name ]----------
+
+    'journal_name.owned' => 'Journal of :name',
+
+    // ----------[ Link Refused ]----------
+
+    'link_refused.ended' => 'Ended',
+    'link_refused.too_many' => 'This journal has :limit shared chats, the most there can be.',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.create.description' => 'Makes an invite for someone in another journal. Its link opens one new chat, works once and is given only now: pass it on at once.',
+    'mcp.create.done' => 'Invited another journal',
+    'mcp.create.label' => 'The name of the chat it opens.',
+    'mcp.index.description' => 'Lists the invites you made for other journals: those that still work, or all. It never shows a link again.',
+    'mcp.index.done' => 'Listed the invites',
+    'mcp.withdraw.description' => 'Withdraws an invite nobody used yet, so its link opens nothing.',
+    'mcp.withdraw.done' => 'Withdrew an invite',
+    'mcp.withdraw.invite' => 'The id of the invite.',
+
+    // ----------[ Settings ]----------
+
+    'settings.invite_hours.description' => 'How long an invite for another journal works, 168 hours at most.',
+    'settings.invite_hours.label' => 'An invite works',
+    'settings.invite_hours.unit' => 'hours',
+
+    // ----------[ Unnamed ]----------
+
+    'unnamed' => 'Unnamed',
+];

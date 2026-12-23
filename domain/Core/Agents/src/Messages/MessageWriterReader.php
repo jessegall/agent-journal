@@ -1,0 +1,109 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Messages;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\ActorOriginReader;
+use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Actors\Dto\ActorOrigin;
+use App\Engine\Actors\JournalActor;
+use App\Engine\Options\Option;
+use Domain\Core\Agents\Dto\MessageWriter;
+use Domain\Core\Agents\Models\Agent;
+
+/**
+ * Reads who wrote messages. Only a user reads as the agent's user; whoever is no user, agent or the journal is outside.
+ */
+final readonly class MessageWriterReader
+{
+    public function __construct(
+        private ActorNameReader $names,
+        private UserReader $users,
+        private ActorOriginReader $origins,
+    ) {}
+
+    /**
+     * The writers by their id.
+     *
+     * @param  list<string>  $writerIds
+     * @return array<string, MessageWriter>
+     */
+    public function writersOf(array $writerIds): array
+    {
+        $names = $this->names->namesOf($writerIds);
+        $agentIds = Agent::query()->forActorIds($writerIds)->pluck('actor_id')->all();
+        $userIds = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($writerIds));
+        $outsideIds = array_values(array_diff($writerIds, $agentIds, $userIds, [JournalActor::ID]));
+        $origins = $this->origins->originsOf($outsideIds);
+        $writers = [];
+
+        foreach ($names as $writerId => $name) {
+            $writers[$writerId] = match (true) {
+                in_array($writerId, $agentIds, true) => self::agentOf($name),
+                in_array($writerId, $userIds, true) => self::userOf($name),
+                JournalActor::hasId($writerId) => self::journalOf($name),
+                default => self::outsiderOf($name, Option::fromArraysValue($origins, $writerId)),
+            };
+        }
+
+        return $writers;
+    }
+
+    /**
+     * An agent here, by its name alone, without the marks that would make it read as anyone else.
+     */
+    private static function agentOf(string $name): MessageWriter
+    {
+        return new MessageWriter($name, OutsideText::nameOf($name));
+    }
+
+    /**
+     * A user, whose words are those of the agent's user.
+     */
+    private static function userOf(string $name): MessageWriter
+    {
+        return new MessageWriter($name, __('agents.messages.text.user', ['name' => $name]));
+    }
+
+    /**
+     * The journal, which no user wrote.
+     */
+    private static function journalOf(string $name): MessageWriter
+    {
+        return new MessageWriter($name, __('agents.messages.text.journal', ['name' => $name]));
+    }
+
+    /**
+     * Someone of another journal, or of none the journal knows any more, such as a deleted user.
+     *
+     * @param  string  $name
+     * @param  Option<ActorOrigin>  $origin
+     * @return MessageWriter
+     */
+    private static function outsiderOf(string $name, Option $origin): MessageWriter
+    {
+        $safeName = OutsideText::nameOf($name);
+
+        $label = $origin
+            ->map(static fn (ActorOrigin $known): string => self::labelOf($safeName, $known))
+            ->getOrElse(__('agents.messages.text.unknown_writer', ['name' => $safeName]));
+
+        return new MessageWriter($safeName, $label, isOutside: true);
+    }
+
+    /**
+     * The name of someone of another journal, with that journal.
+     */
+    private static function labelOf(string $safeName, ActorOrigin $origin): string
+    {
+        $key = $origin->isAgent ? 'agents.messages.text.outside_agent' : 'agents.messages.text.outside_person';
+
+        return __($key, [
+            'name' => $safeName,
+            'journal' => OutsideText::nameOf($origin->journalName),
+        ]);
+    }
+}

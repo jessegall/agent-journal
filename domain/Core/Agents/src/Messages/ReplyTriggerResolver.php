@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\UserActorType;
+use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Actors\JournalActor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Closure;
@@ -30,7 +31,7 @@ final readonly class ReplyTriggerResolver
     public function __construct(
         private InboxesApi $inboxes,
         private AssignmentReader $assignments,
-        private UserActorType $users,
+        private UserReader $users,
     ) {}
 
     /**
@@ -55,7 +56,16 @@ final readonly class ReplyTriggerResolver
      */
     public function isUser(string $actorId): bool
     {
-        return $this->users->includesAnyOf([$actorId]);
+        return $this->users->among([$actorId]) !== [];
+    }
+
+    /**
+     * Whether the actor is a user, an agent or the journal; someone of another journal and anyone who was deleted is
+     * none of them, so what they write waits and holds no turn.
+     */
+    public function isFromHere(string $actorId): bool
+    {
+        return $actorId === JournalActor::ID || self::agentIdsAmong([$actorId]) !== [] || $this->isUser($actorId);
     }
 
     /**
@@ -110,8 +120,8 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * The messages that start a reply of the reader. Between an agent and its subagent the parent's do, while that
-     * work still stands, and the subagent's answers.
+     * The messages that start a reply of the reader: of users, agents and the journal, never of anyone else. Between an
+     * agent and its subagent the parent's do, while that work still stands, and the subagent's answers.
      *
      * @param  Collection<string, covariant MessageHeader>  $messages
      * @param  Actor  $reader
@@ -124,7 +134,9 @@ final readonly class ReplyTriggerResolver
         $filters = MessageFilters::acrossInboxes()->only($messages->keys()->values()->all());
         $addressedIds = $this->inboxes->messageHeaders($filters->addressedTo($reader))->keys()->all();
         $answerIds = $this->inboxes->messageHeaders($filters->replying())->keys()->all();
-        $agentIds = $this->agentWriterIdsOf($messages);
+        $writerIds = $messages->pluck('actorId')->unique()->values()->all();
+        $agentIds = self::agentIdsAmong($writerIds);
+        $knownIds = [...$agentIds, ...$this->userIdsAmong($writerIds), JournalActor::ID];
 
         $followUpIds = $agentIds !== [] && $answerIds !== []
             ? $this->inboxes->messageHeaders($filters->followingUp())->keys()->all()
@@ -132,7 +144,7 @@ final readonly class ReplyTriggerResolver
 
         $triggers = [];
 
-        foreach ($messages as $message) {
+        foreach ($messages->whereIn('actorId', $knownIds) as $message) {
             $isAgents = in_array($message->actorId, $agentIds, true);
             $isAddressed = ! $isAgents || in_array($message->id, $addressedIds, true);
 
@@ -159,16 +171,25 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * The ids of the writers of the messages that are agents.
+     * Those of the actors that are agents.
      *
-     * @param  Collection<string, covariant MessageHeader>  $waiting
+     * @param  list<string>  $actorIds
      * @return list<string>
      */
-    private function agentWriterIdsOf(Collection $waiting): array
+    private static function agentIdsAmong(array $actorIds): array
     {
-        $writerIds = $waiting->pluck('actorId')->unique()->values()->all();
+        return Agent::query()->forActorIds($actorIds)->pluck('actor_id')->map(strval(...))->values()->all();
+    }
 
-        return Agent::query()->forActorIds($writerIds)->pluck('actor_id')->map(strval(...))->values()->all();
+    /**
+     * Those of the actors that are users.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    private function userIdsAmong(array $actorIds): array
+    {
+        return array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($actorIds));
     }
 
     /**

@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Actors;
+
+use App\Engine\Actors\Contracts\ActorOriginSource;
+use App\Engine\Domains\Contracts\Journal;
+use Override;
+
+/**
+ * Reads which actors come from another journal, from every source the enabled domains offer.
+ */
+final readonly class ActorOriginReader implements Contracts\ActorOriginReader
+{
+    public function __construct(private Journal $journal) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function originsOf(array $actorIds): array
+    {
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $origins = [];
+
+        foreach ($this->journal->extensions()->implementing(ActorOriginSource::class)->make() as $source) {
+            $origins += $source->originsOf($actorIds);
+        }
+
+        return $origins;
+    }
+}

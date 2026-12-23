@@ -31,6 +31,7 @@ use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentStartsReader;
+use Domain\Core\Agents\Support\OutsiderReader;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\ShownTextKeeper;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -55,6 +56,7 @@ final readonly class InboxTurnRunner
         private ShownTextKeeper $texts,
         private AssignmentReader $assignments,
         private AssignmentAnswer $answered,
+        private OutsiderReader $outsiders,
     ) {}
 
     /**
@@ -183,7 +185,9 @@ final readonly class InboxTurnRunner
                 foreach ($this->ownerInboxes->inboxAwaiting($actor) as $awaitingId) {
                     $answered = $newestId->filter(static fn (): bool => $awaitingId === $inboxId);
 
-                    $this->inboxes->send($awaitingId, self::bodyOf($reply), $answered, $origin);
+                    foreach ($this->wordsFor($awaitingId, $reply) as $words) {
+                        $this->inboxes->send($awaitingId, self::bodyOf($words), $answered, $origin);
+                    }
                 }
 
                 return;
@@ -195,7 +199,13 @@ final readonly class InboxTurnRunner
                 return;
             }
 
-            $this->inboxes->send($inboxId, self::bodyOf($reply), $newestId, $origin);
+            foreach ($this->wordsFor($inboxId, $reply) as $words) {
+                $this->inboxes->send($inboxId, self::bodyOf($words), $newestId, $origin);
+
+                return;
+            }
+
+            $this->texts->withdraw($reply->origin);
         }
     }
 
@@ -241,15 +251,32 @@ final readonly class InboxTurnRunner
     }
 
     /**
+     * What of the reply goes in the inbox: all of it, or only its closing words where someone of another journal reads
+     * along, as the rest tells how the agent worked.
+     *
+     * @param  string  $inboxId
+     * @param  TurnReply  $reply
+     * @return Option<string>
+     */
+    private function wordsFor(string $inboxId, TurnReply $reply): Option
+    {
+        if ($this->outsiders->isIn($inboxId)) {
+            return $reply->closingWords;
+        }
+
+        return new Some($reply->text);
+    }
+
+    /**
      * The text of the reply, or a notice in its place when it holds a key.
      */
-    private static function bodyOf(TurnReply $reply): string
+    private static function bodyOf(string $text): string
     {
-        if (! MessageKeyFilter::allows($reply->text)) {
+        if (! MessageKeyFilter::allows($text)) {
             return __('agents.turns.inbox_turn_runner.reply_with_key');
         }
 
-        return $reply->text;
+        return $text;
     }
 
     /**

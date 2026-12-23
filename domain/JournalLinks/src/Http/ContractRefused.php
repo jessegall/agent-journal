@@ -1,0 +1,83 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Http;
+
+use Domain\JournalLinks\Exceptions\JournalLinkRefused;
+use Domain\JournalLinks\Support\ContractVersion;
+use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Str;
+use Override;
+use Symfony\Component\HttpKernel\Exception\HttpException;
+
+/**
+ * Thrown for a question of another journal that gets no answer. The status says what its journal does next, and it is
+ * never told more than that.
+ */
+final class ContractRefused extends HttpException implements Responsable
+{
+    /**
+     * @param  int  $status
+     * @param  array<string, mixed>  $body
+     */
+    private function __construct(int $status, private readonly array $body = [])
+    {
+        parent::__construct($status);
+    }
+
+    /**
+     * A key that opens no link, or not this one; which of the two is not said.
+     */
+    public static function wrongKey(): self
+    {
+        return new self(JsonResponse::HTTP_UNAUTHORIZED);
+    }
+
+    /**
+     * A code no invite here was made with.
+     */
+    public static function unknownInvite(): self
+    {
+        return new self(JsonResponse::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * An invite or a link that is over, for the reason the refusal names; or this journal has no room for another link,
+     * so it may be asked again later.
+     */
+    public static function because(JournalLinkRefused $refused): self
+    {
+        if ($refused->refusal === JournalLinkRefused::TOO_MANY_LINKS) {
+            return new self(JsonResponse::HTTP_SERVICE_UNAVAILABLE);
+        }
+
+        return new self(JsonResponse::HTTP_GONE, ['reason' => Str::afterLast($refused->refusal, '.')]);
+    }
+
+    /**
+     * A question larger than this journal reads.
+     */
+    public static function tooLarge(): self
+    {
+        return new self(JsonResponse::HTTP_REQUEST_ENTITY_TOO_LARGE);
+    }
+
+    /**
+     * A journal that speaks no version this one does.
+     */
+    public static function noSharedVersion(): self
+    {
+        return new self(JsonResponse::HTTP_UPGRADE_REQUIRED, ['speaks' => ContractVersion::SPOKEN]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toResponse($request): JsonResponse
+    {
+        return new JsonResponse($this->body, $this->getStatusCode());
+    }
+}

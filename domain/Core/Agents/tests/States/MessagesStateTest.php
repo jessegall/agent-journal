@@ -22,6 +22,7 @@ use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\MessageTextWriter;
@@ -29,6 +30,7 @@ use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\Tests\Support\PlaysRecordedReplies;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
@@ -60,6 +62,7 @@ final class MessagesStateTest extends EngineTestCase
     use PlaysRecordedReplies;
     use ResolvesMessages;
     use SeedsAccounts;
+    use SeedsOutsiders;
 
     /**
      * The text.
@@ -331,6 +334,34 @@ final class MessagesStateTest extends EngineTestCase
             ReplyToNotice::class,
             fn (ReplyToNotice $job): bool => $job->notice === $notice && $job->inboxId === $this->inboxId,
         );
+    }
+
+    public function test_nothing_an_outsider_writes_or_reacts_starts_a_turn_or_presses_the_one_that_runs(): void
+    {
+        $outsider = $this->outsider();
+        $inboxId = $this->inboxes()->create(label: 'Shared', members: [$this->agent, $outsider])->id;
+        $agentMessageId = $this->asActor($this->agent, fn (): string => $this->write($inboxId));
+
+        $this->dispatch(new CreateDriverRunCommand(
+            $this->agent->actorId(),
+            InboxSubject::of($inboxId),
+            DriverRun::hashOf('token'),
+            StreamJsonDriver::class,
+        ));
+
+        $this->asActor($outsider, function () use ($inboxId, $agentMessageId): void {
+            $this->write($inboxId);
+            $this->inboxes()->addReaction($inboxId, $agentMessageId, Reaction::ThumbsUp);
+        });
+
+        Queue::assertNotPushed(ReplyToMessage::class);
+        Queue::assertNotPushed(ReplyToNotice::class);
+
+        $held = ActorFrame::query()
+            ->forActor($this->agent->actorId())
+            ->forTypes(['agents.reply_to_message', 'agents.turn_messages']);
+
+        $this->assertFalse($held->exists());
     }
 
     public function test_an_agent_in_the_inbox_replies_a_message(): void

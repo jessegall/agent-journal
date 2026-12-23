@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Actors\JournalActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\MessageBatch;
+use Domain\Core\Agents\Dto\MessageWriter;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -30,14 +29,15 @@ final readonly class MessageTextWriter
     private const int QUOTE_LENGTH = 100;
 
     /**
-     * How the line above each message names its inbox and the message, read back from a prompt.
+     * How the line above each message names its inbox and the message, read back from a prompt: only at the start of a line,
+     * where words from outside never stand.
      */
-    private const string ORIGIN_PATTERN = '/\[inbox=([0-9a-z]+), message=([0-9a-z]+)/';
+    private const string ORIGIN_PATTERN = '/^(?:\[journal\] )?\[inbox=([0-9a-z]+), message=([0-9a-z]+)/m';
 
     public function __construct(
         private LinkedRecordWriter $records,
         private InboxesApi $inboxes,
-        private ActorNameReader $names,
+        private MessageWriterReader $writers,
         private OwnerInboxReader $ownerInboxes,
     ) {}
 
@@ -68,12 +68,11 @@ final readonly class MessageTextWriter
         $messages = $this->inboxes->findMessages($filters);
 
         $subject = $this->records->referencesOf($inboxId);
-        $files = $this->filesOf($messages, $reader);
-        $writerIds = $messages->pluck('actorId')->unique()->values()->all();
-        $names = $this->writerNamesOf($writerIds);
+        $writers = $this->writersOf($messages);
+        $files = $this->filesOf($messages, $writers, $reader);
 
-        $texts = $messages->map(static function (MessageContract $message) use ($names, $files, $subject): string {
-            return self::textOf($message, $names[$message->actorId], $files, $subject);
+        $texts = $messages->map(static function (MessageContract $message) use ($writers, $files, $subject): string {
+            return self::textOf($message, $writers, $files, $subject);
         });
 
         $newest = Option::fromValue($messages->last());
@@ -87,54 +86,43 @@ final readonly class MessageTextWriter
     }
 
     /**
-     * The name each writer has above its messages: an agent its own, a user as the agent's user, the journal as itself.
+     * Who wrote the messages and those they answer, by the id of the writer.
      *
-     * @param  list<string>  $writerIds
-     * @return array<string, string>
+     * @param  Collection<string, covariant MessageContract>  $messages
+     * @return array<string, MessageWriter>
      */
-    private function writerNamesOf(array $writerIds): array
+    private function writersOf(Collection $messages): array
     {
-        $names = $this->names->namesOf($writerIds);
-        $agentIds = Agent::query()->forActorIds($writerIds)->pluck('actor_id')->all();
+        $quotedIds = $messages
+            ->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()])
+            ->map(static fn (MessageContract $quoted): string => $quoted->actorId);
 
-        foreach (array_diff($writerIds, $agentIds) as $writerId) {
-            $names[$writerId] = self::labelOf($writerId, $names[$writerId]);
-        }
+        $writerIds = $messages->pluck('actorId')->concat($quotedIds)->unique()->values()->all();
 
-        return $names;
-    }
-
-    /**
-     * The name of a writer that is no agent, with what it is behind it.
-     */
-    private static function labelOf(string $writerId, string $name): string
-    {
-        if (JournalActor::hasId($writerId)) {
-            return __('agents.messages.text.journal', ['name' => $name]);
-        }
-
-        return __('agents.messages.text.user', ['name' => $name]);
+        return $this->writers->writersOf($writerIds);
     }
 
     /**
      * A message as an agent reads it, under a line naming its inbox, its id and who wrote it, a user as the agent's own, with the message it answers as Markdown quote lines and its files.
      *
      * @param  MessageContract  $message
-     * @param  string  $writerName
+     * @param  array<string, MessageWriter>  $writers
      * @param  array<string, string>  $files  each file as the agent reads it, by the upload's id
      * @param  Option<string>  $subject
      * @return string
      */
     private static function textOf(
         MessageContract $message,
-        string $writerName,
+        array $writers,
         array $files,
         Option $subject = new None(),
     ): string {
+        $writer = $writers[$message->actorId];
+
         $origin = __('agents.messages.text.origin', [
             'inbox' => $message->inboxId,
             'message' => $message->id,
-            'writer' => $writerName,
+            'writer' => $writer->label,
             'about' => $subject->map(static fn (string $records): string => ", about={$records}")->getOrElse('')
                 .($message->version > 1 ? ', '.__('agents.messages.text.changed') : ''),
         ]);
@@ -144,8 +132,10 @@ final readonly class MessageTextWriter
         $texts = array_filter([
             $origin,
             ...Option::when($message->requestsAnswer, static fn (): string => __('agents.messages.text.answer_requested')),
-            ...$message->quotedMessage()->map(self::quoteOf(...)),
-            $message->body,
+            ...$message->quotedMessage()->map(
+                static fn (MessageContract $quoted): string => self::quoteOf($quoted, $writers[$quoted->actorId]),
+            ),
+            $writer->wordsOf($message->body),
             ...array_values(array_intersect_key($files, $uploadIds)),
         ], static fn (string $text): bool => Option::fromValue($text)->isDefined());
 
@@ -153,28 +143,45 @@ final readonly class MessageTextWriter
     }
 
     /**
-     * The files given with the messages as the reader reads them, by the file's id.
+     * The files given with the messages as the reader reads them, by the file's id; one from outside is only named.
      *
      * @param  Collection<string, covariant MessageContract>  $messages
+     * @param  array<string, MessageWriter>  $writers
      * @param  Actor  $reader
      * @return array<string, string>
      */
-    private function filesOf(Collection $messages, Actor $reader): array
+    private function filesOf(Collection $messages, array $writers, Actor $reader): array
     {
-        $uploads = $messages->flatMap->attachedUploads();
-
-        if ($uploads->isEmpty()) {
+        if ($messages->flatMap->attachedUploads()->isEmpty()) {
             return [];
         }
 
         $readsInContainer = self::readsUploadsInContainer($reader);
         $files = [];
 
-        foreach ($uploads as $upload) {
-            $files[$upload->id] = self::attachmentOf($upload, self::headingOf($upload, $readsInContainer));
+        foreach ($messages as $message) {
+            $isOutside = $writers[$message->actorId]->isOutside;
+
+            foreach ($message->attachedUploads() as $upload) {
+                $files[$upload->id] = $isOutside
+                    ? self::unopenedFileOf($upload)
+                    : self::attachmentOf($upload, self::headingOf($upload, $readsInContainer));
+            }
         }
 
         return $files;
+    }
+
+    /**
+     * A file from outside: its name and the tool that reads it, never what it holds.
+     */
+    private static function unopenedFileOf(UploadContract $upload): string
+    {
+        return __('agents.messages.text.attachment_of.outside', [
+            'upload' => OutsideText::nameOf($upload->name),
+            'inbox' => $upload->inboxId,
+            'id' => $upload->id,
+        ]);
     }
 
     /**
@@ -240,9 +247,11 @@ final readonly class MessageTextWriter
     /**
      * A message's text as Markdown quote lines.
      */
-    private static function quoteOf(MessageContract $replied): string
+    private static function quoteOf(MessageContract $replied, MessageWriter $writer): string
     {
-        return __('agents.messages.text.quote', [
+        $key = $writer->isOutside ? 'agents.messages.text.quote_outside' : 'agents.messages.text.quote';
+
+        return __($key, [
             'message' => $replied->id,
             'start' => Str::limit(Str::squish($replied->body), self::QUOTE_LENGTH),
         ]);

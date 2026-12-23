@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Models;
+
+use App\Engine\Actors\Concerns\ActsAsActor;
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ChildModel;
+use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
+use Domain\JournalLinks\Dto\NewRemoteMember;
+use Domain\JournalLinks\Enums\RemoteMemberKind;
+use Domain\JournalLinks\Events\RemoteMemberLeft;
+use Domain\JournalLinks\Events\RemoteMemberUpdated;
+use Domain\JournalLinks\Models\Concerns\Api\RemoteMemberRelationApi;
+use Domain\JournalLinks\Resources\RemoteMemberResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Override;
+
+/**
+ * Someone of another journal who takes part in one chat here: an actor of its own, and never a user or an agent.
+ */
+#[Table('remote_members')]
+final class RemoteMember extends ChildModel implements Actor
+{
+    use ActsAsActor;
+    use RemoteMemberRelationApi;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'kind' => RemoteMemberKind::class,
+            'left_at' => ClearableOption::class,
+        ];
+    }
+
+    // ----------[ Constructors ]----------
+
+    /**
+     * Made only by its link, with an actor of its own.
+     */
+    public static function create(JournalLink $link, NewRemoteMember $given): self
+    {
+        $member = new self();
+
+        $member->setJournalLink($link);
+
+        $member->fillFromData($given);
+
+        $member->save();
+
+        return $member;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Follows what their own journal says about the member now, who takes part again when they had left.
+     */
+    public function follow(NewRemoteMember $now): void
+    {
+        $this->fillFromData($now);
+
+        $this->left_at = None::create();
+
+        if ($this->isClean()) {
+            return;
+        }
+
+        $this->save();
+
+        $this->raise(new RemoteMemberUpdated($this->journal_link_id, $this->root->actor_id));
+    }
+
+    /**
+     * Keeps that the member no longer takes part. Who they were stays, with what they wrote.
+     */
+    public function leave(): void
+    {
+        $this->left_at = now();
+
+        $this->save();
+
+        $this->raise(new RemoteMemberLeft($this->journal_link_id, $this->root->actor_id));
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * @return BelongsTo<JournalLink, $this>
+     */
+    #[Override]
+    public function root(): BelongsTo
+    {
+        return $this->belongsTo(JournalLink::class, 'journal_link_id');
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the member is in the chat over there now.
+     */
+    public function takesPart(): bool
+    {
+        return $this->left_at->isEmpty();
+    }
+
+    // ----------[ Getters ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function asResource(): RemoteMemberResource
+    {
+        return RemoteMemberResource::from($this);
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the members who are one of the actors.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function forActorIds(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('actor_id', $actorIds);
+    }
+}

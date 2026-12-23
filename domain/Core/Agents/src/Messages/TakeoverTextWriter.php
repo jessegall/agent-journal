@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\AgentSessionReader;
 use Domain\Core\Agents\Models\Agent;
@@ -27,7 +26,7 @@ final readonly class TakeoverTextWriter
     public function __construct(
         private AgentSessionReader $sessions,
         private InboxesApi $inboxes,
-        private ActorNameReader $names,
+        private MessageWriterReader $writers,
     ) {}
 
     /**
@@ -65,17 +64,17 @@ final readonly class TakeoverTextWriter
     }
 
     /**
-     * The messages after the opening, each after the name of its writer.
+     * The messages after the opening, each after its writer, with words from outside as a quote.
      *
      * @param  Collection<string, covariant MessageContract>  $messages
      * @return string
      */
     private function textOf(Collection $messages): string
     {
-        $names = $this->names->namesOf($messages->pluck('actorId')->values()->all());
+        $writers = $this->writers->writersOf($messages->pluck('actorId')->unique()->values()->all());
 
         $lines = $messages->map(
-            static fn (MessageContract $message): string => "{$names[$message->actorId]}: {$message->body}",
+            static fn (MessageContract $message): string => $writers[$message->actorId]->lineOf($message->body),
         );
 
         $opening = __('agents.messages.takeover_text.opening');

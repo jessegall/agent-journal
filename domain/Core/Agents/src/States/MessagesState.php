@@ -67,7 +67,7 @@ final class MessagesState extends ActorState
 
         $isWorking = $this->worksIn($event->inboxId);
 
-        if ($isWorking) {
+        if ($isWorking && $this->triggers->isFromHere($event->writerId)) {
             yield $this->turnMessageOf($event);
         }
 

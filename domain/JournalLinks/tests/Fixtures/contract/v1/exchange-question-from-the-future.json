@@ -1,0 +1,23 @@
+{
+    "speaks": [1, 2],
+    "knows": ["message.written", "screen.shared"],
+    "journal": { "name": "Journal of Grace" },
+    "members": [
+        { "id": "01MAHFKM28G9R3SVPBA2RK6HR3", "name": "Grace", "kind": "user" }
+    ],
+    "received": 0,
+    "mood": "happy",
+    "changes": [
+        {
+            "number": 7,
+            "kind": "message.written",
+            "message": "01MAHFKM28G9R3SVPBA2RK6HR5",
+            "revision": 1,
+            "writer": "01MAHFKM28G9R3SVPBA2RK6HR3",
+            "body": "Does the new route work?",
+            "writtenAt": "2026-12-23T13:00:00Z",
+            "files": []
+        },
+        { "number": 8, "kind": "screen.shared", "screen": { "width": 1360 } }
+    ]
+}

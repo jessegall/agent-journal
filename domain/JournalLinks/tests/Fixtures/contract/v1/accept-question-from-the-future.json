@@ -1,0 +1,11 @@
+{
+    "speaks": [1, 2],
+    "knows": ["message.written", "screen.shared", { "kind": "game.move", "since": 7 }],
+    "code": "CODE",
+    "key": "KEY",
+    "colour": "green",
+    "journal": { "name": "Journal of Grace", "logo": { "url": "https://journal.example/logo.svg" } },
+    "members": [
+        { "id": "01MAHFKM28G9R3SVPBA2RK6HR3", "name": "Grace", "kind": "robot", "pronouns": "she/her" }
+    ]
+}

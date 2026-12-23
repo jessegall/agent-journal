@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Http\Middleware\MachineRoute;
+use App\Http\Middleware\SensitiveRoute;
+use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
+use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
+use Domain\JournalLinks\Http\Controllers\ExchangeController;
+use Domain\JournalLinks\Http\Controllers\ShowJournalInviteController;
+use Domain\JournalLinks\Http\Controllers\WithdrawJournalInviteController;
+use Domain\JournalLinks\Http\Middleware\ActAsJournalLinkMiddleware;
+use Domain\JournalLinks\Http\Middleware\ContractSizeMiddleware;
+use Domain\JournalLinks\Support\LinkSecret;
+use Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Foundation\Http\Middleware\TrimStrings;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/journal-invites', CreateJournalInviteController::class)
+    ->middleware('throttle:20,1,journal-invites')
+    ->defaults(SensitiveRoute::DEFAULT, true)
+    ->name('journal-invites.store');
+Route::post('/journal-invites/{invite}/withdraw', WithdrawJournalInviteController::class)
+    ->name('journal-invites.withdraw');
+
+// Another journal, or a person it gave a link to, calls these signed in nowhere. Its text is read as it was sent.
+Route::withoutMiddleware([
+    'auth',
+    PreventRequestForgery::class,
+    TrimStrings::class,
+    ConvertEmptyStringsToNull::class,
+    ...MachineRoute::BROWSER_MIDDLEWARE,
+])
+    ->group(function (): void {
+        Route::get('/journal-invites/{code}', ShowJournalInviteController::class)
+            ->where('code', LinkSecret::PATTERN)
+            ->middleware('throttle:60,1,journal-invite-page')
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('journal-invites.show');
+        Route::post('/journal-invites/accept', AcceptJournalInviteController::class)
+            ->middleware(['throttle:10,1,journal-accept', ContractSizeMiddleware::class.':64'])
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('journal-invites.accept');
+
+        // Each link has its own limit; this one stops an address that tries keys.
+        Route::post('/journal-links/{link}/exchange', ExchangeController::class)
+            ->middleware([
+                'throttle:600,1,journal-exchange',
+                ContractSizeMiddleware::class.':4096',
+                ActAsJournalLinkMiddleware::class,
+            ])
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('journal-links.exchange');
+    });
