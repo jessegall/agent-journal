@@ -32,11 +32,23 @@ final readonly class RecordHookCallHandler extends CommandHandler
     ) {}
 
     /**
-     * Records the hook call on the driver run, with the files the run's driver says it changed and the native child that
-     * did, and gives it back; a shell command it lets through becomes a process only while the run works and nobody
-     * requested it to stop, and a terminal's driver that ends its session ends the run when it says so.
+     * Records the hook call on the driver run and gives it back; one that is recorded already is given back as it is.
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
+    {
+        foreach ($command->call->hookId->filter($run->hasHookCall(...)) as $recordedId) {
+            return $run->getHookCall($recordedId);
+        }
+
+        return $this->record($command, $run);
+    }
+
+    /**
+     * Records the hook call with the files the run's driver says it changed and the native child that did. A shell
+     * command it lets through becomes a process only while the run works and nobody requested it to stop, and a
+     * terminal's driver that ends its session ends the run when it says so.
+     */
+    private function record(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
         $hookCall = $run->listen($this->observedCallOf($command));
         $shells = $hookCall->startedShell($command->call)->filter($run->isActive(...));

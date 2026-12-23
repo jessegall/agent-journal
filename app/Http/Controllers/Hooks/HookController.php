@@ -184,7 +184,7 @@ final readonly class HookController
     }
 
     /**
-     * What the states answer the call, recorded with the call in one go.
+     * What the states answer the call, which is recorded right after they decided.
      */
     private function responseTo(Request $request, DriverRun $run, HookCall $call): HookResponse
     {
