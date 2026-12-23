@@ -24,7 +24,7 @@ function linesOf(items: () => PanelItemData[]): () => string {
             setup() {
                 const listed = useSubagentSteps(items);
 
-                return () => h("p", listed.value?.map(({ line }) => line).join(", "));
+                return () => h("p", listed.value.map(({ line }) => line).join(", "));
             },
         }),
     );
