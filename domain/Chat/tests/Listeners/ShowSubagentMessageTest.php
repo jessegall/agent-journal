@@ -200,7 +200,9 @@ final class ShowSubagentMessageTest extends EngineTestCase
     {
         $this->write($this->child, 'All five are ready.');
         $detail = route('chats.subagents.show', [$this->chatId, $this->child->id]);
-        $action = ReaderActionAddress::of(DismissSubagentCommand::class, $this->child->id);
+        $action = ReaderActionAddress::of(DismissSubagentCommand::class, $this->child->id, [
+            'notice' => __('agents.subagent_menu.dismissed', ['name' => $this->child->name]),
+        ]);
 
         $this->get($detail)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagent.reader.menu.groups.0.items.1.action.page.href', $action));
