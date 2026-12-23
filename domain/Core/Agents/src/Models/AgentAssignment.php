@@ -438,4 +438,15 @@ final class AgentAssignment extends RootModel
     {
         $query->whereHas('child', static fn (Builder $child): Builder => $child->undismissed())->with('child');
     }
+
+    /**
+     * Limits the query to the receipts of subagents that have an open run or still owe a report.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forChildrenPossiblyAtWork(Builder $query): void
+    {
+        $query->whereHas('child', static fn (Builder $child): Builder => $child->possiblyAtWork([]));
+    }
 }

@@ -21,12 +21,13 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class NotifySubagentProgress implements BusMessage, ShouldQueue
 {
     /**
-     * Checks each active assignment for a change in work or a period of inactivity.
+     * Checks each assignment that is not over for a change in work or a period of inactivity.
      */
     public function handle(SubagentProgressReader $progress, CommandBus $commands): void
     {
         $assignments = AgentAssignment::query()
             ->forUndismissedChildren()
+            ->forChildrenPossiblyAtWork()
             ->get()
             ->keyBy('child_id');
 
