@@ -68,7 +68,7 @@ final class ScanCache
     private static array $codes = [];
 
     /**
-     * Each file's fingerprint of its content alone, by its path, made once.
+     * Each file's fingerprint of its path in the checkout and its content, by its path, made once.
      *
      * @var array<string, string>
      */
@@ -223,11 +223,11 @@ final class ScanCache
     }
 
     /**
-     * The stamp's key of this checkout: the main checkout and each worktree keep their own.
+     * The stamp's key of this checkout: the main checkout, each worktree and each container keep their own.
      */
     private static function walkStampKey(): string
     {
-        return self::WALK_STAMP_KEY.':'.FileFingerprint::of(base_path());
+        return self::WALK_STAMP_KEY.':'.FactCache::checkoutKey();
     }
 
     /**
@@ -315,7 +315,7 @@ final class ScanCache
      */
     public static function isStale(FileScan $scan, array $files): bool
     {
-        return FactCache::countFilesOf(self::identityOf($scan)) * 2 < count($files);
+        return FactCache::countVersionsOf(self::identityOf($scan)) * 2 < count($files);
     }
 
     /**
@@ -390,7 +390,7 @@ final class ScanCache
                 continue;
             }
 
-            $fileFingerprint = FileFingerprint::ofFileCode($path, $codes[$path]);
+            $fileFingerprint = self::fileFingerprintOf($path, $codes[$path]);
 
             // A rule reading facts of the file this process already makes them for goes on under the lock it holds.
             if (isset(self::$heldFiles[$fileFingerprint])) {
@@ -409,7 +409,8 @@ final class ScanCache
                 continue;
             }
 
-            // One worker makes a file's facts at a time: the first takes the file's lock, the others wait for its result.
+            // One worker of a checkout makes a file's facts at a time: the first takes the file's lock, the others wait
+            // for its result.
             $lock = FactCache::lock('scan-file:'.$fileFingerprint, self::BATCH_LOCK_SECONDS);
 
             if (! $lock->get()) {
@@ -653,14 +654,22 @@ final class ScanCache
     private static function fingerprintOf(FileScan $scan, string $path, string $code): string
     {
         if (! $scan instanceof DependentFileScan) {
-            return self::$fingerprints[$path] ??= FileFingerprint::of($code);
+            return self::fileFingerprintOf($path, $code);
         }
 
         $dependencies = array_values(array_filter($scan->dependenciesOf(), is_file(...)));
         $contents = array_map(self::contentsOf(...), $dependencies);
         $checkoutPaths = array_map(FactCache::checkoutPathOf(...), $dependencies);
 
-        return FileFingerprint::combined([$code, ...$checkoutPaths, ...$contents]);
+        return FileFingerprint::combined([FactCache::checkoutPathOf($path), $code, ...$checkoutPaths, ...$contents]);
+    }
+
+    /**
+     * The fingerprint of the file's path in its checkout and its content, which its tree is kept by too.
+     */
+    private static function fileFingerprintOf(string $path, string $code): string
+    {
+        return self::$fingerprints[$path] ??= FileFingerprint::ofFileCode($path, $code);
     }
 
     /**

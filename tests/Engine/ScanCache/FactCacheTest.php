@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\ScanCache;
+
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\ScanCache\FactCache;
+use Tests\Support\ScanCache\FileFingerprint;
+
+/**
+ * Two checkouts that read the shared facts of one rule, each with its own version of a file.
+ */
+#[EngineTest(FactCache::class)]
+final class FactCacheTest extends EngineTestCase
+{
+    /**
+     * A scan no rule has, so the test never meets the facts of a real one.
+     */
+    private const string SCAN = 'fact-cache-test@1';
+
+    private const string PATH = 'app/Greeting.php';
+
+    public function test_each_version_of_a_file_keeps_its_own_facts(): void
+    {
+        $firstVersion = FileFingerprint::ofFileCode(self::PATH, 'first');
+        $secondVersion = FileFingerprint::ofFileCode(self::PATH, 'second');
+
+        FactCache::putMany([self::SCAN => [self::PATH => [$firstVersion, ['found in the first']]]]);
+        FactCache::putMany([self::SCAN => [self::PATH => [$secondVersion, ['found in the second']]]]);
+
+        $this->assertSame(['found in the first'], $this->factsOf($firstVersion));
+        $this->assertSame(['found in the second'], $this->factsOf($secondVersion));
+    }
+
+    public function test_a_version_no_scan_judged_has_no_facts(): void
+    {
+        $this->assertNull($this->factsOf(FileFingerprint::ofFileCode(self::PATH, 'never judged')));
+    }
+
+    public function test_a_path_in_the_facts_is_that_of_the_checkout_that_reads_them(): void
+    {
+        $fingerprint = FileFingerprint::ofFileCode(self::PATH, 'names itself');
+
+        FactCache::putMany([self::SCAN => [self::PATH => [$fingerprint, [base_path(self::PATH)]]]]);
+
+        $this->assertSame([base_path(self::PATH)], $this->factsOf($fingerprint));
+    }
+
+    /**
+     * @return list<mixed>|null
+     */
+    private function factsOf(string $fingerprint): array|null
+    {
+        return FactCache::many([self::SCAN => [self::PATH => $fingerprint]])[self::SCAN][self::PATH];
+    }
+}
