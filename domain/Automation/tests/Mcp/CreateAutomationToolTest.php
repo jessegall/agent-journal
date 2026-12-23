@@ -21,6 +21,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
@@ -54,8 +55,8 @@ final class CreateAutomationToolTest extends EngineTestCase
 
     public function test_even_a_chat_the_agent_can_write_needs_approval_when_it_is_not_the_current_chat(): void
     {
-        [$agent] = $this->workingPlace();
-        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$agent]);
+        [$agent, , $user] = $this->workingPlace();
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$user, $agent]);
 
         $this->asActor($agent, static function () use ($other): void {
             JournalServer::tool(CreateAutomationTool::class, [...self::creation(), 'place' => "inbox:{$other->id}"])
@@ -75,7 +76,6 @@ final class CreateAutomationToolTest extends EngineTestCase
             fn () => $this->asActor($agent, fn () => $this->dispatch($approval)),
             AuthorizationException::class,
         );
-        $this->assertThrows(fn () => $this->dispatch($approval), AuthorizationException::class);
         $this->travel(61)->minutes();
         $this->app->call([new StartDueAutomations(), 'handle']);
 
@@ -152,6 +152,22 @@ final class CreateAutomationToolTest extends EngineTestCase
         $runs = $automation->runs()->orderBy('id')->get();
         $this->assertSame([RunStatus::Succeeded, RunStatus::Stopped], $runs->pluck('status')->all());
         $this->assertSame([RunCause::Said, RunCause::Said], $runs->pluck('cause')->all());
+    }
+
+    #[TestWith([true, false], 'the user cannot use it')]
+    #[TestWith([false, true], 'the agent cannot use it')]
+    public function test_a_chat_that_nobody_could_approve_is_refused(bool $hasAgent, bool $hasUser): void
+    {
+        [$agent, , $user] = $this->workingPlace();
+        $members = [...($hasAgent ? [$agent] : []), ...($hasUser ? [$user] : [])];
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: $members);
+
+        $this->asActor($agent, static function () use ($other): void {
+            JournalServer::tool(CreateAutomationTool::class, [...self::creation(), 'place' => "inbox:{$other->id}"])
+                ->assertHasErrors([__('automation.refused.unavailable_to_agent')]);
+        });
+
+        $this->assertDatabaseCount('automations', 0);
     }
 
     public function test_an_action_outside_the_chat_needs_approval(): void

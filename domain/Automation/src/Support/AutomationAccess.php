@@ -11,8 +11,8 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\ActsInPlace;
-use Domain\Automation\Contracts\ChecksAutomationPermission;
 use Domain\Automation\Contracts\ChecksActionReach;
+use Domain\Automation\Contracts\ChecksAutomationPermission;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
@@ -36,13 +36,20 @@ final readonly class AutomationAccess
         private CurrentInbox $currentInbox,
     ) {}
 
-    /** Checks whether the editor can set the reach directly or must ask their user. */
+    /** Checks that the editor can use the reach, and for an agent also the user who has to approve it. */
     public function assertMaySet(Actor $editor, Reach $reach): void
     {
-        if ($reach->leavesHome()
-            && ! $this->agentActors->includes($editor)
-            && ! $reach->isAllowedFor($editor, $this->places)) {
-            throw AutomationRefused::unavailableReach();
+        if (! $reach->leavesHome()) {
+            return;
+        }
+
+        $isAgent = $this->agentActors->includes($editor);
+        $approvers = $isAgent ? $this->usersOf($editor) : [];
+
+        foreach ([$editor, ...$approvers] as $actor) {
+            if (! $reach->isAllowedFor($actor, $this->places)) {
+                throw $isAgent ? AutomationRefused::unavailableToAgent() : AutomationRefused::unavailableReach();
+            }
         }
     }
 
@@ -189,6 +196,22 @@ final readonly class AutomationAccess
         }
 
         return true;
+    }
+
+    /**
+     * The user the agent works for.
+     *
+     * @return list<Actor>
+     */
+    private function usersOf(Actor $agent): array
+    {
+        $users = [];
+
+        foreach ($this->agents->findMany(AgentFilters::forActors([$agent->actorId()])) as $record) {
+            array_push($users, ...$record->ownerActorId->map($this->actors->actorOf(...)));
+        }
+
+        return $users;
     }
 
     /** Whether this user owns each agent responsible for the definition. */
