@@ -83,7 +83,7 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
         $this->assertSame(CheckRunState::Cancelled, $first->state);
         $this->assertSame(CheckRunState::Queued, $second->state);
         $this->assertSame(CheckTrigger::Edits, $second->trigger);
-        $this->assertSame($this->choice->checkoutId, $second->checkout_id);
+        $this->assertTrue($second->checkout_id->isSameAs($this->choice->checkoutId));
         Queue::assertPushed(RunPluginCheck::class, 2);
         Queue::assertPushed(
             RunPluginCheck::class,
@@ -124,10 +124,10 @@ final class ScheduleAdvisoryCheckTest extends EngineTestCase
         $data = ScheduleAdvisoryCheckData::new(
             $runId,
             self::PROJECT,
-            $this->choice->checkoutId,
             $checkKey,
             $revision,
             CheckoutScope::Own,
+            $this->choice->checkoutId,
         );
 
         return $this->dispatch(new ScheduleAdvisoryCheckCommand($this->choice->pluginId, $data));

@@ -11,14 +11,13 @@ use Domain\Plugins\Commands\UpdateProjectPluginAccess\UpdateProjectPluginAccessC
 use Domain\Plugins\Http\Support\PluginSwitches;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
-use Domain\Projects\Contracts\ProjectCheckoutContract;
 use Domain\Projects\Contracts\ProjectContract;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * What only an owner of the journal sets for a project's plugin: whether the project's owner may update it, and the
- * checkout it works in.
+ * folder it works in.
  */
 #[TypeScript]
 final class ProjectPluginAccessFormData extends JournalData
@@ -27,7 +26,7 @@ final class ProjectPluginAccessFormData extends JournalData
      * @param  bool  $managersMayUpdate
      * @param  Option<string>  $accessHref  none until the plugin was on for the project once
      * @param  list<PluginCheckoutData>  $checkouts
-     * @param  Option<string>  $checkoutId  none while the project has no checkout
+     * @param  Option<string>  $checkoutId  none for the linked folder, and while the project has no folder
      * @param  Option<string>  $checkoutHref  where another checkout is sent while the plugin is on
      */
     public function __construct(
@@ -47,14 +46,6 @@ final class ProjectPluginAccessFormData extends JournalData
         ProjectContract $project,
         PluginRelease $release,
     ): self {
-        $checkouts = array_map(
-            static fn (ProjectCheckoutContract $checkout): PluginCheckoutData => PluginCheckoutData::from([
-                'id' => $checkout->id,
-                'label' => $checkout->label(),
-            ]),
-            $project->openCheckouts(),
-        );
-
         return self::from([
             'managersMayUpdate' => $choice->managers_may_update,
             'accessHref' => Option::when(
@@ -69,9 +60,9 @@ final class ProjectPluginAccessFormData extends JournalData
                     ],
                 ),
             ),
-            'checkouts' => $checkouts,
-            'checkoutId' => PluginSwitches::checkoutFor($choice, $project)
-                ->map(static fn (ProjectCheckoutContract $checkout): string => $checkout->id),
+            'checkouts' => PluginSwitches::workingFoldersIn($project),
+            'checkoutId' => PluginSwitches::workingFolderFor($choice, $project)
+                ->flatMap(static fn (PluginCheckoutData $workingFolder): Option => $workingFolder->id),
             'checkoutHref' => Option::when(
                 $choice->isOn(),
                 static fn (): string => PluginSwitches::onAddress($choice, $release),

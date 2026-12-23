@@ -6,6 +6,7 @@ namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Exceptions\ActorMissing;
+use App\Engine\Actors\Exceptions\ActorRefused;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -49,6 +50,8 @@ final readonly class CurrentActor implements Contracts\CurrentActor
     #[Override]
     public function actAs(Actor $actor): void
     {
+        self::assertNotJournal($actor->actorId());
+
         $this->context->addHidden(self::ACTOR_ID, $actor->actorId());
     }
 
@@ -58,7 +61,18 @@ final readonly class CurrentActor implements Contracts\CurrentActor
     #[Override]
     public function actingAs(string $actorId, Closure $work): mixed
     {
+        self::assertNotJournal($actorId);
+
         return $this->during($work, new Some($actorId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function actingAsJournal(Closure $work): mixed
+    {
+        return $this->during($work, new Some(JournalActor::ID));
     }
 
     /**
@@ -68,6 +82,16 @@ final readonly class CurrentActor implements Contracts\CurrentActor
     public function withoutActor(Closure $work): mixed
     {
         return $this->during($work);
+    }
+
+    /**
+     * Refuses the id of the journal, which only its own code acts as.
+     */
+    private static function assertNotJournal(string $actorId): void
+    {
+        if (JournalActor::hasId($actorId)) {
+            throw ActorRefused::journalById();
+        }
     }
 
     /**

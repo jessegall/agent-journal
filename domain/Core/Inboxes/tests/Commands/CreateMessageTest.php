@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
+use App\Engine\Actors\JournalActor;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -34,6 +36,21 @@ final class CreateMessageTest extends EngineTestCase
         $this->assertSame([1, 2], [$first->number, $second->number]);
         $this->assertSame($writer->actorId(), $second->actorId);
         $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->number === 2);
+    }
+
+    public function test_the_journal_writes_once_under_a_key_in_an_inbox_it_is_no_member_of(): void
+    {
+        $inbox = $this->inboxWith($this->actor());
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $body = 'A release is out.';
+        $send = static fn (): string => $inboxes->sendKeyed($inbox->id, 'run-1', 1, $body, new None(), [])->id;
+        $first = $this->current()->actingAsJournal($send);
+        $again = $this->current()->actingAsJournal($send);
+
+        $this->assertSame($first, $again);
+        $this->assertDatabaseCount('messages', 1);
+        $this->assertDatabaseHas('messages', ['id' => $first, 'actor_id' => JournalActor::ID]);
     }
 
     public function test_a_message_that_arrives_late_stands_before_a_message_written_after_it(): void

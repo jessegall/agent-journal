@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Messages;
 
+use App\Engine\Actors\JournalActor;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Tests\Support\Attributes\Tests;
@@ -30,5 +31,13 @@ final class ReplyTriggerResolverTest extends EngineTestCase
         $triggers = $this->app->make(ReplyTriggerResolver::class)->triggersFor($reader);
 
         $this->assertEqualsCanonicalizing($messageIds, array_column($triggers, 'id'));
+    }
+
+    public function test_the_journal_is_no_user(): void
+    {
+        $triggers = $this->app->make(ReplyTriggerResolver::class);
+
+        $this->assertTrue($triggers->isUser($this->newActor()->actorId()));
+        $this->assertFalse($triggers->isUser(JournalActor::ID));
     }
 }

@@ -29,6 +29,15 @@ final readonly class TerminalWorkingProject implements WorkingProjectSource
      * {@inheritDoc}
      */
     #[Override]
+    public function isInLinkedFolder(string $actorId): bool
+    {
+        return TerminalChat::query()->forAgent($actorId)->connected()->inLinkedFolder()->exists();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function projectIdOfRun(DriverRun $run): Option
     {
         return TerminalChat::query()->ofRunInTerminal($run)->option()

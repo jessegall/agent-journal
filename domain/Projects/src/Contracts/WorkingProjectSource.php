@@ -22,6 +22,11 @@ interface WorkingProjectSource
     public function projectIdOf(string $actorId): Option;
 
     /**
+     * Whether the agent works there now in the folder its project is linked to, and not in a copy of it.
+     */
+    public function isInLinkedFolder(string $actorId): bool;
+
+    /**
      * The id of the project the run works or worked in there; none for one that worked elsewhere.
      *
      * @param  DriverRun  $run

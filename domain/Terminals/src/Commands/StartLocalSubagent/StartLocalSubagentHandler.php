@@ -72,6 +72,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
                 skipsPermissions: $parentChat->skips_permissions,
                 parentActorId: $command->parentActorId,
                 copyBranch: $options->isWriter ? LocalSubagentLauncher::branchFor($options->role, $agentActorId) : null,
+                isInCopy: $options->isWriter || $parentChat->is_in_copy,
             ),
         );
 

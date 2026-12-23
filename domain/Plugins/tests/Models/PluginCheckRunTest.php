@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Tests\Models;
 
+use App\Engine\Options\Some;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
@@ -98,7 +99,7 @@ final class PluginCheckRunTest extends EngineTestCase
         $release = $this->stageShipped();
 
         $this->dispatch(new ApprovePluginReleaseCommand($release->pluginId, $release->id, $release->digest));
-        $this->dispatch(new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, self::CHECKOUT, 0));
+        $this->dispatch(new SwitchPluginOnCommand($release->pluginId, $release->id, self::PROJECT, 0, new Some(self::CHECKOUT)));
 
         $choice = Plugin::query()->findOrFail($release->pluginId)->projectPlugins()->firstOrFail();
 

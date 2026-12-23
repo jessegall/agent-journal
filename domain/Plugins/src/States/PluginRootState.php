@@ -14,7 +14,7 @@ use Domain\Plugins\Support\AdvisoryCheckPlanner;
 use Generator;
 
 /**
- * Starts a waiting state for each plugin check an agent's edits make due, one per plugin, check and checkout. It only
+ * Starts a waiting state for each plugin check an agent's edits make due, one per plugin, check and project. It only
  * reads which checks fit the changed files: it answers no hook, so stops, tools and messages stay with their owners.
  */
 #[State(AgentActorType::class, 'plugins.root', isRoot: true)]

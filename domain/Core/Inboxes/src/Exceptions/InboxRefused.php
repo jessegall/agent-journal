@@ -34,6 +34,14 @@ final class InboxRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for adding the journal, which writes in any inbox and is a member of none.
+     */
+    public static function journalIsNoMember(): self
+    {
+        return new self('inbox.journal_is_no_member', __('inboxes.inbox_refused.journal_is_no_member'));
+    }
+
+    /**
      * The refusal to share a file that is shared already.
      */
     public static function uploadShared(string $uploadId): self

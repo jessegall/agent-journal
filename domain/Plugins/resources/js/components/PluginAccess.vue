@@ -23,8 +23,9 @@ const send = usePluginSend();
 
 // ----------[ Computed ]----------
 
-const checkouts = computed(() => props.access.checkouts.map(({ id, label }) => ({ value: id, label })));
-const checkout = computed(() => checkouts.value.find(({ value }) => value === props.access.checkoutId)?.label);
+const checkouts = computed(() => props.access.checkouts.map(({ id, label }) => ({ value: id ?? "", label })));
+const chosen = computed(() => props.access.checkoutId ?? "");
+const checkout = computed(() => checkouts.value.find(({ value }) => value === chosen.value)?.label);
 
 // ----------[ Methods ]----------
 
@@ -33,7 +34,7 @@ function allow(managersMayUpdate: boolean): void {
 }
 
 function choose(checkoutId: string): void {
-    if (props.access.checkoutHref) send(props.access.checkoutHref, { checkout: checkoutId });
+    if (props.access.checkoutHref) send(props.access.checkoutHref, { checkoutId });
 }
 </script>
 
@@ -57,7 +58,7 @@ function choose(checkoutId: string): void {
                         <QuietSelect
                             :label="translate('plugins.frontend.plugin_access.checkout')"
                             :options="checkouts"
-                            :model-value="access.checkoutId ?? ''"
+                            :model-value="chosen"
                             @update:model-value="choose"
                         />
                     </template>

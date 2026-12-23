@@ -50,6 +50,15 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
      * {@inheritDoc}
      */
     #[Override]
+    public function isInLinkedFolder(string $actorId): bool
+    {
+        return $this->isElsewhereInLinkedFolder($actorId) || $this->linkedProjectOf($actorId)->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function projectOfRun(DriverRun $run): Option
     {
         return $this->elsewhere(static fn (WorkingProjectSource $source): Option => $source->projectIdOfRun($run))
@@ -93,6 +102,19 @@ final readonly class WorkingProjectReader implements Contracts\WorkingProjectRea
         $ids = array_map(static fn (WorkingProjectSource $source): array => [...$asked($source)], $sources);
 
         return Option::fromArraysValue(array_merge(...$ids), 0);
+    }
+
+    /**
+     * Whether another part of the journal reports that the agent works in the folder its project is linked to.
+     */
+    private function isElsewhereInLinkedFolder(string $actorId): bool
+    {
+        $sources = $this->journal->extensions()->implementing(WorkingProjectSource::class)->make();
+
+        return array_any(
+            $sources,
+            static fn (WorkingProjectSource $source): bool => $source->isInLinkedFolder($actorId),
+        );
     }
 
     /**
