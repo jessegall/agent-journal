@@ -70,19 +70,29 @@ final class LeftPrograms
     }
 
     /**
-     * Waits until the programs are gone, which takes a kill a moment; one that ended has no environment any more.
+     * Waits until the programs are gone, which takes a kill a moment.
      *
      * @param  list<string>  $folders
      */
     private static function awaitEndOf(array $folders): void
     {
         for ($looks = 0; $looks < self::MOST_LOOKS; $looks++) {
-            if (array_all($folders, static fn (string $folder): bool => self::runOf($folder) === '')) {
+            if (array_all($folders, self::isGone(...))) {
                 return;
             }
 
             usleep(self::LOOK_MICROSECONDS);
         }
+    }
+
+    /**
+     * Whether the program ended; one that nobody waited for stays in the list, marked with a Z.
+     */
+    private static function isGone(string $folder): bool
+    {
+        $status = (string) @file_get_contents("{$folder}/stat");
+
+        return $status === '' || str_contains($status, ') Z ');
     }
 
     /**
