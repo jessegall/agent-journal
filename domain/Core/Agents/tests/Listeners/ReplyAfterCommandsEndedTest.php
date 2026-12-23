@@ -13,7 +13,9 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
-use App\Engine\Shell\Events\ProcessFinished;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
+use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -22,11 +24,16 @@ use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MovesCommandsToBackground;
 
 #[ListenerTest(ReplyAfterCommandsEnded::class)]
 final class ReplyAfterCommandsEndedTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
+    use MovesCommandsToBackground;
+
     public function test_the_held_back_turn_starts_once_the_agents_last_command_ended(): void
     {
         $user = $this->actor();
@@ -71,6 +78,26 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         Queue::assertPushed(ReplyToMessage::class, 2);
     }
 
+    public function test_a_command_that_ran_in_the_foreground_looks_for_no_waiting_message_when_it_ends(): void
+    {
+        $agent = $this->agentActor();
+
+        $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent]);
+
+        $runId = $this->workInRun($agent, 'x')->id;
+        $payload = ['tool_use_id' => 'call'];
+
+        $this->recordShellHook($runId, 'PreToolUse', $payload, 'ls');
+
+        $queries = $this->queriesOn(
+            'messages',
+            fn () => $this->recordShellHook($runId, 'PostToolUse', [...$payload, 'tool_response' => 'notes'], 'ls'),
+        );
+
+        $this->assertSame(ProcessStatus::Finished, Process::query()->forActor($agent->actorId())->sole()->status);
+        $this->assertSame([], $queries);
+    }
+
     public function test_a_message_waiting_in_an_older_inbox_behind_many_idle_ones_gets_its_reply(): void
     {
         $user = $this->actor();
@@ -86,7 +113,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
             $inboxes->create(label: "Idle {$number}", members: [$user, $agent]);
         }
 
-        $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->actorId()));
+        $this->app->make(ReplyAfterCommandsEnded::class)->handle($this->endOf($agent));
 
         Queue::assertPushed(
             ReplyToMessage::class,
@@ -108,11 +135,26 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
         $this->dispatch(new AddInboxMemberCommand($inbox->id, $agent->actorId()));
         $this->asActor($fellow, fn () => $inboxes->send($inbox->id, 'Done', new Some($question->id)));
 
-        $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->actorId()));
+        $this->app->make(ReplyAfterCommandsEnded::class)->handle($this->endOf($agent));
 
         Queue::assertNotPushed(
             ReplyToMessage::class,
             static fn (ReplyToMessage $job): bool => $job->actorId === $agent->actorId(),
+        );
+    }
+
+    /**
+     * The end of a command the agent ran in the background.
+     */
+    private function endOf(Actor $agent): BackgroundProcessEnded
+    {
+        return new BackgroundProcessEnded(
+            'process',
+            $agent->actorId(),
+            'x',
+            'Tests',
+            false,
+            new Some(0),
         );
     }
 

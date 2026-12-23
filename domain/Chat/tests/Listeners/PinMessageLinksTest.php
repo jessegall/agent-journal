@@ -22,11 +22,13 @@ use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[ListenerTest(PinMessageLinks::class)]
 final class PinMessageLinksTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
 
     /**
@@ -126,6 +128,22 @@ final class PinMessageLinksTest extends EngineTestCase
         $this->assertArrayNotHasKey('https://example.org/2', $this->pins());
         $this->assertArrayHasKey('https://example.org/7', $this->pins());
         $this->assertArrayHasKey($pinned, $this->pins());
+    }
+
+    public function test_no_more_links_are_looked_up_once_three_new_ones_are_found(): void
+    {
+        $links = array_map(static fn (int $number): string => "https://example.org/{$number}", range(1, 8));
+
+        $this->write($this->agent, 'It is at https://example.org/1');
+
+        $pin = ChatPin::query()->sole();
+        $this->asActor($this->user, fn () => $this->dispatch(new DeleteChatPinCommand($this->chatId, $pin->id)));
+
+        $queries = $this->queriesOn('messages', fn () => $this->write($this->agent, implode(' ', $links)));
+        $searches = array_filter($queries, static fn (string $query): bool => str_contains($query, 'strpos'));
+
+        $this->assertSame(array_slice($links, 1, 3), array_keys($this->pins()));
+        $this->assertCount(4, $searches);
     }
 
     /**

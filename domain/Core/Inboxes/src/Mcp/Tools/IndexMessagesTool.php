@@ -11,7 +11,9 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Str;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -41,11 +43,44 @@ final class IndexMessagesTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        $actor = $this->current->actor();
         $inboxId = $request->string('inbox')->toString();
         $inbox = Inbox::query()->findOrFail($inboxId);
 
-        return $inbox->messages()->unreadFirstFor($actor)->newestNumberFirst()->getQuery();
+        return $inbox->messages()->getQuery();
+    }
+
+    /**
+     * The messages the agent has not read, the oldest first, and after them the others, the newest first.
+     *
+     * @param  Builder<Message>  $query
+     * @param  int  $page
+     * @param  int  $size
+     * @return LengthAwarePaginator<int, Message>
+     */
+    #[Override]
+    protected function pageOf(Builder $query, int $page, int $size): LengthAwarePaginator
+    {
+        $actor = $this->current->actor();
+        $skipped = ($page - 1) * $size;
+        $unreadIds = $query->clone()->unreadBy($actor)->oldest()->newestNumberFirst()->pluck('id');
+        $shownIds = $unreadIds->slice($skipped, $size);
+        $messages = new Collection();
+
+        if ($shownIds->isNotEmpty()) {
+            $messages = $query->clone()->whereKey($shownIds->all())->oldest()->newestNumberFirst()->get();
+        }
+
+        $remaining = $size - $messages->count();
+
+        if ($remaining > 0) {
+            $skippedOthers = max(0, $skipped - $unreadIds->count());
+            $others = $query->clone()->whereKeyNot($unreadIds->all())->newestNumberFirst();
+            $shownOthers = $others->offset($skippedOthers)->limit($remaining)->get();
+
+            $messages = $messages->concat($shownOthers);
+        }
+
+        return new LengthAwarePaginator($messages, $query->count(), $size, $page);
     }
 
     #[Override]

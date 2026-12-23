@@ -24,6 +24,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
+use Illuminate\Support\LazyCollection;
 
 /**
  * Pins the links outside the journal that an agent gives its user, so the user finds them at the top of the chat.
@@ -57,9 +58,8 @@ final readonly class PinMessageLinks
 
         foreach ($this->inboxes->findMessageById($created->messageId) as $message) {
             $isNew = $this->isNew(?, $created->inboxId, $message);
-            $candidates = $this->links->pinsOf($message->body);
-            $new = array_filter($candidates, $isNew);
-            $pins = array_slice($new, 0, self::MESSAGE_LINK_LIMIT);
+            $candidates = new LazyCollection($this->links->pinsOf($message->body));
+            $pins = $candidates->filter($isNew)->take(self::MESSAGE_LINK_LIMIT)->all();
 
             // The pin made last stands first, so the first link of the message is pinned last.
             foreach (array_reverse($pins) as $pin) {

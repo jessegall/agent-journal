@@ -11,6 +11,7 @@ use BackedEnum;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Response;
 use Override;
@@ -66,7 +67,7 @@ abstract class IndexTool extends JournalTool
             $itemOf = $this->detailedItemOf(...);
         }
 
-        $records = $query->paginate(self::pageSizeOf($request), ['*'], 'page', $page);
+        $records = $this->pageOf($query, $page, self::pageSizeOf($request));
         $items = array_map($itemOf, $records->items());
 
         return Response::json([
@@ -124,6 +125,20 @@ abstract class IndexTool extends JournalTool
      * @return Builder<TModel>
      */
     abstract protected function query(Request $request): Builder;
+
+    /**
+     * The page of the records the filter left, in the order of the query; a tool whose order has parts reads the page
+     * from each part.
+     *
+     * @param  Builder<TModel>  $query
+     * @param  int  $page
+     * @param  int  $size
+     * @return LengthAwarePaginator<int, TModel>
+     */
+    protected function pageOf(Builder $query, int $page, int $size): LengthAwarePaginator
+    {
+        return $query->paginate($size, ['*'], 'page', $page);
+    }
 
     /**
      * The arguments the tool takes beside the filter and the page, such as the inbox whose messages it lists.

@@ -27,7 +27,8 @@ main() {
         shift
         is_reported=no
     fi
-    unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED JOURNAL_LINE_LITERAL JOURNAL_LINE JOURNAL_CODE_FILE
+    # The mark of a command that started this one is not for the programs this script uses.
+    unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED JOURNAL_LINE_LITERAL JOURNAL_LINE JOURNAL_CODE_FILE JOURNAL_SEGMENT
     segment=$1
     SEGMENT_ID=$1
     shift

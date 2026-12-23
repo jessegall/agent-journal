@@ -125,6 +125,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfNative(string $nativeKey)
+ * @method static \App\Engine\Domains\ModelQuery<static> observedQuietSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
@@ -1796,6 +1797,25 @@ final class DriverRun extends RootModel
     protected function openTurnsStartedBefore(Builder $query, CarbonInterface $started): void
     {
         $query->notEnded()->where('type', DriverRunType::Turn)->where('created_at', '<', $started);
+    }
+
+    /**
+     * Limits the runs to the open ones of native children that sent no call since the time and have no tool running.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $since
+     */
+    #[Scope]
+    protected function observedQuietSince(Builder $query, CarbonInterface $since): void
+    {
+        $query->notEnded()
+            ->where('type', DriverRunType::Observed)
+            ->where('created_at', '<', $since)
+            ->whereDoesntHave('hookCalls', static fn (Builder $calls): Builder => $calls
+                ->where('created_at', '>=', $since))
+            ->whereDoesntHave('hookCalls', static fn (Builder $calls): Builder => $calls
+                ->where('event', HookType::ToolRequested->value)
+                ->stillRunning());
     }
 
     /**

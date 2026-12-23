@@ -91,9 +91,10 @@ final readonly class StartChatHandler extends CommandHandler
      * @param  Option<ProfileContract>  $profile
      * @return Account
      */
-    private static function accountFor(AgentContract $agent, Actor $user, Option $profile): Account
+    private static function accountFor(AgentContract $agent, Actor $user, Option $profile = new None()): Account
     {
         $account = Account::query()->findOrFail($agent->accountId);
+
         $provider = $profile->map(static fn (ProfileContract $chosen): AccountProvider => $chosen->driver)
             ->getOrElse($account->provider);
 
@@ -122,25 +123,22 @@ final readonly class StartChatHandler extends CommandHandler
         AgentContract $agent,
         Account $account,
         StartChatData $data,
-        Option $profile,
+        Option $profile = new None(),
     ): CreateChatCommand {
         $model = $profile->map(static fn (ProfileContract $chosen): string => $chosen->model)
             ->getOrElse($agent->model->key());
+
         $effort = $profile->map(static fn (ProfileContract $chosen): string => $chosen->effort)
             ->getOrElse($agent->effort->key());
 
-        $chat = CreateChatData::new(
-            $data->title,
-            self::suppliedText($data->model)->getOrElse($model),
-            self::suppliedText($data->effort)->getOrElse($effort),
-        );
+        $chosenModel = self::suppliedText($data->model)->getOrElse($model);
+        $chosenEffort = self::suppliedText($data->effort)->getOrElse($effort);
+        $chat = CreateChatData::new($data->title, $chosenModel, $chosenEffort);
 
-        return new CreateChatCommand(
-            $account->id,
-            $chat,
-            self::suppliedText($data->project),
-            $profile->map(static fn (ProfileContract $chosen): string => $chosen->id),
-        );
+        $projectId = self::suppliedText($data->project);
+        $profileId = $profile->map(static fn (ProfileContract $chosen): string => $chosen->id);
+
+        return new CreateChatCommand($account->id, $chat, $projectId, $profileId);
     }
 
     /**

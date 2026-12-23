@@ -180,13 +180,12 @@ abstract class ChatsPageLayout extends ListPageLayout
         $isFavorite = $this->isFavorite($record);
         $favoriteRoute = $isFavorite ? 'chats.unfavorite' : 'chats.favorite';
         $isTheirs = $this->isTheirs($record);
-        $unreadCount = $isTheirs ? $record->unreadCount() : 0;
         $othersMark = __('chat.list.others_mark');
 
         $item = ChatListItemData::from([
             'key' => $record->id,
             'label' => $record->label,
-            'count' => $unreadCount,
+            'count' => $record->unreadCount(),
             'agent' => Option::fromArraysValue($this->agents, $record->id),
             'href' => $href,
             'isFavorite' => $isFavorite,

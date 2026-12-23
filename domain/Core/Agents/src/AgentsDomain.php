@@ -22,7 +22,7 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
-use App\Engine\Shell\Events\ProcessFinished;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessLineMeasured;
 use App\Enums\Icon;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -31,6 +31,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Commands\InterruptQuietSubagent\InterruptQuietSubagentCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
@@ -59,6 +60,7 @@ use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Jobs\FailEachLostStart;
+use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
@@ -128,6 +130,7 @@ use Override;
         StartConversationCommand::class,
         UpdateAgentCommand::class,
         DeleteAgentCommand::class,
+        InterruptQuietSubagentCommand::class,
         MoveAgentsToAccountCommand::class,
         SwitchAgentAccountCommand::class,
         HoldAgentNoticeCommand::class,
@@ -179,6 +182,7 @@ use Override;
     ],
     extensions: [
         TurnDelivery::class,
+        InterruptQuietSubagents::class,
         NotifySubagentProgress::class,
         FailEachLostStart::class,
         JournalOverviewSection::class,
@@ -235,7 +239,7 @@ final readonly class AgentsDomain implements Domain
     {
         return [
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
-            ProcessFinished::class => [ReplyAfterCommandsEnded::class],
+            BackgroundProcessEnded::class => [ReplyAfterCommandsEnded::class],
             ProcessLineMeasured::class => [NoticeProcessLine::class],
             AgentContainerStarted::class => [ReachStartOfDriver::class],
             StartPreparationEvent::class => [ReplyAfterPreparation::class],
