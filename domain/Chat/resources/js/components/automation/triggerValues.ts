@@ -15,6 +15,7 @@ export type TriggerValues = {
     command: string;
     target: string;
     everyMinutes: number;
+    explanation: string;
 };
 
 /** The values a form starts from, those of the automation it changes or those of a new one. */
@@ -31,11 +32,20 @@ export function triggerValues(trigger?: ChatAutomationTriggerData): TriggerValue
         command: trigger?.command ?? "",
         target: trigger?.target ?? "",
         everyMinutes: trigger?.everyMinutes ?? 0,
+        explanation: trigger?.explanation ?? "",
     };
 }
 
 /** Whether everything its type needs was chosen. */
-export function isWholeTrigger({ type, localTime, phrase, eventKey, command, target, everyMinutes }: TriggerValues): boolean {
+export function isWholeTrigger({
+    type,
+    localTime,
+    phrase,
+    eventKey,
+    command,
+    target,
+    everyMinutes,
+}: TriggerValues): boolean {
     switch (type) {
         case "time":
             return localTime !== "";
@@ -50,7 +60,20 @@ export function isWholeTrigger({ type, localTime, phrase, eventKey, command, tar
 
 /** The trigger as it is saved, with the values of its own type only. */
 export function sentTrigger(values: TriggerValues, repeat: RepeatData) {
-    const { type, localTime, timezone, phrase, actorId, eventKey, subject, source, command, target, everyMinutes } = values;
+    const {
+        type,
+        localTime,
+        timezone,
+        phrase,
+        actorId,
+        eventKey,
+        subject,
+        source,
+        command,
+        target,
+        everyMinutes,
+        explanation,
+    } = values;
     const listening = source ? { source } : {};
 
     switch (type) {
@@ -61,6 +84,6 @@ export function sentTrigger(values: TriggerValues, repeat: RepeatData) {
         case "event":
             return { type, key: eventKey, subject, ...listening };
         case "check":
-            return { type, command, target, everyMinutes };
+            return { type, command, target, everyMinutes, explanation };
     }
 }

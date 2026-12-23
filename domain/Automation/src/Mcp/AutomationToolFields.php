@@ -72,6 +72,7 @@ final class AutomationToolFields
             'target' => $schema->string()->description(__('automation.check.mcp.target'))->required(),
             'command' => $schema->string()->max(4000)->required(),
             'everyMinutes' => $schema->integer()->min(0)->max(525600),
+            'explanation' => $schema->string()->max(600)->description(__('automation.check.mcp.explanation'))->required(),
         ])->withoutAdditionalProperties();
 
         $triggers = [$time, $said, $check];

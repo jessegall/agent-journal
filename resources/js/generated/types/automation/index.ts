@@ -128,6 +128,7 @@ readonly label: string,
 readonly output: string,
 readonly reason: string,
 readonly run: PageActionData | null,
+readonly targetName: string | null,
 };
 export type CheckResultData = {
 readonly status: CheckStatus,
@@ -144,6 +145,7 @@ export type CheckTriggerData = {
 readonly target: string,
 readonly command: string,
 readonly everyMinutes: number,
+readonly explanation: string,
 readonly type: TriggerType,
 };
 export type ChosenActionData = {

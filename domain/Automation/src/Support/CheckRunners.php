@@ -38,6 +38,12 @@ final readonly class CheckRunners
             ->isDefined();
     }
 
+    /** The name of what the check runs in or as. @return Option<string> */
+    public function nameOf(RecordReference $target): Option
+    {
+        return $this->for($target)->flatMap(static fn (CheckRunner $runner): Option => $runner->nameOf($target));
+    }
+
     /** The permitted folders where a check may run. @return list<CreationOptionData> */
     public function choices(Actor $actor, RecordReference $home): array
     {

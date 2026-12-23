@@ -86,6 +86,15 @@ final readonly class AgentCheckRunner implements CheckRunner
 
     /**
      * {@inheritDoc}
+     */
+    #[Override]
+    public function nameOf(RecordReference $target): Option
+    {
+        return $this->agentNamed($target->id)->map(static fn (AgentContract $agent): string => $agent->name);
+    }
+
+    /**
+     * {@inheritDoc}
      *
      * @return list<CreationOptionData>
      */
