@@ -7,6 +7,7 @@ namespace App\Engine\Docker\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Docker\Dto\Concerns\DropsUnreportedValues;
 use App\Engine\Docker\Enums\VolumeLabel;
+use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
@@ -42,11 +43,13 @@ final class VolumeInspection extends JournalDto
     }
 
     /**
-     * The id its owner gave the volume, by its label; blank for a volume without one.
+     * The id its owner gave the volume, by its label.
+     *
+     * @return Option<string>
      */
-    public function storageId(): string
+    public function storageId(): Option
     {
-        return $this->labels[VolumeLabel::Storage->value] ?? '';
+        return Option::fromArraysValue($this->labels, VolumeLabel::Storage->value);
     }
 
     /**

@@ -138,34 +138,30 @@ final readonly class UnusedVolumeFinder
      */
     private function temporaryFilesOfDeletedAgents(array $volumes): array
     {
-        $temporary = new Collection($volumes)->filter(self::isTemporary(...));
-        $actorIds = $temporary->map(self::storageIdOf(...))->values()->all();
-        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))->pluck('actorId')->all();
-        $files = [];
+        $volumesByActor = [];
 
-        foreach ($temporary as $volume) {
-            if (! in_array($volume->storageId(), $agentIds, true)) {
-                $files[] = UnusedVolumeData::of($volume, VolumeFault::LeftAfterWork, None::create());
+        foreach ($volumes as $volume) {
+            if (! $volume->hasPurpose(VolumePurpose::Temporary->value)) {
+                continue;
+            }
+
+            foreach ($volume->storageId() as $actorId) {
+                $volumesByActor[$actorId] = $volume;
             }
         }
 
-        return $files;
+        $agents = $this->agents->findMany(AgentFilters::forActors(array_keys($volumesByActor)));
+        $left = array_diff_key($volumesByActor, $agents->keyBy('actorId')->all());
+
+        return array_values(array_map(self::leftAfterWork(...), $left));
     }
 
     /**
-     * Whether the volume is the temporary folder of an agent.
+     * The volume as one that stayed after the work of its agent.
      */
-    private static function isTemporary(VolumeInspection $volume): bool
+    private static function leftAfterWork(VolumeInspection $volume): UnusedVolumeData
     {
-        return $volume->hasPurpose(VolumePurpose::Temporary->value);
-    }
-
-    /**
-     * The id the volume's owner gave it.
-     */
-    private static function storageIdOf(VolumeInspection $volume): string
-    {
-        return $volume->storageId();
+        return UnusedVolumeData::of($volume, VolumeFault::LeftAfterWork, None::create());
     }
 
     /**
