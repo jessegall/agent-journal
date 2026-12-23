@@ -16,6 +16,8 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\TaskMentionLinker;
+use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskStartHolds;
@@ -38,7 +40,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  UpdateTaskData  $data
-     * @return Generator<int, TaskMentionLinker, mixed, Task>
+     * @return Generator<int, TaskMentionLinker|TellWorkerOfComments|WithdrawTaskNotice, mixed, Task>
      */
     public function handle(UpdateTaskCommand $command, Task $task, Actor $actor, UpdateTaskData $data): Generator
     {
@@ -46,6 +48,8 @@ final readonly class UpdateTaskHandler extends CommandHandler
             $this->access->assertMayTake($actor, $task);
 
             $task->handTo(new Some($actor));
+
+            yield new TellWorkerOfComments($task->id);
         }
 
         $this->access->assertMayWork($actor, $task);
@@ -60,6 +64,10 @@ final readonly class UpdateTaskHandler extends CommandHandler
             $chain = $this->inboxes->causeOf($actor);
             $origin = EventOrigin::capture($actor, $chain);
             $task->recordEnd($origin, $inboxIds);
+
+            yield from WithdrawTaskNotice::forHolder($task->id, $task->holder_actor_id);
+        } else {
+            yield from WithdrawTaskNotice::whenStarted($task);
         }
 
         yield new TaskMentionLinker($command->taskId);

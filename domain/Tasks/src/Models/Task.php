@@ -249,8 +249,9 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      *
      * @param  Option<Actor>  $holder
      * @param  Option<Actor>  $giver  who gives it; none when the journal does
+     * @return Option<string> the previous holder
      */
-    public function handTo(Option $holder, Option $giver = new None()): void
+    public function handTo(Option $holder, Option $giver = new None()): Option
     {
         if ($holder->isEmpty() && $this->status->is(TaskStatus::Blocked)) {
             throw TaskRefused::blocked($this->number);
@@ -270,6 +271,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->saveChange();
 
         $this->raise(new TaskHolderChanged($this->id, $previousHolderId));
+
+        return $previousHolderId;
     }
 
     /**
@@ -277,13 +280,14 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      * in the wrong folder; moving it to where it is changes nothing.
      *
      * @param  Option<string>  $projectId
+     * @return bool whether the project placement changed
      */
-    public function moveTo(Option $projectId): void
+    public function moveTo(Option $projectId): bool
     {
         $isThere = $this->project_id->isSameAs($projectId);
 
         if ($isThere && $this->is_project_known) {
-            return;
+            return false;
         }
 
         if (! $isThere) {
@@ -291,6 +295,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         }
 
         $this->putIn($projectId);
+
+        return true;
     }
 
     /**

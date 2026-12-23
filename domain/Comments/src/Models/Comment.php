@@ -198,17 +198,19 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Records that the actor is notified of the comment, once.
+     * Records that the actor is notified of the comment and reports whether the receipt is new.
      */
-    public function tell(Actor $actor): void
+    public function tell(Actor $actor): bool
     {
         if ($this->hasReceiptsOf($actor)) {
-            return;
+            return false;
         }
 
         $this->createReceipt($actor);
 
         $this->raise(new CommentTold($this->id, $this->number, $actor->actorId(), $this->actor_id));
+
+        return true;
     }
 
     /**

@@ -7,9 +7,11 @@ namespace Domain\Core\Agents\Commands\RecordSubagentMessage;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Core\Agents\Enums\SubagentMessageType;
+use Domain\Core\Agents\Jobs\CloseFinishedSubagentWork;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\SubagentMessage;
 use Domain\Core\Agents\Support\SubagentProgressReader;
+use Generator;
 
 #[Handles(RecordSubagentMessageCommand::class)]
 final readonly class RecordSubagentMessageHandler extends CommandHandler
@@ -18,13 +20,23 @@ final readonly class RecordSubagentMessageHandler extends CommandHandler
 
     /**
      * Keeps the message with the subagent, a report with how many files the subagent changed.
+     *
+     * @param  RecordSubagentMessageCommand  $command
+     * @param  Agent  $agent
+     * @return Generator<int, CloseFinishedSubagentWork, mixed, SubagentMessage>
      */
-    public function handle(RecordSubagentMessageCommand $command, Agent $agent): SubagentMessage
+    public function handle(RecordSubagentMessageCommand $command, Agent $agent): Generator
     {
         $isReport = $command->words->type->is(SubagentMessageType::Report);
         $changedFiles = $isReport ? $this->countChangedFiles($agent) : 0;
 
-        return SubagentMessage::create($agent, $command->words, $command->subject, $changedFiles);
+        $message = SubagentMessage::create($agent, $command->words, $command->subject, $changedFiles);
+
+        if ($agent->findParent()->isDefined()) {
+            yield new CloseFinishedSubagentWork($agent->id);
+        }
+
+        return $message;
     }
 
     /**

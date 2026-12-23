@@ -8,10 +8,13 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
+use Domain\Comments\Jobs\HandCommentToAgent;
 use Domain\Comments\Models\Comment;
 use Domain\Comments\Support\CommentAudienceReader;
 use Domain\Comments\Support\CommentTalks;
+use Generator;
 
+/** Records which agents are told about open comments and sends their notices. */
 #[Handles(TellAgentsOfCommentsCommand::class)]
 final readonly class TellAgentsOfCommentsHandler extends CommandHandler
 {
@@ -20,8 +23,11 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
     /**
      * Sends a notice of the newest comment of each open talk, unless an agent wrote it or somebody was notified of it
      * already.
+     *
+     * @param  TellAgentsOfCommentsCommand  $command
+     * @return Generator<int, HandCommentToAgent>
      */
-    public function handle(TellAgentsOfCommentsCommand $command): void
+    public function handle(TellAgentsOfCommentsCommand $command): Generator
     {
         $record = RecordReference::fromText($command->record);
         $talks = CommentTalks::onRecord($record)->open();
@@ -42,7 +48,11 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
             }
 
             foreach ($agentIds as $agentId) {
-                $newest->tell($this->actors->actorOf($agentId));
+                $agent = $this->actors->actorOf($agentId);
+
+                if ($newest->tell($agent)) {
+                    yield new HandCommentToAgent($newest->id, $agentId);
+                }
             }
         }
     }

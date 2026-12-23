@@ -12,7 +12,9 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\FamilyLink;
 use Domain\Core\Agents\Dto\OccurrenceChange;
+use Domain\Core\Agents\Jobs\RecordNativeSubagentTurn;
 use Domain\Core\Agents\Models\Agent;
+use Generator;
 use Spatie\LaravelData\Optional;
 
 #[Handles(ObserveNativeSubagentCommand::class)]
@@ -25,11 +27,12 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
      *
      * @param  ObserveNativeSubagentCommand  $command
      * @param  DriverRun  $run
+     * @return Generator<int, RecordNativeSubagentTurn>
      */
-    public function handle(ObserveNativeSubagentCommand $command, DriverRun $run): void
+    public function handle(ObserveNativeSubagentCommand $command, DriverRun $run): Generator
     {
         foreach ($command->report as $report) {
-            $this->observe($run, $report);
+            yield from $this->observe($run, $report);
 
             return;
         }
@@ -38,10 +41,15 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
             return;
         }
 
-        $runIds = DriverRun::query()->inHostRun($run->id)->pluck('id')->all();
+        $runs = DriverRun::query()->inHostRun($run->id)->get(['id']);
+        $runIds = $runs->map(static fn (DriverRun $childRun): string => $childRun->id)->values()->all();
         $children = Agent::query()->runningInRuns($runIds)->lockForUpdate()->get();
 
-        $children->each(static fn (Agent $child) => $child->interruptNativeOccurrence());
+        foreach ($children as $child) {
+            $occurrence = $child->interruptNativeOccurrence();
+
+            yield RecordNativeSubagentTurn::forOccurrence($child, $occurrence);
+        }
     }
 
     /**
@@ -50,20 +58,25 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
      *
      * @param  DriverRun  $run
      * @param  NativeSubagentData  $report
+     * @return Generator<int, RecordNativeSubagentTurn>
      */
-    private function observe(DriverRun $run, NativeSubagentData $report): void
+    private function observe(DriverRun $run, NativeSubagentData $report): Generator
     {
         $change = OccurrenceChange::of($report);
 
         foreach (Agent::query()->forActorId($run->actor_id)->lockForUpdate()->option() as $host) {
             foreach (Agent::query()->withNativeKey($report->key)->lockForUpdate()->option() as $child) {
-                $child->recordNativeReport($run, $change);
+                foreach ($child->recordNativeReport($run, $change) as $occurrence) {
+                    if (! $occurrence->isRunning()) {
+                        yield RecordNativeSubagentTurn::forOccurrence($child, $occurrence);
+                    }
+                }
 
                 return;
             }
 
             if (! $run->is_ended && self::startsNewChild($host, $report, $change)) {
-                $this->start($host, $run, $report);
+                yield $this->start($host, $run, $report, $change);
             }
         }
     }
@@ -79,13 +92,19 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     /**
      * Creates the child the report starts under its host.
      */
-    private function start(Agent $host, DriverRun $run, NativeSubagentData $report): void
-    {
+    private function start(
+        Agent $host,
+        DriverRun $run,
+        NativeSubagentData $report,
+        OccurrenceChange $change,
+    ): RecordNativeSubagentTurn {
         $child = Agent::create($host->account, $this->settingsOf($host, $report));
 
         $child->linkTo($host, FamilyLink::native($run, $report));
 
-        $child->addNativeOccurrence($host, $run, OccurrenceChange::of($report));
+        $occurrence = $child->addNativeOccurrence($host, $run, $change);
+
+        return RecordNativeSubagentTurn::forOccurrence($child, $occurrence);
     }
 
     /**

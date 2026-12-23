@@ -12,8 +12,8 @@ use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalCha
 use Domain\Terminals\Data\AllowTerminalChatContinuationData;
 use Domain\Terminals\Data\RequestTerminalChatContinuationData;
 use Domain\Terminals\Http\TerminalChatCard;
-use Domain\Terminals\Listeners\DockWaitingTerminal;
-use Domain\Terminals\Listeners\UndockAllowedTerminal;
+use Domain\Terminals\Jobs\DockWaitingTerminal;
+use Domain\Terminals\Jobs\UndockAllowedTerminal;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Inertia\Testing\AssertableInertia;
