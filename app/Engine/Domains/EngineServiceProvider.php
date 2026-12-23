@@ -145,7 +145,7 @@ final class EngineServiceProvider extends ServiceProvider
      */
     private const array ENGINE_LISTENERS = [
         HookCalled::class => [RecordShellCall::class],
-        DriverRunStarted::class => [RecordRunStartSign::class],
+        DriverRunStarted::class => [RecordRunStartSign::class, CompareChange::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
         FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
         SettingUpdated::class => [WriteUpdateSwitch::class],

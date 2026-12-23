@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Publishing;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
 use App\Engine\Publishing\Commands\CreatePublicationVersion\CreatePublicationVersionCommand;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Events\PublicationCompared;
 use App\Engine\Publishing\Models\AgentPublication;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Skills\Commands\CreateSkill\CreateSkillCommand;
 use Domain\Skills\Data\CreateSkillData;
 use Tests\Support\Attributes\CommandTest;
@@ -53,17 +56,40 @@ final class ComparePublicationTest extends EngineTestCase
         $this->assertFalse($this->isBehind($actorId));
     }
 
-    public function test_a_changed_skill_compares_every_agent_with_files_in_use(): void
+    public function test_a_changed_skill_compares_the_agents_that_run_and_a_stopped_one_once_it_starts(): void
     {
-        [$actorId] = $this->published(PublicationMode::ByHand);
+        [$runningId] = $this->published(PublicationMode::ByHand);
+        [$stoppedId] = $this->published(PublicationMode::ByHand);
 
-        $this->dispatch(
-            new CreateSkillCommand(
-                CreateSkillData::new(name: 'Deploy', description: 'Read before deploying.', body: '# Deploy'),
-            ),
-        );
+        $this->startRun($runningId);
+        $this->createSkill();
 
-        $this->assertTrue($this->isBehind($actorId));
+        $this->assertTrue($this->isBehind($runningId));
+        $this->assertFalse($this->isBehind($stoppedId));
+
+        $this->startRun($stoppedId);
+
+        $this->assertTrue($this->isBehind($stoppedId));
+    }
+
+    /**
+     * Adds a skill, which every agent gets.
+     */
+    private function createSkill(): void
+    {
+        $data = CreateSkillData::new(name: 'Deploy', description: 'Read before deploying.', body: '# Deploy');
+
+        $this->dispatch(new CreateSkillCommand($data));
+    }
+
+    /**
+     * Opens a run of the actor's driver.
+     */
+    private function startRun(string $actorId): void
+    {
+        $tokenHash = DriverRun::hashOf("token-{$actorId}");
+
+        $this->dispatch(new CreateDriverRunCommand($actorId, 'chat', $tokenHash, AppServerDriver::class));
     }
 
     /**

@@ -11,11 +11,13 @@ use App\Engine\Publishing\Commands\ComparePublication\ComparePublicationCommand;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Dto\PublicationRequest;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Gathers the files of every agent that has a version in use and compares them with the version it uses.
+ * Gathers the files of every agent that runs and has a version in use, and compares them with that version. One that
+ * stopped is compared once it runs again.
  */
 final class CompareEachPublication implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
@@ -31,15 +33,18 @@ final class CompareEachPublication implements ShouldBeUniqueUntilProcessing, Sho
     public string $queue = 'images';
 
     /**
-     * Compares each agent's files of now with its version in use.
+     * Compares the files of now of each agent that runs with its version in use.
      */
     public function handle(
         PublishedFileReader $published,
+        DriverRunStore $runs,
         AgentFileGatherer $gatherer,
         ActorResolver $actors,
         CommandBus $commands,
     ): void {
-        foreach ($published->actorIdsWithVersionInUse() as $actorId) {
+        $actorIds = array_intersect($published->actorIdsWithVersionInUse(), $runs->actorIdsWithOpenRun());
+
+        foreach ($actorIds as $actorId) {
             $files = $gatherer->filesFor(PublicationRequest::of($actors->actorOf($actorId)));
             $data = CreatePublicationVersionData::new($files);
 

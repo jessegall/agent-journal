@@ -250,6 +250,13 @@ interface DriverRunStore
     public function changedFilesOfActor(string $actorId): array;
 
     /**
+     * The actors with an open run: a turn, or a terminal that may be idle between turns.
+     *
+     * @return list<string>
+     */
+    public function actorIdsWithOpenRun(): array;
+
+    /**
      * The actors in the middle of a turn now: a terminal that is open between turns counts as idle.
      *
      * @return list<string>

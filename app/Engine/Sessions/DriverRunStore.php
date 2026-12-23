@@ -376,6 +376,15 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function actorIdsWithOpenRun(): array
+    {
+        return DriverRun::query()->notEnded()->pluck('actor_id')->unique()->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function workingActorIds(): array
     {
         return DriverRun::query()->inTurn()->pluck('actor_id')->unique()->values()->all();
