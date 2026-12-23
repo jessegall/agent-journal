@@ -6,8 +6,10 @@ namespace Domain\Plans\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Http\Data\ReaderStateData;
+use App\Http\Support\PanelListEntry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Plans\Data\PlanPanelItemData;
@@ -23,6 +25,19 @@ use Override;
 final readonly class PlanPanelItemSource implements PanelItemSource
 {
     public function __construct(private PlanProgressReader $progress) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function entriesOf(array $recordIds): array
+    {
+        $plans = Plan::query()->forPanelList()->findMany($recordIds)->values()->all();
+
+        $this->progress->count($plans);
+
+        return array_map(self::entryOf(...), $plans);
+    }
 
     /**
      * {@inheritDoc}
@@ -46,6 +61,17 @@ final readonly class PlanPanelItemSource implements PanelItemSource
         $plan = Option::fromValue(Plan::query()->find($recordId));
 
         return $plan->map(self::stateOf(...));
+    }
+
+    /**
+     * Where the plan stands, by its columns and how many of its tasks are done.
+     */
+    private static function entryOf(Plan $plan): PanelListEntry
+    {
+        $facts = [...$plan->getAttributes(), 'progress' => $plan->progressLine()];
+        $group = PlanPanelItemData::groupOf($plan->status);
+
+        return new PanelListEntry($plan->id, $facts, new Some($group));
     }
 
     /**

@@ -19,6 +19,7 @@ use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\Dto\SubagentStanding;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Support\Collection;
@@ -153,6 +154,15 @@ interface AgentsApi extends ResourceApi
      * @return array<string, SubagentProgress>
      */
     public function subagentProgressOf(array $agentIds): array;
+
+    /**
+     * How every subagent started in the subject and those they started themselves stands, the newest first, read in the
+     * same few queries however many there are; one that was dismissed is left out.
+     *
+     * @param  string  $subject
+     * @return list<SubagentStanding>
+     */
+    public function subagentStandingsUnder(string $subject): array;
 
     /**
      * What agents and their subagents wrote each other, by its id, in the order of the filters; one whose message was

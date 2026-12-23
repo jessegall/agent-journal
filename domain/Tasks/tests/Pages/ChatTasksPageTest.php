@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Pages;
 
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
-use App\Http\Requests\PanelListRequest;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -16,8 +16,10 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\CreateTaskLogData;
@@ -27,15 +29,19 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Models\Task;
-use Inertia\Support\Header;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReadsPanelLists;
 use Tests\Support\TimeLimits\TimeLimit;
 
 #[PageTest(ChatTasksPage::class)]
 final class ChatTasksPageTest extends EngineTestCase
 {
+    use ReadsPanelLists;
     use RecordsNativeChildren;
     use SeedsToolCalls;
 
@@ -211,7 +217,8 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $first = $this->listRead($chatId);
 
-        $this->assertSame([$startedId, ...array_slice($openIds, 0, 10)], array_column($first['items'], 'key'));
+        $this->assertSame([$startedId, ...array_slice($openIds, 0, 10)], $first['keys']);
+        $this->assertSame($first['keys'], array_column($first['items'], 'key'));
         $this->assertSame([TaskStatus::Started->value => 0, TaskStatus::Open->value => 2], $first['olderCounts']);
 
         $renamed = array_last($openIds);
@@ -222,6 +229,86 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->assertSame([$startedId, ...$openIds], array_column($read['items'], 'key'));
         $this->assertSame('Renamed', array_last($read['items'])['label']);
         $this->assertSame([TaskStatus::Started->value => 0, TaskStatus::Open->value => 0], $read['olderCounts']);
+
+        $older = $this->listRead($chatId, [TaskStatus::Open->value => 2], $first['items']);
+
+        $this->assertSame([$startedId, ...$openIds], $older['keys']);
+        $this->assertSame(array_slice($openIds, 10), array_column($older['items'], 'key'));
+    }
+
+    public function test_a_read_brings_only_the_task_that_changed_and_says_where_a_moved_and_a_deleted_one_went(): void
+    {
+        $this->freezeSecond();
+
+        $user = $this->actor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+
+        $this->workInRun($user, $chatId);
+
+        [$first, $second, $third] = array_map(fn (): string => $this->taskWith(TaskStatus::Open), range(1, 3));
+
+        $held = $this->listRead($chatId)['items'];
+
+        $this->assertSame([], $this->listRead($chatId, held: $held)['items']);
+
+        $this->dispatch(new UpdateTaskCommand($second, UpdateTaskData::new(title: 'Renamed')));
+
+        $renamed = $this->listRead($chatId, held: $held);
+
+        $this->assertSame(['Renamed'], array_column($renamed['items'], 'label'));
+        $this->assertSame([$first, $second, $third], $renamed['keys']);
+
+        $this->dispatch(new UpdateTaskCommand($third, UpdateTaskData::new(status: TaskStatus::Started)));
+
+        $moved = $this->listRead($chatId, held: [...$held, ...$renamed['items']]);
+
+        $this->assertSame([$third], array_column($moved['items'], 'key'));
+        $this->assertSame(TaskStatus::Started->value, $moved['items'][0]['group']['key']);
+        $this->assertSame([$third, $first, $second], $moved['keys']);
+
+        $this->dispatch(new DeleteTaskCommand($first));
+
+        $left = $this->listRead($chatId, held: [...$held, ...$renamed['items'], ...$moved['items']]);
+
+        $this->assertSame([], $left['items']);
+        $this->assertSame([$third, $second], $left['keys']);
+    }
+
+    public function test_a_held_task_is_read_again_once_the_words_for_its_last_change_are_no_longer_true(): void
+    {
+        $this->freezeSecond();
+
+        $user = $this->actor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+
+        $this->workInRun($user, $chatId);
+        $this->taskWith(TaskStatus::Open);
+
+        $startedId = $this->taskWith(TaskStatus::Started);
+        $held = $this->listRead($chatId)['items'];
+
+        $this->travel(2)->minutes();
+
+        $this->assertSame([$startedId], array_column($this->listRead($chatId, held: $held)['items'], 'key'));
+    }
+
+    public function test_only_the_shown_tasks_are_read_whole_and_ten_times_as_many_take_no_more_queries(): void
+    {
+        $user = $this->actor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+
+        $this->addTasks($user, $chatId, 18);
+
+        [$wholeCount, $queryCount] = $this->costOfListRead($chatId);
+
+        $this->assertSame(20, $wholeCount);
+
+        $this->addTasks($user, $chatId, 162);
+
+        [$wholeCount, $queryCountOfMore] = $this->costOfListRead($chatId);
+
+        $this->assertSame(20, $wholeCount);
+        $this->assertSame($queryCount, $queryCountOfMore);
     }
 
     public function test_the_tab_is_empty_for_a_chat_without_tasks(): void
@@ -233,23 +320,86 @@ final class ChatTasksPageTest extends EngineTestCase
     }
 
     /**
-     * The list a live read of the tab brings, sent with how many pages of each group the panel shows.
+     * Adds this many open tasks of the actor to the chat, and as many that are done, straight to the store as there are
+     * so many.
+     */
+    private function addTasks(Actor $actor, string $chatId, int $count): void
+    {
+        $from = (int) Task::query()->max('number');
+        $actorId = $actor->actorId();
+        $chat = RecordReference::to(Inbox::class, $chatId);
+        $tasks = [];
+        $links = [];
+
+        foreach (range(1, 2 * $count) as $offset) {
+            $task = RecordReference::to(Task::class, (string) Str::ulid());
+            $status = $offset % 2 === 0 ? TaskStatus::Open : TaskStatus::Completed;
+            $row = ['actor_id' => $actorId, 'created_at' => now(), 'updated_at' => now()];
+
+            $tasks[] = [
+                ...$row,
+                'id' => $task->id,
+                'number' => $from + $offset,
+                'title' => 'Many',
+                'status' => $status->value,
+            ];
+
+            $links[] = [
+                ...$row,
+                'id' => (string) Str::ulid(),
+                'source_type' => $chat->type,
+                'source_id' => $chat->id,
+                'target_type' => $task->type,
+                'target_id' => $task->id,
+            ];
+        }
+
+        DB::table('tasks')->insert($tasks);
+        DB::table('record_links')->insert($links);
+    }
+
+    /**
+     * How many tasks a read of the list takes whole from the store, and how many queries it makes.
+     *
+     * @param  string  $chatId
+     * @return array{int, int}
+     */
+    private function costOfListRead(string $chatId): array
+    {
+        $wholeCount = 0;
+
+        Event::listen('eloquent.retrieved: '.Task::class, static function (Task $task) use (&$wholeCount): void {
+            $wholeCount += (int) array_key_exists('brief', $task->getAttributes());
+        });
+
+        $address = route('chats.tasks', ['inbox' => $chatId]);
+        $page = $this->openWhole($address);
+
+        $wholeCount = 0;
+
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->readListOf($page, $address, 'items', [], []);
+
+        DB::disableQueryLog();
+        Event::forget('eloquent.retrieved: '.Task::class);
+
+        return [$wholeCount, count(DB::getQueryLog())];
+    }
+
+    /**
+     * The list a live read of the tab brings, sent with how many pages of each group the panel shows and the items it
+     * holds.
      *
      * @param  string  $chatId
      * @param  array<string, int>  $pageCounts
-     * @return array{items: list<array<string, mixed>>, olderCounts: array<string, int>}
+     * @param  list<array<string, mixed>>  $held
+     * @return array{items: list<array<string, mixed>>, keys: list<string>, olderCounts: array<string, int>}
      */
-    private function listRead(string $chatId, array $pageCounts = []): array
+    private function listRead(string $chatId, array $pageCounts = [], array $held = []): array
     {
-        $address = route('chats.tasks', ['inbox' => $chatId]);
-        $page = $this->get($address)->viewData('page');
-
-        return $this->get($address, [
-            Header::VERSION => $page['version'],
-            Header::PARTIAL_COMPONENT => $page['component'],
-            Header::PARTIAL_ONLY => 'items',
-            PanelListRequest::PAGE_COUNTS => json_encode($pageCounts, JSON_THROW_ON_ERROR),
-        ])->viewData('page')['props']['items'];
+        return $this->readListAgain(route('chats.tasks', ['inbox' => $chatId]), 'items', $held, $pageCounts);
     }
 
     /**

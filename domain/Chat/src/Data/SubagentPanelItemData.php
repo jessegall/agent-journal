@@ -48,7 +48,13 @@ final class SubagentPanelItemData extends PanelItemData
             return $item;
         }
 
-        return $item->withNote(self::noteOf($progress));
+        $item = $item->withNote(self::noteOf($progress));
+
+        if ($progress->status->isOver()) {
+            return $item->sayingAgeOf($progress->changedAt);
+        }
+
+        return $item->countingMinutesSince($progress->startedAt);
     }
 
     /**
