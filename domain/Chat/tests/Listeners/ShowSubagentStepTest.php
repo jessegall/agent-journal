@@ -8,6 +8,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use Domain\Chat\Broadcasts\SubagentStepShown;
 use Domain\Chat\Listeners\ShowSubagentStep;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Event;
@@ -23,7 +24,10 @@ final class ShowSubagentStepTest extends EngineTestCase
     public function test_each_step_of_a_subagent_sends_its_words_to_its_owner_without_what_the_tool_was_given(): void
     {
         [, $child, $inboxId] = $this->assignedFamily();
+        $owner = $this->actor();
         $runId = $this->startChatRun($child, $inboxId);
+
+        Agent::query()->whereKey($child->id)->update(['owner_actor_id' => $owner->actorId()]);
 
         Event::fake([SubagentStepShown::class]);
 
@@ -33,6 +37,9 @@ final class ShowSubagentStepTest extends EngineTestCase
         $thinking = __('chat.agent_bar.thinking_label');
         $lines = [__('chat.pages.subagents.now.read'), __('chat.pages.subagents.now.shell'), $thinking];
 
+        $userIds = Event::dispatched(SubagentStepShown::class)->map(static fn (array $sent): string => $sent[0]->userId);
+
+        $this->assertSame([$owner->actorId()], $userIds->unique()->values()->all());
         $this->assertSame($lines, $this->sent()->pluck('line')->all());
         $this->assertSame([$child->id], $this->sent()->pluck('agentId')->unique()->all());
         $this->assertSame($this->sent()->pluck('step')->sort()->values()->all(), $this->sent()->pluck('step')->all());

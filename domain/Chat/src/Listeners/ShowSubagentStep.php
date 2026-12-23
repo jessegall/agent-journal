@@ -9,8 +9,8 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\HookCalled;
 use Domain\Chat\Broadcasts\SubagentStepShown;
 use Domain\Chat\Support\CurrentToolWords;
+use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Filters\AgentFilters;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
