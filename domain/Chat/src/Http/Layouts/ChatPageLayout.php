@@ -159,11 +159,11 @@ abstract class ChatPageLayout extends PageObject implements Screen
     /**
      * What each card holds, by its key: read when it opens, and kept up to date while it is open.
      *
-     * @var array<string, mixed>
+     * @var OptionalProp|array<string, mixed>
      */
     #[Computed]
     #[LiteralTypeScriptType('Record<string, Record<string, unknown> | undefined>')]
-    public array $cardContents {
+    public OptionalProp|array $cardContents {
         get => $this->childCards->contentsOf(ChatCard::class);
     }
 

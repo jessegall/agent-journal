@@ -19,14 +19,15 @@ trait OpensCards
      *
      * @param  string  $chatId
      * @param  class-string<ChatCard>  $card
+     * @param  string|null  $value  the one value to read; the whole card when left out
      * @return array<string, mixed>
      */
-    private function cardIn(string $chatId, string $card): array
+    private function cardIn(string $chatId, string $card, string|null $value = null): array
     {
         $key = ChildPlace::of($card)->key;
         $content = [];
 
-        $name = CardObject::CONTENTS.".{$key}";
+        $name = $value === null ? $card::contentName() : $card::valueName($value);
 
         // An arrow function would fill a copy of the content.
         $keepContent = static function (AssertableInertia $reload) use ($key, &$content): void {

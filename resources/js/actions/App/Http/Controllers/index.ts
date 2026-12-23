@@ -9,6 +9,7 @@ import Records from './Records'
 import Texts from './Texts'
 import HomeController from './HomeController'
 import RenderPageController from './RenderPageController'
+import OpenChildCardController from './OpenChildCardController'
 import RunReaderActionController from './RunReaderActionController'
 
 const Controllers = {
@@ -23,6 +24,7 @@ const Controllers = {
     Texts: Object.assign(Texts, Texts),
     HomeController: Object.assign(HomeController, HomeController),
     RenderPageController: Object.assign(RenderPageController, RenderPageController),
+    OpenChildCardController: Object.assign(OpenChildCardController, OpenChildCardController),
     RunReaderActionController: Object.assign(RunReaderActionController, RunReaderActionController),
 }
 
