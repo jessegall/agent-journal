@@ -750,7 +750,7 @@ final class DriverRun extends RootModel
      */
     public function shellRequestOfSubagent(string $requestId): Option
     {
-        return $this->hookCalls()->whereKey($requestId)->ofAnySubagent()->option()
+        return $this->hookCalls()->whereKey($requestId)->bySubagents()->option()
             ->filter(static fn (DriverRunHookCall $request): bool => $request->shellCommand()->isDefined());
     }
 

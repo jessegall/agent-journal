@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Dto;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -32,7 +33,7 @@ final readonly class BackgroundEnd
         public string $driverCallId,
         public string $summary,
         public bool $isStopped,
-        public Option $exitCode,
+        public Option $exitCode = new None(),
     ) {}
 
     /**
@@ -49,9 +50,10 @@ final readonly class BackgroundEnd
     }
 
     /**
-     * The end one notice tells of.
+     * The end of one background command, from its notice.
      *
      * @param  array<string>  $notice  the fields of the notice by name
+     * @return self
      */
     private static function fromNotice(array $notice): self
     {
