@@ -11,8 +11,8 @@ use Domain\Terminals\Support\SweptCommandLog;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Says which of the commands that run on a user's machine are over, and which of the agents with a container there, so
- * its terminal ends what is left of them. It writes down what was ended, and what runs without an owner.
+ * Says which of the commands that run on a user's machine are over, and which of the agents with a container or a copy
+ * of a project there, so its terminal clears what is left of them. It writes down what was ended or has no owner.
  */
 final readonly class SweepTerminalCommandsController
 {
@@ -23,7 +23,7 @@ final readonly class SweepTerminalCommandsController
     ) {}
 
     /**
-     * Those of the named commands and runs that are over.
+     * Those of the named commands and runs that are over, and of the copies that nobody needs any more.
      */
     public function __invoke(TerminalCommandsRequest $request): JsonResponse
     {
@@ -40,6 +40,7 @@ final readonly class SweepTerminalCommandsController
             'ended' => [
                 ...$this->commands->endedAmong($runningIds),
                 ...$this->subagents->endedAmong($request->runIds()),
+                ...$this->subagents->unusedCopiesAmong($request->copyBranches()),
             ],
         ]);
     }

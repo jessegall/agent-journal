@@ -8,7 +8,6 @@ use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
-use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
@@ -98,20 +97,18 @@ final class HeadlessScriptTest extends EngineTestCase
         $this->assertStringContainsString('"body":"logins=1"', File::get("{$folder}/report.jsonl"));
     }
 
-    #[TestWith(['nothing', ['on journal/ada-1', 'guides copied', 'again on journal/ada-1']])]
-    #[TestWith(['a file', ['on journal/ada-1', 'guides copied', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
-    #[TestWith(['a commit', ['on journal/ada-1', 'guides copied', 'copy kept', 'branch kept', 'again on journal/ada-1']])]
-    /**
-     * @param  list<string>  $expected
-     */
-    public function test_a_copy_goes_away_with_the_subagent_only_when_nothing_in_it_is_lost(
-        string $left,
-        array $expected,
-    ): void {
+    public function test_a_subagent_that_starts_again_finds_its_copy_as_it_left_it(): void
+    {
         $folder = sys_get_temp_dir().'/subagent-copy-'.Str::random(8);
-        $result = Process::run(['sh', base_path('tests/Fixtures/Terminals/subagent-copy.sh'), $folder, base_path(), $left]);
+        $script = base_path('tests/Fixtures/Terminals/subagent-copy.sh');
 
-        $this->assertSame($expected, explode("\n", trim($result->output())), $result->errorOutput());
+        $result = Process::run(['sh', $script, $folder, base_path()]);
+
+        $this->assertSame(
+            ['on journal/ada-1', 'guides copied', 'library kept', 'again on journal/ada-1'],
+            explode("\n", trim($result->output())),
+            $result->errorOutput(),
+        );
     }
 
     public function test_the_commands_left_beside_a_chat_end_with_it_and_one_that_did_not_start_never_does(): void

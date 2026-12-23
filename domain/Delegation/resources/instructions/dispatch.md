@@ -4,7 +4,8 @@ Hand a job to a subagent with `agents_dispatch` when it can be handed off whole 
 steps yourself, and ask the user first when the job needs an answer.
 
 - Choose the `profile` in `profiles_index`: one that only reads for research and reviews, one that writes for changes. A
-  writer works in a copy of the project on its own branch.
+  writer works in a copy of the project on its own branch. The copy stays between its turns, and goes after the subagent
+  is dismissed or deleted, once its work is on another branch too.
 - The subagent knows only the `work` you write: what to do, where to look and what to send back.
 - Give the job a `requestKey`, such as `route-review`. The same key gives the same subagent back; new work gets a new one.
 - Say in `role` what it is there for, such as "Route reviewer". For a subagent of your own driver, its description becomes
