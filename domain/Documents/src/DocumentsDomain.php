@@ -19,6 +19,7 @@ use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DeleteDocument\DeleteDocumentCommand;
 use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
 use Domain\Documents\Commands\PublishDocument\PublishDocumentCommand;
+use Domain\Documents\Commands\ReadDocument\ReadDocumentCommand;
 use Domain\Documents\Commands\RestoreDocument\RestoreDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Http\ChatDocumentSource;
@@ -50,6 +51,7 @@ use Override;
         CreateDocumentCommand::class,
         DraftDocumentCommand::class,
         PublishDocumentCommand::class,
+        ReadDocumentCommand::class,
         RestoreDocumentCommand::class,
         UpdateDocumentCommand::class,
         DeleteDocumentCommand::class,

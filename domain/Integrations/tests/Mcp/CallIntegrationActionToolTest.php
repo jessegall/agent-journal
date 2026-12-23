@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
+use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
@@ -15,10 +16,12 @@ use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Illuminate\Support\Facades\Http;
 use Laravel\Mcp\Server\Testing\TestResponse;
+use Tests\Support\Attributes\CommandTest;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(CallIntegrationActionTool::class)]
+#[CommandTest(CallIntegrationActionCommand::class)]
 final class CallIntegrationActionToolTest extends EngineTestCase
 {
     use SeedsChanges;

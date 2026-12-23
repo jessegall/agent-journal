@@ -6,14 +6,17 @@ namespace Domain\Projects\Tests\Mcp;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
+use Domain\Projects\Commands\WriteFolderFile\WriteFolderFileCommand;
 use Domain\Projects\Mcp\Tools\FolderWriteTool;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
 use Illuminate\Support\Facades\File;
 use Laravel\Mcp\Server\Testing\TestResponse;
+use Tests\Support\Attributes\CommandTest;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(FolderWriteTool::class)]
+#[CommandTest(WriteFolderFileCommand::class)]
 final class FolderWriteToolTest extends EngineTestCase
 {
     use PlaysFolderMachine;
@@ -65,6 +68,19 @@ final class FolderWriteToolTest extends EngineTestCase
         $this->assertCount(1, File::allFiles($this->machineFolder, true));
     }
 
+    public function test_the_text_can_be_empty(): void
+    {
+        [, $agent] = $this->agentOnMachine();
+
+        $this->write($agent, [
+            'file_path' => 'empty.txt',
+            'version' => 'new',
+            'text' => '',
+        ])->assertOk();
+
+        $this->assertSame('', File::get("{$this->machineFolder}/empty.txt"));
+    }
+
     public function test_a_piece_that_is_there_twice_is_refused(): void
     {
         [, $agent] = $this->agentOnMachine();
@@ -77,6 +93,22 @@ final class FolderWriteToolTest extends EngineTestCase
             'replace' => 'one',
             'text' => 'two',
         ])->assertHasErrors([__('projects.refused.folder_file_piece', ['path' => 'a.txt'])]);
+    }
+
+    public function test_an_empty_replacement_piece_is_refused_without_overwriting_the_file(): void
+    {
+        [, $agent] = $this->agentOnMachine();
+
+        File::put("{$this->machineFolder}/a.txt", 'one');
+
+        $this->write($agent, [
+            'file_path' => 'a.txt',
+            'version' => hash('sha256', 'one'),
+            'replace' => '',
+            'text' => 'two',
+        ])->assertHasErrors([__('projects.refused.folder_file_piece', ['path' => 'a.txt'])]);
+
+        $this->assertSame('one', File::get("{$this->machineFolder}/a.txt"));
     }
 
     /**
