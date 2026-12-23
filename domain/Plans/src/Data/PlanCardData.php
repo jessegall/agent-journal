@@ -19,8 +19,8 @@ use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Http\PlanStatusAction;
 use Domain\Plans\Models\Plan;
+use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Enums\TaskStatus;
-use Domain\Tasks\Models\Task;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -124,7 +124,7 @@ final class PlanCardData extends RecordCardData
     /**
      * The title of the task.
      */
-    private static function titleOf(Task $task): string
+    private static function titleOf(TaskContract $task): string
     {
         return $task->title;
     }

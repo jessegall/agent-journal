@@ -16,6 +16,7 @@ use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Mcp\Tools\PlanOverviewTool;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
@@ -34,14 +35,20 @@ final class PlanOverviewToolTest extends EngineTestCase
         $phase = $this->dispatch(
             new CreatePhaseCommand($plan->id, CreatePhaseData::new(title: 'Build', goal: 'It runs.')),
         );
-        $task = $this->dispatch(new CreateTaskCommand(
-            CreateTaskData::new(title: 'Fix the socket', brief: 'The port is wrong.'),
-        ));
 
-        $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+        foreach (['Fix the socket', 'Ship the fix', 'Write the notes'] as $title) {
+            $task = $this->dispatch(new CreateTaskCommand(
+                CreateTaskData::new(title: $title, brief: 'The port is wrong.'),
+            ));
+
+            $this->dispatch(new AddPhaseTaskCommand($plan->id, $phase->id, $task->id));
+        }
+
         $this->dispatch(new CreateCommentCommand(
             CreateCommentData::new('Do this one first.', "plan:{$plan->id}"),
         ));
+
+        DB::enableQueryLog();
 
         JournalServer::tool(PlanOverviewTool::class, ['plan' => $plan->id])
             ->assertHasNoErrors()
@@ -52,7 +59,16 @@ final class PlanOverviewToolTest extends EngineTestCase
                 "message:{$message->id}",
                 'Do this one first.',
                 '"title":"Fix the socket","status":"open"',
+                '"title":"Ship the fix","status":"open"',
+                '"title":"Write the notes","status":"open"',
             ])
             ->assertDontSee('The port is wrong.');
+
+        $taskReads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'from "tasks"'),
+        );
+
+        $this->assertCount(1, $taskReads);
     }
 }

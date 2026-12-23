@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Contracts;
 
 use App\Engine\Domains\Contracts\ApiRecord;
+use App\Engine\Options\Option;
 use Domain\Tasks\Enums\TaskStatus;
 
 /**
@@ -26,6 +27,13 @@ interface TaskContract extends ApiRecord
      * Where the task stands.
      */
     public TaskStatus $status { get; }
+
+    /**
+     * The actor who has the task, if it has a holder.
+     *
+     * @var Option<string>
+     */
+    public Option $holderActorId { get; }
 
     /**
      * Its status as users read it.

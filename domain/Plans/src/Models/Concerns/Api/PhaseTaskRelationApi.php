@@ -14,5 +14,4 @@ trait PhaseTaskRelationApi
 {
     use PhaseTaskRootApi;
     use PhaseTaskPhaseApi;
-    use PhaseTaskTaskApi;
 }

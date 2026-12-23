@@ -8,7 +8,6 @@ use App\Engine\Domains\ChildModel;
 use Domain\Plans\Models\Concerns\Api\PhaseTaskRelationApi;
 use Domain\Plans\Resources\PhaseTaskResource;
 use Domain\Tasks\Contracts\TaskContract;
-use Domain\Tasks\Models\Task;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -28,7 +27,6 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read Phase $phase
  * @property-read Plan $root
- * @property-read Task $task
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forTask(string $taskId)
  * @method static \App\Engine\Domains\ModelQuery<static> inOrder()
@@ -55,7 +53,7 @@ final class PhaseTask extends ChildModel
         $location = new self();
 
         $location->setPhase($phase);
-        $location->setTask($task);
+        $location->task_id = $task->id;
 
         $location->plan_id = $phase->plan_id;
 
@@ -85,16 +83,6 @@ final class PhaseTask extends ChildModel
     public function phase(): BelongsTo
     {
         return $this->belongsTo(Phase::class);
-    }
-
-    /**
-     * The task of the phase task.
-     *
-     * @return BelongsTo<Task, $this>
-     */
-    public function task(): BelongsTo
-    {
-        return $this->belongsTo(Task::class);
     }
 
     // ----------[ Getters ]----------

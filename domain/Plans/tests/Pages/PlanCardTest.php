@@ -88,9 +88,16 @@ final class PlanCardTest extends EngineTestCase
         $planIds = [];
 
         foreach (range(1, 3) as $ignored) {
-            $planIds[] = $this->dispatch(
+            $planId = $this->dispatch(
                 new CreatePlanCommand(CreatePlanData::new(title: 'Dock', brief: 'Cards.')),
             )->id;
+            $planIds[] = $planId;
+            $phase = $this->dispatch(
+                new CreatePhaseCommand($planId, CreatePhaseData::new(title: 'Build', goal: 'Works.')),
+            );
+            $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: 'Fix', brief: 'It drops.')));
+
+            $this->dispatch(new AddPhaseTaskCommand($planId, $phase->id, $task->id));
         }
 
         $this->dispatch(new UpdatePlanCommand($planIds[0], UpdatePlanData::new(status: PlanStatus::Cancelled)));
@@ -101,7 +108,12 @@ final class PlanCardTest extends EngineTestCase
 
         $cards = $this->domain(RecordCardRegistry::class)->cardsOf($references);
 
-        $this->assertCount(3, DB::getQueryLog());
+        $this->assertCount(5, DB::getQueryLog());
+        $taskReads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'from "tasks"'),
+        );
+        $this->assertCount(1, $taskReads);
         $this->assertSame(RecordCardStatus::Ended, $cards[$references[0]->toText()]->status);
         $this->assertSame(RecordCardStatus::Open, $cards[$references[1]->toText()]->status);
     }
