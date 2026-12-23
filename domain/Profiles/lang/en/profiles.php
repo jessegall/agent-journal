@@ -95,14 +95,14 @@ return [
     'frontend.profile_checks.name' => 'Name',
     'frontend.profile_checks.command' => 'Command',
     'frontend.profile_checks.add' => 'Add check',
-    'frontend.profile_agent.title' => 'Agent',
+    'frontend.profile_agent.title' => 'Agent defaults',
     'frontend.profile_agent.driver' => 'Driver',
     'frontend.profile_agent.model' => 'Model',
     'frontend.profile_agent.effort' => 'Effort',
     'frontend.profile_image.images' => 'Toolkits',
     'frontend.profile_image.pick_image' => 'Pick image',
     'frontend.profile_image.pick' => 'Image',
-    'frontend.profile_image.title' => 'Image',
+    'frontend.profile_image.title' => 'Default image',
     'frontend.profile_subagents.title' => 'Subagents',
     'frontend.profile_subagents.journal' => 'Journal subagents',
     'frontend.profile_subagents.native' => 'Native subagents',
@@ -119,7 +119,7 @@ return [
 
     'image.bare' => 'Agent image only',
     'image.base' => 'Base image',
-    'image.none' => 'None',
+    'image.no_toolkits' => 'No toolkits',
     'image.label' => 'Image',
 
     // ----------[ Instructions ]----------

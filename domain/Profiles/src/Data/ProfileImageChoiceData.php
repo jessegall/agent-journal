@@ -53,8 +53,8 @@ final class ProfileImageChoiceData extends JournalData
     {
         return self::from([
             'value' => '',
-            'label' => __('profiles.image.none'),
-            'line' => __('profiles.image.base'),
+            'label' => __('profiles.image.base'),
+            'line' => __('profiles.image.no_toolkits'),
         ]);
     }
 }

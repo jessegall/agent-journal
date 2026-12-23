@@ -57,7 +57,7 @@ final class ProfileShowPageTest extends EngineTestCase
             ->where('profile.updateHref', route('profiles.update', $profile->id))
             ->where('profile.image.value', '')
             ->where('profile.image.options.0.value', '')
-            ->where('profile.image.options.0.label', __('profiles.image.none'))
+            ->where('profile.image.options.0.label', __('profiles.image.base'))
             ->where('profile.image.imagesHref', route('toolkits.images.index'))
             ->where('profile.requirements', [])
             ->etc());

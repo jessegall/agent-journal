@@ -82,7 +82,7 @@ function newProfile(): NewProfileData {
             value: "",
             options: [
                 { value: "image-1", label: "Web tools", line: null, state: { label: "Ready", tone: "ok" } },
-                { value: "", label: "None", line: "Base image", state: null },
+                { value: "", label: "Base image", line: "No toolkits", state: null },
             ],
             imagesHref: "/toolkits/images",
         },
