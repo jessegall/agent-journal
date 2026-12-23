@@ -13,6 +13,8 @@ main() {
     echo "$$" > "$file.group"
     export JOURNAL_PROCESS="$process"
     export JOURNAL_CODE_FILE="$file.code"
+    export JOURNAL_COMMANDS_FOLDER="$2/commands"
+    mkdir -p "$JOURNAL_COMMANDS_FOLDER"
     exec journal-command-executor "$process" sh -c "$3" > "$file.log" 2>&1 < /dev/null
 }
 

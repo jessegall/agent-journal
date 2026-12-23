@@ -36,6 +36,18 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
      */
     private const string IMAGE_PREFIX = 'journal-agent-';
 
+    /**
+     * The files an image shares with a terminal, under the terminal's resources.
+     */
+    private const array TERMINAL_FILES = [
+        'lib/texts.sh',
+        'texts.tsv',
+        'lib/end-programs.sh',
+        'lib/container-programs.sh',
+        'end-commands.sh',
+        'programs/docker',
+    ];
+
     public function __construct(
         private Filesystem $files,
         private DockerService $docker,
@@ -125,13 +137,12 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         $lockTexts = $this->locks->texts($providerFolder, $platform);
 
         $contents = [...$baseFiles, ...$localFiles, ...$lockTexts];
-        $textsScript = base_path('resources/terminal/lib/texts.sh');
-        $textsFile = base_path('resources/terminal/texts.tsv');
-        $endScript = base_path('resources/terminal/lib/end-programs.sh');
 
-        $contents['texts.sh'] = $this->files->get($textsScript);
-        $contents['texts.tsv'] = $this->files->get($textsFile);
-        $contents['end-programs.sh'] = $this->files->get($endScript);
+        foreach (self::TERMINAL_FILES as $file) {
+            $path = base_path("resources/terminal/{$file}");
+
+            $contents[basename($file)] = $this->files->get($path);
+        }
 
         $dockerfile = $this->dockerfileFor($base, $providerFolder);
 

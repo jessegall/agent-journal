@@ -44,9 +44,6 @@ final class EndProgramsScriptTest extends EngineTestCase
 
         $this->folder = $this->scriptFolder();
         $this->segmentId = (string) Str::ulid();
-
-        File::ensureDirectoryExists("{$this->folder}/lib");
-        File::copy(base_path('resources/terminal/lib/end-programs.sh'), "{$this->folder}/lib/end-programs.sh");
     }
 
     public function test_a_part_ends_with_what_it_started_and_the_rest_of_its_line_but_nothing_above_the_line(): void
@@ -243,14 +240,11 @@ final class EndProgramsScriptTest extends EngineTestCase
     }
 
     /**
-     * What the scripts find in an agent's container, with the shared script beside them.
+     * What the scripts find in an agent's container.
      */
     private function environment(): PendingProcess
     {
-        return Process::env([
-            ...$this->environmentIn($this->folder),
-            'JOURNAL_BUNDLE' => $this->folder,
-        ]);
+        return Process::env($this->environmentIn($this->folder));
     }
 
     /**

@@ -13,12 +13,14 @@ use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\Terminal\KeepsRecordedRequests;
+use Tests\Support\Terminal\RunsContainerPrograms;
 
 #[ScriptTest('domain/Terminals/resources/terminal/run-process.sh')]
 final class ProcessRunnerScriptTest extends EngineTestCase
 {
     use BundlesWaiter;
     use KeepsRecordedRequests;
+    use RunsContainerPrograms;
 
     private const string KEY = 'key-of-process-1';
 
@@ -67,6 +69,45 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertSame("{$project}\nprinted\n", File::get("{$folder}/chat/processes/process-1.log"));
         $this->assertSame([self::AUTHORIZATION], $requests->pluck('authorization')->unique()->values()->all());
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.pid");
+    }
+
+    public function test_an_end_is_reported_once_nothing_the_command_left_runs_here_or_in_a_container(): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+        $processId = (string) Str::ulid();
+        $program = 'sleep '.random_int(100_000, 999_999);
+
+        File::ensureDirectoryExists("{$folder}/my project");
+
+        $environment = $this->containerEnvironmentIn($folder, "{$folder}/chat");
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+        ]);
+
+        // The container goes on with one program after its command ended, and this machine with two.
+        $command = "{$program} & setsid {$program} & docker exec app sh -c '{$program} &'; exit 4";
+
+        $result = Process::env($environment)->timeout(30)->input(self::KEY."\n")->run([
+            'sh',
+            $this->runnerIn($folder),
+            $journal->address(),
+            "{$folder}/chat",
+            $processId,
+            $command,
+            realpath("{$folder}/my project"),
+        ]);
+
+        $journal->stop();
+
+        $end = $this->requestsTo("{$folder}/report.jsonl", "/shell-segments/{$processId}")->pluck('body')->last();
+        $left = $this->programsOf($program);
+
+        $this->killPrograms($program);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame([], $left);
+        $this->assertSame(4, json_decode((string) $end, true)['exitCode']);
+        $this->assertSame([], File::files("{$folder}/chat/commands"));
     }
 
     public function test_a_start_that_comes_twice_at_once_runs_once(): void

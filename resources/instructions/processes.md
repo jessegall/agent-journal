@@ -8,7 +8,9 @@ Use your shell for quick reads such as `ls` and `git status`.
   `command` for the rest.
 - Only a few run at once, counted over all agents. Yours waits its turn by itself: a queued one is no fault, so never
   start it twice or run it in your shell instead.
-- A shell command that takes long moves to the background and takes a place too.
+- A shell command that takes long moves to the background. It holds no place in the line.
+- What a command leaves running ends with it, also what it started in a container, with `docker exec -d` or with `&`.
+  Start what has to stay on as a `server`.
 - Every 5 minutes you are asked to check on each running process. Read it with `processes_read`, and stop it when it is
   stuck. Without an answer it is stopped after an hour. Only a `server` is left alone: when a running process is one, set
   its type with `processes_update`.

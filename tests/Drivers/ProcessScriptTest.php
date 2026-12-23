@@ -7,6 +7,8 @@ namespace Tests\Drivers;
 use App\Drivers\DockerProcessLauncher;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 
@@ -57,12 +59,56 @@ final class ProcessScriptTest extends EngineTestCase
             'sleep 60 & sleep 60',
         ]);
 
-        Process::run(['sh', base_path(self::SCRIPTS.'/journal-process-stop.sh'), 'process-1', "{$folder}/processes"]);
+        $this->stop($folder, 'process-1');
 
         $group = trim(File::get("{$folder}/processes/process-1.group"));
 
         $this->assertFalse($running->running());
         $this->assertTrue(Process::run(['sh', '-c', "kill -s 0 -- -{$group}"])->failed());
+    }
+
+    public function test_a_stop_ends_what_let_go_of_the_process_and_its_end_is_reported_with_its_code(): void
+    {
+        $folder = $this->scriptFolder();
+        $processId = (string) Str::ulid();
+        $script = base_path(self::SCRIPTS.'/journal-process.sh');
+        $command = 'setsid sleep 60 & echo $! > left; setsid --wait sleep 60';
+
+        $this->pipeCalls($folder);
+
+        $running = Process::path($folder)
+            ->env($this->environmentIn($folder))
+            ->start(['setsid', '--wait', 'sh', $script, $processId, "{$folder}/processes", $command]);
+
+        while (! File::exists("{$folder}/left")) {
+            Sleep::for(20)->milliseconds();
+        }
+
+        $this->stop($folder, $processId);
+
+        $this->assertSame(143, $running->wait()->exitCode());
+        $this->assertFalse(posix_kill((int) File::get("{$folder}/left"), 0));
+        $this->assertSame("143\n", File::get("{$folder}/processes/{$processId}.code"));
+        $this->assertFileDoesNotExist("{$folder}/processes/{$processId}.left");
+
+        $this->assertMatchesRegularExpression('/signal=stopped&exitCode=143&at=\d+/', $this->callsOnceStopped($folder));
+    }
+
+    public function test_a_process_that_ends_by_itself_leaves_nothing_running(): void
+    {
+        $folder = $this->scriptFolder();
+
+        Process::path($folder)->env($this->environmentIn($folder))->run([
+            'setsid',
+            '--wait',
+            'sh',
+            base_path(self::SCRIPTS.'/journal-process.sh'),
+            (string) Str::ulid(),
+            "{$folder}/processes",
+            'setsid sleep 60 > /dev/null 2>&1 & echo $! > left',
+        ]);
+
+        $this->assertFalse(posix_kill((int) File::get("{$folder}/left"), 0));
     }
 
     public function test_a_stop_ends_the_program_of_a_turn(): void
@@ -84,7 +130,7 @@ final class ProcessScriptTest extends EngineTestCase
             "{$folder}/turn-1",
         ]);
 
-        Process::run(['sh', base_path(self::SCRIPTS.'/journal-process-stop.sh'), 'turn', "{$folder}/processes"]);
+        $this->stop($folder, 'turn');
 
         $this->assertFileExists("{$folder}/processes/turn.group");
         $this->assertFalse($running->running());
@@ -130,6 +176,16 @@ final class ProcessScriptTest extends EngineTestCase
         $this->assertTrue($ran->successful());
         $this->assertSame(implode("\n", $arguments)."\n", $ran->output());
         $this->assertFileDoesNotExist("{$folder}/should-not-exist");
+    }
+
+    /**
+     * Stops the process, or the program of a turn, with the script of the image.
+     */
+    private function stop(string $folder, string $name): void
+    {
+        $script = base_path(self::SCRIPTS.'/journal-process-stop.sh');
+
+        Process::env($this->environmentIn($folder))->run(['sh', $script, $name, "{$folder}/processes"]);
     }
 
     /**

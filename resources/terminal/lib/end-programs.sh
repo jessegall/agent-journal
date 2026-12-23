@@ -6,10 +6,17 @@
 END_TRIES=5
 END_PAUSE=0.3
 
+# In a container the programs of every user are looked at, and a program may run in a terminal of its own there.
+IN_CONTAINER=no
+
 # The programs that stay when a part ends: agents, the scripts that run them, and programs that keep terminals open.
 STAYING='(^|[ /])(claude|codex|tmux|screen|zellij|journal|launcher\.sh|wait-for-work\.sh|run-provider\.sh)(:| |$)'
 STAYING="$STAYING|(^|[ /])(run-subagents\.sh|run-process\.sh|journal-provider[a-z-]*(\.sh)?)( |\$)"
 STAYING="$STAYING|/claude/versions/|/claude-code/"
+# Programs one command starts for every other on the machine, such as the machine Docker itself runs in.
+STAYING="$STAYING|(^|[ /])(colima|limactl|qemu-system[^ ]*|vfkit|gvproxy|krunkit)( |\$)"
+STAYING="$STAYING|(^|[ /])(podman|dockerd|containerd|orbstack)( |\$)"
+STAYING="$STAYING|(^|[ /])(adb|watchman|sccache|ssh-agent|gpg-agent|git-credential-cache--daemon|launchd)( |\$)"
 
 # Ends a part of a shell line with everything it started, and with the shell that runs its line. It gives 0 only once
 # nothing of the part runs; 1 when something still does, or when what runs is no line of the journal.
@@ -67,35 +74,86 @@ end_lines() {
 }
 
 # Ends what a part left running after it ended itself, such as a browser in a session of its own, found by the mark the
-# executor gave it. It ends nothing at all when one of them has to stay, or runs in a terminal of its own.
+# executor gave it, until nothing with the mark is left; 1 when something of it still runs. It ends nothing at all when
+# one of them has to stay.
 end_leftovers() {
-    local processes marked pid
-    processes=$(list_processes)
-    [ -n "$(parent_of "$processes" "$$")" ] || return 1
-    marked=$(marked_with "$processes" "$1")
-    for pid in $marked; do
-        is_leftover "$processes" "$pid" || return 0
+    local marks processes marked pid tries
+    tries=0
+    while :; do
+        # The marks come first, so what started a program is in the list as well.
+        marks=$(list_marks)
+        processes=$(list_processes)
+        [ -n "$(parent_of "$processes" "$$")" ] || return 1
+        marked=$(marked_with "$marks" "$processes" "$1")
+        [ -n "$marked" ] || return 0
+        for pid in $marked; do
+            is_leftover "$processes" "$pid" || return 0
+        done
+        [ "$tries" -lt "$END_TRIES" ] || return 1
+        tries=$((tries + 1))
+        # shellcheck disable=SC2046
+        end_programs $(with_unmarked_children "$marks" "$processes" "$marked")
     done
-    # shellcheck disable=SC2086
-    [ -z "$marked" ] || end_programs $marked
 }
 
-# The processes whose own mark is the part. One with the mark of a newer part belongs to that one, and one that only
-# mentions a mark in its command line is none. The rest of an environment never leaves the pipe that reads it.
-marked_with() {
+# Ends in a container what the part left there, and says whether something of it still runs; nothing when the marks of
+# some programs may not be read, as it cannot know then.
+tell_leftovers() {
+    IN_CONTAINER=yes
+    if ! end_leftovers "$1"; then
+        echo journal-left=yes
+    elif reads_every_mark; then
+        echo journal-left=no
+    fi
+}
+
+# Whether the marks of all programs can be read. One that ended while nobody asked for its end has no marks any more, and
+# no command line.
+reads_every_mark() {
+    local folder
+    for folder in /proc/[0-9]*; do
+        { true < "$folder/environ"; } 2> /dev/null && continue
+        [ -z "$({ tr -d '\000' < "$folder/cmdline"; } 2> /dev/null)" ] || return 1
+    done
+}
+
+# Every process that carries a mark: its id and the id of its part. One with the mark of a newer part belongs to that
+# one. The rest of an environment never leaves the pipe that reads it. A Mac hides the environment of its own programs.
+list_marks() {
     local pid
     if [ -d /proc/self ]; then
-        for pid in $(printf '%s\n' "$1" | cut -d ' ' -f 1); do
+        for pid in $(LC_ALL=C grep -ls JOURNAL_SEGMENT= /proc/[0-9]*/environ | cut -d / -f 3); do
             { tr '\000\n' '\n ' < "/proc/$pid/environ"; } 2> /dev/null |
-                LC_ALL=C grep -Fqx "JOURNAL_SEGMENT=$2" && printf '%s\n' "$pid"
+                LC_ALL=C sed -n "s/^JOURNAL_SEGMENT=\([0-9A-Za-z]*\)\$/$pid \1/p" | tail -n 1
         done
     else
-        for pid in $(ps -xwwE -o pid=,command= -U "$(id -u)" | LC_ALL=C grep -E " JOURNAL_SEGMENT=$2( |\$)" |
-            LC_ALL=C grep -Ev 'JOURNAL_SEGMENT=.*JOURNAL_SEGMENT=' | sed 's/^ *\([0-9][0-9]*\) .*/\1/'); do
-            printf '%s\n' "$1" | LC_ALL=C grep -E "^$pid " | LC_ALL=C grep -Fv JOURNAL_SEGMENT= | cut -d ' ' -f 1
-        done
+        ps -xwwE -o pid=,command= -U "$(id -u)" | LC_ALL=C grep ' JOURNAL_SEGMENT=' |
+            LC_ALL=C grep -Ev 'JOURNAL_SEGMENT=.*JOURNAL_SEGMENT=' |
+            LC_ALL=C sed -En 's/^ *([0-9]+) .* JOURNAL_SEGMENT=([0-9A-Za-z]+)( .*)?$/\1 \2/p'
     fi
+}
+
+# The processes whose own mark is the part; one that only mentions a mark in its command line is none.
+#   marked_with <marks> <processes> <part id>
+marked_with() {
+    local pid
+    for pid in $(printf '%s\n' "$1" | sed -n "s/^\([0-9]*\) $3\$/\1/p"); do
+        [ "$pid" = 1 ] || printf '%s\n' "$2" | LC_ALL=C grep -E "^$pid " | LC_ALL=C grep -Fv JOURNAL_SEGMENT= |
+            cut -d ' ' -f 1
+    done
     return 0
+}
+
+# The processes, and what they started that lost its mark, such as a command run as another user; what has a mark of
+# another part stays out.
+with_unmarked_children() {
+    local pid child
+    for pid in $3; do
+        for child in $(printf '%s\n' "$2" | sed -n "s/^\([0-9]*\) $pid .*/\1/p"); do
+            printf '%s\n' "$1" | grep -q "^$child " || with_unmarked_children "$1" "$2" "$child"
+        done
+        printf '%s\n' "$pid"
+    done
 }
 
 # Whether the marked process may end: neither it nor anything above it stays, it is not above this script, and it runs
@@ -107,6 +165,7 @@ is_leftover() {
         printf '%s\n' "$1" | sed -n "s/^$above [0-9]* //p" | cut -d ' ' -f 1-3 |
             LC_ALL=C grep -Eiq "$STAYING" && return 1
     done
+    [ "$IN_CONTAINER" = no ] || return 0
     terminal=$(terminal_of "$2")
     [ -z "$terminal" ] || [ "$terminal" = "$(terminal_of "$$")" ]
 }
@@ -138,7 +197,7 @@ list_process_folders() {
         ids=$(sed -n 's/^PPid:[[:space:]]*//p; s/^Uid:[[:space:]]*\([0-9]*\).*/\1/p' "$folder/status" 2> /dev/null |
             tr '\n' ' ')
         # The parent stands first, then the user.
-        [ "${ids#* }" = "$user " ] || continue
+        [ "$IN_CONTAINER" = yes ] || [ "${ids#* }" = "$user " ] || continue
         printf '%s %s %s\n' "${folder##*/}" "${ids%% *}" "$({ tr '\000\n' '  ' < "$folder/cmdline"; } 2> /dev/null)"
     done
 }
@@ -201,6 +260,18 @@ tree_of() {
 end_tree() {
     # shellcheck disable=SC2046
     end_programs $(tree_of "$(list_processes)" "$1")
+}
+
+# Ends every program of the process group, also those whose parent ended before them.
+end_group() {
+    local tries=0
+    kill -TERM -- "-$1" 2> /dev/null || return 0
+    while [ "$tries" -lt 10 ] && kill -0 -- "-$1" 2> /dev/null; do
+        sleep 0.3
+        tries=$((tries + 1))
+    done
+    kill -KILL -- "-$1" 2> /dev/null
+    return 0
 }
 
 # Asks the processes to end, and kills those that are still there after a short while.

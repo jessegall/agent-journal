@@ -30,6 +30,8 @@ trait RunsAgentScripts
         File::put("{$folder}/bin/curl", "#!/bin/sh\n{ printf '%s ' \"\$@\"; cat; echo; } >> \"{$folder}/curl.log\"\n");
 
         File::copy(base_path(self::SCRIPTS.'/journal-command-executor.sh'), "{$folder}/bin/journal-command-executor");
+        File::copyDirectory(base_path('resources/terminal/lib'), "{$folder}/lib");
+        File::copy(base_path('resources/terminal/end-commands.sh'), "{$folder}/end-commands.sh");
 
         File::chmod("{$folder}/bin/curl", 0755);
         File::chmod("{$folder}/bin/journal-command-executor", 0755);
@@ -49,6 +51,7 @@ trait RunsAgentScripts
     {
         return [
             'PATH' => "{$folder}/bin:".getenv('PATH'),
+            'JOURNAL_BUNDLE' => $folder,
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_SIGNALS_FILE' => "{$folder}/signals",
             'JOURNAL_TOKEN' => 'the-token',

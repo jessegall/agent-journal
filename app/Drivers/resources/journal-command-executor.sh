@@ -6,7 +6,9 @@
 # A token such as [[secret:01j...]] in an argument is filled in with the value of the secret. What the command prints
 # shows the token again, also for the secrets of the rest of the line, which JOURNAL_LINE_SECRETS names; the output of a segment
 # that pipes on, with JOURNAL_LINE_PIPED, goes to the next one as it is. With JOURNAL_LINE_LITERAL no token is filled in.
-# The command and all it starts get the id as JOURNAL_SEGMENT, by which the journal finds what a stopped command left.
+# The command and all it starts get the id as JOURNAL_SEGMENT, by which the journal finds what a stopped command left; the
+# journal's docker gives it to what they start in a container too. JOURNAL_COMMANDS_FOLDER holds a file for each command
+# that ran, by which the journal knows whose marks are its own.
 set -u
 
 SEGMENT_ID=
@@ -28,6 +30,7 @@ main() {
     segment=$1
     SEGMENT_ID=$1
     shift
+    add_programs
     [ "$is_literal" = yes ] || secrets="$secrets $(tokens_in "$@")"
     if [ -n "$(printf '%s' "$secrets" | tr -d ' ')" ]; then
         trap 'rm -rf "$SECRETS_FOLDER"' EXIT
@@ -55,6 +58,14 @@ main() {
     # For a process the code also stays in a file, which the journal reads when the report of the end did not reach it.
     [ -z "$code_file" ] || printf '%s\n' "${code:-130}" > "$code_file"
     exit "${code:-130}"
+}
+
+# Puts the journal's docker before the machine's own on the path; where there is none, a script has to see that.
+add_programs() {
+    local folder="${JOURNAL_BUNDLE:-/usr/local/share/journal}/programs"
+    [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] || : > "$JOURNAL_COMMANDS_FOLDER/$SEGMENT_ID"
+    [ -x "$folder/docker" ] && command -v docker > /dev/null 2>&1 || return 0
+    case ":$PATH:" in *":$folder:"*) ;; *) PATH=$folder:$PATH ;; esac
 }
 
 # The id of each secret whose token stands in the arguments.
@@ -126,9 +137,19 @@ run_command() {
         run_masked "$@"
         code=$?
     fi
+    [ -z "$code_file" ] || end_what_is_left > /dev/null 2>&1 3>&- 4>&-
     echo "$code" >&3
     echo "$code"
 }
+
+# Ends what a process left running, here and in containers, before its end is reported.
+end_what_is_left() (
+    JOURNAL_BUNDLE=${JOURNAL_BUNDLE:-/usr/local/share/journal}
+    [ -r "$JOURNAL_BUNDLE/lib/container-programs.sh" ] || return 0
+    . "$JOURNAL_BUNDLE/lib/end-programs.sh"
+    . "$JOURNAL_BUNDLE/lib/container-programs.sh"
+    end_until_gone "${JOURNAL_COMMANDS_FOLDER:-/nowhere}" "$SEGMENT_ID"
+)
 
 # Runs the command with its output through the mask, and ends once all of it was shown.
 run_masked() {
