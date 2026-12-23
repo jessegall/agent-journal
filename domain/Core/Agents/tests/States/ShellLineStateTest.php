@@ -103,10 +103,34 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $reply->decision);
     }
 
+    public function test_a_line_whose_secret_would_stay_a_token_is_refused_and_says_which(): void
+    {
+        $token = '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]';
+        $actorId = $this->claudeAgentId();
+
+        $left = $this->shellRequestOf($actorId, 'toolu_1', "KEY='{$token}' deploy");
+        $filled = $this->shellRequestOf($actorId, 'toolu_2', "deploy '{$token}'");
+
+        $this->assertStringContainsString($token, $left->reason->get());
+        $this->assertTrue($filled->reason->isEmpty());
+    }
+
+    public function test_a_line_with_a_secret_is_refused_for_a_subagent(): void
+    {
+        $command = "deploy '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]'";
+
+        $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', $command, [
+            'agent_id' => 'a63b',
+            'permission_mode' => 'bypassPermissions',
+        ]);
+
+        $this->assertSame(__('agents.prompts.secret_in_subagent'), $reply->reason->get());
+    }
+
     public function test_a_shell_line_of_a_subagent_runs_inside_the_wrapper_without_the_secrets(): void
     {
         $actorId = $this->claudeAgentId();
-        $command = "deploy '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]'";
+        $command = 'deploy';
 
         $reply = $this->shellRequestOf($actorId, 'toolu_1', $command, [
             'agent_id' => 'a63b',

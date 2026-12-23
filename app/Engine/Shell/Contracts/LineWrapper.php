@@ -23,4 +23,13 @@ interface LineWrapper
      * @return WrappedLine
      */
     public function wrap(ShellLine $line, bool $fillsSecrets = true, bool $marksLine = false): WrappedLine;
+
+    /**
+     * The tokens of secrets the wrapper cannot fill in, since they stand outside the arguments of a program it runs: in
+     * a loop, a subshell, a variable or the text a program reads.
+     *
+     * @param  ShellLine  $line
+     * @return list<string>
+     */
+    public function unfilledTokensOf(ShellLine $line): array;
 }

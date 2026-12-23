@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
@@ -104,6 +105,12 @@ final class ShellLineState extends ActorState
                 }
             }
 
+            foreach ($this->secretRefusalOf($call, $shell, $line) as $reason) {
+                yield StateResponse::deny($reason);
+
+                return;
+            }
+
             if ($line->outcome->is(LineOutcome::Complete) && $this->classifier->classify($line)->isReadOnly()) {
                 yield new ShellLineProof();
             }
@@ -117,15 +124,7 @@ final class ShellLineState extends ActorState
                 return;
             }
 
-            $isRewritten = $this->runsRewrittenShellLines();
-
-            if (! $isRewritten && str_contains($shell->command, self::SECRET_TOKEN_START)) {
-                yield StateResponse::deny(__('agents.prompts.secret_in_process'));
-
-                return;
-            }
-
-            if ($isRewritten) {
+            if ($this->runsRewrittenShellLines()) {
                 yield from $this->wrapped(
                     $shell,
                     $line,
@@ -156,6 +155,37 @@ final class ShellLineState extends ActorState
         }
 
         return ShellLineRefusal::reasonFor($line, $classification);
+    }
+
+    /**
+     * Why a line with the token of a secret must be refused: its program would get the token instead of the value.
+     *
+     * @param  HookCall  $call
+     * @param  ShellCall  $shell
+     * @param  ShellLine  $line
+     * @return Option<string>
+     */
+    private function secretRefusalOf(HookCall $call, ShellCall $shell, ShellLine $line): Option
+    {
+        if (! str_contains($shell->command, self::SECRET_TOKEN_START)) {
+            return new None();
+        }
+
+        if ($call->isSubagentTool()) {
+            return new Some(__('agents.prompts.secret_in_subagent'));
+        }
+
+        if (! $this->runsRewrittenShellLines()) {
+            return new Some(__('agents.prompts.secret_in_process'));
+        }
+
+        $unfilled = $this->wrapper->unfilledTokensOf($line);
+
+        if ($unfilled === []) {
+            return new None();
+        }
+
+        return new Some(__('agents.prompts.secret_not_filled', ['secrets' => implode(', ', $unfilled)]));
     }
 
     /**

@@ -160,6 +160,28 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function unfilledTokensOf(ShellLine $line): array
+    {
+        $left = $line->source;
+
+        if ($line->outcome->is(LineOutcome::Complete)) {
+            foreach (array_filter($line->segments, $this->isWrappable(...)) as $segment) {
+                foreach ($segment->arguments as $argument) {
+                    $length = strlen($argument->span->slice($line->source));
+                    $left = substr_replace($left, str_repeat(' ', $length), $argument->span->start, $length);
+                }
+            }
+        }
+
+        preg_match_all(self::SECRET_TOKEN, $left, $tokens);
+
+        return array_values(array_unique($tokens[0]));
+    }
+
+    /**
      * The line with every segment that runs a program inside the wrapper; one that is not complete as it is.
      */
     private function wrapSegments(ShellLine $line, bool $fillsSecrets): WrappedLine

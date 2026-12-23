@@ -148,6 +148,24 @@ final class LineWrapperTest extends EngineTestCase
         ]), $line->source);
     }
 
+    #[TestWith(["printf '%s' '[[secret:ID]]' > key; ssh -i key host", false])]
+    #[TestWith(["bash -c 'login [[secret:ID]]'", false])]
+    #[TestWith(["login \"$(printf '%s' '[[secret:ID]]')\"", false])]
+    #[TestWith(["KEY='[[secret:ID]]' login", true])]
+    #[TestWith(["export KEY='[[secret:ID]]'; login", true])]
+    #[TestWith(["for i in 1 2; do login '[[secret:ID]]'; done", true])]
+    #[TestWith(["cat > key <<'END'\n[[secret:ID]]\nEND", true])]
+    #[TestWith(["login '[[secret:ID]]'; KEY='[[secret:ID]]' login", true])]
+    public function test_a_token_outside_the_arguments_of_a_program_is_not_filled_in(string $source, bool $isLeft): void
+    {
+        $id = '01jbbbbbbbbbbbbbbbbbbbbbbb';
+        $read = $this->app->make(ShellLineReader::class)->read(str_replace('ID', $id, $source), ShellDialect::Bash);
+
+        $unfilled = $this->app->make(LineWrapper::class)->unfilledTokensOf($read);
+
+        $this->assertSame($isLeft ? ["[[secret:{$id}]]"] : [], $unfilled);
+    }
+
     public function test_every_segment_of_a_line_that_fills_in_no_secrets_says_so_with_a_token_or_without(): void
     {
         $token = '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]';

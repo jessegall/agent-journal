@@ -155,6 +155,14 @@ return [
 
     'secret_in_process' => 'Run a command with a secret through processes_start, the token in quotes: there the program gets the value.',
 
+    // ----------[ Secret In Subagent ]----------
+
+    'secret_in_subagent' => 'This command did not run: a subagent of your own program cannot use a secret. Leave the command to the agent that started you.',
+
+    // ----------[ Secret Not Filled ]----------
+
+    'secret_not_filled' => 'This command did not run: :secrets would stay a token there. The value is filled in only in an argument of a program, outside a loop, a subshell, a variable and a here-document. To put it in a file, use printf with the token in quotes as its argument.',
+
     // ----------[ Start As Process ]----------
 
     'start_as_process' => 'Run a test, a check or a build with processes_start, in a line of its own, so the user can follow it. It tells you when it ends.',
