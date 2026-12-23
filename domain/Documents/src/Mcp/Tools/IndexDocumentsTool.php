@@ -24,7 +24,9 @@ final class IndexDocumentsTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        return Document::offeredQuery()->newestNumberFirst();
+        return Document::offeredQuery()
+            ->select(['id', 'number', 'title', 'abstract', 'status'])
+            ->newestNumberFirst();
     }
 
     #[Override]

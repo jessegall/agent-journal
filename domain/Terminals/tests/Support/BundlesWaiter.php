@@ -34,6 +34,8 @@ trait BundlesWaiter
             "{$bundle}/lib/processor-times.sh",
         );
 
+        File::copy(base_path('domain/Terminals/resources/terminal/lib/digest.sh'), "{$bundle}/lib/digest.sh");
+
         File::copy(
             base_path("resources/terminal-drivers/{$driver}/lib/wake/{$driver}.sh"),
             "{$bundle}/lib/wake/{$driver}.sh",

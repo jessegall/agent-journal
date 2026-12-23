@@ -592,6 +592,27 @@ final class ClosingWordsStateTest extends EngineTestCase
         );
     }
 
+    public function test_a_report_the_agent_repeats_after_a_refused_stop_stands_once_in_the_message(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $report = "It is renamed.\n\nThe links still work.";
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+        $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('report', 0, $report));
+        $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('memory', 0, 'I keep a memory.'));
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => $report]);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => "{$report}\n\nMemory kept."]);
+
+        $this->assertSame(
+            ['Rename the folder.', "I keep a memory.\n\n{$report}\n\nMemory kept."],
+            array_column($this->messagesOf($chat), 'body'),
+        );
+    }
+
     public function test_closing_words_the_driver_tells_of_again_in_the_next_turn_are_not_written_twice(): void
     {
         $chat = $this->chat();
