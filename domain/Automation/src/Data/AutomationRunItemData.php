@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Carbon\CarbonImmutable;
@@ -31,6 +32,7 @@ final class AutomationRunItemData extends JournalData
      * @param  Option<string>  $reason  why it failed
      * @param  Option<string>  $href  the address of what it did
      * @param  Option<PageActionData>  $tryAgain  none unless it failed and the viewer may change the automation
+     * @param  Option<string>  $output  the check output visible to the viewer
      */
     public function __construct(
         #[Ulid]
@@ -44,6 +46,7 @@ final class AutomationRunItemData extends JournalData
         public readonly Option $reason,
         public readonly Option $href,
         public readonly Option $tryAgain,
+        public readonly Option $output = new None(),
     ) {}
 
     /**
@@ -53,10 +56,16 @@ final class AutomationRunItemData extends JournalData
      * @param  string  $outcome
      * @param  Option<string>  $href
      * @param  Option<PageActionData>  $tryAgain
+     * @param  Option<string>  $output
      * @return self
      */
-    public static function ofRun(AutomationRun $run, string $outcome, Option $href, Option $tryAgain): self
-    {
+    public static function ofRun(
+        AutomationRun $run,
+        string $outcome,
+        Option $href,
+        Option $tryAgain,
+        Option $output = new None(),
+    ): self {
         $until = $run->scheduled_until->map(self::timeText(...));
         $startedAt = $run->lateStart()->map(self::timeText(...));
 
@@ -71,6 +80,7 @@ final class AutomationRunItemData extends JournalData
             reason: $run->reason,
             href: $href,
             tryAgain: $tryAgain,
+            output: $output,
         );
     }
 

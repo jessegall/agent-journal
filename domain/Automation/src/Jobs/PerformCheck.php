@@ -1,0 +1,88 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Jobs;
+
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\Job;
+use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
+use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
+use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Enums\CheckStatus;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\CheckRunners;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\Queue\ShouldBeUnique;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\Middleware\WithoutOverlapping;
+
+/** Runs one reserved check outside the automation transaction. */
+final class PerformCheck implements Job, ShouldBeUnique, ShouldQueue
+{
+    use Queueable;
+
+    public int $uniqueFor = 600;
+
+    public function __construct(
+        public readonly string $automationId,
+        public readonly string $attempt,
+        public readonly int $version,
+        public readonly bool $manual = false,
+    ) {}
+
+    /** Each reserved attempt has one queue entry. */
+    public function uniqueId(): string
+    {
+        return $this->attempt;
+    }
+
+    /** @return list<WithoutOverlapping> */
+    public function middleware(): array
+    {
+        return [new WithoutOverlapping($this->automationId)->releaseAfter(15)->expireAfter(540)];
+    }
+
+    /** Finishes only the reserved attempt against the approved definition. */
+    public function handle(
+        CommandBus $commands,
+        ActorResolver $actors,
+        AutomationAccess $access,
+        CheckRunners $runners,
+    ): void {
+        foreach (Automation::findById($this->automationId) as $automation) {
+            if ($automation->check_attempt->select($this->attempt)->isEmpty()) {
+                return;
+            }
+
+            $result = new CheckResultData(CheckStatus::Waiting);
+
+            if ($automation->edited_version === $this->version && $automation->decision->permitsWork()) {
+                if ($access->originalActorsHaveAccess($automation)) {
+                    $result = $this->run($automation, $actors, $runners);
+                } else {
+                    $commands->dispatch(new CheckAutomationReachCommand($this->automationId));
+                }
+            }
+
+            $finish = new FinishCheckCommand($this->automationId, $this->attempt, $this->version, $result, $this->manual);
+            $commands->dispatch($finish);
+        }
+    }
+
+    /** Runs the command if its maker still has access to the folder. */
+    private function run(Automation $automation, ActorResolver $actors, CheckRunners $runners): CheckResultData
+    {
+        $actor = $actors->actorOf($automation->actor_id);
+        $trigger = $automation->trigger->check()->get();
+
+        try {
+            return $runners->run($actor, $trigger);
+        } catch (AuthorizationException) {
+            return new CheckResultData(CheckStatus::Waiting);
+        }
+    }
+}

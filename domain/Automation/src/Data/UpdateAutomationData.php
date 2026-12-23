@@ -16,6 +16,8 @@ use Spatie\LaravelData\Attributes\Validation\Min;
  */
 final class UpdateAutomationData extends CommandData
 {
+    use NamesCheck;
+
     public function __construct(
         #[Trimmed]
         #[Max(120)]

@@ -19,6 +19,7 @@ use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\CheckRunners;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\Reach;
 use Domain\Core\Agents\Contracts\CurrentInbox;
@@ -34,6 +35,7 @@ final readonly class AutomationToolAccess
         private PlaceAccessRegistry $places,
         private ActionRegistry $actions,
         private AutomationAccess $access,
+        private CheckRunners $checks,
     ) {}
 
     /**
@@ -121,7 +123,10 @@ final readonly class AutomationToolAccess
     /** Whether the tool actor may read the other places in this definition. */
     public function mayReadReach(Reach $reach): bool
     {
-        return $reach->isReadableBy($this->current->actor(), $this->places);
+        $actor = $this->current->actor();
+
+        return $reach->isReadableBy($actor, $this->places)
+            && $reach->check->filterNot($this->checks->allows($actor, ?))->isEmpty();
     }
 
     /** Whether the tool actor may read the recorded places of a run. */

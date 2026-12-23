@@ -1,0 +1,154 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Tests\Jobs;
+
+use App\Engine\Records\RecordReference;
+use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
+use Domain\Automation\Commands\RunCheck\RunCheckCommand;
+use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Data\CheckTriggerData;
+use Domain\Automation\Data\SwitchAutomationData;
+use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\CheckStatus;
+use Domain\Automation\Jobs\PerformCheck;
+use Domain\Automation\Jobs\StartDueChecks;
+use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Tests\Support\MakesAutomations;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Models\Project;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Validation\ValidationException;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(StartDueChecks::class)]
+final class StartDueChecksTest extends EngineTestCase
+{
+    use MakesAutomations;
+
+    public function test_a_scheduled_check_fires_once_until_a_pass_and_keeps_the_output(): void
+    {
+        Queue::fake([PerformCheck::class]);
+        $this->actor();
+        $check = $this->automationOn($this->trigger(5), '{output}');
+        $this->travel(4)->minutes();
+        $this->tick();
+
+        Queue::assertNothingPushed();
+
+        $this->travel(1)->minutes();
+        $this->tick();
+        $this->tick();
+
+        Queue::assertPushed(PerformCheck::class, 1);
+
+        $this->finish($check, CheckResultData::exited(1, str_repeat('x', 4100)."\nfailed"));
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseHas('notifications', ['text' => str_repeat('x', 3993)."\nfailed"]);
+
+        $this->travel(5)->minutes();
+        $this->tick();
+        $this->finish($check, CheckResultData::exited(127, 'missing file'));
+
+        $this->assertSame(CheckStatus::CouldNotRun, $this->stored($check->id)->check_state->get()->result->status);
+        $this->assertDatabaseCount('notifications', 1);
+
+        $this->travel(5)->minutes();
+        $this->tick();
+        $this->finish($check, CheckResultData::exited(0, 'passed'));
+
+        $this->travel(5)->minutes();
+        $this->tick();
+        $this->finish($check, CheckResultData::exited(1, 'failed again'));
+
+        $this->assertDatabaseCount('notifications', 2);
+        $this->assertDatabaseHas('notifications', ['text' => 'failed again']);
+    }
+
+    public function test_manual_check_waits_for_an_unreachable_machine_and_does_not_count_as_failed(): void
+    {
+        Queue::fake([PerformCheck::class]);
+        $this->actor();
+        $check = $this->automationOn($this->trigger(0));
+        $this->travel(1)->hour();
+        $this->tick();
+
+        Queue::assertNothingPushed();
+
+        $run = new RunCheckCommand($check->id, $check->version);
+        $this->dispatch($run);
+        $this->dispatch($run);
+
+        Queue::assertPushed(PerformCheck::class, 1);
+
+        $this->finish($check, new CheckResultData(CheckStatus::Waiting));
+
+        $this->assertDatabaseCount('automation_runs', 0);
+        $this->assertFalse($this->stored($check->id)->check_state->get()->wasFailing);
+
+        $this->travel(1)->minute();
+        $this->tick();
+
+        Queue::assertPushed(PerformCheck::class, 2);
+    }
+
+    public function test_only_someone_allowed_to_run_commands_in_the_project_can_save_a_check(): void
+    {
+        $this->actor();
+        $trigger = $this->trigger(5);
+        $other = $this->actor();
+
+        $this->assertThrows(
+            fn () => $this->asActor($other, fn () => $this->automationOn($trigger)),
+            ValidationException::class,
+        );
+    }
+
+    public function test_a_manual_failure_fires_while_paused_and_leaves_the_schedule_paused(): void
+    {
+        Queue::fake([PerformCheck::class]);
+        $this->actor();
+        $check = $this->automationOn($this->trigger(5));
+        $switch = SwitchAutomationData::new(false, $check->version);
+        $paused = $this->dispatch(new SwitchAutomationCommand($check->id, $switch));
+
+        $this->dispatch(new RunCheckCommand($check->id, $paused->version));
+
+        $stored = $this->stored($check->id);
+        $attempt = $stored->check_attempt->get();
+        $result = CheckResultData::exited(1, 'failed by hand');
+        $this->dispatch(new FinishCheckCommand($check->id, $attempt, $stored->edited_version, $result, manual: true));
+
+        $this->assertDatabaseCount('notifications', 1);
+        $keep = $this->stored($check->id);
+        $this->assertSame(AutomationStatus::Off, $keep->status);
+        $this->assertTrue($keep->check_at->isEmpty());
+    }
+
+    /** The trigger of a shell check in a project owned by the acting user. */
+    private function trigger(int $interval): CheckTriggerData
+    {
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Release')));
+        $target = RecordReference::to(Project::class, $project->id);
+
+        return new CheckTriggerData($target->toText(), 'npm test', $interval);
+    }
+
+    /** Delivers the outcome of the reserved attempt without executing an external command. */
+    private function finish(AutomationResource $check, CheckResultData $result): void
+    {
+        $stored = $this->stored($check->id);
+        $attempt = $stored->check_attempt->get();
+        $this->dispatch(new FinishCheckCommand($check->id, $attempt, $stored->edited_version, $result));
+    }
+
+    /** Starts the checks that are due on the controlled clock. */
+    private function tick(): void
+    {
+        $this->app->call([new StartDueChecks(), 'handle']);
+    }
+}

@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Automation\AutomationDomain;
+use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\EventTriggerData;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\SaidTriggerData;
@@ -34,6 +35,10 @@ final class ChatAutomationTriggerData extends JournalData
      * @param  Option<RepeatData>  $repeat  the schedule of a time trigger
      * @param  Option<string>  $eventKey
      * @param  Option<string>  $subject
+     * @param  Option<string>  $command
+     * @param  Option<string>  $target
+     * @param  int  $everyMinutes
+     * @param  bool  $hasDefaultName
      */
     public function __construct(
         public readonly TriggerType $type,
@@ -45,6 +50,10 @@ final class ChatAutomationTriggerData extends JournalData
         public readonly Option $repeat = new None(),
         public readonly Option $eventKey = new None(),
         public readonly Option $subject = new None(),
+        public readonly Option $command = new None(),
+        public readonly Option $target = new None(),
+        public readonly int $everyMinutes = 0,
+        public readonly bool $hasDefaultName = false,
     ) {}
 
     /**
@@ -78,5 +87,17 @@ final class ChatAutomationTriggerData extends JournalData
     public static function ofEvent(EventTriggerData $event, string $label): self
     {
         return new self($event->type, line: new Some($label), eventKey: new Some($event->key), subject: $event->subject);
+    }
+
+    /** The command, interval and target of a check. */
+    public static function ofCheck(CheckTriggerData $check, string $title): self
+    {
+        return new self(
+            $check->type,
+            command: new Some($check->command),
+            target: new Some($check->target),
+            everyMinutes: $check->everyMinutes,
+            hasDefaultName: $check->defaultTitle() === $title,
+        );
     }
 }

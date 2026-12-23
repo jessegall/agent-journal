@@ -71,7 +71,14 @@ final class AutomationToolFields
             'source' => $schema->string()->max(26)->description(__('automation.mcp.source')),
         ])->withoutAdditionalProperties();
 
-        $triggers = [$time, $said];
+        $check = $schema->object([
+            'type' => $schema->string()->enum([TriggerType::Check->value])->required(),
+            'target' => $schema->string()->description(__('automation.check.mcp.target'))->required(),
+            'command' => $schema->string()->max(4000)->required(),
+            'everyMinutes' => $schema->integer()->min(0)->max(525600),
+        ])->withoutAdditionalProperties();
+
+        $triggers = [$time, $said, $check];
         $eventKeys = array_keys($this->triggers->labels());
 
         if ($eventKeys !== []) {
@@ -87,7 +94,7 @@ final class AutomationToolFields
         $action = $this->actionSchema($schema);
 
         return [
-            'title' => $schema->string()->required(),
+            'title' => $schema->string()->description(__('automation.check.mcp.title')),
             'trigger' => $trigger->required(),
             'limit' => $schema->string()->enum(Limit::class),
             'action' => $action->required(),

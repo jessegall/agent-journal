@@ -6,6 +6,7 @@ import type { AutomationRunItemData } from "@generated/types/automation";
 import { dayTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
+import CheckOutput from "../../exports/CheckOutput.vue";
 
 /**
  * One run in the history of an automation: when and why it went off, and what it did with a link to it, or why not. One
@@ -53,6 +54,7 @@ const details = computed(() => {
             <template v-if="details">
                 <p class="m-0 text-meta text-text-3" data-run-details>{{ details }}</p>
             </template>
+            <CheckOutput v-if="run.output" :output="run.output" reason="" />
         </div>
         <template v-if="run.tryAgain">
             <PageActionButton :action="run.tryAgain" data-try-again />

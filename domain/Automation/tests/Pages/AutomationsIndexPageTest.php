@@ -7,6 +7,7 @@ namespace Domain\Automation\Tests\Pages;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\EventTriggerData;
@@ -17,6 +18,8 @@ use Domain\Automation\Http\Pages\AutomationsIndexPage;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -136,6 +139,27 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $this->get('/automations?search=Ready')->assertInertia(static fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.key', $visible->id));
+    }
+
+    public function test_search_only_matches_a_check_title_for_someone_allowed_to_run_it(): void
+    {
+        $maker = $this->actor();
+        $viewer = $this->newActor();
+        $home = $this->domain(InboxesApi::class)->create('Release', [$maker, $viewer]);
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Private site')));
+        $trigger = new CheckTriggerData("project:{$project->id}", 'check-release');
+        $action = ChosenActionData::from(['key' => 'chat.send_message', 'input' => ['text' => '{output}']]);
+        $data = CreateAutomationData::new('', "inbox:{$home->id}", $trigger, $action);
+        $check = $this->dispatch(new CreateAutomationCommand($data));
+
+        $this->get('/automations?search=check-release')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('results.items.0.key', $check->id));
+
+        $this->actingAs($viewer);
+        $this->current()->actAs($viewer);
+
+        $this->get('/automations?search=check-release')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->has('results.items', 0));
     }
 
     /**

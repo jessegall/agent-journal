@@ -15,6 +15,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Enums\Icon;
+use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Events\ChatStartedInProject;
 use Domain\Comments\CommentsDomain;
@@ -132,6 +133,7 @@ use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Overview\ProjectOverviewSection;
 use Domain\Projects\States\ProjectsRootState;
 use Domain\Projects\Support\KnownProjectFolders;
+use Domain\Projects\Support\ProjectCheckRunner;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Support\ProjectFolderSource;
 use Domain\Projects\Support\RunningStorageWork;
@@ -240,6 +242,7 @@ use Override;
         ProjectNamePlaceholder::class,
         ProjectFolderPlaceholder::class,
         ProjectFolderSource::class,
+        ProjectCheckRunner::class,
         ProjectChatMenuExtension::class,
         ProjectCheckoutMenuExtension::class,
         ProjectAgentsReaderExtension::class,
@@ -288,7 +291,7 @@ final readonly class ProjectsDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class],
+            optional: [AutomationDomain::class, ChatDomain::class, CommentsDomain::class],
         );
     }
 

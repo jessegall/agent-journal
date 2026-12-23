@@ -47,6 +47,7 @@ readonly hasFailed: boolean,
 readonly reason: string | null,
 readonly href: string | null,
 readonly tryAgain: PageActionData | null,
+readonly output: string | null,
 };
 export type AutomationRunResource = {
 readonly id: string,
@@ -105,6 +106,31 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type CatchUp = 'only-last' | 'every-one';
+export type CheckDisplayData = {
+readonly status: CheckStatus | null,
+readonly at: string | null,
+readonly label: string,
+readonly output: string,
+readonly reason: string,
+readonly run: PageActionData | null,
+};
+export type CheckResultData = {
+readonly status: CheckStatus,
+readonly output: string,
+readonly reason: string,
+};
+export type CheckStateData = {
+readonly result: CheckResultData,
+readonly at: string,
+readonly wasFailing: boolean,
+};
+export type CheckStatus = 'running' | 'passing' | 'failing' | 'could_not_run' | 'waiting';
+export type CheckTriggerData = {
+readonly target: string,
+readonly command: string,
+readonly everyMinutes: number,
+readonly type: TriggerType,
+};
 export type ChosenActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
@@ -148,6 +174,8 @@ readonly version: number,
 readonly cause: RunCause,
 readonly chain: ChainData | null,
 readonly subject: string | null,
+readonly checkOutput: string | null,
+readonly manualCheck: boolean,
 };
 export type OutcomeData = {
 readonly receipt: string,
@@ -161,7 +189,7 @@ readonly missedTimes: CatchUp,
 readonly until: string | null,
 };
 export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
-export type RunCause = 'time' | 'run_now' | 'said' | 'event';
+export type RunCause = 'time' | 'run_now' | 'said' | 'event' | 'check';
 export type RunNowData = {
 readonly requestKey: string,
 };
@@ -190,7 +218,7 @@ readonly type: TriggerType,
 export type TriggerData = {
 readonly type: TriggerType,
 };
-export type TriggerType = 'time' | 'said' | 'event';
+export type TriggerType = 'time' | 'said' | 'event' | 'check';
 export type UpdateAutomationData = {
 readonly title: string,
 readonly trigger: TriggerData,
