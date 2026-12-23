@@ -37,7 +37,9 @@ class PanelItemData extends ListPageItemData
      * @param  Option<string>  $note  a short text at its right end, such as how long an agent works
      * @param  list<PanelItemSettingData>  $settings  the settings to choose on the line itself, such as a priority
      * @param  Option<int>  $number  the number of its record, in front of the title
-     * @param  Option<string>  $facts  a last line that always shows, such as what an agent runs on
+     * @param  Option<PanelItemMarkData>  $mark  the product mark it leads with instead of its icon
+     * @param  Option<string>  $aside  quiet words behind the title, such as the role of an agent
+     * @param  Option<string>  $noteLine  a quiet line with the note that always shows, such as what an agent runs on
      */
     public function __construct(
         string $key,
@@ -52,7 +54,9 @@ class PanelItemData extends ListPageItemData
         public readonly Option $note,
         public readonly array $settings = [],
         public readonly Option $number = new None(),
-        public readonly Option $facts = new None(),
+        public readonly Option $mark = new None(),
+        public readonly Option $aside = new None(),
+        public readonly Option $noteLine = new None(),
     ) {
         parent::__construct(
             key: $key,
@@ -91,11 +95,30 @@ class PanelItemData extends ListPageItemData
     }
 
     /**
-     * The item with a last line that always shows, whatever the user leaves out of the list.
+     * The item with a line at its right end that always shows, whatever the user leaves out of the list.
      */
-    public function withFacts(string $facts): static
+    public function withNoteLine(string $noteLine): static
     {
-        return clone ($this, ['facts' => new Some($facts)]);
+        return clone ($this, ['noteLine' => new Some($noteLine)]);
+    }
+
+    /**
+     * The item with the product mark in a ring in front of it, in the colour of its status.
+     */
+    public function withMark(PanelItemMarkData $mark): static
+    {
+        return clone ($this, ['mark' => new Some($mark)]);
+    }
+
+    /**
+     * The item with quiet words behind its title; without them when there are none.
+     *
+     * @param  Option<string>  $aside
+     * @return static
+     */
+    public function withAside(Option $aside): static
+    {
+        return clone ($this, ['aside' => $aside]);
     }
 
     /**

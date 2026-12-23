@@ -79,11 +79,8 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
             'record' => $agent->id,
         ]);
 
-        return SubagentPanelItemData::ofSubagent(
-            $agent,
-            $progress,
-            $this->drivers->markOf($agent->driver)->label,
-            $address,
-        );
+        $driver = $this->drivers->markOf($agent->driver);
+
+        return SubagentPanelItemData::ofSubagent($agent, $progress, $driver, $address);
     }
 }

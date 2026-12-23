@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Engine\Sessions;
 
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\NativeSubagentReport;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
-use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Support\Collection;
 use Override;
@@ -34,7 +35,7 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
         $dispatches = self::hookCalls()->dispatchingSubagents($keys)->with('root')->get()
             ->keyBy(static fn (DriverRunHookCall $call): string => $call->dispatched_subagent_key->get());
 
-        $newestTools = self::newestCallsOf($keys, HookType::ToolRequested);
+        $currentTools = self::currentToolsOf($keys);
         $stops = self::newestCallsOf($keys, HookType::SubagentStopped);
 
         $reports = [];
@@ -42,7 +43,7 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
         foreach ($keys as $key) {
             $reports[$key] = self::reportOf(
                 Option::fromValue($dispatches->get($key)),
-                Option::fromValue($newestTools->get($key)),
+                Option::fromArraysValue($currentTools, $key),
                 Option::fromValue($stops->get($key)),
             );
         }
@@ -96,17 +97,20 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
      * What the calls about one native child tell of it.
      *
      * @param  Option<DriverRunHookCall>  $dispatch  the call that started it
-     * @param  Option<DriverRunHookCall>  $newestTool
+     * @param  Option<ToolType>  $currentTool
      * @param  Option<DriverRunHookCall>  $stop
      * @return NativeSubagentReport
      */
-    private static function reportOf(Option $dispatch, Option $newestTool, Option $stop): NativeSubagentReport
-    {
+    private static function reportOf(
+        Option $dispatch = new None(),
+        Option $currentTool = new None(),
+        Option $stop = new None(),
+    ): NativeSubagentReport {
         $title = $dispatch->flatMap(self::detailOf(...));
         $work = $dispatch->flatMap(self::handedWorkOf(...));
         $result = $stop->flatMap(self::closingWordsOf(...));
 
-        return new NativeSubagentReport($title, $work, $newestTool->map(self::resourceOf(...)), $result);
+        return new NativeSubagentReport($title, $work, $currentTool, $result);
     }
 
     /**
@@ -133,11 +137,23 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
     }
 
     /**
-     * The call as it is read outside the engine.
+     * The sort of tool each native child uses now, by its key: its newest one, while that still runs.
+     *
+     * @param  list<string>  $keys
+     * @return array<string, ToolType>
      */
-    private static function resourceOf(DriverRunHookCall $call): DriverRunHookCallResource
+    private static function currentToolsOf(array $keys): array
     {
-        return $call->asResource();
+        $newest = self::hookCalls()->newestOfSubagents($keys, HookType::ToolRequested)->select('id');
+
+        return self::hookCalls()
+            ->whereIn('id', $newest)
+            ->stillRunning()
+            ->get(['native_subagent_key', 'tool_type'])
+            ->mapWithKeys(static fn (DriverRunHookCall $call): array => [
+                $call->native_subagent_key->get() => $call->tool_type,
+            ])
+            ->all();
     }
 
     /**
