@@ -8,10 +8,10 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\Contracts\ConversationChat;
 use Domain\Chat\Data\AgentMessageStateData;
 use Domain\Chat\Entries\AgentMessageStateReader;
 use Domain\Chat\Events\ChatEvent;
-use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -33,7 +33,7 @@ final class AgentMessageStatesResolver implements PageResolver
     private array $inboxIds;
 
     public function __construct(
-        private readonly ChatRequest $request,
+        private readonly ConversationChat $chat,
         private readonly AgentMessageStateReader $states,
     ) {}
 
@@ -55,7 +55,7 @@ final class AgentMessageStatesResolver implements PageResolver
      */
     public function reloadEvents(): array
     {
-        $place = $this->request->place();
+        $place = $this->chat->place();
         $events = [DataResolver::broadcastNameAt(ChatEvent::class, $place)];
 
         foreach ($this->inboxIds() as $inboxId) {
@@ -76,7 +76,7 @@ final class AgentMessageStatesResolver implements PageResolver
     private function inboxIds(): array
     {
         return $this->inboxIds ??= ChatMark::query()
-            ->inInbox($this->request->recordId())
+            ->inInbox($this->chat->recordId())
             ->messageBoxes()
             ->latest('id')
             ->limit(self::BOXES_READ)

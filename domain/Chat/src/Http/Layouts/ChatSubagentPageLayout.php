@@ -19,6 +19,7 @@ use Domain\Chat\Http\Pages\ChatSubagentPage;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Http\Resolvers\ChatSubagentDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentCallResolver;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
@@ -62,6 +63,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
 
     /** @var list<string> */
     private array $runEvents;
+
+    #[Hidden, FromContainer(AgentsApi::class)]
+    public AgentsApi $agents;
 
     #[Hidden, FromContainer(ChatSubagentDataResolver::class)]
     public ChatSubagentDataResolver $subagents;
