@@ -62,6 +62,12 @@ final class SaidTriggerData extends TriggerData
         return new Some($this);
     }
 
+    #[Override]
+    public function sourceInbox(): Option
+    {
+        return $this->source;
+    }
+
     /**
      * The word a message is looked up by; none for a phrase without one.
      *

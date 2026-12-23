@@ -6,6 +6,7 @@ namespace Domain\Questions\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Data\EventOrigin;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -162,15 +163,19 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     /**
      * Changes the question by the given values and raises its update event.
      */
-    public function updateWith(UpdateQuestionData $data): void
+    public function updateWith(UpdateQuestionData $data): bool
     {
+        $wasAnswered = $this->status->is(QuestionStatus::Answered);
+
         $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
         $this->raise(new QuestionUpdated($this->id, $this->number, $this->status));
+
+        return ! $wasAnswered && $this->status->is(QuestionStatus::Answered);
     }
 
     /**
-     * Gives the open question its answer, which ends it, and raises its answered event.
+     * Gives the open question its answer and ends it.
      */
     public function answer(AnswerQuestionData $data): void
     {
@@ -182,7 +187,14 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
 
         $this->save();
 
-        $this->raise(new QuestionAnswered($this->id, $this->number, $data->answer));
+    }
+
+    /** Records an answer transition with its chat and cause. */
+    public function recordAnswer(EventOrigin $origin): void
+    {
+        $inboxId = $this->answeredInboxId();
+
+        $this->raise(new QuestionAnswered($this->id, $this->number, $inboxId, $origin));
     }
 
     /**

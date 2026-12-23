@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'automation.answered' => 'Question answered',
     // ----------[ Domain ]----------
 
     'domain.description' => 'Agents ask you to choose when a decision is yours, and wait for your answer.',

@@ -104,6 +104,12 @@ readonly title: string,
 readonly href: string,
 readonly startedAt: string | null,
 };
+export type MakeTaskData = {
+readonly title: string,
+readonly brief: string,
+readonly holder: string,
+readonly project: string,
+};
 export type MoveTaskData = {
 readonly project: string,
 };

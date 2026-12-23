@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\ActionData;
-use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Core\Inboxes\Models\Inbox;
 
@@ -28,7 +27,7 @@ final readonly class Reach
     /** The additional records named by the definition. */
     public static function of(TriggerData $trigger, ActionData $action, RecordReference $home): self
     {
-        $source = $trigger->said()->flatMap(static fn (SaidTriggerData $said): Option => $said->source);
+        $source = $trigger->sourceInbox();
         $destination = Option::fromArraysValue($action->input, 'to');
 
         return new self($home, self::outside($source, $home), self::outside($destination, $home));
@@ -38,6 +37,12 @@ final readonly class Reach
     public function leavesHome(): bool
     {
         return $this->source->isDefined() || $this->destination->isDefined();
+    }
+
+    /** The place where the trigger listens. */
+    public function listeningPlace(): RecordReference
+    {
+        return $this->source->getOrElse($this->home);
     }
 
     /** Whether the actor can see the sources and destinations. */

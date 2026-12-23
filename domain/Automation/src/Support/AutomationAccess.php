@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\ActsInPlace;
 use Domain\Automation\Contracts\ChecksAutomationPermission;
+use Domain\Automation\Contracts\ChecksActionReach;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
@@ -61,9 +62,15 @@ final readonly class AutomationAccess
     }
 
     /** Whether the action extends beyond what its provider declares local. */
-    public function isOutsideHome(ActionData $action): bool
+    public function isOutsideHome(ActionData $action, string $makerId): bool
     {
-        return ! $this->actions->actionOf($action->key) instanceof ActsInPlace;
+        $provider = $this->actions->actionOf($action->key);
+
+        if ($provider instanceof ChecksActionReach) {
+            return $provider->leavesHome($action, $makerId);
+        }
+
+        return ! $provider instanceof ActsInPlace;
     }
 
     /** Whether the definition needs a human decision before it may run. */
@@ -74,7 +81,7 @@ final readonly class AutomationAccess
         }
 
         return $automation->reach()->leavesHome()
-            || $this->isOutsideHome($automation->action);
+            || $this->isOutsideHome($automation->action, $automation->actor_id);
     }
 
     /** Whether the viewer owns the agent and can decline its pending request. */

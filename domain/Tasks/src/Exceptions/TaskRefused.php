@@ -12,6 +12,12 @@ use Domain\Tasks\Models\Task;
  */
 final class TaskRefused extends DomainRefusal
 {
+    /** The refusal for an explicit chat the maker cannot write in. */
+    public static function chatUnavailable(): self
+    {
+        return new self('task.chat_unavailable', __('tasks.refused.chat_unavailable'));
+    }
+
     /**
      * The refusal for moving a task that has ended.
      */

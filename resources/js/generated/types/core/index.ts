@@ -873,6 +873,7 @@ readonly actorId: string,
 readonly happenedAt: string,
 readonly text: string,
 readonly chain: ChainData | null,
+readonly subject: string | null,
 };
 export type ExecConfigData = {
 readonly Cmd: string[],

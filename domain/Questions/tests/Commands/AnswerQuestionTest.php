@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace Domain\Questions\Tests\Commands;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Bus\EventSourceRegistry;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use Domain\Automation\Data\EventTriggerData;
+use Domain\Automation\Models\AutomationRun;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Tests\Support\AutomatesChats;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -22,6 +27,8 @@ use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Events\QuestionAnswered;
 use Domain\Questions\Exceptions\QuestionRefused;
 use Domain\Questions\Resources\QuestionResource;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -29,6 +36,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(AnswerQuestionCommand::class)]
 final class AnswerQuestionTest extends EngineTestCase
 {
+    use AutomatesChats;
     use RecordsNativeChildren;
 
     public function test_the_answer_ends_the_question(): void
@@ -41,6 +49,7 @@ final class AnswerQuestionTest extends EngineTestCase
 
         $this->assertSame([QuestionStatus::Answered, 'Postgres.'], [$answered->status, $answered->answer->get()]);
         $this->assertRaised(QuestionAnswered::class);
+        $this->assertDatabaseCount('automation_runs', 0);
     }
 
     public function test_a_question_that_ended_takes_no_second_answer(): void
@@ -53,6 +62,19 @@ final class AnswerQuestionTest extends EngineTestCase
             fn () => $this->dispatch($this->answer($question, 'SQLite.')),
             fn (QuestionRefused $refused) => $refused->refusal === 'question.ended',
         );
+    }
+
+    public function test_an_answer_from_the_old_outbox_has_no_routing_facts(): void
+    {
+        $type = QuestionAnswered::class;
+        $old = serialize((object) ['questionId' => 'old', 'number' => 1, 'answer' => 'Earlier answer']);
+        $prefix = sprintf('O:%d:"%s":', strlen($type), $type);
+        $event = unserialize(str_replace('O:8:"stdClass":', $prefix, $old));
+        $sources = $this->app->make(EventSourceRegistry::class);
+
+        $this->assertInstanceOf(QuestionAnswered::class, $event);
+        $this->assertFalse(property_exists($event, 'answer'));
+        $this->assertSame([], $sources->routesOf($event));
     }
 
     public function test_an_answer_without_a_word_is_refused(): void
@@ -81,7 +103,21 @@ final class AnswerQuestionTest extends EngineTestCase
         $this->assertSame(1, DockItem::query()->openIn($chat->id)->count());
         $this->assertSame(0, DockItem::query()->openIn($question->inboxId->get())->count());
 
+        $trigger = new EventTriggerData('questions.answered');
+        $rule = $this->sayingOn($trigger, 'Answer received', $chat->id);
+        Bus::fake([ReplyToMessage::class]);
+        $sources = $this->app->make(EventSourceRegistry::class);
+        $answers = [];
+        Event::listen(QuestionAnswered::class, static function (QuestionAnswered $event) use (&$answers): void {
+            $answers[] = $event;
+        });
         $this->dispatch($this->answer($question, 'Postgres.'));
+        $this->assertCount(1, $answers);
+        $routes = $sources->routesOf($answers[0]);
+
+        $this->assertCount(1, $routes);
+        $this->assertSame('', $routes[0]->text);
+        $this->assertFalse(property_exists($answers[0], 'answer'));
 
         $told = fn (string $actorId): string => $this->dispatch(new ListenHookCommand(
             $actorId,
@@ -91,7 +127,10 @@ final class AnswerQuestionTest extends EngineTestCase
         $this->assertStringNotContainsString('Postgres.', $told($host->actorId));
         $this->assertStringContainsString('Postgres.', $told($child->actorId));
         $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
-        $this->assertCount(0, $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($chat->id)));
+        $run = AutomationRun::query()->sole();
+        $this->assertSame([$rule->id, 'succeeded'], [$run->automation_id, $run->status->value]);
+        $messages = $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($chat->id));
+        $this->assertSame(['Answer received'], $messages->pluck('body')->all());
     }
 
     private function answer(QuestionResource $question, string $text): AnswerQuestionCommand

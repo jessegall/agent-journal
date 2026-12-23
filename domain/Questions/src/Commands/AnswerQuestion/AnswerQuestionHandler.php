@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Commands\AnswerQuestion;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Data\EventOrigin;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Jobs\UndockQuestion;
 use Domain\Questions\Jobs\WriteQuestionAnswer;
@@ -15,12 +18,21 @@ use Generator;
 #[Handles(AnswerQuestionCommand::class)]
 final readonly class AnswerQuestionHandler extends CommandHandler
 {
+    public function __construct(private InboxesApi $inboxes) {}
+
     /**
      * Gives the question its answer, writes it in the chat of the question and takes the question out of the docks.
      */
-    public function handle(AnswerQuestionCommand $command, Question $question, AnswerQuestionData $data): Generator
-    {
+    public function handle(
+        AnswerQuestionCommand $command,
+        Question $question,
+        AnswerQuestionData $data,
+        Actor $actor,
+    ): Generator {
         $question->answer($data);
+        $chain = $this->inboxes->causeOf($actor);
+        $origin = EventOrigin::capture($actor, $chain);
+        $question->recordAnswer($origin);
 
         yield new WriteQuestionAnswer($command->questionId, $question->number, $data->answer, $question->inbox_id);
         yield new UndockQuestion($command->questionId);

@@ -68,6 +68,8 @@ return [
     // ----------[ Automations ]----------
 
     'automations.action_gone' => 'Not available now',
+    'automations.trigger_gone' => 'Trigger unavailable',
+    'automations.choice_gone' => 'Unavailable',
     'automations.approve' => 'Approve',
     'automations.decline' => 'Decline',
     'automations.delete_question' => 'Delete :title? Its runs go too.',

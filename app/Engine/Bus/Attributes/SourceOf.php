@@ -16,5 +16,5 @@ final readonly class SourceOf
     /**
      * @param  class-string<BusMessage>  $event
      */
-    public function __construct(public string $event) {}
+    public function __construct(public string $event, public bool $hasWords = true) {}
 }
