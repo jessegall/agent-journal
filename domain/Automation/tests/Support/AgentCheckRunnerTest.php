@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Support;
 
+use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
@@ -22,6 +23,7 @@ use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Illuminate\Support\Facades\Config;
 use Mockery\MockInterface;
 use Tests\Drivers\SeenDocker;
+use Tests\Drivers\SeenFileSource;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -108,6 +110,7 @@ final class AgentCheckRunnerTest extends EngineTestCase
         Config::set('journal.accounts.driver_stdio_root', sys_get_temp_dir());
 
         $this->app->instance(DockerService::class, new SeenDocker());
+        $this->app->instance(LockedFileSource::class, new SeenFileSource());
 
         $this->mock(ShortLivedContainerRunner::class, function (MockInterface $containers) use ($output, $code): void {
             $containers->shouldReceive('answerOfStart')->once()->andReturnUsing(
