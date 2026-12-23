@@ -524,8 +524,8 @@ final class ChatMark extends RootModel implements Prunable
             return __('chat.mark.refusal_label');
         }
 
-        if ($this->type->is(ChatMarkType::Record)) {
-            return __('chat.mark.text', ['type' => str_replace('_', ' ', $this->record()->get()->type)]);
+        foreach ($this->record() as $record) {
+            return self::goneTextOf($record);
         }
 
         return trim("{$this->type->value} {$this->subject}");
@@ -729,6 +729,18 @@ final class ChatMark extends RootModel implements Prunable
     private static function textOf(RecordReference $record): string
     {
         return $record->toText();
+    }
+
+    /**
+     * The line of a record that is gone: a command is cleared away with age, any other record was deleted by someone.
+     */
+    private static function goneTextOf(RecordReference $record): string
+    {
+        if ($record->isOf(Process::class)) {
+            return __('chat.mark.process_gone');
+        }
+
+        return __('chat.mark.text', ['type' => str_replace('_', ' ', $record->type)]);
     }
 
     // ----------[ Scopes ]----------
