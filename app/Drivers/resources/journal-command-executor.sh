@@ -5,14 +5,17 @@
 #   sees the token)
 # A token such as [[secret:01j...]] in an argument is filled in with the value of the secret. What the command prints
 # shows the token again, also for the secrets of the rest of the line, which JOURNAL_LINE_SECRETS names; the output of a segment
-# that pipes on, with JOURNAL_LINE_PIPED, goes to the next one as it is.
+# that pipes on, with JOURNAL_LINE_PIPED, goes to the next one as it is. With JOURNAL_LINE_LITERAL no token is filled in.
+# The command and all it starts get the id as JOURNAL_SEGMENT, by which the journal finds what a stopped command left.
 set -u
 
+SEGMENT_ID=
 SECRETS_FOLDER=
 IS_PIPED=${JOURNAL_LINE_PIPED:-no}
 
 main() {
     local segment code secrets=${JOURNAL_LINE_SECRETS:-} filled is_reported=yes code_file=${JOURNAL_CODE_FILE:-}
+    local is_literal=${JOURNAL_LINE_LITERAL:-no}
     if [ "$1" = --detach ]; then
         shift
         detach_session "$@"
@@ -21,10 +24,11 @@ main() {
         shift
         is_reported=no
     fi
-    unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED JOURNAL_CODE_FILE
+    unset JOURNAL_LINE_SECRETS JOURNAL_LINE_PIPED JOURNAL_LINE_LITERAL JOURNAL_CODE_FILE
     segment=$1
+    SEGMENT_ID=$1
     shift
-    secrets="$secrets $(tokens_in "$@")"
+    [ "$is_literal" = yes ] || secrets="$secrets $(tokens_in "$@")"
     if [ -n "$(printf '%s' "$secrets" | tr -d ' ')" ]; then
         trap 'rm -rf "$SECRETS_FOLDER"' EXIT
         trap 'exit 130' INT HUP TERM
@@ -116,7 +120,7 @@ detach_session() {
 run_command() {
     local code
     if [ -z "$SECRETS_FOLDER" ]; then
-        "$@" >&4 3>&- 4>&-
+        JOURNAL_SEGMENT=$SEGMENT_ID "$@" >&4 3>&- 4>&-
         code=$?
     else
         run_masked "$@"
@@ -138,7 +142,7 @@ run_masked() {
     output=$!
     mask_secrets < "$SECRETS_FOLDER/errors" >&2 3>&- 4>&- &
     errors=$!
-    "$@" > "$SECRETS_FOLDER/output" 2> "$SECRETS_FOLDER/errors" 3>&- 4>&-
+    JOURNAL_SEGMENT=$SEGMENT_ID "$@" > "$SECRETS_FOLDER/output" 2> "$SECRETS_FOLDER/errors" 3>&- 4>&-
     code=$?
     wait "$output" "$errors"
     return "$code"

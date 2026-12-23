@@ -15,14 +15,25 @@ final readonly class BackgroundEnd
      * The words a driver's notice of an ended background command is made of.
      */
     private const string NOTICE = '~<task-notification>.*?<tool-use-id>(?<call>[^<]+)</tool-use-id>.*?'
-        .'<summary>(?<summary>[^<]*)</summary>.*?</task-notification>~s';
+        .'(?:<status>(?<status>[^<]*)</status>.*?)?<summary>(?<summary>[^<]*)</summary>.*?</task-notification>~s';
+
+    /**
+     * The statuses of a command that was stopped and did not end by itself.
+     */
+    private const array STOPPED = ['killed', 'stopped'];
 
     /**
      * @param  string  $driverCallId  the driver's id of the tool call that ran the command
      * @param  Option<int>  $exitCode  none when the notice names no code
      * @param  string  $summary  what the driver says of its end
+     * @param  bool  $isStopped  whether the driver stopped it, so programs it started may still run
      */
-    public function __construct(public string $driverCallId, public Option $exitCode, public string $summary) {}
+    public function __construct(
+        public string $driverCallId,
+        public Option $exitCode,
+        public string $summary,
+        public bool $isStopped,
+    ) {}
 
     /**
      * The ends of background commands the prompt names, in order; none in a prompt the user wrote.
@@ -38,6 +49,7 @@ final readonly class BackgroundEnd
             trim($notice['call']),
             Option::fromValue(preg_match('~exit code (-?\d+)~', $notice['summary'], $code) ? (int) $code[1] : null),
             trim($notice['summary']),
+            in_array(trim($notice['status']), self::STOPPED, true),
         ), $notices);
     }
 }

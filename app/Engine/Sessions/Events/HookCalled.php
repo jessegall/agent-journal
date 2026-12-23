@@ -49,6 +49,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  bool  $isMovedToBackground  whether the driver moved the tool's shell command to the background
      * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background shell commands the driver tells of
      * @param  bool  $changesWhatShows
+     * @param  Option<string>  $stoppedTaskId  the driver's id of the background work the agent just stopped
      */
     public function __construct(
         public string $runId,
@@ -76,6 +77,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public bool $isMovedToBackground = false,
         public array $backgroundEnds = [],
         public bool $changesWhatShows = false,
+        public Option $stoppedTaskId = new None(),
     ) {}
 
     /**

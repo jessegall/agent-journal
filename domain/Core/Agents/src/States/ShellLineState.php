@@ -92,6 +92,8 @@ final class ShellLineState extends ActorState
             }
 
             if ($call->isSubagentTool()) {
+                yield from $this->wrappedForSubagent($call, $shell, $line);
+
                 // A subagent is asked to classify the commands the journal does not know, as its parent is.
                 yield from $this->unclassifiedCommandsOf($line);
 
@@ -173,17 +175,38 @@ final class ShellLineState extends ActorState
     }
 
     /**
+     * The rewrite of a native child's line, which never fills in a secret. A driver that may refuse the line keeps it as
+     * it was requested, since a rewritten line always runs.
+     *
+     * @param  HookCall  $call
+     * @param  ShellCall  $shell
+     * @param  ShellLine  $line
+     * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand>
+     */
+    private function wrappedForSubagent(HookCall $call, ShellCall $shell, ShellLine $line): Generator
+    {
+        if ($call->isUnrestricted() && $this->runsRewrittenShellLines()) {
+            yield from $this->wrapped($shell, $line, $call->workingFolder(), isOfSubagent: true);
+        }
+    }
+
+    /**
      * The rewrite of a shell call's line and, for a call with an id, the command that keeps its segments, their texts as
      * read in the agent's working folder; nothing when no segment is wrapped.
      *
      * @param  ShellCall  $shell
      * @param  ShellLine  $line
      * @param  Option<string>  $folder
+     * @param  bool  $isOfSubagent  whether a native child of the agent runs the line
      * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand>
      */
-    private function wrapped(ShellCall $shell, ShellLine $line, Option $folder = new None()): Generator
-    {
-        $wrapped = $this->wrapper->wrap($line);
+    private function wrapped(
+        ShellCall $shell,
+        ShellLine $line,
+        Option $folder = new None(),
+        bool $isOfSubagent = false,
+    ): Generator {
+        $wrapped = $this->wrapper->wrap($line, fillsSecrets: ! $isOfSubagent);
         $segments = [];
 
         foreach ($wrapped->segments as $segment) {
@@ -203,6 +226,7 @@ final class ShellLineState extends ActorState
                 $shell->command,
                 $wrapped->source,
                 $segments,
+                $isOfSubagent,
             );
         }
     }

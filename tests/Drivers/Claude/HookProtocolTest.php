@@ -123,6 +123,34 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame(0, $reply['exitCode']);
     }
 
+    public function test_a_rewritten_shell_line_of_a_subagent_keeps_its_own_time_limit(): void
+    {
+        $hooks = new HookProtocol();
+
+        $call = $hooks->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'agent_id' => 'a63b',
+            'tool_name' => 'Bash',
+            'tool_use_id' => 'toolu_1',
+            'tool_input' => [
+                'command' => 'ls',
+                'timeout' => 600_000,
+            ],
+        ], None::create());
+
+        $reply = $hooks->replyOf($call, new HookResponse(
+            HookDecision::Neutral,
+            None::create(),
+            Some::create(self::SAMPLE_WRAPPED_LS),
+            None::create(),
+        ));
+
+        $this->assertSame([
+            'command' => self::SAMPLE_WRAPPED_LS,
+            'timeout' => 600_000,
+        ], json_decode($reply['stdout'] ?? '', true)['hookSpecificOutput']['updatedInput']);
+    }
+
     public function test_a_tool_requests_context_lines_go_to_the_hooks_json_output(): void
     {
         $hooks = new HookProtocol();

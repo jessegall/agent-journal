@@ -23,6 +23,7 @@ final readonly class RecordShellSegmentsCommand extends Command
      * @param  string  $command
      * @param  string  $line
      * @param  list<WrappedSegmentData>  $segments
+     * @param  bool  $isOfSubagent  whether a native child of the actor runs the line
      */
     public function __construct(
         #[Target(Actor::class)]
@@ -31,5 +32,6 @@ final readonly class RecordShellSegmentsCommand extends Command
         public string $command,
         public string $line,
         public array $segments,
+        public bool $isOfSubagent = false,
     ) {}
 }

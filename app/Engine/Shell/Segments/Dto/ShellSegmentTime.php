@@ -22,6 +22,7 @@ final class ShellSegmentTime extends JournalDto
      * @param  Option<float>  $startedAt  seconds since the epoch
      * @param  Option<float>  $stoppedAt  seconds since the epoch
      * @param  Option<int>  $exitCode
+     * @param  bool  $isOfSubagent  whether a native child of the actor runs it
      */
     public function __construct(
         #[Ulid]
@@ -32,6 +33,7 @@ final class ShellSegmentTime extends JournalDto
         public readonly Option $startedAt,
         public readonly Option $stoppedAt,
         public readonly Option $exitCode,
+        public readonly bool $isOfSubagent = false,
     ) {}
 
     /**

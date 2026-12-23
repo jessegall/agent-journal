@@ -15,6 +15,7 @@ use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\ToolUse;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Arr;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -102,6 +103,26 @@ final readonly class HookCall
      * The payload key of the subagent whose tool the call is about.
      */
     private const string SUBAGENT_ID = 'agent_id';
+
+    /**
+     * The tools a driver stops a command in the background with, by the names it has had for them.
+     */
+    private const array STOP_TOOLS = ['TaskStop', 'KillShell', 'KillBash'];
+
+    /**
+     * The keys in their input of the driver's id of that command.
+     */
+    private const array STOPPED_TASK_FIELDS = ['task_id', 'shell_id'];
+
+    /**
+     * The payload key and the value of a driver that runs every tool without the user's permission.
+     */
+    private const string PERMISSION_MODE = 'permission_mode';
+
+    /**
+     * The mode without permissions.
+     */
+    private const string UNRESTRICTED_MODE = 'bypassPermissions';
 
     /**
      * The tool response.
@@ -205,6 +226,14 @@ final readonly class HookCall
     }
 
     /**
+     * Whether the driver runs the tool without the user's permission, whatever the hook replies.
+     */
+    public function isUnrestricted(): bool
+    {
+        return ($this->payload[self::PERMISSION_MODE] ?? null) === self::UNRESTRICTED_MODE;
+    }
+
+    /**
      * Whether the hook is about a tool, before or after it runs.
      */
     private function isToolHook(): bool
@@ -268,6 +297,25 @@ final readonly class HookCall
         $taskId = is_array($response) ? ($response['backgroundTaskId'] ?? null) : null;
 
         return (is_string($taskId) && $taskId !== '') || BackgroundedAnswer::isIn($this->responseText()->getOrElse(''));
+    }
+
+    /**
+     * The driver's id of the background work its agent just stopped; none for any other call.
+     *
+     * @return Option<string>
+     */
+    public function stoppedTaskId(): Option
+    {
+        $isStopTool = $this->toolName->filter(static fn (string $name): bool => in_array($name, self::STOP_TOOLS, true));
+
+        if ($isStopTool->isEmpty() || $this->isFailedTool || ! $this->isOf(HookType::ToolFinished)) {
+            return new None();
+        }
+
+        $input = Arr::only((array) ($this->payload['tool_input'] ?? []), self::STOPPED_TASK_FIELDS);
+        $taskId = array_first($input);
+
+        return Option::fromValue($taskId)->filter(static fn (mixed $id): bool => is_string($id) && ctype_alnum($id));
     }
 
     /**

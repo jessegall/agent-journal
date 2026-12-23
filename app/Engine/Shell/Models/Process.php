@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -168,6 +169,26 @@ final class Process extends RootModel
     }
 
     /**
+     * Creates the background process of a shell command a native child runs since its request.
+     */
+    public static function createOfSubagent(Actor $actor, DriverRun $run, DriverRunHookCall $request): self
+    {
+        $process = new self();
+
+        $process->tool_call_id = $request->id;
+        $process->command = $request->shellCommand()->getOrElse('');
+        $process->name = self::nameOf($process->command);
+        $process->native_subagent_key = $request->native_subagent_key;
+        $process->started_at = $request->created_at;
+
+        $process->saveIn($actor, $run);
+
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfSubagent()));
+
+        return $process;
+    }
+
+    /**
      * Creates a process that runs beside the agent's turns; its own id stands in for the tool call a shell command has.
      *
      * @param  Actor  $actor
@@ -248,7 +269,7 @@ final class Process extends RootModel
             return;
         }
 
-        $this->name = mb_strimwidth($this->command, 0, self::NAME_CHARACTERS_LIMIT, '…');
+        $this->name = self::nameOf($this->command);
 
         $this->save();
 
@@ -305,6 +326,7 @@ final class Process extends RootModel
             $this->shownName(),
             $activity,
             $stopsAfterMinutes,
+            $this->isOfSubagent(),
         ));
     }
 
@@ -482,6 +504,30 @@ final class Process extends RootModel
     }
 
     /**
+     * The whole minutes since the process was put in line.
+     */
+    public function minutesQueued(): int
+    {
+        return (int) $this->created_at?->diffInMinutes(now());
+    }
+
+    /**
+     * What makes the agent that waits for the process one agent: its actor, with the native child that started it.
+     */
+    public function waitingAgentKey(): string
+    {
+        return "{$this->actor_id}:{$this->native_subagent_key->getOrElse('')}";
+    }
+
+    /**
+     * The words the process is shown by: its name, or its command while it has none.
+     */
+    public function shownName(): string
+    {
+        return $this->name->getOrElse($this->command);
+    }
+
+    /**
      * The driver whose launcher runs the process, as the run it was started in says.
      *
      * @return class-string<Driver>
@@ -547,6 +593,14 @@ final class Process extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * The name of a process that got none: the start of its command.
+     */
+    private static function nameOf(string $command): string
+    {
+        return mb_strimwidth($command, 0, self::NAME_CHARACTERS_LIMIT, '…');
+    }
+
+    /**
      * Whether the time is known and not after the limit.
      *
      * @param  Carbon  $limit
@@ -591,14 +645,6 @@ final class Process extends RootModel
             ->requestedSince(Carbon::parse($time))
             ->mentioning($this->id)
             ->exists();
-    }
-
-    /**
-     * The words the process is shown by: its name, or its command while it has none.
-     */
-    private function shownName(): string
-    {
-        return $this->name->getOrElse($this->command);
     }
 
     /**
@@ -745,6 +791,31 @@ final class Process extends RootModel
     {
         $requests = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId))
             ->where('driver_call_id', $driverCallId)
+            ->select('id');
+
+        $query->runningInBackground()->where('run_id', $runId)->whereIn('tool_call_id', $requests);
+    }
+
+    /**
+     * Limits the processes to the run's command still running in the background that its driver gave the id as it moved
+     * it there.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     * @param  string  $taskId
+     */
+    #[Scope]
+    protected function movedToBackgroundAs(Builder $query, string $runId, string $taskId): void
+    {
+        $moves = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId))
+            ->toolFinishesNewestFirst()
+            ->forToolTypes([ToolType::Shell])
+            ->mentioning($taskId)
+            ->reorder()
+            ->select('driver_call_id');
+
+        $requests = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId))
+            ->whereIn('driver_call_id', $moves)
             ->select('id');
 
         $query->runningInBackground()->where('run_id', $runId)->whereIn('tool_call_id', $requests);

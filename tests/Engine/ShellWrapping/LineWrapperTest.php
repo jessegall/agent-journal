@@ -120,6 +120,19 @@ final class LineWrapperTest extends EngineTestCase
         ]), $line->source);
     }
 
+    public function test_every_segment_of_a_line_that_fills_in_no_secrets_says_so_with_a_token_or_without(): void
+    {
+        $token = '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]';
+        $read = $this->app->make(ShellLineReader::class)->read("echo '{$token}'; ls", ShellDialect::Bash);
+        $line = $this->app->make(LineWrapper::class)->wrap($read, fillsSecrets: false);
+        $wrapper = 'JOURNAL_LINE_LITERAL=yes '.LineWrapper::WRAPPER;
+
+        $this->assertSame(
+            "{$wrapper} {$line->segments[0]->id} echo '{$token}'; {$wrapper} {$line->segments[1]->id} ls",
+            $line->source,
+        );
+    }
+
     public function test_a_line_that_is_not_complete_stays_as_it_is(): void
     {
         $line = $this->wrap(self::UNCLOSED);

@@ -16,6 +16,10 @@ interface LineWrapper
     /**
      * The line rewritten with every segment that runs a program inside the wrapper; a line that is not complete is
      * left as it is.
+     *
+     * @param  ShellLine  $line
+     * @param  bool  $fillsSecrets  whether the wrapper puts the value of a secret in the place of its token
+     * @return WrappedLine
      */
-    public function wrap(ShellLine $line): WrappedLine;
+    public function wrap(ShellLine $line, bool $fillsSecrets = true): WrappedLine;
 }

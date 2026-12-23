@@ -4,13 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Secrets\Tests\Routes;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Segments\ShellSegmentCache;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Secrets\Http\Controllers\OpenSecretController;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Testing\TestResponse;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -80,6 +85,49 @@ final class OpenSecretControllerTest extends EngineTestCase
         $inboxes->send($inbox->id, $secret->asResource()->token());
 
         $this->open($secret->id)->assertNotFound();
+    }
+
+    public function test_a_command_of_a_native_subagent_gets_nothing(): void
+    {
+        $this->fakeSecrets();
+        $this->withExceptionHandling();
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $secret = $this->savedSecret(self::VALUE);
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
+
+        $inboxes->send($inbox->id, "Use {$secret->asResource()->token()} for it.");
+
+        $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId(),
+            "inbox:{$inbox->id}",
+            DriverRun::hashOf(self::TOKEN),
+            StreamJsonDriver::class,
+        ));
+
+        $own = $this->segmentOf($agent, isOfSubagent: false);
+        $native = $this->segmentOf($agent, isOfSubagent: true);
+
+        $this->open($secret->id, $own)->assertOk();
+        $this->open($secret->id, $native)->assertNotFound();
+    }
+
+    /**
+     * A segment of a shell line of the agent, or of a native child of it.
+     */
+    private function segmentOf(Actor $agent, bool $isOfSubagent): string
+    {
+        $segment = WrappedSegmentData::from([
+            'id' => (string) Str::ulid(),
+            'text' => 'deploy',
+        ]);
+
+        $this->app->make(ShellSegmentCache::class)
+            ->register($agent->actorId(), (string) Str::ulid(), [$segment], $isOfSubagent);
+
+        return $segment->id;
     }
 
     /**

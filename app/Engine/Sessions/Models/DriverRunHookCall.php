@@ -143,6 +143,7 @@ final class DriverRunHookCall extends ChildModel
             subagentMessage: $run->subagentMessageOf($call->payload),
             isMovedToBackground: $call->isMovedToBackground(),
             backgroundEnds: $call->backgroundEnds(),
+            stoppedTaskId: $call->stoppedTaskId(),
             changesWhatShows: self::changesWhatShows($call),
         ));
 
@@ -257,8 +258,19 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
+     * The shell command the call requested; none for a call about another tool, or one whose input was not kept.
+     *
+     * @return Option<string>
+     */
+    public function shellCommand(): Option
+    {
+        return Option::fromValue($this->payload['tool_input']['command'] ?? null)
+            ->filter(fn (mixed $command): bool => $this->tool_type->is(ToolType::Shell) && is_string($command));
+    }
+
+    /**
      * The shell command the call starts: one the agent itself requested to run and the states let through; none for any
-     * other, such as a command of a subagent, which shows at that subagent.
+     * other, such as a command of a subagent, which shows at that subagent and gets a process once it runs for long.
      *
      * @param  HookCall  $call
      * @return Option<ShellCall>
@@ -550,6 +562,27 @@ final class DriverRunHookCall extends ChildModel
     protected function stillRunning(Builder $query): void
     {
         $query->unrefused()->whereNotExists(self::finishOfSameCall(...));
+    }
+
+    /**
+     * Limits the query to the requests of native children for a shell command in the period, whose command still runs and
+     * has no process.
+     *
+     * @param  Builder<self>  $query
+     * @param  Carbon  $from
+     * @param  Carbon  $until
+     */
+    #[Scope]
+    protected function unfollowedShellsOfSubagents(Builder $query, Carbon $from, Carbon $until): void
+    {
+        $query->whereNotNull('native_subagent_key')
+            ->where('tool_type', ToolType::Shell)
+            ->where('event', HookType::ToolRequested->value)
+            ->whereBetween('created_at', [$from, $until])
+            ->stillRunning()
+            ->whereNotExists(static fn (Query\Builder $processes): Query\Builder => $processes->from('processes')
+                ->whereColumn('processes.run_id', 'driver_run_hook_calls.driver_run_id')
+                ->whereColumn('processes.tool_call_id', 'driver_run_hook_calls.id'));
     }
 
     /**

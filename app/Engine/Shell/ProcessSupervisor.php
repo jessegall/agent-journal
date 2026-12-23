@@ -10,7 +10,10 @@ use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
@@ -58,6 +61,11 @@ final readonly class ProcessSupervisor
     private const int ROUND_LIMIT = 200;
 
     /**
+     * How many hours after its request a command of a native child without a process is still found.
+     */
+    private const int SUBAGENT_HOURS = 2;
+
+    /**
      * The seconds the driver has to report the end of a command after its last segment stopped.
      */
     private const int REPORT_SECONDS = 60;
@@ -70,10 +78,12 @@ final readonly class ProcessSupervisor
     ) {}
 
     /**
-     * Follows every process that runs in the background.
+     * Follows every process that runs in the background and the commands of native children that run for long.
      */
     public function __invoke(): void
     {
+        $this->followLongCommandsOfSubagents();
+
         $running = Process::query()->runningInBackground()->oldest('id')->limit(self::ROUND_LIMIT)->get();
 
         foreach ($running as $process) {
@@ -99,6 +109,27 @@ final readonly class ProcessSupervisor
         foreach ($this->segments->segment($segmentId) as $segment) {
             foreach (Process::query()->stoppingInCall($segment->callId)->get() as $process) {
                 $this->supervise($process);
+            }
+        }
+    }
+
+    /**
+     * Creates the process of each command a native child runs since the minutes of a review, as a quick one gets none.
+     */
+    private function followLongCommandsOfSubagents(): void
+    {
+        $until = now()->subMinutes(max(1, $this->settings->numberOf(self::REVIEW_EVERY_MINUTES)));
+        $from = $until->copy()->subHours(self::SUBAGENT_HOURS);
+
+        $requests = DriverRunHookCall::queryUnder(DriverRun::query()->notEnded())
+            ->unfollowedShellsOfSubagents($from, $until)
+            ->oldest('id')
+            ->limit(self::ROUND_LIMIT)
+            ->get(['id', 'driver_run_id']);
+
+        foreach ($requests as $request) {
+            if ($this->segments->segmentsOfCall($request->id)->isRunning()) {
+                $this->commands->dispatch(new CreateSubagentProcessCommand($request->driver_run_id, $request->id));
             }
         }
     }

@@ -55,6 +55,7 @@ use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
@@ -213,6 +214,7 @@ final class CoreClassRegistry
         FinishProcessCommand::class,
         MoveProcessToBackgroundCommand::class,
         CreateBackgroundProcessCommand::class,
+        CreateSubagentProcessCommand::class,
         StopProcessCommand::class,
         UpdateProcessCommand::class,
         RequestProcessReviewCommand::class,
