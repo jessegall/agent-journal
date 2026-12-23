@@ -1,5 +1,5 @@
-# Clears what earlier versions left in Docker: their images, and the build files no build needs any more.
-# Sourced by update.sh, after docker-removal.sh and settings.sh.
+# Clears what is left in Docker beside the journal: containers in its group that are none of its services, the images of
+# earlier versions, and the build files no build needs any more. Sourced by update.sh and install.sh, after docker-removal.sh and settings.sh.
 
 # The gigabytes the build of a new version needs free.
 BUILD_SPACE_NEEDED=3
@@ -9,9 +9,23 @@ clear_old_versions() {
     local project
     project=$(read_compose_project) || return 0
     [ -n "$project" ] || return 0
+    remove_stray_containers "$project"
     remove_previous_tags
     docker image prune -f --filter "label=com.docker.compose.project=$project" > /dev/null 2>&1 || :
     clear_build_files "$project" "$1"
+}
+
+# Removes the containers that stand in the journal's group while Compose did not start them, such as one made by hand from
+# an image of the journal: Compose numbers the containers of every service, and these have no number.
+remove_stray_containers() {
+    local id name number
+    [ -n "$1" ] || return 0
+    docker ps -a --filter "label=com.docker.compose.project=$1" \
+        --format '{{.ID}} {{.Names}} {{.Label "com.docker.compose.container-number"}}' 2> /dev/null |
+        while read -r id name number; do
+            [ -z "$number" ] || continue
+            ! docker rm -f "$id" > /dev/null 2>&1 || print_text update.stray_container_removed name "$name"
+        done
 }
 
 # The name Compose gives this installation.

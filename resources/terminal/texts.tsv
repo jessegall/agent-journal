@@ -299,6 +299,7 @@ update.restarting	Restarting the services
 update.services_not_restarted	The old services could not be restarted: run docker compose up -d.
 update.services_not_started	The services did not start.
 update.shared_folders_failed	The journal's folders could not be made.
+update.stray_container_removed	Removed container :name, which is no service of the journal.
 update.tool_needed	:tool is needed to update the journal: install it first.
 update.updated	Updated to :tip
 update.updating	Updating :installed to :tip

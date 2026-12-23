@@ -2715,9 +2715,18 @@ readonly href: string,
 readonly name: string,
 readonly isImage: boolean,
 };
+export type ToolDescriptionData = {
+readonly purpose: string,
+readonly inputs: Record<string, string>,
+};
 export type ToolRefusalData = {
 readonly toolName: string,
 readonly reason: string,
+};
+export type ToolSnapshotData = {
+readonly version: string,
+readonly toolVersions: Record<string, string>,
+readonly descriptions: Record<string, ToolDescriptionData>,
 };
 export type ToolType = 'read' | 'write' | 'shell' | 'journal' | 'subagent' | 'skill' | 'other';
 export type TypeShape = 'named' | 'union' | 'intersection';

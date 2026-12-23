@@ -6,9 +6,10 @@ import { resolvePage } from "@/framework/pages";
 import { ChildPageMiddleware } from "@/framework/childPage";
 import { MissingReloadMiddleware } from "@/framework/missingPages";
 import { OpenDialogMiddleware } from "@/framework/openDialog";
+import { PageReadsMiddleware } from "@/framework/pageReads";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
-import { queueLiveReloads } from "@shared/liveReloadQueue";
+import { queueLiveReloads, takeGathered } from "@shared/liveReloadQueue";
 import { followWrittenLinks } from "@shared/writtenLinks";
 import { forgetPrivateAtSignOut } from "@shared/privateStorage";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
@@ -36,9 +37,15 @@ forgetPrivateAtSignOut();
 
 const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware()] : [];
 
+const pageReads = new PageReadsMiddleware(takeGathered);
+
 // Everything that changes how Inertia's router works, each a small class of its own.
 useRouterMiddleware([
-    new ChildPageMiddleware(() => journalEcho().connectionStatus() === "connected"),
+    new ChildPageMiddleware(
+        () => journalEcho().connectionStatus() === "connected",
+        () => pageReads.takeUnread(),
+    ),
+    pageReads,
     new OpenDialogMiddleware(),
     new MissingReloadMiddleware(),
     new MaintenanceWaitMiddleware(),

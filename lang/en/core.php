@@ -1014,6 +1014,7 @@ return [
     'terminal_texts.update.services_not_started' => 'The services did not start.',
     'terminal_texts.update.shared_folders_failed' => 'The journal\'s folders could not be made.',
     'terminal_texts.update.tool_needed' => ':tool is needed to update the journal: install it first.',
+    'terminal_texts.update.stray_container_removed' => 'Removed container :name, which is no service of the journal.',
     'terminal_texts.update.updated' => 'Updated to :tip',
     'terminal_texts.update.updating' => 'Updating :installed to :tip',
     'terminal_texts.update.work_runs' => 'Work still runs, so nothing changed: :answer. Run the update again once it has ended.',
