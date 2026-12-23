@@ -25,8 +25,10 @@ use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Models\Question;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ChatEntriesDataResolver::class)]
@@ -43,7 +45,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     {
         $chatId = $this->chatWith($this->actor());
 
-        $this->writeMessages($chatId, self::MESSAGE_COUNT);
+        $this->writeHistory($chatId, self::MESSAGE_COUNT);
 
         $newest = $this->entriesOf($chatId);
         $older = $this->entriesOf($chatId, ChatEntryCursor::olderThan($newest['items'][0]['position']));
@@ -63,7 +65,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     {
         $inboxId = $this->chatWith($this->actor());
 
-        $this->writeMessages($inboxId, self::MESSAGE_COUNT);
+        $this->writeHistory($inboxId, self::MESSAGE_COUNT);
 
         $newest = $this->entriesOf($inboxId);
         $cursor = ChatEntryCursor::fromText(ChatEntryCursor::olderThan($newest['items'][0]['position']));
@@ -99,7 +101,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $chatId = $this->chatWith($this->actor());
 
-        $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
+        $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE);
         $this->markChat($chatId);
         $this->writeMessages($chatId, 5);
 
@@ -116,7 +118,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $viewer = $this->actor();
         $chatId = $this->chatWith($viewer, $writer);
 
-        $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
+        $this->asActor($writer, fn () => $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
 
         $first = $this->entriesOf($chatId);
         $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE + 10, 'New');
@@ -140,7 +142,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $old = $this->entriesOf($chatId)['items'][2];
 
-        $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE * 2);
+        $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE * 2);
 
         $around = $this->entriesOf($chatId, message: $old['id']);
 
@@ -178,7 +180,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $chatId = $this->chatWith($this->actor());
         $first = $this->writeMessages($chatId, 1);
 
-        $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
+        $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE);
 
         $this->domain(InboxesApi::class)->send($chatId, 'Answer', $first->id);
 
@@ -194,7 +196,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $long = $this->chatWith($actor);
 
         $this->writeMessages($short, 3);
-        $this->writeMessages($long, self::MESSAGE_COUNT);
+        $this->writeHistory($long, self::MESSAGE_COUNT);
 
         $this->entriesOf($short);
 
@@ -249,7 +251,33 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     }
 
     /**
-     * The texts writeMessages writes.
+     * Puts messages of the acting actor in the chat with a number behind the word, all at once and without telling
+     * anyone.
+     */
+    #[WritesRecords('a history of more than a page, which is only read and takes seconds to send message by message')]
+    private function writeHistory(string $chatId, int $count, string $word = 'Message'): void
+    {
+        $writerId = $this->current()->actor()->actorId();
+        $last = (int) DB::table('messages')->where('inbox_id', $chatId)->max('number');
+        $records = [];
+
+        foreach (self::messageTexts($count, $word) as $index => $text) {
+            $records[] = [
+                'id' => strtolower((string) Str::ulid()),
+                'inbox_id' => $chatId,
+                'actor_id' => $writerId,
+                'number' => $last + $index + 1,
+                'body' => $text,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+
+        DB::table('messages')->insert($records);
+    }
+
+    /**
+     * The texts writeMessages and writeHistory write.
      *
      * @param  int  $count
      * @param  string  $word
