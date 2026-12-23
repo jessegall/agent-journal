@@ -30,12 +30,19 @@ const hint = computed(() => (limit.value === "once" ? translate("automation.fron
 </script>
 
 <template>
-    <Field v-slot="{ id }" :label="translate('automation.frontend.limit.label')" :hint="hint" :error="error">
+    <Field
+        v-slot="{ id, describedBy, invalid }"
+        :label="translate('automation.frontend.limit.label')"
+        :hint="hint"
+        :error="error"
+    >
         <SegmentedControl
             :id="id"
             v-model="limit"
             :label="translate('automation.frontend.limit.label')"
             :items="LIMITS"
+            :aria-describedby="describedBy"
+            :aria-invalid="invalid"
             data-limit
         />
     </Field>

@@ -1,41 +1,16 @@
 <script setup lang="ts">
-import type { ChatAutomationRunData } from "@generated/types/chat";
-import { dayTime } from "@shared/format";
-import { translate } from "@shared/translate";
-import { useNow } from "@shared/useNow";
+import RunHistory from "@domain/automation/exports/RunHistory.vue";
+import type { ChatAutomationData } from "@generated/types/chat";
 
-/**
- * The last runs of an automation, each with its time and how it ended, and why when it failed.
- */
+/** The expanded history for a row in the automations card. */
 
 // ----------[ Setup ]----------
 
 defineProps<{
-    runs: ChatAutomationRunData[];
+    automation: ChatAutomationData;
 }>();
-
-// ----------[ Composables ]----------
-
-const now = useNow();
 </script>
 
 <template>
-    <template v-if="runs.length > 0">
-        <ol class="m-0 grid gap-1 p-0" :aria-label="translate('chat.frontend.automations.runs')">
-            <li
-                v-for="run in runs"
-                :key="run.id"
-                class="grid grid-cols-[auto_1fr] gap-x-3 text-text-3"
-                data-automation-run
-            >
-                <time class="tabular-nums" :datetime="run.at">{{ dayTime(run.at, now) }}</time>
-                <span class="wrap-anywhere" :class="{ 'text-tone-warn': run.hasFailed }">
-                    {{ run.reason ? `${run.outcome}: ${run.reason}` : run.outcome }}
-                </span>
-            </li>
-        </ol>
-    </template>
-    <template v-else>
-        <p class="m-0 text-text-3">{{ translate("chat.frontend.automations.no_runs") }}</p>
-    </template>
+    <RunHistory :automation-id="automation.id" :stamp="`${automation.version}:${automation.historyVersion}`" />
 </template>

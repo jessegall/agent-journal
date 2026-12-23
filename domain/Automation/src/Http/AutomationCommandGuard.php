@@ -38,6 +38,10 @@ final readonly class AutomationCommandGuard implements PageCommandGuard
             return true;
         }
 
+        if (! property_exists($command, 'automationId') || ! is_string($command->automationId)) {
+            return false;
+        }
+
         return Automation::findById($command->automationId)
             ->filter($this->policy->update($user, ?))
             ->isDefined();

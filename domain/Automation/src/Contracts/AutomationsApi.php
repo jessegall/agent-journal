@@ -19,15 +19,6 @@ use Illuminate\Container\Attributes\Bind;
 interface AutomationsApi extends ResourceApi
 {
     /**
-     * The newest runs of each of the automations, by its id; one that never ran has none.
-     *
-     * @param  list<string>  $automationIds
-     * @param  int  $most  how many runs of each at most
-     * @return array<string, list<AutomationRunContract>>
-     */
-    public function newestRunsOf(array $automationIds, int $most): array;
-
-    /**
      * The runs with the ids, by their id; one that is gone is left out.
      *
      * @param  list<string>  $runIds

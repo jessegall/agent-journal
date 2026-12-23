@@ -7,6 +7,7 @@ namespace Domain\Automation\Http\Controllers;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use Domain\Automation\Data\AutomationHistoryData;
+use Domain\Automation\Http\Requests\AutomationHistoryRequest;
 use Domain\Automation\Http\Support\AutomationHistoryReader;
 use Domain\Automation\Models\Automation;
 
@@ -19,8 +20,8 @@ final readonly class ShowAutomationHistoryController
     /**
      * The history of the automation.
      */
-    public function __invoke(Automation $automation, AutomationHistoryReader $history): AutomationHistoryData
+    public function __invoke(AutomationHistoryRequest $request, AutomationHistoryReader $history): AutomationHistoryData
     {
-        return $history->historyOf($automation);
+        return $history->historyOf($request->record());
     }
 }

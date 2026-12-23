@@ -18,14 +18,11 @@ use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Contracts\AutomationContract;
-use Domain\Automation\Contracts\AutomationRunContract;
 use Domain\Automation\Contracts\AutomationsApi;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Enums\AutomationStatus;
-use Domain\Automation\Enums\RunStatus;
 use Domain\Chat\Data\ChatAutomationActionData;
 use Domain\Chat\Data\ChatAutomationData;
-use Domain\Chat\Data\ChatAutomationRunData;
 use Domain\Chat\Data\ChatAutomationsData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Policies\ChatPolicy;
@@ -41,11 +38,6 @@ use Override;
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class ChatAutomationsResolver implements PageResolver
 {
-    /**
-     * How many runs a row shows at most.
-     */
-    private const int SHOWN_RUNS = 5;
-
     /**
      * How many automations the card shows at most.
      */
@@ -65,14 +57,13 @@ final readonly class ChatAutomationsResolver implements PageResolver
     {
         $place = $this->request->place();
         $automations = $this->automationsOfChat();
-        $runs = $this->automations->newestRunsOf($automations->keys()->all(), self::SHOWN_RUNS);
         $actions = $this->automations->actions();
         $items = [];
 
         foreach ($automations as $automation) {
             $action = Option::fromArraysValue($actions, $automation->action->key);
 
-            $items[] = self::itemOf($automation, $runs[$automation->id], $action);
+            $items[] = self::itemOf($automation, $action);
         }
 
         return new ChatAutomationsData(
@@ -105,7 +96,7 @@ final readonly class ChatAutomationsResolver implements PageResolver
     /**
      * The automations that stand in the chat, the newest first.
      *
-     * @return Collection<string, AutomationContract>
+     * @return Collection<string, covariant AutomationContract>
      */
     private function automationsOfChat(): Collection
     {
@@ -135,20 +126,14 @@ final readonly class ChatAutomationsResolver implements PageResolver
      * The automation as a row.
      *
      * @param  AutomationContract  $automation
-     * @param  list<AutomationRunContract>  $runs
      * @param  Option<ActionDescriptionData>  $action  none while its domain is off
      * @return ChatAutomationData
      */
     private static function itemOf(
         AutomationContract $automation,
-        array $runs,
         Option $action = new None(),
     ): ChatAutomationData {
         $isOn = $automation->status->is(AutomationStatus::On);
-
-        $doneLabel = $action
-            ->map(static fn (ActionDescriptionData $one): string => $one->doneLabel)
-            ->getOrElse(RunStatus::Succeeded->label());
 
         return new ChatAutomationData(
             id: $automation->id,
@@ -166,7 +151,8 @@ final readonly class ChatAutomationsResolver implements PageResolver
                 ->getOrElse(__('chat.automations.action_gone')),
             text: Option::fromArraysValue($automation->action->input, 'text'),
             version: $automation->version,
-            runs: array_map(ChatAutomationRunData::ofRun(?, $doneLabel), $runs),
+            limit: $automation->limit,
+            historyVersion: $automation->historyVersion,
             updateHref: ReaderActionAddress::of(UpdateAutomationCommand::class, $automation->id),
             switch: Option::when(
                 $isOn || $automation->trigger->isRepeating() || $automation->trigger->moment()->isFuture(),

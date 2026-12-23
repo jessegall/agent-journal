@@ -328,7 +328,8 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     public function keepNewestRuns(int $kept): void
     {
-        $oldIds = $this->runs()->ended()->latest('id')->offset($kept)->limit(self::PRUNED_RUNS)->pluck('id');
+        $oldIds = $this->runs()->ended()->latest('id')->offset($kept)->limit(self::PRUNED_RUNS)
+            ->pluck('id')->map(strval(...));
 
         if ($oldIds->isEmpty()) {
             return;
@@ -336,7 +337,8 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->runs()->whereKey($oldIds)->delete();
         $this->advanceHistory();
-        $this->raise(new AutomationHistoryPruned($this->id, $this->place, $oldIds->all()));
+        $removed = array_values($oldIds->all());
+        $this->raise(new AutomationHistoryPruned($this->id, $this->place, $removed));
     }
 
     /**

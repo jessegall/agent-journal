@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Http\Support;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\PageActionData;
@@ -89,13 +90,16 @@ final readonly class AutomationHistoryReader
     private static function addressOf(Automation $automation, AutomationRun $run, Option $action): Option
     {
         $place = $automation->placeReference();
-        $links = $action->filter(static fn (Action $one): bool => $one instanceof LinksReceipts);
 
-        return $run->receipt
-            ->map(RecordReference::fromText(...))
-            ->flatMap(static fn (RecordReference $receipt): Option => $links->flatMap(
-                static fn (LinksReceipts $one): Option => $one->receiptAddress($receipt, $place),
-            ));
+        foreach ($action as $provider) {
+            if ($provider instanceof LinksReceipts) {
+                return $run->receipt
+                    ->map(RecordReference::fromText(...))
+                    ->flatMap($provider->receiptAddress(?, $place));
+            }
+        }
+
+        return None::create();
     }
 
     /**
