@@ -36,8 +36,10 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\MovesCommandsToBackground;
@@ -427,6 +429,30 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
 
         $this->travel(1)->minutes();
         $this->assertSame([$process->id], $this->requestedInRound());
+    }
+
+    public function test_a_process_that_cannot_be_looked_at_leaves_the_others_watched(): void
+    {
+        Exceptions::fake();
+
+        $runId = $this->containerRun();
+        [$broken, $brokenSegment] = $this->movedCommandWithSegments($runId, 1);
+        $sound = $this->moveCommandToBackground($runId, driverCallId: 'second-call');
+        [$soundSegment] = $this->recordSegmentsOf($sound->actor_id, $sound->tool_call_id, 1);
+
+        $this->signal($brokenSegment, ShellSegmentSignal::Started);
+        $this->signal($soundSegment, ShellSegmentSignal::Started);
+        Process::saving(static function (Process $process) use ($broken): void {
+            if ($process->is($broken)) {
+                throw new RuntimeException();
+            }
+        });
+
+        $this->travel(6)->minutes();
+        $this->superviseAll();
+
+        Exceptions::assertReportedCount(1);
+        $this->assertTrue($sound->refresh()->asked_at->isDefined());
     }
 
     /**

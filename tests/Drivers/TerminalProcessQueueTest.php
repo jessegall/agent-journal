@@ -7,6 +7,7 @@ namespace Tests\Drivers;
 use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
 use App\Drivers\TerminalProcessQueue;
+use Illuminate\Contracts\Cache\Repository;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -105,6 +106,20 @@ final class TerminalProcessQueueTest extends EngineTestCase
 
         $queue->keepOutput('process-1', 'one two');
         $this->assertSame(now()->getTimestamp(), $queue->lastPrintedAt('process-1')->get());
+    }
+
+    public function test_the_time_of_the_output_is_a_number_from_a_store_that_gives_it_back_as_text(): void
+    {
+        $cache = $this->app->make(Repository::class);
+        $queue = $this->app->make(TerminalProcessQueue::class);
+
+        $queue->keepOutput('process-1', 'one');
+
+        $key = 'terminal-process-output:process-1:at';
+        $this->assertTrue($cache->has($key));
+        $cache->put($key, '1797997634', 60);
+
+        $this->assertSame(1797997634, $queue->lastPrintedAt('process-1')->get());
     }
 
     public function test_the_output_comes_without_the_codes_of_its_colours(): void
