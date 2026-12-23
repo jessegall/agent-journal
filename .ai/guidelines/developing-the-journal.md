@@ -23,7 +23,8 @@ Every rule in this guide is there to prevent one of those three.
 - **Say what is missing.** Something that may not be there says so, with an `Option`. Then nobody forgets to think about it, and nothing breaks later in a place that has nothing to do with it.
 - **One job, one plain name.** A class does one thing, and its name says which. If you need a long name, it does too much.
 - **Only what is true today.** The code and its comments describe how it works now. What is no longer used goes. Git remembers the rest.
-- **Keep people where they are.** You change a setting where you see it work. A screen says little, in plain words.
+- **Change it where you see it.** You click a name to rename it, on the page you are on. You are not sent to a form somewhere else, and you see the result at once.
+- **Few words on a screen.** A button says “Undock”, not a whole sentence. Someone should understand it at a glance.
 
 When a rule and this page seem to disagree, stop and ask why. The rule is there to serve the idea.
 
@@ -71,9 +72,11 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 
 If neither kind of dependency fits, move the work. Only the domain registration and marked classes may name an optional subject. For other foreign subjects, declare the domain you require. `SubjectWordValidator` follows required links and checks even local names. `DomainRequirementValidator` checks direct use. Never rename to hide chat, task, plan, inbox, project or terminal.
 
+A lower domain may take a foreign word in one case: an optional input that it hands to an extension unread, such as the `task` argument of `DispatchAgentData`. It never decides anything about that subject.
+
 ## 3. Decide whether to change an Api or filter
 
-Inject the other domain’s `Contracts/*Api`. An Api is a way in. It offers filtered finds, id reads and whole actions. Use the owner’s public contracts and events. Its models, commands and helpers stay private. **Before any change, state the caller, the rung that allows the change and the code that proves it.** Read the implementation, `ResourceApi`, the record contract, `*Filters` and all callers.
+Inject the other domain’s `Contracts/*Api`. An Api is a way in. It offers filtered finds, id reads and whole actions. Use the owner’s public contracts and events. Its models, commands and helpers stay private. A menu, form or policy may name a foreign command or model as an address, as in `PageActionData::ofCommand`. Never build, dispatch or read it yourself. **Before any change, state the caller, the rung that allows the change and the code that proves it.** Read the implementation, `ResourceApi`, the record contract, `*Filters` and all callers.
 
 **Choice for each proposed operation**
 
@@ -132,9 +135,11 @@ Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`.
 
 **Choice of base**
 
-1. **Does the tool change anything, even as a side effect of a read?** Extend `CommandTool`, name the command in `$command` and declare the schema. Override `commandFor()` only for a necessary lookup. `BuildToolkitImageTool` exposes `toolkit_images_build` and sets `$command` to `BuildToolkitImageCommand::class`.
+1. **Does the tool change anything, even as a side effect of a read, such as noting who opened a record?** Extend `CommandTool`, name the command in `$command` and declare the schema. Override `commandFor()` only for a necessary lookup. `BuildToolkitImageTool` exposes `toolkit_images_build` and sets `$command` to `BuildToolkitImageCommand::class`.
 2. **Does it list records?** Extend `IndexTool` like `IndexToolkitImagesTool`. Supply the query and the item shape.
-3. **Does it read one result?** Extend `JournalTool`, like `ReadDocumentTool`. Declare the input schema, check access and return the requested values.
+3. **Does it read one result and leave everything as it was?** Extend `JournalTool`, like `PlanOverviewTool`. Declare the input schema, check access and return the requested values.
+
+The chat makes words for a tool from its name. When those are wrong, give the tool its own from the language file: `#[UseWords('projects.mcp.tools.folder_write.done')]`.
 
 ## 7. Change a record
 
@@ -144,7 +149,17 @@ Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`.
 2. Use `Option` for absence, never `null`. Wrap vendor values on entry. Put optional `Option` parameters last and default them to `new None()`. For an optional column, use `ClearableOption` and empty it with `clear()`. Use an enum for a third answer to a yes or no.
 3. Put the command first when `handle` takes it. The handler calls the model. Never repeat a check or a lookup the model or bus already performs. Put records first and Data last in model constructors, as in `Rule::create`. Let the model check its rules, change its own rows and raise one event. Parents create their children. Reuse relations and scopes for reads. Use generated link setters and getters. Store a foreign id only on the side that requires its owner.
 4. Keep one action in one transaction. If several domains must succeed together, mark the joint command `#[Atomic]` like `DispatchAgentCommand`. Its handler calls the other Apis. Send jobs and events after commit.
-5. Use `JournalData` for values sent or stored and `JournalDto` for internal values. Only the model creates its `JournalResource` through `asResource()`. Never store a Resource. Regenerate derived code through section 14. See `resource-shapes`, `relation-api`, `scope-stubs`, `data-builder` and `composer models:docs`.
+5. Let work outlive what can go wrong around it:
+
+   ```php
+   #[DisplayOnly]   // a card or mark: when it fails that is logged, and the change stands. Only when nothing is lost without it.
+   final readonly class MarkNewPlan implements Job {}
+
+   #[RunEvery(1)]   // work a lost worker left behind: store what is unfinished, resume a bounded number each time.
+   final class ResumeStorageWork implements BusMessage, ShouldQueue {}
+   ```
+6. Give a record people can mention its words, and what finds it: `#[Mentionable(['comment'], ['number' => ColumnMatch::Number])]`.
+7. Use `JournalData` for values sent or stored and `JournalDto` for internal values. Only the model creates its `JournalResource` through `asResource()`. Never store a Resource. Regenerate derived code through section 14. See `resource-shapes`, `relation-api`, `scope-stubs`, `data-builder` and `composer models:docs`.
 
 | Value | Construction |
 |---|---|
@@ -173,6 +188,8 @@ The agent keeps its identity and work when it changes drivers. Only name a drive
 3. **Are you starting a process?** Follow the run and its account. Use `DriverRun::processDriver()` for the launcher. `StartProcess` gets it through `Process::processDriver()`. A local agent’s children run headless on that same machine. Give a writer a separate worktree.
 4. **Are you showing where an agent works?** Read `worksInAgentContainer` on `AgentContract`. A headless driver can run locally.
 5. **Are you showing session information?** Read only a bounded tail of the transcript. Show a context percentage only when the driver reports it.
+
+When a change of your domain renews the files agents get, name its events on the domain, such as `#[Publishes(UserInstructionEvent::class)]`. The engine makes the files again.
 
 For a new driver, look up the provider in `AccountProviderRegistry`. Define keys once for storage and transport. Let the user choose a supported wake method. For a container run, keep the agent’s container across turns. Replace it on image, account or folder changes and stop it when the agent goes offline.
 
@@ -229,11 +246,12 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 1. Steer an agent only from a state. A listener, controller, job or hook handler never tells an agent what to do or refuses its tools by itself. Only a state pushes another state.
 2. Use one root per actor kind per domain. Give each separate obligation a child with its own progress. Two waits need two states. A finished child leaves before its parent.
 3. Keep progress in the public properties of the state. They are saved with it. Never keep it in a side table, a flag or a static property.
-4. Mark a state that can exist only once per subject with `uniqueBy`. Merge another push in `combine()`.
+4. Mark a state that can exist only once per subject with `uniqueBy`. It counts under one parent: the same key under another parent is a second state. Merge another push in `combine()`.
 5. Use `StartWithHook` when the child must handle this same call, as in `ShellLineState`. Use `OnDelivery` for effects that require the answer to arrive, as in `ValidateChangesState`. Group writes that must succeed together in `AtomicCommandBatch`.
 6. Let every refusal tell the agent what it can do next. Keep reading and answering messages available. Preserve the stop limit and owner notice in `ValidateChangesState`.
 7. Let `ProfileRootState` decide access from the current profile. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of public lists.
-8. Test the state on its own, in the owner's `tests/States`: what pushes it, what it answers, and what makes it leave.
+8. When an event names the actor it is about, mark the method that takes it with `#[ForActor('holderId')]`, so it reaches that stack only. Still check that the event is for this state.
+9. Test the state on its own, in the owner's `tests/States`: what pushes it, what it answers, and what makes it leave.
 
 ## 10. Give each endpoint a request
 
@@ -277,7 +295,7 @@ The browser may keep a shared `LiveProp`, `ScrollProp` or `OnceProp` only while 
 
 1. Read the `inertia` skill for pages and Vue. Use `search-docs` for the installed Inertia version when available. Use `inertia-vue-development` for gaps when available. Reuse `resources/js/components`. Fix shared appearance in the library. Keep page-only parts beside the page and use another domain’s components through its `exports`. Give every message from a person a bubble, as in `ChatBubble`.
 2. Use Inertia with `<Link>` and generated routes. Share a record’s actions between its menu and reader. Supply actions through `PageActionHost`. Keep Delete last and confirm it. A form for one command posts to it. When a controller is needed, use `PageActionResponder` to return to the page.
-3. Preserve open state on posts with `only` and `preserveState`. For partial reloads name the values in `only` and keep errors. Put work for every visit in `useRouterMiddleware`. Reload just an open dialog through `useDialog().reload(...)`. A setting is edited in place, never in a dialog. Keep its controls where its value appears.
+3. Preserve open state on posts with `only` and `preserveState`. For partial reloads name the values in `only` and keep errors. Put work for every visit in `useRouterMiddleware`. Reload just an open dialog through `useDialog().reload(...)`. A setting is edited in place, never in a dialog. Keep its controls where its value appears. Managing a list, such as the people of a chat, is no setting and may use a dialog.
 
 | When you need… | Follow this example |
 |---|---|
