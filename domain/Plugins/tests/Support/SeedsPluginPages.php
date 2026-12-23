@@ -12,6 +12,7 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
+use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Tests\Support\SeedsAgentProjects;
 use Domain\Projects\Tests\Support\SeedsLinks;
@@ -79,9 +80,11 @@ trait SeedsPluginPages
      */
     protected function linkedProjectWithCheckout(): Project
     {
-        $project = $this->linkedProject();
+        $project = $this->projectWithCheckout();
 
-        $this->agentWithProjects($project);
+        $this->dispatch(new CreateProjectLinkCommand($project->id));
+
+        $this->sendReport($project, $this->linkOf($project)->oneTimeCode()->get());
 
         return $project;
     }

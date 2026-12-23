@@ -12,6 +12,7 @@ readonly detail: string,
 export type CheckRunState = 'queued' | 'running' | 'passed' | 'findings' | 'incomplete' | 'failed' | 'cancelled';
 export type CheckRuns = 'manual' | 'after_edits';
 export type CheckTrigger = 'manual' | 'edits';
+export type CheckWait = 'no-computer' | 'files-asked';
 export type CheckoutScope = 'own' | 'shared';
 export type ListChangeData = {
 readonly added: string[],
@@ -79,7 +80,7 @@ readonly id: string,
 readonly pluginId: string,
 readonly releaseId: string,
 readonly projectId: string,
-readonly checkoutId: string,
+readonly checkoutId: string | null,
 readonly actorId: string,
 readonly grantRevision: number,
 readonly state: CheckRunState,
@@ -99,7 +100,7 @@ readonly trigger: CheckTrigger,
 readonly checkoutScope: CheckoutScope,
 };
 export type PluginCheckoutData = {
-readonly id: string,
+readonly id: string | null,
 readonly label: string,
 };
 export type PluginContentsData = {
@@ -422,7 +423,7 @@ readonly id: string,
 readonly pluginId: string,
 readonly releaseId: string,
 readonly projectId: string,
-readonly checkoutId: string,
+readonly checkoutId: string | null,
 readonly state: ProjectPluginState,
 readonly grantRevision: number,
 readonly settings: Record<string | number, any>,
@@ -471,12 +472,12 @@ readonly seenRevision: number,
 export type ScheduleAdvisoryCheckData = {
 readonly runId: string,
 readonly projectId: string,
-readonly checkoutId: string,
 readonly checkKey: string,
 readonly grantRevision: number,
 readonly checkoutScope: CheckoutScope,
+readonly checkoutId: string | null,
 };
-export type SnapshotResult = 'captured' | 'changing' | 'unsupported-source' | 'unavailable';
+export type SnapshotResult = 'captured' | 'changing' | 'unsupported-source' | 'unavailable' | 'too-large';
 export type StagePluginReleaseData = {
 readonly source: PluginSourceType,
 readonly location: string,

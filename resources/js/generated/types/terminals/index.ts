@@ -17,6 +17,7 @@ readonly skipsPermissions: boolean,
 readonly canType: boolean,
 readonly parentActorId: string | null,
 readonly copyBranch: string | null,
+readonly isInCopy: boolean,
 };
 export type OpenedLocalRun = {
 readonly run: undefined,
@@ -98,6 +99,7 @@ readonly continueUntil: string | null,
 readonly isContinueAllowed: boolean,
 readonly skipsPermissions: boolean,
 readonly canType: boolean,
+readonly isInCopy: boolean,
 readonly copyBranch: string | null,
 };
 export type TerminalSubagentStartData = {

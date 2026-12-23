@@ -17,6 +17,7 @@ use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Support\FolderAsks;
 use Domain\Plugins\Support\ReceivedFiles;
 use Domain\Plugins\Tests\Support\SeedsImportedReleases;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Testing\TestResponse;
 use Override;
@@ -108,7 +109,8 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
     {
         $this->app->make(FolderAsks::class)->open($this->run->id, self::PROCESS);
 
-        $this->send('its-key', str_repeat('x', ReceivedFiles::BYTES_LIMIT + 1))->assertRequestEntityTooLarge();
+        $this->send('its-key', str_repeat('x', ReceivedFiles::BYTES_LIMIT + 1))
+            ->assertStatus(Response::HTTP_REQUEST_ENTITY_TOO_LARGE);
 
         $ended = $this->checkOf($this->run->plugin_id, $this->run->id);
 
@@ -136,6 +138,7 @@ final class ReceiveFolderFilesControllerTest extends EngineTestCase
             'PHP_AUTH_USER' => self::PROCESS,
             'PHP_AUTH_PW' => $key,
             'CONTENT_TYPE' => 'application/octet-stream',
+            'HTTP_ACCEPT' => 'application/json',
         ], content: $body);
     }
 }

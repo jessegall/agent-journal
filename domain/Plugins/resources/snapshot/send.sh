@@ -27,7 +27,7 @@ capture() {
 post() {
     printf 'user = "%s:%s"\n' "$PROCESS" "$KEY" | curl -q --config - --silent --fail --max-time 240 \
         --connect-timeout 10 --max-redirs 0 --request POST --header 'Content-Type: application/octet-stream' \
-        --header 'Expect:' --upload-file "$2" --output /dev/null "$1"
+        --header 'Accept: application/json' --header 'Expect:' --upload-file "$2" --output /dev/null "$1"
 }
 
 send_folder

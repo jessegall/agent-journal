@@ -61,9 +61,9 @@ use Override;
  * @property bool $is_continue_allowed
  * @property bool $skips_permissions
  * @property bool $can_type
- * @property bool $is_in_copy
  * @property ClearableOption<string> $parent_actor_id
  * @property ClearableOption<string> $copy_branch
+ * @property bool $is_in_copy
  * @property-read Models\Actor $agentActor
  * @property-read DriverRun $driverRun
  * @property-read Inbox $inbox
@@ -74,12 +74,16 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forOwner(string $ownerId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inLinkedFolder()
  * @method static \App\Engine\Domains\ModelQuery<static> latestUsed(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> named(string $id)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> quietConnectedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> startedByUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
  * @method static \App\Engine\Domains\ModelQuery<static> withStartCode(string $startCode)
  *
