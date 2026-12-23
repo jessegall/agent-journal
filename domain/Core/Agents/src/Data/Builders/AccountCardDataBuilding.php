@@ -10,10 +10,10 @@ use App\Engine\Data\ValueBuilding;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Http\Data\AccountLimitsData;
-use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Core\Agents\Data\AccountAgentsData;
 use Domain\Core\Agents\Data\AccountCardData;
+use Domain\Core\Agents\Data\AccountSharingData;
 
 /**
  * Builds a AccountCardData one value at a time; written by data-builder, do not edit by hand.
@@ -34,7 +34,6 @@ final class AccountCardDataBuilding extends ValueBuilding
         'models',
         'weeklyTokens',
         'audience',
-        'renameUrl',
     ];
 
     /**
@@ -159,23 +158,23 @@ final class AccountCardDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the settings set.
+     * The builder with the sharing set.
      *
-     * @param  Option<PageActionData>|PageActionData  $settings
+     * @param  Option<AccountSharingData>|AccountSharingData  $sharing
      * @return self
      */
-    public function settings(mixed $settings): self
+    public function sharing(mixed $sharing): self
     {
-        return $this->with('settings', $settings);
+        return $this->with('sharing', $sharing);
     }
 
     /**
      * The builder with the rename url set.
      *
-     * @param  string  $renameUrl
+     * @param  Option<string>|string  $renameUrl
      * @return self
      */
-    public function renameUrl(string $renameUrl): self
+    public function renameUrl(mixed $renameUrl): self
     {
         return $this->with('renameUrl', $renameUrl);
     }

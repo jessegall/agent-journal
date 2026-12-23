@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Tests\Listeners;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
@@ -105,7 +106,7 @@ final class ReplyAfterCommandsEndedTest extends EngineTestCase
 
         $this->travel(1)->seconds();
         $this->dispatch(new AddInboxMemberCommand($inbox->id, $agent->actorId()));
-        $this->asActor($fellow, fn () => $inboxes->send($inbox->id, 'Done', $question->id));
+        $this->asActor($fellow, fn () => $inboxes->send($inbox->id, 'Done', new Some($question->id)));
 
         $this->app->make(ReplyAfterCommandsEnded::class)->handle(new ProcessFinished('process', $agent->actorId()));
 

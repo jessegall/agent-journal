@@ -30,7 +30,6 @@ use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Profiles\Contracts\HiddenProfile;
 use Override;
 use Spatie\LaravelData\Optional;
 
@@ -119,22 +118,22 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
         string $label,
         string $model,
         string $effort,
-        string|Option|null $driver = null,
-        RecordReference|Option|null $subject = null,
-        HiddenProfile|Option|null $hiddenProfile = null,
-        string|Option|null $message = null,
+        Option $driver = new None(),
+        Option $subject = new None(),
+        Option $hiddenProfile = new None(),
+        Option $message = new None(),
         array $files = [],
     ): StartedConversationData {
-        $chosenDriver = Option::ensure($driver)->getOrElse(Optional::create());
+        $chosenDriver = $driver->getOrElse(Optional::create());
 
         $data = CreateChatData::new($label, $model, $effort, driver: $chosenDriver);
-        $firstMessage = Option::ensure($message)->map(FirstMessageData::new(?, $files));
+        $firstMessage = $message->map(FirstMessageData::new(?, $files));
 
         $command = new CreateChatCommand(
             $accountId,
             $data,
-            subject: Option::ensure($subject),
-            hiddenProfile: Option::ensure($hiddenProfile),
+            subject: $subject,
+            hiddenProfile: $hiddenProfile,
             message: $firstMessage,
         );
 

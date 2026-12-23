@@ -20,6 +20,6 @@ final class DeleteChatControllerTest extends EngineTestCase
 
         $this->from("/chats/{$chat->id}/activity")->post("/chats/{$chat->id}/delete")->assertRedirect('/chats');
 
-        $this->assertFalse($inboxes->exists($chat->id));
+        $this->assertTrue($inboxes->findById($chat->id)->isEmpty());
     }
 }

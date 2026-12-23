@@ -74,10 +74,10 @@ interface ChatApi extends DomainApi
      * @param  string  $label
      * @param  string  $model
      * @param  string  $effort
-     * @param  class-string<Driver>|Option<class-string<Driver>>|null  $driver  the account's chat driver when left out
-     * @param  RecordReference|Option<RecordReference>|null  $subject  the record the chat is about, which its agent is told; none for any other chat
-     * @param  HiddenProfile|Option<HiddenProfile>|null  $hiddenProfile  the profile the agent works by, which no list offers
-     * @param  string|Option<string>|null  $message  the first message; none for a chat that starts empty
+     * @param  Option<class-string<Driver>>  $driver  the account's chat driver when left out
+     * @param  Option<RecordReference>  $subject  the record the chat is about
+     * @param  Option<HiddenProfile>  $hiddenProfile  the profile the agent works by, which no list offers
+     * @param  Option<string>  $message  the first message; none for a chat that starts empty
      * @param  list<UploadedFile>  $files  the files given with that message
      * @return StartedConversationData
      */
@@ -86,10 +86,10 @@ interface ChatApi extends DomainApi
         string $label,
         string $model,
         string $effort,
-        string|Option|null $driver = null,
-        RecordReference|Option|null $subject = null,
-        HiddenProfile|Option|null $hiddenProfile = null,
-        string|Option|null $message = null,
+        Option $driver = new None(),
+        Option $subject = new None(),
+        Option $hiddenProfile = new None(),
+        Option $message = new None(),
         array $files = [],
     ): StartedConversationData;
 

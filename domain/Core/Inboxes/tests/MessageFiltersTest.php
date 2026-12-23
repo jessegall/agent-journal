@@ -6,6 +6,7 @@ namespace Domain\Core\Inboxes\Tests;
 
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -283,7 +284,7 @@ final class MessageFiltersTest extends EngineTestCase
         $file = UploadedFile::fake()->create('plan.txt', 1);
 
         $this->assertThrows(
-            fn () => $inboxes->send($inbox->id, 'So', $foreignMessage->id, files: $file),
+            fn () => $inboxes->send($inbox->id, 'So', new Some($foreignMessage->id), files: $file),
             ModelNotFoundException::class,
         );
 
@@ -294,7 +295,7 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->assertDatabaseCount('uploads', 0);
 
-        $this->assertSame(1, $inboxes->send($inbox->id, 'New', null)->number);
+        $this->assertSame(1, $inboxes->send($inbox->id, 'New', new None())->number);
     }
 
     public function test_two_files_sent_together_come_in_their_order_and_belong_to_the_inbox_alone(): void
@@ -365,7 +366,7 @@ final class MessageFiltersTest extends EngineTestCase
         $this->dispatch(new UpdateMessageCommand($inbox->id, $edited->id, UpdateMessageData::new('Edited again')));
         $this->asActor($reader, fn () => $inboxes->read([$inbox->id], [$read->id => $read->version]));
         $inboxes->addReaction($inbox->id, $reacted->id, Reaction::cases()[0]);
-        $answer = $inboxes->send($inbox->id, 'Answer', $answered->id);
+        $answer = $inboxes->send($inbox->id, 'Answer', new Some($answered->id));
         $this->asActor($reader, fn () => $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $unread->id)));
         $inboxes->removeReaction($inbox->id, $unreacted->id, Reaction::cases()[0]);
 
@@ -383,7 +384,7 @@ final class MessageFiltersTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->inboxWith($this->actor());
         $answered = $inboxes->send($inbox->id, 'Answered');
-        $answer = $inboxes->send($inbox->id, 'Answer', $answered->id);
+        $answer = $inboxes->send($inbox->id, 'Answer', new Some($answered->id));
 
         $this->travel(1)->minutes();
         $since = now();

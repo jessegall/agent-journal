@@ -115,13 +115,15 @@ final readonly class DomainEventListenerValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
+                $events = 'Tests\\Fixtures\\OwnEventListeners\\Shelves\\Events';
+
                 return [
                     new FixtureCase(
                         'own events are found at their registration, including listeners for optional domains',
                         ['tests/Fixtures/OwnEventListeners'],
                         [
-                            "20\tShelvesDomain listens to Tests\\Fixtures\\OwnEventListeners\\Shelves\\Events\\ShelfCreated",
-                            "23\tShelvesDomain listens to Tests\\Fixtures\\OwnEventListeners\\Shelves\\Events\\ShelfDeleted",
+                            "20\tShelvesDomain listens to {$events}\\ShelfCreated",
+                            "23\tShelvesDomain listens to {$events}\\ShelfDeleted",
                         ],
                     ),
                 ];

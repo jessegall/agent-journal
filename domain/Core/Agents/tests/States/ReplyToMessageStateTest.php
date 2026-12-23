@@ -11,6 +11,7 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Settings;
@@ -327,7 +328,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
     {
         $this->asActor(
             $this->agent,
-            fn (): mixed => $this->inboxes()->send($this->inboxId, 'The blue one.', $messageId),
+            fn (): mixed => $this->inboxes()->send($this->inboxId, 'The blue one.', new Some($messageId)),
         );
     }
 

@@ -14,6 +14,7 @@ use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
@@ -86,14 +87,16 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
 
         $localId = $local->map(self::idOf(...))->getOrElse($command->localAccountId);
         $accountId = $chosen->map(self::idOf(...))->getOrElse($localId);
+        $driver = new Some($command->data->driver);
+        $subject = RecordReference::to(Project::class, $command->projectId);
 
         $conversation = $this->chats->createChat(
             $accountId,
             label: $command->data->name,
             model: $command->data->model,
             effort: $command->data->effort,
-            driver: $command->data->driver,
-            subject: RecordReference::to(Project::class, $command->projectId),
+            driver: $driver,
+            subject: new Some($subject),
         );
 
         $agentActorId = $conversation->agentActorId;

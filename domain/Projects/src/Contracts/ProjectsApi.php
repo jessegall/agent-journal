@@ -6,6 +6,7 @@ namespace Domain\Projects\Contracts;
 
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects;
 use Domain\Projects\Dto\ImportDestination;
@@ -92,7 +93,7 @@ interface ProjectsApi extends ResourceApi
      *
      * @param  string  $projectId
      * @param  string  $fillId
-     * @param  string|Option<string>|null  $reason
+     * @param  Option<string>  $reason
      */
-    public function failImport(string $projectId, string $fillId, string|Option|null $reason = null): void;
+    public function failImport(string $projectId, string $fillId, Option $reason = new None()): void;
 }

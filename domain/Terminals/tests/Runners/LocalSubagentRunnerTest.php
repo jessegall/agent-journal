@@ -29,6 +29,7 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -571,10 +572,10 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertSame($native->id, $receipt->parentId);
         $this->assertSame($native->id, Agent::query()->findOrFail($receipt->agentId)->parent_id->get());
         $this->assertCount(1, $this->startsOf($terminal));
-        $this->assertContains(
-            $native->actorId,
-            $this->domain(InboxesApi::class)->memberActorIds($receipt->inboxId),
-        );
+        $filters = InboxFilters::all()->withMembers()->only($receipt->inboxId);
+        $chat = $this->domain(InboxesApi::class)->findMany($filters)[$receipt->inboxId];
+
+        $this->assertContains($native->actorId, $chat->memberActorIds());
     }
 
     public function test_a_terminal_that_is_away_starts_no_subagent_in_a_container_instead(): void

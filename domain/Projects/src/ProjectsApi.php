@@ -9,6 +9,7 @@ use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
@@ -145,9 +146,9 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function failImport(string $projectId, string $fillId, string|Option|null $reason = null): void
+    public function failImport(string $projectId, string $fillId, Option $reason = new None()): void
     {
-        $data = UpdateStorageOperationData::failedWith(Option::ensure($reason));
+        $data = UpdateStorageOperationData::failedWith($reason);
 
         $this->commands->dispatch(new UpdateStorageOperationCommand($projectId, $fillId, $data));
     }

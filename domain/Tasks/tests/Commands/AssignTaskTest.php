@@ -94,9 +94,12 @@ final class AssignTaskTest extends EngineTestCase
         $this->give($user, $task, $agent->id);
 
         $withdrawn = [];
-        Event::listen(AgentNoticeWithdrawn::class, static function (AgentNoticeWithdrawn $notice) use (&$withdrawn): void {
-            $withdrawn[] = [$notice->actorId, $notice->source];
-        });
+        Event::listen(
+            AgentNoticeWithdrawn::class,
+            static function (AgentNoticeWithdrawn $notice) use (&$withdrawn): void {
+                $withdrawn[] = [$notice->actorId, $notice->source];
+            },
+        );
 
         match ($change) {
             'start' => $this->moveTo($agent, $task, TaskStatus::Started),

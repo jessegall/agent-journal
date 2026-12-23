@@ -177,11 +177,13 @@ final readonly class InboxTurnRunner
         }
 
         foreach ($reply as $reply) {
+            $origin = new Some($reply->origin);
+
             if ($this->isAfterAnswerOfAgent($inboxId, $newestId, $actor)) {
                 foreach ($this->ownerInboxes->inboxAwaiting($actor) as $awaitingId) {
                     $answered = $newestId->filter(static fn (): bool => $awaitingId === $inboxId);
 
-                    $this->inboxes->send($awaitingId, self::bodyOf($reply), $answered, $reply->origin);
+                    $this->inboxes->send($awaitingId, self::bodyOf($reply), $answered, $origin);
                 }
 
                 return;
@@ -191,7 +193,7 @@ final readonly class InboxTurnRunner
                 return;
             }
 
-            $this->inboxes->send($inboxId, self::bodyOf($reply), $newestId, $reply->origin);
+            $this->inboxes->send($inboxId, self::bodyOf($reply), $newestId, $origin);
         }
     }
 

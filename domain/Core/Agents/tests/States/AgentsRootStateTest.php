@@ -272,11 +272,11 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $origin = $this->workInRun($agent, $inbox->id)->origin();
 
-        $this->asActor($agent, fn () => $inboxes->send($inbox->id, 'Yes', $question->id));
+        $this->asActor($agent, fn () => $inboxes->send($inbox->id, 'Yes', new Some($question->id)));
 
         $words = "![reply:inbox={$inbox->id},message={$question->id}] Yes";
 
-        $this->asActor($agent, fn () => $inboxes->send($inbox->id, $words, $question->id, $origin));
+        $this->asActor($agent, fn () => $inboxes->send($inbox->id, $words, new Some($question->id), new Some($origin)));
 
         $notice = __('agents.prompts.reply_dropped', ['message' => $question->id]);
 

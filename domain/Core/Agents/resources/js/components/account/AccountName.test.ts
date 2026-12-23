@@ -37,11 +37,24 @@ describe("AccountName", () => {
     });
 
     it("turns the name into a field that holds it", async () => {
-        const wrapper = await renaming();
+        const wrapper = mount(AccountName, { props: { account }, attachTo: document.body });
+        await wrapper.get("[data-account-rename]").trigger("click");
+        await nextTick();
+
         const input = wrapper.get("input").element;
 
         expect(input.value).toBe("Home");
         expect(document.activeElement).toBe(input);
+    });
+
+    it("leaves the name as text for a user the account was shared with", async () => {
+        const wrapper = mount(AccountName, { props: { account: { ...account, renameUrl: null } } });
+
+        await wrapper.vm.rename();
+
+        expect(wrapper.find("input").exists()).toBe(false);
+        expect(wrapper.find("[data-account-rename]").exists()).toBe(false);
+        expect(wrapper.get("h2").text()).toBe("Home");
     });
 
     it("keeps the new name on Enter and shows it as text again", async () => {

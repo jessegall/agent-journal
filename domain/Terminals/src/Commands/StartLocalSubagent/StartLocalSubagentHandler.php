@@ -14,6 +14,7 @@ use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Publishing\Commands\PublishAgentFiles\PublishAgentFilesCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
@@ -50,6 +51,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
         $hostChat = TerminalChat::query()->forAgent($command->hostActorId)->connected()->lockForUpdate()->option()
             ->getOrThrow(TerminalChatRefused::notConnected());
         $project = $this->projects->findOrFailById($hostChat->project_id);
+        $role = Option::fromValue($options->role);
 
         $conversation = $this->agents->startConversation(
             $this->localAccountIdOf($hostChat->owner_id, $options->provider),
@@ -57,7 +59,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
             driver: $options->provider->relayDriver(),
             model: $options->model,
             effort: $options->effort,
-            role: $options->role,
+            role: $role,
         );
 
         $agentActorId = $conversation->agentActorId;

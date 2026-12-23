@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Listeners;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Listeners\MarkTurnDone;
@@ -122,7 +123,7 @@ final class MarkTurnDoneTest extends EngineTestCase
 
         return $this->asActor(
             $this->agent,
-            fn () => $this->domain(InboxesApi::class)->send($chatId, $body, origin: $origin),
+            fn () => $this->domain(InboxesApi::class)->send($chatId, $body, origin: new Some($origin)),
         )->id;
     }
 

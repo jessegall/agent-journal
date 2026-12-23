@@ -6,9 +6,9 @@ namespace Domain\Core\Agents\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ResourceApi;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
@@ -67,15 +67,6 @@ interface AgentsApi extends ResourceApi
     public function newestUsableAccountId(string $actorId, AccountProvider $provider): Option;
 
     /**
-     * The accounts the actor may use with the provider, the newest first.
-     *
-     * @param  string  $actorId
-     * @param  AccountProvider  $provider
-     * @return Collection<int, Account>
-     */
-    public function accountsFor(string $actorId, AccountProvider $provider): Collection;
-
-    /**
      * Starts a conversation of the acting actor with a new agent on the account.
      *
      * @param  string  $accountId
@@ -83,8 +74,8 @@ interface AgentsApi extends ResourceApi
      * @param  class-string<Driver>  $driver
      * @param  string  $model
      * @param  string  $effort
-     * @param  string|Option<string>|null  $name  the agent's name, which follows from its number when left out
-     * @param  string|Option<string>|null  $role  what the agent is there for
+     * @param  Option<string>  $name  the agent's name, which follows from its number when left out
+     * @param  Option<string>  $role  what the agent is there for
      * @return StartedConversationData
      */
     public function startConversation(
@@ -93,8 +84,8 @@ interface AgentsApi extends ResourceApi
         string $driver,
         string $model,
         string $effort,
-        string|Option|null $name = null,
-        string|Option|null $role = null,
+        Option $name = new None(),
+        Option $role = new None(),
     ): StartedConversationData;
 
     /**

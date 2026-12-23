@@ -44,19 +44,6 @@ interface InboxesApi extends ResourceApi
     // ----------[ Inboxes ]----------
 
     /**
-     * Whether there is an inbox with the id.
-     */
-    public function exists(string $inboxId): bool;
-
-    /**
-     * The ids of the actors in the inbox; none when it is gone.
-     *
-     * @param  string  $inboxId
-     * @return list<string>
-     */
-    public function memberActorIds(string $inboxId): array;
-
-    /**
      * The id of the newest inbox only these two actors are in, made when they have none.
      */
     public function sharedBy(Actor $actor, Actor $other): string;
@@ -179,16 +166,16 @@ interface InboxesApi extends ResourceApi
      *
      * @param  string  $recipient  the inbox, or who gets it, such as agent:17, in the inbox they have together
      * @param  string  $body
-     * @param  string|Option<string>|null  $repliesToMessageId
-     * @param  RunOrigin|Option<RunOrigin>|null  $origin
+     * @param  Option<string>  $repliesToMessageId
+     * @param  Option<RunOrigin>  $origin
      * @param  UploadedFile|list<UploadedFile>  ...$files
      * @return MessageHeader
      */
     public function send(
         string $recipient,
         string $body,
-        string|Option|null $repliesToMessageId = null,
-        RunOrigin|Option|null $origin = null,
+        Option $repliesToMessageId = new None(),
+        Option $origin = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader;
 

@@ -71,7 +71,7 @@ final readonly class ChatAutomationReader
         $actions = $this->automations->actions();
         $fields = $this->automations->actionFields();
         $events = $this->automations->eventTriggers();
-        $memberIds = $this->inboxes->memberActorIds($place->id);
+        $memberIds = $this->memberIdsOf($place->id);
         $viewer = $this->current->actor();
         $canChange = $this->policy->write($place->id);
         $destinations = $canChange ? $this->placeChoices(InboxFilters::writableBy($viewer), $place->id) : [];
@@ -121,11 +121,30 @@ final readonly class ChatAutomationReader
         }
 
         $actions = array_keys($this->automations->actions());
-        $memberIds = $this->inboxes->memberActorIds($inboxId);
+        $memberIds = $this->memberIdsOf($inboxId);
         $names = $this->names->namesOf($memberIds);
         $speakers = self::speakersOf($memberIds, $names);
 
         return new Some(new ChatAutomationChoicesData($actions, $speakers));
+    }
+
+    /**
+     * The chat's member ids, or an empty list when the chat is gone.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function memberIdsOf(string $inboxId): array
+    {
+        if (trim($inboxId) === '') {
+            return [];
+        }
+
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+
+        return Option::fromValue($inbox)->map(static fn (InboxContract $chat): array => $chat->memberActorIds())
+            ->getOrElse([]);
     }
 
     /**

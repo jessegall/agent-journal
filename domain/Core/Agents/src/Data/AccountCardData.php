@@ -12,7 +12,6 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\AccountLimitsData;
-use App\Http\Data\PageActionData;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Core\Agents\Data\Builders\AccountCardDataBuilder;
@@ -43,8 +42,8 @@ final class AccountCardData extends JournalData implements Contextual
      * @param  string  $weeklyTokens
      * @param  string  $audience  who may use the account
      * @param  Option<MenuReferenceData>  $contextMenu  none for a viewer it was shared with
-     * @param  Option<PageActionData>  $settings  what the card opens; none for a viewer it was shared with
-     * @param  string  $renameUrl
+     * @param  Option<AccountSharingData>  $sharing  none for a local account or a viewer it was shared with
+     * @param  Option<string>  $renameUrl  none for a viewer the account was shared with
      */
     public function __construct(
         #[Ulid]
@@ -59,12 +58,20 @@ final class AccountCardData extends JournalData implements Contextual
         public readonly string $weeklyTokens,
         public readonly string $audience,
         public readonly Option $contextMenu,
-        public readonly Option $settings,
-        public readonly string $renameUrl,
+        public readonly Option $sharing,
+        public readonly Option $renameUrl,
     ) {}
 
     /**
      * The card of the account, with the mark of its driver.
+     *
+     * @param  Account  $account
+     * @param  DriverMarkData  $mark
+     * @param  AccountAgentsData  $agents
+     * @param  string  $audience
+     * @param  bool  $isOwn
+     * @param  Option<AccountSharingData>  $sharing
+     * @return self
      */
     public static function fromAccount(
         Account $account,
@@ -72,6 +79,7 @@ final class AccountCardData extends JournalData implements Contextual
         AccountAgentsData $agents,
         string $audience,
         bool $isOwn,
+        Option $sharing,
     ): self {
         return self::builder()
             ->id($account->id)
@@ -88,8 +96,11 @@ final class AccountCardData extends JournalData implements Contextual
                 $isOwn,
                 static fn (): MenuReferenceData => MenuReferenceData::to(AccountMenu::class, $account->id),
             ))
-            ->settings(Option::when($isOwn, static fn (): PageActionData => AccountMenu::settingsOf($account)))
-            ->renameUrl(ReaderActionAddress::of(UpdateAccountCommand::class, $account->id))
+            ->sharing($sharing)
+            ->renameUrl(Option::when($isOwn, static fn (): string => ReaderActionAddress::of(
+                UpdateAccountCommand::class,
+                $account->id,
+            )))
             ->build();
     }
 

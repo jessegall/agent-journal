@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Options\Some;
 use Domain\Chat\Data\AgentMessageData;
 use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Entries\ChatEntryPager;
@@ -123,7 +124,7 @@ final class BoxAgentMessageTest extends EngineTestCase
             driver: new CodexAccountProvider()->agentDriver(),
             model: 'gpt-6-luna',
             effort: 'high',
-            name: $name,
+            name: new Some($name),
         );
 
         return [

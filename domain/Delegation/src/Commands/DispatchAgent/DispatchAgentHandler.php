@@ -185,18 +185,17 @@ final readonly class DispatchAgentHandler extends CommandHandler
         DispatchAgentData $data,
         AgentContract $parent,
     ): StartedConversationData {
-        $accounts = $this->agents->accountsFor($parent->actorId, $choice->driver);
-
-        $account = Option::fromValue($accounts->first())
+        $accountId = $this->agents->newestUsableAccountId($parent->actorId, $choice->driver)
             ->getOrThrow(DelegationRefused::noAccount());
+        $role = Option::fromValue($data->role);
 
         return $this->agents->startConversation(
-            $account->id,
+            $accountId,
             label: $data->role,
             driver: $choice->driver->agentDriver(),
             model: $choice->model,
             effort: $choice->effort,
-            role: $data->role,
+            role: $role,
         );
     }
 
