@@ -140,25 +140,21 @@ describe("SubagentBoxes", () => {
         expect(footer({ newest: "1", states: waiting })).not.toBe(footer({ newest: "2", states: waiting }));
     });
 
-    it("hangs every message on the thread by a branch that runs on, and every report by one that leads back", () => {
-        const shapes = (entries: ChatEntryData[]) =>
+    it("puts the messages with one subagent in one card, and every report in a card of its own", () => {
+        const typesOf = (entries: ChatEntryData[]) =>
             boxesOf(entries)
                 .findAll("[data-subagent-box]")
-                .map((box) => box.classes().filter((name) => name.startsWith("subagent-box-")));
+                .map((box) => box.attributes("data-type"));
         const reports = [entryOf("3", "report", "wren", true), entryOf("4", "report", "finch", true)];
 
-        expect(shapes([entryOf("1", "message")])).toEqual([["subagent-box-message"]]);
-        expect(shapes([entryOf("1", "message"), entryOf("2", "message", "wren", true)])).toEqual([
-            ["subagent-box-message"],
-        ]);
-        expect(shapes(reports)).toEqual([["subagent-box-report"], ["subagent-box-report"]]);
+        expect(typesOf([entryOf("1", "message"), entryOf("2", "message", "wren", true)])).toEqual(["message"]);
+        expect(typesOf(reports)).toEqual(["report", "report"]);
     });
 
     it("says at a question of a subagent that it waits for an answer, in place of whether it was read", () => {
         const entry = { ...entryOf("1", "message", "wren", true), requestsAnswer: true };
         const box = boxesOf([entry]).get("[data-subagent-box]");
 
-        expect(box.classes()).toContain("subagent-box-question");
         expect(box.get("[data-subagent-footer]").text()).toBe("Answer requested");
         expect(box.find("[data-subagent-footer] svg").exists()).toBe(false);
     });
