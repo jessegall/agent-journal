@@ -21,7 +21,7 @@ class DocumentRequest extends WrittenTextRequest
     #[Override]
     public function record(): Document
     {
-        return Document::reachableQuery()->findOrFail($this->recordId());
+        return once(fn (): Document => Document::reachableQuery()->findOrFail($this->recordId()));
     }
 
     /**

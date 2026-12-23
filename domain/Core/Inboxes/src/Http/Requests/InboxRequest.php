@@ -21,7 +21,7 @@ class InboxRequest extends RecordRequest
     #[Override]
     public function record(): Inbox
     {
-        return Inbox::query()->findOrFail($this->recordId());
+        return once(fn (): Inbox => Inbox::query()->findOrFail($this->recordId()));
     }
 
     /**

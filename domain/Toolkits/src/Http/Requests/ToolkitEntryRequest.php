@@ -18,7 +18,7 @@ final class ToolkitEntryRequest extends RecordRequest
     #[Override]
     public function record(): ToolkitEntry
     {
-        return ToolkitEntry::query()->available()->findOrFail($this->recordId());
+        return once(fn (): ToolkitEntry => ToolkitEntry::query()->available()->findOrFail($this->recordId()));
     }
 
     #[Override]

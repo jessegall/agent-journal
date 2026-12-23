@@ -21,7 +21,7 @@ class SkillRequest extends WrittenTextRequest
     #[Override]
     public function record(): Skill
     {
-        return Skill::reachableQuery()->findOrFail($this->recordId());
+        return once(fn (): Skill => Skill::reachableQuery()->findOrFail($this->recordId()));
     }
 
     /**

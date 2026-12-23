@@ -20,7 +20,7 @@ final class ProjectCheckoutRequest extends ProjectRequest
     #[Override]
     public function record(): ProjectCheckout
     {
-        return ProjectCheckout::query()->findOrFail($this->recordId());
+        return once(fn (): ProjectCheckout => ProjectCheckout::query()->findOrFail($this->recordId()));
     }
 
     /**

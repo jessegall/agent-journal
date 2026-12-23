@@ -15,7 +15,6 @@ use Domain\Chat\Entries\ChatEntryCursor;
 use Domain\Chat\Http\Requests\Concerns\ChecksChatInput;
 use Domain\Chat\Http\Requests\Concerns\ReadsFileEditKeys;
 use Domain\Chat\Policies\ChatPolicy;
-use Domain\Chat\Support\ChatInboxReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -202,16 +201,7 @@ class ChatRequest extends RecordRequest
      */
     private function inbox(): Option
     {
-        return $this->inbox ??= $this->makeApi(ChatInboxReader::class)->findById($this->recordId())
-            ->filter($this->isOpenToViewer(...));
-    }
-
-    /**
-     * Whether the viewer may see the chat.
-     */
-    private function isOpenToViewer(InboxContract $inbox): bool
-    {
-        return $this->makeApi(ChatPolicy::class)->view($inbox->id);
+        return $this->inbox ??= $this->makeApi(ChatPolicy::class)->visibleInbox($this->recordId());
     }
 
     /**

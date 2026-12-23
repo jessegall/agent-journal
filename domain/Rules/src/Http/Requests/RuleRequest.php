@@ -21,7 +21,7 @@ class RuleRequest extends RecordRequest
     #[Override]
     public function record(): Rule
     {
-        return Rule::query()->findOrFail($this->recordId());
+        return once(fn (): Rule => Rule::query()->findOrFail($this->recordId()));
     }
 
     /**
