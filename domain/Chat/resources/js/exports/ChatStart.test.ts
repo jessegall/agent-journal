@@ -1,12 +1,9 @@
 // @vitest-environment happy-dom
-import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { afterEach, expect, it, vi } from "vitest";
+import { mount } from "@vue/test-utils";
+import { expect, it, vi } from "vitest";
 import { reactive } from "vue";
 import { composer } from "../testing/composer";
 import ChatComposer from "../components/form/ChatComposer.vue";
-
-// An editor that stays open looks at the page once more after the test, when there is none any more.
-enableAutoUnmount(afterEach);
 
 const post = vi.fn();
 

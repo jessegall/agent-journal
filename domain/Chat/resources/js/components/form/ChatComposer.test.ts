@@ -1,10 +1,7 @@
 // @vitest-environment happy-dom
-import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { composer } from "../../testing/composer";
-
-// An editor that stays open looks at the page once more after the test, when there is none any more.
-enableAutoUnmount(afterEach);
 
 const page = vi.hoisted(() => ({ props: {} as Record<string, unknown> }));
 
