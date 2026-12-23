@@ -335,8 +335,8 @@ final class DriverRun extends RootModel
 
     /**
      * Requests that the run's driver stop its turn; a run that has ended has no turn to stop. A terminal run keeps its
-     * driver and its subject: its turn ends here, and its next prompt starts the next one. A stop of a turn that is over
-     * is refused.
+     * driver and its subject: its turn ends here, and its next prompt starts the next one. A stop of a turn that is
+     * over is refused.
      *
      * @param  Option<string>  $turnId  the turn to stop; none for the one in hand
      */

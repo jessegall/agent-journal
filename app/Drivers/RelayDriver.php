@@ -14,8 +14,8 @@ use App\Engine\Options\Option;
 use Override;
 
 /**
- * A driver the terminal of a parent runs once for each prompt, shown with its provider's mark, whose background processes
- * run beside that terminal.
+ * A driver the terminal of a parent runs once for each prompt, shown with its provider's mark, whose background
+ * processes run beside that terminal.
  */
 abstract readonly class RelayDriver implements Contracts\RelayDriver
 {

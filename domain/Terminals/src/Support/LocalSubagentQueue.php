@@ -21,8 +21,9 @@ use Illuminate\Support\Str;
 use stdClass;
 
 /**
- * Keeps the subagents that wait until their parent's terminal starts them, each once for its run. The terminal gets the start as it gets any
- * command, so one that was opened before an update starts them as well; the command then takes them with its own key.
+ * Keeps the subagents that wait until their parent's terminal starts them, each once for its run. The terminal gets the
+ * start as it gets any command, so one that was opened before an update starts them as well; the command then takes
+ * them with its own key.
  */
 final readonly class LocalSubagentQueue
 {
@@ -79,8 +80,8 @@ final readonly class LocalSubagentQueue
     }
 
     /**
-     * Gives the subagents that wait for the parent's terminal, each kept until the terminal says it started it; one whose
-     * run ended meanwhile, as when it was deleted, never starts.
+     * Gives the subagents that wait for the parent's terminal, each kept until the terminal says it started it; one
+     * whose run ended meanwhile, as when it was deleted, never starts.
      *
      * @param  string  $parentActorId
      * @return list<TerminalSubagentStartData>

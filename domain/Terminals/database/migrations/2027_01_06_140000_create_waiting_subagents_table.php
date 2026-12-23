@@ -9,7 +9,8 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Creates the subagents that wait until their parent's terminal starts them, so a restart of the journal loses none.
+     * Creates the subagents that wait until their parent's terminal starts them, so a restart of the journal loses
+     * none.
      */
     public function up(): void
     {

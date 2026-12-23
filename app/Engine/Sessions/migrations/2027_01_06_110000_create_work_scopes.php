@@ -27,7 +27,9 @@ return new class extends Migration
             $table->timestampsTz();
         });
 
-        DB::statement('create unique index work_scopes_one_open on work_scopes (actor_id, subject) where closed_at is null');
+        DB::statement(<<<'SQL'
+            create unique index work_scopes_one_open on work_scopes (actor_id, subject) where closed_at is null
+            SQL);
 
         Schema::table('driver_runs', static function (Blueprint $table): void {
             $table->foreignUlid('work_scope_id')->nullable()->index()->constrained('work_scopes')->nullOnDelete();
@@ -57,7 +59,9 @@ return new class extends Migration
 
         DB::table('driver_runs')
             ->where('is_ended', false)
-            ->where(static fn (Builder $runs): Builder => $runs->where('actor_id', $actorId)->where('subject', $subject))
+            ->where(static fn (Builder $runs): Builder => $runs
+                ->where('actor_id', $actorId)
+                ->where('subject', $subject))
             ->update(['work_scope_id' => $scopeId]);
     }
 };

@@ -65,7 +65,8 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
     /**
      * Runs the agent's turn once it has no other; nothing when the agent read the message in an earlier turn, whose
-     * reply covered it, or when it was deleted. An agent that runs in a place of its own gets the message there instead.
+     * reply covered it, or when it was deleted. An agent that runs in a place of its own gets the message there
+     * instead.
      */
     public function handle(
         InboxesApi $inboxes,

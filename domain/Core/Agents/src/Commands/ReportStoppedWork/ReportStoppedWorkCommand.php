@@ -11,8 +11,8 @@ use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 
 /**
- * Tells the parent of a subagent why its work stopped, in the subagent's name: once for a run, and not after the subagent
- * reported itself.
+ * Tells the parent of a subagent why its work stopped, in the subagent's name: once for a run, and not after the
+ * subagent reported itself.
  *
  * @extends Command<AgentAssignmentResource>
  */

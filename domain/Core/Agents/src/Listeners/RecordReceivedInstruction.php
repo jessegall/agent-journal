@@ -25,7 +25,9 @@ final readonly class RecordReceivedInstruction
      */
     public function handle(MessageRead $read): void
     {
-        foreach (AgentAssignment::query()->forInbox($read->inboxId)->forChildActor($read->readerId)->option() as $work) {
+        $given = AgentAssignment::query()->forInbox($read->inboxId)->forChildActor($read->readerId);
+
+        foreach ($given->option() as $work) {
             $headers = $this->inboxes->messageHeaders(MessageFilters::inInbox($read->inboxId)->only($read->messageId));
 
             if ($headers->contains(static fn (MessageHeader $message): bool => $work->isGivenBy($message->actorId))) {

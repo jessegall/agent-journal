@@ -18,8 +18,8 @@ use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 
 /**
- * Closes the period of a subagent's work once its report is there and nothing of it goes on, so what its agent asks next
- * begins a new one.
+ * Closes the period of a subagent's work once its report is there and nothing of it goes on, so what its agent asks
+ * next begins a new one.
  */
 final readonly class CloseFinishedWork
 {
@@ -30,8 +30,8 @@ final readonly class CloseFinishedWork
     ) {}
 
     /**
-     * Closes the period of the subagent's newest run in the inbox when the subagent finished there: with its last words,
-     * or with the end of the run it wrote them in.
+     * Closes the period of the subagent's newest run in the inbox when the subagent finished there: with its last
+     * words, or with the end of the run it wrote them in.
      */
     public function handle(DriverRunEnded|MessageCreated $event): void
     {
@@ -53,7 +53,10 @@ final readonly class CloseFinishedWork
     private static function workOf(DriverRunEnded|MessageCreated $event): Option
     {
         if ($event instanceof MessageCreated) {
-            return AgentAssignment::query()->forInbox($event->inboxId)->forChildActor((string) $event->writerId)->option();
+            return AgentAssignment::query()
+                ->forInbox($event->inboxId)
+                ->forChildActor((string) $event->writerId)
+                ->option();
         }
 
         return InboxSubject::inboxIdOf($event->subject)->flatMap(

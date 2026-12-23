@@ -65,7 +65,8 @@ final readonly class AssignmentReader
     {
         return array_any(
             $this->frames->statesOf($this->actors->actorOf($work->child_actor_id)),
-            static fn (ActorState $state): bool => $state instanceof WaitingState && $state->isWaitingIn($work->inbox_id),
+            static fn (ActorState $state): bool => $state instanceof WaitingState
+                && $state->isWaitingIn($work->inbox_id),
         );
     }
 

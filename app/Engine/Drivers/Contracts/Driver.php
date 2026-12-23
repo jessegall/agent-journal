@@ -14,8 +14,8 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 
 /**
- * One way a provider's driver runs, such as Claude's stream-json mode. What the journal does with it beyond this, such as
- * starting it itself, a contract of its own says.
+ * One way a provider's driver runs, such as Claude's stream-json mode. What the journal does with it beyond this, such
+ * as starting it itself, a contract of its own says.
  */
 interface Driver
 {

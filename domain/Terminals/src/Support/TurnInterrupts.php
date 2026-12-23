@@ -12,8 +12,8 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 
 /**
- * Hands over the interrupt of a turn the user stopped, which the waiter beside the driver delivers whatever the driver is
- * doing.
+ * Hands over the interrupt of a turn the user stopped, which the waiter beside the driver delivers whatever the driver
+ * is doing.
  */
 final readonly class TurnInterrupts
 {

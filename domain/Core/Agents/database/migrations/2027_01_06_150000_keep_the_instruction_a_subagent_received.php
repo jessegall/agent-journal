@@ -7,7 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Keeps which of its parent's messages a subagent received last, and in which version, as that is what its answer is to.
+ * Keeps which of its parent's messages a subagent received last, and in which version, as that is what its answer is
+ * to.
  */
 return new class extends Migration
 {

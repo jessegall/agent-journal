@@ -7,8 +7,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Keeps who gave a task to its holder, and counts the times it went to another, so a late return never takes it from who
- * has it since.
+ * Keeps who gave a task to its holder, and counts the times it went to another, so a late return never takes it from
+ * who has it since.
  */
 return new class extends Migration
 {

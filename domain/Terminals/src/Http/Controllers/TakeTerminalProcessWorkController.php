@@ -59,7 +59,10 @@ final readonly class TakeTerminalProcessWorkController
         $headers = $run->isWorkingOnTurn() ? [self::POLL_HEADER => 'yes'] : [];
 
         if ($request->hasHeader(self::INTERRUPTS_HEADER) && $this->interrupts->takeFor($run)) {
-            $headers[WakeTerminalDriverController::DELIVERY_METHOD_HEADER] = WakeTerminalDriverController::INTERRUPT_WAY;
+            $headers = [
+                ...$headers,
+                WakeTerminalDriverController::DELIVERY_METHOD_HEADER => WakeTerminalDriverController::INTERRUPT_WAY,
+            ];
         }
 
         if ($work->isEmpty()) {

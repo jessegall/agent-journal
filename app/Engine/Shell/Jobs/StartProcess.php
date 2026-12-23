@@ -80,8 +80,8 @@ final readonly class StartProcess implements Job
     }
 
     /**
-     * The token the process reports with: the same each time its start is tried again, so a start that was already on its
-     * way still reports.
+     * The token the process reports with: the same each time its start is tried again, so a start that was already on
+     * its way still reports.
      */
     private function tokenFor(Encrypter $encrypter): string
     {

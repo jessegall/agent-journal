@@ -96,7 +96,14 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
         ])
             ->timeout(30)
-            ->run(['sh', '-c', 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS, $this->waiterIn($folder, 'codex'), "{$folder}/chat", $folder]);
+            ->run([
+                'sh',
+                '-c',
+                'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS,
+                $this->waiterIn($folder, 'codex'),
+                "{$folder}/chat",
+                $folder,
+            ]);
 
         $journal->stop();
 
@@ -136,7 +143,14 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
         ])
             ->timeout(30)
-            ->run(['sh', '-c', 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS, $this->waiterIn($folder, 'codex'), "{$folder}/chat", $folder]);
+            ->run([
+                'sh',
+                '-c',
+                'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS,
+                $this->waiterIn($folder, 'codex'),
+                "{$folder}/chat",
+                $folder,
+            ]);
 
         $journal->stop();
 
@@ -251,7 +265,14 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
         ])
             ->timeout(30)
-            ->run(['sh', '-c', 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS, $this->waiterIn($folder, 'codex'), "{$folder}/chat", $folder]);
+            ->run([
+                'sh',
+                '-c',
+                'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS,
+                $this->waiterIn($folder, 'codex'),
+                "{$folder}/chat",
+                $folder,
+            ]);
 
         $journal->stop();
 

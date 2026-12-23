@@ -17,8 +17,8 @@ use Generator;
 final readonly class AwaitProcessHandler extends CommandHandler
 {
     /**
-     * Raises the wait for the agent's background process that runs or waits to run; one that ended is not waited for, and
-     * another process is refused.
+     * Raises the wait for the agent's background process that runs or waits to run; one that ended is not waited for,
+     * and another process is refused.
      *
      * @param  AwaitProcessCommand  $command
      * @return Generator<mixed, AgentWaitStarted, mixed, AwaitOutcome>
@@ -42,7 +42,8 @@ final readonly class AwaitProcessHandler extends CommandHandler
     }
 
     /**
-     * The process the command names among those the agent started in the background, locked so it does not end meanwhile.
+     * The process the command names among those the agent started in the background, locked so it does not end
+     * meanwhile.
      *
      * @param  AwaitProcessCommand  $command
      * @return Option<Process>

@@ -11,8 +11,8 @@ use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
 
 /**
- * Requests that a run's driver stop its turn at its next hook call; refused when the turn it names is over, so a stop of
- * one turn never reaches the next.
+ * Requests that a run's driver stop its turn at its next hook call; refused when the turn it names is over, so a stop
+ * of one turn never reaches the next.
  *
  * @extends Command<null>
  */

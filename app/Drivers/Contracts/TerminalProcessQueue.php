@@ -48,8 +48,8 @@ interface TerminalProcessQueue
     public function addStart(string $runId, TerminalProcessStartData $start): void;
 
     /**
-     * Adds a stop of the process for the run's waiter. A start that was never sent only goes away, which gives true: the
-     * process then never runs.
+     * Adds a stop of the process for the run's waiter. A start that was never sent only goes away, which gives true:
+     * the process then never runs.
      */
     public function addStop(string $runId, string $processId): bool;
 

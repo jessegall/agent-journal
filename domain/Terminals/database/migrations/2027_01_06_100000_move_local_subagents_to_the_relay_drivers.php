@@ -24,7 +24,10 @@ return new class extends Migration
         $subagents = DB::table('terminal_chats')->whereNotNull('parent_actor_id')->select('agent_actor_id');
 
         foreach (self::RELAY_KEYS as $container => $relay) {
-            DB::table('agents')->where('driver', $container)->whereIn('actor_id', $subagents)->update(['driver' => $relay]);
+            DB::table('agents')
+                ->where('driver', $container)
+                ->whereIn('actor_id', $subagents)
+                ->update(['driver' => $relay]);
 
             DB::table('driver_runs')
                 ->where('driver', $container)

@@ -12,8 +12,9 @@ use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Ends the run of each connected terminal chat whose driver gave no sign for so long that its terminal is gone, as a crash
- * leaves no hook to end it. A chat that is quiet for less, as during a sleep or without a network, goes on when it is back.
+ * Ends the run of each connected terminal chat whose driver gave no sign for so long that its terminal is gone, as a
+ * crash leaves no hook to end it. A chat that is quiet for less, as during a sleep or without a network, goes on when
+ * it is back.
  */
 #[RunEvery(1)]
 final class EndQuietTerminalRun implements BusMessage, ShouldQueue

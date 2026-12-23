@@ -1,6 +1,7 @@
-# The command the journal gives a terminal to start the subagents that wait for it. It runs them with the journal command
-# of the version the journal runs, or else with the one of this terminal, so subagents never start with the files of
-# another journal. A terminal from before an update, which cannot start them itself, uses the newest one that can.
+# The command the journal gives a terminal to start the subagents that wait for it. It runs them with the journal
+# command of the version the journal runs, or else with the one of this terminal, so subagents never start with the
+# files of another journal. A terminal from before an update, which cannot start them itself, uses the newest one that
+# can.
 bundle=
 for candidate in "$HOME/.local/share/journal/${JOURNAL_RUNS_COMMIT:-unknown}" "${JOURNAL_BUNDLE:-}"; do
     if [ -z "$bundle" ] && grep -qs start_waiting_subagents "$candidate/lib/headless.sh"; then

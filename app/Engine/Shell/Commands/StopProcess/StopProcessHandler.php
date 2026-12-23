@@ -34,9 +34,9 @@ final readonly class StopProcessHandler extends CommandHandler
     ) {}
 
     /**
-     * Stops the process, keeps what it printed, and reports its end when nobody else does. One at a terminal is asked to
-     * end and keeps its place until the terminal reports that, or until that terminal is gone for good. A command its
-     * driver moved to the background is asked to end while a segment of it runs, and stops once none does.
+     * Stops the process, keeps what it printed, and reports its end when nobody else does. One at a terminal is asked
+     * to end and keeps its place until the terminal reports that, or until that terminal is gone for good. A command
+     * its driver moved to the background is asked to end while a segment of it runs, and stops once none does.
      *
      * @param  StopProcessCommand  $command
      * @param  Process  $process

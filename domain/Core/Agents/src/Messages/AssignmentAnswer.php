@@ -13,9 +13,9 @@ use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
 /**
- * What a subagent writes to its parent in the inbox of its work answers the last message of the parent it received, so the
- * parent is started for it. While the subagent waits for a command, what it writes is only how the work goes, and answers
- * nothing.
+ * What a subagent writes to its parent in the inbox of its work answers the last message of the parent it received, so
+ * the parent is started for it. While the subagent waits for a command, what it writes is only how the work goes, and
+ * answers nothing.
  */
 final readonly class AssignmentAnswer implements AnsweredMessageSource
 {
@@ -37,7 +37,9 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
      */
     public function instructionIdOf(AgentAssignment $work): string
     {
-        $received = $this->inboxes->messageHeaders(MessageFilters::inInbox($work->inbox_id)->only($work->instructionId()));
+        $received = $this->inboxes->messageHeaders(
+            MessageFilters::inInbox($work->inbox_id)->only($work->instructionId()),
+        );
 
         return $received->isEmpty() ? $work->message_id : $work->instructionId();
     }

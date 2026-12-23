@@ -50,8 +50,8 @@ interface ProcessLauncher
     public function stop(string $actorId, string $processId): bool;
 
     /**
-     * Ends the segments of the shell line that is the process, each with everything it started and with the shell of its
-     * line.
+     * Ends the segments of the shell line that is the process, each with everything it started and with the shell of
+     * its line.
      *
      * @param  string  $actorId
      * @param  string  $processId

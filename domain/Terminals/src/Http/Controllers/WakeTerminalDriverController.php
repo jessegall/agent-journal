@@ -20,8 +20,8 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
 
 /**
- * Gives the waiter beside a driver in a terminal the line that starts a turn of the driver, an interrupt when the
- * user stopped its turn, also while the driver works, or no content while no work waits for its agent or it works on a turn.
+ * Gives the waiter beside a driver in a terminal the line that starts a turn of the driver, an interrupt when the user
+ * stopped its turn, also while the driver works, or no content while no work waits for its agent or it works on a turn.
  */
 final readonly class WakeTerminalDriverController
 {
