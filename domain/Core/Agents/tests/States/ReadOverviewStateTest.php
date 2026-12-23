@@ -11,9 +11,11 @@ use App\Engine\Options\Some;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\States\ReadOverviewState;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
+use Tests\Support\Attributes\StateTest;
+use Tests\Support\EngineTestCase;
 
-final class ReadOverviewStateTest extends TestCase
+#[StateTest(ReadOverviewState::class)]
+final class ReadOverviewStateTest extends EngineTestCase
 {
     #[DataProvider('tools')]
     public function test_only_the_overview_itself_lets_the_agent_go_on(string $tool, bool $isFinished): void
