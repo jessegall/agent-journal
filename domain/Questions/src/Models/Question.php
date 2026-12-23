@@ -190,6 +190,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         $this->status = QuestionStatus::Answered;
 
         $this->save();
+
         $this->recordAnswer($origin);
     }
 

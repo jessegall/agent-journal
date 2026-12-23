@@ -211,9 +211,7 @@ final class CurrentTaskResolver implements PageResolver
      */
     private function linesOf(Collection $others, Collection $names): array
     {
-        $shown = $others->take(self::OTHERS_SHOWN);
-
-        return $shown->map($this->lineOf(?, $names))->values()->all();
+        return $others->take(self::OTHERS_SHOWN)->map($this->lineOf(?, $names))->values()->all();
     }
 
     /**

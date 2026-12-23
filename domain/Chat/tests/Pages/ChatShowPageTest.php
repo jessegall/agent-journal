@@ -261,16 +261,16 @@ final class ChatShowPageTest extends EngineTestCase
         $uri = route('chats.show', $chat->id);
         $page = $this->get($uri)->viewData('page');
         $listeners = $page['liveProps']['newestEntries']['listeners'][0]['events'];
-        $place = InboxSubject::of($chat->id);
+        $subject = InboxSubject::of($chat->id);
 
         Event::fake([RecordsChanged::class]);
 
         $inboxes->send($chat->id, 'A new message');
 
-        $this->assertContains(".MessageEvent@{$place}", $listeners);
+        $this->assertContains(".MessageEvent@{$subject}", $listeners);
 
         $viewerId = $viewer->actorId();
-        $group = "MessageEvent@{$place}";
+        $group = "MessageEvent@{$subject}";
 
         Event::assertDispatched(
             RecordsChanged::class,

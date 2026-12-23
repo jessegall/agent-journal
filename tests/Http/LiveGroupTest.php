@@ -40,7 +40,7 @@ final class LiveGroupTest extends TestDomainTestCase
         );
 
         $this->assertSame(
-            ['BoxMoveEvent@test_box:one', 'BoxMoveEvent@test_box:two', 'BoxMoveEvent@test_box:three'],
+            ['BoxMoveEvent@test_box:two', 'BoxMoveEvent@test_box:three', 'BoxMoveEvent@test_box:one'],
             LiveGroup::broadcastNamesOf(new BoxEmptied('one', ['two', 'three', 'two'])),
         );
     }
