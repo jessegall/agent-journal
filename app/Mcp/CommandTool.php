@@ -12,6 +12,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordMissing;
@@ -23,6 +24,8 @@ use App\Mcp\Events\ToolRefused;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use JsonException;
 use Laravel\Mcp\Request;
@@ -136,28 +139,58 @@ abstract class CommandTool extends JournalTool
             return;
         }
 
-        $ids = [];
-
-        foreach (Reflector::of($command)->properties() as $property) {
-            $named = $property->findAttribute(Target::class)
-                ->map(static fn (Target $target): array => $target->rootIdsIn($command))
-                ->orElse($property->findAttribute(Child::class)
-                    ->map(static fn (Child $child): array => $child->childIdsIn($command)));
-
-            foreach ($named as $idsByModel) {
-                array_push($ids, ...$idsByModel[$model] ?? []);
-            }
-        }
+        $idsByModel = self::recordIdsIn($command);
+        $ids = $idsByModel[$model] ?? [];
 
         if ($ids === []) {
             throw new ModelNotFoundException();
         }
 
-        $records = $model::query()->findOrFail(array_values(array_unique($ids)));
-
-        foreach ($records as $record) {
+        foreach (self::queryOf($model, $idsByModel)->findOrFail($ids) as $record) {
             $gate->authorize($policy->ability, $record);
         }
+    }
+
+    /**
+     * The ids of the records the command names, as a target or as a child, by their class.
+     *
+     * @param  Command  $command
+     * @return array<class-string<Model>, list<string>>
+     */
+    private static function recordIdsIn(Command $command): array
+    {
+        $ids = [];
+
+        foreach (Reflector::of($command)->properties() as $property) {
+            foreach ($property->findAttribute(Target::class) as $target) {
+                $ids[] = $target->rootIdsIn($command);
+            }
+
+            foreach ($property->findAttribute(Child::class) as $child) {
+                $ids[] = $child->childIdsIn($command);
+            }
+        }
+
+        return array_map(array_unique(...), array_merge_recursive([], ...$ids));
+    }
+
+    /**
+     * The records of the class the command may name: for a child, those of the roots it names.
+     *
+     * @param  class-string<Model>  $model
+     * @param  array<class-string<Model>, list<string>>  $idsByModel
+     * @return Builder<Model>
+     */
+    private static function queryOf(string $model, array $idsByModel): Builder
+    {
+        if (! is_subclass_of($model, ChildModel::class)) {
+            return $model::query();
+        }
+
+        $rootClass = $model::rootClass();
+        $roots = $rootClass::query()->whereKey($idsByModel[$rootClass] ?? []);
+
+        return $model::queryUnder($roots);
     }
 
     /**
