@@ -31,13 +31,9 @@ final class SubagentPanelItemData extends PanelItemData
         DriverMarkData $driver,
         string $href,
     ): PanelItemData {
-        $isDashed = $progress->status->isOneOf(SubagentStatus::Starting, SubagentStatus::Interrupted);
-
-        $mark = PanelItemMarkData::from(['driver' => $driver, 'isDashed' => $isDashed]);
-
         $item = self::of($agent->id, $agent->name, Icon::Agents, $href)
             ->withIconStatus($progress->iconStatus(), $progress->label())
-            ->withMark($mark)
+            ->withMark(self::markOf($progress, $driver))
             ->withAside($agent->role)
             ->inGroup($progress->status->group())
             ->withLine(self::lineOf($progress))
@@ -56,6 +52,17 @@ final class SubagentPanelItemData extends PanelItemData
         }
 
         return $item->countingMinutesSince($progress->startedAt);
+    }
+
+    /**
+     * The mark of its driver, in a broken ring for work that did not begin yet or broke off.
+     */
+    private static function markOf(SubagentProgress $progress, DriverMarkData $driver): PanelItemMarkData
+    {
+        return PanelItemMarkData::from([
+            'driver' => $driver,
+            'isDashed' => $progress->status->isOneOf(SubagentStatus::Starting, SubagentStatus::Interrupted),
+        ]);
     }
 
     /**

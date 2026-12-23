@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { hasEnded } from "@components/list/hasEnded";
 import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
+import { hasEnded } from "@components/list/hasEnded";
 import ListGroup from "@components/list/ListGroup.vue";
 import PanelListItem from "@components/list/PanelListItem.vue";
 import type { ListItemGroupData, PanelItemData } from "@/generated/types/core";
