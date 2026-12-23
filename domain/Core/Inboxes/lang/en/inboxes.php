@@ -46,6 +46,7 @@ return [
 
     // ----------[ Inbox Members ]----------
 
+    'inbox_members.former_member' => 'Former member',
     'inbox_members.title' => 'Members',
 
     // ----------[ Inbox Messages ]----------

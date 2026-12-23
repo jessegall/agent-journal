@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Pages;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
@@ -12,6 +13,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Http\Pages\InboxShowPage;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
+use Mockery;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -48,6 +50,19 @@ final class InboxShowPageTest extends EngineTestCase
             ->where('messages.items.0.note', str_starts_with(?, 'Tester')));
 
         $this->assertDatabaseCount('message_readers', 0);
+    }
+
+    public function test_a_member_nobody_can_name_any_more_shows_no_id(): void
+    {
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Team', members: [$this->actor()]);
+
+        $this->get("/inboxes/{$inbox->id}")->assertInertia(function (AssertableInertia $page): void {
+            $this->app->instance(ActorNameReader::class, Mockery::mock(ActorNameReader::class, ['namesOf' => []]));
+
+            $page->reloadOnly('members', fn (AssertableInertia $reload) => $reload
+                ->where('members.lines.0.text', __('inboxes.inbox_members.former_member'))
+                ->etc())->etc();
+        });
     }
 
     public function test_a_message_of_the_journal_shows_its_name_though_it_is_no_member(): void

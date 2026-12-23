@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Tests\Pages;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\None;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Commands\CreateScriptTestRun\CreateScriptTestRunCommand;
@@ -12,6 +13,7 @@ use Domain\Scripts\Data\CreateScriptTestRunData;
 use Domain\Scripts\Http\Pages\ScriptTestPage;
 use Domain\Scripts\Resources\ScriptResource;
 use Inertia\Testing\AssertableInertia;
+use Mockery;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -69,6 +71,33 @@ final class ScriptTestPageTest extends EngineTestCase
             ->where('test.items.1.hasPassed', false)
             ->where('test.items.1.lines', [4])
             ->etc());
+    }
+
+    public function test_a_run_of_someone_who_is_gone_shows_no_id(): void
+    {
+        $script = $this->script();
+
+        $case = [
+            'trigger' => 'Journal.Agents.Hooks.PromptSubmitted',
+            'situation' => 'a question',
+            'actorType' => 'Agent',
+            'expected' => 'output',
+        ];
+
+        $this->dispatch(new CreateScriptTestRunCommand($script->id, CreateScriptTestRunData::new([$case])));
+
+        $line = __('scripts.test_panel.line_of', [
+            'name' => __('scripts.test_panel.unknown_runner'),
+            'copy' => __('scripts.test_panel.line_of.copy.the_script_as'),
+        ]);
+
+        $address = route('scripts.test', ['script' => $script->id]);
+
+        $this->get($address)->assertInertia(function (AssertableInertia $page) use ($line): void {
+            $this->app->instance(ActorNameReader::class, Mockery::mock(ActorNameReader::class, ['namesOf' => []]));
+
+            $page->reloadOnly('test', fn (AssertableInertia $reload) => $reload->where('test.line', $line)->etc())->etc();
+        });
     }
 
     public function test_the_main_action_opens_the_test_panel_and_runs_the_tests_once_there_is_a_run(): void

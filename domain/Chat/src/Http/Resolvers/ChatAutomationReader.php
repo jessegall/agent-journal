@@ -305,7 +305,10 @@ final readonly class ChatAutomationReader
     private static function speakersOf(array $memberIds, array $names): array
     {
         return array_map(
-            static fn (string $id): ChatAutomationSpeakerData => new ChatAutomationSpeakerData($id, $names[$id] ?? $id),
+            static fn (string $id): ChatAutomationSpeakerData => new ChatAutomationSpeakerData(
+                $id,
+                $names[$id] ?? __('automation.page.unknown_speaker'),
+            ),
             $memberIds,
         );
     }

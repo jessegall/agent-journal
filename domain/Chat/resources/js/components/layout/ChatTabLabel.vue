@@ -1,8 +1,6 @@
 <script setup lang="ts">
-import { computed } from "vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
-import type { AgentState } from "@components/display/agentState";
 import type { ChatTabData } from "@generated/types/chat";
 import UnreadBadge from "../display/UnreadBadge.vue";
 
@@ -13,19 +11,15 @@ import UnreadBadge from "../display/UnreadBadge.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
+defineProps<{
     tab: ChatTabData;
     isOpen: boolean;
 }>();
-
-// ----------[ Computed ]----------
-
-const state = computed<AgentState | undefined>(() => (props.tab.isWaiting ? "waiting" : props.tab.agent?.status));
 </script>
 
 <template>
     <template v-if="tab.agent">
-        <DriverMark :mark="tab.agent.mark" :size="12" :state="state" />
+        <DriverMark :mark="tab.agent.mark" :size="12" :state="tab.displayState ?? undefined" />
     </template>
     <template v-else-if="!tab.closeUrl">
         <Icon name="plus" size="sm" class="text-text-3" />

@@ -112,7 +112,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Write a document for you and your agents to read.',
+    'landing.way_line' => 'Write a document',
 
     // ----------[ Addressed Record ]----------
 

@@ -36,7 +36,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Teach agents how to do a job.',
+    'landing.way_line' => 'Teach agents a job',
 
     // ----------[ Mark ]----------
 

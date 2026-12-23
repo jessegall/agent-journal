@@ -1092,12 +1092,14 @@ readonly closeUrl: string | null,
 readonly moveUrl: string | null,
 readonly count: number,
 readonly isWaiting: boolean,
+readonly displayState: ChatTabState | null,
 readonly isPinned: boolean,
 readonly openedRank: number,
 readonly agent: ChatAgentMarkData | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly position: number | null,
 };
+export type ChatTabState = 'waiting' | 'working' | 'idle' | 'offline';
 export type ChatTerminalLineData = {
 readonly key: string,
 readonly prompt: ChatTerminalPrompt,

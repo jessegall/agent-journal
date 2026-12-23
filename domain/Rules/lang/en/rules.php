@@ -53,7 +53,7 @@ return [
 
     // ----------[ Landing ]----------
 
-    'landing.way_line' => 'Set a standing instruction that agents follow.',
+    'landing.way_line' => 'Set a rule for agents',
 
     // ----------[ List Item ]----------
 

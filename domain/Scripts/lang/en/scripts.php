@@ -355,6 +355,7 @@ return [
     'test_panel.panel_of.title' => 'Test run :number',
     'test_panel.passed_label' => ':passed passed',
     'test_panel.repeat_label' => 'Run again',
+    'test_panel.unknown_runner' => 'a former member',
 
     // ----------[ Test Run Option ]----------
 
