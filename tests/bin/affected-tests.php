@@ -103,14 +103,13 @@ if ($files === []) {
 }
 
 $environment[TestCase::CHANGED_FILES] = implode("\n", $files);
-$rules = startChangedFileRules($files, $environment, $root);
 $traced = withChangedConfig(withChangedPackages($files, $root, $base ?? 'HEAD'), $root, $base ?? 'HEAD');
 $selection = new AffectedTestPicker($root)->for($traced);
 
 if ($selection->files() === []) {
     fwrite(STDOUT, "No test reaches the changed code.\n");
 
-    exit(finishChangedFileRules($rules));
+    exit(checkChangedFileRules($files, $environment, $root));
 }
 
 fwrite(STDOUT, sprintf(
@@ -154,61 +153,29 @@ foreach ($selection->filters() as $filter) {
 }
 
 @unlink($configuration);
-exit(max($exitCode, finishChangedFileRules($rules)));
+exit(max($exitCode, checkChangedFileRules($files, $environment, $root)));
 
 /**
- * Starts judging the changed files by the architecture rules, beside the tests: every rule that reads one of them, and
- * the proofs of the rules and tools that changed themselves.
+ * Judges the changed files by the architecture rules: every rule that reads one of them, and the proofs of the rules
+ * and tools that changed themselves. It follows the tests, so one process runs at a time.
  *
  * @param  list<string>  $files
  * @param  array<string, string>  $environment
  * @param  string  $root
- * @return array{process: resource, output: string}
- */
-function startChangedFileRules(array $files, array $environment, string $root): array
-{
-    $output = (string) tempnam(sys_get_temp_dir(), 'affected-rules-');
-    $filter = '/test_the_changed_files_keep_every_rule'.changedProofsOf($files).'/';
-
-    $process = proc_open(
-        ['php', 'vendor/bin/phpunit', "--filter={$filter}", 'tests/Architecture/ArchitectureTest.php'],
-        [
-            1 => ['file', $output, 'a'],
-            // The progress lines of the rules stay in their own file, CodeValidatorRegistry::progressFile().
-            2 => ['file', '/dev/null', 'w'],
-        ],
-        $pipes,
-        $root,
-        $environment,
-    );
-
-    if (! is_resource($process)) {
-        fwrite(STDERR, "Could not start the architecture rules.\n");
-
-        exit(2);
-    }
-
-    return [
-        'process' => $process,
-        'output' => $output,
-    ];
-}
-
-/**
- * Waits for the architecture rules, shows what they found and answers their exit code.
- *
- * @param  array{process: resource, output: string}  $rules
  * @return int
  */
-function finishChangedFileRules(array $rules): int
+function checkChangedFileRules(array $files, array $environment, string $root): int
 {
-    $exitCode = proc_close($rules['process']);
+    fwrite(STDOUT, "\nChecking the code rules on the changed files:\n");
 
-    fwrite(STDOUT, "\nArchitecture rules on the changed files:\n".file_get_contents($rules['output']));
+    $filter = '/test_the_changed_files_keep_every_rule'.changedProofsOf($files).'/';
 
-    @unlink($rules['output']);
-
-    return $exitCode;
+    return (int) run(
+        ['php', 'vendor/bin/phpunit', "--filter={$filter}", 'tests/Architecture/ArchitectureTest.php'],
+        $environment,
+        $root,
+        false,
+    );
 }
 
 /**
