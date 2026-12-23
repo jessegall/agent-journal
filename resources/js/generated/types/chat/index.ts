@@ -948,6 +948,7 @@ readonly output: string | null,
 readonly refusal: string | null,
 readonly contextMenu: MenuReferenceData | null,
 readonly isOutputLeftOut: boolean,
+readonly processLabel: string | null,
 };
 export type ChatTerminalPage = {
 items: ChatTerminalLineData[],

@@ -29,6 +29,7 @@ const line: ChatTerminalLineData = {
     refusal: null,
     contextMenu: null,
     isOutputLeftOut: true,
+    processLabel: null,
 };
 
 const PRINTED: SubagentCallData = {
@@ -53,6 +54,13 @@ async function answer(outputs: SubagentCallData[]): Promise<void> {
 
 describe("ChatTerminalLine", () => {
     beforeEach(() => reload.mockReset());
+
+    it("shows a background process number beside its command", () => {
+        const view = shownLine(false, { processLabel: "Process 12" });
+
+        expect(view.text()).toContain("Process 12");
+        expect(view.get("[data-chat-terminal-text]").text()).toBe("ls src");
+    });
 
     it("reads what the command printed when it opens, and only once", async () => {
         const view = shownLine(false);

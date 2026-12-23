@@ -94,12 +94,17 @@ final class CommandCardData extends RecordCardData
     {
         $isRunning = $process->status->is(ProcessStatus::Running);
 
-        return match ($process->type) {
+        $type = match ($process->type) {
             ProcessType::Test => $isRunning ? __('chat.command_card.testing') : __('chat.command_card.test'),
             ProcessType::Build => $isRunning ? __('chat.command_card.building') : __('chat.command_card.build'),
             ProcessType::Server => __('chat.command_card.server'),
             ProcessType::Command => __('chat.command_card.label'),
         };
+
+        return $process->number->map(static fn (int $number): string => __('chat.command_card.numbered_label', [
+            'type' => $type,
+            'number' => $number,
+        ]))->getOrElse($type);
     }
 
     /**
