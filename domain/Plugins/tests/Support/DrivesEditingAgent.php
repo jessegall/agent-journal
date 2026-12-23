@@ -74,7 +74,7 @@ trait DrivesEditingAgent
         $this->app->instance(WorkingProjectReader::class, $working);
 
         $runs = $this->createStub(DriverRunStore::class);
-        $runs->method('fileChangesOf')->willReturnCallback($this->recordedChanges(...));
+        $runs->method('fileChangesOfRun')->willReturnCallback($this->recordedChanges(...));
         $this->app->instance(DriverRunStore::class, $runs);
     }
 

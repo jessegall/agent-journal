@@ -6,6 +6,9 @@ namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Data\FileChangeEntryData;
+use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -14,8 +17,10 @@ use App\Engine\Options\Some;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -235,6 +240,38 @@ final class DriverRunStoreTest extends EngineTestCase
         $call = new HookCall($event, $payload, ToolType::Read, toolName: new Some('Read'), shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+    }
+
+    public function test_the_changes_of_one_run_are_read_without_those_of_the_runs_before_it(): void
+    {
+        $this->changeFile($this->startRun('chat', 'first'), 'first.md');
+        $newest = $this->startRun('chat', 'second');
+        $this->changeFile($newest, 'second.md');
+
+        DB::enableQueryLog();
+
+        $paths = array_column($this->runs()->fileChangesOfRun($newest), 'path');
+        $queries = array_column(DB::getQueryLog(), 'query');
+        $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, 'driver_run_file_changes'));
+
+        $this->assertSame(['second.md'], $paths);
+        $this->assertCount(1, $reads);
+        $this->assertSame([], $this->runs()->fileChangesOfRun('gone'));
+    }
+
+    /**
+     * Records that the run changed the file.
+     */
+    private function changeFile(string $runId, string $path): void
+    {
+        $entry = FileChangeEntryData::from([
+            'type' => FileChangeEntryData::ADDED,
+            'text' => 'new line',
+        ]);
+
+        $change = new FileChangeData($path, FileChangeType::Update, 1, 0, [$entry]);
+
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
     }
 
     /**

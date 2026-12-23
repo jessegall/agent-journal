@@ -97,6 +97,14 @@ interface DriverRunStore
     public function fileChangesOf(string $subject): array;
 
     /**
+     * The files the run changed, the newest first; none for a run that is gone.
+     *
+     * @param  string  $runId
+     * @return list<DriverRunFileChangeResource>
+     */
+    public function fileChangesOfRun(string $runId): array;
+
+    /**
      * One file change among the newest of the subject's runs; none for one that is not among them.
      *
      * @param  string  $subject
