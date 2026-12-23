@@ -15,6 +15,7 @@ use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
@@ -42,12 +43,7 @@ final class ReplyToNoticeTest extends EngineTestCase
 
         $user = $this->actor();
 
-        $agent = $this->dispatch(
-            new CreateAgentCommand(
-                $this->accountId(),
-                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
-            ),
-        );
+        $agent = $this->claudeAgent();
 
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
 
@@ -89,7 +85,7 @@ final class ReplyToNoticeTest extends EngineTestCase
         $this->app->instance(DriverLauncher::class, RecordedDriver::fromFile($recording));
 
         $user = $this->actor();
-        $agent = $this->agentActor();
+        $agent = $this->claudeAgent();
         $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
 
         Event::listen(DriverRunStarted::class, function () use ($agent): void {
@@ -104,5 +100,18 @@ final class ReplyToNoticeTest extends EngineTestCase
         $this->assertSame([], $this->messagesIn($inbox->id));
         $this->assertDatabaseCount('driver_runs', 1);
         $this->assertDatabaseMissing('driver_runs', ['is_ended' => false]);
+    }
+
+    /**
+     * The agent the recorded driver was started for.
+     */
+    private function claudeAgent(): AgentResource
+    {
+        return $this->dispatch(
+            new CreateAgentCommand(
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
+        );
     }
 }

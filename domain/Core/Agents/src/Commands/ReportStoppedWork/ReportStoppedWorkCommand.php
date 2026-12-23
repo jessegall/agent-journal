@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Commands\ReportStoppedWork;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\InternalCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
@@ -16,6 +17,7 @@ use Domain\Core\Agents\Resources\AgentAssignmentResource;
  *
  * @extends Command<AgentAssignmentResource>
  */
+#[Atomic]
 #[InternalCommand]
 final readonly class ReportStoppedWorkCommand extends Command
 {

@@ -12,10 +12,12 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Dto\HookRequest;
+use App\Engine\Sessions\HookReceiptLog;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -72,5 +74,27 @@ final class ReceiveHookCallTest extends EngineTestCase
         $this->assertSame($first->decision, $again->decision);
         $this->assertTrue($again->context->isSameAs($first->context));
         $this->assertDatabaseCount('driver_run_hook_calls', 1);
+    }
+
+    public function test_an_answer_no_hook_asks_for_any_more_is_let_go_after_a_day(): void
+    {
+        $this->actor();
+
+        $actorId = $this->agentActor()->actorId();
+        $run = $this->dispatch(
+            new CreateDriverRunCommand($actorId, 'chat', DriverRun::hashOf('a-token'), StreamJsonDriver::class),
+        );
+
+        foreach (['yesterday', 'today'] as $key) {
+            $call = HookCall::ofHookType(HookType::PromptSubmitted);
+
+            $this->dispatch(new ReceiveHookCallCommand($run->id, $call, new Some(HookRequest::of($key, 'the prompt'))));
+
+            $this->travel(13)->hours();
+        }
+
+        $this->app->make(HookReceiptLog::class)->deleteOld();
+
+        $this->assertSame(['today'], DB::table('hook_receipts')->pluck('request_key')->all());
     }
 }

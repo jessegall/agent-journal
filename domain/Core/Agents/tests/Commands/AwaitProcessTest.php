@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Enums\AwaitOutcome;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
@@ -48,7 +49,7 @@ final class AwaitProcessTest extends EngineTestCase
             && $started->inboxId->get() === self::INBOX_ID);
     }
 
-    public function test_a_process_that_ended_is_refused(): void
+    public function test_a_process_that_ended_is_not_waited_for(): void
     {
         Queue::fake([ReplyToNotice::class]);
 
@@ -59,9 +60,12 @@ final class AwaitProcessTest extends EngineTestCase
 
         $this->finishProcess($processId, 0);
 
-        $this->expectExceptionObject(AgentRefused::processNotRunning($processId));
+        $this->recordEvents();
 
-        $this->asActor($agent, fn () => $this->dispatch(new AwaitProcessCommand($processId)));
+        $outcome = $this->asActor($agent, fn (): AwaitOutcome => $this->dispatch(new AwaitProcessCommand($processId)));
+
+        $this->assertSame(AwaitOutcome::Ended, $outcome);
+        $this->assertNotRaised(AgentWaitStarted::class);
     }
 
     public function test_a_process_nobody_started_is_refused(): void

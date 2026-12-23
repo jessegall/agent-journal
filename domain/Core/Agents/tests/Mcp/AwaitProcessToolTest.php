@@ -8,9 +8,11 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
@@ -47,6 +49,8 @@ final class AwaitProcessToolTest extends EngineTestCase
 
     public function test_a_process_that_ended_already_is_not_waited_for(): void
     {
+        Queue::fake([ReplyToNotice::class]);
+
         $this->actor();
 
         $agent = $this->agentActor();

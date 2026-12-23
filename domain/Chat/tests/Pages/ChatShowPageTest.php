@@ -295,7 +295,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->finishProcess($processId, 0);
 
-        $call = HookCall::ofHookType(HookType::SessionStarted);
+        $call = HookCall::ofHookType(HookType::PromptSubmitted);
 
         $this->dispatch(new ListenHookCommand($participant->actorId(), $call));
 

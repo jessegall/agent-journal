@@ -154,6 +154,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
         $launcher->shouldReceive('outputOf')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnTrue();
+        $launcher->shouldReceive('stop')->andReturnTrue();
 
         $agent = $this->agentActor();
 

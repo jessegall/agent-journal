@@ -11,6 +11,7 @@ use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -282,9 +283,8 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $receipt = $this->dispatchedBy($parent);
         $start = $this->startsOf($parent)[0];
         $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
-        $ended = new HookCall('Stop', ['last_assistant_message' => 'The plan is fine.'], ToolType::Other);
 
-        $this->dispatch(new ListenHookCommand($child, $ended));
+        $this->closeWith($child, 'The plan is fine.');
 
         $this->withToken($start->token)
             ->post('/terminal/sessions/end', ['failure' => 'Lost the connection.'])
@@ -298,9 +298,8 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $receipt = $this->dispatchedBy($this->startedParent());
         $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
         $work = AgentAssignment::query()->where('inbox_id', $receipt->inboxId)->sole();
-        $ended = new HookCall('Stop', ['last_assistant_message' => 'The plan is fine.'], ToolType::Other);
 
-        $this->dispatch(new ListenHookCommand($child, $ended));
+        $this->closeWith($child, 'The plan is fine.');
 
         $answer = $this->domain(InboxesApi::class)
             ->findMessages(MessageFilters::inInbox($receipt->inboxId)->withQuoteAndFiles()->last(1))
@@ -499,6 +498,23 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $receipt = $this->dispatchedBy($parent);
 
         $this->assertSame($login, Agent::query()->findOrFail($receipt->agentId)->account_id);
+    }
+
+    /**
+     * Lets the subagent read its overview and its brief, and end its turn with the words.
+     */
+    private function closeWith(string $childId, string $words): void
+    {
+        $child = $this->domain(ActorResolver::class)->actorOf($childId);
+        $work = AgentAssignment::query()->where('child_actor_id', $childId)->sole();
+
+        $this->readOverviewAs($child);
+        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->read($work->inbox_id, [$work->message_id => 1]));
+
+        $ended = new HookCall('Stop', ['last_assistant_message' => $words], ToolType::Other);
+        $response = $this->dispatch(new ListenHookCommand($childId, $ended));
+
+        $this->assertSame(HookDecision::Neutral, $response->decision, $response->reason->getOrElse(''));
     }
 
     /**
