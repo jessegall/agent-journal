@@ -66,7 +66,7 @@ final class EndpointSyntax
         $named = array_find($arguments, static fn (Arg $argument): bool => $argument->name?->toString() === $name);
         $positional = $arguments[$position] ?? null;
 
-        return Option::fromValue($named?->value ?? ($positional?->name === null ? $positional?->value : null));
+        return Option::fromValue($named->value ?? ($positional?->name === null ? ($positional->value ?? null) : null));
     }
 
     /**
@@ -154,7 +154,7 @@ final class EndpointSyntax
         $verbs = [];
 
         foreach ($argument->items as $item) {
-            if ($item?->value instanceof String_) {
+            if ($item->value instanceof String_) {
                 $verbs[] = strtolower($item->value->value);
             }
         }

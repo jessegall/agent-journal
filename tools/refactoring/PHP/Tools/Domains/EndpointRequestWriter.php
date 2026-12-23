@@ -327,7 +327,7 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         $method = $endpoint->class->getMethod($endpoint->method);
         $requests = [];
 
-        foreach ($method?->params ?? [] as $parameter) {
+        foreach ($method->params ?? [] as $parameter) {
             if (! $parameter->type instanceof Name) {
                 continue;
             }
