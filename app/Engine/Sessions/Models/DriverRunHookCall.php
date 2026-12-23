@@ -56,7 +56,7 @@ use Override;
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
- * @method static \App\Engine\Domains\ModelQuery<static> bySubagents()
+ * @method static \App\Engine\Domains\ModelQuery<static> byAnySubagent()
  * @method static \App\Engine\Domains\ModelQuery<static> forJournalTool(string $toolName)
  * @method static \App\Engine\Domains\ModelQuery<static> forToolTypes(list<\App\Engine\Drivers\Enums\ToolType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> mentioning(string $recordId)
@@ -672,7 +672,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function bySubagents(Builder $query): void
+    protected function byAnySubagent(Builder $query): void
     {
         $query->whereNotNull('native_subagent_key');
     }
@@ -688,7 +688,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     #[Scope]
     protected function unfollowedShellsOfSubagents(Builder $query, Carbon $from, Carbon $until): void
     {
-        $query->bySubagents()
+        $query->byAnySubagent()
             ->where('tool_type', ToolType::Shell)
             ->where('event', HookType::ToolRequested->value)
             ->whereBetween('created_at', [$from, $until])
