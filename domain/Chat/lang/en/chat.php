@@ -520,6 +520,7 @@ return [
     'mark.start' => 'Started',
     'mark.started_chat' => 'Started a chat',
     'mark.stopped' => 'Stopped',
+    'mark.process_gone' => 'Command no longer kept',
     'mark.text' => 'This :type was deleted.',
 
     // ----------[ Mark Dialog ]----------

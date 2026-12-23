@@ -67,6 +67,7 @@ use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
 use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
+use App\Engine\Shell\Commands\PruneProcesses\PruneProcessesCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
@@ -239,6 +240,7 @@ final class CoreClassRegistry
         RecordToolRefusalCommand::class,
         FinishProcessCommand::class,
         MoveProcessToBackgroundCommand::class,
+        PruneProcessesCommand::class,
         CreateBackgroundProcessCommand::class,
         CreateSubagentProcessCommand::class,
         FillProcessLineCommand::class,

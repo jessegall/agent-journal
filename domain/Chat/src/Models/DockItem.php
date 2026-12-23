@@ -57,6 +57,7 @@ use Spatie\LaravelData\Optional;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> openIn(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> openOfAny(list<\App\Engine\Records\RecordReference> $records)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfRecord(\App\Engine\Records\RecordReference $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingInAny(list<string> $inboxIds)
@@ -437,6 +438,20 @@ final class DockItem extends RootModel implements Prunable
     protected function openOfRecord(Builder $query, RecordReference $record): void
     {
         $query->open()->where('record', $record->toText());
+    }
+
+    /**
+     * The open cards of any of the records, in every inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<RecordReference>  $records
+     */
+    #[Scope]
+    protected function openOfAny(Builder $query, array $records): void
+    {
+        $references = array_map(static fn (RecordReference $record): string => $record->toText(), $records);
+
+        $query->open()->whereIn('record', $references);
     }
 
     /**
