@@ -31,6 +31,7 @@ use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
+use Domain\Tasks\TasksDomain;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
@@ -462,6 +463,32 @@ final class DispatchAgentToolTest extends EngineTestCase
         ])->assertHasErrors(["Task {$task->number} is of Tester. You can read it; write to Tester to change it."]);
 
         $this->assertDatabaseCount('agents', 1);
+    }
+
+    public function test_without_tasks_a_subagent_starts_for_no_task(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+        $task = $this->taskOf($host, 'Fix the socket');
+
+        $arguments = [
+            'profile' => $this->readerProfile(),
+            'role' => 'Ada',
+            'work' => self::WORK,
+        ];
+
+        config(['journal.domains' => array_values(array_diff(config('journal.domains'), [TasksDomain::class]))]);
+
+        $this->restartDomains();
+
+        $this->dispatchAs($host, $runId, [...$arguments, 'task' => $task->id])
+            ->assertHasErrors([DelegationRefused::noTasks()->getMessage()]);
+
+        $this->assertDatabaseCount('agents', 1);
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
+
+        $this->assertDatabaseCount('agents', 2);
     }
 
     /**

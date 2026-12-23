@@ -53,11 +53,6 @@ final class ShellLineState extends ActorState
      */
     public const string TOOL_USES_BEFORE_CLASSIFYING = 'agents.tool_uses_before_classifying';
 
-    /**
-     * How the token of a secret starts, which only the journal's own wrapper fills in.
-     */
-    private const string SECRET_TOKEN_START = '[[secret:';
-
     public function __construct(
         private readonly LineWrapper $wrapper,
         private readonly ShellLineReader $reader,
@@ -107,7 +102,7 @@ final class ShellLineState extends ActorState
                 }
             }
 
-            foreach ($this->secretRefusalOf($call, $shell, $line) as $reason) {
+            foreach ($this->secretRefusalOf($call, $line) as $reason) {
                 yield StateResponse::deny($reason);
 
                 return;
@@ -177,13 +172,12 @@ final class ShellLineState extends ActorState
      * Why a line with the token of a secret must be refused: its program would get the token instead of the value.
      *
      * @param  HookCall  $call
-     * @param  ShellCall  $shell
      * @param  ShellLine  $line
      * @return Option<string>
      */
-    private function secretRefusalOf(HookCall $call, ShellCall $shell, ShellLine $line): Option
+    private function secretRefusalOf(HookCall $call, ShellLine $line): Option
     {
-        if (! str_contains($shell->command, self::SECRET_TOKEN_START)) {
+        if (! $this->wrapper->hasTokens($line)) {
             return new None();
         }
 
