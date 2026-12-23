@@ -20,7 +20,7 @@ final readonly class CreateSubagentProcessHandler extends CommandHandler
      */
     public function handle(CreateSubagentProcessCommand $command, DriverRun $run): void
     {
-        $hasProcess = Process::query()->withToolCall($run->id, $command->requestId)->exists();
+        $hasProcess = Process::query()->withToolCall($command->runId, $command->requestId)->exists();
 
         if ($hasProcess || $run->is_ended) {
             return;

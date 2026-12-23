@@ -112,7 +112,7 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         $wrappable = array_values($filtered);
         $segments = array_map($this->wrappedSegmentOf($line), $wrappable);
 
-        $secrets = $fillsSecrets ? self::secretWordsFor($line->source) : [self::LITERAL_VARIABLE.'=yes'];
+        $secrets = self::wordsFor($line->source, $fillsSecrets);
 
         return new WrappedLine($this->rewrite($line->source, $wrappable, $segments, $secrets), $segments);
     }
@@ -165,6 +165,22 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         }
 
         return $rewritten;
+    }
+
+    /**
+     * The words that say what the wrapper does with the tokens in the source: fill them in, or leave them as they are.
+     *
+     * @param  string  $source
+     * @param  bool  $fillsSecrets
+     * @return list<string>
+     */
+    private static function wordsFor(string $source, bool $fillsSecrets): array
+    {
+        if (! $fillsSecrets) {
+            return [self::LITERAL_VARIABLE.'=yes'];
+        }
+
+        return self::secretWordsFor($source);
     }
 
     /**

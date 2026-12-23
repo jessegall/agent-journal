@@ -19,7 +19,7 @@ final readonly class MainAgentReader
     public function __construct(private DriverRunStore $runs) {}
 
     /**
-     * The actor of the main agent above the actor, or its own when nobody started it; none for an actor that is no agent.
+     * The actor of the main agent above the actor, or itself when nobody started it; none when it is no agent.
      *
      * @param  string  $actorId
      * @return Option<string>
@@ -33,8 +33,8 @@ final readonly class MainAgentReader
     }
 
     /**
-     * The inbox in which the main agent gave out the work the agent waits for: that of its own run, that of the subagent
-     * of it above the agent, or else that of its newest run.
+     * The inbox in which the main agent gave out the work the agent waits for: that of its own run, that of its
+     * subagent above the agent, or else that of its newest run.
      *
      * @param  string  $mainActorId
      * @param  QueuedAgentData  $waiting
@@ -62,9 +62,9 @@ final readonly class MainAgentReader
     private function branchOf(string $mainActorId, string $actorId): Option
     {
         $main = Agent::query()->forActorId($mainActorId)->firstOrFail();
-        $itself = Agent::query()->forActorId($actorId)->where('parent_id', $main->id)->option();
+        $itself = Agent::query()->forActorId($actorId)->startedBy($main)->option();
 
-        return $itself->orElse(Agent::query()->above($actorId)->where('parent_id', $main->id)->option());
+        return $itself->orElse(Agent::query()->above($actorId)->startedBy($main)->option());
     }
 
     /**

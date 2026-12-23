@@ -18,7 +18,7 @@ final class NoticeProcessLineTest extends EngineTestCase
     use SeedsAssignments;
     use SeedsProcessLines;
 
-    public function test_the_main_agent_hears_who_waits_and_what_holds_the_places_without_the_output_of_other_chats(): void
+    public function test_the_main_agent_is_warned_of_the_line_without_the_output_of_other_chats(): void
     {
         [$parent, $child] = $this->assignedFamily();
         $stranger = $this->agentOn($this->codexAccount('Elsewhere'));

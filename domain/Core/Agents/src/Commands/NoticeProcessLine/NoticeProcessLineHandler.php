@@ -18,7 +18,7 @@ final readonly class NoticeProcessLineHandler extends CommandHandler
     public function __construct(private MainAgentReader $mainAgents, private ProcessLinePrompt $prompts) {}
 
     /**
-     * Raises the line of each chat of which two agents or more wait; two unrelated chats each hear of their own.
+     * Raises the line of each chat of which two agents or more wait; two unrelated chats each get their own.
      *
      * @param  NoticeProcessLineCommand  $command
      * @return Generator<mixed, AgentsWaitedInLine>

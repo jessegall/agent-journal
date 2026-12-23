@@ -743,14 +743,14 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The request for a shell command a native child of the run made under the id; none for a request of the agent itself.
+     * The request for a shell command a native child made under the id; none for a request of the agent itself.
      *
      * @param  string  $requestId
      * @return Option<DriverRunHookCall>
      */
     public function shellRequestOfSubagent(string $requestId): Option
     {
-        return $this->hookCalls()->whereKey($requestId)->whereNotNull('native_subagent_key')->option()
+        return $this->hookCalls()->whereKey($requestId)->ofAnySubagent()->option()
             ->filter(static fn (DriverRunHookCall $request): bool => $request->shellCommand()->isDefined());
     }
 

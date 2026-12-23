@@ -51,8 +51,8 @@ final readonly class RecordShellCall
             $this->finishBackground($call->runId, $end);
         }
 
-        foreach ($call->stoppedTaskId as $taskId) {
-            $this->stopAll(Process::query()->movedToBackgroundAs($call->runId, $taskId));
+        foreach ($call->stoppedBackgroundId as $backgroundId) {
+            $this->stopAll(Process::query()->movedToBackgroundAs($call->runId, $backgroundId));
         }
 
         foreach ($call->shell as $shell) {

@@ -107,10 +107,10 @@ final class OpenSecretControllerTest extends EngineTestCase
             StreamJsonDriver::class,
         ));
 
-        $own = $this->segmentOf($agent, isOfSubagent: false);
+        $ofAgent = $this->segmentOf($agent, isOfSubagent: false);
         $native = $this->segmentOf($agent, isOfSubagent: true);
 
-        $this->open($secret->id, $own)->assertOk();
+        $this->open($secret->id, $ofAgent)->assertOk();
         $this->open($secret->id, $native)->assertNotFound();
     }
 

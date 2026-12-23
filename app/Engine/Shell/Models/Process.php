@@ -83,6 +83,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
@@ -176,7 +177,7 @@ final class Process extends RootModel
         $process = new self();
 
         $process->tool_call_id = $request->id;
-        $process->command = $request->shellCommand()->getOrElse('');
+        $process->command = $request->shellCommand()->get();
         $process->name = self::nameOf($process->command);
         $process->native_subagent_key = $request->native_subagent_key;
         $process->started_at = $request->created_at;
@@ -802,21 +803,21 @@ final class Process extends RootModel
      *
      * @param  Builder<self>  $query
      * @param  string  $runId
-     * @param  string  $taskId
+     * @param  string  $backgroundId
      */
     #[Scope]
-    protected function movedToBackgroundAs(Builder $query, string $runId, string $taskId): void
+    protected function movedToBackgroundAs(Builder $query, string $runId, string $backgroundId): void
     {
-        $moves = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId))
+        $calls = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId));
+
+        $moves = $calls->clone()
             ->toolFinishesNewestFirst()
             ->forToolTypes([ToolType::Shell])
-            ->mentioning($taskId)
+            ->mentioning($backgroundId)
             ->reorder()
             ->select('driver_call_id');
 
-        $requests = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId))
-            ->whereIn('driver_call_id', $moves)
-            ->select('id');
+        $requests = $calls->whereIn('driver_call_id', $moves)->select('id');
 
         $query->runningInBackground()->where('run_id', $runId)->whereIn('tool_call_id', $requests);
     }
@@ -872,6 +873,17 @@ final class Process extends RootModel
     protected function queuedInBackground(Builder $query): void
     {
         $query->where('status', ProcessStatus::Queued);
+    }
+
+    /**
+     * Gives the processes that wait for a running slot in the order of the line, each with its run.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inLineWithRuns(Builder $query): void
+    {
+        $query->queuedInBackground()->with('run')->oldest('queue_order');
     }
 
     /**

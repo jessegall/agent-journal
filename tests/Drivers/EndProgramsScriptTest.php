@@ -161,18 +161,18 @@ final class EndProgramsScriptTest extends EngineTestCase
         $newerId = (string) Str::ulid();
         $newer = $this->leaveRunning("journal-command-executor {$newerId} sleep 63");
         $mention = $this->start(['sh', '-c', "sleep 60; : JOURNAL_SEGMENT={$this->segmentId}"]);
-        $newerProgram = array_last($this->programsUnder($newer, 1));
+        $newerCommand = array_last($this->programsUnder($newer, 1));
 
         $this->assertTrue(self::runs($left));
         $this->assertTrue($this->stopSegment($this->segmentId)->successful());
 
         $this->assertFalse(self::runs($left));
-        $this->assertTrue(self::runs($newerProgram));
+        $this->assertTrue(self::runs($newerCommand));
         $this->assertTrue($mention->running());
 
         $mention->signal(SIGKILL);
         $this->assertTrue($this->stopSegment($newerId)->successful());
-        $this->assertFalse(self::runs($newerProgram));
+        $this->assertFalse(self::runs($newerCommand));
     }
 
     public function test_nothing_a_command_left_ends_while_an_agent_it_started_works(): void
@@ -197,15 +197,15 @@ final class EndProgramsScriptTest extends EngineTestCase
     /**
      * Stops the part, which has to leave the programs running, and ends them after.
      *
-     * @param  list<int>  $programs
+     * @param  list<int>  $commands
      */
-    private function assertNothingEnds(array $programs): void
+    private function assertNothingEnds(array $commands): void
     {
         $this->assertTrue($this->stopSegment($this->segmentId)->successful());
-        $this->assertSame($programs, array_values(array_filter($programs, self::runs(...))));
+        $this->assertSame($commands, array_values(array_filter($commands, self::runs(...))));
 
-        foreach ($programs as $program) {
-            posix_kill($program, SIGKILL);
+        foreach ($commands as $command) {
+            posix_kill($command, SIGKILL);
         }
     }
 

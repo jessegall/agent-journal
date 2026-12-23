@@ -42,13 +42,13 @@ final readonly class MeasureProcessLineHandler extends CommandHandler
     }
 
     /**
-     * Each agent that waits, once, since the oldest process it still has in line; a native child is an agent of its own.
+     * Each agent that waits, once, since its oldest process still in line; a native child is an agent of its own.
      *
      * @return list<QueuedAgentData>
      */
     private function waitingAgents(): array
     {
-        return Process::query()->queuedInBackground()->with('run')->oldest('queue_order')->get()
+        return Process::query()->inLineWithRuns()->get()
             ->unique(static fn (Process $process): string => $process->waitingAgentKey())
             ->map(static fn (Process $process): QueuedAgentData => QueuedAgentData::from([
                 'actorId' => $process->actor_id,

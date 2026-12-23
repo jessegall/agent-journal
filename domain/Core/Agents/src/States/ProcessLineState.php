@@ -52,8 +52,6 @@ final class ProcessLineState extends ActorState
         return CarbonImmutable::now()->isAfter($goneAt);
     }
 
-    // ----------[ Events ]----------
-
     /**
      * Warns the agent once its agents waited long enough together, and starts it for that when it is idle.
      *

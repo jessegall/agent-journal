@@ -142,7 +142,6 @@ final class HookProtocolTest extends EngineTestCase
             HookDecision::Neutral,
             None::create(),
             Some::create(self::SAMPLE_WRAPPED_LS),
-            None::create(),
         ));
 
         $this->assertSame([

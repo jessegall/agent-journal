@@ -122,7 +122,7 @@ final class ShellLineState extends ActorState
             }
 
             if ($isRewritten) {
-                yield from $this->wrapped($shell, $line, $call->workingFolder());
+                yield from $this->wrapped($shell, $line, folder: $call->workingFolder());
             }
 
             yield from $this->unclassifiedCommandsOf($line);
@@ -186,7 +186,7 @@ final class ShellLineState extends ActorState
     private function wrappedForSubagent(HookCall $call, ShellCall $shell, ShellLine $line): Generator
     {
         if ($call->isUnrestricted() && $this->runsRewrittenShellLines()) {
-            yield from $this->wrapped($shell, $line, $call->workingFolder(), isOfSubagent: true);
+            yield from $this->wrapped($shell, $line, isOfSubagent: true, folder: $call->workingFolder());
         }
     }
 
@@ -196,15 +196,15 @@ final class ShellLineState extends ActorState
      *
      * @param  ShellCall  $shell
      * @param  ShellLine  $line
-     * @param  Option<string>  $folder
      * @param  bool  $isOfSubagent  whether a native child of the agent runs the line
+     * @param  Option<string>  $folder
      * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand>
      */
     private function wrapped(
         ShellCall $shell,
         ShellLine $line,
-        Option $folder = new None(),
         bool $isOfSubagent = false,
+        Option $folder = new None(),
     ): Generator {
         $wrapped = $this->wrapper->wrap($line, fillsSecrets: ! $isOfSubagent);
         $segments = [];

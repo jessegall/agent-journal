@@ -59,6 +59,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofAnySubagent()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
  * @method static \App\Engine\Domains\ModelQuery<static> requestedSince(\Illuminate\Support\Carbon $time)
@@ -143,7 +144,7 @@ final class DriverRunHookCall extends ChildModel
             subagentMessage: $run->subagentMessageOf($call->payload),
             isMovedToBackground: $call->isMovedToBackground(),
             backgroundEnds: $call->backgroundEnds(),
-            stoppedTaskId: $call->stoppedTaskId(),
+            stoppedBackgroundId: $call->stoppedBackgroundId(),
             changesWhatShows: self::changesWhatShows($call),
         ));
 
@@ -565,6 +566,17 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
+     * Limits the query to the calls of native children.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ofAnySubagent(Builder $query): void
+    {
+        $query->whereNotNull('native_subagent_key');
+    }
+
+    /**
      * Limits the query to the requests of native children for a shell command in the period, whose command still runs and
      * has no process.
      *
@@ -575,7 +587,7 @@ final class DriverRunHookCall extends ChildModel
     #[Scope]
     protected function unfollowedShellsOfSubagents(Builder $query, Carbon $from, Carbon $until): void
     {
-        $query->whereNotNull('native_subagent_key')
+        $query->ofAnySubagent()
             ->where('tool_type', ToolType::Shell)
             ->where('event', HookType::ToolRequested->value)
             ->whereBetween('created_at', [$from, $until])

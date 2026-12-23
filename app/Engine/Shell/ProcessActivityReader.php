@@ -54,8 +54,8 @@ final readonly class ProcessActivityReader
             ->outputOf($process->actor_id, $process->id)
             ->map(static fn (string $output): array => preg_split('/\R/', trim($output)) ?: [])
             ->map(static fn (array $lines): string => trim((string) array_last($lines)))
-            ->filter(static fn (string $line): bool => $line !== '')
-            ->map(static fn (string $line): string => mb_strimwidth($line, 0, self::LINE_CHARACTERS_LIMIT, '…'));
+            ->filter(filled(...))
+            ->map(mb_strimwidth(?, 0, self::LINE_CHARACTERS_LIMIT, '…'));
     }
 
     /**

@@ -46,11 +46,11 @@ final class CreateSubagentProcessTest extends EngineTestCase
     public function test_a_request_of_the_agent_itself_or_of_a_run_that_ended_gets_none(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;
-        $own = $this->recordShellHook($runId, 'PreToolUse', ['tool_use_id' => 'own'], 'npm ci');
+        $agentRequestId = $this->recordShellHook($runId, 'PreToolUse', ['tool_use_id' => 'own'], 'npm ci');
         $requestId = $this->requestShellOfSubagent($runId);
         $before = Process::query()->count();
 
-        $this->dispatch(new CreateSubagentProcessCommand($runId, $own));
+        $this->dispatch(new CreateSubagentProcessCommand($runId, $agentRequestId));
         $this->dispatch(new EndDriverRunCommand($runId));
         $this->dispatch(new CreateSubagentProcessCommand($runId, $requestId));
 

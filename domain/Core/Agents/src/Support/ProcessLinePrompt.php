@@ -33,10 +33,7 @@ final readonly class ProcessLinePrompt
             'agents' => implode(', ', array_map($this->waitPromptOf(...), $waiting)),
         ]);
 
-        $holders = array_map(
-            fn (RunningProcessData $process): string => $this->holderPromptOf($mainActorId, $process),
-            $running,
-        );
+        $holders = array_map($this->holderPromptOf($mainActorId, ?), $running);
 
         return implode("\n", [$warning, ...$holders, __('agents.prompts.process_line.choices')]);
     }
@@ -58,7 +55,7 @@ final readonly class ProcessLinePrompt
     private function nameOf(QueuedAgentData $waiting): string
     {
         return $waiting->nativeSubagentKey
-            ->flatMap(static fn (string $key): Option => self::nativeChildNameOf($waiting->actorId, $key))
+            ->flatMap(self::nativeChildNameOf($waiting->actorId, ?))
             ->getOrElse($this->names->nameOf($waiting->actorId));
     }
 

@@ -112,7 +112,7 @@ final readonly class HookCall
     /**
      * The keys in their input of the driver's id of that command.
      */
-    private const array STOPPED_TASK_FIELDS = ['task_id', 'shell_id'];
+    private const array STOPPED_ID_FIELDS = ['task_id', 'shell_id'];
 
     /**
      * The payload key and the value of a driver that runs every tool without the user's permission.
@@ -304,18 +304,27 @@ final readonly class HookCall
      *
      * @return Option<string>
      */
-    public function stoppedTaskId(): Option
+    public function stoppedBackgroundId(): Option
     {
-        $isStopTool = $this->toolName->filter(static fn (string $name): bool => in_array($name, self::STOP_TOOLS, true));
-
-        if ($isStopTool->isEmpty() || $this->isFailedTool || ! $this->isOf(HookType::ToolFinished)) {
+        if (! $this->isFinishedStop()) {
             return new None();
         }
 
-        $input = Arr::only((array) ($this->payload['tool_input'] ?? []), self::STOPPED_TASK_FIELDS);
-        $taskId = array_first($input);
+        $input = Arr::only((array) ($this->payload['tool_input'] ?? []), self::STOPPED_ID_FIELDS);
+        $stoppedId = array_first($input);
 
-        return Option::fromValue($taskId)->filter(static fn (mixed $id): bool => is_string($id) && ctype_alnum($id));
+        return Option::fromValue($stoppedId)
+            ->filter(static fn (mixed $id): bool => is_string($id) && ctype_alnum($id));
+    }
+
+    /**
+     * Whether the agent stopped background work with the tool, and the tool did it.
+     */
+    private function isFinishedStop(): bool
+    {
+        $isStopTool = $this->toolName->filter(in_array(?, self::STOP_TOOLS, true))->isDefined();
+
+        return $isStopTool && ! $this->isFailedTool && $this->isOf(HookType::ToolFinished);
     }
 
     /**
