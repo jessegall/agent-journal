@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Mcp;
 
 use App\Engine\Bus\Command;
+use App\Engine\Options\Option;
 use App\Mcp\CommandTool;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
@@ -27,7 +28,7 @@ abstract class AutomationCommandTool extends CommandTool
 
         $request->validate(['version' => ['required', 'integer:strict', 'min:1']]);
 
-        $home = $this->access->home();
+        $home = $this->access->home(Option::fromValue($request->string('chat')->toString()));
         $command = parent::commandFor($request);
 
         if (! $command instanceof UpdateAutomationCommand

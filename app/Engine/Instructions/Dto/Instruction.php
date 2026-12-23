@@ -87,6 +87,14 @@ final class Instruction extends JournalDto
     }
 
     /**
+     * Whether the journal or a domain ships the piece.
+     */
+    public function isShipped(): bool
+    {
+        return $this->section->value <= InstructionSection::Domain->value;
+    }
+
+    /**
      * The text without the title it begins with; the whole text when it begins with none.
      */
     public function textUnderTitle(): string

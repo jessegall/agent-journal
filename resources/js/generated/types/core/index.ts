@@ -409,6 +409,7 @@ export type CreateBackgroundProcessData = {
 readonly name: string,
 readonly command: string,
 readonly type: ProcessType,
+readonly isShort: boolean,
 };
 export type CreateDomainSwitchData = {
 readonly domain: string,
@@ -1558,6 +1559,7 @@ readonly isCounted: boolean,
 readonly isInSidebar: boolean,
 readonly icon: Icon,
 readonly url: string,
+readonly entryUrl: string,
 readonly group: string,
 };
 export type NavigationSection = 'main' | 'work' | 'knowledge' | 'projects';
@@ -2570,7 +2572,7 @@ readonly idleMinutes: number,
 export type StopProcessData = {
 readonly output: string | null,
 };
-export type StopReason = 'requested' | 'unanswered' | 'idle' | 'run-ended' | 'container-gone' | 'agent-deleted' | 'driver';
+export type StopReason = 'requested' | 'all-requested' | 'unanswered' | 'idle' | 'run-ended' | 'container-gone' | 'agent-deleted' | 'driver';
 export type StoredChoiceMenuActionData = {
 readonly name: string,
 readonly choice: string,

@@ -11,6 +11,46 @@ import documentsC2fd24 from './documents'
 import questions21d3d2 from './questions'
 import memoriesA341ad from './memories'
 /**
+* @see \Domain\Chat\Http\Controllers\OpenLastChatController::__invoke
+* @route '/last-chat'
+*/
+export const last = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: last.url(options),
+    method: 'get',
+})
+
+last.definition = {
+    methods: ["get","head"],
+    url: '/last-chat',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \Domain\Chat\Http\Controllers\OpenLastChatController::__invoke
+* @route '/last-chat'
+*/
+last.url = (options?: RouteQueryOptions) => {
+    return last.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Chat\Http\Controllers\OpenLastChatController::__invoke
+* @route '/last-chat'
+*/
+last.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: last.url(options),
+    method: 'get',
+})
+
+/**
+* @see \Domain\Chat\Http\Controllers\OpenLastChatController::__invoke
+* @route '/last-chat'
+*/
+last.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: last.url(options),
+    method: 'head',
+})
+
+/**
 * @see \Domain\Chat\Http\Controllers\CreateChatController::__invoke
 * @route '/chats'
 */
@@ -1513,6 +1553,7 @@ integrations.head = (args: { inbox: string | number } | [inbox: string | number 
 })
 
 const chats = {
+    last: Object.assign(last, last),
     store: Object.assign(store, store),
     cards: Object.assign(cards, cards),
     open: Object.assign(open, open),

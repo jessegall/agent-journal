@@ -140,11 +140,16 @@ final readonly class AgentCheckRunner implements CheckRunner
         $name = 'journal-check-'.Str::lower((string) Str::ulid());
         $folder = "{$this->sharedRoot}/{$name}";
 
+        if ($values !== [] && ! $this->files->isWritable($this->sharedRoot)) {
+            return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.secret_unsaved'));
+        }
+
         try {
-            $this->write($folder, $script, $values);
+            $this->writeSecrets($folder, $values);
 
             $image = $this->images->resolve($agent, $provider)->imageDigest;
-            $start = $this->startOf($agent, $image, $name, $folder);
+            $mounts = $values === [] ? [] : [Mount::readOnly($folder, CheckScript::FOLDER)];
+            $start = $this->startOf($agent, $image, $name, $script, $mounts);
             $result = $this->containers->answerOfStart($start, self::SECONDS + 10);
         } catch (StartNotReady) {
             return new CheckResultData(CheckStatus::Waiting);
@@ -166,19 +171,25 @@ final readonly class AgentCheckRunner implements CheckRunner
     }
 
     /**
-     * The container of the check: only its own files, the web and the open addresses.
+     * The container of the check: only its secrets, the web and the open addresses.
+     *
+     * @param  Actor  $agent
+     * @param  string  $image
+     * @param  string  $name
+     * @param  CheckScript  $script
+     * @param  list<Mount>  $mounts
+     * @return ContainerStart
      */
-    private function startOf(Actor $agent, string $image, string $name, string $folder): ContainerStart
+    private function startOf(Actor $agent, string $image, string $name, CheckScript $script, array $mounts): ContainerStart
     {
-        $file = CheckScript::FOLDER.'/run.sh';
-        $words = 'exec timeout --kill-after=2s '.self::SECONDS."s sh {$file} 2>&1";
+        $words = 'exec timeout --kill-after=2s '.self::SECONDS.'s sh -c "$0" 2>&1';
 
         $start = new ContainerStart(
             image: $image,
             name: $name,
-            command: ['sh', '-c', $words],
+            command: ['sh', '-c', $words, $script->source()],
             environment: new EnvironmentVariableBag()->with('HOME', '/tmp'),
-            mounts: [Mount::readOnly($folder, CheckScript::FOLDER)],
+            mounts: $mounts,
             workingFolder: new Some('/tmp'),
             limit: new Some(ContainerLimit::of(1, 1)),
         );
@@ -193,18 +204,15 @@ final readonly class AgentCheckRunner implements CheckRunner
     }
 
     /**
-     * Writes the script and the secrets it reads where only the journal and the container can read them.
+     * Writes the secrets the script reads where only the journal and the container can read them; nothing without one.
      *
      * @param  string  $folder
-     * @param  CheckScript  $script
      * @param  array<string, string>  $values
      */
-    private function write(string $folder, CheckScript $script, array $values): void
+    private function writeSecrets(string $folder, array $values): void
     {
-        $this->files->ensureDirectoryExists("{$folder}/secrets");
-        $this->files->put("{$folder}/run.sh", $script->source());
-
         foreach ($values as $id => $value) {
+            $this->files->ensureDirectoryExists("{$folder}/secrets");
             $this->files->put("{$folder}/secrets/{$id}", $value);
         }
     }
@@ -220,8 +228,20 @@ final readonly class AgentCheckRunner implements CheckRunner
     {
         $owner = new Some($this->ownerIdOf($actor));
 
-        return Option::fromValue($this->agents->findMany(AgentFilters::all()->only($target->id))->first())
+        return $this->agentNamed($target->id)
             ->filter(static fn (AgentContract $agent): bool => $agent->ownerActorId->isSameAs($owner));
+    }
+
+    /**
+     * The agent with the id, or with the id it goes by as a member of a chat.
+     *
+     * @param  string  $id
+     * @return Option<AgentContract>
+     */
+    private function agentNamed(string $id): Option
+    {
+        return Option::fromValue($this->agents->findMany(AgentFilters::all()->only($id))->first())
+            ->orElse(Option::fromValue($this->agents->findMany(AgentFilters::forActors($id))->first()));
     }
 
     /**

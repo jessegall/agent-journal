@@ -13,6 +13,8 @@ use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\FilePublisher;
 use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
+use App\Engine\Publishing\Dto\AgentFile as PublishedAgentFile;
+use App\Engine\Publishing\Dto\PublicationPath;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Enums\PublicationMode;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
@@ -41,7 +43,7 @@ final readonly class AgentFileInstaller
 
     /**
      * The folder with the files an agent that starts gets: those of now for one that has none yet, else its version in
-     * use, brought up to date while changes publish by themselves.
+     * use, brought up to date with the journal's own texts, and with all changes while they publish by themselves.
      */
     public function folderInUseOf(Actor $agent): string
     {
@@ -67,8 +69,7 @@ final readonly class AgentFileInstaller
     }
 
     /**
-     * Brings the files of an agent that started up to date, while changes publish by themselves; nothing for one without
-     * a version in use.
+     * Brings the files of an agent up to date, as at a start; nothing for one without a version in use.
      */
     public function update(Actor $agent): void
     {
@@ -88,18 +89,21 @@ final readonly class AgentFileInstaller
     }
 
     /**
-     * Installs the changes that were published by themselves while the agent did not run; nothing when there are none.
+     * Installs the changes that were published by themselves while the agent did not run, or only what an update of the
+     * journal ships while changes wait to be published; nothing when there are none, or while somebody writes.
      */
     private function updateVersion(Actor $agent, AgentPublication $inUse): void
     {
-        if (! $this->automatic->reachesStartingAgents()) {
+        if ($this->automatic->isOn() && ! $this->automatic->reachesStartingAgents()) {
             return;
         }
 
         $mode = PublicationMode::Automatically;
 
         try {
-            $files = $this->gatherer->filesFor(PublicationRequest::inMode($agent, $mode));
+            $files = $this->automatic->isOn()
+                ? $this->gatherer->filesFor(PublicationRequest::inMode($agent, $mode))
+                : $this->gatherer->filesAfterUpdate($agent, $this->filesInUseOf($inUse));
 
             if (! $inUse->isUsing(CreatePublicationVersionData::new($files)->digest())) {
                 $this->installFiles($agent, $inUse->requested_number, $mode, $files);
@@ -107,6 +111,27 @@ final readonly class AgentFileInstaller
         } catch (PublicationRefused|ErrorException $failure) {
             $this->recordFailure($agent->actorId(), $inUse->requested_number, $failure);
         }
+    }
+
+    /**
+     * The files of the publication's version in use, with their texts.
+     *
+     * @param  AgentPublication  $inUse
+     * @return list<AgentFile>
+     */
+    private function filesInUseOf(AgentPublication $inUse): array
+    {
+        $files = [];
+
+        foreach ($inUse->filesInUse() as $published) {
+            $path = PublicationPath::fromKey($published->destination);
+
+            foreach ($this->publisher->read($inUse->actor_id, $inUse->selected_digest->get(), $path->relative) as $text) {
+                $files[] = PublishedAgentFile::of($path, $text, PublicationMode::Automatically);
+            }
+        }
+
+        return $files;
     }
 
     /**

@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Publishing\Contracts\AgentFile;
 use App\Engine\Publishing\Contracts\AgentFileSource;
+use App\Engine\Publishing\Contracts\ShippedFileSource;
 use App\Engine\Publishing\Contracts\YieldingFileSource;
 use App\Engine\Publishing\Dto\PublicationRequest;
 use App\Engine\Publishing\Exceptions\PublicationRefused;
@@ -41,6 +43,25 @@ final readonly class AgentFileGatherer
         self::assertDestinationsUnique($files);
 
         return [...$files, ...self::unclaimed($yielding, $files)];
+    }
+
+    /**
+     * The files of the agent's version in use after an update of the journal: those that hold texts the journal ships with
+     * these as they are now, and the others as they are in use.
+     *
+     * @param  Actor  $agent
+     * @param  list<AgentFile>  $inUse
+     * @return list<AgentFile>
+     */
+    public function filesAfterUpdate(Actor $agent, array $inUse): array
+    {
+        $files = [];
+
+        foreach ($this->journal->extensions()->implementing(ShippedFileSource::class)->make() as $source) {
+            array_push($files, ...$source->filesAfterUpdate($agent));
+        }
+
+        return [...$files, ...self::unclaimed($inUse, $files)];
     }
 
     /**

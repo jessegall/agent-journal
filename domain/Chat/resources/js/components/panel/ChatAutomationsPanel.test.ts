@@ -102,6 +102,7 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
         approve: null,
         decline: null,
         recipient: null,
+        madeBy: null,
         check: null,
         ...values,
     };
@@ -161,6 +162,15 @@ it("opens a prefilled word trigger for its own chat and waits for Save", async (
         "/actions/CreateAutomationCommand",
         expect.objectContaining({ trigger: { type: "said", phrase: "Blocked", actorId: "u1" }, limit: "hourly" }),
     );
+});
+
+it("shows who made the automation in its details", async () => {
+    const shown = draw([automationOf({ madeBy: "Made by Bruno" })]);
+
+    expect(shown.find("[data-automation-maker]").exists()).toBe(false);
+    await shown.get('[data-automation="a1"] button').trigger("click");
+
+    expect(shown.get("[data-automation-maker]").text()).toBe("Made by Bruno");
 });
 
 it("makes a new automation from the time, the action and the name", async () => {
@@ -375,15 +385,17 @@ it("shows who may only read the chat no way to change anything", () => {
 it("shows the destination and posts a decision from the pending row", async () => {
     const approve = { label: "Approve", href: "/approve" } as NonNullable<ChatAutomationData["approve"]>;
     const decline = { label: "Decline", href: "/decline" } as NonNullable<ChatAutomationData["decline"]>;
-    const shown = draw([automationOf({
-        isOn: false,
-        status: "Needs you",
-        nextAt: null,
-        hasReview: true,
-        destination: { value: "c2", label: "Release team" },
-        approve,
-        decline,
-    })]);
+    const shown = draw([
+        automationOf({
+            isOn: false,
+            status: "Needs you",
+            nextAt: null,
+            hasReview: true,
+            destination: { value: "c2", label: "Release team" },
+            approve,
+            decline,
+        }),
+    ]);
 
     expect(shown.find("[data-automation-switch]").exists()).toBe(false);
     await shown.get("[aria-expanded]").trigger("click");

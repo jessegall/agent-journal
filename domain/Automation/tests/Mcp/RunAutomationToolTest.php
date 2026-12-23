@@ -71,4 +71,32 @@ final class RunAutomationToolTest extends EngineTestCase
 
         $this->assertDatabaseCount('automation_runs', 0);
     }
+
+    public function test_one_in_another_chat_runs_at_once_only_after_the_user_approved_it(): void
+    {
+        [$agent, , $user] = $this->workingHome();
+        $chat = $this->chatOf($user);
+        $automation = $this->createdIn($chat, $agent);
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $run = static fn (int $version) => JournalServer::tool(RunAutomationTool::class, [
+            'automation' => $automation->id,
+            'chat' => $chat,
+            'version' => $version,
+            'requestKey' => 'now',
+        ]);
+
+        $this->asActor($agent, static fn () => $run($automation->version)
+            ->assertHasErrors([__('automation.refused.decision_required')]));
+
+        $approved = $this->decided($automation, $user, true);
+
+        $this->asActor($agent, static fn () => $run($approved->version)->assertHasNoErrors());
+
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $chat,
+            'body' => 'Check the release.',
+        ]);
+    }
 }

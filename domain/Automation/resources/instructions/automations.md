@@ -10,12 +10,17 @@ To run when someone says a word or phrase in this chat, give the trigger type `s
 speaker's `actorId` when only that speaker should set it off. A run cannot set off its own rule.
 
 To run when a command first fails, set `trigger.type` to `check`, give a `command`, and name its project as
-`trigger.target` with a `project:` reference. To check something outside the folder of a project, such as a server over
-SSH, name an agent of your user as `agent:` instead: the command then runs as that agent would, on its image, with the
-addresses its profile may reach and the secrets it can use, each as its token in the command. Set `everyMinutes` to the interval or to 0 for manual checks.
-Use `{output}` in the action's text for the last 4,000 characters the command prints. The owner approves
-a check supplied by an agent. The check can trigger the action again after a pass.
+`trigger.target` with a `project:` reference. To check something outside the folder of a project, such as a server
+over SSH, name an agent of your user as `agent:` instead: the command then runs as that agent would, on its image,
+with the addresses its profile may reach and the secrets it can use, each as its token in the command. Set
+`everyMinutes` to the interval or to 0 for manual checks. Use `{output}` in the action's text for the last 4,000
+characters the command prints. The owner approves a check supplied by an agent. The check can trigger the action again
+after a pass.
 
 To send to another chat, give its inbox id under `action.input.to`. To wait for words in another chat, give its inbox
 id under `trigger.source`. The automation stays in this chat. Work beyond this chat shows Needs you until the user
 who owns the agent approves the current definition. A change to what it does, where, or how often asks again.
+
+To set one up in another chat of your user, give that inbox id as `chat` to any of these tools. The automation then
+stands, listens and sends in that chat, which shows who made it. It waits there until your user approves it, so say so.
+In a chat you are not in, you see only the automations you made.

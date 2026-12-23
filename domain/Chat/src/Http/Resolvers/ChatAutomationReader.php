@@ -86,7 +86,9 @@ final readonly class ChatAutomationReader
         $checks = $this->automations->checksFor($viewer, $checkIds);
         $places = $this->visiblePlacesOf($viewer, $automations);
         $actionActors = self::actionActors($automations, $actions);
-        $names = $this->names->namesOf([...$memberIds, ...self::speakersIn($automations), ...$actionActors]);
+        $makers = $automations->map(static fn (AutomationContract $one): string => $one->actorId)->values()->all();
+        $namedIds = [...$memberIds, ...self::speakersIn($automations), ...$actionActors, ...$makers];
+        $names = $this->names->namesOf($namedIds);
         $items = [];
         $eventChoices = [];
 
@@ -403,6 +405,13 @@ final readonly class ChatAutomationReader
             ->filter(static fn (ActionDescriptionData $one): bool => $one->namesRecipient)
             ->flatMap(static fn (): Option => Option::fromArraysValue($names, $automation->action->recipientId));
 
+        $madeBy = Option::when(
+            $automation->actorId !== $this->current->actor()->actorId(),
+            static fn (): string => __('automation.page.made_by', [
+                'name' => $names[$automation->actorId] ?? __('automation.page.unknown_maker'),
+            ]),
+        );
+
         $isOver = $automation->trigger->time()
             ->filter(static fn (TimeTriggerData $time): bool => ! $time->isRepeating() && $time->moment()->isPast())
             ->isDefined();
@@ -447,6 +456,7 @@ final readonly class ChatAutomationReader
             decline: $review->filter(static fn (ReachReview $one): bool => $one->mayDecline)
                 ->map(static fn (): PageActionData => self::decisionOf($automation, false)),
             recipient: $restricted ? new None() : $recipient,
+            madeBy: $madeBy,
             check: $restricted ? new None() : $check,
         );
     }

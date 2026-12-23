@@ -6,6 +6,8 @@ namespace Tests\Support;
 
 use App\Drivers\Claude\HookProtocol;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Str;
@@ -22,13 +24,21 @@ trait MovesCommandsToBackground
 
     /**
      * Records the run's shell command and its move to the background, and gives its process.
+     *
+     * @param  string  $runId
+     * @param  string  $command
+     * @param  string  $driverCallId
+     * @param  Option<string>  $purpose  what the agent said the command does
+     * @return Process
      */
     protected function moveCommandToBackground(
         string $runId,
         string $command = 'npm test',
         string $driverCallId = self::MOVED_CALL,
+        Option $purpose = new None(),
     ): Process {
-        $payload = ['tool_use_id' => $driverCallId];
+        $input = $purpose->map(static fn (string $words): array => ['description' => $words])->getOrElse([]);
+        $payload = ['tool_use_id' => $driverCallId, 'tool_input' => $input];
         $response = 'Command did not complete in time and was moved to the background (ID: b1).';
         $moved = [...$payload, 'tool_response' => $response];
         $requestId = $this->recordShellHook($runId, 'PreToolUse', $payload, $command);
@@ -104,7 +114,7 @@ trait MovesCommandsToBackground
             ...$payload,
             'hook_event_name' => $event,
             'tool_name' => 'Bash',
-            'tool_input' => ['command' => $command],
+            'tool_input' => [...$payload['tool_input'] ?? [], 'command' => $command],
         ]);
 
         $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));

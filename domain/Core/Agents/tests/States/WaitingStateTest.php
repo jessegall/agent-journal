@@ -14,10 +14,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Models\Process;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\States\WaitingState;
@@ -96,6 +98,34 @@ final class WaitingStateTest extends EngineTestCase
         $this->hookOf($agent, 'PostToolUse');
 
         $this->assertSame(0, $this->waitCountOf($agent));
+    }
+
+    public function test_a_stop_by_the_agent_itself_gives_a_notice_only_while_it_waits_for_that_process(): void
+    {
+        $agent = $this->agentActor();
+        $processId = $this->suiteOf($agent);
+        $buildId = $this->backgroundProcessOf($agent, self::INBOX_ID, 'the build', 'npm run build');
+
+        $this->waitFor($agent, $processId);
+        $this->asActor($agent, fn () => $this->dispatch(new StopProcessCommand($buildId)));
+
+        Queue::assertNotPushed(DeliverNotice::class);
+
+        $this->asActor($agent, fn () => $this->dispatch(new StopProcessCommand($processId)));
+
+        Queue::assertPushed(DeliverNotice::class, 1);
+    }
+
+    public function test_the_wait_ends_when_all_processes_of_the_agent_are_stopped(): void
+    {
+        $agent = $this->agentActor();
+
+        $this->waitFor($agent, $this->suiteOf($agent));
+        $this->asActor($agent, fn (): array => $this->dispatch(new StopAgentProcessesCommand($agent->id)));
+        $this->hookOf($agent, 'PostToolUse');
+
+        $this->assertSame(0, $this->waitCountOf($agent));
+        Queue::assertNotPushed(DeliverNotice::class);
     }
 
     public function test_the_wait_ends_when_the_news_of_the_end_never_came(): void

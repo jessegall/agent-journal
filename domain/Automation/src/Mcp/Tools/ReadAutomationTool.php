@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Mcp\Tools;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
@@ -30,14 +31,21 @@ final class ReadAutomationTool extends JournalTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return ['automation' => AutomationToolFields::target($schema)];
+        return [
+            'automation' => AutomationToolFields::target($schema),
+            'chat' => AutomationToolFields::chat($schema),
+        ];
     }
 
     /** The definition, available actions and latest outcome. */
-    public function handle(Request $request, RecordTypeRegistry $records, AutomationToolAccess $access): Response
-    {
+    public function handle(
+        Request $request,
+        RecordTypeRegistry $records,
+        AutomationToolAccess $access,
+        ActorNameReader $names,
+    ): Response {
         try {
-            $home = $access->readableHome();
+            $home = $access->readableHome(Option::fromValue($request->string('chat')->toString()));
             $id = $records->idOf(Automation::class, $request->string('automation')->toString());
             $automation = $access->automationIn($home, $id);
         } catch (RecordNamedByNumber|ModelNotFoundException) {
@@ -70,6 +78,10 @@ final class ReadAutomationTool extends JournalTool
             'version' => $automation->version,
             'status' => $automation->status->value,
             'place' => $automation->place,
+            'maker' => [
+                'id' => $automation->actor_id,
+                'name' => $names->nameOf($automation->actor_id),
+            ],
             'trigger' => $automation->trigger,
             'limit' => $automation->limit->value,
             'action' => self::actionOf($automation, $access),

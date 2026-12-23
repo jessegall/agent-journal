@@ -34,7 +34,7 @@ const itemClass = computed(() => [
 <template>
     <template v-if="item.url">
         <Link
-            :href="item.url"
+            :href="item.entryUrl"
             prefetch
             :cache-for="PREFETCHED_FOR"
             :title="isMini ? item.label : undefined"

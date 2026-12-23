@@ -13,6 +13,7 @@ use App\Engine\Shell\Resources\ProcessResource;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Number;
+use Illuminate\Support\Str;
 
 /**
  * One process as a reader sees it now: the process with the last lines it printed, when it started, when it last
@@ -21,15 +22,22 @@ use Illuminate\Support\Number;
 final readonly class ProcessObservation
 {
     /**
+     * The most characters of the command an agent gets.
+     */
+    private const int COMMAND_CHARACTERS_LIMIT = 160;
+
+    /**
      * @param  ProcessResource  $process
      * @param  string  $requestId
      * @param  int  $queuePosition
+     * @param  list<QueueSlotHolder>  $slotHolders  what runs while the process waits in the line; none for any other
      * @param  Option<string>  $stopperName  none for a process nobody asked to stop
      */
     public function __construct(
         public ProcessResource $process,
         public string $requestId,
         public int $queuePosition,
+        public array $slotHolders = [],
         public Option $stopperName = new None(),
     ) {}
 
@@ -50,18 +58,54 @@ final readonly class ProcessObservation
     }
 
     /**
-     * The process as an agent reads it, with how far it is at the time.
+     * The process as an agent reads it, with how far it is at the time and the first line of its command. One that waits
+     * in the line comes with what runs before it.
      *
      * @param  CarbonInterface  $now
      * @return array<string, mixed>
      */
     public function detailsAt(CarbonInterface $now): array
     {
-        return [
+        $details = [
             ...$this->process->toArray(),
+            'command' => $this->commandLine(),
             'status' => $this->stage()->value,
             'statusLabel' => $this->statusLabel($now),
         ];
+
+        if ($this->slotHolders === []) {
+            return $details;
+        }
+
+        return [
+            ...$details,
+            'runningNow' => $this->holderLabels(),
+        ];
+    }
+
+    /**
+     * The start of the first line of the command.
+     */
+    private function commandLine(): string
+    {
+        $command = trim($this->process->command);
+        $line = Str::before($command, "\n");
+
+        if ($line !== $command) {
+            $line = "{$line} …";
+        }
+
+        return mb_strimwidth($line, 0, self::COMMAND_CHARACTERS_LIMIT, '…');
+    }
+
+    /**
+     * What runs while the process waits, as an agent reads it.
+     *
+     * @return list<string>
+     */
+    private function holderLabels(): array
+    {
+        return array_map(static fn (QueueSlotHolder $holder): string => $holder->label(), $this->slotHolders);
     }
 
     /**

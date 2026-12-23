@@ -35,6 +35,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionSettings;
+use App\Engine\Shell\Models\Process;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
@@ -59,6 +60,7 @@ use Domain\Core\Agents\Events\AgentCreated;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentMoved;
+use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentSwitched;
 use Domain\Core\Agents\Events\AgentUpdated;
 use Domain\Core\Agents\Events\SubagentDismissed;
@@ -371,6 +373,36 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         $this->assertIdleUnlessForced($data);
 
         $this->delete();
+    }
+
+    /**
+     * Notifies that all these processes of the agent were stopped at once; nothing when there were none.
+     *
+     * @param  Actor  $stopper
+     * @param  Collection<int, Process>  $processes
+     */
+    public function notifyProcessesStopped(Actor $stopper, Collection $processes): void
+    {
+        if ($processes->isEmpty()) {
+            return;
+        }
+
+        $latest = $processes->sortBy('id')->last();
+
+        $labels = $processes->mapWithKeys(static fn (Process $process): array => [
+            $process->id => "{$process->shownName()} ({$process->number->getOrElse($process->id)})",
+        ]);
+
+        $event = new AgentProcessesStopped(
+            $this->id,
+            $this->actor_id,
+            $this->number,
+            $stopper->actorId(),
+            $latest->run->subject,
+            $labels->all(),
+        );
+
+        $this->raise($event);
     }
 
     /**
@@ -743,7 +775,34 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         return new Collection($models)->withRelationshipAutoloading();
     }
 
+    /**
+     * The agent's pending processes for the actor that stops them: first those in the line, then those that run.
+     *
+     * Refuses any but the agent itself and the agents above it.
+     *
+     * @param  Actor  $stopper
+     * @return Collection<int, Process>
+     */
+    public function pendingProcessesFor(Actor $stopper): Collection
+    {
+        $this->assertStoppableBy($stopper);
+
+        return Process::query()->pendingWithRunsOf($this->actor_id)->get();
+    }
+
     // ----------[ Asserts ]----------
+
+    /**
+     * Refuses the stop of its processes by any but the agent itself and the agents above it.
+     */
+    private function assertStoppableBy(Actor $actor): void
+    {
+        $isItself = $this->actor_id === $actor->actorId();
+
+        if (! $isItself && self::query()->above($this->actor_id)->forActorId($actor->actorId())->doesntExist()) {
+            throw AgentRefused::stopOfProcesses($this->name);
+        }
+    }
 
     /**
      * Refuses a delete that is not forced while a run keeps the agent busy.

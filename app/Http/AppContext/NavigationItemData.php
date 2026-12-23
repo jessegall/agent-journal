@@ -23,7 +23,8 @@ final class NavigationItemData extends JournalData
      * @param  bool  $isCounted
      * @param  bool  $isInSidebar
      * @param  Icon  $icon
-     * @param  string  $url
+     * @param  string  $url  the address its pages stand under
+     * @param  string  $entryUrl  where a press on it leads, such as the chat opened last
      * @param  string  $group
      */
     public function __construct(
@@ -36,6 +37,7 @@ final class NavigationItemData extends JournalData
         public readonly bool $isInSidebar,
         public readonly Icon $icon,
         public readonly string $url,
+        public readonly string $entryUrl,
         public readonly string $group,
     ) {}
 }

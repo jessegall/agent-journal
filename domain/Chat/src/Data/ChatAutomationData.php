@@ -48,6 +48,7 @@ final class ChatAutomationData extends JournalData
      * @param  Option<PageActionData>  $approve
      * @param  Option<PageActionData>  $decline
      * @param  Option<string>  $recipient
+     * @param  Option<string>  $madeBy  who made it; none for the viewer's own
      * @param  Option<CheckDisplayData>  $check
      */
     public function __construct(
@@ -74,6 +75,7 @@ final class ChatAutomationData extends JournalData
         public readonly Option $approve,
         public readonly Option $decline,
         public readonly Option $recipient,
+        public readonly Option $madeBy,
         #[LiteralTypeScriptType('Record<string, string>')]
         public readonly array $actionInput = [],
         #[LiteralTypeScriptType('Record<string, string>')]

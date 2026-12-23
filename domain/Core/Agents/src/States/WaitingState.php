@@ -18,6 +18,7 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentWaitEnded;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Generator;
@@ -166,6 +167,22 @@ final class WaitingState extends ActorState
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): array
     {
         if ($event->processId === $this->processId) {
+            $this->hasProcessEnded = true;
+        }
+
+        return [];
+    }
+
+    /**
+     * Takes a stop of all processes of the agent for the end of the process, as that stop gives one notice.
+     *
+     * @param  AgentProcessesStopped  $event
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onAgentProcessesStopped(AgentProcessesStopped $event): array
+    {
+        if (array_key_exists($this->processId, $event->labels)) {
             $this->hasProcessEnded = true;
         }
 

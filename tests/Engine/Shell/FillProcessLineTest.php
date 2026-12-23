@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\ProcessMovedUp;
 use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Models\Process;
@@ -58,6 +61,37 @@ final class FillProcessLineTest extends AgentContainerTestCase
             ProcessMovedUp::class,
             static fn (ProcessMovedUp $event): bool => $event->processId === $last->id,
         );
+    }
+
+    public function test_one_short_process_runs_beside_the_long_ones_and_the_next_waits_for_it_alone(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+        $this->workingAgent();
+
+        $long = $this->startProcess();
+        $nextLong = $this->startProcess();
+        $short = $this->startShortProcess();
+        $nextShort = $this->startShortProcess();
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($short));
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($nextShort));
+        $this->assertSame(1, Process::query()->findOrFail($nextShort->id)->queuePosition());
+
+        $this->recordEnd($short, 0);
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($nextShort));
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($nextLong));
+
+        $this->recordEnd($long, 0);
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($nextLong));
+    }
+
+    private function startShortProcess(): ProcessResource
+    {
+        $data = CreateBackgroundProcessData::new('one file', 'npm test', ProcessType::Test, isShort: true);
+
+        return $this->dispatch(new CreateBackgroundProcessCommand($data));
     }
 
     private function statusOf(ProcessResource $process): ProcessStatus

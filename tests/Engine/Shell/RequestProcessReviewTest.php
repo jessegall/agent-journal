@@ -79,6 +79,23 @@ final class RequestProcessReviewTest extends AgentContainerTestCase
         );
     }
 
+    public function test_a_later_request_says_what_is_left_of_the_time_since_the_first(): void
+    {
+        $this->workingAgent();
+
+        $process = $this->startProcess();
+
+        $this->dispatch(new RequestProcessReviewCommand($process->id));
+        $this->travel(20)->minutes();
+        $this->recordEvents();
+        $this->dispatch(new RequestProcessReviewCommand($process->id));
+
+        $this->assertRaised(
+            ProcessReviewRequested::class,
+            static fn (ProcessReviewRequested $event): bool => $event->stopsAfterMinutes === 40,
+        );
+    }
+
     public function test_nothing_is_asked_about_a_command_that_ended(): void
     {
         $this->workingAgent();

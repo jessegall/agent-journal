@@ -25,6 +25,7 @@ use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\StopIdleProcessData;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
@@ -263,6 +264,32 @@ final class AgentsRootStateTest extends EngineTestCase
             ])."\n".__('agents.prompts.process_check.choices', ['minutes' => 60]),
             __('agents.prompts.process_stop_failed', $values),
         ], $notices);
+    }
+
+    public function test_the_end_of_a_command_the_driver_moved_is_left_to_the_driver_while_its_run_works(): void
+    {
+        Queue::fake([DeliverNotice::class]);
+
+        $agent = $this->agentActor();
+
+        $this->toolRequestOf($agent->actorId());
+
+        $run = $this->workInRun($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB');
+        $moved = $this->moveCommandToBackground($run->id, 'make all');
+        $silent = $this->moveCommandToBackground($run->id, 'make most', 'second-call');
+
+        $this->dispatch(new FinishProcessCommand($moved->id, FinishProcessData::new(exitCode: 0)));
+
+        Queue::assertNotPushed(DeliverNotice::class);
+
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('refusalFor')->andReturn(new Some('gone'));
+
+        // The driver does not report why the journal stops one.
+        $this->dispatch(new StopProcessCommand($silent->id, StopReason::Unanswered));
+
+        Queue::assertPushed(DeliverNotice::class, 1);
     }
 
     public function test_the_end_of_a_process_is_told_to_the_agent_that_started_it_also_to_a_native_child(): void

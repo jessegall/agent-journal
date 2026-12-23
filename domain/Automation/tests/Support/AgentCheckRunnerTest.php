@@ -37,7 +37,7 @@ final class AgentCheckRunnerTest extends EngineTestCase
     private ContainerStart $started;
 
     /**
-     * The shell file and the secret as they stood while the container ran.
+     * The secrets as they stood while the container ran.
      *
      * @var list<string>
      */
@@ -64,8 +64,8 @@ final class AgentCheckRunnerTest extends EngineTestCase
         $this->assertSame(CheckStatus::Failing, $result->status, $result->reason);
         $this->assertSame("refused {$secret->token()}", $result->output);
         $this->assertSame('203.0.113.7:22', $this->started->annotations[ContainerStart::OPEN_ADDRESSES_ANNOTATION]);
-        $this->assertStringNotContainsString('made-up-value', serialize([$this->started, $this->files[0]]));
-        $this->assertSame('made-up-value', $this->files[1]);
+        $this->assertStringNotContainsString('made-up-value', serialize($this->started));
+        $this->assertSame('made-up-value', $this->files[0]);
         $this->assertDirectoryDoesNotExist($this->started->mounts[0]->source->get());
     }
 
@@ -90,10 +90,12 @@ final class AgentCheckRunnerTest extends EngineTestCase
     public function test_only_the_user_who_owns_the_agent_runs_a_check_as_it(): void
     {
         $owner = $this->actor();
-        $target = RecordReference::to(Agent::class, $this->ownedAgent($owner)->id);
+        $agent = $this->ownedAgent($owner);
+        $target = RecordReference::to(Agent::class, $agent->id);
         $runner = $this->domain(AgentCheckRunner::class);
 
         $this->assertTrue($runner->allows($owner, $target));
+        $this->assertTrue($runner->allows($owner, RecordReference::to(Agent::class, $agent->actor_id)));
         $this->assertFalse($runner->allows($this->newActor(), $target));
         $this->assertSame([$target->toText()], array_column($runner->choices($owner, $target), 'value'));
     }
@@ -113,9 +115,8 @@ final class AgentCheckRunnerTest extends EngineTestCase
                     $this->started = $start;
 
                     $folder = $start->mounts[0]->source->get();
-                    $secrets = glob("{$folder}/secrets/*") ?: [];
 
-                    $this->files = array_map(file_get_contents(...), ["{$folder}/run.sh", ...$secrets]);
+                    $this->files = array_map(file_get_contents(...), glob("{$folder}/secrets/*") ?: []);
 
                     return new ContainerResult(new Some($code), $output);
                 },

@@ -40,6 +40,7 @@ use App\Engine\Files;
 use App\Engine\Http;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Instructions;
+use App\Engine\Instructions\UpdatedInstructionSender;
 use App\Engine\Options\Option;
 use App\Engine\Presence;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
@@ -361,6 +362,7 @@ final class EngineServiceProvider extends ServiceProvider
             ->withoutOverlapping();
 
         $schedule->call(ReplacedImageCleaner::class)->everyTenMinutes()->name('remove-old-images')->withoutOverlapping();
+        $schedule->call(UpdatedInstructionSender::class)->everyMinute()->name('send-updated-instructions');
         $schedule->call(CompareEachPublication::dispatch(...))->everyFiveMinutes()->name('compare-publications');
 
         $extensions = $this->app->make(Domains\Contracts\Journal::class)->extensions();

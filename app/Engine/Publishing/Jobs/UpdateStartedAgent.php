@@ -9,7 +9,7 @@ use App\Engine\Publishing\AgentFileInstaller;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Gives an agent that started the changes that were published by themselves while it did not run.
+ * Gives an agent that started, or that runs while the journal was updated, what changed since its files were written.
  */
 final class UpdateStartedAgent implements ShouldQueue
 {

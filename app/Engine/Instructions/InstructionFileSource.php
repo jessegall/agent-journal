@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Engine\Instructions;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Dto\Instruction;
 use App\Engine\Instructions\Dto\PublishedInstructionFile;
 use App\Engine\Options\None;
 use App\Engine\Publishing\Contracts\AgentEditReader;
-use App\Engine\Publishing\Contracts\AgentFileSource;
 use App\Engine\Publishing\Contracts\PublishedFileReader;
+use App\Engine\Publishing\Contracts\ShippedFileSource;
 use App\Engine\Publishing\Dto\AgentFile;
 use App\Engine\Publishing\Dto\EditedText;
 use App\Engine\Publishing\Dto\PublicationPath;
@@ -22,7 +23,7 @@ use Override;
 /**
  * Gives a container agent the journal's composed text as one AGENTS.md, which its driver reads from its home file.
  */
-final readonly class InstructionFileSource implements AgentFileSource
+final readonly class InstructionFileSource implements ShippedFileSource
 {
     /**
      * The file name.
@@ -57,11 +58,58 @@ final readonly class InstructionFileSource implements AgentFileSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function filesAfterUpdate(Actor $agent): Generator
+    {
+        $path = self::path();
+        $fileInUse = $this->published->read($agent->actorId(), $path)->map(PublishedInstructionFile::fromText(...));
+
+        foreach ($fileInUse as $inUse) {
+            $pieces = self::withShippedPieces($inUse, $this->composer->readingOrderFor($agent));
+
+            yield AgentFile::of($path, $this->composer->textOf($pieces), PublicationMode::Automatically);
+        }
+    }
+
+    /**
      * Where the composed instruction file lies in the driver's home folder.
      */
     public static function path(): PublicationPath
     {
         return PublicationPath::of(PublicationRoot::DriverHome, self::FILE_NAME);
+    }
+
+    /**
+     * The pieces of the version in use, with those the journal ships as they are now.
+     *
+     * @param  PublishedInstructionFile  $inUse
+     * @param  list<Instruction>  $current
+     * @return list<Instruction>
+     */
+    private static function withShippedPieces(PublishedInstructionFile $inUse, array $current): array
+    {
+        $given = [];
+        $removed = array_diff_key($inUse->texts, array_flip(array_column($current, 'key')));
+
+        foreach ($current as $piece) {
+            if ($piece->isShipped()) {
+                $given[] = $piece;
+
+                continue;
+            }
+
+            foreach ($inUse->textOf($piece->key) as $text) {
+                $given[] = $piece->withText($text);
+            }
+        }
+
+        foreach ($removed as $key => $text) {
+            $given[] = Instruction::ofUser($key, $text, None::create());
+        }
+
+        return $given;
     }
 
     /**

@@ -37,6 +37,7 @@ final class CreateAutomationTool extends CommandTool
     {
         return [
             ...$this->fields->definition($schema),
+            'chat' => AutomationToolFields::chat($schema),
             'place' => $schema->string()->description(__('automation.mcp.create_place')),
             'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
         ];

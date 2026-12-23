@@ -10,12 +10,14 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessQueue;
 use App\Mcp\JournalServer;
 use App\Mcp\Tools\StartProcessTool;
 use Illuminate\Testing\TestResponse;
@@ -72,6 +74,27 @@ final class StartProcessToolTest extends AgentContainerTestCase
         $types = Process::query()->runningInBackground()->forActor($actorId)->pluck('type', 'name');
 
         $this->assertSame(['a' => ProcessType::Test], $types->all());
+    }
+
+    public function test_a_process_its_agent_calls_short_does_not_wait_for_the_long_ones(): void
+    {
+        $actorId = $this->workingAgent();
+
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        foreach (['long' => [], 'next' => [], 'short' => ['isShort' => true]] as $name => $arguments) {
+            JournalServer::tool(StartProcessTool::class, [
+                ...$arguments,
+                'name' => $name,
+                'command' => self::COMMAND,
+                'type' => 'test',
+            ])->assertHasNoErrors();
+        }
+
+        $running = Process::query()->runningInBackground()->forActor($actorId)->oldest('id')->get();
+        $names = $running->map(static fn (Process $process): string => $process->name->get());
+
+        $this->assertSame(['long', 'short'], $names->all());
     }
 
     public function test_a_command_that_pipes_or_redirects_its_output_is_refused_and_a_plain_one_is_not(): void

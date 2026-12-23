@@ -25,4 +25,16 @@ final class ProcessActivityData extends JournalData
         public readonly ProcessorUse $processorUse,
         public readonly Option $minutesSilent,
     ) {}
+
+    /**
+     * Whether the process uses the processor, or printed something within the minutes.
+     */
+    public function isActiveWithin(int $minutes): bool
+    {
+        $hasPrinted = $this->minutesSilent
+            ->filter(static fn (int $silent): bool => $silent < $minutes)
+            ->isDefined();
+
+        return $hasPrinted || $this->processorUse->is(ProcessorUse::Working);
+    }
 }

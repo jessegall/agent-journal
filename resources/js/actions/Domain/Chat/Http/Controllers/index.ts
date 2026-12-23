@@ -1,4 +1,5 @@
 import ShowFileContentController from './ShowFileContentController'
+import OpenLastChatController from './OpenLastChatController'
 import CreateChatController from './CreateChatController'
 import PlaceChatCardController from './PlaceChatCardController'
 import OpenChatController from './OpenChatController'
@@ -25,6 +26,7 @@ import DeleteChatUploadController from './DeleteChatUploadController'
 
 const Controllers = {
     ShowFileContentController: Object.assign(ShowFileContentController, ShowFileContentController),
+    OpenLastChatController: Object.assign(OpenLastChatController, OpenLastChatController),
     CreateChatController: Object.assign(CreateChatController, CreateChatController),
     PlaceChatCardController: Object.assign(PlaceChatCardController, PlaceChatCardController),
     OpenChatController: Object.assign(OpenChatController, OpenChatController),
