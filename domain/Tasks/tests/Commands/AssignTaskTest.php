@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\StartWithNotice;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
@@ -27,6 +28,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(AssignTaskCommand::class)]
 final class AssignTaskTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
     use SeedsAssignments;
 
     /**
