@@ -8,7 +8,10 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Domain\Automation\Data\FailureData;
 use Domain\Automation\Data\OccurrenceData;
+use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationEvent;
 use Domain\Automation\Models\Concerns\Api\AutomationRunRelationApi;
@@ -40,6 +43,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
  */
@@ -98,6 +102,36 @@ final class AutomationRun extends RootModel
         return $run;
     }
 
+    // ----------[ Mutations ]----------
+
+    /**
+     * Ends the run with the receipt of its work.
+     */
+    public function succeed(OutcomeData $outcome): void
+    {
+        $this->fillFromData($outcome);
+
+        $this->endAs(RunStatus::Succeeded);
+    }
+
+    /**
+     * Ends the run as failed.
+     */
+    public function fail(FailureData $failure): void
+    {
+        $this->fillFromData($failure);
+
+        $this->endAs(RunStatus::Failed);
+    }
+
+    /**
+     * Ends the run without its work.
+     */
+    public function cancel(): void
+    {
+        $this->endAs(RunStatus::Cancelled);
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -121,7 +155,32 @@ final class AutomationRun extends RootModel
         return AutomationRunResource::from($this);
     }
 
+    // ----------[ Internals ]----------
+
+    /**
+     * Saves how and when the run ended.
+     */
+    private function endAs(RunStatus $status): void
+    {
+        $this->status = $status;
+        $this->finished_at = now();
+
+        $this->save();
+    }
+
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the runs that wait for their work since before the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function waitingSince(Builder $query, CarbonInterface $time): void
+    {
+        $query->where('status', RunStatus::Waiting)->where('created_at', '<', $time);
+    }
 
     /**
      * Keeps the run for the occurrence.

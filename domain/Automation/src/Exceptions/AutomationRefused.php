@@ -22,6 +22,14 @@ final class AutomationRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for an action whose domain is off, or was taken away.
+     */
+    public static function actionUnavailable(): self
+    {
+        return new self('automation.action_unavailable', __('automation.refused.action_unavailable'));
+    }
+
+    /**
      * The refusal for a time that is over.
      */
     public static function timePassed(): self

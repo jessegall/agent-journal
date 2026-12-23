@@ -10,9 +10,13 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
+use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
+use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
+use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Http\AutomationCommandGuard;
+use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Override;
@@ -30,8 +34,11 @@ use Override;
         UpdateAutomationCommand::class,
         SwitchAutomationCommand::class,
         DeleteAutomationCommand::class,
+        RunAutomationCommand::class,
+        PerformAutomationRunCommand::class,
+        FailAutomationRunCommand::class,
     ],
-    extensions: [AutomationCommandGuard::class],
+    extensions: [AutomationCommandGuard::class, StartDueAutomations::class],
 )]
 final readonly class AutomationDomain implements Domain
 {

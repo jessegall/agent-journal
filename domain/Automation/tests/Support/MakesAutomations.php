@@ -43,18 +43,30 @@ trait MakesAutomations
     }
 
     /**
-     * A new automation at the desk of the actor, at the time given in Amsterdam.
+     * A new automation at the desk of the actor that writes the note, at the time given in Amsterdam.
      */
-    private function automationAt(string $localTime): AutomationResource
+    private function automationAt(string $localTime, string $text = 'What is missing?'): AutomationResource
     {
         $data = CreateAutomationData::new(
             title: 'Release watch',
             place: $this->deskOf($this->current()->actor()),
             trigger: self::timeIn($localTime),
-            action: self::action(),
+            action: self::action($text),
         );
 
         return $this->dispatch(new CreateAutomationCommand($data));
+    }
+
+    /**
+     * Switches off the domain of the desks, with the action it supplies.
+     */
+    private function withoutDesks(): void
+    {
+        $domains = array_diff(config('journal.domains'), [DesksDomain::class]);
+
+        config(['journal.domains' => array_values($domains)]);
+
+        $this->restartDomains();
     }
 
     /**
@@ -76,9 +88,9 @@ trait MakesAutomations
     /**
      * What the automations of a test do.
      */
-    private static function action(): ActionData
+    private static function action(string $text = 'What is missing?'): ActionData
     {
-        return new ActionData('desks.note', ['text' => 'What is missing?']);
+        return new ActionData('desks.note', ['text' => $text]);
     }
 
     /**

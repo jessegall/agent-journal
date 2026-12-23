@@ -15,9 +15,12 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\RecordReference;
+use Carbon\CarbonInterface;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\FailureData;
 use Domain\Automation\Data\OccurrenceData;
+use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Data\UpdateAutomationData;
@@ -25,13 +28,16 @@ use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Events\AutomationCreated;
 use Domain\Automation\Events\AutomationDeleted;
 use Domain\Automation\Events\AutomationEvent;
+use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Automation\Events\AutomationRunStarted;
 use Domain\Automation\Events\AutomationSwitched;
 use Domain\Automation\Events\AutomationUpdated;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Concerns\Api\AutomationRelationApi;
 use Domain\Automation\Resources\AutomationResource;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -56,6 +62,7 @@ use Override;
  * @property-read Collection<int, AutomationRun> $runs
  * @property-read int|null $runs_count
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> due(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -192,6 +199,42 @@ final class Automation extends RootModel
     }
 
     /**
+     * Ends the run with the receipt of its work, after which the automation is done.
+     */
+    public function complete(AutomationRun $run, OutcomeData $outcome): void
+    {
+        $run->succeed($outcome);
+
+        $this->settle($run, AutomationStatus::Done);
+    }
+
+    /**
+     * Ends the run as failed, after which the automation needs someone to look at it.
+     */
+    public function fail(AutomationRun $run, FailureData $failure): void
+    {
+        $run->fail($failure);
+
+        if ($this->stillAsksFor($run)) {
+            $this->settle($run, AutomationStatus::NeedsYou);
+
+            return;
+        }
+
+        $this->raiseEndOf($run);
+    }
+
+    /**
+     * Ends a run the automation no longer asks for.
+     */
+    public function cancel(AutomationRun $run): void
+    {
+        $run->cancel();
+
+        $this->raiseEndOf($run);
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -216,7 +259,25 @@ final class Automation extends RootModel
         return $this->hasMany(AutomationRun::class);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the automation is on and still as it was when the run started.
+     */
+    public function stillAsksFor(AutomationRun $run): bool
+    {
+        return $this->status->is(AutomationStatus::On) && $this->version === $run->version;
+    }
+
     // ----------[ Getters ]----------
+
+    /**
+     * Its time, as it is picked now.
+     */
+    public function pickedTime(): OccurrenceData
+    {
+        return OccurrenceData::ofTime($this->trigger->moment(), $this->version);
+    }
 
     /**
      * The record the automation stands in.
@@ -269,6 +330,26 @@ final class Automation extends RootModel
     }
 
     /**
+     * Takes the status the end of the run leaves it in.
+     */
+    private function settle(AutomationRun $run, AutomationStatus $status): void
+    {
+        $this->status = $status;
+
+        $this->saveNextVersion();
+
+        $this->raiseEndOf($run);
+    }
+
+    /**
+     * Raises that the run ended.
+     */
+    private function raiseEndOf(AutomationRun $run): void
+    {
+        $this->raise(new AutomationRunEnded($this->id, $this->place, $run->id, $run->status));
+    }
+
+    /**
      * Saves the automation as its next version.
      */
     private function saveNextVersion(): void
@@ -286,5 +367,19 @@ final class Automation extends RootModel
         return $this->status->is(AutomationStatus::On)
             && $this->version === $occurrence->version
             && $this->runs()->forOccurrence($occurrence->key)->doesntExist();
+    }
+
+    // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the automations that are on and whose time has come.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function due(Builder $query, CarbonInterface $time): void
+    {
+        $query->where('status', AutomationStatus::On)->where('next_at', '<=', $time);
     }
 }

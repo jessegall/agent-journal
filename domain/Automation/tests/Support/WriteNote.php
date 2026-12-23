@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Tests\Support;
+
+use App\Engine\Records\RecordReference;
+use Domain\Automation\Attributes\ActionKey;
+use Domain\Automation\Contracts\Action;
+use Domain\Automation\Data\OutcomeData;
+use Domain\Automation\Dto\Execution;
+use Domain\Automation\Exceptions\AutomationRefused;
+use Domain\Notifications\Contracts\NotificationsApi;
+use Override;
+use RuntimeException;
+use Tests\Fixtures\DockCards\Bookmark;
+
+/**
+ * Writes a note as a notification of the maker. The text of the note makes it fail after it was written: "refuse" for a
+ * reason, "break" for none.
+ */
+#[ActionKey('desks.note')]
+final readonly class WriteNote implements Action
+{
+    public function __construct(private NotificationsApi $notifications) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function perform(Execution $execution): OutcomeData
+    {
+        $text = $execution->input['text'];
+
+        $this->notifications->create($execution->title, $text, $execution->makerId);
+
+        match ($text) {
+            'refuse' => throw AutomationRefused::timePassed(),
+            'break' => throw new RuntimeException('The desk broke.'),
+            default => null,
+        };
+
+        return OutcomeData::completed(RecordReference::to(Bookmark::class, $execution->runId));
+    }
+}
