@@ -43,22 +43,37 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
     public function resolve(): PanelListData
     {
         $routeName = $this->chat->routeName();
-        $items = $this->panels->listPageOfRoute($routeName)->map($this->itemsOfPage(...))->getOrElse([]);
 
-        return $this->lists->listOf($items);
+        return $this->panels->listPageOfRoute($routeName)
+            ->map($this->listOfPage(...))
+            ->getOrElse(new PanelListData([], [], []));
     }
 
     /**
-     * The records of the tab as items that open in the panel.
+     * The records the tab lists.
      *
      * @param  class-string  $page
-     * @return list<PanelItemData>
+     * @return PanelListData
      */
-    private function itemsOfPage(string $page): array
+    private function listOfPage(string $page): PanelListData
     {
         $recordClass = ListsRecords::of($page)->model;
+        $records = $this->recordsOf($recordClass, $this->chat->recordId());
+        $entries = $this->sources->sourceOf($recordClass)->entriesOf(array_column($records, 'id'));
+
+        return $this->lists->listOf($entries, $this->itemsOf($recordClass, ?));
+    }
+
+    /**
+     * The records with these ids as items that open in the panel.
+     *
+     * @param  class-string<RootModel>  $recordClass
+     * @param  list<string>  $recordIds
+     * @return list<PanelItemData>
+     */
+    private function itemsOf(string $recordClass, array $recordIds): array
+    {
         $inboxId = $this->chat->recordId();
-        $recordIds = array_column($this->recordsOf($recordClass, $inboxId), 'id');
         $items = [];
 
         foreach ($this->sources->sourceOf($recordClass)->itemsOf($recordIds) as $item) {

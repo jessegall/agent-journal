@@ -28,16 +28,9 @@ final class MemoryPanelItemData extends PanelItemData
     public static function fromMemory(Memory $memory): PanelItemData
     {
         $status = $memory->status;
-        $group = ListItemGroupData::ofStatus(
-            $status,
-            $status->label(),
-            self::GROUP_ORDER,
-            $status->is(MemoryStatus::Faded),
-        );
-
         $item = self::atRoute($memory->id, $memory->text, Icon::Bulb, 'memories.show')
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($memory)))
-            ->inGroup($group)
+            ->inGroup(self::groupOf($status))
             ->withNumber($memory->number);
 
         if ($status->is(MemoryStatus::Permanent)) {
@@ -45,5 +38,13 @@ final class MemoryPanelItemData extends PanelItemData
         }
 
         return $item->withLine(__('memory.list_item.from_memory.standing', ['weight' => $memory->weight]));
+    }
+
+    /**
+     * The group a memory of the status stands in.
+     */
+    public static function groupOf(MemoryStatus $status): ListItemGroupData
+    {
+        return ListItemGroupData::ofStatus($status, $status->label(), self::GROUP_ORDER, $status->is(MemoryStatus::Faded));
     }
 }

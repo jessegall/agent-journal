@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Engine\Options\Option;
+use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Collection;
 
 /**
- * The read of a list in a panel: it says in a header how many pages of each group the panel shows.
+ * The read of a list in a panel: it says in its headers how many pages of each group the panel shows, and which items it
+ * holds.
  */
 #[Scoped]
 final class PanelListRequest extends FormRequest
@@ -21,15 +23,51 @@ final class PanelListRequest extends FormRequest
     public const string PAGE_COUNTS = 'Journal-Panel-List-Pages';
 
     /**
+     * The header that holds the version of each item the panel holds by its key, as JSON.
+     */
+    public const string HELD_VERSIONS = 'Journal-Panel-List-Held';
+
+    /**
+     * What stands in a version between the digest of the item and the time until which its words hold.
+     */
+    private const string VERSION_SEPARATOR = '.';
+
+    /**
+     * The version of an item with the digest, whose words about an age hold until the moment; for good without one.
+     *
+     * @param  string  $digest
+     * @param  Option<CarbonImmutable>  $holdsUntil
+     * @return string
+     */
+    public static function versionOf(string $digest, Option $holdsUntil): string
+    {
+        $end = $holdsUntil->map(static fn (CarbonImmutable $moment): string => (string) $moment->getTimestamp());
+
+        return $digest.self::VERSION_SEPARATOR.$end->getOrElse('');
+    }
+
+    /**
+     * Whether the panel holds the item with the digest, and its words about an age still hold.
+     */
+    public function holds(string $key, string $digest): bool
+    {
+        $version = (string) $this->jsonHeader(self::HELD_VERSIONS)->get($key);
+        [$heldDigest, $end] = [...explode(self::VERSION_SEPARATOR, $version, 2), ''];
+        $isOutdated = $end !== '' && CarbonImmutable::now()->getTimestamp() >= (int) $end;
+
+        return $heldDigest === $digest && ! $isOutdated;
+    }
+
+    /**
      * How many pages of the group the panel shows, the first alone when the read names no more.
      */
     public function pageCountOf(string $group): int
     {
-        return max(1, (int) $this->pageCounts()->get($group));
+        return max(1, (int) $this->jsonHeader(self::PAGE_COUNTS)->get($group));
     }
 
     /**
-     * The header holds nothing to validate: a group it does not name shows its first page.
+     * The headers hold nothing to validate: a group they do not name shows its first page, and an item is built.
      *
      * @return array<string, mixed>
      */
@@ -39,15 +77,16 @@ final class PanelListRequest extends FormRequest
     }
 
     /**
-     * The number of pages by the key of the group.
+     * What the header holds, by its keys; nothing for one that is not sent or holds no list.
      *
+     * @param  string  $name
      * @return Collection<array-key, mixed>
      */
-    private function pageCounts(): Collection
+    private function jsonHeader(string $name): Collection
     {
-        $header = Option::fromValue($this->header(self::PAGE_COUNTS));
-        $counts = $header->map(json_decode(?, true));
+        $header = Option::fromValue($this->header($name));
+        $values = $header->map(json_decode(?, true))->filter(is_array(...));
 
-        return new Collection($counts->getOrElse([]));
+        return new Collection($values->getOrElse([]));
     }
 }

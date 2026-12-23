@@ -13,17 +13,22 @@ use App\Http\Screens\Attributes\ChildPlace;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\ReadsPanelLists;
 
 #[PageTest(SubagentsCard::class)]
 final class SubagentsCardTest extends EngineTestCase
 {
     use OpensCards;
+    use ReadsPanelLists;
     use RecordsNativeChildren;
     use SeedsToolCalls;
 
@@ -124,6 +129,64 @@ final class SubagentsCardTest extends EngineTestCase
 
         $this->assertTrue($child['mark']['isDashed']);
         $this->assertSame(SubagentStatus::Interrupted->value, $child['group']['key']);
+    }
+
+    public function test_more_finished_subagents_take_no_more_queries_to_place(): void
+    {
+        [$chatId, $runId] = $this->hostInChat();
+        $this->finishChildren($runId, 'first', 2);
+
+        $queryCount = $this->queriesToPlaceIn($chatId);
+
+        $this->finishChildren($runId, 'second', 3);
+
+        $this->assertSame($queryCount, $this->queriesToPlaceIn($chatId));
+    }
+
+    public function test_a_read_of_the_card_brings_only_the_subagent_that_changed_to_merge_with_the_held_ones(): void
+    {
+        $this->freezeSecond();
+
+        [$chatId, $runId] = $this->hostInChat();
+        $this->finishChildren($runId, 'done', 2);
+        $this->play($runId, 'claude', 'subagent start', 'busy');
+
+        $held = $this->cardIn($chatId, SubagentsCard::class)['items'];
+
+        $this->play($runId, 'claude', 'subagent stop', 'busy');
+
+        $address = route('chats.show', $chatId);
+        $list = $this->readListAgain($address, SubagentsCard::valueName('items'), $held['items']);
+
+        $this->assertSame([$held['keys'][0]], array_column($list['items'], 'key'));
+        $this->assertSame(SubagentStatus::Finished->value, $list['items'][0]['group']['key']);
+        $this->assertSame($held['keys'], $list['keys']);
+    }
+
+    /**
+     * Starts and ends this many native children of the run.
+     */
+    private function finishChildren(string $runId, string $name, int $count): void
+    {
+        foreach (range(1, $count) as $number) {
+            $this->play($runId, 'claude', 'subagent start', "{$name}-{$number}");
+            $this->play($runId, 'claude', 'subagent stop', "{$name}-{$number}");
+        }
+    }
+
+    /**
+     * How many queries it takes to know how every subagent of the chat stands.
+     */
+    private function queriesToPlaceIn(string $chatId): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->domain(AgentsApi::class)->subagentStandingsUnder(InboxSubject::of($chatId));
+
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
     }
 
     /**
