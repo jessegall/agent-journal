@@ -32,8 +32,8 @@ trait MovesCommandsToBackground
         string $driverCallId = self::MOVED_CALL,
     ): Process {
         $payload = ['tool_use_id' => $driverCallId];
-        $answer = 'Command did not complete in time and was moved to the background (ID: b1).';
-        $moved = [...$payload, 'tool_response' => $answer];
+        $response = 'Command did not complete in time and was moved to the background (ID: b1).';
+        $moved = [...$payload, 'tool_response' => $response];
         $requestId = $this->recordShellHook($runId, 'PreToolUse', $payload, $command);
 
         $this->recordShellHook($runId, 'PostToolUse', $moved, $command);

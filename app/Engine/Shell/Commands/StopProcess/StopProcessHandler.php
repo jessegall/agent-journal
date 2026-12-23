@@ -43,8 +43,10 @@ final readonly class StopProcessHandler extends CommandHandler
      */
     public function handle(StopProcessCommand $command, Process $process): Generator
     {
+        $withoutOutput = StopProcessData::from([]);
+
         if ($process->status->is(ProcessStatus::Queued)) {
-            $process->stop(StopProcessData::from([]));
+            $process->stop($withoutOutput);
 
             return $process;
         }
@@ -65,9 +67,8 @@ final readonly class StopProcessHandler extends CommandHandler
 
             $isContainerGone = $process->worksInAgentContainer() && ! $isReachable;
             $isEndUnknown = ! $isContainerGone && ! $segments->hasEnded();
-            $data = StopProcessData::from([]);
 
-            $process->stop($data, $isEndUnknown);
+            $process->stop($withoutOutput, $isEndUnknown);
 
             yield from $this->queue->fill();
 
