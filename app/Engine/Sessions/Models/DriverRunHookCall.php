@@ -88,9 +88,9 @@ use Override;
  *
  * @mixin \Eloquent
  */
+#[KeepsNewest(self::KEPT)]
 #[SequenceNumber('number')]
 #[Table('driver_run_hook_calls')]
-#[KeepsNewest(self::KEPT)]
 final class DriverRunHookCall extends ChildModel implements Prunable
 {
     use DriverRunHookCallRelationApi;

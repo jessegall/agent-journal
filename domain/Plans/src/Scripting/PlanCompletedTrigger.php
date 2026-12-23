@@ -23,8 +23,8 @@ use Override;
  * A plan that was completed, for agents and users alike.
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
-#[TriggeredBy(PlanCompleted::class, 'Agent', 'User')]
 #[SourceOf(PlanCompleted::class, hasWords: false)]
+#[TriggeredBy(PlanCompleted::class, 'Agent', 'User')]
 #[WordOf(PlansDomain::class, 'PlanCompleted', PlanCompletedPayload::class)]
 final readonly class PlanCompletedTrigger implements EventValues, ScriptTrigger
 {

@@ -21,8 +21,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('project_plugins_compare')]
-#[Description('plugins.mcp.tools.compare.description')]
 #[UseWords('plugins.mcp.tools.compare.done')]
+#[Description('plugins.mcp.tools.compare.description')]
 final class CompareProjectPluginTool extends JournalTool
 {
     /**

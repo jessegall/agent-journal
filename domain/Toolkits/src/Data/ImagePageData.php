@@ -17,8 +17,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * What the page of an image shows and changes in place: its state, the records that use it, its toolkits and what
  * changed since its last Build, its last test of a tool, the catalogue to add from, and where each change is sent.
  */
-#[TypeScript]
 #[Buildable]
+#[TypeScript]
 final class ImagePageData extends JournalData
 {
     use ImagePageDataBuilder;

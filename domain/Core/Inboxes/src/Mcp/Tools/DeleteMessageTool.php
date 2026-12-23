@@ -12,8 +12,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[Name('messages_delete')]
 #[WritesMessage]
+#[Name('messages_delete')]
 #[Description('inboxes.mcp.tools.delete_message.description.deletes_a_message')]
 final class DeleteMessageTool extends CommandTool
 {

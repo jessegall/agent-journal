@@ -73,8 +73,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('plugin_check_runs')]
 #[KeepsNewest(self::KEPT)]
+#[Table('plugin_check_runs')]
 final class PluginCheckRun extends ChildModel implements Prunable
 {
     use PluginCheckRunRelationApi;

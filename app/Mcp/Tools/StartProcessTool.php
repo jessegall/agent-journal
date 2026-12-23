@@ -16,8 +16,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[Name('processes_start')]
 #[RunsShellCommand]
+#[Name('processes_start')]
 #[Description('core.mcp.tools.start_process.description')]
 final class StartProcessTool extends CommandTool
 {

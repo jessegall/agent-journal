@@ -47,8 +47,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('system_log_entries')]
 #[KeepsNewest(self::KEPT)]
+#[Table('system_log_entries')]
 final class SystemLogEntry extends RootModel implements Prunable
 {
     use MatchesWords;
