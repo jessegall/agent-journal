@@ -34,6 +34,13 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
      * @param  string  $inputDigest
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $receivedMessageId
+     * @param  Option<int>  $receivedMessageNumber
+     * @param  Option<int>  $receivedMessageVersion
+     * @param  Option<string>  $provider
+     * @param  Option<string>  $model
+     * @param  Option<string>  $effort
+     * @param  Option<string>  $workspaceMode
      * @param  Option<AgentResource>  $child
      * @param  Option<AgentResource>  $parent
      */
@@ -50,6 +57,13 @@ final class AgentAssignmentResource extends JournalResource implements AgentAssi
         public readonly string $inputDigest,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $receivedMessageId,
+        public readonly Option $receivedMessageNumber,
+        public readonly Option $receivedMessageVersion,
+        public readonly Option $provider,
+        public readonly Option $model,
+        public readonly Option $effort,
+        public readonly Option $workspaceMode,
         #[RelatedResourceOf(Agent::class)]
         public readonly Option $child,
         #[RelatedResourceOf(Agent::class)]

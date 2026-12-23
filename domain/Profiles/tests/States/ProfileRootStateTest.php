@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Tests\States;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -21,6 +23,7 @@ use Tests\Support\EngineTestCase;
 final class ProfileRootStateTest extends EngineTestCase
 {
     use DrivesProfiledAgent;
+    use RecordsNativeChildren;
 
     /**
      * {@inheritDoc}
@@ -187,5 +190,18 @@ final class ProfileRootStateTest extends EngineTestCase
             ->get();
 
         $this->assertCount(1, $frames);
+    }
+
+    public function test_a_subagent_of_its_driver_may_use_no_more_than_the_agent_that_started_it(): void
+    {
+        $host = $this->host();
+        $this->agent = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
+        $this->limitTo(['tools' => ['read']]);
+
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+        $this->agent = $this->app->make(ActorResolver::class)->actorOf($child->actorId);
+
+        $this->assertSame(HookDecision::Deny, $this->request('Bash', ToolType::Shell)->decision);
+        $this->assertSame(HookDecision::Neutral, $this->request('Read', ToolType::Read)->decision);
     }
 }

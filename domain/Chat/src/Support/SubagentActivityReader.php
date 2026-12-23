@@ -75,17 +75,14 @@ final readonly class SubagentActivityReader
     }
 
     /**
-     * What the line with the key shows once it is open; empty when the key is of no call, or of one about a file.
+     * What the line of the call shows once it is open; empty without a call, or for one about a file.
      *
-     * @param  list<DriverRunToolCall>  $calls
-     * @param  string  $key
+     * @param  Option<DriverRunToolCall>  $call
      * @return list<SubagentCallData>
      */
-    public function callOf(array $calls, string $key): array
+    public function openedCallsOf(Option $call): array
     {
-        $asked = array_find($calls, static fn (DriverRunToolCall $call): bool => $call->request->id === $key);
-
-        return Option::fromValue($asked)
+        return $call
             ->filterNot(self::isAboutFile(...))
             ->map(static fn (DriverRunToolCall $call): array => [self::openedCallOf($call)])
             ->getOrElse([]);

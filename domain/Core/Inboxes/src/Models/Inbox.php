@@ -71,6 +71,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property bool $is_archived
  * @property string|null $owner_actor_id
+ * @property int $label_revision
  * @property-read Collection<int, InboxMember> $members
  * @property-read int|null $members_count
  * @property-read Collection<int, Message> $messages
@@ -94,6 +95,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> notArchived()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyBetween(\App\Engine\Actors\Contracts\Actor $actor, \App\Engine\Actors\Contracts\Actor $other)
+ * @method static \App\Engine\Domains\ModelQuery<static> ownedBy(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> prioritizingIds(\Illuminate\Database\Query\Builder $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> shownTo(\App\Engine\Actors\Contracts\Actor $actor)
@@ -101,6 +103,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withAnyMember(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withUserMember()
+ * @method static \App\Engine\Domains\ModelQuery<static> withWriter(\App\Engine\Actors\Contracts\Actor $actor)
  *
  * @mixin \Eloquent
  */
@@ -118,7 +122,10 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      */
     protected const string WORDS_COLUMN = 'label';
 
-    protected $attributes = ['is_archived' => false];
+    protected $attributes = [
+        'is_archived' => false,
+        'label_revision' => 0,
+    ];
 
     /**
      * {@inheritDoc}
@@ -128,6 +135,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     {
         return [
             'is_archived' => 'boolean',
+            'label_revision' => 'integer',
             'unread_count' => 'integer',
         ];
     }
@@ -155,12 +163,27 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     // ----------[ Mutations ]----------
 
     /**
-     * Gives the inbox another name.
+     * Gives the inbox another name; one thought up for an earlier name leaves a newer one as it is.
+     *
+     * @param  RenameInboxData  $data
+     * @param  Option<int>  $expectedRevision  that of the name it was thought up for; none for a name a user gives
      */
-    public function rename(RenameInboxData $data): void
+    public function rename(RenameInboxData $data, Option $expectedRevision = new None()): void
     {
+        $isTooLate = $expectedRevision
+            ->filterNot(fn (int $revision): bool => $revision === $this->label_revision)
+            ->isDefined();
+
+        if ($isTooLate) {
+            return;
+        }
+
         $this->fillFromData($data);
+
+        $this->label_revision++;
+
         $this->save();
+
         $this->raise(new InboxRenamed($this->id));
     }
 

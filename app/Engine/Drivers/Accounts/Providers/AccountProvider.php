@@ -10,11 +10,12 @@ use App\Engine\Drivers\Accounts\Casts\AccountProviderCast;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Exceptions\DriverSettingRefused;
-use App\Engine\Drivers\Contracts\DisposableDriver;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Contracts\NativeDriver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Drivers\Contracts\TerminalDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Enums\DeliveryMethod;
@@ -131,6 +132,20 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function terminalDriver(): string;
 
     /**
+     * The driver a subagent on the user's machine runs on, started by the terminal of its parent.
+     *
+     * @return class-string<RelayDriver>
+     */
+    abstract public function relayDriver(): string;
+
+    /**
+     * The driver of a subagent the provider's program starts itself, inside the driver of its parent.
+     *
+     * @return class-string<NativeDriver>
+     */
+    abstract public function nativeDriver(): string;
+
+    /**
      * The ways a waiting message can reach the provider's driver in a terminal, the default first.
      *
      * @return non-empty-list<DeliveryMethod>
@@ -188,11 +203,6 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      * The least the provider's agent may think.
      */
     abstract public function lowestEffort(): DriverEffort;
-
-    /**
-     * How the provider's driver replies to one prompt as a disposable agent.
-     */
-    abstract public function disposableDriver(): DisposableDriver;
 
     /**
      * The company that signs the user in, such as Anthropic.

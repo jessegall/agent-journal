@@ -15,6 +15,7 @@ use Domain\Chat\Dto\DockSpace;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\ResolvesDock;
+use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 
 #[Handles(CreateDockItemCommand::class)]
@@ -25,6 +26,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
     public function __construct(
         private RecordCardRegistry $cards,
         private DriverRunStore $runs,
+        private UserChats $chats,
     ) {}
 
     /**
@@ -66,7 +68,7 @@ final readonly class CreateDockItemHandler extends CommandHandler
         Option $existing = new None(),
     ): DockItem {
         $record = RecordReference::fromText($data->record);
-        $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $record);
+        $dockRestriction = $this->restrictionOf($this->cards, $this->runs, $this->chats, $record);
 
         if ($existing->isDefined()) {
             $item = $existing->get();

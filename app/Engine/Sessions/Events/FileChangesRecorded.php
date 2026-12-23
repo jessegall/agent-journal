@@ -9,9 +9,17 @@ namespace App\Engine\Sessions\Events;
  */
 final readonly class FileChangesRecorded implements DriverRunEvent
 {
+    /**
+     * @param  string  $runId
+     * @param  string  $actorId
+     * @param  string  $subject
+     * @param  string  $responsibleActorId  the actor whose stop waits for the checks of the changes: that of the run,
+     *                                      or, for a subagent its driver started itself, that of the run it works in
+     */
     public function __construct(
         public string $runId,
         public string $actorId,
         public string $subject,
+        public string $responsibleActorId,
     ) {}
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Mcp\Tools;
 
 use App\Engine\Bus\Command;
-use App\Engine\Options\Option;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessType;
@@ -41,7 +40,7 @@ final class StartProcessTool extends CommandTool
     }
 
     /**
-     * The command with what the request says about itself, so a process of a native child is known as its own.
+     * The command, once the request names the type of the process.
      */
     #[Override]
     protected function commandFor(Request $request): Command
@@ -49,6 +48,6 @@ final class StartProcessTool extends CommandTool
         // An agent that started before the type existed does not see it in the tool: the refusal tells it what to add.
         $request->validate(['type' => ['required']], ['type.required' => __('core.mcp.tools.start_process.type.missing')]);
 
-        return new CreateBackgroundProcessCommand(CreateBackgroundProcessData::from($request), Option::fromValue($request->meta()));
+        return new CreateBackgroundProcessCommand(CreateBackgroundProcessData::from($request));
     }
 }

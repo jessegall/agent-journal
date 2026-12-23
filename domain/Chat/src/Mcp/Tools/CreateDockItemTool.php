@@ -39,7 +39,7 @@ final class CreateDockItemTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        $inboxId = $this->currentInbox->id()->getOrThrow(DockItemRefused::noChat());
+        $inboxId = $this->currentInbox->shownId()->getOrThrow(DockItemRefused::noChat());
         $data = CreateDockItemData::from($request);
 
         return new CreateDockItemCommand($inboxId, $data);

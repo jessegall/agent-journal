@@ -6,26 +6,32 @@ namespace App\Drivers;
 
 use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
+use App\Drivers\Enums\TerminalWorkType;
 use App\Engine\Options\Option;
 use Illuminate\Cache\CacheManager;
+use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Str;
 use Override;
+use stdClass;
 
 /**
- * Keeps in the cache the process starts and stops that wait for the waiter beside an agent's terminal, and what each
- * process printed as the waiter reported it.
+ * Keeps the process starts and stops that wait for the waiter beside a terminal, each for the run whose waiter it is,
+ * and in the cache what each process printed as the waiter reported it.
  */
 final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQueue
 {
     /**
+     * The table of the waiting work.
+     */
+    private const string TABLE = 'terminal_process_work';
+
+    /**
      * How long waiting work and reported output are kept, in seconds.
      */
     private const int KEPT_SECONDS_LIMIT = 86400;
-
-    /**
-     * How long one change waits for the lock, in seconds.
-     */
-    private const int LOCK_SECONDS_LIMIT = 5;
 
     /**
      * How long a piece of work lent to the waiter waits for the terminal to show it has it before it goes again.
@@ -38,62 +44,79 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      */
     private const int SENDS_LIMIT = 3;
 
-    public function __construct(private CacheManager $cache) {}
+    public function __construct(
+        private CacheManager $cache,
+        private ConnectionInterface $database,
+        private Encrypter $encrypter,
+    ) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function hasWork(string $actorId): bool
+    public function hasWork(string $runId): bool
     {
-        return $this->cache->has($this->workKey($actorId));
+        return $this->workOf($runId)->exists();
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function addStart(string $actorId, TerminalProcessStartData $start): void
+    public function addStart(string $runId, TerminalProcessStartData $start): void
     {
-        $this->add($actorId, TerminalProcessWorkData::ofStart($start));
+        $payload = $this->encrypter->encrypt($start->toArray());
+
+        $this->add($runId, TerminalWorkType::Start, $start->process, $payload);
     }
 
     /**
-     * Adds a stop of the process for the agent's waiter.
+     * {@inheritDoc}
      */
-    public function addStop(string $actorId, string $processId): void
+    #[Override]
+    public function addStop(string $runId, string $processId): bool
     {
-        $this->add($actorId, TerminalProcessWorkData::ofStop($processId));
+        return $this->database->transaction(function () use ($runId, $processId): bool {
+            $start = $this->workOf($runId)->where('type', TerminalWorkType::Start)->where('reference', $processId);
+
+            if ($start->clone()->where('sends', 0)->delete() > 0) {
+                return true;
+            }
+
+            $start->delete();
+
+            $this->add($runId, TerminalWorkType::Stop, $processId);
+
+            return false;
+        });
     }
 
     /**
-     * Adds the end of parts of a shell line for the agent's waiter.
+     * Adds the end of parts of a shell line for the run's waiter.
      *
-     * @param  string  $actorId
+     * @param  string  $runId
      * @param  list<string>  $segmentIds
      */
-    public function addSegmentStops(string $actorId, array $segmentIds): void
+    public function addSegmentStops(string $runId, array $segmentIds): void
     {
-        $this->add($actorId, TerminalProcessWorkData::ofSegmentStops($segmentIds));
+        foreach ($segmentIds as $segmentId) {
+            $this->add($runId, TerminalWorkType::SegmentStop, $segmentId);
+        }
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function take(string $actorId, array $liveIds, array $startedIds): TerminalProcessWorkData
+    public function take(string $runId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
-        // Most polls find nothing: they read one key and take no lock.
-        if (! $this->hasWork($actorId)) {
-            return TerminalProcessWorkData::from([
-                'starts' => [],
-                'stops' => [],
-            ]);
+        // Most polls find nothing: they read one index and take no lock.
+        if (! $this->hasWork($runId)) {
+            return TerminalProcessWorkData::from(['starts' => [], 'stops' => []]);
         }
 
-        return $this->cache->lock($this->workKey($actorId).':lock', self::LOCK_SECONDS_LIMIT)->block(
-            self::LOCK_SECONDS_LIMIT,
-            fn (): TerminalProcessWorkData => $this->lend($actorId, $liveIds, $startedIds),
+        return $this->database->transaction(
+            fn (): TerminalProcessWorkData => $this->lend($runId, $liveIds, $startedIds),
         );
     }
 
@@ -101,12 +124,22 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      * {@inheritDoc}
      */
     #[Override]
-    public function waitingStartsOf(string $actorId): array
+    public function dropStarts(string $runId): void
     {
-        return array_map(
-            static fn (TerminalProcessStartData $start): string => $start->process,
-            $this->workOf($actorId)->starts,
-        );
+        $this->workOf($runId)->where('type', TerminalWorkType::Start)->delete();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function waitingStartsOf(string $runId): array
+    {
+        return $this->workOf($runId)
+            ->where('type', TerminalWorkType::Start)
+            ->orderBy('id')
+            ->pluck('reference')
+            ->all();
     }
 
     /**
@@ -152,170 +185,122 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     }
 
     /**
-     * Adds the work after the agent's waiting work, under its lock.
+     * Adds a piece of work for the run's waiter, once for the process or part it is about, and lets go of what no
+     * waiter came for in a day.
      */
-    private function add(string $actorId, TerminalProcessWorkData $added): void
+    private function add(string $runId, TerminalWorkType $type, string $reference, string $payload = ''): void
     {
-        $lock = $this->cache->lock($this->workKey($actorId).':lock', self::LOCK_SECONDS_LIMIT);
+        $this->table()->where('created_at', '<', Date::now()->subSeconds(self::KEPT_SECONDS_LIMIT))->delete();
 
-        $lock->block(self::LOCK_SECONDS_LIMIT, fn () => $this->append($actorId, $added));
+        $this->table()->insertOrIgnore([
+            'id' => (string) Str::ulid(),
+            'run_id' => $runId,
+            'type' => $type,
+            'reference' => $reference,
+            'payload' => $payload,
+            'created_at' => Date::now(),
+        ]);
     }
 
     /**
-     * Writes the agent's waiting work followed by the added work.
-     */
-    private function append(string $actorId, TerminalProcessWorkData $added): void
-    {
-        $work = $this->workOf($actorId)->followedBy($added);
-
-        $this->cache->put($this->workKey($actorId), $work->toArray(), self::KEPT_SECONDS_LIMIT);
-    }
-
-    /**
-     * Keeps the work the terminal does not have yet, and lends the waiter what of it is due. The parts of shell lines
-     * go once: the journal sees by itself whether they ended.
+     * Lets go of the work the terminal has, and lends the waiter what of the rest is due. The parts of shell lines go
+     * once: the journal sees by itself whether they ended.
      *
-     * @param  string  $actorId
+     * @param  string  $runId
      * @param  list<string>  $liveIds
      * @param  list<string>  $startedIds
      * @return TerminalProcessWorkData
      */
-    private function lend(string $actorId, array $liveIds, array $startedIds): TerminalProcessWorkData
+    private function lend(string $runId, array $liveIds, array $startedIds): TerminalProcessWorkData
     {
-        $work = $this->workOf($actorId);
-        $lent = $this->cache->get($this->lentKey($actorId), []);
+        $rows = $this->workOf($runId)->orderBy('id')->lockForUpdate()->get();
         $arrived = [...$liveIds, ...$startedIds];
 
-        $starts = array_values(array_filter(
-            $work->starts,
-            fn (TerminalProcessStartData $start): bool => ! in_array($start->process, $arrived, true)
-                && $this->isStillSent($lent["start:{$start->process}"] ?? null),
-        ));
+        [$done, $kept] = $rows->partition(
+            static fn (stdClass $row): bool => self::hasArrived($row, $liveIds, $arrived) || self::isGivenUp($row),
+        );
 
-        $stops = array_values(array_filter(
-            $work->stops,
-            fn (string $processId): bool => (! isset($lent["stop:{$processId}"]) || in_array($processId, $liveIds, true))
-                && $this->isStillSent($lent["stop:{$processId}"] ?? null),
-        ));
+        $due = $kept->filter(self::isDue(...));
+        $lost = $done->concat($due->where('type', TerminalWorkType::SegmentStop->value));
 
-        $due = TerminalProcessWorkData::from([
-            'starts' => array_values(array_filter($starts, fn (TerminalProcessStartData $start): bool => $this->isDue($lent["start:{$start->process}"] ?? null))),
-            'stops' => array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
-            'segments' => $work->segments,
+        $this->table()->whereIn('id', $lost->pluck('id'))->delete();
+
+        $this->table()->whereIn('id', $due->pluck('id'))->update([
+            'lent_at' => Date::now(),
+            'sends' => $this->database->raw('sends + 1'),
         ]);
 
-        $kept = TerminalProcessWorkData::from([
-            'starts' => $starts,
-            'stops' => $stops,
+        $starts = $due->where('type', TerminalWorkType::Start->value);
+        $stops = $due->where('type', TerminalWorkType::Stop->value);
+        $segments = $due->where('type', TerminalWorkType::SegmentStop->value);
+
+        return TerminalProcessWorkData::from([
+            'starts' => $starts->map($this->startIn(...))->values()->all(),
+            'stops' => $stops->pluck('reference')->values()->all(),
+            'segments' => $segments->pluck('reference')->values()->all(),
         ]);
-
-        $this->keep($actorId, $kept, $this->lentAfter($lent, $starts, $stops, $due));
-
-        return $due;
     }
 
     /**
-     * Whether a piece of work lent as given may go to the waiter again, now or later.
+     * Whether the terminal shows it has the piece of work: a start whose process lives or reported its start, or a stop
+     * that was sent and whose process no longer lives there.
      *
-     * @param  array{at: int, times: int}|null  $lent
+     * @param  stdClass  $row
+     * @param  list<string>  $liveIds
+     * @param  list<string>  $arrived
      * @return bool
      */
-    private function isStillSent(array|null $lent): bool
+    private static function hasArrived(stdClass $row, array $liveIds, array $arrived): bool
     {
-        return $lent === null || $lent['times'] < self::SENDS_LIMIT || ! $this->isDue($lent);
+        return match (TerminalWorkType::from($row->type)) {
+            TerminalWorkType::Start => in_array($row->reference, $arrived, true),
+            TerminalWorkType::Stop => $row->sends > 0 && ! in_array($row->reference, $liveIds, true),
+            TerminalWorkType::SegmentStop => false,
+        };
     }
 
     /**
-     * Whether a piece of work lent as given goes to the waiter now: never lent, or lent too long ago.
-     *
-     * @param  array{at: int, times: int}|null  $lent
-     * @return bool
+     * Whether the piece of work went to the waiter as often as it may, and waited after the last time.
      */
-    private function isDue(array|null $lent): bool
+    private static function isGivenUp(stdClass $row): bool
     {
-        return $lent === null || Date::now()->getTimestamp() - $lent['at'] >= self::LENT_SECONDS_LIMIT;
+        return $row->sends >= self::SENDS_LIMIT && self::isDue($row);
     }
 
     /**
-     * When each kept piece of work was lent last and how often, with the pieces lent now counted.
-     *
-     * @param  array<string, array{at: int, times: int}>  $lent
-     * @param  list<TerminalProcessStartData>  $starts
-     * @param  list<string>  $stops
-     * @param  TerminalProcessWorkData  $due
-     * @return array<string, array{at: int, times: int}>
+     * Whether the piece of work goes to the waiter now: never lent, or lent too long ago.
      */
-    private function lentAfter(array $lent, array $starts, array $stops, TerminalProcessWorkData $due): array
+    private static function isDue(stdClass $row): bool
     {
-        $keys = [
-            ...array_map(static fn (TerminalProcessStartData $start): string => "start:{$start->process}", $starts),
-            ...array_map(static fn (string $processId): string => "stop:{$processId}", $stops),
-        ];
+        $before = Date::now()->subSeconds(self::LENT_SECONDS_LIMIT);
 
-        $dueKeys = [
-            ...array_map(static fn (TerminalProcessStartData $start): string => "start:{$start->process}", $due->starts),
-            ...array_map(static fn (string $processId): string => "stop:{$processId}", $due->stops),
-        ];
-
-        $kept = array_intersect_key($lent, array_flip($keys));
-
-        foreach ($dueKeys as $key) {
-            $kept[$key] = [
-                'at' => Date::now()->getTimestamp(),
-                'times' => ($kept[$key]['times'] ?? 0) + 1,
-            ];
-        }
-
-        return $kept;
+        return Option::fromValue($row->lent_at)
+            ->filter(static fn (string $lentAt): bool => Date::parse($lentAt)->isAfter($before))
+            ->isEmpty();
     }
 
     /**
-     * Stores the work still waiting and when each piece was lent; with none left, the agent has no work.
-     *
-     * @param  string  $actorId
-     * @param  TerminalProcessWorkData  $work
-     * @param  array<string, array{at: int, times: int}>  $lent
+     * The start the row holds.
      */
-    private function keep(string $actorId, TerminalProcessWorkData $work, array $lent): void
+    private function startIn(stdClass $row): TerminalProcessStartData
     {
-        if ($work->isEmpty()) {
-            $this->cache->forget($this->workKey($actorId));
-            $this->cache->forget($this->lentKey($actorId));
-
-            return;
-        }
-
-        $this->cache->put($this->workKey($actorId), $work->toArray(), self::KEPT_SECONDS_LIMIT);
-        $this->cache->put($this->lentKey($actorId), $lent, self::KEPT_SECONDS_LIMIT);
+        return TerminalProcessStartData::from($this->encrypter->decrypt($row->payload));
     }
 
     /**
-     * The agent's waiting work; none waits when nothing was added.
+     * The work that waits for the run's waiter.
      */
-    private function workOf(string $actorId): TerminalProcessWorkData
+    private function workOf(string $runId): Builder
     {
-        $stored = $this->cache->get($this->workKey($actorId), [
-            'starts' => [],
-            'stops' => [],
-        ]);
-
-        return TerminalProcessWorkData::from($stored);
+        return $this->table()->where('run_id', $runId);
     }
 
     /**
-     * The cache key of the agent's waiting work.
+     * The table of the waiting work.
      */
-    private function workKey(string $actorId): string
+    private function table(): Builder
     {
-        return "terminal-processes:{$actorId}";
-    }
-
-    /**
-     * The cache key of when each piece of the agent's waiting work was lent to its waiter, and how often.
-     */
-    private function lentKey(string $actorId): string
-    {
-        return "terminal-processes:{$actorId}:lent";
+        return $this->database->table(self::TABLE);
     }
 
     /**

@@ -34,10 +34,12 @@ use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
+use Domain\Core\Agents\Commands\ReceiveInstruction\ReceiveInstructionCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
@@ -46,6 +48,7 @@ use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Agents\Events\SubagentAssigned;
+use Domain\Core\Agents\Events\SubagentMessageCreated;
 use Domain\Core\Agents\Http\AgentRequestActor;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\SubagentMenu;
@@ -58,6 +61,7 @@ use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
+use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
 use Domain\Core\Agents\Listeners\FinishAbandonedStart;
@@ -71,6 +75,7 @@ use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
 use Domain\Core\Agents\Listeners\RecordNativeSubagentMessage;
 use Domain\Core\Agents\Listeners\RecordNativeSubagentTurn;
+use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
 use Domain\Core\Agents\Listeners\RecordSubagentJob;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
@@ -102,8 +107,12 @@ use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
+use Domain\Core\Agents\Support\AgentRunWork;
+use Domain\Core\Agents\Support\NativeAgentRunner;
+use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -128,6 +137,8 @@ use Override;
         RecordAgentStartCommand::class,
         RecordSubagentMessageCommand::class,
         RecordTurnDeliveryCommand::class,
+        ReceiveInstructionCommand::class,
+        ReportStoppedWorkCommand::class,
         ResumeTurnDeliveryCommand::class,
         WriteShownTextCommand::class,
         AwaitProcessCommand::class,
@@ -172,6 +183,7 @@ use Override;
         NotifySubagentProgress::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
+        AgentRunWork::class,
         AgentRequestActor::class,
         AgentNamePlaceholder::class,
         AgentReferencePlaceholder::class,
@@ -180,6 +192,8 @@ use Override;
         SubagentMenu::class,
         FirstWordsReceiver::class,
         AssignmentAnswer::class,
+        NativeParticipantSource::class,
+        NativeAgentRunner::class,
     ],
 )]
 final readonly class AgentsDomain implements Domain
@@ -232,10 +246,17 @@ final readonly class AgentsDomain implements Domain
                 FinishStartAtFirstTool::class,
                 RecordNativeSubagentMessage::class,
             ],
-            DriverRunEnded::class => [EndNativeSubagent::class, ForgetStoppedText::class, FinishAbandonedStart::class],
+            DriverRunEnded::class => [
+                EndNativeSubagent::class,
+                ForgetStoppedText::class,
+                FinishAbandonedStart::class,
+                CloseFinishedWork::class,
+            ],
             NativeOccurrenceChanged::class => [RecordNativeSubagentTurn::class],
             SubagentAssigned::class => [RecordSubagentJob::class],
+            MessageRead::class => [RecordReceivedInstruction::class],
             MessageCreated::class => [RecordAssignmentMessage::class],
+            SubagentMessageCreated::class => [CloseFinishedWork::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
         ];
     }

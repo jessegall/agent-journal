@@ -6,10 +6,11 @@ namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Enums\AwaitOutcome;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\CommandTest;
@@ -18,7 +19,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(AwaitProcessCommand::class)]
 final class AwaitProcessTest extends EngineTestCase
 {
-    use SeedsAccounts;
+    use RecordsNativeChildren;
     use StartsBackgroundProcesses;
 
     /**
@@ -48,7 +49,7 @@ final class AwaitProcessTest extends EngineTestCase
             && $started->inboxId->get() === self::INBOX_ID);
     }
 
-    public function test_a_process_that_ended_is_refused(): void
+    public function test_a_process_that_ended_is_not_waited_for(): void
     {
         Queue::fake([ReplyToNotice::class]);
 
@@ -59,9 +60,12 @@ final class AwaitProcessTest extends EngineTestCase
 
         $this->finishProcess($processId, 0);
 
-        $this->expectExceptionObject(AgentRefused::processNotRunning($processId));
+        $this->recordEvents();
 
-        $this->asActor($agent, fn () => $this->dispatch(new AwaitProcessCommand($processId)));
+        $outcome = $this->asActor($agent, fn (): AwaitOutcome => $this->dispatch(new AwaitProcessCommand($processId)));
+
+        $this->assertSame(AwaitOutcome::Ended, $outcome);
+        $this->assertNotRaised(AgentWaitStarted::class);
     }
 
     public function test_a_process_nobody_started_is_refused(): void
@@ -85,5 +89,17 @@ final class AwaitProcessTest extends EngineTestCase
         $this->expectExceptionObject(AgentRefused::processNotRunning($processId));
 
         $this->asActor($other->actorId, fn () => $this->dispatch(new AwaitProcessCommand($processId)));
+    }
+
+    public function test_a_subagent_that_runs_in_the_driver_of_another_may_not_end_its_turn_to_wait(): void
+    {
+        $this->actor();
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+        $processId = $this->backgroundProcessOf($child, self::INBOX_ID, 'the test suite', 'npm test');
+
+        $this->expectExceptionObject(AgentRefused::waitOfNativeSubagent());
+
+        $this->asActor($child, fn () => $this->dispatch(new AwaitProcessCommand($processId)));
     }
 }

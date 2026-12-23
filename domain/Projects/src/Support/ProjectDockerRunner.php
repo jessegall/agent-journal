@@ -14,8 +14,6 @@ use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\DriverProcessOptions;
 use App\Engine\Options\Option;
-use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Shell\Contracts\ProcessReader;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Contracts\DockerAccess;
 use Domain\Projects\Commands\GrantProjectDocker\GrantProjectDockerCommand;
@@ -62,8 +60,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
         private CommandBus $commands,
         private ProjectDockerDaemonLauncher $daemons,
         private LinkKeyFinder $keys,
-        private DriverRunStore $runs,
-        private ProcessReader $processes,
+        private OngoingWorkReader $work,
         private DiskSpaceReader $disks,
         private Filesystem $files,
         #[Config('projects.docker_root')]
@@ -236,9 +233,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
     private function isInUse(FolderDocker $store): bool
     {
         foreach ($store->actor_id as $actorId) {
-            $hasOpenRun = $this->runs->openRunOfActor($actorId)->isDefined();
-
-            return $hasOpenRun || $this->processes->runningInBackgroundOf($actorId) !== [];
+            return $this->work->isWorking($actorId);
         }
 
         return false;

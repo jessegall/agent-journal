@@ -8,6 +8,8 @@ use App\Drivers\JsonLine;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\DisposableAgents\PromptOutcome;
+use App\Engine\Drivers\Enums\PromptFailure;
 use App\Engine\Options\Option;
 use Override;
 
@@ -16,6 +18,15 @@ use Override;
  */
 final readonly class DisposableDriver implements Contracts\DisposableDriver
 {
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function provider(): string
+    {
+        return ClaudeAccountProvider::class;
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -56,9 +67,20 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
      * {@inheritDoc}
      */
     #[Override]
-    public function replyIn(string $printed): Option
+    public function outcomeOf(string $printed): PromptOutcome
     {
-        return Option::fromValue(array_last(JsonLine::linesOf($printed)))
-            ->flatMap(static fn (JsonLine $line): Option => $line->values('structured_output'));
+        $result = Option::fromValue(array_last(JsonLine::linesOf($printed)));
+        $event = $result->map(StreamJsonEvent::of(...));
+        $usedTokens = $event->flatMap(static fn (StreamJsonEvent $found): Option => $found->measuredTokens());
+
+        if (JsonLine::isCutOff($printed)) {
+            return PromptOutcome::failed(PromptFailure::CutOff, $usedTokens);
+        }
+
+        if ($event->filter(static fn (StreamJsonEvent $found): bool => $found->isSuccess())->isEmpty()) {
+            return PromptOutcome::failed(PromptFailure::Failed, $usedTokens);
+        }
+
+        return PromptOutcome::answered($result->get()->values('structured_output'), $usedTokens);
     }
 }

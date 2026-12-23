@@ -31,12 +31,24 @@ interface DriverRunStore
     public function toolCallsOfTypes(string $subject, array $types): array;
 
     /**
-     * The tools the runs of the actor itself used, whatever they were about, the newest first, each with how it finished.
+     * The tools the runs of the actor itself used for the subject, the newest first, each with how it finished.
      *
      * @param  string  $actorId
+     * @param  string  $subject
      * @return list<DriverRunToolCall>
      */
-    public function toolCallsOfActor(string $actorId): array;
+    public function toolCallsOfActor(string $actorId, string $subject): array;
+
+    /**
+     * The one tool the actor itself used for the subject in the request, however long ago; none for a request of
+     * another actor or about something else.
+     *
+     * @param  string  $actorId
+     * @param  string  $subject
+     * @param  string  $requestId
+     * @return Option<DriverRunToolCall>
+     */
+    public function toolCallOfActor(string $actorId, string $subject, string $requestId): Option;
 
     /**
      * The sort of tool the agent of each of the runs uses now, by the run: its newest one, while that still runs. A run
@@ -48,12 +60,13 @@ interface DriverRunStore
     public function currentToolsOf(array $runIds): array;
 
     /**
-     * The files the runs of the actor itself changed, the newest first.
+     * The files the runs of the actor itself changed for the subject, the newest first.
      *
      * @param  string  $actorId
+     * @param  string  $subject
      * @return list<DriverRunFileChangeResource>
      */
-    public function fileChangesOfActor(string $actorId): array;
+    public function fileChangesOfActor(string $actorId, string $subject): array;
 
     /**
      * The paths of files created by the actor or its native children since the given time, if known.
@@ -91,14 +104,6 @@ interface DriverRunStore
      * @return Option<DriverRunFileChangeResource>
      */
     public function fileChangeOf(string $subject, string $changeId): Option;
-
-    /**
-     * The subject of the run the process ran in; none for a process that is gone.
-     *
-     * @param  string  $processId
-     * @return Option<string>
-     */
-    public function subjectOfProcess(string $processId): Option;
 
     /**
      * The run the process ran in, with its actor and the record it worked for; none for a process that is gone.

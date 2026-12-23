@@ -40,6 +40,7 @@ final readonly class StartLocalSubagentAgainHandler extends CommandHandler
             $terminalChat->inbox_id,
             $project,
             $provider,
+            $terminalChat->is_in_copy,
         );
 
         $terminalChat->startAgain($start->run);

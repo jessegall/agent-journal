@@ -1,0 +1,1135 @@
+{
+    "build": "codex-cli 0.179.0",
+    "transport": "codex exec with hooks and an HTTP MCP server",
+    "verdicts": {
+        "caller of a journal tool": {
+            "verdict": "proved",
+            "evidence": "_meta.callId is the tool_use_id of the PreToolUse, and thread_id is its agent_id; the main agent has the session as its thread."
+        },
+        "giver of a child": {
+            "verdict": "proved",
+            "evidence": "parent_thread_id of the first journal call of the child is the thread of its giver, also for a nested child."
+        },
+        "launch": {
+            "verdict": "proved",
+            "evidence": "collaborationspawn_agent answers only with a path; collab_tool_call of the stream names sender and receiver for launches of the main agent."
+        },
+        "words of a launch": {
+            "verdict": "unsupported",
+            "missing": "Codex encrypts the message of a launch, a message and a follow-up in its hooks."
+        },
+        "refused launch": {
+            "verdict": "proved",
+            "evidence": "After a PreToolUse that exits with 2 there is no SubagentStart and no receiver."
+        },
+        "message, follow-up, wait, interrupt and list": {
+            "verdict": "proved",
+            "evidence": "collaborationsend_message, collaborationfollowup_task, collaborationwait_agent, collaborationinterrupt_agent and collaborationlist_agents."
+        },
+        "follow-up": {
+            "verdict": "proved",
+            "evidence": "The same agent_id works in a new turn and stops again; there is no second SubagentStart."
+        },
+        "result": {
+            "verdict": "proved",
+            "evidence": "The giver takes it with collaborationwait_agent; no prompt starts it."
+        },
+        "resume and close": {
+            "verdict": "not observed",
+            "missing": "This build offered neither tool."
+        },
+        "app server: caller and giver": {
+            "verdict": "proved",
+            "evidence": "The same _meta as in codex exec."
+        },
+        "app server: hooks": {
+            "verdict": "not observed",
+            "missing": "No hook ran in a folder without trust, and the option that skips trust does not exist there."
+        },
+        "interactive terminal": {
+            "verdict": "not observed",
+            "missing": "No run in a terminal was measured."
+        }
+    },
+    "runs": {
+        "siblings and nested children": [
+            {
+                "hook": {
+                    "hook_event_name": "SessionStart",
+                    "session_id": "thread-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "UserPromptSubmit",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "task_name": "ada",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "task_name": "ada",
+                        "message": "(encrypted)"
+                    },
+                    "tool_response": "{\"task_name\":\"/root/ada\"}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-2",
+                    "tool_input": {
+                        "task_name": "bo",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-2",
+                    "tool_input": {
+                        "task_name": "bo",
+                        "message": "(encrypted)"
+                    },
+                    "tool_response": "{\"task_name\":\"/root/bo\"}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-3",
+                    "tool_input": {
+                        "word": "same"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "callId": "call-3",
+                        "threadId": "thread-2",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-2",
+                            "turn_id": "turn-2",
+                            "session_id": "thread-1",
+                            "parent_thread_id": "thread-1",
+                            "subagent_kind": "thread_spawn",
+                            "thread_source": "subagent"
+                        }
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-3",
+                    "tool_input": {
+                        "word": "same"
+                    },
+                    "tool_response": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "done"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-3",
+                    "agent_type": "default"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-4",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-5",
+                    "tool_input": {
+                        "task_name": "kid",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-5",
+                    "tool_input": {
+                        "task_name": "kid",
+                        "message": "(encrypted)"
+                    },
+                    "tool_response": "{\"task_name\":\"/root/ada/kid\"}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-3",
+                    "agent_type": "default",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-6",
+                    "tool_input": {
+                        "word": "same"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "callId": "call-6",
+                        "threadId": "thread-3",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-3",
+                            "turn_id": "turn-3",
+                            "session_id": "thread-1",
+                            "parent_thread_id": "thread-1",
+                            "subagent_kind": "thread_spawn",
+                            "thread_source": "subagent"
+                        }
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-3",
+                    "agent_type": "default",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-6",
+                    "tool_input": {
+                        "word": "same"
+                    },
+                    "tool_response": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "done"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-4",
+                    "agent_id": "thread-4",
+                    "agent_type": "default"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-7",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-3",
+                    "agent_type": "default",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-8",
+                    "tool_input": {
+                        "task_name": "kid",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-3",
+                    "agent_type": "default",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-4",
+                    "agent_id": "thread-4",
+                    "agent_type": "default",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-9",
+                    "tool_input": {
+                        "word": "same"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-4",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    },
+                    "tool_response": "{\"message\":\"Wait completed.\",\"timed_out\":false}"
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "callId": "call-9",
+                        "threadId": "thread-4",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-4",
+                            "turn_id": "turn-4",
+                            "session_id": "thread-1",
+                            "parent_thread_id": "thread-2",
+                            "subagent_kind": "thread_spawn",
+                            "thread_source": "subagent"
+                        }
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-4",
+                    "agent_id": "thread-4",
+                    "agent_type": "default",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-9",
+                    "tool_input": {
+                        "word": "same"
+                    },
+                    "tool_response": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "done"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-10",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-4",
+                    "agent_id": "thread-4",
+                    "agent_type": "default",
+                    "tool_name": "collaborationsend_message",
+                    "tool_use_id": "call-11",
+                    "tool_input": {
+                        "target": "/root/ada",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-7",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    },
+                    "tool_response": "{\"message\":\"Wait completed.\",\"timed_out\":false}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-4",
+                    "agent_id": "thread-4",
+                    "agent_type": "default",
+                    "tool_name": "collaborationsend_message",
+                    "tool_use_id": "call-11",
+                    "tool_input": {
+                        "target": "/root/ada",
+                        "message": "(encrypted)"
+                    },
+                    "tool_response": ""
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-4",
+                    "agent_id": "thread-4",
+                    "agent_type": "default",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-12",
+                    "tool_input": {
+                        "timeout_ms": 10000
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-13",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-4",
+                    "agent_id": "thread-4",
+                    "agent_type": "default",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-12",
+                    "tool_input": {
+                        "timeout_ms": 10000
+                    },
+                    "tool_response": "{\"message\":\"Wait timed out.\",\"timed_out\":true}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-4",
+                    "agent_id": "thread-4",
+                    "agent_type": "default",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-13",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    },
+                    "tool_response": "{\"message\":\"Wait completed.\",\"timed_out\":false}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-10",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    },
+                    "tool_response": "{\"message\":\"Wait completed.\",\"timed_out\":false}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-14",
+                    "tool_input": {
+                        "word": "same"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "callId": "call-14",
+                        "threadId": "thread-1",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-1",
+                            "turn_id": "turn-1",
+                            "session_id": "thread-1",
+                            "thread_source": "user"
+                        }
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-14",
+                    "tool_input": {
+                        "word": "same"
+                    },
+                    "tool_response": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "done"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "Stop",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SessionEnd",
+                    "session_id": "thread-1"
+                }
+            },
+            {
+                "provider": {
+                    "type": "collab_tool_call",
+                    "tool": "spawn_agent",
+                    "sender_thread_id": "thread-1",
+                    "receiver_thread_ids": [
+                        "thread-2"
+                    ],
+                    "status": "completed"
+                }
+            },
+            {
+                "provider": {
+                    "type": "collab_tool_call",
+                    "tool": "spawn_agent",
+                    "sender_thread_id": "thread-1",
+                    "receiver_thread_ids": [
+                        "thread-3"
+                    ],
+                    "status": "completed"
+                }
+            }
+        ],
+        "refused launch": [
+            {
+                "hook": {
+                    "hook_event_name": "SessionStart",
+                    "session_id": "thread-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "UserPromptSubmit",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "task_name": "ada",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "Stop",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SessionEnd",
+                    "session_id": "thread-1"
+                }
+            }
+        ],
+        "follow-up, message, wait, interrupt and list": [
+            {
+                "hook": {
+                    "hook_event_name": "SessionStart",
+                    "session_id": "thread-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "UserPromptSubmit",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "task_name": "ada",
+                        "fork_turns": "all",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationspawn_agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "task_name": "ada",
+                        "fork_turns": "all",
+                        "message": "(encrypted)"
+                    },
+                    "tool_response": "{\"task_name\":\"/root/ada\"}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-2",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationsend_message",
+                    "tool_use_id": "call-3",
+                    "tool_input": {
+                        "target": "/root",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-2",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    },
+                    "tool_response": "{\"message\":\"Wait completed.\",\"timed_out\":false}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationsend_message",
+                    "tool_use_id": "call-3",
+                    "tool_input": {
+                        "target": "/root",
+                        "message": "(encrypted)"
+                    },
+                    "tool_response": ""
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-2",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationfollowup_task",
+                    "tool_use_id": "call-4",
+                    "tool_input": {
+                        "target": "ada",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationfollowup_task",
+                    "tool_use_id": "call-4",
+                    "tool_input": {
+                        "target": "ada",
+                        "message": "(encrypted)"
+                    },
+                    "tool_response": ""
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-5",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-6",
+                    "tool_input": {
+                        "word": "again"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "again"
+                    },
+                    "_meta": {
+                        "callId": "call-6",
+                        "threadId": "thread-2",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-2",
+                            "turn_id": "turn-3",
+                            "session_id": "thread-1",
+                            "parent_thread_id": "thread-1",
+                            "subagent_kind": "thread_spawn",
+                            "thread_source": "subagent"
+                        }
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-6",
+                    "tool_input": {
+                        "word": "again"
+                    },
+                    "tool_response": {
+                        "content": [
+                            {
+                                "type": "text",
+                                "text": "done"
+                            }
+                        ]
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationsend_message",
+                    "tool_use_id": "call-7",
+                    "tool_input": {
+                        "target": "/root",
+                        "message": "(encrypted)"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "tool_name": "collaborationsend_message",
+                    "tool_use_id": "call-7",
+                    "tool_input": {
+                        "target": "/root",
+                        "message": "(encrypted)"
+                    },
+                    "tool_response": ""
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationwait_agent",
+                    "tool_use_id": "call-5",
+                    "tool_input": {
+                        "timeout_ms": 3600000
+                    },
+                    "tool_response": "{\"message\":\"Wait completed.\",\"timed_out\":false}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-3",
+                    "agent_id": "thread-2",
+                    "agent_type": "default",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationinterrupt_agent",
+                    "tool_use_id": "call-8",
+                    "tool_input": {
+                        "target": "ada"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationinterrupt_agent",
+                    "tool_use_id": "call-8",
+                    "tool_input": {
+                        "target": "ada"
+                    },
+                    "tool_response": "{\"previous_status\":{\"completed\":\"done\"}}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationlist_agents",
+                    "tool_use_id": "call-9",
+                    "tool_input": {}
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "tool_name": "collaborationlist_agents",
+                    "tool_use_id": "call-9",
+                    "tool_input": {},
+                    "tool_response": "{\"agents\":[{\"agent_name\":\"/root\",\"agent_status\":\"running\"},{\"agent_name\":\"/root/ada\",\"agent_status\":{\"completed\":\"done\"}}]}"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "Stop",
+                    "session_id": "thread-1",
+                    "turn_id": "turn-1",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SessionEnd",
+                    "session_id": "thread-1"
+                }
+            },
+            {
+                "provider": {
+                    "type": "collab_tool_call",
+                    "tool": "spawn_agent",
+                    "sender_thread_id": "thread-1",
+                    "receiver_thread_ids": [
+                        "thread-2"
+                    ],
+                    "status": "completed"
+                }
+            }
+        ],
+        "app server": [
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "callId": "call-1",
+                        "threadId": "thread-1",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-1",
+                            "turn_id": "turn-1",
+                            "session_id": "thread-1"
+                        }
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "callId": "call-2",
+                        "threadId": "thread-2",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-2",
+                            "turn_id": "turn-2",
+                            "session_id": "thread-1",
+                            "parent_thread_id": "thread-1",
+                            "subagent_kind": "thread_spawn",
+                            "thread_source": "subagent"
+                        }
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "callId": "call-3",
+                        "threadId": "thread-3",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-3",
+                            "turn_id": "turn-3",
+                            "session_id": "thread-1",
+                            "parent_thread_id": "thread-1",
+                            "subagent_kind": "thread_spawn",
+                            "thread_source": "subagent"
+                        }
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "callId": "call-4",
+                        "threadId": "thread-4",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-4",
+                            "turn_id": "turn-4",
+                            "session_id": "thread-1",
+                            "parent_thread_id": "thread-2",
+                            "subagent_kind": "thread_spawn",
+                            "thread_source": "subagent"
+                        }
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "callId": "call-5",
+                        "threadId": "thread-1",
+                        "x-codex-turn-metadata": {
+                            "thread_id": "thread-1",
+                            "turn_id": "turn-1",
+                            "session_id": "thread-1"
+                        }
+                    }
+                }
+            }
+        ]
+    }
+}

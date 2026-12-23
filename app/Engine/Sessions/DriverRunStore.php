@@ -49,9 +49,19 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function toolCallsOfActor(string $actorId): array
+    public function toolCallsOfActor(string $actorId, string $subject): array
     {
-        return self::toolCallsAmong(self::runsOfActor($actorId), ToolType::cases());
+        return self::toolCallsAmong(self::runsOfActor($actorId, $subject), ToolType::cases());
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toolCallOfActor(string $actorId, string $subject, string $requestId): Option
+    {
+        return DriverRun::query()->forOrigin($actorId, $subject)->withHookCall($requestId)->option()
+            ->flatMap(static fn (DriverRun $run): Option => $run->toolCallOfRequest(ToolType::cases(), $requestId));
     }
 
     /**
@@ -71,9 +81,9 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
-    public function fileChangesOfActor(string $actorId): array
+    public function fileChangesOfActor(string $actorId, string $subject): array
     {
-        return self::fileChangesAmong(self::runsOfActor($actorId));
+        return self::fileChangesAmong(self::runsOfActor($actorId, $subject));
     }
 
     /**
@@ -121,18 +131,6 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
         return $change->map(
             static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource(),
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function subjectOfProcess(string $processId): Option
-    {
-        $runId = (string) Process::query()->runIdOf($processId)->value('run_id');
-        $run = DriverRun::findById($runId);
-
-        return $run->map(static fn (DriverRun $found): string => $found->subject);
     }
 
     /**
@@ -422,14 +420,15 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     }
 
     /**
-     * The runs of the actor, the newest first.
+     * The runs of the actor for the subject, the newest first.
      *
      * @param  string  $actorId
+     * @param  string  $subject
      * @return Collection<int, DriverRun>
      */
-    private static function runsOfActor(string $actorId): Collection
+    private static function runsOfActor(string $actorId, string $subject): Collection
     {
-        return DriverRun::query()->forActors([$actorId])->newestFirst()->limit(self::READ_LIMIT)->get();
+        return DriverRun::query()->forOrigin($actorId, $subject)->newestFirst()->limit(self::READ_LIMIT)->get();
     }
 
     /**

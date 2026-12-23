@@ -15,6 +15,7 @@ use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentAssignmentContract;
@@ -96,11 +97,12 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $taskId = $data->taskName()->map(fn (string $name): string => $this->tasks()->idGivenBy($name, $parent));
         $choice = AgentChoice::of($data, $profile, $this->providers);
         $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
-        $runner = $this->runnerFor($data, $parent);
+        $place = $this->placeOf($origin);
+        $runner = $this->runnerFor($data, $place);
 
         $conversation = $runner
             ->map(static fn (SubagentRunner $runner): StartedConversationData => $runner->startSubagent(
-                $parent->actorId,
+                $place->actorId,
                 new SubagentStartOptions(
                     $choice->driver,
                     $choice->model,
@@ -121,36 +123,58 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $work = implode("\n\n", [$data->work, ...$taskId->map(fn (string $id): string => $this->tasks()->textOf($id))]);
 
-        $this->assign($child, $conversation->inbox->id, $work, $parent, $request);
+        $this->assign($child, $conversation->inbox->id, $work, $parent, $request, $choice, $mode);
 
         foreach ($taskId as $id) {
             $this->tasks()->giveTo($id, $child->actorId);
         }
 
         $checkout = $runner->isDefined() ? new None() : $this->projects->startSubagentCheckout(
-            $origin->runId,
+            $place->runId,
             $conversation->agentActorId,
             $conversation->inbox->id,
             $mode,
         );
 
-        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inbox->id);
+        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inbox->id, $choice);
+    }
+
+    /**
+     * Where the subagents of the run start: at the run of the driver itself for an agent that runs in the driver of
+     * another, as only that one has a machine and a folder.
+     */
+    private function placeOf(RunOrigin $origin): RunOrigin
+    {
+        return $this->runs->active($origin)
+            ->map(static fn (DriverRun $run): RunOrigin => $run->machineRun()->origin())
+            ->getOrElse($origin);
     }
 
     /**
      * What runs the subagent outside the journal's containers; none for one with an image, which only a container has.
+     * An agent on the user's machine whose terminal is away gets no subagent in a container instead.
      *
      * @param  DispatchAgentData  $data
-     * @param  AgentContract  $parent
+     * @param  RunOrigin  $place
      * @return Option<SubagentRunner>
      */
-    private function runnerFor(DispatchAgentData $data, AgentContract $parent): Option
+    private function runnerFor(DispatchAgentData $data, RunOrigin $place): Option
     {
         if ($data->imageChoice()->isDefined()) {
             return new None();
         }
 
-        return $this->runners->runnerForSubagentsOf($parent->actorId);
+        $runner = $this->runners->runnerForSubagentsOf($place->actorId);
+
+        $isAtTerminal = $this->runs->active($place)
+            ->filter(static fn (DriverRun $run): bool => $run->type->is(DriverRunType::Terminal))
+            ->isDefined();
+
+        if ($runner->isEmpty() && $isAtTerminal) {
+            throw DelegationRefused::terminalAway();
+        }
+
+        return $runner;
     }
 
     /**
@@ -185,6 +209,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
         string $work,
         AgentContract $parent,
         DispatchRequest $request,
+        AgentChoice $choice,
+        DispatchMode $mode,
     ): void {
         $this->agents->assignSubagent(
             $parent->id,
@@ -194,6 +220,10 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $request->subject,
             $request->requestDigest,
             $request->inputDigest,
+            provider: $choice->driver->key(),
+            model: $choice->model,
+            effort: $choice->effort,
+            workspaceMode: $mode->value,
         );
     }
 
@@ -212,7 +242,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $found = $this->agents->findMany(AgentFilters::forActors($assignment->childActorId))->first();
         $child = Option::fromValue($found)->getOrThrow($gone);
 
-        return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment->inboxId);
+        return DispatchedAgentData::ofAssignment($child, $parent, $checkout, $assignment);
     }
 
     /**

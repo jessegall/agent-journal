@@ -46,11 +46,12 @@ final readonly class TerminalAgentRunner implements AgentRunner
     }
 
     /**
-     * Whether the chat is of a subagent that is offline, with a parent whose terminal can start it.
+     * Whether the chat is of a subagent that is offline, with a parent whose terminal can start it; one that is only
+     * quiet may still come back, and a second driver beside it would write in the same folder.
      */
     private static function canStartAgain(TerminalChat $chat): bool
     {
-        return ! $chat->isOpen() && $chat->parent_actor_id
+        return ! $chat->is_connected && $chat->parent_actor_id
             ->filter(static fn (string $parentActorId): bool => TerminalChat::query()->forAgent(
                 $parentActorId,
             )->connected()->exists())

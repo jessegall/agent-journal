@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Mcp;
 
+use App\Drivers\Claude\PrintDriver;
+use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\StreamJsonDriver;
-use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Drivers\Claude\TerminalDriver;
+use App\Drivers\Codex\AppServerDriver;
+use App\Drivers\Codex\ExecDriver;
+use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
@@ -27,19 +34,37 @@ final class CreateAgentToolTest extends EngineTestCase
         $this->assertDatabaseHas('agents', ['name' => 'Ada']);
     }
 
-    public function test_the_driver_is_one_of_the_keys_every_driver_declares(): void
+    public function test_only_the_drivers_of_an_agent_in_a_container_are_offered(): void
     {
         $offered = $this->app->make(CreateAgentTool::class)->toArray()['inputSchema']['properties']['driver']['enum'];
-        $drivers = $this->app->make(AccountProviderRegistry::class)->drivers();
 
-        $keys = array_map(
-            static fn (string $driver): string => $driver::key(),
-            $drivers,
-        );
+        $this->assertEqualsCanonicalizing([
+            StreamJsonDriver::key(),
+            PrintDriver::key(),
+            AppServerDriver::key(),
+            ExecDriver::key(),
+        ], $offered);
+    }
 
-        sort($offered);
-        sort($keys);
+    #[TestWith([RelayDriver::class])]
+    #[TestWith([TerminalDriver::class])]
+    /**
+     * @param  class-string<Driver>  $driver
+     */
+    public function test_a_driver_only_a_terminal_starts_makes_no_agent_by_its_key_or_its_class(string $driver): void
+    {
+        $accountId = $this->accountId();
 
-        $this->assertSame($keys, $offered);
+        foreach ([$driver::key(), $driver] as $given) {
+            JournalServer::tool(CreateAgentTool::class, [
+                'name' => 'Ada',
+                'account' => $accountId,
+                'driver' => $given,
+                'model' => 'haiku',
+                'effort' => 'low',
+            ])->assertHasErrors([DriverStartRefused::notLaunchable()->getMessage()]);
+        }
+
+        $this->assertDatabaseCount('agents', 0);
     }
 }

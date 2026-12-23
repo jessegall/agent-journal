@@ -45,13 +45,15 @@ final readonly class LocalSubagentLauncher
     ) {}
 
     /**
-     * Opens the run the subagent's hooks and tools report to, on the provider's headless driver.
+     * Opens the run the subagent's hooks and tools report to, on the provider's headless driver. Of one that works in a
+     * copy of the project the folder is known once its driver starts there.
      */
     public function openRun(
         string $agentActorId,
         string $inboxId,
         ProjectContract $project,
         AccountProvider $provider,
+        bool $isInCopy,
     ): OpenedLocalRun {
         $token = Str::random(self::TOKEN_LENGTH);
 
@@ -59,17 +61,17 @@ final readonly class LocalSubagentLauncher
             $agentActorId,
             $inboxId,
             DriverRun::hashOf($token),
-            $provider->agentDriver(),
+            $provider->relayDriver(),
             DriverRunType::Terminal,
-            workingFolder: $project->folderLocation,
+            workingFolder: $project->folderLocation->filterNot(static fn (): bool => $isInCopy),
         ));
 
         return new OpenedLocalRun(DriverRun::query()->whereKey($created->id)->firstOrFail(), $token);
     }
 
     /**
-     * Hands the start to the waiter beside the parent's terminal once everything is saved, so the subagent never reports
-     * to a run that is not there yet.
+     * Hands the start to the waiter beside the parent's terminal, in the transaction that makes the subagent's run, so
+     * neither is there without the other.
      *
      * @param  TerminalChat  $chat
      * @param  OpenedLocalRun  $start
@@ -97,9 +99,9 @@ final readonly class LocalSubagentLauncher
             'previousRun' => $previousRunId->map(strtolower(...))->getOrElse(''),
         ]);
 
-        $chat->getConnection()->afterCommit(fn () => $chat->parent_actor_id->forAll(
-            fn (string $parentActorId) => $this->queue->add($parentActorId, $values),
-        ));
+        foreach ($chat->parent_actor_id as $parentActorId) {
+            $this->queue->add($parentActorId, $start->run->id, $values);
+        }
     }
 
     /**

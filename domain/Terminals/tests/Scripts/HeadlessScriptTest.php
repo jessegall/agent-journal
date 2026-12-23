@@ -46,6 +46,7 @@ final class HeadlessScriptTest extends EngineTestCase
             'exec '.self::FLAGS.' < first line',
             'exec resume thread-1 '.self::FLAGS.' < second line',
             'exec resume thread-1 '.self::FLAGS.' < a long turn',
+            'waiter works in the project',
             'failure=',
         ], $this->turnsOfSubagent([]));
     }
@@ -88,7 +89,7 @@ final class HeadlessScriptTest extends EngineTestCase
             'RESULT' => "{$folder}/result",
         ])
             ->timeout(20)
-            ->run(['sh', '-c', 'sh "$0" codex "$1" & sleep 4', $waiter, "{$folder}/chat"]);
+            ->run(['sh', '-c', 'sh "$0" codex "$1" "$2" & sleep 4', $waiter, "{$folder}/chat", $folder]);
 
         $journal->stop();
 
@@ -110,6 +111,28 @@ final class HeadlessScriptTest extends EngineTestCase
         $result = Process::run(['sh', base_path('tests/Fixtures/Terminals/subagent-copy.sh'), $folder, base_path(), $left]);
 
         $this->assertSame($expected, explode("\n", trim($result->output())), $result->errorOutput());
+    }
+
+    public function test_the_commands_left_beside_a_chat_end_with_it_and_one_that_did_not_start_never_does(): void
+    {
+        $folder = sys_get_temp_dir().'/subagent-left-'.Str::random(8);
+        $script = <<<'SH'
+            mkdir -p "$1/chat/processes" "$1/bundle/lib"
+            cp "$2/resources/terminal/lib/end-programs.sh" "$1/bundle/lib/"
+            JOURNAL_BUNDLE="$1/bundle"
+            . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
+            sh -c 'sleep 60 & wait' > /dev/null 2>&1 &
+            printf '%s\n' "$!" > "$1/chat/processes/one.log.pid"
+            : > "$1/chat/processes/one.log.runner"
+            : > "$1/chat/processes/two.log.runner"
+            end_left_processes "$1/chat" && echo ended
+            [ -f "$1/chat/processes/two.log.stop" ] && echo 'two never starts'
+            end_left_processes "$1/empty" && echo 'nothing left'
+            SH;
+
+        $result = Process::timeout(20)->run(['sh', '-c', $script, 'sh', $folder, base_path()]);
+
+        $this->assertSame("ended\ntwo never starts\nnothing left\n", $result->output(), $result->errorOutput());
     }
 
     /**

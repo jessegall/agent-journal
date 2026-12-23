@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Commands;
 
+use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
@@ -104,7 +105,7 @@ final class DeleteAgentTest extends EngineTestCase
             $agent->actorId(),
             'chat',
             $token,
-            StreamJsonDriver::class,
+            RelayDriver::class,
             DriverRunType::Terminal,
         ));
 

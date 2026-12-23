@@ -46,6 +46,28 @@ final class RecordUsageLimitsTest extends EngineTestCase
         $this->assertRaised(AccountUsageLimitsRecorded::class);
     }
 
+    public function test_an_older_report_that_comes_in_late_changes_nothing_and_almost_full_is_not_full(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+        $older = $this->limit(300, 40);
+
+        $this->travel(1)->minutes();
+
+        $this->recordLimits($accountId, $this->limit(300, 99.6));
+        $this->recordLimits($accountId, $older);
+
+        $account = Account::query()->findOrFail($accountId);
+
+        $this->assertSame([99], array_column($account->usage_limits->all(), 'usedPercent'));
+        $this->assertFalse($account->isUsedUp());
+
+        $this->recordLimits($accountId, $this->limit(300, 100));
+
+        $this->assertTrue(Account::query()->findOrFail($accountId)->isUsedUp());
+    }
+
     /**
      * A limit of so many minutes that starts again in an hour.
      */

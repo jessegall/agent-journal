@@ -28,11 +28,49 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start for an agent on the user's machine whose terminal the journal cannot reach.
+     */
+    public static function terminalAway(): self
+    {
+        return new self('delegation.terminal_away', __('delegation.refused.terminal_away'));
+    }
+
+    /**
      * Refuses a start for a profile whose driver has no account.
      */
     public static function noAccount(): self
     {
         return new self('delegation.account', __('delegation.refused.account'));
+    }
+
+    /**
+     * Refuses a provider the journal does not have.
+     *
+     * @param  string  $provider
+     * @param  list<string>  $providers
+     * @return self
+     */
+    public static function unknownProvider(string $provider, array $providers): self
+    {
+        return new self('delegation.provider', __('delegation.refused.provider', [
+            'provider' => $provider,
+            'providers' => implode(', ', $providers),
+        ]));
+    }
+
+    /**
+     * Refuses a model that more than one provider runs, as the parent has to say which.
+     *
+     * @param  string  $model
+     * @param  list<string>  $providers
+     * @return self
+     */
+    public static function ambiguousModel(string $model, array $providers): self
+    {
+        return new self('delegation.ambiguous_model', __('delegation.refused.ambiguous_model', [
+            'model' => $model,
+            'providers' => implode(', ', $providers),
+        ]));
     }
 
     /**

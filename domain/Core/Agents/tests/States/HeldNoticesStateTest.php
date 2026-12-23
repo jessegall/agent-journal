@@ -16,10 +16,13 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\StackWalk;
 use App\Engine\States\StateBuilder;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\States\HeldNoticesState;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
@@ -34,7 +37,9 @@ use Tests\Support\EngineTestCase;
 #[StateTest(HeldNoticesState::class)]
 final class HeldNoticesStateTest extends EngineTestCase
 {
-    use SeedsAccounts;
+    use RecordsNativeChildren;
+
+    private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     public function test_held_work_wakes_the_driver_once_and_comes_at_its_next_tool(): void
     {
@@ -196,6 +201,28 @@ final class HeldNoticesStateTest extends EngineTestCase
         $this->assertStringNotContainsString(
             $data->text,
             $haystack,
+        );
+    }
+
+    public function test_a_subagent_that_runs_in_the_driver_of_another_gets_its_own_notice_and_no_turn(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $this->actor();
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+
+        $notice = TextNotice::of($child->actorId, self::INBOX_ID, 'Your tests ended.');
+        $this->domain(AgentsApi::class)->startWith($notice);
+
+        Queue::assertNotPushed(StartWithNotice::class);
+        $this->assertStringNotContainsString(
+            'Your tests ended.',
+            $this->toolRequestOf($host->actorId)->context->getOrElse(''),
+        );
+        $this->assertStringContainsString(
+            'Your tests ended.',
+            $this->toolRequestOf($child->actorId)->context->getOrElse(''),
         );
     }
 

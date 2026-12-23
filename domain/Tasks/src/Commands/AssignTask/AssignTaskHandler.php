@@ -7,6 +7,7 @@ namespace Domain\Tasks\Commands\AssignTask;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Jobs\NotifyTaskChange;
@@ -43,7 +44,7 @@ final readonly class AssignTaskHandler extends CommandHandler
             $this->receivers->assertMayGet($holder, $actor);
         }
 
-        $task->handTo($receiver);
+        $task->handTo($receiver, new Some($actor));
 
         foreach ($receiver as $holder) {
             yield new NotifyTaskChange($command->taskId, $holder->actorId(), $actor->actorId(), TaskNews::Given);

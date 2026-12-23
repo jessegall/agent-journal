@@ -43,7 +43,7 @@ final readonly class TerminalFolderShell implements LinkedFolderShell
 
             $this->segments->registerProcess($chat->agent_actor_id, $start->process, $withoutKey, $start->key);
 
-            $this->processes->addStart($chat->agent_actor_id, $start);
+            $this->processes->addStart($chat->driver_run_id, $start);
 
             return true;
         }

@@ -10,6 +10,7 @@ use App\Engine\Presence\Models\ActorPresence;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Middleware\RecordActorSign;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
@@ -18,6 +19,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(RecordActorSign::class)]
 final class RecordActorSignTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
+
     /**
      * The token.
      */
@@ -83,6 +86,23 @@ final class RecordActorSignTest extends EngineTestCase
             'actor_id' => $actorId,
             'is_online' => true,
         ]);
+    }
+
+    public function test_a_call_of_a_subagent_is_a_sign_of_the_agent_whose_driver_it_runs_in_too(): void
+    {
+        $this->actor();
+        $host = $this->host();
+        $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
+        $json = (string) file_get_contents(base_path('tests/Recordings/Hooks/claude-hooks.json'));
+        $recording = json_decode($json, true);
+
+        $this->withToken($this->tokenOf('claude'))
+            ->postJson('/hooks/claude', $recording['payloads']['subagent tool call'])
+            ->assertOk();
+
+        foreach ([$host->actorId, $child->actorId] as $actorId) {
+            $this->assertDatabaseHas('actor_presences', ['actor_id' => $actorId, 'is_online' => true]);
+        }
     }
 
     /**

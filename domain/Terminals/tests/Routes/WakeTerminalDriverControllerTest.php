@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -165,6 +166,24 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
     }
 
+    public function test_a_waiter_that_asks_for_process_work_gets_the_interrupt_of_a_busy_turn_once(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+
+        $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $way = WakeTerminalDriverController::DELIVERY_METHOD_HEADER;
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertHeaderMissing($way);
+
+        $this->withHeader(TakeTerminalProcessWorkController::INTERRUPTS_HEADER, 'yes');
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))
+            ->assertHeader($way, WakeTerminalDriverController::INTERRUPT_WAY);
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertHeaderMissing($way);
+    }
+
     public function test_a_running_process_the_waiter_no_longer_has_is_ended_and_live_or_new_ones_stay(): void
     {
         $run = $this->startedChat(self::TOKEN);
@@ -240,6 +259,38 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->assertNotSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status);
     }
 
+    public function test_the_waiter_of_an_ended_run_still_stops_its_processes_but_starts_and_wakes_nothing(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+        $running = $this->asActor($run->actorId, fn (): mixed => $this->dispatch(
+            new CreateBackgroundProcessCommand(CreateBackgroundProcessData::new('tests', 'sleep 60')),
+        ));
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertOk();
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $late = new ProcessStartOptions('process-1', $run->actorId, $run->id, 'npm test', 'process-token');
+        $this->domain(TerminalProcessLauncher::class)->start($late);
+
+        $this->withToken(self::TOKEN)->post(route('terminals.wake'))
+            ->assertNoContent()
+            ->assertHeader(TakeTerminalProcessWorkController::POLL_HEADER, 'yes');
+
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$running->id}")
+            ->post(route('terminals.processes'))
+            ->assertOk()
+            ->assertJsonPath('starts', [])
+            ->assertJsonPath('stops', [$running->id]);
+
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+            ->post(route('terminals.processes'))
+            ->assertNoContent();
+
+        $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertUnauthorized();
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertUnauthorized();
+        $this->withToken(self::TOKEN)->post(route('terminals.subagents'))->assertUnauthorized();
+    }
+
     public function test_the_waiter_gets_no_cookie_as_it_keeps_no_session(): void
     {
         $this->startedChat(self::TOKEN);
@@ -268,7 +319,7 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
     public function test_an_idle_waiter_switches_to_process_polling_to_pick_up_a_start(): void
     {
         $run = $this->startedChat(self::TOKEN);
-        $start = new ProcessStartOptions('process-1', $run->actorId, 'npm test', 'process-token');
+        $start = new ProcessStartOptions('process-1', $run->actorId, $run->id, 'npm test', 'process-token');
         $launcher = $this->domain(TerminalProcessLauncher::class);
 
         Sleep::whenFakingSleep(fn () => $launcher->start($start));

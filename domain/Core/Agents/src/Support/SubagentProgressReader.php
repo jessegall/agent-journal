@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\NativeSubagentReader;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -114,7 +115,8 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * The tools the subagent itself used and the files it changed, without those of the agent that started it.
+     * The tools the subagent itself used for its work and the files it changed, without those of the agent that started
+     * it and those of other work it did.
      */
     public function activityOf(AgentResource $agent): SubagentActivity
     {
@@ -122,14 +124,44 @@ final readonly class SubagentProgressReader
             return $this->nativeActivityOf($key);
         }
 
-        if (AgentAssignment::query()->forChildren([$agent->id])->option()->isEmpty()) {
-            return new SubagentActivity([], []);
+        foreach (self::subjectOf($agent) as $subject) {
+            return new SubagentActivity(
+                $this->runs->toolCallsOfActor($agent->actorId, $subject),
+                $this->runs->fileChangesOfActor($agent->actorId, $subject),
+            );
         }
 
-        return new SubagentActivity(
-            $this->runs->toolCallsOfActor($agent->actorId),
-            $this->runs->fileChangesOfActor($agent->actorId),
+        return new SubagentActivity([], []);
+    }
+
+    /**
+     * The one tool the subagent used for its work in the request; none for a request of another agent or other work.
+     *
+     * @param  AgentResource  $agent
+     * @param  string  $requestId
+     * @return Option<DriverRunToolCall>
+     */
+    public function toolCallOf(AgentResource $agent, string $requestId): Option
+    {
+        foreach ($agent->nativeKey as $key) {
+            return $this->nativeSubagents->toolCallOf($key, $requestId);
+        }
+
+        return self::subjectOf($agent)->flatMap(
+            fn (string $subject): Option => $this->runs->toolCallOfActor($agent->actorId, $subject, $requestId),
         );
+    }
+
+    /**
+     * What the runs of the subagent are about while it does the work it was given.
+     *
+     * @param  AgentResource  $agent
+     * @return Option<string>
+     */
+    private static function subjectOf(AgentResource $agent): Option
+    {
+        return AgentAssignment::query()->forChildren([$agent->id])->option()
+            ->map(static fn (AgentAssignment $work): string => InboxSubject::of($work->inbox_id));
     }
 
     /**
@@ -280,7 +312,7 @@ final readonly class SubagentProgressReader
         }
 
         foreach ($run->filter(self::isInTurn(...)) as $turn) {
-            if ($turn->hasNewestHookCalls() || $turn->hasEarlierRun()) {
+            if ($turn->hasNewestHookCalls()) {
                 return SubagentStatus::Running;
             }
 
@@ -292,8 +324,8 @@ final readonly class SubagentProgressReader
         }
 
         if ($run->isDefined()) {
-            // Between two turns, as when what it waited for just ended, it is at work: its next turn is on its way.
-            if ($run->get()->isBetweenTurns()) {
+            // An open run between two turns has something still to come, so its next turn is on its way.
+            if ($run->get()->isActive()) {
                 return SubagentStatus::Running;
             }
 
@@ -335,8 +367,15 @@ final readonly class SubagentProgressReader
      */
     private function waitingFor(AgentAssignment $assignment, Agent $child, string $subject, Option $run): Option
     {
+        // Nobody starts a subagent of a closed terminal for the news.
+        $isClosed = $run
+            ->filter(static fn (DriverRun $last): bool => $last->is_ended && $last->spansItsWork())
+            ->isDefined();
+
         foreach ($this->frames->statesOf($child) as $state) {
-            if ($state instanceof WaitingState && $state->isWaitingIn($assignment->inbox_id)) {
+            $isWait = $state instanceof WaitingState && $state->isWaitingIn($assignment->inbox_id);
+
+            if ($isWait && (! $state->hasProcessEnded || ! $isClosed)) {
                 return new Some(new SubagentWait(__('agents.subagent_status.wait.process')));
             }
         }

@@ -9,12 +9,18 @@ use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\DisposableAgent;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsCommand;
+use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
+use App\Engine\Drivers\Accounts\Data\UsageLimitData;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts;
+use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
 use Override;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 
 #[EngineTest(DisposableAgent::class)]
@@ -126,14 +132,96 @@ final class DisposableAgentTest extends AgentContainerTestCase
         $this->assertSame([], $this->docker->startedContainers);
     }
 
+    public function test_each_try_is_counted_once_on_the_account_that_paid_also_without_an_answer(): void
+    {
+        $codexId = $this->heldAccount(new CodexAccountProvider(), 'Main');
+        $claudeId = $this->heldAccount(new ClaudeAccountProvider(), 'Main');
+
+        $this->docker->containerOutputs = [
+            $this->recorded('claude-disposable-gave-up.json'),
+            $this->recorded('codex-disposable.jsonl'),
+        ];
+
+        $this->ask();
+
+        ($this->app->make(DisposableUsageRecorder::class))();
+
+        $this->assertSame(10791, Account::query()->findOrFail($claudeId)->currentWeekTokens());
+        $this->assertSame(3909, Account::query()->findOrFail($codexId)->currentWeekTokens());
+        $this->assertDatabaseCount('driver_runs', 0);
+        $this->assertDatabaseCount('agents', 0);
+        $this->assertDatabaseCount('inboxes', 0);
+    }
+
+    public function test_a_question_that_may_have_its_answer_is_never_paid_for_again(): void
+    {
+        $this->heldAccount(new ClaudeAccountProvider(), 'Main');
+
+        $this->docker->output = $this->recorded('claude-disposable.json');
+
+        $this->assertTrue($this->ask('chat-1')->isDefined());
+        $this->assertTrue($this->ask('chat-1')->isEmpty());
+        $this->assertCount(1, $this->docker->startedContainers);
+
+        $this->assertTrue($this->ask('chat-2')->isDefined());
+        $this->assertCount(2, $this->docker->startedContainers);
+    }
+
+    #[TestWith(['claude-disposable.json', 0, "\n{\"type\":\"resu"], 'an answer that is cut off')]
+    #[TestWith(['claude-disposable.json', 1, ''], 'an exit code that is not 0')]
+    public function test_an_answer_of_a_driver_that_did_not_end_well_is_not_used_but_counted(
+        string $recording,
+        int $exitCode,
+        string $tail,
+    ): void {
+        $accountId = $this->heldAccount(new ClaudeAccountProvider(), 'Main');
+
+        $this->docker->output = rtrim($this->recorded($recording)).$tail;
+        $this->docker->exitCode = $exitCode;
+
+        $this->assertTrue($this->ask()->isEmpty());
+        $this->assertSame(1471, Account::query()->findOrFail($accountId)->currentWeekTokens());
+    }
+
+    public function test_a_codex_answer_without_the_end_of_its_turn_is_not_used(): void
+    {
+        $this->heldAccount(new CodexAccountProvider(), 'Main');
+
+        $lines = explode("\n", trim($this->recorded('codex-disposable.jsonl')));
+
+        $this->docker->output = implode("\n", array_slice($lines, 0, -1));
+
+        $this->assertTrue($this->ask()->isEmpty());
+    }
+
+    public function test_an_account_whose_limit_is_used_up_is_left_alone(): void
+    {
+        $accountId = $this->heldAccount(new ClaudeAccountProvider(), 'Main');
+        $limit = UsageLimitData::ofReport(300, 100, now()->addHour()->getTimestamp());
+
+        $this->dispatch(new RecordUsageLimitsCommand($accountId, RecordUsageLimitsData::new([$limit])));
+
+        $this->docker->output = $this->recorded('claude-disposable.json');
+
+        $this->assertTrue($this->ask()->isEmpty());
+        $this->assertSame([], $this->docker->startedContainers);
+
+        $this->travel(2)->hours();
+
+        $this->assertTrue($this->ask()->isDefined());
+    }
+
     /**
-     * The reply of a disposable agent to the prompt of the tests.
+     * The reply of a disposable agent to the prompt of the tests, asked under the key when one is given.
      *
+     * @param  string  $requestKey
      * @return Option<NamedReply>
      */
-    private function ask(): Option
+    private function ask(string $requestKey = ''): Option
     {
-        return $this->app->make(Contracts\DisposableAgent::class)->ask(self::PROMPT, NamedReply::class);
+        $agent = $this->app->make(Contracts\DisposableAgent::class);
+
+        return $agent->ask(self::PROMPT, NamedReply::class, Option::fromValue($requestKey, ''));
     }
 
     /**

@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Commands\ReportStoppedWork;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
+use App\Engine\Options\Some;
+use Domain\Core\Agents\Messages\AssignmentAnswer;
+use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+
+#[Handles(ReportStoppedWorkCommand::class)]
+final readonly class ReportStoppedWorkHandler extends CommandHandler
+{
+    /**
+     * The first message of a run under this key is its report; the same one again changes nothing.
+     */
+    private const string REPORT_KEY = 'report-%s';
+
+    public function __construct(
+        private AssignmentAnswer $answers,
+        private InboxesApi $inboxes,
+        private CurrentActor $current,
+    ) {}
+
+    /**
+     * Writes the report as the answer to what the subagent received last, unless it answered that itself.
+     */
+    public function handle(ReportStoppedWorkCommand $command, AgentAssignment $assignment): AgentAssignment
+    {
+        $isReported = ! $command->isInTurn && $this->answers->isAnswered($assignment);
+
+        if ($isReported) {
+            return $assignment;
+        }
+
+        $instructionId = $this->answers->instructionIdOf($assignment);
+        $key = sprintf(self::REPORT_KEY, $command->runId);
+
+        $this->current->actingAs($assignment->child_actor_id, fn (): mixed => $this->inboxes->sendKeyed(
+            $assignment->inbox_id,
+            $key,
+            1,
+            $command->report,
+            new Some($instructionId),
+            [],
+        ));
+
+        return $assignment;
+    }
+}

@@ -96,11 +96,11 @@ use Override;
  * @property ClearableOption<SubagentType> $subagent_type
  * @property ClearableOption<string> $origin_subject
  * @property ClearableOption<string> $native_key
- * @property int $compact_window
  * @property ClearableOption<string> $branch
  * @property ClearableOption<string> $role
  * @property bool $is_dismissed
  * @property string|null $owner_actor_id
+ * @property int $compact_window
  * @property-read Account $account
  * @property-read \App\Engine\Actors\Models\Actor $actor
  * @property-read Collection<int, Agent> $children
@@ -113,7 +113,6 @@ use Override;
  * @property-read Collection<int, DriverRun> $runs
  * @property-read int|null $runs_count
  *
- * @method static \App\Engine\Domains\ModelQuery<static> startedBy(Agent $parent)
  * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -122,22 +121,27 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forStandings()
+ * @method static \App\Engine\Domains\ModelQuery<static> givenWorkIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> main()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
- * @method static \App\Engine\Domains\ModelQuery<static> nativeChildOf(Agent $parent, string $nativeKey)
+ * @method static \App\Engine\Domains\ModelQuery<static> native()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
- * @method static \App\Engine\Domains\ModelQuery<static> onDrivers(list<string> $driverKeys)
  * @method static \App\Engine\Domains\ModelQuery<static> outsideAccounts(list<string> $accountIds)
  * @method static \App\Engine\Domains\ModelQuery<static> parentOf(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> possiblyAtWork(list<string> $waitingActorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> runningInHostRun(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> runningInRuns(list<string> $runIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> startedBy(Agent $parent)
+ * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
+ * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> working()
+ * @method static \App\Engine\Domains\ModelQuery<static> workingOn(list<string> $driverKeys)
  *
  * @mixin \Eloquent
  */
@@ -208,6 +212,21 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         self::creating(self::giveDefaultName(...));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * What one agent of the list is asked about, such as its account or the agent that started it, is read once for all
+     * of them.
+     *
+     * @param  array<array-key, self>  $models
+     * @return Collection<array-key, self>
+     */
+    #[Override]
+    public function newCollection(array $models = []): Collection
+    {
+        return parent::newCollection($models)->withRelationshipAutoloading();
+    }
+
     // ----------[ Constructors ]----------
 
     /**
@@ -221,6 +240,9 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public static function create(Account $account, CreateAgentData $data, Option $owner = new None()): self
     {
         $agent = new self();
+        $provider = $data->driver::provider();
+
+        $account->assertProvider(new $provider());
 
         $agent->setAccount($account);
 
@@ -546,10 +568,14 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
 
     /**
      * Whether the agent works in its container: on a driver that runs there, and on no local account, whose agents run
-     * on the user's machine.
+     * on the user's machine. A subagent that runs in the driver of another works where that one does.
      */
     public function worksInAgentContainer(): bool
     {
+        if ($this->isNative()) {
+            return $this->parent?->worksInAgentContainer() ?? false;
+        }
+
         return $this->driver::worksInAgentContainer() && ! $this->isLocal();
     }
 
@@ -857,44 +883,66 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
-     * Limits the query to the native child of the parent the driver reports by the key.
+     * Limits the query to the subagents a driver started itself.
      *
      * @param  Builder<self>  $query
-     * @param  Agent  $parent
-     * @param  string  $nativeKey
      */
     #[Scope]
-    protected function nativeChildOf(Builder $query, Agent $parent, string $nativeKey): void
+    protected function native(Builder $query): void
     {
-        $query->where('parent_id', $parent->id)->where('native_key', $nativeKey);
+        $query->where('subagent_type', SubagentType::Native);
     }
 
     /**
-     * Limits the query to the native children still running in the host's run.
+     * Limits the query to the native child its driver reports by the key, which no other child has.
      *
      * @param  Builder<self>  $query
-     * @param  string  $runId
+     * @param  string  $nativeKey
      */
     #[Scope]
-    protected function runningInHostRun(Builder $query, string $runId): void
+    protected function withNativeKey(Builder $query, string $nativeKey): void
+    {
+        $query->where('native_key', $nativeKey);
+    }
+
+    /**
+     * Limits the query to the native children still running in one of the runs.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $runIds
+     */
+    #[Scope]
+    protected function runningInRuns(Builder $query, array $runIds): void
     {
         $query->whereHas(
             'nativeOccurrence',
-            static fn (Builder $occurrences): Builder => $occurrences->runningIn($runId),
+            static fn (Builder $occurrences): Builder => $occurrences->runningIn($runIds),
         );
     }
 
     /**
-     * Limits the agents to those on one of the drivers, by their keys.
+     * Limits the query to the agents on one of the drivers, with the subagents those drivers started themselves, which
+     * work where the driver does.
      *
      * @param  Builder<self>  $query
      * @param  list<string>  $driverKeys
-     * @return void
      */
     #[Scope]
-    protected function onDrivers(Builder $query, array $driverKeys): void
+    protected function workingOn(Builder $query, array $driverKeys): void
     {
-        $query->whereIn('driver', $driverKeys);
+        $marks = implode(', ', array_fill(0, count($driverKeys), '?'));
+
+        $query->whereRaw(<<<SQL
+            agents.id in (
+                with recursive placed (id) as (
+                    select id from agents where driver in ({$marks})
+                    union
+                    select agents.id from agents join placed on agents.parent_id = placed.id
+                    where agents.subagent_type = ?
+                )
+                select id from placed
+            )
+            SQL, [...$driverKeys, SubagentType::Native->value]);
     }
 
     /**

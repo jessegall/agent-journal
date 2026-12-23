@@ -5,12 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunEnded;
-use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Events\ProcessFinished;
 use Domain\Projects\Commands\DeleteStorageLocks\DeleteStorageLocksCommand;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Support\OngoingWorkReader;
 
 /**
  * Gives back the folders an actor wrote in once its turn and its commands in the background have really ended.
@@ -18,8 +17,7 @@ use Domain\Projects\Models\Project;
 final readonly class DeleteStorageLockOfIdleActor
 {
     public function __construct(
-        private DriverRunStore $runs,
-        private ProcessReader $processes,
+        private OngoingWorkReader $work,
         private CommandBus $commands,
     ) {}
 
@@ -38,7 +36,7 @@ final readonly class DeleteStorageLockOfIdleActor
      */
     private function isDoneWriting(string $actorId): bool
     {
-        return $this->holdsLocks($actorId) && ! $this->isWorking($actorId);
+        return $this->holdsLocks($actorId) && ! $this->work->isWorking($actorId);
     }
 
     /**
@@ -47,15 +45,5 @@ final readonly class DeleteStorageLockOfIdleActor
     private function holdsLocks(string $actorId): bool
     {
         return Project::query()->lockedByActor($actorId)->exists();
-    }
-
-    /**
-     * Whether the actor has a turn that has not ended or a command still running in the background.
-     */
-    private function isWorking(string $actorId): bool
-    {
-        $hasOpenRun = $this->runs->openRunOfActor($actorId)->isDefined();
-
-        return $hasOpenRun || $this->processes->runningInBackgroundOf($actorId) !== [];
     }
 }

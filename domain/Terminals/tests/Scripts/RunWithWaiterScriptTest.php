@@ -19,12 +19,12 @@ final class RunWithWaiterScriptTest extends EngineTestCase
 
         File::ensureDirectoryExists($folder);
         File::copy(base_path('resources/terminal-drivers/codex/run-with-waiter.sh'), "{$folder}/run-with-waiter.sh");
-        File::put("{$folder}/wait-for-work.sh", 'printf "%s" "$PPID $1 $2 $JOURNAL_DISPLAY_FOLDER" > "$2/waiter"');
+        File::put("{$folder}/wait-for-work.sh", 'printf "%s" "$PPID $1 $2 $3 $JOURNAL_DISPLAY_FOLDER" > "$2/waiter"');
 
         $driver = 'printf "%s" "$$ $1" > "$0/driver"; while [ ! -s "$0/waiter" ]; do sleep 0.1; done';
 
         $result = Process::timeout(10)
-            ->env(['JOURNAL_DISPLAY_FOLDER' => '/display'])
+            ->env(['JOURNAL_DISPLAY_FOLDER' => '/display', 'JOURNAL_PROJECT_ROOT' => '/project'])
             ->run(['sh', "{$folder}/run-with-waiter.sh", 'codex', $folder, 'sh', '-c', $driver, $folder, 'two words']);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
@@ -32,7 +32,7 @@ final class RunWithWaiterScriptTest extends EngineTestCase
         $driverId = Str::before(File::get("{$folder}/driver"), ' ');
 
         $this->assertSame("{$driverId} two words", File::get("{$folder}/driver"));
-        $this->assertSame("{$driverId} codex {$folder} /display", File::get("{$folder}/waiter"));
+        $this->assertSame("{$driverId} codex {$folder} /project /display", File::get("{$folder}/waiter"));
 
         File::deleteDirectory($folder);
     }

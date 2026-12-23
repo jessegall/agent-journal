@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Drivers\Claude;
 
 use App\Drivers\Claude\HookProtocol;
+use App\Engine\Drivers\Dto\NativeSubagentIdentity;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
@@ -13,6 +14,7 @@ use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDelegation;
 
 #[Tests(HookProtocol::class)]
 final class HookProtocolTest extends EngineTestCase
@@ -491,5 +493,60 @@ final class HookProtocolTest extends EngineTestCase
             ],
             'tool_response' => ['success' => true],
         ];
+    }
+
+    public function test_every_request_of_siblings_and_nested_children_leads_to_the_child_that_made_it(): void
+    {
+        $recording = RecordedDelegation::named('claude', 'siblings and nested children');
+
+        $callers = $recording->callersOfRequests(new HookProtocol());
+
+        $this->assertCount(5, $recording->requestMetas());
+        $this->assertCount(5, $callers);
+        $this->assertSame('', $callers[4]);
+        $this->assertCount(5, array_unique($callers));
+    }
+
+    public function test_the_provider_names_the_launch_and_the_giver_of_each_child(): void
+    {
+        $recording = RecordedDelegation::named('claude', 'siblings and nested children');
+        $hooks = new HookProtocol();
+        $givers = [];
+
+        foreach ($recording->hooks('PreToolUse', 'Agent') as $launch) {
+            $givers[$launch['tool_use_id']] = $hooks->callingSubagentOf($launch)
+                ->map(static fn (NativeSubagentIdentity $child): string => $child->occurrence)
+                ->getOrElse('');
+        }
+
+        foreach ($recording->launches() as $launch) {
+            $this->assertSame($launch['parent_task_id'] ?? '', $givers[$launch['tool_use_id']]);
+        }
+
+        foreach ($recording->hooks('SubagentStart') as $start) {
+            $this->assertArrayNotHasKey('tool_use_id', $start);
+        }
+    }
+
+    public function test_a_message_starts_the_same_child_again_and_its_result_starts_its_agent(): void
+    {
+        $recording = RecordedDelegation::named('claude', 'background child and a message to it');
+
+        $this->assertSame(['child-1', 'child-1'], array_column($recording->hooks('SubagentStart'), 'agent_id'));
+        $this->assertSame(['child-1', 'child-1'], $recording->callersOfRequests(new HookProtocol()));
+
+        $prompts = array_column($recording->hooks('UserPromptSubmit'), 'prompt');
+
+        $this->assertSame(['The work.', '<task-notification>', '<task-notification>'], $prompts);
+        $this->assertTrue(HookProtocol::isDriverFeedback($prompts[1]));
+    }
+
+    public function test_a_refused_launch_starts_no_child(): void
+    {
+        $recording = RecordedDelegation::named('claude', 'refused launch');
+
+        $this->assertCount(1, $recording->hooks('PreToolUse', 'Agent'));
+        $this->assertSame([], $recording->hooks('SubagentStart'));
+        $this->assertSame([], $recording->launches());
     }
 }

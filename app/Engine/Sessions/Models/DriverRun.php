@@ -20,6 +20,7 @@ use App\Engine\Drivers\Dto\NativeSubagentIdentity;
 use App\Engine\Drivers\Dto\NativeSubagentMessage;
 use App\Engine\Drivers\Dto\NativeSubagentSighting;
 use App\Engine\Drivers\Enums\BusyPeriod;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\ClearableOption;
@@ -54,6 +55,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
@@ -79,6 +81,9 @@ use Override;
  * @property ClearableOption<int> $context_percent
  * @property ClearableOption<string> $folder_key
  * @property ClearableOption<string> $reused_token_hash
+ * @property ClearableOption<string> $work_scope_id
+ * @property ClearableOption<string> $host_run_id
+ * @property ClearableOption<string> $native_key
  * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
  * @property-read int|null $awaiting_subagent_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -87,10 +92,13 @@ use Override;
  * @property-read int|null $file_changes_in_order_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
  * @property-read int|null $hook_calls_count
+ * @property-read DriverRun|null $hostRun
  * @property-read Collection<int, DriverRunHookCall> $newestHookCalls
  * @property-read int|null $newest_hook_calls_count
  * @property-read Collection<int, DriverRunHookCall> $newestTurnBounds
  * @property-read int|null $newest_turn_bounds_count
+ * @property-read Collection<int, DriverRun> $observedRuns
+ * @property-read int|null $observed_runs_count
  * @property-read Collection<int, DriverRunHookCall> $refusedStops
  * @property-read int|null $refused_stops_count
  *
@@ -100,8 +108,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(string $actorId, string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingContext()
+ * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $hostRunId)
  * @method static \App\Engine\Domains\ModelQuery<static> inTerminalSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurn()
+ * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
  * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -112,6 +122,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onImages(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> openOfNative(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()
@@ -204,6 +215,9 @@ final class DriverRun extends RootModel
             'current_turn_id' => ClearableOption::class,
             'working_folder' => ClearableOption::class,
             'folder_key' => ClearableOption::class,
+            'work_scope_id' => ClearableOption::class,
+            'host_run_id' => ClearableOption::class,
+            'native_key' => ClearableOption::class,
             'context_percent' => ClearableOption::class,
         ];
     }
@@ -211,18 +225,60 @@ final class DriverRun extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * Creates the driver run on the driver with the hash of its token.
+     * Creates the driver run on the driver with the hash of its token, in the period of work it belongs to for good.
      *
      * @param  Actor  $actor
+     * @param  WorkScope  $scope
      * @param  CreateDriverRunData  $data
      * @return self
      */
-    public static function create(Actor $actor, CreateDriverRunData $data): self
+    public static function create(Actor $actor, WorkScope $scope, CreateDriverRunData $data): self
     {
         $run = new self();
 
         $run->setActor($actor);
+
+        $run->work_scope_id = new Some($scope->id);
+
         $run->fillFromData($data);
+        $run->save();
+
+        $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type, $run->working_folder));
+
+        return $run;
+    }
+
+    /**
+     * Opens the run of a subagent the driver of the host run started itself. No token names it: its calls come in
+     * through the host run.
+     *
+     * @param  Actor  $actor
+     * @param  WorkScope  $scope
+     * @param  DriverRun  $host
+     * @param  string  $subject
+     * @param  string  $nativeKey
+     * @return self
+     */
+    public static function openObserved(
+        Actor $actor,
+        WorkScope $scope,
+        self $host,
+        string $subject,
+        string $nativeKey,
+    ): self {
+        $run = new self();
+
+        $run->setActor($actor);
+
+        $run->work_scope_id = new Some($scope->id);
+        $run->host_run_id = new Some($host->id);
+        $run->native_key = new Some($nativeKey);
+        $run->subject = $subject;
+        $run->token_hash = self::hashOf(Str::random(64));
+        $run->driver = $host->driver;
+        $run->type = DriverRunType::Observed;
+        $run->working_folder = $host->working_folder;
+
         $run->save();
 
         $run->raise(new DriverRunStarted($run->id, $run->actor_id, $run->subject, $run->type, $run->working_folder));
@@ -248,7 +304,12 @@ final class DriverRun extends RootModel
             $this->createFileChange(CreateDriverRunFileChangeData::of($change, $nativeSubagentKey));
         }
 
-        $this->raise(new FileChangesRecorded($this->id, $this->actor_id, $this->subject));
+        $this->raise(new FileChangesRecorded(
+            $this->id,
+            $this->actor_id,
+            $this->subject,
+            $this->machineRun()->actor_id,
+        ));
     }
 
     /**
@@ -261,12 +322,13 @@ final class DriverRun extends RootModel
         $turnId = $this->turnIdFor($call);
         $nativeSubagentKey = $this->hooks()->callingSubagentOf($call->payload)->map($this->nativeSubagentKeyOf(...));
 
-        $this->current_turn_id = Some::create($turnId)->filterNot($observed->isAcceptedStop(...));
+        $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
         $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
 
         // What a native child reports is about its own context, never about that of the agent.
         if ($nativeSubagentKey->isEmpty()) {
             $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
+            $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
         }
 
         $this->save();
@@ -278,8 +340,22 @@ final class DriverRun extends RootModel
 
         $this->linkStartedSubagent($call);
         $this->linkDispatchedSubagent($hookCall, $call);
+        $this->endStoppedSubagent($observed);
 
         return $hookCall;
+    }
+
+    /**
+     * The folder a terminal's driver says it starts in, for a run that began before its copy of the project was there.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function reportedFolderOf(HookCall $call): Option
+    {
+        $isStart = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionStarted);
+
+        return $call->workingFolder()->filter(static fn (): bool => $isStart);
     }
 
     /**
@@ -301,6 +377,8 @@ final class DriverRun extends RootModel
         $this->save();
 
         $this->raise(new DriverRunEnded($this->id, $this->actor_id, $this->subject));
+
+        $this->observedRuns()->notEnded()->get()->each(static fn (self $run) => $run->end());
     }
 
     /**
@@ -317,11 +395,15 @@ final class DriverRun extends RootModel
 
     /**
      * Requests that the run's driver stop its turn; a run that has ended has no turn to stop. A terminal run keeps its
-     * driver and its subject: its turn ends here, and its next prompt starts the next one.
+     * driver and its subject: its turn ends here, and its next prompt starts the next one. A stop of a turn that is
+     * over is refused.
+     *
+     * @param  Option<string>  $turnId  the turn to stop; none for the one in hand
      */
-    public function requestStop(): void
+    public function requestStop(Option $turnId = new None()): void
     {
         $this->assertOpen();
+        $this->assertWorksOn($turnId);
 
         $endedTurnId = $this->current_turn_id->filter(fn (): bool => $this->type->is(DriverRunType::Terminal));
 
@@ -514,15 +596,59 @@ final class DriverRun extends RootModel
         return $this->hookCalls()->refusedStops();
     }
 
+    /**
+     * The run whose driver started the subagent of this run itself, and brings its calls; none for any other run.
+     *
+     * @return BelongsTo<self, $this>
+     */
+    public function hostRun(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'host_run_id');
+    }
+
+    /**
+     * The runs of the subagents the run's driver started itself.
+     *
+     * @return HasMany<self, $this>
+     */
+    public function observedRuns(): HasMany
+    {
+        return $this->hasMany(self::class, 'host_run_id');
+    }
+
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the run's agent works in its container: a turn on a driver that runs there. A run in a terminal of the
-     * user's machine works there, also one on a driver that runs headless.
+     * Whether a request of this turn to start a native child waits for one to start.
+     */
+    public function hasLaunchWaiting(): bool
+    {
+        return $this->awaitingSubagentRequests()->where('turn_id', $this->turnInHand())->exists();
+    }
+
+    /**
+     * Whether a subagent the run's driver started itself works now, so not every call is the agent's own.
+     */
+    public function hasSubagentAtWork(): bool
+    {
+        return $this->observedRuns()->notEnded()->exists() || $this->runningSubagentIds() !== [];
+    }
+
+    /**
+     * Whether the run is that of a subagent another run's driver started itself.
+     */
+    public function isObserved(): bool
+    {
+        return $this->type->is(DriverRunType::Observed);
+    }
+
+    /**
+     * Whether the run's agent works in a container: a turn on a driver that runs there, or a subagent of one. A run in
+     * a terminal of the user's machine works there, also one on a driver that runs headless.
      */
     public function worksInAgentContainer(): bool
     {
-        return $this->type->is(DriverRunType::Turn) && $this->driver::worksInAgentContainer();
+        return $this->machineRun()->type->is(DriverRunType::Turn) && $this->driver::worksInAgentContainer();
     }
 
     /**
@@ -578,44 +704,11 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether the run holds one turn of a subagent on the user's own machine, whose driver ends its session after each.
+     * Whether the run lasts as long as its work, as its driver says, so nothing of the work follows once it ended.
      */
-    public function isTurnOnUserMachine(): bool
+    public function spansItsWork(): bool
     {
-        return $this->type->is(DriverRunType::Terminal) && $this->driver !== $this->processDriver();
-    }
-
-    /**
-     * Whether the actor worked on the same subject in a run before this one.
-     */
-    public function hasEarlierRun(): bool
-    {
-        return self::query()
-            ->forActorId($this->actor_id)
-            ->withSubject($this->subject)
-            ->where('id', '<', $this->id)
-            ->exists();
-    }
-
-    /**
-     * Whether the subagent's turn ended and its next one follows, such as when what it waits for is done; one that was
-     * stopped or broke off does not go on.
-     */
-    public function isBetweenTurns(): bool
-    {
-        return ! $this->is_stop_requested
-            && $this->isTurnOnUserMachine()
-            && $this->firstNewestHookCall()->filter(
-                static fn (DriverRunHookCall $call): bool => $call->event === HookType::SessionEnded->value,
-            )->isDefined();
-    }
-
-    /**
-     * Whether the call ends the run: a terminal's driver that ends its session.
-     */
-    public function isEndedBy(HookCall $call): bool
-    {
-        return $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionEnded);
+        return $this->driver::lifetime()->is(RunLifetime::Work);
     }
 
     /**
@@ -661,6 +754,15 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The run whose container or terminal runs the programs of this one: itself, or for a subagent its driver started
+     * itself the run of that driver.
+     */
+    public function machineRun(): self
+    {
+        return Option::fromValue($this->hostRun)->getOrElse($this);
+    }
+
+    /**
      * Where the run works: its own id, its actor and its subject.
      */
     public function origin(): RunOrigin
@@ -683,11 +785,12 @@ final class DriverRun extends RootModel
 
     /**
      * The turn the hook call belongs to: the run itself for a headless run, a new turn for a session start that follows
-     * no compaction, a resumed session or a call between turns, and the turn in hand for every other call.
+     * no compaction, a resumed session or a call between turns, and the turn in hand for every other call. The end of a
+     * session belongs to the turn before it, also when that is over.
      */
     public function turnIdFor(HookCall $call): string
     {
-        if ($this->type->is(DriverRunType::Turn)) {
+        if ($this->type->isNot(DriverRunType::Terminal)) {
             return $this->id;
         }
 
@@ -698,7 +801,29 @@ final class DriverRun extends RootModel
             return (string) Str::ulid();
         }
 
-        return $this->current_turn_id->getOrCall(static fn (): string => (string) Str::ulid());
+        $isEnd = $call->isOf(HookType::SessionEnded);
+        $turnId = $isEnd ? $this->current_turn_id->orElse($this->lastTurnId()) : $this->current_turn_id;
+
+        return $turnId->getOrCall(static fn (): string => (string) Str::ulid());
+    }
+
+    /**
+     * The turn the run works on now: the run itself when it is one turn, and else the open turn of its terminal; empty
+     * between two of those.
+     */
+    private function turnInHand(): string
+    {
+        return $this->type->is(DriverRunType::Terminal) ? $this->current_turn_id->getOrElse('') : $this->id;
+    }
+
+    /**
+     * The turn of the newest hook call.
+     *
+     * @return Option<string>
+     */
+    private function lastTurnId(): Option
+    {
+        return $this->firstNewestHookCall()->flatMap(static fn (DriverRunHookCall $last): Option => $last->turn_id);
     }
 
     /**
@@ -950,8 +1075,8 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The changes a look at the folder found, without the files somebody else of the run was recorded changing while the
-     * command ran: a native child that works beside the agent, or the agent beside a child.
+     * The changes a look at the folder found, without the files somebody else in the same driver was recorded changing
+     * while the command ran: a native child that works beside the agent, or the agent beside a child.
      *
      * @param  RecordFileChangesData  $data
      * @param  Option<string>  $nativeSubagentKey
@@ -964,7 +1089,7 @@ final class DriverRun extends RootModel
         $request = $data->call->flatMap(fn (string $id): Option => $this->toolCallsWithDriverIds([$id])->option());
 
         foreach ($request as $call) {
-            $others = $this->fileChanges()
+            $others = DriverRunFileChange::queryUnder(self::query()->inHostRun($this->machineRun()->id))
                 ->where('created_at', '>=', $call->created_at)
                 ->whereRaw("coalesce(native_subagent_key, '') <> ?", [$nativeSubagentKey->getOrElse('')])
                 ->pluck('path')
@@ -983,6 +1108,46 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The native child whose start or stop the call reports; none for any other call.
+     *
+     * @param  HookCall  $call
+     * @return Option<NativeSubagentData>
+     */
+    public function subagentReportIn(HookCall $call): Option
+    {
+        return $this->nativeSubagentOf($call->payload)->map($this->dataOf(...));
+    }
+
+    /**
+     * The native child whose tool the call is about, as one that runs; none for a tool of the agent itself.
+     *
+     * @param  HookCall  $call
+     * @return Option<NativeSubagentData>
+     */
+    public function subagentAtWorkIn(HookCall $call): Option
+    {
+        return Option::when($call->isSubagentTool(), $call->payload)
+            ->flatMap($this->hooks()->callingSubagentOf(...))
+            ->map(static fn (NativeSubagentIdentity $child): NativeSubagentSighting => new NativeSubagentSighting(
+                $child->occurrence,
+                $child->session,
+                isStarted: true,
+            ))
+            ->map($this->dataOf(...));
+    }
+
+    /**
+     * The id the run's driver gave the tool call a request to a journal tool belongs to; none when it sent none.
+     *
+     * @param  array<string, mixed>  $meta  what the driver sent beside the request
+     * @return Option<string>
+     */
+    public function toolCallIdOf(array $meta): Option
+    {
+        return $this->hooks()->toolCallIdOf($meta);
+    }
+
+    /**
      * The key of the native child that made the tool call; none for a call of the agent itself.
      *
      * @param  string  $driverCallId
@@ -993,18 +1158,6 @@ final class DriverRun extends RootModel
         $call = $this->toolCallsWithDriverIds([$driverCallId])->option();
 
         return $call->flatMap(static fn (DriverRunHookCall $found): Option => $found->native_subagent_key);
-    }
-
-    /**
-     * The key of the native child that sent the request to the journal's tools, from what the request says about itself;
-     * none for a request of the agent itself.
-     *
-     * @param  array<string, mixed>  $meta
-     * @return Option<string>
-     */
-    public function subagentKeyOfRequest(array $meta): Option
-    {
-        return $this->hooks()->toolCallIdOf($meta)->flatMap($this->callingSubagentKeyOf(...));
     }
 
     // ----------[ Asserts ]----------
@@ -1019,11 +1172,26 @@ final class DriverRun extends RootModel
         }
     }
 
+    /**
+     * Refuses another turn than the one the run works on; without a turn named, the one in hand is meant.
+     *
+     * @param  Option<string>  $turnId
+     */
+    private function assertWorksOn(Option $turnId): void
+    {
+        foreach ($turnId as $meantId) {
+            if ($this->current_turn_id->getOrElse('') !== $meantId) {
+                throw DriverRunRefused::turnEnded();
+            }
+        }
+    }
+
     // ----------[ Internals ]----------
 
     /**
-     * Links a native child that starts to the oldest request for one that waits, as its driver does not say which request
-     * started it; nothing for a child that started before.
+     * Links a native child that starts to the request for one that waits, as its driver does not say which request
+     * started it. Several that wait prove nothing: the finish of the right one then links them. Nothing for a child
+     * that started before.
      */
     private function linkStartedSubagent(HookCall $call): void
     {
@@ -1038,10 +1206,39 @@ final class DriverRun extends RootModel
                 return;
             }
 
-            foreach ($this->firstAwaitingSubagentRequest() as $request) {
+            foreach ($this->onlyAwaitingSubagentRequest() as $request) {
                 $request->linkDispatchedSubagent(new Some($key));
             }
         }
+    }
+
+    /**
+     * Ends the run of the native child whose stop the call reports and the journal let through.
+     */
+    private function endStoppedSubagent(ObservedHookCall $observed): void
+    {
+        $stopped = $this->nativeSubagentOf($observed->call->payload)
+            ->filter(static fn (NativeSubagentSighting $seen): bool => ! $seen->isStarted)
+            ->filterNot(static fn (): bool => $observed->response->decision->isRefusal());
+
+        foreach ($stopped as $seen) {
+            foreach (self::query()->openOfNative($this->nativeSubagentKeyOf($seen->identity()))->option() as $run) {
+                $run->end();
+            }
+        }
+    }
+
+    /**
+     * The request for a native child that waits for one to start; none when several wait, as nothing says which is
+     * meant.
+     *
+     * @return Option<DriverRunHookCall>
+     */
+    private function onlyAwaitingSubagentRequest(): Option
+    {
+        $waiting = $this->awaitingSubagentRequests()->where('turn_id', $this->turnInHand())->limit(2)->get();
+
+        return Option::when($waiting->count() === 1, $waiting->first());
     }
 
     /**
@@ -1359,13 +1556,13 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * The key of a native child: the same for all its hook calls, and distinct for every driver, session and child.
+     * The key of a native child: the same for all its hook calls, and distinct for every session and child.
      */
     private function nativeSubagentKeyOf(NativeSubagentIdentity $child): string
     {
-        $driverKey = $this->driver::key();
+        $sessionKey = $this->driver::sessionKey();
 
-        return hash('sha256', "{$driverKey}|{$child->session}|{$child->occurrence}");
+        return hash('sha256', "{$sessionKey}|{$child->session}|{$child->occurrence}");
     }
 
     /**
@@ -1373,15 +1570,34 @@ final class DriverRun extends RootModel
      */
     private function reportOf(NativeSubagentSighting $seen, DriverRunHookCall $hookCall): NativeSubagentData
     {
+        return $this->dataOf($seen, $hookCall->number);
+    }
+
+    /**
+     * What the run knows of the native child that was seen, with the number of the hook call that saw it: the newest
+     * one unless another is given.
+     */
+    private function dataOf(NativeSubagentSighting $seen, int $sequence = 0): NativeSubagentData
+    {
         return NativeSubagentData::from([
             'key' => $this->nativeSubagentKeyOf($seen->identity()),
             'name' => $this->nameOf($seen),
             'model' => $this->requestOf($seen)->flatMap(static fn (DriverRunHookCall $request): Option => $request->askedModel()),
             'sessionDigest' => $seen->sessionDigest(),
             'occurrence' => $seen->occurrence,
-            'sequence' => $hookCall->number,
+            'sequence' => $sequence > 0 ? $sequence : $this->newestHookCallNumber(),
             'isStarted' => $seen->isStarted,
         ]);
+    }
+
+    /**
+     * The number of the newest hook call of the run; 0 before its first.
+     */
+    private function newestHookCallNumber(): int
+    {
+        return $this->firstNewestHookCall()
+            ->map(static fn (DriverRunHookCall $call): int => $call->number)
+            ->getOrElse(0);
     }
 
     /**
@@ -1408,7 +1624,7 @@ final class DriverRun extends RootModel
     private function requestOf(NativeSubagentSighting $seen): Option
     {
         if ($seen->isStarted) {
-            return $this->firstAwaitingSubagentRequest();
+            return $this->onlyAwaitingSubagentRequest();
         }
 
         return new None();
@@ -1434,6 +1650,18 @@ final class DriverRun extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the runs to those of the period of work.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $workScopeId
+     */
+    #[Scope]
+    protected function inWorkScope(Builder $query, string $workScopeId): void
+    {
+        $query->where('work_scope_id', $workScopeId);
+    }
 
     /**
      * Limits the runs to those that work for the subject, such as record:<id>.
@@ -1611,6 +1839,33 @@ final class DriverRun extends RootModel
     protected function notEnded(Builder $query): void
     {
         $query->where('is_ended', false);
+    }
+
+    /**
+     * Limits the runs to the one a native child works in now, by the key its calls carry.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $nativeKey
+     */
+    #[Scope]
+    protected function openOfNative(Builder $query, string $nativeKey): void
+    {
+        $query->notEnded()->where('native_key', $nativeKey);
+    }
+
+    /**
+     * Limits the runs to those whose calls come in with the token of the host run: that run and those of its native
+     * children.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $hostRunId
+     */
+    #[Scope]
+    protected function inHostRun(Builder $query, string $hostRunId): void
+    {
+        $query->where(static fn (Builder $runs): Builder => $runs
+            ->whereKey($hostRunId)
+            ->orWhere('host_run_id', $hostRunId));
     }
 
     /**

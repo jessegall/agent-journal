@@ -30,7 +30,10 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\RecordTypeTaken;
 use App\Engine\Drivers;
 use App\Engine\Drivers\Accounts\Listeners\GiveAccountsOfDeletedUser;
+use App\Engine\Drivers\Accounts\UsageReceiptLog;
 use App\Engine\Drivers\Contracts\HookLog;
+use App\Engine\Drivers\DisposableAgents\DisposableAttemptLog;
+use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Files;
 use App\Engine\Http;
@@ -58,6 +61,7 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Sessions\HookReceiptLog;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
 use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Sessions\ReplacedImageCleaner;
@@ -331,6 +335,13 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
+        $schedule->call(HookReceiptLog::class.'@deleteOld')->hourly()->name('delete-old-hook-receipts');
+        $schedule->call(UsageReceiptLog::class.'@deleteOld')->daily()->name('delete-old-usage-receipts');
+        $schedule->call(DisposableAttemptLog::class.'@deleteOld')->daily()->name('delete-old-disposable-attempts');
+        $schedule->call(DisposableUsageRecorder::class)
+            ->everyFiveMinutes()
+            ->name('count-disposable-usage')
+            ->withoutOverlapping();
         $schedule->call(ReplacedImageCleaner::class)->everyTenMinutes()->name('remove-old-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 

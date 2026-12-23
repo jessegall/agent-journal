@@ -7,11 +7,13 @@ namespace Domain\Chat\Support;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Shell\Models\Process;
 use Domain\Chat\Dto\CardSupport;
 use Domain\Chat\Dto\DockRestriction;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
+use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\InboxSubject;
 
 /**
@@ -41,18 +43,24 @@ trait ResolvesDock
     }
 
     /**
-     * Which chats the record may be docked in: a command only in the chat of the run it ran in, whatever marks it has;
-     * another record's marks are read only when its card shows only where it is marked.
+     * Which chats the record may be docked in: a command only in the chat in which a user sees the work of its run,
+     * whatever marks it has; another record's marks are read only when its card shows only where it is marked.
      */
     private function restrictionOf(
         RecordCardRegistry $cards,
         DriverRunStore $runs,
+        UserChats $chats,
         RecordReference $record,
     ): DockRestriction {
         if ($record->isOf(Process::class)) {
-            $runChat = $runs->subjectOfProcess($record->id)->flatMap(InboxSubject::inboxIdOf(...));
+            $shownChat = $runs->originOfProcess($record->id)->flatMap(
+                static fn (RunOrigin $run): Option => $chats->shownFor(
+                    $run->actorId,
+                    InboxSubject::inboxIdOf($run->subject),
+                ),
+            );
 
-            return DockRestriction::onlyIn($runChat);
+            return DockRestriction::onlyIn($shownChat);
         }
 
         if (! $cards->showsOnlyWhereMarked($record)) {

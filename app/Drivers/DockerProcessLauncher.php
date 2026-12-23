@@ -126,20 +126,24 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
 
     /**
      * {@inheritDoc}
+     *
+     * The script in the container kills within seconds what does not end by itself, and nobody hears of its end.
      */
     #[Override]
-    public function stop(string $actorId, string $processId): void
+    public function stop(string $actorId, string $processId): bool
     {
         $command = [self::STOP_EXECUTABLE, $processId, self::FOLDER_IN_CONTAINER];
 
         $this->run($actorId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
+
+        return true;
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function stopSegments(string $actorId, array $segmentIds): void
+    public function stopSegments(string $actorId, string $processId, array $segmentIds): void
     {
         foreach ($segmentIds as $segmentId) {
             $command = [self::STOP_EXECUTABLE, self::SEGMENT_OPTION, $segmentId, self::FOLDER_IN_CONTAINER];

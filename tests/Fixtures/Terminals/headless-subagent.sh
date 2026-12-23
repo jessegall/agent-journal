@@ -7,11 +7,11 @@ folder=$1
 root=$2
 JOURNAL_BUNDLE="$folder/bundle"
 JOURNAL_SERVER_FOLDER="$folder/server"
-JOURNAL_PROJECT_ROOT="$folder"
+JOURNAL_PROJECT_ROOT="$folder/my project"
 config="$folder/server/chats/run2"
 export JOURNAL_BUNDLE JOURNAL_SERVER_FOLDER JOURNAL_PROJECT_ROOT
 
-mkdir -p "$JOURNAL_BUNDLE/lib" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config"
+mkdir -p "$JOURNAL_BUNDLE/lib" "$JOURNAL_BUNDLE/bin" "$folder/tools" "$config" "$JOURNAL_PROJECT_ROOT"
 : > "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 : > "$JOURNAL_BUNDLE/lib/project-skills.sh"
 cp "$root/domain/Terminals/resources/terminal/lib/newest-script.sh" "$JOURNAL_BUNDLE/lib/"
@@ -22,6 +22,7 @@ give() {
     printf '%s' "$1" > "$JOURNAL_DISPLAY_FOLDER/wake-line.next"
     mv "$JOURNAL_DISPLAY_FOLDER/wake-line.next" "$JOURNAL_DISPLAY_FOLDER/wake-line"
 }
+[ "$3" != "$JOURNAL_PROJECT_ROOT" ] || : > "$2/waiter-in-project"
 : > "$2/done"
 give 'first line' "$2" 0
 give 'second line' "$2" 1
@@ -52,5 +53,6 @@ print_text() { printf '%s' "$1"; }
 . "$root/resources/terminal-drivers/codex/lib/drivers/codex.sh"
 
 run_headless codex "$config" gpt-6-luna low --skip
+[ ! -e "$config/waiter-in-project" ] || echo 'waiter works in the project' >> "$config/turns"
 printf 'failure=%s\n' "$HEADLESS_FAILURE" >> "$config/turns"
 cat "$config/turns"

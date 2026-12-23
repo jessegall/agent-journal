@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Contracts;
 
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\NativeSubagentReport;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
@@ -28,6 +29,15 @@ interface NativeSubagentReader
      * @return list<DriverRunToolCall>
      */
     public function toolCallsOf(string $key): array;
+
+    /**
+     * The one tool the native child used in the request, however long ago; none for a request of another.
+     *
+     * @param  string  $key
+     * @param  string  $requestId
+     * @return Option<DriverRunToolCall>
+     */
+    public function toolCallOf(string $key, string $requestId): Option;
 
     /**
      * The newest changes the native child made to files of its project, the newest first.

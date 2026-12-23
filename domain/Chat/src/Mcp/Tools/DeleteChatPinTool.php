@@ -39,7 +39,7 @@ final class DeleteChatPinTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        $inboxId = $this->currentInbox->id()->getOrThrow(ChatPinRefused::noChat());
+        $inboxId = $this->currentInbox->shownId()->getOrThrow(ChatPinRefused::noChat());
         $destination = $request->string('destination')->trim()->toString();
 
         $pin = ChatPin::query()->opening($inboxId, $destination)->option()->getOrThrow(ChatPinRefused::notPinned());

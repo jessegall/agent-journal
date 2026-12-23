@@ -33,7 +33,7 @@ final readonly class FinishBackgroundProcess
 
         foreach ($running as $process) {
             $launcher = $this->drivers->processLauncherFor($process->processDriver());
-            $output = $launcher->outputOf($process->actor_id, $process->id);
+            $output = $launcher->outputOf($process->machineActorId(), $process->id);
 
             $data = FinishProcessData::new($stopped->exitCode, $output);
 

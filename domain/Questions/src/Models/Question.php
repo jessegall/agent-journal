@@ -12,6 +12,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
@@ -23,7 +24,6 @@ use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Attributes\TakesComments;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -64,6 +64,9 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $inbox_id
+ * @property DataCollection<int, QuestionChoiceData> $choices
+ * @property bool $takes_several
+ * @property ClearableOption<string> $shown_inbox_id
  * @property-read Inbox|null $inbox
  *
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -125,6 +128,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
             'status' => QuestionStatus::class,
             'answer' => ClearableOption::class,
             'inbox_id' => ClearableOption::class,
+            'shown_inbox_id' => ClearableOption::class,
             'choices' => DataCollection::asCast(QuestionChoiceData::class),
             'takes_several' => 'boolean',
         ];
@@ -143,7 +147,8 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
 
         $question->fillFromData($data);
 
-        $question->inbox_id = $origin->runSubject->flatMap(InboxSubject::inboxIdOf(...));
+        $question->inbox_id = $origin->inboxId();
+        $question->shown_inbox_id = $origin->shownInboxId;
 
         $question->save();
 
@@ -256,6 +261,16 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
         return QuestionActionsData::from($this);
     }
 
+    /**
+     * The chat the question is answered in: that of the user the work began with, or else the one it was asked in.
+     *
+     * @return Option<string>
+     */
+    public function answeredInboxId(): Option
+    {
+        return $this->shown_inbox_id->orElse($this->inbox_id);
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -313,7 +328,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     }
 
     /**
-     * Keeps the questions put in the chat of the inbox.
+     * Keeps the questions put in the chat of the inbox, or shown there for a subagent that asked them elsewhere.
      *
      * @param  Builder<self>  $query
      * @param  string  $inboxId
@@ -321,7 +336,9 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     #[Scope]
     protected function inInbox(Builder $query, string $inboxId): void
     {
-        $query->where('inbox_id', $inboxId);
+        $query->where(static function (Builder $questions) use ($inboxId): void {
+            $questions->where('inbox_id', $inboxId)->orWhere('shown_inbox_id', $inboxId);
+        });
     }
 
     /**

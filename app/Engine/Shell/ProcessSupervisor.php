@@ -194,7 +194,7 @@ final readonly class ProcessSupervisor
         $exitCode = $segments->lastExitCode()->getOrElse(new Optional());
 
         $output = $this->drivers->processLauncherFor($process->processDriver())
-            ->outputOf($process->actor_id, $process->id)
+            ->outputOf($process->machineActorId(), $process->id)
             ->getOrElse(__('core.engine.shell.unreported_end'));
 
         $data = FinishProcessData::new($exitCode, $output);
@@ -204,7 +204,8 @@ final readonly class ProcessSupervisor
 
     /**
      * What the time the process runs requires: a notice to the agent when it could not be stopped, more time when the
-     * agent replied, the stop when it did not for long, and another review after every few minutes.
+     * agent replied, the stop when it did not for long or when its terminal is gone, and another review after every few
+     * minutes.
      *
      * @param  Process  $process
      * @return Option<Command<mixed>>
@@ -215,6 +216,7 @@ final readonly class ProcessSupervisor
         $reviewEvery = max(1, $this->settings->numberOf(self::REVIEW_EVERY_MINUTES));
 
         return match (true) {
+            $process->isLostWithTerminal() => new Some(new StopProcessCommand($process->id)),
             $process->hasFailedToStop() => new Some(new RecordFailedStopCommand($process->id)),
             $process->isStopRequested(), $process->isServer() => new None(),
             $process->hasNewReply() => new Some(new KeepProcessCommand($process->id)),
@@ -239,7 +241,7 @@ final readonly class ProcessSupervisor
         $launcher = $this->drivers->processLauncherFor($process->processDriver());
 
         foreach ($segments->running() as $segment) {
-            foreach ($launcher->unreportedEndOf($process->actor_id, $segment->id) as $exitCode) {
+            foreach ($launcher->unreportedEndOf($process->machineActorId(), $segment->id) as $exitCode) {
                 $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), $exitCode);
 
                 $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment->id, $data));

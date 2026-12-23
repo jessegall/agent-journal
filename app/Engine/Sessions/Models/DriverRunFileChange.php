@@ -35,11 +35,13 @@ use Override;
  * @property int $added
  * @property int $removed
  * @property DataCollection<int, FileChangeEntryData> $entries
- * @property ClearableOption<string> $native_subagent_key
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $native_subagent_key
  * @property-read DriverRun $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> byAgentItself()
+ * @method static \App\Engine\Domains\ModelQuery<static> bySubagent(string $key)
  * @method static ModelQuery<static> createdUnderName(string $name, Option<string> $since)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()

@@ -152,6 +152,11 @@ interface DockerService
     public function outputOf(string $containerId): string;
 
     /**
+     * What the container printed so far as its output, without its errors, for a program that answers in it.
+     */
+    public function answerOf(string $containerId): string;
+
+    /**
      * Waits until the container's command ends, at most the seconds given, and returns its exit code.
      */
     public function waitForExit(string $containerId, int $seconds): int;

@@ -56,22 +56,33 @@ use Override;
  * @property-read DriverRun $root
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> awaitingSubagent()
  * @method static \App\Engine\Domains\ModelQuery<static> byAnySubagent()
+ * @method static \App\Engine\Domains\ModelQuery<static> bySubagents(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> dispatchingSubagents(list<string> $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> forEndedRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> forJournalTool(string $toolName)
+ * @method static \App\Engine\Domains\ModelQuery<static> forPastTurns()
  * @method static \App\Engine\Domains\ModelQuery<static> forToolTypes(list<\App\Engine\Drivers\Enums\ToolType> $types)
  * @method static \App\Engine\Domains\ModelQuery<static> mentioning(string $recordId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfSubagents(list<string> $keys, \App\Engine\States\Enums\HookType $event)
+ * @method static \App\Engine\Domains\ModelQuery<static> newestToolRequestOfRuns(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
  * @method static \App\Engine\Domains\ModelQuery<static> requestedSince(\Illuminate\Support\Carbon $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> stillRunning()
  * @method static \App\Engine\Domains\ModelQuery<static> subagentStartsAndStopsNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsAndFinishes()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> turnBounds()
+ * @method static \App\Engine\Domains\ModelQuery<static> unfollowedShellsOfSubagents(\Illuminate\Support\Carbon $from, \Illuminate\Support\Carbon $until)
  * @method static \App\Engine\Domains\ModelQuery<static> unrefused()
+ * @method static \App\Engine\Domains\ModelQuery<static> unused()
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCall(string $toolName, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withDriverCallIds(list<string> $driverCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -362,7 +373,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
 
     /**
      * Limits the requests to the newest one the agent of the run itself made for a tool, without those of its native
-     * children.
+     * children; in the run of a native child every request is its own.
      */
     private static function newestRequestOfRun(Query\Builder $requests): void
     {
@@ -370,7 +381,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             ->select('requests.id')
             ->whereColumn('requests.driver_run_id', 'driver_runs.id')
             ->where('requests.event', HookType::ToolRequested->value)
-            ->whereNull('requests.native_subagent_key')
+            ->where(static fn (Query\Builder $own): Query\Builder => $own
+                ->whereNull('requests.native_subagent_key')
+                ->orWhereNotNull('driver_runs.host_run_id'))
             ->orderByDesc('requests.number')
             ->limit(1);
     }
@@ -679,8 +692,8 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Limits the query to the requests of native children for a shell command in the period, whose command still runs and
-     * has no process.
+     * Limits the query to the requests of native children for a shell command in the period, whose command still runs
+     * and has no process.
      *
      * @param  Builder<self>  $query
      * @param  Carbon  $from
@@ -712,8 +725,8 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Limits the query to the requests to start a native child that is not known yet, the oldest first: let through, and
-     * not finished.
+     * Limits the query to the requests to start a native child that is not known yet, the oldest first: those the
+     * journal let through. One that finished may be among them, as Codex names no child in its answer.
      *
      * @param  Builder<self>  $query
      */
@@ -724,7 +737,6 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             ->where('tool_type', ToolType::Subagent)
             ->whereNull('dispatched_subagent_key')
             ->whereIn('decision', [HookDecision::Allow, HookDecision::Neutral])
-            ->whereNotExists(self::finishOfSameCall(...))
             ->orderBy('number');
     }
 }

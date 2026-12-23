@@ -51,7 +51,6 @@ return [
 
     // ----------[ Agent Place ]----------
 
-    'agent_place.local' => 'Local',
     'agent_place.local_hint' => 'Runs on your own computer',
 
     // ----------[ Archived Notice ]----------
@@ -386,7 +385,7 @@ return [
     // ----------[ Dock Item Refused ]----------
 
     'dock_item_refused.gone' => 'This cannot be shown in this chat.',
-    'dock_item_refused.no_chat' => 'You are not working in a chat, so there is nowhere to dock this.',
+    'dock_item_refused.no_chat' => 'No user reads the chat you work in, so there is nowhere to dock this.',
     'dock_item_refused.no_room' => 'This chat has no room for another card. Close one, or stop keeping one here.',
     'dock_item_refused.not_docked' => 'This is not docked in your chat.',
     'dock_item_refused.pinned' => 'The user keeps this card here. Ask them to close it.',
@@ -418,9 +417,10 @@ return [
 
     'pin_refused.full' => 'Agents have six things pinned in this chat already. Close one first: :pinned.',
     'pin_refused.gone' => 'This cannot be pinned in this chat.',
-    'pin_refused.no_chat' => 'You are not working in a chat, so there is nowhere to pin this.',
+    'pin_refused.no_chat' => 'No user reads the chat you work in, so there is nowhere to pin this.',
     'pin_refused.no_web_address' => 'Fill in a web address, such as https://example.com.',
     'pin_refused.not_pinned' => 'This is not pinned in this chat.',
+    'pin_refused.of_another' => 'This is already pinned by someone else, so leave that pin as it is.',
 
     // ----------[ Empty Notice ]----------
 

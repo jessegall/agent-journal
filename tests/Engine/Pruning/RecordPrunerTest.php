@@ -187,13 +187,13 @@ final class RecordPrunerTest extends EngineTestCase
     }
 
     /**
-     * A run in which the agent ran one command.
+     * A run in a chat of its own, in which the agent ran one command.
      */
     private function runWithCommand(string $token): string
     {
         $runId = $this->dispatch(new CreateDriverRunCommand(
             $this->current()->actor()->actorId(),
-            'chat',
+            "chat-{$token}",
             DriverRun::hashOf($token),
             StreamJsonDriver::class,
             DriverRunType::Turn,

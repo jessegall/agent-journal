@@ -17,12 +17,15 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Controllers\Hooks\FileChangesController;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(FileChangesController::class)]
 final class FileChangesControllerTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
+
     private const string TOKEN = 'scan-token';
 
     public function test_a_scan_report_is_recorded_under_the_run_its_token_names(): void
@@ -104,5 +107,36 @@ final class FileChangesControllerTest extends EngineTestCase
         $this->withToken('nobody')->postJson('/file-changes', ['changes' => []])->assertUnauthorized();
 
         $this->assertDatabaseCount('driver_run_file_changes', 0);
+    }
+
+    public function test_what_a_subagent_with_a_run_of_its_own_changed_stands_at_that_run(): void
+    {
+        $this->actor();
+        $host = $this->host();
+        $hostRunId = $this->runOf($host->actorId, 'claude');
+        $childRun = $this->observedRunOf($this->startedChildOf($host, $hostRunId), $hostRunId);
+
+        foreach (['call-own' => $hostRunId, 'call-child' => $childRun->id] as $callId => $runId) {
+            $call = new HookCall(
+                'PreToolUse',
+                ['session_id' => 'session', 'tool_use_id' => $callId],
+                ToolType::Shell,
+                toolName: new Some('Bash'),
+                shellCall: new Some(ShellCall::requested($callId, "run {$callId}")),
+            );
+
+            $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+
+            $change = ['path' => "{$callId}.txt", 'type' => 'create', 'added' => 0, 'removed' => 0, 'entries' => []];
+
+            $this->withToken($this->tokenOf('claude'))
+                ->postJson('/file-changes', ['call' => $callId, 'changes' => [$change]])
+                ->assertNoContent();
+
+            $this->assertDatabaseHas('driver_run_file_changes', [
+                'path' => "{$callId}.txt",
+                'driver_run_id' => $runId,
+            ]);
+        }
     }
 }

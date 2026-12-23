@@ -6,7 +6,6 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -15,13 +14,14 @@ use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
+use Domain\Terminals\Support\TurnInterrupts;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
 
 /**
- * Gives the waiter beside a driver in a terminal the line that starts a turn of the driver, an interrupt when the
- * user stopped its turn, or no content while no work waits for its agent or it works on a turn.
+ * Gives the waiter beside a driver in a terminal the line that starts a turn of the driver, an interrupt when the user
+ * stopped its turn, also while the driver works, or no content while no work waits for its agent or it works on a turn.
  */
 final readonly class WakeTerminalDriverController
 {
@@ -46,6 +46,7 @@ final readonly class WakeTerminalDriverController
         private TerminalProcessQueue $processes,
         private LostProcesses $lost,
         private ProcessorTimeRecorder $times,
+        private TurnInterrupts $interrupts,
     ) {}
 
     /**
@@ -63,7 +64,11 @@ final readonly class WakeTerminalDriverController
                 return new Response(status: Response::HTTP_UNAUTHORIZED);
             }
 
-            if ($run->isWorkingOnTurn() || $this->processes->hasWork($run->actor_id)) {
+            if ($this->interrupts->takeFor($run)) {
+                return self::interruptReply();
+            }
+
+            if ($run->isWorkingOnTurn() || $this->processes->hasWork($run->id)) {
                 return new Response(
                     status: Response::HTTP_NO_CONTENT,
                     headers: [TakeTerminalProcessWorkController::POLL_HEADER => 'yes'],
@@ -97,6 +102,10 @@ final readonly class WakeTerminalDriverController
     {
         $run = ActAsDriverRun::runOf($request);
 
+        if ($this->interrupts->takeFor($run)) {
+            return self::interruptReply();
+        }
+
         if ($run->isWorkingOnTurn()) {
             return self::noLine();
         }
@@ -105,16 +114,12 @@ final readonly class WakeTerminalDriverController
     }
 
     /**
-     * The wake line or interrupt that can be delivered now.
+     * The wake line that can be delivered now.
      */
     private function lineFor(DriverRun $run): Response
     {
         $call = HookCall::ofHookType(HookType::WakeRequested);
         $reply = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
-
-        if ($reply->decision->is(HookDecision::Stop)) {
-            return self::interruptReply();
-        }
 
         foreach ($reply->context as $line) {
             return $this->waitingLine($run, $line);

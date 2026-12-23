@@ -13,12 +13,13 @@ use Domain\Core\Agents\Dto\SubagentStartOptions;
 interface SubagentRunner
 {
     /**
-     * Whether the subagents this agent starts run here.
+     * Whether the subagents started at the run of this agent run here.
      */
-    public function claimsSubagentsOf(string $parentActorId): bool;
+    public function claimsSubagentsOf(string $hostActorId): bool;
 
     /**
-     * Starts a subagent of the agent here, and gives its conversation with it.
+     * Starts a subagent of the acting agent here, at the run of the host, and gives its conversation with it. The host
+     * is the acting agent itself, or the one whose driver it runs in.
      */
-    public function startSubagent(string $parentActorId, SubagentStartOptions $options): StartedConversationData;
+    public function startSubagent(string $hostActorId, SubagentStartOptions $options): StartedConversationData;
 }

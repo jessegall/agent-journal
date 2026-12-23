@@ -18,11 +18,13 @@ final class PinSpace extends JournalDto
      * @param  bool  $isDestinationShown
      * @param  bool  $isPinnedByAgent
      * @param  list<string>  $agentDestinations  what the other pins of agents in the chat open, the one pinned last first
+     * @param  list<string>  $ownDestinations  those among them the actor pinned itself, in the same order
      */
     public function __construct(
         public readonly bool $isDestinationShown,
         public readonly bool $isPinnedByAgent,
         public readonly array $agentDestinations,
+        public readonly array $ownDestinations = [],
     ) {}
 
     /**
@@ -48,14 +50,14 @@ final class PinSpace extends JournalDto
     }
 
     /**
-     * The web address the agents pinned longest ago; none when their pins open only records and messages.
+     * The web address the actor itself pinned longest ago; none when its pins open only records and messages.
      *
      * @return Option<string>
      */
-    public function oldestAgentLink(): Option
+    public function oldestOwnLink(): Option
     {
         $links = array_filter(
-            $this->agentDestinations,
+            $this->ownDestinations,
             static fn (string $destination): bool => new PinDestination($destination)->isWebAddress(),
         );
 

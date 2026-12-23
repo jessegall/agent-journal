@@ -13,10 +13,12 @@ use App\Engine\Drivers\Accounts\Commands\RecordUsageLimits\RecordUsageLimitsComm
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Data\RecordAccountUsageData;
 use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
+use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Drivers\Contracts\LaunchableDriver;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
@@ -110,18 +112,33 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     #[Override]
     public function request(Actor $agent, SessionSettings $settings, string $prompt, PromptDelivery $delivery): Option
     {
+        $this->launchableDriverOf($settings);
+
         $start = $this->imagedStartOf($agent, $settings)->withInstructions($this->installer->folderInUseOf($agent));
         $collector = new TurnCollector();
 
-        $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector);
-
-        $this->recordUsage($settings, $collector);
+        try {
+            $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector);
+        } finally {
+            // A turn that failed used its tokens all the same.
+            $this->recordUsage($settings, $collector);
+        }
 
         $this->recordUsageLimits($settings, $collector);
 
         $collector->contextWindow->forAll($this->windows->keep($settings, ?));
 
         return $collector->turnReply();
+    }
+
+    /**
+     * The driver of the settings, once it is one the journal starts itself on their account.
+     */
+    private function launchableDriverOf(SessionSettings $settings): LaunchableDriver
+    {
+        $account = Account::query()->findOrFail($settings->accountId);
+
+        return $this->drivers->launchableFor($settings->driver, $account);
     }
 
     /**
@@ -246,6 +263,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         PromptDelivery $delivery,
         TurnCollector $collector,
     ): void {
+        // The account may have changed while the image was made ready.
+        $driver = $this->launchableDriverOf($settings);
         $token = Str::random(self::TOKEN_LENGTH);
         $driverRun = $this->openDriverRun($agent, $settings, $token, $start->driverImage);
         $tokenEnvironment = new EnvironmentVariableBag()->with(DriverStartOptions::TOKEN_VARIABLE, $token);
@@ -263,7 +282,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $collector->openRun($origin, [...$receivers, new RunTextKeeper($this->texts)]);
 
         try {
-            $sessionId = $this->runDriver($tokenedStart, $settings->driver, $runId, $prompt, $delivery, $collector);
+            $sessionId = $this->runDriver($driver, $tokenedStart, $runId, $prompt, $delivery, $collector);
 
             foreach ($sessionId as $usedId) {
                 $this->recordSession($agent, $settings, $usedId, $runId);
@@ -285,10 +304,10 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
     /**
      * Runs the driver on the prompt until it stops, and gives the session it ran in; none, without sending the
-     * prompt, when a stop was requested while the driver started.
+     * prompt, when a stop was requested or the run was ended while the driver started, as deleting its agent does.
      *
+     * @param  LaunchableDriver  $driver
      * @param  DriverStartOptions  $start
-     * @param  class-string<Driver>  $driver
      * @param  string  $runId
      * @param  string  $prompt
      * @param  PromptDelivery  $delivery  told when the driver took the prompt
@@ -296,16 +315,18 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      * @return Option<string>
      */
     private function runDriver(
+        LaunchableDriver $driver,
         DriverStartOptions $start,
-        string $driver,
         string $runId,
         string $prompt,
         PromptDelivery $delivery,
         TurnCollector $collector,
     ): Option {
-        $run = $this->drivers->driverFor($driver)->start($start, $collector);
+        $run = $driver->start($start, $collector);
 
-        if (DriverRun::query()->findOrFail($runId)->is_stop_requested) {
+        $opened = DriverRun::query()->findOrFail($runId);
+
+        if ($opened->is_stop_requested || $opened->is_ended) {
             $run->stop();
 
             return None::create();

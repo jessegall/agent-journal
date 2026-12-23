@@ -37,7 +37,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
     public function test_a_reported_start_makes_one_native_child_of_the_host_and_its_stop_finishes_it(
         string $driver,
     ): void {
-        $host = $this->host();
+        $host = $this->hostOn($driver);
         $runId = $this->runOf($host->actorId, $driver, None::create());
 
         $this->play($runId, $driver, 'subagent launch');
@@ -48,6 +48,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
             'parent_id' => $host->id,
             'subagent_type' => SubagentType::Native->value,
             'origin_subject' => InboxSubject::of('7'),
+            'driver' => "{$driver}.native",
         ]);
 
         $this->assertDatabaseCount('agents', 2);

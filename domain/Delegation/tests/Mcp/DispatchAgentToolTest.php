@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Delegation\Tests\Mcp;
 
+use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -265,6 +267,53 @@ final class DispatchAgentToolTest extends EngineTestCase
         $this->assertDatabaseHas('agents', ['role' => 'Ada', 'model' => 'gpt-6.3-astra', 'effort' => 'high']);
     }
 
+    public function test_a_named_provider_brings_its_own_model_and_effort_and_refuses_a_model_of_another(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $this->heldAccount(new ClaudeAccountProvider(), 'Claude');
+
+        $arguments = [
+            'profile' => $this->readerProfile(),
+            'role' => 'Ada',
+            'work' => self::WORK,
+            'provider' => 'claude',
+        ];
+
+        $this->dispatchAs($host, $runId, [...$arguments, 'model' => 'gpt-6.3-astra'])->assertSee('sonnet');
+        $this->dispatchAs($host, $runId, [...$arguments, 'provider' => 'gemini'])->assertHasErrors();
+        $this->assertDatabaseCount('agents', 1);
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
+
+        $claude = new ClaudeAccountProvider();
+
+        $this->assertDatabaseHas('agent_assignments', [
+            'provider' => 'claude',
+            'model' => $claude->models()[0]->value,
+            'effort' => $claude->defaultEffort()->key(),
+            'workspace_mode' => DispatchMode::Direct->value,
+        ]);
+    }
+
+    public function test_the_same_key_with_another_model_is_refused(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $arguments = [
+            'profile' => $this->readerProfile(),
+            'role' => 'Ada',
+            'work' => self::WORK,
+            'requestKey' => 'review',
+        ];
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
+        $this->dispatchAs($host, $runId, [...$arguments, 'model' => 'gpt-6.3-astra'])->assertHasErrors();
+        $this->assertDatabaseCount('agent_assignments', 1);
+    }
+
     public function test_a_model_no_account_runs_is_refused_with_the_models_there_are(): void
     {
         [$host] = $this->hostWithCheckout();
@@ -321,7 +370,8 @@ final class DispatchAgentToolTest extends EngineTestCase
     public function test_a_subagent_of_an_agent_without_a_project_only_reads(): void
     {
         [$host] = $this->hostWithCheckout();
-        $runId = $this->runOf($host->actorId, 'claude', new Some(WorkingFolderReader::SCRATCH_FOLDER));
+        $folder = new Some(WorkingFolderReader::SCRATCH_FOLDER);
+        $runId = $this->runOf($host->actorId, 'claude', $folder, type: DriverRunType::Turn);
 
         $this->dispatchAs($host, $runId, [
             'profile' => $this->profile(['driver' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id,

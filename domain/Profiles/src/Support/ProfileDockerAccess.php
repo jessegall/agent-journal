@@ -13,16 +13,17 @@ use Override;
  */
 final readonly class ProfileDockerAccess implements DockerAccess
 {
+    public function __construct(private HoldingProfiles $profiles) {}
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function allowsDocker(string $actorId): bool
     {
-        return Profile::query()
-            ->forAgent($actorId)
-            ->option()
-            ->filter(static fn (Profile $profile): bool => $profile->access->allowsDocker())
-            ->isDefined();
+        $profiles = $this->profiles->holding($actorId);
+
+        return $profiles !== []
+            && array_all($profiles, static fn (Profile $profile): bool => $profile->access->allowsDocker());
     }
 }

@@ -109,6 +109,14 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
     }
 
     /**
+     * Whether the call reports that the driver's session ended, and with it everything that ran in its foreground.
+     */
+    public function isSessionEnd(): bool
+    {
+        return HookType::SessionEnded->is(HookType::tryFrom($this->event));
+    }
+
+    /**
      * Whether the call reports that a tool finished.
      */
     public function isToolFinish(): bool

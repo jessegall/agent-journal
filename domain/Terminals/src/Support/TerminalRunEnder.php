@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Support;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
+use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
@@ -19,8 +19,7 @@ final readonly class TerminalRunEnder
 {
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
-        private InboxesApi $inboxes,
+        private AssignmentReader $assignments,
     ) {}
 
     /**
@@ -40,18 +39,24 @@ final readonly class TerminalRunEnder
     }
 
     /**
-     * Writes to the parent of a subagent why it could not go on; nothing for one that ended well, or a chat of a user.
+     * Writes to the parent of a subagent why it could not go on, once for a run and also when its session ended the run
+     * first; nothing for one that ended well, or a chat of a user.
      */
     private function tellParent(DriverRun $run, string $failure): void
     {
-        $chats = TerminalChat::query()->forRun($run->id)->option()
-            ->filter(static fn (TerminalChat $chat): bool => ! $run->is_ended && $chat->parent_actor_id->isDefined());
+        if (Option::fromValue($failure)->isEmpty()) {
+            return;
+        }
 
-        foreach (Option::fromValue($failure)->isEmpty() ? [] : $chats as $chat) {
-            $this->current->actingAs($chat->agent_actor_id, fn (): mixed => $this->inboxes->send(
-                $chat->inbox_id,
-                __('terminals.subagent.stopped', ['reason' => $failure]),
-            ));
+        foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
+            foreach ($this->assignments->activeWorkOf($chat->inbox_id, $chat->agent_actor_id) as $work) {
+                $this->commands->dispatch(new ReportStoppedWorkCommand(
+                    $work->id,
+                    $run->id,
+                    __('terminals.subagent.stopped', ['reason' => $failure]),
+                    $run->isTurnOpen(),
+                ));
+            }
         }
     }
 

@@ -8,6 +8,7 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessLauncher;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
 use Override;
 
@@ -40,7 +41,7 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
             'key' => $start->token,
         ]);
 
-        $this->queue->addStart($start->actorId, $data);
+        $this->queue->addStart($start->runId, $data);
 
         return true;
     }
@@ -67,18 +68,18 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function stop(string $actorId, string $processId): void
+    public function stop(string $actorId, string $processId): bool
     {
-        $this->queue->addStop($actorId, $processId);
+        return $this->queue->addStop(self::runIdOf($processId), $processId);
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function stopSegments(string $actorId, array $segmentIds): void
+    public function stopSegments(string $actorId, string $processId, array $segmentIds): void
     {
-        $this->queue->addSegmentStops($actorId, $segmentIds);
+        $this->queue->addSegmentStops(self::runIdOf($processId), $segmentIds);
     }
 
     /**
@@ -90,5 +91,15 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     public function unreportedEndOf(string $actorId, string $processId): Option
     {
         return None::create();
+    }
+
+    /**
+     * The run whose waiter runs the process.
+     */
+    private static function runIdOf(string $processId): string
+    {
+        return Process::query()->whereKey($processId)->option()
+            ->map(static fn (Process $process): string => $process->getRun()->machineRun()->id)
+            ->getOrElse('');
     }
 }

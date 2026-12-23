@@ -159,6 +159,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.account_missing' => 'Connect a :driver account first. The journal cannot use your machine\'s sign-in.',
+    'refused.not_connected' => 'The terminal of this chat is not connected now, so nothing can start in it.',
     'refused.still_open' => 'This conversation is still open in a terminal. Close it there first.',
 
     // ----------[ Run Without ]----------
@@ -201,6 +202,7 @@ return [
     'terminal_texts.launcher.plain_http' => 'journal: :address is plain HTTP, so the folder key travels unencrypted. A domain with HTTPS keeps it private.',
     'terminal_texts.launcher.driver_unknown' => 'journal: this version of the journal command cannot start that driver; link the folder again to update it.',
     'terminal_texts.launcher.program_missing' => ':driver is not installed on this computer.',
+    'terminal_texts.launcher.project_folder_missing' => 'journal: the project folder of this agent is gone or has moved. The command did not run.',
     'terminal_texts.launcher.refused_title' => 'Cannot go on here',
     'terminal_texts.launcher.renewal_refused' => 'journal: the journal named a version of this command that is not a newer one. Nothing was changed.',
     'terminal_texts.launcher.screen_missing' => 'this version asks for a screen the journal does not have; update the journal',

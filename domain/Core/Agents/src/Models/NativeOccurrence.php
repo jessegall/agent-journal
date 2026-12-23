@@ -41,7 +41,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> runningIn(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> running()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningIn(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withIdentity(string $sessionDigest, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutChild()
  *
@@ -233,15 +234,15 @@ final class NativeOccurrence extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the query to the children still running in the host's run.
+     * Limits the query to the children still running in one of the runs.
      *
      * @param  Builder<self>  $query
-     * @param  string  $runId
+     * @param  list<string>  $runIds
      */
     #[Scope]
-    protected function runningIn(Builder $query, string $runId): void
+    protected function runningIn(Builder $query, array $runIds): void
     {
-        $query->where('driver_run_id', $runId)->running();
+        $query->whereIn('driver_run_id', $runIds)->running();
     }
 
     /**

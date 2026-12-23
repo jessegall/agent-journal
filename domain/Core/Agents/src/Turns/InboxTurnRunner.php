@@ -24,7 +24,10 @@ use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Exceptions\AgentGone;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Messages\AssignmentAnswer;
+use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentStartsReader;
@@ -50,6 +53,8 @@ final readonly class InboxTurnRunner
         private StartRecorder $starts,
         private AgentStartsReader $startsReader,
         private ShownTextKeeper $texts,
+        private AssignmentReader $assignments,
+        private AssignmentAnswer $answered,
     ) {}
 
     /**
@@ -132,8 +137,10 @@ final readonly class InboxTurnRunner
 
     /**
      * Runs the turn on the prompt, which holds these messages, oldest first: the agent has read exactly those once its
-     * driver takes the prompt, and its reply is to the newest of them, or for its user when that one answers the agent. A turn that ends without a reply, such as one that
-     * failed, writes nothing; of one that broke off, what the user could read stays.
+     * driver takes the prompt, and its reply is to the newest of them, or for its user when that one answers the agent.
+     * A subagent answers what it received last of its parent, and nothing while it only waits for a command. A turn
+     * that ends without a reply, such as one that failed, writes nothing; of one that broke off, what the user could
+     * read stays. An agent that is deleted before its driver has the prompt never gets it.
      *
      * @param  string  $actorId
      * @param  string  $inboxId
@@ -155,6 +162,8 @@ final readonly class InboxTurnRunner
 
         try {
             $reply = $this->sessions->request($actor, $settings, $prompt, $delivery);
+        } catch (AgentGone) {
+            return;
         } catch (TurnBrokenOff $broken) {
             $this->texts->keep($broken->origin);
 
@@ -162,6 +171,10 @@ final readonly class InboxTurnRunner
         }
 
         $this->starts->finish($actorId, $inboxId);
+
+        if ($this->assignments->activeWorkOf($inboxId, $actorId)->isDefined()) {
+            $newestId = $this->answered->answeredBy($inboxId, $actorId);
+        }
 
         foreach ($reply as $reply) {
             if ($this->isAfterAnswerOfAgent($inboxId, $newestId, $actor)) {
@@ -266,7 +279,11 @@ final readonly class InboxTurnRunner
     private function deliveryOf(string $actorId, string $inboxId, array $versions): PromptDelivery
     {
         if ($versions === []) {
-            return PromptDelivery::begunBy(fn () => $this->starts->reach($actorId, StartStep::ReadPrompt));
+            return PromptDelivery::begunBy(function () use ($actorId): void {
+                self::assertStillThere($actorId);
+
+                $this->starts->reach($actorId, StartStep::ReadPrompt);
+            });
         }
 
         $messageIds = array_keys($versions);
@@ -276,6 +293,8 @@ final readonly class InboxTurnRunner
 
         return new PromptDelivery(
             function () use ($actorId, $inboxId, $sendingObservation): void {
+                self::assertStillThere($actorId);
+
                 $this->record($actorId, $inboxId, $sendingObservation);
 
                 $this->starts->reach($actorId, StartStep::ReadPrompt);
@@ -283,6 +302,18 @@ final readonly class InboxTurnRunner
             fn () => $this->record($actorId, $inboxId, $acceptedObservation, $versions),
             fn () => $this->keepWaiting($actorId, $inboxId, $messageIds, $failure),
         );
+    }
+
+    /**
+     * Ends the turn of an agent that was deleted while its driver started.
+     *
+     * @throws AgentGone
+     */
+    private static function assertStillThere(string $actorId): void
+    {
+        if (Agent::query()->forActorId($actorId)->doesntExist()) {
+            throw new AgentGone($actorId);
+        }
     }
 
     /**

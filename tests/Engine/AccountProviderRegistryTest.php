@@ -23,6 +23,7 @@ final class AccountProviderRegistryTest extends EngineTestCase
         foreach ($providers->all() as $provider) {
             $this->assertContains($provider->agentDriver(), $provider->drivers());
             $this->assertContains($provider->terminalDriver(), $provider->drivers());
+            $this->assertContains($provider->relayDriver(), $provider->drivers());
             $this->assertInstanceOf($provider->hookProtocol(), $providers->hooksFor($provider->key())->get());
 
             foreach ($provider->drivers() as $driver) {

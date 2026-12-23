@@ -17,11 +17,13 @@ use Domain\Chat\Events\ChatPinUpdated;
 use Domain\Chat\Exceptions\ChatPinRefused;
 use Domain\Chat\Models\Concerns\Api\ChatPinRelationApi;
 use Domain\Chat\Resources\ChatPinResource;
+use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -40,6 +42,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Inbox $inbox
+ * @property-read Collection<int, ChatPinOpening> $openings
+ * @property-read int|null $openings_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
@@ -97,10 +101,12 @@ final class ChatPin extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Puts the pin first again, now of the actor and with the new words.
+     * Puts the pin first again, now of the actor and with the new words; an agent does so only with a pin of its own.
      */
     public function pinAgain(Actor $actor, PinSpace $space, CreateChatPinData $data): void
     {
+        $this->assertChangeableBy($actor);
+
         $this->pinFor($actor, $space, $data);
 
         $this->raise(new ChatPinUpdated($this->inbox_id, $this->id));
@@ -129,11 +135,13 @@ final class ChatPin extends RootModel
     }
 
     /**
-     * Closes the pin of the inbox, for everyone in it.
+     * Closes the pin of the inbox, for everyone in it; an agent closes only a pin of its own.
      */
-    public function deleteFrom(InboxContract $inbox): void
+    public function deleteFrom(InboxContract $inbox, Actor $actor): void
     {
         $this->assertIn($inbox);
+
+        $this->assertChangeableBy($actor);
 
         $this->delete();
 
@@ -203,6 +211,16 @@ final class ChatPin extends RootModel
     {
         if ($this->inbox_id !== $inbox->id) {
             throw ChatPinRefused::wrongChat();
+        }
+    }
+
+    /**
+     * Fails for an agent that did not pin it itself.
+     */
+    private function assertChangeableBy(Actor $actor): void
+    {
+        if ($this->actor_id !== $actor->actorId() && new AgentActorType()->includes($actor)) {
+            throw ChatPinRefused::ofAnother();
         }
     }
 

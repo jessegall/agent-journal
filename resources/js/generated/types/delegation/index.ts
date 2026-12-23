@@ -8,6 +8,7 @@ readonly workspaceMode?: DispatchMode,
 readonly requestKey?: string,
 readonly task?: string,
 readonly image?: string,
+readonly provider?: string,
 };
 export type DispatchRequest = {
 readonly subject: string,
@@ -22,4 +23,7 @@ readonly inboxId: string,
 readonly workspaceMode: DispatchMode,
 readonly isReadOnly: boolean,
 readonly checkout: undefined | null,
+readonly provider: string | null,
+readonly model: string | null,
+readonly effort: string | null,
 };

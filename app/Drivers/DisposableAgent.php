@@ -11,15 +11,22 @@ use App\Engine\Drivers\Accounts\Contracts\LoginFileWriter;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DisposableDriver;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\DisposableAgents\DisposableAgentSettings;
+use App\Engine\Drivers\DisposableAgents\DisposableAttemptLog;
+use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
+use App\Engine\Drivers\DisposableAgents\PromptOutcome;
 use App\Engine\Drivers\DisposableAgents\Reply;
+use App\Engine\Drivers\Enums\PromptFailure;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverImageResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Client\HttpClientException;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 use Override;
 use Psr\Log\LoggerInterface;
@@ -40,6 +47,11 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
     private const int SECONDS_LIMIT = 30;
 
     /**
+     * How long, in seconds, all tries may take together; the job that asks has 80.
+     */
+    private const int ALL_SECONDS_LIMIT = 70;
+
+    /**
      * Runs the words after it with the file named first as their input.
      */
     private const string RUN_COMMAND = 'exec "$@" < "$0"';
@@ -49,6 +61,9 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
         private DriverImageResolver $images,
         private LoginFileWriter $logins,
         private DisposableAgentSettings $settings,
+        private DriverRegistry $drivers,
+        private DisposableAttemptLog $attempts,
+        private DisposableUsageRecorder $usage,
         private Filesystem $files,
         private LoggerInterface $log,
         #[Config('journal.accounts.driver_stdio_root')]
@@ -59,67 +74,129 @@ final readonly class DisposableAgent implements Contracts\DisposableAgent
      * {@inheritDoc}
      */
     #[Override]
-    public function ask(string $prompt, string $reply): Option
+    public function ask(string $prompt, string $reply, Option $requestKey = new None()): Option
     {
-        foreach ($this->accounts() as $account) {
-            foreach ($this->replyOn($account, $prompt, $reply) as $given) {
-                return new Some($given);
+        $key = $requestKey->getOrCall(static fn (): string => (string) Str::ulid());
+
+        if ($this->attempts->mayBeAnswered($key)) {
+            return new None();
+        }
+
+        $lastStart = Date::now()->addSeconds(self::ALL_SECONDS_LIMIT - self::SECONDS_LIMIT);
+        $triedIds = $this->attempts->triedAccountIds($key);
+
+        foreach ($this->accountsExcept($triedIds) as $index => $account) {
+            if (Date::now()->isAfter($lastStart)) {
+                break;
+            }
+
+            foreach ($this->attempts->start($key, count($triedIds) + $index + 1, $account->id) as $attemptId) {
+                $outcome = $this->outcomeOn($account, $attemptId, $prompt, $reply::schema());
+                $given = $outcome->values->flatMap($reply::ofValues(...));
+
+                $this->settle($account, $attemptId, $this->checked($outcome, $given->isDefined()));
+
+                if ($given->isDefined() || $outcome->failure->isSameAs(new Some(PromptFailure::ContainerFailed))) {
+                    return $given;
+                }
             }
         }
 
-        return None::create();
+        return new None();
     }
 
     /**
-     * The accounts with a login, the one of the setting first and the others newest first.
+     * The accounts with a login and something left of their limits, the one of the setting first and the others newest
+     * first, without those tried before.
      *
+     * @param  list<string>  $triedIds
      * @return Collection<int, Account>
      */
-    private function accounts(): Collection
+    private function accountsExcept(array $triedIds): Collection
     {
         $preferredId = $this->settings->accountId();
 
         return Account::query()->held()->allowedForAllUsers()->newestFirst()->get()
+            ->reject(static fn (Account $account): bool => in_array($account->id, $triedIds, true))
+            ->reject(static fn (Account $account): bool => $account->isUsedUp())
+            ->filter(fn (Account $account): bool => $this->drivers->disposableFor($account->provider)->isDefined())
             ->filter(fn (Account $account): bool => $this->logins->hasLogin($account->id, $account->provider))
             ->sortByDesc(static fn (Account $account): bool => $account->id === $preferredId)
-            ->take(self::ACCOUNTS_LIMIT);
+            ->take(max(0, self::ACCOUNTS_LIMIT - count($triedIds)))
+            ->values();
     }
 
     /**
-     * The reply of the account's driver; none when it gave no valid one in time.
-     *
-     * @template TReply of Reply
+     * What the account's driver answered the prompt within the time, in a container named after the try.
      *
      * @param  Account  $account
+     * @param  string  $attemptId
      * @param  string  $prompt
-     * @param  class-string<TReply>  $reply
-     * @return Option<TReply>
+     * @param  array<string, mixed>  $schema
+     * @return PromptOutcome
      */
-    private function replyOn(Account $account, string $prompt, string $reply): Option
+    private function outcomeOn(Account $account, string $attemptId, string $prompt, array $schema): PromptOutcome
     {
-        $driver = $account->provider->disposableDriver();
-        $name = 'journal-disposable-'.Str::lower((string) Str::ulid());
+        $driver = $this->drivers->disposableFor($account->provider)->get();
+        $name = 'journal-disposable-'.Str::lower($attemptId);
         $folder = "{$this->sharedRoot}/{$name}";
 
         try {
-            $this->writePrompt($folder, $prompt, $reply::schema());
+            $this->writePrompt($folder, $prompt, $schema);
 
-            $start = $this->startOf($account, $name, $folder, $driver, $reply::schema());
-            $result = $this->containers->resultOfStart($start, self::SECONDS_LIMIT);
+            $start = $this->startOf($account, $name, $folder, $driver, $schema);
+            $result = $this->containers->answerOfStart($start, self::SECONDS_LIMIT);
+        } catch (HttpClientException $failure) {
+            // Docker may have started it all the same, so what it cost and answered stays unknown.
+            report($failure);
+
+            return PromptOutcome::failed(PromptFailure::ContainerFailed);
         } finally {
             $this->files->deleteDirectory($folder);
         }
 
-        foreach ($driver->replyIn($result->output) as $values) {
-            return $reply::ofValues($values);
+        $outcome = $driver->outcomeOf($result->output);
+
+        return match (true) {
+            $result->exitCode->isEmpty() => $outcome->withoutAnswer(PromptFailure::TimedOut),
+            ! $result->hasExitedWith(0) => $outcome->withoutAnswer(PromptFailure::Failed),
+            default => $outcome,
+        };
+    }
+
+    /**
+     * The outcome without its answer when the reply class did not take it.
+     */
+    private function checked(PromptOutcome $outcome, bool $isTaken): PromptOutcome
+    {
+        if ($isTaken || $outcome->values->isEmpty()) {
+            return $outcome;
         }
 
-        $this->log->warning('A disposable agent gave no reply.', [
-            'provider' => $account->provider->key(),
-            'has_timed_out' => $result->exitCode->isEmpty(),
-        ]);
+        return $outcome->withoutAnswer(PromptFailure::InvalidAnswer);
+    }
 
-        return None::create();
+    /**
+     * Keeps what came of the try and counts its tokens, also when nobody can use the answer.
+     */
+    private function settle(Account $account, string $attemptId, PromptOutcome $outcome): void
+    {
+        if ($outcome->failure->isSameAs(new Some(PromptFailure::ContainerFailed))) {
+            return;
+        }
+
+        $this->attempts->settle($attemptId, $outcome);
+
+        ($this->usage)();
+
+        foreach ($outcome->failure as $failure) {
+            $this->log->warning('A disposable agent gave no reply.', [
+                'provider' => $account->provider->key(),
+                'account' => $account->id,
+                'attempt' => $attemptId,
+                'reason' => $failure->value,
+            ]);
+        }
     }
 
     /**

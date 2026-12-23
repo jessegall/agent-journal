@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\DriverRegistry;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Settings\Data\SettingChoiceData;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -136,7 +137,8 @@ final readonly class DisposableAgentSettings
      */
     private static function accounts(): array
     {
-        $accounts = Account::query()->held()->allowedForAllUsers()->newestFirst()->get();
+        $accounts = Account::query()->held()->allowedForAllUsers()->newestFirst()->get()
+            ->filter(static fn (Account $account): bool => self::canAnswer($account->provider));
 
         return [self::automatic(), ...$accounts->map(self::accountChoiceOf(...))];
     }
@@ -178,13 +180,23 @@ final readonly class DisposableAgentSettings
     }
 
     /**
-     * Every provider.
+     * Every provider whose driver can answer one prompt.
      *
      * @return list<AccountProvider>
      */
     private static function providers(): array
     {
-        return Container::getInstance()->make(AccountProviderRegistry::class)->all();
+        $providers = Container::getInstance()->make(AccountProviderRegistry::class)->all();
+
+        return array_values(array_filter($providers, self::canAnswer(...)));
+    }
+
+    /**
+     * Whether a driver of the provider can answer one prompt.
+     */
+    private static function canAnswer(AccountProvider $provider): bool
+    {
+        return Container::getInstance()->make(DriverRegistry::class)->disposableFor($provider)->isDefined();
     }
 
     /**

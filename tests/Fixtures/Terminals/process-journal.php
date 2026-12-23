@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 /*
  * A journal answering the waiter beside a terminal chat and its process runner: it adds one line per request to the
- * file REPORT_FILE names, and answers the first ask for process work with the start of PROCESS_COMMAND, with its stop as
- * well when STOP_AT_ONCE is set and with the end of the part of a shell line STOPPED_PART names. It gives the subagent
- * SUBAGENT_SESSION names, and has no work to wake the driver with, or answers its ask for that work with the status
- * WAKE_STATUS names, and answers every report of a process with the status SEGMENT_STATUS names when it is set. Every
+ * file REPORT_FILE names, and answers the first ask for process work with the start of PROCESS_COMMAND, with its stop
+ * as well when STOP_AT_ONCE is set and with the end of the part of a shell line STOPPED_PART names. It gives the
+ * subagent SUBAGENT_SESSION names, interrupts the driver with each answer about process work when INTERRUPT is set, and
+ * has no work to wake the driver with, or answers its ask for that work with the status WAKE_STATUS names, and answers
+ * every report of a process with the status SEGMENT_STATUS names when it is set. With one place for a process, it gives
+ * the start of QUEUED_COMMAND once process-1 reported its end, and twice, as when the first answer was lost. Every
  * secret is the-value.
  */
 $path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
@@ -20,6 +22,33 @@ $line = [
 file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_APPEND);
 
 $given = getenv('REPORT_FILE').'.given';
+
+$isPlaceFree = getenv('QUEUED_COMMAND') !== false
+    && array_any(
+        file((string) getenv('REPORT_FILE')),
+        static fn (string $sent): bool => str_contains($sent, 'process-1"') && str_contains($sent, 'exitCode'),
+    );
+
+$timesQueuedGiven = strlen((string) @file_get_contents("{$given}-queued"));
+$isQueuedWaiting = $isPlaceFree && $timesQueuedGiven < 2;
+
+if ($path === '/hooks/journal/processes' && $isQueuedWaiting) {
+    file_put_contents("{$given}-queued", '.', FILE_APPEND);
+    header('Journal-Poll-Processes: yes');
+    header('Content-Type: application/json');
+
+    echo json_encode([
+        'starts' => [['process' => 'process-2', 'command' => getenv('QUEUED_COMMAND'), 'key' => 'key-of-process-2']],
+        'stops' => [],
+        'segments' => [],
+    ]);
+
+    return;
+}
+
+if ($path === '/hooks/journal/processes' && getenv('INTERRUPT') !== false) {
+    header('Journal-Wake-Way: interrupt');
+}
 
 if ($path === '/hooks/journal/processes' && ! file_exists($given)) {
     touch($given);
@@ -42,7 +71,9 @@ if ($path === '/hooks/journal/terminal-subagents') {
 }
 
 if ($path === '/hooks/journal/wake') {
-    if (getenv('PROCESS_COMMAND') !== false && ! file_exists($given)) {
+    $isStartWaiting = getenv('PROCESS_COMMAND') !== false && ! file_exists($given);
+
+    if ($isStartWaiting || $isQueuedWaiting) {
         header('Journal-Poll-Processes: yes');
     } elseif (getenv('WAKE_STATUS') !== false) {
         http_response_code((int) getenv('WAKE_STATUS'));

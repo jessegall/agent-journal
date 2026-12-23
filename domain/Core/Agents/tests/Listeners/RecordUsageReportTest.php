@@ -38,6 +38,9 @@ final class RecordUsageReportTest extends EngineTestCase
         $this->usageReport($runId, 'Stop', 50);
         $this->assertSame(43, $account->refresh()->usage_limits[0]->usedPercent);
 
+        $this->usageReport($runId, 'Stop', 100);
+        $this->assertSame(100, $account->refresh()->usage_limits[0]->usedPercent);
+
         $this->travel(6)->minutes();
 
         $this->usageReport($runId, 'Stop', 50);

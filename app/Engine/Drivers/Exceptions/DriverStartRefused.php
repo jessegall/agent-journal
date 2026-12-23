@@ -28,6 +28,14 @@ final class DriverStartRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start by the journal of a driver only a terminal starts.
+     */
+    public static function notLaunchable(): self
+    {
+        return new self('driver_start.not_launchable', __('core.engine.drivers.driver_start_refused.not_launchable'));
+    }
+
+    /**
      * Refuses to forget a session that changed since it was shown.
      */
     public static function sessionChanged(): self

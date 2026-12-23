@@ -341,6 +341,24 @@ final readonly class StreamJsonEvent
     }
 
     /**
+     * The same tokens, for a driver that prints only its result; none when one of the counts is not there.
+     *
+     * @return Option<int>
+     */
+    public function measuredTokens(): Option
+    {
+        return $this->line->sumAt(self::USED_TOKENS, self::USAGE);
+    }
+
+    /**
+     * Whether the result says the turn came to a good end.
+     */
+    public function isSuccess(): bool
+    {
+        return $this->isResult() && ! $this->isError() && $this->line->isTextAt('success', 'subtype');
+    }
+
+    /**
      * One count of the result's usage.
      */
     private function usageCount(string $name): int

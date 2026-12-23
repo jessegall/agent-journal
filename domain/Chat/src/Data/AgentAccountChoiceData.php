@@ -22,7 +22,7 @@ final class AgentAccountChoiceData extends JournalData
      * @param  string  $id
      * @param  string  $label
      * @param  DriverMarkData  $mark
-     * @param  string  $driver
+     * @param  string  $driver  the key of its provider, as a profile names it
      * @param  list<AgentChoiceData>  $models
      * @param  list<AgentChoiceData>  $efforts  from the lowest to the highest
      * @param  string  $defaultEffort  the effort a new chat starts on
@@ -55,7 +55,7 @@ final class AgentAccountChoiceData extends JournalData
             $account->id,
             $account->label,
             $mark,
-            $provider->agentDriver()::key(),
+            $provider->key(),
             $models,
             $efforts,
             $defaultEffort,

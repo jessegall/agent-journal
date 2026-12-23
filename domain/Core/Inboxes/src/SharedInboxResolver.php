@@ -43,6 +43,14 @@ final readonly class SharedInboxResolver
         $actor = $this->current->actor();
         $other = $this->recipientOf($recipient, $actor);
 
+        return $this->inboxIdBetween($actor, $other);
+    }
+
+    /**
+     * The id of the newest inbox the two actors have alone, made when they have none.
+     */
+    public function inboxIdBetween(Actor $actor, Actor $other): string
+    {
         return Inbox::query()->onlyBetween($actor, $other)->notArchived()->newestFirst()->option()
             ->map(static fn (Inbox $shared): string => $shared->id)
             ->getOrCall(fn (): string => $this->createBetween($actor, $other));

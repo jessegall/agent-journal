@@ -469,6 +469,15 @@ final class SeenDocker implements DockerService
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function answerOf(string $containerId): string
+    {
+        return $this->outputOf($containerId);
+    }
+
+    /**
      * The place of the container among those started, from 0.
      */
     private static function startIndexOf(string $containerId): int

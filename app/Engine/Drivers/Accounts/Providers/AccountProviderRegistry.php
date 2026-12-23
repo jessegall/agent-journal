@@ -9,9 +9,7 @@ use App\Engine\Drivers\Accounts\Exceptions\AccountProviderMissing;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\KeyedClassRegistry;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Illuminate\Contracts\Container\Container;
 use Override;
 
@@ -81,26 +79,6 @@ final readonly class AccountProviderRegistry extends KeyedClassRegistry implemen
         $drivers = array_map(static fn (AccountProvider $provider): array => $provider->drivers(), $this->all());
 
         return array_merge(...$drivers);
-    }
-
-    /**
-     * The provider whose agents run on the driver; none for a driver no provider's agents use.
-     *
-     * @param  string  $driver
-     * @return Option<AccountProvider>
-     */
-    #[Override]
-    public function ofAgentDriver(string $driver): Option
-    {
-        foreach ($this->all() as $provider) {
-            $isProvidersDriver = $provider->agentDriver() === $driver;
-
-            if ($isProvidersDriver) {
-                return new Some($provider);
-            }
-        }
-
-        return None::create();
     }
 
     /**

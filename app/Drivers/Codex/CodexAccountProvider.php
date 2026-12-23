@@ -10,7 +10,6 @@ use App\Drivers\EscapeRemover;
 use App\Engine\Drivers\Accounts\Data\LoginChallengeData;
 use App\Engine\Drivers\Accounts\Dto\InstructionFileFormat;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
-use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\Data\DriverMarkData;
@@ -62,7 +61,13 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function drivers(): array
     {
-        return [AppServerDriver::class, ExecDriver::class, TerminalDriver::class];
+        return [
+            AppServerDriver::class,
+            ExecDriver::class,
+            TerminalDriver::class,
+            RelayDriver::class,
+            NativeDriver::class,
+        ];
     }
 
     /**
@@ -152,6 +157,24 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function relayDriver(): string
+    {
+        return RelayDriver::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function nativeDriver(): string
+    {
+        return NativeDriver::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function models(): array
     {
         return Model::cases();
@@ -209,15 +232,6 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function lowestEffort(): DriverEffort
     {
         return Effort::Low;
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function disposableDriver(): Contracts\DisposableDriver
-    {
-        return new DisposableDriver();
     }
 
     /**

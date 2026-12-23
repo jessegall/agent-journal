@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\CommandData;
+use Spatie\LaravelData\Optional;
 
 /**
- * The receipt of a request for a subagent: the subject it was made in and the digests that recognise it again.
+ * The receipt of a request for a subagent: the subject it was made in, the digests that recognise it again and what
+ * the subagent was started on.
  */
 final class AssignmentReceiptData extends CommandData
 {
@@ -15,18 +17,33 @@ final class AssignmentReceiptData extends CommandData
      * @param  string  $subject  what the parent was working on when it asked, such as inbox:<id>
      * @param  string  $requestDigest  the digest that recognises the request when it is made again
      * @param  string  $inputDigest  the digest of what the request asks for, so one key names one piece of work
+     * @param  string|Optional  $provider  whose agent the subagent was started as
+     * @param  string|Optional  $model
+     * @param  string|Optional  $effort
+     * @param  string|Optional  $workspaceMode  where it was to work, such as in a copy of its own
      */
     public function __construct(
         public readonly string $subject,
         public readonly string $requestDigest,
         public readonly string $inputDigest,
+        public readonly string|Optional $provider = new Optional(),
+        public readonly string|Optional $model = new Optional(),
+        public readonly string|Optional $effort = new Optional(),
+        public readonly string|Optional $workspaceMode = new Optional(),
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $subject, string $requestDigest, string $inputDigest): static
-    {
+    public static function new(
+        string $subject,
+        string $requestDigest,
+        string $inputDigest,
+        string|Optional $provider = new Optional(),
+        string|Optional $model = new Optional(),
+        string|Optional $effort = new Optional(),
+        string|Optional $workspaceMode = new Optional(),
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

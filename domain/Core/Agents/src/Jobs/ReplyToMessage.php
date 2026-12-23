@@ -15,6 +15,7 @@ use Domain\Core\Agents\Data\StartFailureData;
 use Domain\Core\Agents\Dto\InboxMessageNotice;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
@@ -64,7 +65,8 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
 
     /**
      * Runs the agent's turn once it has no other; nothing when the agent read the message in an earlier turn, whose
-     * reply covered it. An agent that runs in a place of its own gets the message there instead.
+     * reply covered it, or when it was deleted. An agent that runs in a place of its own gets the message there
+     * instead.
      */
     public function handle(
         InboxesApi $inboxes,
@@ -75,6 +77,10 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         AgentRunnerResolver $runners,
         Factory $queues,
     ): void {
+        if ($this->isAgentGone()) {
+            return;
+        }
+
         foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
             $this->deliverWaiting($claimingRunner, $inboxes, $actors, $writer);
 
@@ -135,6 +141,10 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
         InboxTurnRunner $runner,
         Factory $queues,
     ): void {
+        if ($this->isAgentGone()) {
+            return;
+        }
+
         $actor = $actors->actorOf($this->actorId);
         $waitingIds = $this->waitingIds($inboxes, $actor);
 
@@ -291,5 +301,13 @@ final readonly class ReplyToMessage implements Job, ShouldQueue
     private function nextAttempt(): self
     {
         return clone ($this, ['attempt' => $this->attempt + 1]);
+    }
+
+    /**
+     * Whether the agent was deleted since the job was made.
+     */
+    private function isAgentGone(): bool
+    {
+        return Agent::query()->forActorId($this->actorId)->doesntExist();
     }
 }

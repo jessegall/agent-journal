@@ -91,6 +91,7 @@ readonly section: string | null,
 };
 export type QuestionOrigin = {
 readonly runSubject: string | null,
+readonly shownInboxId: string | null,
 };
 export type QuestionPanelItemData = {
 readonly group: ListItemGroupData | null,
@@ -146,6 +147,7 @@ export type QuestionResource = {
 readonly id: string,
 readonly actorId: string,
 readonly inboxId: string | null,
+readonly shownInboxId: string | null,
 readonly number: number,
 readonly title: string,
 readonly context: string,

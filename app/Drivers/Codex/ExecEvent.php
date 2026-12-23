@@ -150,6 +150,16 @@ final readonly class ExecEvent
     }
 
     /**
+     * The same tokens; none when one of the counts is not there.
+     *
+     * @return Option<int>
+     */
+    public function measuredTokens(): Option
+    {
+        return $this->line->sumAt([self::INPUT_TOKENS, self::OUTPUT_TOKENS], self::USAGE);
+    }
+
+    /**
      * Whether the event says the turn failed.
      */
     public function isTurnFailed(): bool

@@ -32,8 +32,8 @@ final readonly class SubagentCallResolver implements PageResolver
     #[Override]
     public function resolve(): array
     {
-        $calls = $this->agents->subagentActivityOf($this->request->record()->id)->toolCalls;
+        $call = $this->agents->subagentToolCallOf($this->request->record()->id, $this->request->callKey());
 
-        return $this->activities->callOf($calls, $this->request->callKey());
+        return $this->activities->openedCallsOf($call);
     }
 }

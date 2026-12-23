@@ -6,6 +6,8 @@ namespace Domain\Core\Agents;
 
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Core\Agents\Contracts\UserChats;
 use Override;
 
 /**
@@ -13,7 +15,7 @@ use Override;
  */
 final readonly class CurrentInbox implements Contracts\CurrentInbox
 {
-    public function __construct(private CurrentRun $run) {}
+    public function __construct(private CurrentRun $run, private UserChats $chats) {}
 
     /**
      * {@inheritDoc}
@@ -22,5 +24,15 @@ final readonly class CurrentInbox implements Contracts\CurrentInbox
     public function id(): Option
     {
         return $this->run->subject()->flatMap(InboxSubject::inboxIdOf(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function shownId(): Option
+    {
+        return $this->run->origin()
+            ->flatMap(fn (RunOrigin $run): Option => $this->chats->shownFor($run->actorId, $this->id()));
     }
 }

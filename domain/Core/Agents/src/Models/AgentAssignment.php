@@ -6,19 +6,23 @@ namespace Domain\Core\Agents\Models;
 
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\RootModel;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Domain\Core\Agents\Models\Concerns\Api\AgentAssignmentRelationApi;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Inboxes\Contracts\InboxContract;
+use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -41,10 +45,19 @@ use Override;
  * @property string $message_id
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $received_message_id
+ * @property ClearableOption<int> $received_message_number
+ * @property ClearableOption<int> $received_message_version
+ * @property ClearableOption<string> $provider
+ * @property ClearableOption<string> $model
+ * @property ClearableOption<string> $effort
+ * @property ClearableOption<string> $workspace_mode
  * @property-read Agent $child
  * @property-read Actor $childActor
  * @property-read Inbox $inbox
  * @property-read Message $message
+ * @property-read Collection<int, Message> $messages
+ * @property-read int|null $messages_count
  * @property-read Message|null $newestMessage
  * @property-read Agent $parent
  * @property-read Actor $parentActor
@@ -60,6 +73,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutReport()
  *
  * @mixin \Eloquent
  */
@@ -67,6 +81,23 @@ use Override;
 final class AgentAssignment extends RootModel
 {
     use AgentAssignmentRelationApi;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function casts(): array
+    {
+        return [
+            'received_message_id' => ClearableOption::class,
+            'received_message_number' => ClearableOption::class,
+            'received_message_version' => ClearableOption::class,
+            'provider' => ClearableOption::class,
+            'model' => ClearableOption::class,
+            'effort' => ClearableOption::class,
+            'workspace_mode' => ClearableOption::class,
+        ];
+    }
 
     // ----------[ Constructors ]----------
 
@@ -105,6 +136,29 @@ final class AgentAssignment extends RootModel
         ));
 
         return $assignment;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Keeps the message as the instruction the child received last, in the version it was given; an older one than that
+     * changes nothing.
+     */
+    public function receive(MessageContract $message): void
+    {
+        $isOlder = $this->received_message_number
+            ->filter(static fn (int $number): bool => $number > $message->number)
+            ->isDefined();
+
+        if ($isOlder) {
+            return;
+        }
+
+        $this->received_message_id = new Some($message->id);
+        $this->received_message_number = new Some($message->number);
+        $this->received_message_version = new Some($message->version);
+
+        $this->save();
     }
 
     // ----------[ Relations ]----------
@@ -210,6 +264,14 @@ final class AgentAssignment extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The message the child's answer is to: the last of the parent's it received, or the brief it was started with.
+     */
+    public function instructionId(): string
+    {
+        return $this->received_message_id->getOrElse($this->message_id);
+    }
 
     /**
      * The brief as written, if the original message is still there.

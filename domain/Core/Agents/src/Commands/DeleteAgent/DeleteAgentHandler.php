@@ -29,7 +29,7 @@ final readonly class DeleteAgentHandler extends CommandHandler
     {
         $actorId = $agent->actor_id;
         $openRunIds = $agent->openRunIds();
-        $processIds = Process::query()->forActor($actorId)->pendingInBackground()->oldest('status')->pluck('id');
+        $processIds = Process::query()->onMachineOf($actorId)->pendingInBackground()->oldest('status')->pluck('id');
 
         $agent->deleteWith($data);
 

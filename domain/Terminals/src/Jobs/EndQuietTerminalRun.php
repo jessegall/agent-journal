@@ -12,27 +12,25 @@ use Domain\Terminals\Models\TerminalChat;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
- * Ends the run of each connected terminal chat whose driver gave no sign for a while, as a crash or a lost connection
- * leaves no hook to end it.
+ * Ends the run of each connected terminal chat whose driver gave no sign for so long that its terminal is gone, as a
+ * crash leaves no hook to end it. A chat that is quiet for less, as during a sleep or without a network, goes on when
+ * it is back.
  */
 #[RunEvery(1)]
 final class EndQuietTerminalRun implements BusMessage, ShouldQueue
 {
-    /**
-     * Ends the run of every quiet connected chat; the chat goes offline when its run ends.
-     */
     /**
      * The most chats ended in one round; the rest follows the next minute.
      */
     private const int ROUND_LIMIT = 100;
 
     /**
-     * Ends the run of each connected terminal that went quiet, in one round.
+     * Ends the run of each connected terminal that is gone, in one round; the chat goes offline when its run ends.
      */
     public function handle(CommandBus $commands): void
     {
         $chatIds = TerminalChat::query()
-            ->quietConnectedSince(now())
+            ->goneAt(now())
             ->oldest('id')
             ->limit(self::ROUND_LIMIT)
             ->pluck('id');

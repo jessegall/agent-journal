@@ -1,7 +1,7 @@
 #!/bin/sh
 # Waits beside a driver in a terminal until work waits for its agent, then reaches the driver the way its owner chose,
 # or the driver's own way from its wake file. One waiter lives for each chat, until its driver ends or its folder goes.
-# Usage: wait-for-work.sh <driver> <chat folder>
+# Usage: wait-for-work.sh <driver> <chat folder> <project folder>
 set -u
 
 . "$(dirname "$0")/lib/end-programs.sh"
@@ -12,9 +12,10 @@ STOPPED_CODE=143
 TIMES_SECONDS=60
 
 main() {
-    local driver folder driver_pid origin response status delay endpoint last_sign last_times times now
+    local driver folder root driver_pid origin response status delay endpoint last_sign last_times times now
     driver=$1
     folder=$2
+    root=$(real_folder "${3:-}")
     driver_pid=$PPID
     load_wake_file "$driver" || exit 0
     origin=$(read_origin) || exit 0
@@ -33,17 +34,22 @@ main() {
         if [ $(( now - last_times )) -ge "$TIMES_SECONDS" ]; then
             times=$(processor_times "$folder" "$driver_pid")
             last_times=$now
+            report_left_ends "$origin" "$folder"
         fi
+        # No other line is asked for while the driver still has to take the last one, which it would replace.
+        [ ! -s "${JOURNAL_DISPLAY_FOLDER:-}/wake-line" ] || endpoint=processes
         status=$(post_with_token "$(address_of "$origin" "$endpoint")" "$response" "$response.headers" \
             "$(live_processes "$folder")" "$times") || status=000
         case "$status" in
             200|204)
-                [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response"
+                [ "$endpoint" != processes ] || take_interrupt "$response.headers" "$folder"
+                [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response" "$root"
                 delay=2
                 if grep -qi '^Journal-Poll-Processes: yes' "$response.headers"; then
                     [ "$endpoint" != processes ] || sleep "$delay"
                     endpoint=processes
                 else
+                    [ "$endpoint" = wake ] || [ ! -s "${JOURNAL_DISPLAY_FOLDER:-}/wake-line" ] || sleep "$delay"
                     endpoint=wake
                 fi
                 ;;
@@ -107,10 +113,14 @@ address_of() {
     esac
 }
 
-# The processes whose runner or command still lives, as ids=<id>,<id>, so the journal ends those whose end never reached it.
+# The processes whose runner or command still lives or whose end still has to be reported, as ids=<id>,<id>, so the
+# journal ends those whose end never reached it.
 live_processes() {
     local file pid ids
     ids=''
+    for file in "$1"/processes/*.log.exit; do
+        [ ! -f "$file" ] || ids="$ids,$(basename "$file" .log.exit)"
+    done
     for file in "$1"/processes/*.log.runner "$1"/processes/*.log.pid; do
         [ -f "$file" ] || continue
         pid=$(cat "$file" 2> /dev/null)
@@ -118,6 +128,35 @@ live_processes() {
         ids="$ids,$(basename "${file%.*}" .log)"
     done
     printf 'ids=%s\n' "${ids#,}"
+}
+
+# Reports the ends the journal did not take from their runner, which gave up: report_left_ends <origin> <chat folder>
+report_left_ends() {
+    local file process runner status
+    for file in "$2"/processes/*.log.exit; do
+        [ -f "$file" ] || continue
+        process=$(basename "$file" .log.exit)
+        runner=$(cat "${file%.exit}.runner" 2> /dev/null)
+        [ -z "$runner" ] || ! kill -0 "$runner" 2> /dev/null || continue
+        status=$(printf 'header = "Authorization: Bearer %s"\n' "$(sed -n 1p "$file")" | curl -q --config - --silent \
+            --max-time 10 --connect-timeout 5 --max-redirs 0 --header 'Content-Type: application/json' \
+            --data-binary "$(sed -n 2p "$file")" --output /dev/null --write-out '%{http_code}' \
+            "$1/shell-segments/$process" 2> /dev/null)
+        case "$status" in
+            408 | 429) ;;
+            2?? | 4??) rm -f -- "$file" ;;
+        esac
+    done
+}
+
+# The folder without links in its path; nothing for one that is not there.
+real_folder() {
+    [ -z "$1" ] || (cd -P -- "$1" 2> /dev/null && pwd -P)
+}
+
+# An interrupt that comes with process work reaches a driver at work, also while a line still waits for it.
+take_interrupt() {
+    [ "$(read_wake_way "$1" "$2")" != interrupt ] || leave_interrupt_for_display
 }
 
 # Process work runs beside the waiter and wake lines go to the driver.
@@ -128,12 +167,14 @@ take_reply() {
             stop_processes "$3" "$4"
             parts=$(jq -r '.segments // [] | .[]' "$4")
             [ -z "$parts" ] || stop_parts "$2" "$parts" &
-            start_processes "$2" "$3" "$4"
+            start_processes "$2" "$3" "$4" "$5"
             ;;
         wake) wake_driver "$(read_wake_way "$4.headers" "$3")" "$3" "$4" ;;
     esac
 }
 
+# Every command runs in the project folder the waiter was started for:
+# start_processes <origin> <chat folder> <reply> <project folder>
 start_processes() {
     local count index process key command
     count=$(jq '.starts | length' "$3")
@@ -143,7 +184,7 @@ start_processes() {
         key=$(jq -r ".starts[$index].key" "$3")
         command=$(jq -r ".starts[$index].command" "$3")
         printf '%s\n' "$key" |
-            sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" > /dev/null 2>&1 &
+            sh "$(dirname "$0")/run-process.sh" "$1" "$2" "$process" "$command" "$4" > /dev/null 2>&1 &
         index=$(( index + 1 ))
     done
 }
@@ -184,6 +225,7 @@ post_with_token() {
         printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}"
         [ -z "${4:-}" ] || printf 'header = "Journal-Live-Processes: %s"\n' "$4"
         [ -z "${5:-}" ] || printf 'header = "Journal-Processor-Times: %s"\n' "$5"
+        printf 'header = "Journal-Takes-Interrupts: yes"\n'
     } | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"

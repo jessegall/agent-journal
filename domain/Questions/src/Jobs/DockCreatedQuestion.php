@@ -7,6 +7,7 @@ namespace Domain\Questions\Jobs;
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\ChatDomain;
@@ -16,7 +17,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Questions\Models\Question;
 
 /**
- * Puts a question an agent raised in the chat the agent works in, where it is drawn as a card to answer.
+ * Puts a question an agent raised in the chat its user answers it in, where it is drawn as a card to answer.
  */
 #[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
@@ -25,11 +26,14 @@ final readonly class DockCreatedQuestion implements Job
     public function __construct(public string $questionId, public RunOrigin $origin) {}
 
     /**
-     * Shows the question in the chat of the run it was raised in; one raised in a run of anything else gets none.
+     * Shows the question once: in the chat of the user a subagent's work began in, or else in the chat of the run it
+     * was raised in; one raised in a run of anything else gets none.
      */
     public function handle(ChatApi $chat, InboxesApi $inboxes): void
     {
-        $inboxId = InboxSubject::inboxIdOf($this->origin->subject);
+        $inboxId = Question::findById($this->questionId)
+            ->flatMap(static fn (Question $question): Option => $question->shown_inbox_id)
+            ->orElse(InboxSubject::inboxIdOf($this->origin->subject));
 
         foreach ($inboxId->filter($inboxes->exists(...)) as $inboxId) {
             $chat->dock($inboxId, RecordReference::to(Question::class, $this->questionId));

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
@@ -52,7 +51,13 @@ final readonly class RecordActorSign
         }
 
         foreach ($this->current->acting() as $actor) {
-            $this->recordSign($actor);
+            $this->recordSign((string) $actor->actorId());
+        }
+
+        // A call of a subagent the driver started itself also shows that the driver is there, so nothing takes it for
+        // gone.
+        foreach (ActAsDriverRun::runBehind($request) as $run) {
+            $this->recordSign($run->actor_id);
         }
 
         return $response;
@@ -61,10 +66,8 @@ final readonly class RecordActorSign
     /**
      * Records the actor's sign unless one was recorded within the last minute.
      */
-    private function recordSign(Actor $actor): void
+    private function recordSign(string $actorId): void
     {
-        $actorId = (string) $actor->actorId();
-
         if ($this->cache->add("actor-sign:{$actorId}", true, self::SIGN_SECONDS_LIMIT)) {
             $this->commands->dispatch(new RecordActorPresenceCommand($actorId));
         }

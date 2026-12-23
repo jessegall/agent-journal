@@ -15,9 +15,9 @@ final readonly class RenameInboxHandler extends CommandHandler
     /**
      * Renames the inbox.
      */
-    public function handle(Inbox $inbox, RenameInboxData $data): Inbox
+    public function handle(RenameInboxCommand $command, Inbox $inbox, RenameInboxData $data): Inbox
     {
-        $inbox->rename($data);
+        $inbox->rename($data, $command->expectedRevision);
 
         return $inbox;
     }

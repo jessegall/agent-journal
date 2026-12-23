@@ -16,6 +16,7 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
 use App\Engine\Drivers\Enums\DeliveryMethod;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Override;
@@ -23,7 +24,7 @@ use Override;
 /**
  * Codex as its own driver in a terminal: its hooks report what it does, and its Stop hook ends each turn.
  */
-final readonly class TerminalDriver implements Contracts\TerminalDriver
+final readonly class TerminalDriver implements Contracts\LaunchableDriver, Contracts\TerminalDriver
 {
     public function __construct(private DriverLauncher $launcher, private HookLog $hookLog) {}
 
@@ -43,6 +44,12 @@ final readonly class TerminalDriver implements Contracts\TerminalDriver
     public static function provider(): string
     {
         return CodexAccountProvider::class;
+    }
+
+    #[Override]
+    public static function sessionKey(): string
+    {
+        return self::key();
     }
 
     #[Override]
@@ -73,6 +80,15 @@ final readonly class TerminalDriver implements Contracts\TerminalDriver
     public static function busyWhile(): BusyPeriod
     {
         return BusyPeriod::Terminal;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function lifetime(): RunLifetime
+    {
+        return RunLifetime::Session;
     }
 
     #[Override]

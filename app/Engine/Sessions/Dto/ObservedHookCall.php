@@ -42,6 +42,14 @@ final class ObservedHookCall extends JournalDto
     }
 
     /**
+     * Whether no turn of the driver runs after the call.
+     */
+    public function endsTurn(): bool
+    {
+        return $this->isAcceptedStop() || $this->call->isOf(HookType::SessionEnded);
+    }
+
+    /**
      * What the driver sent with the call, as it may be kept: nothing for a sensitive call, and a long answer of its tool
      * as the start of its text.
      *

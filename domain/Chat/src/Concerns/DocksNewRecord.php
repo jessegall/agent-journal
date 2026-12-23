@@ -9,16 +9,16 @@ use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 
 /**
- * A job that docks a new record in the chat the actor who created it works in.
+ * A job that docks a new record in the chat of the user the actor who created it works for.
  */
 trait DocksNewRecord
 {
     /**
-     * Docks the record; nothing for an actor that works in no chat.
+     * Docks the record; nothing for an actor whose work no user sees.
      */
     public function handle(ChatApi $chat, CurrentInbox $currentInbox): void
     {
-        foreach ($currentInbox->id() as $inboxId) {
+        foreach ($currentInbox->shownId() as $inboxId) {
             $chat->dock($inboxId, $this->record());
         }
     }

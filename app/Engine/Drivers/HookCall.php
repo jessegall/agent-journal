@@ -142,6 +142,19 @@ final readonly class HookCall
     public Option $hookId;
 
     /**
+     * The driver run the call came from; none for a call that did not come through a hook request.
+     *
+     * @var Option<string>
+     */
+    public Option $runId;
+
+    /**
+     * Whether the run the call came from is that of the subagent the call is about, so the states that hear it are its
+     * own.
+     */
+    public bool $isOfOwnRun;
+
+    /**
      * @param  string  $event
      * @param  array<string, mixed>  $payload
      * @param  ToolType  $toolType
@@ -162,6 +175,8 @@ final readonly class HookCall
         public Option $toolSummary = new None(),
     ) {
         $this->hookId = None::create();
+        $this->runId = None::create();
+        $this->isOfOwnRun = false;
     }
 
     /**
@@ -181,6 +196,31 @@ final readonly class HookCall
     public static function driverId(mixed $value): Option
     {
         return Option::fromValue($value)->filter(self::isDriverId(...));
+    }
+
+    /**
+     * The call as one that came from the driver run, which may be that of the subagent the call is about.
+     */
+    public function fromRun(string $runId, bool $isOfOwnRun = false): self
+    {
+        return clone ($this, ['runId' => new Some($runId), 'isOfOwnRun' => $isOfOwnRun]);
+    }
+
+    /**
+     * Whether the call is about a tool of another agent than the one whose states hear it: a subagent without a run of
+     * its own.
+     */
+    public function isToolOfAnother(): bool
+    {
+        return $this->isSubagentTool() && ! $this->isOfOwnRun;
+    }
+
+    /**
+     * Whether the call may be of the driver run: it came from it, or nothing says where it came from.
+     */
+    public function mayComeFrom(string $runId): bool
+    {
+        return $this->runId->map(static fn (string $callingId): bool => $callingId === $runId)->getOrElse(true);
     }
 
     /**

@@ -100,11 +100,16 @@ return [
     'empty_notice.text' => 'Agents and their work',
     'empty_notice.title' => 'No agents yet',
 
+    // ----------[ Facts ]----------
+
+    'facts.local' => 'Local',
+    'facts.native' => 'Native',
+
     // ----------[ Filters ]----------
 
     'filters.list.label.all' => 'All',
     'filters.list.label.journal' => 'Journal',
-    'filters.list.label.terminal' => 'Terminal',
+    'filters.list.label.terminal' => 'Local',
 
     // ----------[ From Agent ]----------
 
@@ -146,13 +151,12 @@ return [
 
     // ----------[ List ]----------
 
-    'list.native_line' => 'Native subagent',
-
     // ----------[ Mcp ]----------
 
     'mcp.tools.await_process.answer' => 'You are waiting for this process. End your turn when you have nothing else to do: you are told when it ends.',
     'mcp.tools.await_process.description' => 'Says you wait for a process you started with processes_start, so you may end your turn while you hold a started task. The journal wakes you when the process ends.',
     'mcp.tools.await_process.done' => 'Waits for a process',
+    'mcp.tools.await_process.ended' => 'This process has ended already. Read what it printed with processes_read.',
     'mcp.tools.await_process.process.description' => 'The id processes_start gave the process.',
     'mcp.tools.create.account.description' => 'The id of the account the agent runs on.',
     'mcp.tools.create.description' => 'Makes an existing actor an agent, with a name and the next agent number.',
@@ -229,6 +233,7 @@ return [
     'reader.files_waiting' => 'Waiting to publish',
     'reader.more_children' => '{1} 1 more subagent|[2,*] :count more subagents',
     'reader.native_body' => 'Its parent\'s driver started :name and runs it. The journal shows what it does, but you cannot message or change it.',
+    'reader.runs_on' => 'Runs on',
     'reader.own_folder' => 'Own folder',
     'reader.own_folder_note' => 'Work outside a project',
     'reader.parent' => 'Parent',
@@ -263,7 +268,8 @@ return [
     'refused.invalid_parent' => 'This agent already belongs to a parent, or would be its own parent.',
     'refused.key_reused' => 'This key was used before for other work. Use a new key for new work.',
     'refused.observed_only' => ':name was started by its parent agent, which chose its name and settings. They cannot be changed here.',
-    'refused.process_not_running' => 'No process of yours with the id :process is running. Pass the id processes_start gave a process that still runs.',
+    'refused.wait_of_native_subagent' => 'You cannot end your turn to wait: when you stop, your result goes to the agent that started you. Read the process with processes_read until it ended, then go on.',
+    'refused.process_not_running' => 'You started no process with the id :process. Pass the id processes_start gave you.',
     'refused.running_in_host' => ':name is still working for its parent agent. Stop the parent first, then delete it.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
     'refused.turn_broken' => 'Something went wrong and the agent stopped. The error is in the system log.',

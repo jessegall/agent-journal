@@ -17,5 +17,5 @@ use Domain\Terminals\Commands\TerminalCommand;
 #[Atomic]
 final readonly class StartLocalSubagentCommand extends TerminalCommand
 {
-    public function __construct(public string $parentActorId, public SubagentStartOptions $options) {}
+    public function __construct(public string $hostActorId, public SubagentStartOptions $options) {}
 }

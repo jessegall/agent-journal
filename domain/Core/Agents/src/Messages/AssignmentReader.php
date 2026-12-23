@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Messages;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\Option;
+use App\Engine\States\ActorState;
+use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Resources\AgentAssignmentResource;
+use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -17,7 +21,11 @@ use Domain\Core\Inboxes\MessageFilters;
  */
 final readonly class AssignmentReader
 {
-    public function __construct(private InboxesApi $inboxes) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private KnownFrameReader $frames,
+        private ActorResolver $actors,
+    ) {}
 
     /**
      * The work in the inbox between the actors, while it still stands; none for another inbox or pair.
@@ -35,6 +43,31 @@ final readonly class AssignmentReader
             ->forChildActor($childActorId)
             ->option()
             ->filter(fn (AgentAssignment $found): bool => $this->isActive($found->asResource()));
+    }
+
+    /**
+     * The work the subagent does in the inbox, while it still stands; none for anyone else there.
+     *
+     * @param  string  $inboxId
+     * @param  string  $childActorId
+     * @return Option<AgentAssignment>
+     */
+    public function activeWorkOf(string $inboxId, string $childActorId): Option
+    {
+        return AgentAssignment::query()->forInbox($inboxId)->forChildActor($childActorId)->option()
+            ->filter(fn (AgentAssignment $work): bool => $this->isActive($work->asResource()));
+    }
+
+    /**
+     * Whether the subagent said it waits for a command in the work, and has not been given its end yet.
+     */
+    public function isWaitingForCommand(AgentAssignment $work): bool
+    {
+        return array_any(
+            $this->frames->statesOf($this->actors->actorOf($work->child_actor_id)),
+            static fn (ActorState $state): bool => $state instanceof WaitingState
+                && $state->isWaitingIn($work->inbox_id),
+        );
     }
 
     /**

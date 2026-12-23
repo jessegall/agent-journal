@@ -63,15 +63,15 @@ final readonly class LostProcesses
     }
 
     /**
-     * Ends the agent's processes that no longer live at the terminal, leaving those whose start still waits to arrive
+     * Ends the run's processes that no longer live at the terminal, leaving those whose start still waits to arrive
      * there; without a list from the waiter it ends none.
      */
     public function endFor(DriverRun $run, Request $request): void
     {
         foreach ($this->liveIdsIn($request) as $live) {
-            $seen = [...$live, ...$this->queue->waitingStartsOf($run->actor_id)];
+            $seen = [...$live, ...$this->queue->waitingStartsOf($run->id)];
             $before = now()->subSeconds(self::SECONDS_TO_START);
-            $lost = Process::query()->runningUnseenBy($run->actor_id, $seen, $before)->pluck('id');
+            $lost = Process::query()->runningUnseenBy($run->id, $seen, $before)->pluck('id');
 
             foreach ($lost as $processId) {
                 $data = FinishProcessData::new(self::ENDED_UNSEEN, __('terminals.lost_process_ended'));

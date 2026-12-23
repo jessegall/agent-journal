@@ -2,7 +2,8 @@
 # over, as it hands a line to a terminal's display, all on one session.
 
 # Starts every subagent that waits for this terminal's agent, each apart from this command, so it stays when this ends,
-# and tells the journal which it started. The journal gives one again when that word is lost; it starts once.
+# and tells the journal which it started. The journal gives one again when that word is lost; it starts once. One that
+# was claimed but whose start is not known, as after a crash, is neither started again nor told to have started.
 start_waiting_subagents() {
     local driver values session started
     driver=$(print_parent_of "$(print_parent_of "$PPID")")
@@ -12,8 +13,11 @@ start_waiting_subagents() {
         curl -q --config - --silent --fail --max-time 30 --request POST "$1/hooks/journal/terminal-subagents" |
         jq -c '.subagents[]' | while read -r values; do
             session=$(printf '%s' "$values" | jq -r '.session')
-            [ -e "$started/$session" ] || { : > "$started/$session" && start_apart "$driver" "$values"; }
-            printf '%s\n' "$session"
+            if mkdir "$started/$session" 2> /dev/null; then
+                start_apart "$driver" "$values" && : > "$started/$session/confirmed"
+            fi
+            # A plain file is the mark of an older journal command.
+            [ ! -f "$started/$session" ] && [ ! -e "$started/$session/confirmed" ] || printf '%s\n' "$session"
         done | paste -sd, - | {
             read -r sessions || return 0
             printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" |
@@ -83,7 +87,7 @@ run_headless() {
     export JOURNAL_DISPLAY_FOLDER
     mkdir -p "$JOURNAL_DISPLAY_FOLDER"
     session=$(cat "$config/resumed" 2> /dev/null)
-    sh "$JOURNAL_BUNDLE/wait-for-work.sh" "$driver" "$config" > /dev/null 2>&1 &
+    sh "$JOURNAL_BUNDLE/wait-for-work.sh" "$driver" "$config" "$JOURNAL_PROJECT_ROOT" > /dev/null 2>&1 &
     waiter=$!
     while [ -z "$failure" ] && is_subagent_wanted "$config"; do
         if [ -s "$JOURNAL_DISPLAY_FOLDER/wake-line" ]; then
@@ -224,6 +228,23 @@ copy_missing() {
     if [ -e "$1/$2" ] && [ ! -e "$3/$2" ] && git -C "$1" check-ignore -q "$2"; then
         cp -R "$1/$2" "$3/$2"
     fi
+}
+
+# Ends the commands the journal ran beside the chat, each with everything it started; fails when one still runs.
+#   end_left_processes <chat folder>
+end_left_processes() {
+    local file left=0
+    # One whose command did not start yet finds the stop and never runs.
+    for file in "$1"/processes/*.log.runner; do
+        [ ! -f "$file" ] || : > "${file%.runner}.stop"
+    done
+    for file in "$1"/processes/*.log.pid; do
+        [ -f "$file" ] || continue
+        # Beside this script, as reading the other would give this one its names.
+        sh -c '. "$1" && end_tree "$2" && ! kill -0 "$2" 2> /dev/null' \
+            - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$(cat "$file")" || left=1
+    done
+    return "$left"
 }
 
 # Takes the copy and its branch away once nothing in them is missing from the project; git itself keeps both otherwise.

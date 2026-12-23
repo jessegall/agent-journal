@@ -42,6 +42,14 @@ final class DriverServiceProvider extends ServiceProvider
     private const array PROVIDERS = [Claude\ClaudeAccountProvider::class, Codex\CodexAccountProvider::class];
 
     /**
+     * What answers one prompt with a provider's driver, without an agent.
+     */
+    private const array DISPOSABLE_DRIVERS = [
+        Claude\DisposableDriver::class,
+        Codex\DisposableDriver::class,
+    ];
+
+    /**
      * The class that fills each contract of the drivers.
      *
      * @var array<class-string, class-string>
@@ -120,6 +128,6 @@ final class DriverServiceProvider extends ServiceProvider
      */
     private function registry(Application $app): DriverRegistry
     {
-        return new DriverRegistry($app->make(AccountProviderRegistry::class)->drivers());
+        return new DriverRegistry($app->make(AccountProviderRegistry::class)->drivers(), self::DISPOSABLE_DRIVERS);
     }
 }

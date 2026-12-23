@@ -27,7 +27,7 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
     {
         $actorId = $this->workingAgent();
 
-        $this->launcher()->start(new ProcessStartOptions(self::PROCESS, $actorId, self::COMMAND, 'process-token'));
+        $this->launcher()->start(new ProcessStartOptions(self::PROCESS, $actorId, 'run-1', self::COMMAND, 'process-token'));
 
         $this->assertSame([
             'setsid',

@@ -44,17 +44,20 @@ interface ProcessLauncher
     public function lastPrintedAt(string $actorId, string $processId): Option;
 
     /**
-     * Ends the process with everything it started; nothing when it runs no more.
+     * Ends the process with everything it started, and gives whether it is certain to have ended. When it is not, the
+     * process reports its end itself.
      */
-    public function stop(string $actorId, string $processId): void;
+    public function stop(string $actorId, string $processId): bool;
 
     /**
-     * Ends the segments of a shell line of the agent, each with everything it started and with the shell of its line.
+     * Ends the segments of the shell line that is the process, each with everything it started and with the shell of
+     * its line.
      *
      * @param  string  $actorId
+     * @param  string  $processId
      * @param  list<string>  $segmentIds
      */
-    public function stopSegments(string $actorId, array $segmentIds): void;
+    public function stopSegments(string $actorId, string $processId, array $segmentIds): void;
 
     /**
      * The code of a process, or of a segment that was stopped, that ended without its report reaching the journal; none

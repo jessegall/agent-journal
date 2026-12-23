@@ -59,7 +59,6 @@ use Override;
  * @property string $command
  * @property ClearableOption<string> $output
  * @property ProcessStatus $status
- * @property ProcessType $type
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $name
@@ -73,23 +72,38 @@ use Override;
  * @property ClearableOption<string> $kept_at
  * @property ClearableOption<string> $stop_requested_at
  * @property ClearableOption<string> $stop_failed_at
+ * @property ProcessType $type
  * @property-read DriverRun $run
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsFor(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
+ * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundAs(string $runId, string $backgroundId)
+ * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundBy(string $runId, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> onMachineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
- * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
+ * @method static \App\Engine\Domains\ModelQuery<static> reportedStarted()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningInBackgroundIn(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
+ * @method static \App\Engine\Domains\ModelQuery<static> runningInForegroundOf(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> runningUnseenBy(string $runId, list<string> $liveIds, \Illuminate\Support\Carbon $before)
+ * @method static \App\Engine\Domains\ModelQuery<static> startedByTool()
+ * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
  *
@@ -184,7 +198,8 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Creates the background process of a shell command a native child runs since its request.
+     * Creates the background process of a shell command a native child runs since its request, in the child's own run,
+     * or else in the run of the driver that started it, where it keeps the key of the child.
      */
     public static function createOfSubagent(Actor $actor, DriverRun $run, DriverRunHookCall $request): self
     {
@@ -193,8 +208,11 @@ final class Process extends RootModel implements Prunable
         $process->tool_call_id = $request->id;
         $process->command = $request->shellCommand()->get();
         $process->name = self::nameOf($process->command);
-        $process->native_subagent_key = $request->native_subagent_key;
         $process->started_at = $request->created_at;
+
+        if (! $run->isObserved()) {
+            $process->native_subagent_key = $request->native_subagent_key;
+        }
 
         $process->saveIn($actor, $run);
 
@@ -209,7 +227,6 @@ final class Process extends RootModel implements Prunable
      * @param  Actor  $actor
      * @param  DriverRun  $run
      * @param  ProcessReadiness  $readiness
-     * @param  Option<string>  $nativeSubagentKey  the native child that started it; none for the agent itself
      * @param  CreateBackgroundProcessData  $data
      * @return self
      */
@@ -217,7 +234,6 @@ final class Process extends RootModel implements Prunable
         Actor $actor,
         DriverRun $run,
         ProcessReadiness $readiness,
-        Option $nativeSubagentKey,
         CreateBackgroundProcessData $data,
     ): self {
         self::assertStartableIn($actor, $run, $readiness);
@@ -228,7 +244,6 @@ final class Process extends RootModel implements Prunable
 
         $process->id = $process->newUniqueId();
         $process->tool_call_id = $process->id;
-        $process->native_subagent_key = $nativeSubagentKey;
         $process->status = ProcessStatus::Queued;
         $process->queue_order = (int) self::query()->queuedInBackground()->max('queue_order') + 1;
 
@@ -264,14 +279,14 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Finishes the process with its output and the code it ended with.
+     * Finishes the process with its output and the code it ended with; one that was asked to end is stopped by that.
      */
     public function finish(FinishProcessData $data): void
     {
         $this->assertRunning();
         $this->fillFromData($data);
 
-        $this->endAs(ProcessStatus::Finished);
+        $this->endAs($this->isStopRequested() ? ProcessStatus::Stopped : ProcessStatus::Finished);
     }
 
     /**
@@ -404,7 +419,7 @@ final class Process extends RootModel implements Prunable
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the process runs in its agent's container, as the run it was started in says.
+     * Whether the process runs in a container of an agent, as the run it was started in says.
      */
     public function worksInAgentContainer(): bool
     {
@@ -412,11 +427,11 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Whether the terminal of the agent is open, so its waiter can end programs there.
+     * Whether the terminal the process runs at is open, so its waiter can end programs there.
      */
     public function hasOpenTerminal(): bool
     {
-        return DriverRun::query()->forActorId($this->actor_id)->newestFirst()->option()
+        return DriverRun::query()->forActorId($this->machineActorId())->newestFirst()->option()
             ->filterNot(static fn (DriverRun $run): bool => $run->is_ended)
             ->isDefined();
     }
@@ -465,6 +480,19 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
+     * Whether nobody will ever report the end of the process: it was asked to end long enough ago, and the run whose
+     * terminal ran it is over.
+     */
+    public function isLostWithTerminal(): bool
+    {
+        $latest = now()->subSeconds(self::STOP_SECONDS);
+
+        return ! $this->worksInAgentContainer()
+            && $this->getRun()->machineRun()->is_ended
+            && self::isPast($latest, $this->stop_requested_at);
+    }
+
+    /**
      * Whether another full round of the minutes passed since the process started without a review requested for it.
      */
     public function isDueForReview(int $minutes): bool
@@ -501,7 +529,7 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Whether a native child of the agent started the process.
+     * Whether a native child of the agent started the process, one without a run of its own.
      */
     public function isOfSubagent(): bool
     {
@@ -551,6 +579,15 @@ final class Process extends RootModel implements Prunable
     public function shownName(): string
     {
         return $this->name->getOrElse($this->command);
+    }
+
+    /**
+     * The actor whose container or terminal runs the process: its own, or for a native child that of the agent whose
+     * driver started it.
+     */
+    public function machineActorId(): string
+    {
+        return $this->getRun()->machineRun()->actor_id;
     }
 
     /**
@@ -906,18 +943,19 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Limits the processes to the actor's running background processes that began before the moment and are not among
-     * the ones still alive on its machine. A command its driver moved there is never among them.
+     * Limits the processes to the running background processes of the run and of the native children in it that began
+     * before the moment and are not among the ones still alive on its machine. A command its driver moved there is
+     * never among them.
      *
      * @param  Builder<self>  $query
-     * @param  string  $actorId
+     * @param  string  $runId
      * @param  list<string>  $liveIds
      * @param  Carbon  $before
      */
     #[Scope]
-    protected function runningUnseenBy(Builder $query, string $actorId, array $liveIds, Carbon $before): void
+    protected function runningUnseenBy(Builder $query, string $runId, array $liveIds, Carbon $before): void
     {
-        $query->forActor($actorId)->runningInBackground()
+        $query->inHostRun($runId)->runningInBackground()
             ->startedByTool()
             ->whereNotIn('id', $liveIds)
             ->whereRaw('coalesce(started_at, created_at) <= ?', [$before]);
@@ -997,6 +1035,51 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
+     * Limits the processes to those of every run in the period of work.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $workScopeId
+     */
+    #[Scope]
+    protected function inWorkScope(Builder $query, string $workScopeId): void
+    {
+        $query->whereExists(
+            static fn (Query\Builder $runs) => $runs->from('driver_runs')
+                ->whereColumn('driver_runs.id', 'processes.run_id')
+                ->where('driver_runs.work_scope_id', $workScopeId),
+        );
+    }
+
+    /**
+     * Limits the processes to those of the run and of the native children its driver started.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     */
+    #[Scope]
+    protected function inHostRun(Builder $query, string $runId): void
+    {
+        $query->whereIn('run_id', DriverRun::query()->inHostRun($runId)->select('id'));
+    }
+
+    /**
+     * Limits the processes to those that run in the container or at the terminal of the actor: its own, and those of
+     * the native children its driver started.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function onMachineOf(Builder $query, string $actorId): void
+    {
+        $runs = DriverRun::query()->forActorId($actorId)->select('id');
+
+        $query->where(static fn (Builder $found): Builder => $found
+            ->where('actor_id', $actorId)
+            ->orWhereIn('run_id', DriverRun::query()->whereIn('host_run_id', $runs)->select('id')));
+    }
+
+    /**
      * Orders the processes by when they started, the newest first.
      *
      * @param  Builder<self>  $query
@@ -1033,7 +1116,7 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Limits the processes to those of the tool call in the run.
+     * Limits the processes to those of the tool call in the run, or in that of a native child its driver started.
      *
      * @param  Builder<self>  $query
      * @param  string  $runId
@@ -1042,6 +1125,6 @@ final class Process extends RootModel implements Prunable
     #[Scope]
     protected function withToolCall(Builder $query, string $runId, string $toolCallId): void
     {
-        $query->where('run_id', $runId)->where('tool_call_id', $toolCallId);
+        $query->inHostRun($runId)->where('tool_call_id', $toolCallId);
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Drivers;
 
+use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Listeners\StopRequestedTurn;
 use App\Engine\Options\None;
@@ -40,5 +41,26 @@ final class StopRequestedTurnTest extends AgentContainerTestCase
         $this->dispatch(new StopDriverRunCommand($run->id));
 
         $this->assertSame([], $this->docker->execs);
+    }
+
+    public function test_a_stop_of_an_earlier_run_leaves_the_turn_of_the_next_one_alone(): void
+    {
+        $this->workingAgent();
+
+        $run = $this->app->make(DriverRunStore::class)->workingRunOf('inbox:chat')->get();
+
+        $this->dispatch(new CreateDriverRunCommand(
+            $run->actor_id,
+            'other',
+            DriverRun::hashOf('next-token'),
+            StreamJsonDriver::class,
+            workingFolder: None::create(),
+        ));
+
+        $before = count($this->docker->execs);
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $this->assertCount($before, $this->docker->execs);
     }
 }

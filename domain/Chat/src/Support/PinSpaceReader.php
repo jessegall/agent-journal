@@ -39,10 +39,13 @@ final readonly class PinSpaceReader
         $shown = $this->destinations->shownIn($inbox->id, [new PinDestination($destination), ...$opened]);
         $agentDestinations = array_keys(array_diff_key($shown, [$destination => true]));
 
+        $ownPins = $agentPins->filter(static fn (ChatPin $pin): bool => $pin->actor_id === $actor->actorId());
+
         return new PinSpace(
             isDestinationShown: array_key_exists($destination, $shown),
             isPinnedByAgent: in_array($actor->actorId(), $agentIds, true),
             agentDestinations: $agentDestinations,
+            ownDestinations: array_values(array_intersect($agentDestinations, $ownPins->pluck('destination')->all())),
         );
     }
 

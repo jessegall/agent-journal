@@ -30,6 +30,7 @@ final class DriverRunResource extends JournalResource
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $currentTurnId
+     * @param  Option<string>  $workScopeId
      * @param  string  $subject
      * @param  string  $tokenHash
      * @param  Option<string>  $reusedTokenHash
@@ -54,6 +55,7 @@ final class DriverRunResource extends JournalResource
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $currentTurnId,
+        public readonly Option $workScopeId,
         public readonly string $subject,
         public readonly string $tokenHash,
         public readonly Option $reusedTokenHash,

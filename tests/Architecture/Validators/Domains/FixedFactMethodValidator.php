@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Architecture\Validators\Domains;
 
+use App\Engine\Drivers\Contracts\DisposableDriver;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Contracts\TerminalDriver;
@@ -31,7 +32,12 @@ final readonly class FixedFactMethodValidator extends CodeValidator
      *
      * @var list<class-string>
      */
-    private const array KEPT = [Driver::class, TerminalDriver::class, ProviderHookProtocol::class];
+    private const array KEPT = [
+        Driver::class,
+        DisposableDriver::class,
+        TerminalDriver::class,
+        ProviderHookProtocol::class,
+    ];
 
     // ----------[ Rule ]----------
 

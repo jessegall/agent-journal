@@ -40,8 +40,10 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Models\RequestLogEntry;
+use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Commands\RecordDriverImage\RecordDriverImageCommand;
@@ -215,6 +217,8 @@ final class CoreClassRegistry
         UpdateSettingCommand::class,
         ResetSettingCommand::class,
         ResetSettingsCommand::class,
+        CloseWorkScopeCommand::class,
+        OpenObservedRunCommand::class,
         CreateDriverRunCommand::class,
         EndDriverRunCommand::class,
         ComparePublicationCommand::class,

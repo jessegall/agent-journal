@@ -23,6 +23,11 @@ final readonly class HookProtocol extends JsonHookProtocol
     public const array REASONING_SUMMARY_ARGUMENTS = ['--config', 'model_reasoning_summary="auto"'];
 
     /**
+     * What Codex calls the id of the tool call in a request to a tool of the journal.
+     */
+    private const string TOOL_CALL_META = 'callId';
+
+    /**
      * Codex's tools by what they do: it edits files through apply_patch and reads them through the shell.
      */
     protected const array TOOL_TYPES = [
@@ -61,6 +66,15 @@ final readonly class HookProtocol extends JsonHookProtocol
     protected function outputOf(HookPayload $hook): Option
     {
         return $hook->responseText();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function toolCallIdOf(array $meta): Option
+    {
+        return Option::fromValue($meta[self::TOOL_CALL_META] ?? null)->filter(is_string(...));
     }
 
     /**

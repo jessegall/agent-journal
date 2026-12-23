@@ -15,6 +15,7 @@ use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -225,6 +226,10 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     #[Override]
     public function isWorkOver(string $actorId): bool
     {
+        if (Agent::query()->forActorId($actorId)->native()->exists()) {
+            return DriverRun::query()->openOfActor($actorId)->doesntExist();
+        }
+
         return AgentAssignment::query()->forChildActor($actorId)->option()
             ->filterNot(fn (AgentAssignment $work): bool => $this->assignments->isOpen($work->asResource()))
             ->isDefined();
@@ -267,8 +272,20 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         string $subject,
         string $requestDigest,
         string $inputDigest,
+        string $provider,
+        string $model,
+        string $effort,
+        string $workspaceMode,
     ): void {
-        $data = AssignmentReceiptData::new($subject, $requestDigest, $inputDigest);
+        $data = AssignmentReceiptData::new(
+            $subject,
+            $requestDigest,
+            $inputDigest,
+            $provider,
+            $model,
+            $effort,
+            $workspaceMode,
+        );
 
         $command = new AssignSubagentCommand($parentId, $childId, $inboxId, $work, $data);
 
@@ -322,6 +339,35 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         $agent = Agent::query()->findOrFail($agentId)->asResource();
 
         return $this->subagents->activityOf($agent);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function subagentToolCallOf(string $agentId, string $requestId): Option
+    {
+        return $this->subagents->toolCallOf(Agent::query()->findOrFail($agentId)->asResource(), $requestId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function nativeGiversOf(string $actorId): array
+    {
+        $giverIds = [];
+        $agent = Agent::query()->forActorId($actorId)->option();
+
+        while ($agent->filter(static fn (Agent $child): bool => $child->isNative())->isDefined()) {
+            $agent = $agent->flatMap(static fn (Agent $child): Option => Option::fromValue($child->parent));
+            $giverIds = [
+                ...$giverIds,
+                ...$agent->map(static fn (Agent $giver): array => [$giver->actor_id])->getOrElse([]),
+            ];
+        }
+
+        return $giverIds;
     }
 
     // ----------[ Internals ]----------

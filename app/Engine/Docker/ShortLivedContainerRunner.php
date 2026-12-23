@@ -69,9 +69,15 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
      * {@inheritDoc}
      */
     #[Override]
-    public function resultOfStart(ContainerStart $start, int $secondsLimit): ContainerResult
+    public function answerOfStart(ContainerStart $start, int $secondsLimit): ContainerResult
     {
-        return $this->docker->withTemporaryContainer($start, $this->resultWithin($secondsLimit));
+        return $this->docker->withTemporaryContainer(
+            $start,
+            fn (Container $container): ContainerResult => new ContainerResult(
+                $this->exitCodeWithin($container->id, $secondsLimit),
+                $this->docker->answerOf($container->id),
+            ),
+        );
     }
 
     /**

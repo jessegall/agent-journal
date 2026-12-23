@@ -3,6 +3,10 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Act As Tool Caller ]----------
+
+    'act_as_tool_caller.unknown_caller' => 'The journal could not tell which agent made this call, so nothing was done. Make the call again.',
+
     // ----------[ Actors ]----------
 
     'actors.actor.unnamed' => 'Unnamed',
@@ -140,6 +144,7 @@ return [
     'drivers.codex.account.tool_labels.shell' => 'Ran a command',
     'drivers.codex.account.tool_labels.spawn_agent' => 'Started a subagent',
     'drivers.codex.account.tool_labels.web_search' => 'Searched the web',
+    'drivers.native_settings_note' => 'The agent that started it chose its model and effort.',
     'drivers.terminal_settings_note' => 'Change the model or effort in your terminal with /model or /effort.',
     'drivers.effort.extra_high' => 'Extra high',
     'drivers.effort.high' => 'High',
@@ -217,6 +222,7 @@ return [
     'engine.drivers.commands_still_running' => 'The agent has to restart first, which it does once this has ended: :commands. Stop it to restart now.',
     'engine.drivers.driver_start_refused.ambiguous_image' => 'More than one part of the journal offers this agent toolkits. Switch one of them off.',
     'engine.drivers.driver_start_refused.image_unavailable' => 'The image this agent ran on is gone. Start fresh to run on the current one.',
+    'engine.drivers.driver_start_refused.not_launchable' => 'This agent works in a terminal. Start it again from there.',
     'engine.drivers.driver_start_refused.session_busy' => 'The agent is still working in this session. Start fresh once it is done.',
     'engine.drivers.driver_start_refused.session_changed' => 'This session changed since you opened it. Look again, then start fresh.',
     'engine.drivers.tool_type.label.editing_files' => 'editing files',
@@ -253,6 +259,8 @@ return [
     'engine.sessions.driver_image_refused.missing' => 'Image :tag is not ready for this. Reserve and build it first.',
     'engine.sessions.driver_image_refused.not_owner' => 'Image :tag is reserved by another build.',
     'engine.sessions.driver_image_refused.stale' => 'Image :tag was reserved again since. Build it again.',
+    'engine.sessions.driver_run_refused.hook_name_in_use' => 'Another hook call of this turn already has the name :key.',
+    'engine.sessions.driver_run_refused.turn_ended' => 'Nothing to stop. That turn has already ended.',
     'engine.sessions.driver_run_refused.ended' => 'Nothing to stop. Turn :run_id has already ended.',
     'engine.settings.data.reset_label' => 'Reset to :default',
     'engine.settings.declaration.off' => 'off',
@@ -1005,6 +1013,10 @@ return [
 
     'written_text.refused.changed' => 'Someone else changed :title. Look at the newest version first.',
     'written_text.refused.without_title' => 'Give it a title before you publish it.',
+
+    // ----------[ Hook Controller ]----------
+
+    'hook_controller.unknown_subagent' => 'The journal does not know this subagent any more, so it may use no tool. End your turn.',
 
     // ----------[ Http ]----------
 

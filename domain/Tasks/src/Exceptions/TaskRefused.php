@@ -90,17 +90,6 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for giving a task to a subagent the program of its parent started itself.
-     */
-    public static function nativeReceiver(string $name, string $parent): self
-    {
-        return new self('task.native_receiver', __('tasks.refused.native_receiver', [
-            'name' => $name,
-            'parent' => $parent,
-        ]));
-    }
-
-    /**
      * The refusal for giving a task to a subagent whose work is over.
      */
     public static function receiverDone(string $name): self

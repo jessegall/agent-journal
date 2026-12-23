@@ -54,13 +54,14 @@ interface ShortLivedContainerRunner
     ): ContainerResult;
 
     /**
-     * How a container of an image Docker already holds ended within the seconds, with what it printed.
+     * How a container of an image Docker already holds ended within the seconds, with only its answer as the output: an
+     * error it prints is never read as one.
      */
-    public function resultOfStart(ContainerStart $start, int $secondsLimit): ContainerResult;
+    public function answerOfStart(ContainerStart $start, int $secondsLimit): ContainerResult;
 
     /**
-     * The same as resultOfStart, with the image built first from its Dockerfile, a path from the project's root, when it
-     * changed.
+     * How a container ended within the seconds, with all it printed; its image is built first from its Dockerfile, a path
+     * from the project's root, when it changed.
      */
     public function resultOfBuild(string $dockerfile, ContainerStart $start, int $secondsLimit): ContainerResult;
 

@@ -35,23 +35,24 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $report = "{$folder}/report.jsonl";
 
         File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/my project");
 
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => $report,
-            'PROCESS_COMMAND' => 'echo from-the-process',
+            'PROCESS_COMMAND' => 'pwd -P',
         ]);
 
         File::put("{$folder}/origin", $journal->address()."\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
-        $driver = 'sh "$0" codex "$1" & sleep '.self::DRIVER_SECONDS;
+        $driver = 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS;
 
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
         ])
             ->timeout(30)
-            ->run(['sh', '-c', $driver, $waiter, "{$folder}/chat"]);
+            ->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", "{$folder}/my project"]);
 
         $journal->stop();
 
@@ -63,7 +64,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $this->assertSame(['Bearer '.self::RUN_TOKEN], $requests->pluck('authorization')->unique()->values()->all());
         $this->assertSame(['Bearer key-of-process-1'], $signals->pluck('authorization')->unique()->values()->all());
-        $this->assertSame("from-the-process\n", $output['body'] ?? '');
+        $this->assertSame(realpath("{$folder}/my project")."\n", $output['body'] ?? '');
         $this->assertSame(0, json_decode((string) $signals->pluck('body')->last(), true)['exitCode']);
 
         $polls = $this->requestsIn($report)->pluck('path')
@@ -95,7 +96,14 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
         ])
             ->timeout(30)
-            ->run(['sh', '-c', 'sh "$0" codex "$1" & sleep '.self::DRIVER_SECONDS, $this->waiterIn($folder, 'codex'), "{$folder}/chat"]);
+            ->run([
+                'sh',
+                '-c',
+                'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS,
+                $this->waiterIn($folder, 'codex'),
+                "{$folder}/chat",
+                $folder,
+            ]);
 
         $journal->stop();
 
@@ -135,7 +143,14 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
         ])
             ->timeout(30)
-            ->run(['sh', '-c', 'sh "$0" codex "$1" & sleep '.self::DRIVER_SECONDS, $this->waiterIn($folder, 'codex'), "{$folder}/chat"]);
+            ->run([
+                'sh',
+                '-c',
+                'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS,
+                $this->waiterIn($folder, 'codex'),
+                "{$folder}/chat",
+                $folder,
+            ]);
 
         $journal->stop();
 
@@ -163,7 +178,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/origin", $journal->address()."\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
-        $driver = 'sh "$0" codex "$1" & sleep '.self::DRIVER_SECONDS;
+        $driver = 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS;
 
         $environment = [
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
@@ -171,7 +186,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
         ];
 
-        $result = Process::env($environment)->timeout(30)->run(['sh', '-c', $driver, $waiter, "{$folder}/chat"]);
+        $result = Process::env($environment)->timeout(30)->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder]);
 
         $journal->stop();
 
@@ -180,6 +195,97 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertFileExists("{$folder}/display/disconnected");
         $this->assertCount(1, $this->requestsTo("{$folder}/report.jsonl", '/hooks/journal/wake'));
         $this->assertCount(0, $this->requestsTo("{$folder}/report.jsonl", '/hooks/journal/processes'));
+    }
+
+    public function test_a_queued_process_runs_once_in_the_same_folder_after_the_waiter_was_started_again(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/copy");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'PROCESS_COMMAND' => "touch {$folder}/started; sleep 1; echo first >> {$folder}/ran",
+            'QUEUED_COMMAND' => "pwd -P >> {$folder}/ran",
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $waiter = 'sh "$0" codex "$1" "$2" &';
+        $untilStarted = "while [ ! -e {$folder}/started ]; do sleep 0.1; done; kill -9 \$!;";
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])
+            ->timeout(30)
+            ->run([
+                'sh',
+                '-c',
+                "{$waiter} {$untilStarted} {$waiter} sleep ".self::DRIVER_SECONDS,
+                $this->waiterIn($folder, 'codex'),
+                "{$folder}/chat",
+                "{$folder}/copy",
+            ]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        $endsOf = fn (string $process): int => $this->requestsTo($report, "/shell-segments/{$process}")
+            ->filter(static fn (array $request): bool => str_contains((string) $request['body'], 'exitCode'))
+            ->count();
+
+        $this->assertSame("first\n".realpath("{$folder}/copy")."\n", File::get("{$folder}/ran"));
+        $this->assertSame([1, 1], [$endsOf('process-1'), $endsOf('process-2')]);
+    }
+
+    public function test_an_end_the_journal_never_took_is_reported_and_no_line_replaces_the_one_that_waits(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/chat/processes");
+        File::ensureDirectoryExists("{$folder}/display");
+        File::put("{$folder}/chat/processes/process-0.log.exit", "key-of-process-0\n{\"signal\":\"stopped\",\"exitCode\":3}\n");
+        File::put("{$folder}/display/wake-line", 'the first line');
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'INTERRUPT' => 'yes',
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $result = Process::env([
+            'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])
+            ->timeout(30)
+            ->run([
+                'sh',
+                '-c',
+                'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS,
+                $this->waiterIn($folder, 'codex'),
+                "{$folder}/chat",
+                $folder,
+            ]);
+
+        $journal->stop();
+
+        $end = $this->requestsTo($report, '/shell-segments/process-0')->sole();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame('Bearer key-of-process-0', $end['authorization']);
+        $this->assertSame(3, json_decode((string) $end['body'], true)['exitCode']);
+        $this->assertFileDoesNotExist("{$folder}/chat/processes/process-0.log.exit");
+        $this->assertSame('the first line', File::get("{$folder}/display/wake-line"));
+        $this->assertFileExists("{$folder}/display/interrupt");
+        $this->assertCount(0, $this->requestsTo($report, '/hooks/journal/wake'));
+        $this->assertNotCount(0, $this->requestsTo($report, '/hooks/journal/processes'));
     }
 
     public function test_it_ends_when_the_folder_of_its_chat_is_gone_while_the_driver_runs(): void
@@ -191,11 +297,11 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/origin", "http://127.0.0.1:9\n");
 
         $waiter = $this->waiterIn($folder, 'codex');
-        $driver = 'sh "$0" codex "$1" & while [ ! -d "$1/wake.lock" ]; do sleep 0.1; done; rm -rf "$1"; wait';
+        $driver = 'sh "$0" codex "$1" "$2" & while [ ! -d "$1/wake.lock" ]; do sleep 0.1; done; rm -rf "$1"; wait';
 
         $result = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/origin"])
             ->timeout(10)
-            ->run(['sh', '-c', $driver, $waiter, "{$folder}/chat"]);
+            ->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", $folder]);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertDirectoryDoesNotExist("{$folder}/chat");

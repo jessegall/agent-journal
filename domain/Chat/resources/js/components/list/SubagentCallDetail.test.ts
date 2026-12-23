@@ -87,4 +87,25 @@ describe("SubagentCallDetail", () => {
 
         expect(reload).toHaveBeenCalledTimes(2);
     });
+
+    it("empties when another line opens and drops an answer that comes after that", async () => {
+        const view = await opened([CALL]);
+        const first = reload.mock.lastCall![0];
+
+        await view.setProps({ callKey: "c2" });
+
+        expect(view.text()).not.toContain("Read the routes");
+
+        const second = reload.mock.lastCall![0];
+
+        first.onSuccess({ props: { subagentCalls: [CALL] } });
+        first.onFinish();
+        second.onSuccess({ props: { subagentCalls: [{ ...CALL, key: "c2", output: '{"title":"Second"}' }] } });
+        second.onFinish();
+        await flushPromises();
+
+        expect(second.data).toEqual({ call: "c2" });
+        expect(view.text()).not.toContain("Read the routes");
+        expect(view.text()).toContain("Second");
+    });
 });

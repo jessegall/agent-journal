@@ -49,9 +49,13 @@ final class AssignTaskTest extends EngineTestCase
         $receiver = $this->agentOn($giver->accountId);
         $task = $this->taskOf($giver, TaskStatus::Started);
 
+        $revision = $task->fresh()?->holder_revision;
+
         $this->give($giver, $task, $receiver->id);
 
         $this->assertTrue($task->fresh()?->isHeldBy($receiver));
+        $this->assertSame($giver->actorId, $task->fresh()->giver_actor_id->get());
+        $this->assertSame($revision + 1, $task->fresh()->holder_revision);
         $this->assertSame(TaskStatus::Open, $task->fresh()->status);
         $this->assertStringContainsString("{$giver->name} gave you task {$task->number}", $this->heardBy($receiver));
 
@@ -59,6 +63,7 @@ final class AssignTaskTest extends EngineTestCase
         $this->give($user, $task, $receiver->id);
 
         $this->assertSame(TaskStatus::Started, $task->fresh()->status);
+        $this->assertSame($revision + 1, $task->fresh()->holder_revision);
         $this->assertStringNotContainsString("task {$task->number}", $this->heardBy($receiver));
     }
 
@@ -104,7 +109,7 @@ final class AssignTaskTest extends EngineTestCase
         $native = $this->startedChildOf($stranger, $this->runOf($stranger->actorId, 'claude'));
         $task = $this->taskOf($stranger);
 
-        $this->assertRefused($stranger, $task, $native->id, 'ends with one answer');
+        $this->assertRefused($stranger, $task, $native->id, 'is over');
         $this->assertRefused($stranger, $task, $child->id, "is a subagent of {$parent->name}");
         $this->assertRefused($stranger, $task, 'nobody-there', 'There is no such agent or user');
 

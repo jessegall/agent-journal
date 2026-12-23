@@ -8,13 +8,14 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Accounts\Resources\AccountResource;
 use App\Engine\Drivers\Data\DriverMarkData;
-use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\BusyPeriod;
+use App\Engine\Drivers\Enums\RunLifetime;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 
 /**
- * One way a provider's driver runs, such as Claude's stream-json mode: it starts the driver and hands back the run.
+ * One way a provider's driver runs, such as Claude's stream-json mode. What the journal does with it beyond this, such
+ * as starting it itself, a contract of its own says.
  */
 interface Driver
 {
@@ -24,16 +25,17 @@ interface Driver
     public static function key(): string;
 
     /**
+     * The key that tells the driver's sessions apart from those of another; drivers that go on in each other's sessions
+     * give the same one.
+     */
+    public static function sessionKey(): string;
+
+    /**
      * The provider whose driver the driver runs.
      *
      * @return class-string<AccountProvider>
      */
     public static function provider(): string;
-
-    /**
-     * Starts the driver and reports its output, hook calls and end to the events.
-     */
-    public function start(DriverStartOptions $start, DriverListener $events): RunningDriver;
 
     /**
      * How the driver is shown: its name and its product mark.
@@ -64,6 +66,11 @@ interface Driver
      * How long a run of the driver keeps its agent busy.
      */
     public static function busyWhile(): BusyPeriod;
+
+    /**
+     * What ends a run of the driver.
+     */
+    public static function lifetime(): RunLifetime;
 
     /**
      * The driver an agent of this driver works on once it moves to the account, in the same place it works now; none

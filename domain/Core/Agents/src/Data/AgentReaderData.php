@@ -27,6 +27,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\TurnDelivery;
+use Domain\Core\Agents\Support\AgentFacts;
 
 /**
  * An agent as the reader beside its list shows it, built from the model.
@@ -48,6 +49,7 @@ final class AgentReaderData extends RecordReaderData
             ->withIcon(Icon::Agents)
             ->withMeta(__('agents.from_agent.with_meta', ['number' => $agent->number]))
             ->withBody(self::bodyOf($agent))
+            ->withField(__('agents.reader.runs_on'), AgentFacts::lineOf($agent->asResource()))
             ->withSettings(self::settingsOf($agent->asResource()));
 
         return self::withFiles($reader, $agent->findPublication())
