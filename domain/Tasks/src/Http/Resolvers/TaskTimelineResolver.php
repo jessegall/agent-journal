@@ -11,6 +11,7 @@ use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Tasks\Data\TimelineData;
 use Domain\Tasks\Data\TimelineEntryData;
 use Domain\Tasks\Http\Requests\TaskRequest;
+use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
 use Illuminate\Database\Eloquent\Collection;
 use Override;
@@ -43,7 +44,7 @@ final readonly class TaskTimelineResolver implements PageResolver, PlacedResolve
     #[Override]
     public function place(): RecordReference
     {
-        return RecordReference::of($this->request->record());
+        return RecordReference::to(Task::class, $this->request->recordId());
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Questions\Data\QuestionAnswerData;
 use Domain\Questions\Http\Requests\QuestionRequest;
+use Domain\Questions\Models\Question;
 use Override;
 
 /**
@@ -35,6 +36,6 @@ final readonly class QuestionAnswerResolver implements PageResolver, PlacedResol
     #[Override]
     public function place(): RecordReference
     {
-        return RecordReference::of($this->request->record());
+        return RecordReference::to(Question::class, $this->request->recordId());
     }
 }
