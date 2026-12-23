@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests\Mentions;
 
 use App\Engine\Records\RecordReference;
+use Closure;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mentions\MentionReader;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
@@ -121,19 +122,50 @@ final class MentionReaderTest extends EngineTestCase
         $this->compareNames([$document], 'Read the document harbour opening notes');
     }
 
-    public function test_a_message_without_an_id_or_a_number_asks_for_no_record_by_one(): void
+    public function test_the_names_of_every_kind_of_record_are_asked_for_in_one_query(): void
     {
         $this->actor();
 
+        $queries = $this->queriesOf(fn () => $this->compareNames([], 'Good morning'));
+
+        $this->assertCount(1, $queries);
+        $this->assertStringNotContainsString('0 = 1', $queries[0]);
+    }
+
+    public function test_a_message_too_short_for_a_name_asks_for_none(): void
+    {
+        $this->actor();
+
+        $this->assertSame([], $this->queriesOf(fn () => $this->compareNames([], 'Yes. Go on!')));
+    }
+
+    public function test_a_short_message_still_names_a_record_with_its_kind_beside_it_or_in_quotes(): void
+    {
+        $this->actor();
+
+        $document = $this->document('Map');
+
+        $this->compareNames([$document], 'doc Map');
+        $this->compareNames([$document], '"Map"?');
+    }
+
+    /**
+     * The queries the work runs.
+     *
+     * @param  Closure(): void  $work
+     * @return list<string>
+     */
+    private function queriesOf(Closure $work): array
+    {
         $queries = [];
+
         DB::listen(static function (QueryExecuted $query) use (&$queries): void {
             $queries[] = $query->sql;
         });
 
-        $this->compareNames([], 'Good morning');
+        $work();
 
-        $this->assertNotSame([], $queries);
-        $this->assertSame([], array_filter($queries, static fn (string $sql): bool => str_contains($sql, '0 = 1')));
+        return $queries;
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mentions\Matches;
 
-use App\Engine\Domains\ModelQuery;
 use Domain\Core\Inboxes\Contracts\MentionMatch;
 use Domain\Core\Inboxes\Mentions\Matches\Concerns\FindsExactValues;
 use Domain\Core\Inboxes\Mentions\MentionText;
@@ -18,13 +17,11 @@ final readonly class RecordId implements MentionMatch
 {
     use FindsExactValues;
 
-    public function __construct(private string $column) {}
-
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function find(ModelQuery $records, MentionText $text, array $words): array
+    private static function groupsByValue(MentionText $text, array $words): array
     {
         $groups = [];
 
@@ -34,6 +31,6 @@ final readonly class RecordId implements MentionMatch
             }
         }
 
-        return self::mentionsOf($records, $this->column, $groups);
+        return $groups;
     }
 }
