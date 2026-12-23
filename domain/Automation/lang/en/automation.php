@@ -81,6 +81,7 @@ return [
     'refused.time_passed' => 'Choose a time that is still ahead.',
     'refused.time_skipped' => 'The clock in :timezone skips this time. Choose another.',
     'refused.unavailable_reach' => 'Chat unavailable',
+    'refused.unavailable_to_agent' => 'Choose a chat that both you and your user can write in.',
     'refused.used_once' => 'It ran the one time its limit allows. Change the limit to run it again.',
     'refused.outside_home' => 'This needs approval outside your current chat. Choose an action in this chat.',
     'refused.without_home' => 'Open a chat before using its automations.',

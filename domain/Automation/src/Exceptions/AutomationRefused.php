@@ -18,6 +18,12 @@ final class AutomationRefused extends DomainRefusal
         return new self('automation.unavailable_reach', __('automation.refused.unavailable_reach'), 'form');
     }
 
+    /** The agent or the user it works for cannot use one of the places, so nobody could approve the definition. */
+    public static function unavailableToAgent(): self
+    {
+        return new self('automation.unavailable_to_agent', __('automation.refused.unavailable_to_agent'), 'form');
+    }
+
     /** The current definition cannot run without a human decision. */
     public static function decisionRequired(): self
     {
