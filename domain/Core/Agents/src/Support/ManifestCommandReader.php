@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Options\Option;
 use Domain\Core\Agents\Contracts\ManifestReader;
 use Domain\Core\Agents\Manifests\CargoManifestReader;
 use Domain\Core\Agents\Manifests\ComposerManifestReader;
@@ -15,7 +16,7 @@ use Domain\Core\Agents\Manifests\PyprojectReader;
 /**
  * Reads the commands a project declares from the manifests it has.
  */
-final readonly class ProjectCommandReader
+final readonly class ManifestCommandReader
 {
     /**
      * A command an agent may be shown: plain words, so no text of a manifest reads as an instruction.
@@ -50,10 +51,16 @@ final readonly class ProjectCommandReader
         $commands = [];
 
         foreach (self::readers() as $reader) {
-            $commands = [...$commands, ...$reader->commandsIn($manifests[$reader->fileName()] ?? '')];
+            $manifest = Option::fromArraysValue($manifests, $reader->fileName());
+
+            foreach ($manifest as $text) {
+                array_push($commands, ...$reader->commandsIn($text));
+            }
         }
 
-        return array_values(array_filter($commands, self::isPlain(...)));
+        $plain = array_filter($commands, self::isPlain(...));
+
+        return array_values(array_unique($plain));
     }
 
     /**

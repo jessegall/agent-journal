@@ -43,7 +43,7 @@ return [
 
     'own_script' => 'This runs a script you wrote yourself. First look in the codebase whether something for this already exists. Does nothing fit? Then say in one line why, and run it again.',
     'own_script_more' => ' and :count more',
-    'own_script_with_commands' => 'This runs a script you wrote yourself. First look whether the project already has something for this, in its codebase or among its own commands: :commands. Does nothing fit? Then say in one line why, and run it again.',
+    'own_script_with_commands' => 'This runs a script you wrote yourself. First check the codebase and the commands the project declares: :commands. If nothing fits, say why in one line and run it again.',
 
     // ----------[ Process Check ]----------
 

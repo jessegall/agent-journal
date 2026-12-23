@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Contracts;
 
 /**
- * Reads the commands one type of manifest declares for the people who work on a project.
+ * Reads the commands a manifest declares in the form users run them.
  */
 interface ManifestReader
 {

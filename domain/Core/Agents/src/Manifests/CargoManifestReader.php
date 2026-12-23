@@ -27,8 +27,8 @@ final readonly class CargoManifestReader implements ManifestReader
     #[Override]
     public function commandsIn(string $text): array
     {
-        $names = TomlTables::read($text)->textsOf('bin', 'name');
+        $names = TomlDocument::read($text)->textsOf('bin', 'name');
 
-        return array_map(static fn (string $name): string => "cargo run --bin {$name}", $names);
+        return array_map(static fn (string $name): string => implode(' ', ['cargo', 'run', '--bin', $name]), $names);
     }
 }

@@ -89,11 +89,11 @@ use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\MessagesState;
-use Domain\Core\Agents\States\OwnScriptState;
 use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\States\ReadOverviewState;
 use Domain\Core\Agents\States\ReplyToMessageState;
+use Domain\Core\Agents\States\ScriptPromptState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\StopTurnState;
 use Domain\Core\Agents\States\SubagentResultState;
@@ -150,6 +150,7 @@ use Override;
         PublishedTextState::class,
         ReadOverviewState::class,
         HeldNoticesState::class,
+        ScriptPromptState::class,
         StopTurnState::class,
         ShellLineState::class,
         ClassifyCommandsState::class,
@@ -298,14 +299,14 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.unit'),
             ),
             SettingDeclaration::switch(
-                OwnScriptState::ASKS,
+                ScriptPromptState::ENABLED,
                 __('agents.settings.asks_about_own_scripts.label'),
                 __('agents.settings.asks_about_own_scripts.description'),
                 SettingGroup::Domain,
                 isOnByDefault: true,
             ),
             SettingDeclaration::number(
-                OwnScriptState::LINES,
+                ScriptPromptState::LINES,
                 __('agents.settings.own_script_lines.label'),
                 __('agents.settings.own_script_lines.description'),
                 10,

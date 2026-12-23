@@ -37,8 +37,8 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
+use Domain\Core\Agents\Support\ManifestCommandReader;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
-use Domain\Core\Agents\Support\ProjectCommandReader;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
@@ -58,7 +58,7 @@ final class AgentsRootState extends ActorState
         private readonly ActorResolver $actors,
         private readonly ShownTextWriter $shownTexts,
         private readonly KnownFrameReader $frames,
-        private readonly ProjectCommandReader $projectCommands,
+        private readonly ManifestCommandReader $manifestCommands,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -79,8 +79,7 @@ final class AgentsRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Has the agent read its overview first when it holds anything for it, also after a compaction, and starts the
-     * stretch of work in which it is asked once about a script of its own.
+     * Starts the script prompt state and refreshes the overview after a session start or compaction.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ActorState|ContextLine>
@@ -89,9 +88,16 @@ final class AgentsRootState extends ActorState
     public function onSessionStarted(HookCall $call): Generator
     {
         if (! $call->isSubagentStart()) {
-            $values = ['projectCommands' => $this->projectCommands->commandsIn($call->projectManifests())];
+            $startedAt = Option::when(! $call->isAfterCompaction(), CarbonImmutable::now()->toIso8601String());
+            $manifests = $call->projectManifests();
+            $commands = $this->manifestCommands->commandsIn($manifests);
 
-            yield $this->states->build(OwnScriptState::class, $values, $this->actorId);
+            $values = [
+                'manifestCommands' => $commands,
+                'sessionStartedAt' => $startedAt,
+            ];
+
+            yield $this->states->build(ScriptPromptState::class, $values, $this->actorId);
         }
 
         $actor = $this->actors->actorOf($this->actorId);

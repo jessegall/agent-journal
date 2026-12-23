@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Manifests;
 
+use App\Engine\Options\Option;
+
 /**
  * The tables of a TOML text, as far as the names of commands need them: the keys and plain texts on lines of their own.
  */
-final readonly class TomlTables
+final readonly class TomlDocument
 {
     /**
      * The name of a table, or of one in a list of tables.
@@ -20,7 +22,7 @@ final readonly class TomlTables
     private const string ENTRY = '/^([\w-]+|"[^"]+")\s*=\s*(.+)$/';
 
     /**
-     * @param  list<array{string, array<string, string>}>  $tables  each with its name and its entries
+     * @param  list<array{name: string, entries: array<string, string>}>  $tables
      */
     private function __construct(private array $tables) {}
 
@@ -33,9 +35,12 @@ final readonly class TomlTables
 
         foreach (explode("\n", $text) as $line) {
             if (preg_match(self::HEADER, $line, $header) === 1) {
-                $tables[] = [$header[1], []];
+                $tables[] = [
+                    'name' => $header[1],
+                    'entries' => [],
+                ];
             } elseif ($tables !== [] && preg_match(self::ENTRY, $line, $entry) === 1) {
-                $tables[array_key_last($tables)][1][trim($entry[1], '"')] = trim($entry[2]);
+                $tables[array_key_last($tables)]['entries'][trim($entry[1], '"')] = trim($entry[2]);
             }
         }
 
@@ -52,13 +57,13 @@ final readonly class TomlTables
     {
         $keys = [];
 
-        foreach ($this->tables as [$name, $entries]) {
+        foreach ($this->tables as ['name' => $name, 'entries' => $entries]) {
             if ($name === $table) {
                 $keys = [...$keys, ...array_map(strval(...), array_keys($entries))];
             }
         }
 
-        return $keys;
+        return array_values(array_filter($keys, self::isName(...)));
     }
 
     /**
@@ -72,12 +77,34 @@ final readonly class TomlTables
     {
         $texts = [];
 
-        foreach ($this->tables as [$name, $entries]) {
-            if ($name === $table && preg_match('/^(["\'])(.*?)\1/', $entries[$key] ?? '', $text) === 1) {
-                $texts[] = $text[2];
+        foreach ($this->tables as ['name' => $name, 'entries' => $entries]) {
+            if ($name === $table) {
+                $value = Option::fromArraysValue($entries, $key)->flatMap(self::quotedName(...));
+                array_push($texts, ...$value);
             }
         }
 
         return $texts;
+    }
+
+    /**
+     * The command name in a quoted table value, when it has a recognised form.
+     *
+     * @param  string  $value
+     * @return Option<string>
+     */
+    private static function quotedName(string $value): Option
+    {
+        preg_match('/^(["\'])(.*?)\1/', $value, $matches);
+
+        return Option::fromArraysValue($matches, 2)->filter(self::isName(...));
+    }
+
+    /**
+     * Whether a declared command name is a single word and cannot be mistaken for an option.
+     */
+    private static function isName(string $name): bool
+    {
+        return preg_match('/^\w[\w.-]{0,59}$/D', $name) === 1;
     }
 }

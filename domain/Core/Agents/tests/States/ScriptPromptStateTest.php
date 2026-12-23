@@ -22,16 +22,19 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
-use Domain\Core\Agents\States\OwnScriptState;
+use Domain\Core\Agents\States\ScriptPromptState;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Str;
 use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
 
-#[StateTest(OwnScriptState::class)]
-final class OwnScriptStateTest extends EngineTestCase
+#[StateTest(ScriptPromptState::class)]
+final class ScriptPromptStateTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     /**
      * The folder the agent works in.
      */
@@ -40,12 +43,12 @@ final class OwnScriptStateTest extends EngineTestCase
     /**
      * A script the agent wrote with an edit tool.
      */
-    private const string OWN_FILE = '/work/shop/count.py';
+    private const string CREATED_FILE = '/work/shop/count.py';
 
     /**
      * The line that runs it.
      */
-    private const string OWN_RUN = 'python3 count.py';
+    private const string CREATED_SCRIPT_RUN = 'python3 count.py';
 
     /**
      * The agent whose hooks are called.
@@ -65,47 +68,80 @@ final class OwnScriptStateTest extends EngineTestCase
 
     public function test_the_first_script_of_an_agents_own_is_held_once_and_runs_when_it_is_asked_for_again(): void
     {
-        $this->startSession();
-        $this->recordChange(self::OWN_FILE, FileChangeType::Create);
+        $this->startAgentSession();
+        $this->recordChange(self::CREATED_FILE, FileChangeType::Create);
 
-        $held = $this->shell(self::OWN_RUN);
+        $held = $this->shell(self::CREATED_SCRIPT_RUN);
 
         $this->assertSame(HookDecision::Deny, $held->decision);
         $this->assertSame(__('agents.prompts.own_script'), $held->reason->get());
-        $this->assertNotSame(HookDecision::Deny, $this->shell(self::OWN_RUN)->decision);
-        $this->assertNotSame(HookDecision::Deny, $this->shell(self::programOf(40))->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->shell(self::CREATED_SCRIPT_RUN)->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->shell(self::inlineScript(40))->decision);
     }
 
     public function test_a_script_written_by_the_shell_is_the_agents_own_in_the_same_line_and_in_a_later_one(): void
     {
-        $this->startSession();
+        $this->startAgentSession();
 
-        $this->assertNotSame(HookDecision::Deny, $this->shell("cat > /tmp/count.py <<'E'\nprint(1)\nE")->decision);
+        $write = "cat > /tmp/count.py <<'E'\nprint(1)\nE";
+        $this->assertNotSame(HookDecision::Deny, $this->shell($write)->decision);
+        $this->shell("journal-command-executor segment-1 {$write}", event: 'PostToolUse');
         $this->assertSame(HookDecision::Deny, $this->shell('python3 /tmp/count.py')->decision);
 
-        $this->startSession();
+        $this->startAgentSession();
 
         $written = "cat > count.sh <<'E'\nls\nE\nsh count.sh";
 
         $this->assertSame(HookDecision::Deny, $this->shell($written)->decision);
     }
 
+    public function test_a_failed_shell_write_is_not_remembered(): void
+    {
+        $this->startAgentSession();
+
+        $write = 'echo code > count.py';
+        $this->shell($write);
+        $this->shell($write, event: 'PostToolUse', isFailure: true);
+
+        $this->assertNotSame(HookDecision::Deny, $this->shell(self::CREATED_SCRIPT_RUN)->decision);
+    }
+
     public function test_a_script_run_in_a_container_is_the_agents_own_when_it_wrote_a_file_with_the_name(): void
     {
-        $this->startSession();
-        $this->recordChange(self::OWN_FILE, FileChangeType::Create);
+        $this->startAgentSession();
+        $this->recordChange(self::CREATED_FILE, FileChangeType::Create);
 
         $this->assertSame(HookDecision::Deny, $this->shell('docker exec shop python3 /app/count.py')->decision);
     }
 
+    public function test_compaction_keeps_file_creations_in_scope_until_a_new_session_starts(): void
+    {
+        $this->startAgentSession();
+        $this->recordChange(self::CREATED_FILE, FileChangeType::Create);
+        $this->travel(2)->seconds();
+        $this->startAgentSession(source: 'compact');
+
+        $this->assertSame(HookDecision::Deny, $this->shell(self::CREATED_SCRIPT_RUN)->decision);
+
+        $this->startAgentSession();
+
+        $this->assertNotSame(HookDecision::Deny, $this->shell(self::CREATED_SCRIPT_RUN)->decision);
+    }
+
     public function test_a_program_inside_a_command_is_held_from_the_number_of_lines_that_is_set(): void
     {
-        $this->startSession();
+        $this->startAgentSession();
 
-        $lines = $this->app->make(Settings::class)->numberOf(OwnScriptState::LINES);
+        $this->assertDatabaseHas('actor_frames', ['actor_id' => $this->agentId, 'type' => 'agents.own_script']);
 
-        $this->assertNotSame(HookDecision::Deny, $this->shell(self::programOf($lines - 1))->decision);
-        $this->assertSame(HookDecision::Deny, $this->shell(self::programOf($lines))->decision);
+        $settings = $this->app->make(Settings::class);
+        $this->assertTrue($settings->switchOf(ScriptPromptState::ENABLED));
+        $this->assertSame(10, $settings->numberOf(ScriptPromptState::LINES));
+
+        $this->dispatch(new UpdateSettingCommand(ScriptPromptState::LINES, 3));
+
+        $this->assertNotSame(HookDecision::Deny, $this->shell(self::inlineScript(2))->decision);
+        $this->assertSame(HookDecision::Deny, $this->shell(self::inlineScript(3))->decision);
     }
 
     #[TestWith(['git status'])]
@@ -114,7 +150,7 @@ final class OwnScriptStateTest extends EngineTestCase
     #[TestWith(["python3 -c 'print(1)'"])]
     public function test_a_command_and_a_script_the_agent_did_not_make_run_at_once(string $line): void
     {
-        $this->startSession();
+        $this->startAgentSession();
         $this->recordChange('edited.py', FileChangeType::Update);
 
         $this->assertNotSame(HookDecision::Deny, $this->shell($line)->decision);
@@ -122,9 +158,9 @@ final class OwnScriptStateTest extends EngineTestCase
 
     public function test_the_question_names_the_commands_of_the_project_the_agent_works_in(): void
     {
-        $this->startSession(['Makefile' => "seed:\n\t./seed\nreset:\n\t./reset\n"]);
+        $this->startAgentSession(['Makefile' => "seed:\n\t./seed\nreset:\n\t./reset\n"]);
 
-        $reason = $this->shell(self::programOf(10))->reason->get();
+        $reason = $this->shell(self::inlineScript(10))->reason->get();
 
         $this->assertStringContainsString('`make seed`, `make reset`', $reason);
         $this->assertStringNotContainsString('composer', $reason);
@@ -132,51 +168,60 @@ final class OwnScriptStateTest extends EngineTestCase
 
     public function test_an_agent_is_asked_again_after_a_compaction(): void
     {
-        $this->startSession();
-        $this->shell(self::programOf(10));
-        $this->startSession(source: 'compact');
+        $this->startAgentSession();
+        $script = self::inlineScript(10);
+        $this->shell($script);
+        $this->startAgentSession(source: 'compact');
 
-        $this->assertSame(HookDecision::Deny, $this->shell(self::programOf(10))->decision);
+        $this->assertSame(HookDecision::Deny, $this->shell($script)->decision);
     }
 
     public function test_a_native_child_is_asked_for_itself(): void
     {
-        $this->startSession();
+        $this->startAgentSession();
 
         $child = ['agent_id' => 'a63b'];
+        $script = self::inlineScript(10);
 
-        $this->assertSame(HookDecision::Deny, $this->shell(self::programOf(10))->decision);
-        $this->assertSame(HookDecision::Deny, $this->shell(self::programOf(10), $child)->decision);
-        $this->assertNotSame(HookDecision::Deny, $this->shell(self::programOf(10), $child)->decision);
+        $this->assertSame(HookDecision::Deny, $this->shell($script)->decision);
+        $this->assertSame(HookDecision::Deny, $this->shell($script, $child)->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->shell($script, $child)->decision);
 
-        $this->startSession(source: 'compact', payload: $child);
+        $this->startAgentSession(source: 'compact');
 
-        $this->assertSame(HookDecision::Deny, $this->shell(self::programOf(10), $child)->decision);
-        $this->assertNotSame(HookDecision::Deny, $this->shell(self::programOf(10))->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->shell($script, $child)->decision);
+        $this->assertSame(HookDecision::Deny, $this->shell($script)->decision);
+
+        $this->startAgentSession(source: 'compact', payload: $child);
+
+        $this->assertSame(HookDecision::Deny, $this->shell($script, $child)->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->shell($script)->decision);
     }
 
     public function test_a_tool_of_the_journal_is_never_held(): void
     {
-        $this->startSession();
+        $this->startAgentSession();
 
         $call = new HookCall(
             'PreToolUse',
             ['cwd' => self::FOLDER],
             ToolType::Journal,
             toolName: new Some('mcp__journal__processes_start'),
-            shellCall: new Some(ShellCall::requested('toolu_1', self::programOf(40))),
+            shellCall: new Some(ShellCall::requested('toolu_1', self::inlineScript(40))),
             toolSummary: None::create(),
         );
 
-        $this->assertNotSame(HookDecision::Deny, $this->dispatch(new ListenHookCommand($this->agentId, $call))->decision);
+        $response = $this->dispatch(new ListenHookCommand($this->agentId, $call));
+
+        $this->assertNotSame(HookDecision::Deny, $response->decision);
     }
 
     public function test_nothing_is_held_while_the_setting_is_off(): void
     {
-        $this->dispatch(new UpdateSettingCommand(OwnScriptState::ASKS, false));
-        $this->startSession();
+        $this->dispatch(new UpdateSettingCommand(ScriptPromptState::ENABLED, false));
+        $this->startAgentSession();
 
-        $this->assertNotSame(HookDecision::Deny, $this->shell(self::programOf(40))->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->shell(self::inlineScript(40))->decision);
     }
 
     #[TestWith(['own_script'])]
@@ -186,13 +231,16 @@ final class OwnScriptStateTest extends EngineTestCase
     {
         $text = __("agents.prompts.{$key}");
 
-        $this->assertDoesNotMatchRegularExpression('/`|\b(journal|composer|npm|npx|yarn|pnpm|php|artisan|make|just|cargo|poetry|python\d?|git|test|tests|affected|processes_\w+)\b/i', $text);
+        $commands = 'composer|npm|npx|yarn|pnpm|php|artisan|make|just|cargo|poetry|python\d?|git|test|tests';
+        $journalTerms = 'journal|affected|processes_\w+';
+
+        $this->assertDoesNotMatchRegularExpression("/`|\b({$commands}|{$journalTerms})\b/i", $text);
     }
 
     /**
      * A line that gives an interpreter a program of so many lines.
      */
-    private static function programOf(int $lineCount): string
+    private static function inlineScript(int $lineCount): string
     {
         return "python3 - <<'E'\n".str_repeat("print(1)\n", $lineCount).'E';
     }
@@ -204,7 +252,7 @@ final class OwnScriptStateTest extends EngineTestCase
      * @param  string  $source
      * @param  array<string, string>  $payload
      */
-    private function startSession(array $manifests = [], string $source = 'startup', array $payload = []): void
+    private function startAgentSession(array $manifests = [], string $source = 'startup', array $payload = []): void
     {
         $call = new HookCall(
             'SessionStart',
@@ -226,14 +274,21 @@ final class OwnScriptStateTest extends EngineTestCase
      *
      * @param  string  $line
      * @param  array<string, string>  $payload
+     * @param  string  $event
+     * @param  bool  $isFailure
      * @return HookResponse
      */
-    private function shell(string $line, array $payload = []): HookResponse
-    {
+    private function shell(
+        string $line,
+        array $payload = [],
+        string $event = 'PreToolUse',
+        bool $isFailure = false,
+    ): HookResponse {
         $call = new HookCall(
-            'PreToolUse',
+            $event,
             [...$payload, 'cwd' => self::FOLDER],
             ToolType::Shell,
+            isFailedTool: $isFailure,
             toolName: new Some('Bash'),
             shellCall: new Some(ShellCall::requested((string) Str::ulid(), $line)),
             toolSummary: None::create(),

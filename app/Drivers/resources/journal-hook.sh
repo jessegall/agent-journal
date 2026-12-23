@@ -283,11 +283,11 @@ add_branch() {
     jq --arg branch "$branch" '. + {journal_branch: $branch}' "$1" > "$1.placed" && mv "$1.placed" "$1"
 }
 
-# The manifests of the project ride along when a session starts, so the journal knows which commands the project has: those
-# of the folder the agent works in, else of the top of its Git copy. A larger file is left out, as half of it reads wrong.
+# Send manifests from the working folder or Git root at session start. Leave out oversized files.
 add_manifests() {
-    local folder top name found
-    folder=$(jq -r 'select(.hook_event_name == "SessionStart" and (.agent_id | not)) | .cwd // empty' "$1" 2> /dev/null) || return 0
+    local folder top name found session_folder
+    session_folder='select(.hook_event_name == "SessionStart" and (.agent_id | not)) | .cwd // empty'
+    folder=$(jq -r "$session_folder" "$1" 2> /dev/null) || return 0
     [ -n "$folder" ] && [ -d "$folder" ] || return 0
     top=$(git -c safe.directory='*' -C "$folder" rev-parse --show-toplevel 2> /dev/null) || top=$folder
     printf '{}' > "$1.manifests"

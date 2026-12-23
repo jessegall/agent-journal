@@ -433,7 +433,8 @@ final class JournalHookScriptTest extends EngineTestCase
 
         $this->assertArrayNotHasKey('journal_manifests', File::json($received));
 
-        $this->relay(['exitCode' => 0], 'PreToolUse', json_encode([...$payload, 'hook_event_name' => 'PreToolUse']), $received);
+        $request = json_encode([...$payload, 'hook_event_name' => 'PreToolUse']);
+        $this->relay(['exitCode' => 0], 'PreToolUse', $request, $received);
 
         $this->assertArrayNotHasKey('journal_manifests', File::json($received));
     }

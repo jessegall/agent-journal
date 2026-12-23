@@ -14,9 +14,14 @@ use Override;
 final readonly class PackageManifestReader implements ManifestReader
 {
     /**
-     * The package manager of a project that asks for none.
+     * The default runner for package scripts.
      */
-    private const string DEFAULT_MANAGER = 'npm';
+    private const string DEFAULT_PACKAGE_RUNNER = 'npm';
+
+    /**
+     * Package managers that can run scripts declared in this manifest.
+     */
+    private const array PACKAGE_RUNNERS = ['npm', 'pnpm', 'yarn', 'bun'];
 
     /**
      * {@inheritDoc}
@@ -34,8 +39,34 @@ final readonly class PackageManifestReader implements ManifestReader
     public function commandsIn(string $text): array
     {
         $manifest = ScriptsManifest::read($text);
-        $manager = $manifest->managerName()->getOrElse(self::DEFAULT_MANAGER);
+        $runner = $manifest->runnerName()
+            ->filter(in_array(?, self::PACKAGE_RUNNERS, true))
+            ->getOrElse(self::DEFAULT_PACKAGE_RUNNER);
+        $names = $manifest->names();
+        $commands = [];
 
-        return array_map(static fn (string $name): string => "{$manager} run {$name}", $manifest->names());
+        foreach ($names as $name) {
+            if ($name !== 'prepare' && ! self::isHookFor($name, $names)) {
+                $commands[] = implode(' ', [$runner, 'run', $name]);
+            }
+        }
+
+        return $commands;
+    }
+
+    /**
+     * Whether the name adds a lifecycle prefix to another declared script.
+     *
+     * @param  string  $name
+     * @param  list<string>  $names
+     * @return bool
+     */
+    private static function isHookFor(string $name, array $names): bool
+    {
+        if (preg_match('/^(?:pre|post)(.+)$/D', $name, $matches) !== 1) {
+            return false;
+        }
+
+        return in_array($matches[1], $names, true);
     }
 }

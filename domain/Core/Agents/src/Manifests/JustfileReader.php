@@ -34,6 +34,9 @@ final readonly class JustfileReader implements ManifestReader
     {
         preg_match_all(self::RECIPE, $text, $recipes);
 
-        return array_map(static fn (string $name): string => "just {$name}", array_values(array_unique($recipes[1])));
+        $names = array_unique($recipes[1]);
+        $commands = array_map(static fn (string $name): string => implode(' ', ['just', $name]), $names);
+
+        return array_values($commands);
     }
 }

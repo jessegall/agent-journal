@@ -34,8 +34,12 @@ final readonly class MakefileReader implements ManifestReader
     {
         preg_match_all(self::RULE, $text, $rules);
 
-        $targets = array_filter(explode(' ', implode(' ', $rules[1])), strlen(...));
+        $words = implode(' ', $rules[1]);
+        $names = explode(' ', $words);
+        $targets = array_filter($names, static fn (string $name): bool => strlen($name) > 0);
+        $unique = array_unique($targets);
+        $commands = array_map(static fn (string $name): string => implode(' ', ['make', $name]), $unique);
 
-        return array_map(static fn (string $name): string => "make {$name}", array_values(array_unique($targets)));
+        return array_values($commands);
     }
 }

@@ -16,12 +16,12 @@ final readonly class PyprojectReader implements ManifestReader
      * What runs the commands of each table.
      */
     private const array RUNNERS = [
-        'project.scripts' => '',
-        'tool.poetry.scripts' => 'poetry run ',
-        'tool.poe.tasks' => 'poe ',
-        'tool.pdm.scripts' => 'pdm run ',
-        'tool.hatch.envs.default.scripts' => 'hatch run ',
-        'tool.taskipy.tasks' => 'task ',
+        'project.scripts' => [],
+        'tool.poetry.scripts' => ['poetry', 'run'],
+        'tool.poe.tasks' => ['poe'],
+        'tool.pdm.scripts' => ['pdm', 'run'],
+        'tool.hatch.envs.default.scripts' => ['hatch', 'run'],
+        'tool.taskipy.tasks' => ['task'],
     ];
 
     /**
@@ -39,12 +39,12 @@ final readonly class PyprojectReader implements ManifestReader
     #[Override]
     public function commandsIn(string $text): array
     {
-        $tables = TomlTables::read($text);
+        $tables = TomlDocument::read($text);
         $commands = [];
 
         foreach (self::RUNNERS as $table => $runner) {
             foreach ($tables->keysOf($table) as $name) {
-                $commands[] = $runner.$name;
+                $commands[] = implode(' ', [...$runner, $name]);
             }
         }
 

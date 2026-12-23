@@ -7,19 +7,21 @@ namespace Domain\Core\Agents\Manifests\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Spatie\LaravelData\Attributes\MapInputName;
 
 /**
- * The scripts a JSON manifest declares by their name, and the package manager it asks for.
+ * The scripts and package runner a JSON manifest declares.
  */
 final class ScriptsManifest extends JournalDto
 {
     /**
      * @param  mixed  $scripts  the scripts by their name; anything else than a list of them counts as none
-     * @param  Option<mixed>  $packageManager  with its version, such as pnpm@9.1.0
+     * @param  Option<mixed>  $packageRunner  with its version, such as pnpm@9.1.0
      */
     public function __construct(
         public readonly mixed $scripts = [],
-        public readonly Option $packageManager = new None(),
+        #[MapInputName('packageManager')]
+        public readonly Option $packageRunner = new None(),
     ) {}
 
     /**
@@ -35,33 +37,37 @@ final class ScriptsManifest extends JournalDto
     }
 
     /**
-     * The names of the scripts a person runs, without those that run by themselves before or after another step.
+     * The script names that can be shown as single command arguments.
      *
      * @return list<string>
      */
     public function names(): array
     {
-        $names = array_map(strval(...), array_keys(is_array($this->scripts) ? $this->scripts : []));
+        if (! is_array($this->scripts) || array_is_list($this->scripts)) {
+            return [];
+        }
 
-        return array_values(array_filter($names, static fn (string $name): bool => ! self::isHook($name)));
+        $names = array_keys($this->scripts);
+
+        return array_values(array_filter($names, self::isName(...)));
     }
 
     /**
-     * The name of the package manager, without its version; none when it asks for none.
+     * The name of the declared package runner without its version.
      *
      * @return Option<string>
      */
-    public function managerName(): Option
+    public function runnerName(): Option
     {
-        return $this->packageManager->filter(is_string(...))
+        return $this->packageRunner->filter(is_string(...))
             ->map(static fn (string $named): string => explode('@', $named)[0]);
     }
 
     /**
-     * Whether the script runs by itself around another step.
+     * Whether a script name is a plain argument and cannot be mistaken for an option.
      */
-    private static function isHook(string $name): bool
+    private static function isName(string|int $name): bool
     {
-        return preg_match('/^(pre|post)[-a-z]/', $name) === 1 || $name === 'prepare';
+        return is_string($name) && preg_match('/^[\w@][\w:.\/@+-]{0,59}$/D', $name) === 1;
     }
 }
