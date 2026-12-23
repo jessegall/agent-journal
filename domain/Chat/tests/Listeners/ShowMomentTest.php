@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
+use Override;
 use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\EngineTestCase;
 
@@ -24,11 +25,19 @@ final class ShowMomentTest extends EngineTestCase
 {
     use CommentsOnTask;
 
-    public function test_a_comment_told_to_an_agent_updates_the_writers_open_chat_once(): void
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
     {
-        Queue::fake([StartWithNotice::class]);
-        Event::fake([RecordsChanged::class]);
+        parent::setUp();
 
+        Queue::fake([StartWithNotice::class]);
+    }
+
+    public function test_a_comment_told_to_two_agents_is_shown_once_in_the_chat_of_its_writer(): void
+    {
         $user = $this->actor();
         $agent = $this->agentActor();
         $second = $this->agentActor();
@@ -36,20 +45,39 @@ final class ShowMomentTest extends EngineTestCase
         $chat = $inboxes->create(label: 'Talk', members: [$user, $agent, $second]);
         $other = $inboxes->create(label: 'Other', members: [$this->newActor(), $agent]);
         $record = $this->taskOf($agent);
-        $task = RecordReference::fromText($record);
+
         $this->dispatch(new CreateLinkCommand($record, "inbox:{$chat->id}"));
-        $page = $this->get(route('chats.show', $chat->id));
+
+        Event::fake([RecordsChanged::class]);
 
         $comment = $this->commentOf($user, $record);
+
         $this->dispatch(new TellAgentsOfCommentsCommand($record));
 
-        $this->assertEqualsCanonicalizing([$agent->actorId(), $second->actorId()], $this->toldOf($comment));
         $mark = ChatMark::query()->inInbox($chat->id)->sole();
+
+        $this->assertEqualsCanonicalizing([$agent->actorId(), $second->actorId()], $this->toldOf($comment));
         $this->assertSame("comment:{$comment->id}", $mark->subject);
         $this->assertSame($user->actorId(), $mark->actor_id);
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $other->id]);
+
         Event::assertDispatched(RecordsChanged::class, fn (RecordsChanged $change): bool => $change->group === 'ChatEvent'
             && $change->userId === $user->actorId());
+    }
+
+    public function test_the_open_chat_of_the_writer_reads_the_comment_once_it_is_told(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+        $record = $this->taskOf($agent);
+        $task = RecordReference::fromText($record);
+
+        $this->dispatch(new CreateLinkCommand($record, "inbox:{$chat->id}"));
+
+        $page = $this->get(route('chats.show', $chat->id));
+        $comment = $this->commentOf($user, $record);
+
         $this->assertStringContainsString('.ChatEvent', json_encode($page->viewData('page')['liveProps']['newestEntries']));
 
         $page->assertInertia(fn (AssertableInertia $props) => $props
@@ -64,8 +92,6 @@ final class ShowMomentTest extends EngineTestCase
 
     public function test_a_comment_told_to_an_agent_without_a_shared_chat_does_not_show_in_another_users_chat(): void
     {
-        Queue::fake([StartWithNotice::class]);
-
         $user = $this->actor();
         $agent = $this->agentActor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$this->newActor(), $agent]);
