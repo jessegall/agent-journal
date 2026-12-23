@@ -257,7 +257,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
      */
     public function removeShipped(): void
     {
-        if ($this->agents()->exists()) {
+        if ($this->hasAgents()) {
             return;
         }
 

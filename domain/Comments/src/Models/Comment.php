@@ -202,7 +202,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function tell(Actor $actor): void
     {
-        if ($this->receiptsOf($actor)->exists()) {
+        if ($this->hasReceiptsOf($actor)) {
             return;
         }
 
@@ -216,7 +216,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
      */
     public function markReadBy(Actor $actor): void
     {
-        foreach ($this->receiptsOf($actor)->option() as $receipt) {
+        foreach ($this->firstReceiptsOf($actor) as $receipt) {
             $receipt->markRead();
 
             $this->raise(new CommentRead($this->id, $this->number, $actor->actorId()));
