@@ -14,13 +14,6 @@ return [
     'checkout.own' => 'Checkout :checkout',
     'checkout.shared' => 'Shared checkout',
 
-    // ----------[ Panels ]----------
-
-    'panels.coverage.empty' => 'Every promised rule checked every file.',
-    'panels.coverage.title' => 'Coverage',
-    'panels.findings.empty' => 'No findings.',
-    'panels.findings.title' => 'Findings',
-
     // ----------[ Reasons ]----------
 
     'reasons.changing' => 'Files changed while they were copied',
@@ -50,6 +43,7 @@ return [
     // ----------[ Rules ]----------
 
     'rules.bounded-reads' => 'Bounded reads',
+    'rules.every-rule' => 'Every rule',
     'rules.first-or-throw' => 'First or throw',
     'rules.limit-constant-name' => 'Limit constant name',
     'rules.line-width' => 'Line width',
@@ -295,9 +289,18 @@ return [
     'frontend.plugin_coverage.title' => 'Coverage',
     'frontend.plugin_coverage_bar.rules' => ':checked of :total rules',
     'frontend.plugin_details.title' => 'Details',
+    'frontend.plugin_finding_counts.all' => 'All :count',
+    'frontend.plugin_finding_counts.fewer' => 'Fewer',
+    'frontend.plugin_findings.changed' => 'Changed since the check',
+    'frontend.plugin_findings.folders' => 'Folders',
+    'frontend.plugin_findings.no_folder' => 'No folder',
+    'frontend.plugin_findings.no_match' => 'No match',
+    'frontend.plugin_findings.rules' => 'Rules',
     'frontend.plugin_findings.title' => 'Findings',
     'frontend.plugin_last_checks.none' => 'None',
     'frontend.plugin_last_checks.title' => 'Last checks',
+    'frontend.plugin_missed.files' => '{1} :count file|[2,*] :count files',
+    'frontend.plugin_missed.more' => 'and :count more',
     'frontend.plugin_missed.title' => 'Not checked',
     'frontend.plugin_offers.installed' => 'Installed',
     'frontend.plugin_offers.review' => 'Review',
@@ -397,9 +400,15 @@ return [
     'mcp.tools.index.description' => 'Lists the plugins the journal knows, with their key and status.',
     'mcp.tools.index_sources.description' => 'Reads a list of plugins at an https address: each entry is a Git source to stage and review. Owners only.',
     'mcp.tools.index_sources.list.description' => 'The https address of the list.',
-    'mcp.tools.read_check.description' => 'Reads one check run, which checkout it checked and what it found: owners, and the agent that started it while it still works there.',
+    'mcp.tools.read_check.changed' => 'Set to true for only the findings in files agents changed since the check started.',
+    'mcp.tools.read_check.description' => 'Reads one check run: which checkout it checked, what it left out, how many findings there are by rule and by folder, and one page of them. Ask only for what you need: mine gives the findings in files you changed, paths, rule and changed narrow them too, and page gives the next ones. For owners, and the agent that started it while it still works there.',
+    'mcp.tools.read_check.mine' => 'Set to true for only the findings in files you changed.',
     'mcp.tools.read_check.missing' => 'There is no such check run of this plugin.',
+    'mcp.tools.read_check.more' => 'Ask again with page :page of :pages, or narrow with mine, paths, rule or changed.',
+    'mcp.tools.read_check.page_size' => 'How many findings a page holds, 50 when left out, 200 at most.',
+    'mcp.tools.read_check.paths' => 'Only the findings in these files or folders, such as app/Models/Task.php or domain/Tasks.',
     'mcp.tools.read_check.plugin.description' => 'The id of the plugin.',
+    'mcp.tools.read_check.rule' => 'Only the findings of this rule, as byRule names it.',
     'mcp.tools.read_check.run.description' => 'The id of the check run.',
     'mcp.tools.read_release.description' => 'Reads the preview of one release of a plugin: its source, digest, files, skills and permissions. Owners only.',
     'mcp.tools.read_release.missing' => 'There is no such release of this plugin.',

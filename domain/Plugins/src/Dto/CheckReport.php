@@ -20,6 +20,11 @@ final readonly class CheckReport
     private const int VERSION = 1;
 
     /**
+     * The rule that stands for all of them, on a file none of them looked at.
+     */
+    public const string EVERY_RULE = 'every-rule';
+
+    /**
      * @param  CheckRunState  $state
      * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
      * @param  array<string, mixed>  $coverage
@@ -52,7 +57,7 @@ final readonly class CheckReport
         foreach ($files as $file) {
             $skipped[] = [
                 'file' => $file['path'],
-                'rule' => '',
+                'rule' => self::EVERY_RULE,
                 'reason' => $reason,
             ];
         }
@@ -205,7 +210,7 @@ final readonly class CheckReport
     {
         return [
             'file' => self::textOf($row, 'path'),
-            'rule' => '',
+            'rule' => self::EVERY_RULE,
             'reason' => self::textOf($row, 'reason'),
         ];
     }
@@ -250,7 +255,7 @@ final readonly class CheckReport
     }
 
     /**
-     * The text the row holds under the key; empty when it holds none.
+     * The text the row holds under the key, without the zero bytes no table takes; empty when it holds none.
      *
      * @param  array<array-key, mixed>  $row
      * @param  string  $key
@@ -259,7 +264,7 @@ final readonly class CheckReport
     private static function textOf(array $row, string $key): string
     {
         if (is_string($row[$key] ?? null)) {
-            return $row[$key];
+            return str_replace("\0", '', $row[$key]);
         }
 
         return '';

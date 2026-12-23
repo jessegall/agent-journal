@@ -75,6 +75,7 @@ trait DrivesEditingAgent
 
         $runs = $this->createStub(DriverRunStore::class);
         $runs->method('fileChangesOf')->willReturnCallback($this->recordedChanges(...));
+        $runs->method('changedPathsOfActor')->willReturnCallback($this->changedPathsOf(...));
         $this->app->instance(DriverRunStore::class, $runs);
     }
 
@@ -193,6 +194,21 @@ trait DrivesEditingAgent
         $paths = array_map(strval(...), array_keys($this->changedPaths));
 
         return array_values(array_map(self::changeOf(...), $paths, $this->changedPaths));
+    }
+
+    /**
+     * The paths the agent changed, or none for another actor.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    private function changedPathsOf(string $actorId): array
+    {
+        if ($actorId !== $this->agent->actorId()) {
+            return [];
+        }
+
+        return array_map(strval(...), array_keys($this->changedPaths));
     }
 
     /**

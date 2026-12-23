@@ -32,7 +32,6 @@ final class PluginCheckRunResource extends JournalResource
      * @param  Option<string>  $snapshotFolder
      * @param  Option<string>  $snapshotDigest
      * @param  Option<string>  $head
-     * @param  Option<array<array-key, mixed>>  $findings
      * @param  Option<array<array-key, mixed>>  $coverage
      * @param  Option<string>  $reason
      * @param  Option<Carbon>  $endedAt
@@ -44,6 +43,7 @@ final class PluginCheckRunResource extends JournalResource
      * @param  Option<Carbon>  $startedAt
      * @param  int  $filesChecked
      * @param  int  $filesTotal
+     * @param  int  $findingsCount
      */
     public function __construct(
         public readonly string $id,
@@ -59,7 +59,6 @@ final class PluginCheckRunResource extends JournalResource
         public readonly Option $snapshotFolder,
         public readonly Option $snapshotDigest,
         public readonly Option $head,
-        public readonly Option $findings,
         public readonly Option $coverage,
         public readonly Option $reason,
         public readonly Option $endedAt,
@@ -71,5 +70,6 @@ final class PluginCheckRunResource extends JournalResource
         public readonly Option $startedAt,
         public readonly int $filesChecked,
         public readonly int $filesTotal,
+        public readonly int $findingsCount,
     ) {}
 }

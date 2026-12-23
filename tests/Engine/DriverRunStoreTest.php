@@ -6,6 +6,8 @@ namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Drivers\Data\FileChangeData;
+use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -14,8 +16,10 @@ use App\Engine\Options\Some;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Engine\Sessions\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -122,6 +126,27 @@ final class DriverRunStoreTest extends EngineTestCase
         $actual = array_map(static fn (DriverRunToolCall $call): bool => $call->output->isDefined(), $calls);
 
         $this->assertSame([false, false, true], $actual);
+    }
+
+    public function test_the_paths_an_actor_changed_are_found_over_all_its_runs_and_since_a_time(): void
+    {
+        $actorId = $this->actor()->actorId();
+
+        $this->changeIn($this->startRun('chat', 'first'), 'notes.md');
+        $this->travel(1)->hours();
+
+        $since = now();
+
+        $this->changeIn($this->startRun('chat', 'second'), 'notes.md', 'docs/new.md');
+
+        $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $this->runs()->changedPathsOfActor($actorId));
+        $this->assertSame([], $this->runs()->changedPathsOfActor('another'));
+        $this->assertSame([], $this->runs()->changedPathsSince($since->copy()->addMinute()));
+
+        $changed = $this->runs()->changedPathsSince($since);
+
+        $this->assertSame([$actorId], array_keys($changed));
+        $this->assertEqualsCanonicalizing(['notes.md', 'docs/new.md'], $changed[$actorId]);
     }
 
     public function test_a_stopping_run_is_no_longer_active(): void
@@ -235,6 +260,19 @@ final class DriverRunStoreTest extends EngineTestCase
         $call = new HookCall($event, $payload, ToolType::Read, toolName: new Some('Read'), shellCall: None::create(), toolSummary: None::create());
 
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
+    }
+
+    /**
+     * Records that the run changed the files.
+     */
+    private function changeIn(string $runId, string ...$paths): void
+    {
+        $changes = array_map(
+            static fn (string $path): FileChangeData => new FileChangeData($path, FileChangeType::Update, 1, 0, []),
+            array_values($paths),
+        );
+
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new($changes)));
     }
 
     /**

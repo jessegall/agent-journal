@@ -351,6 +351,8 @@ readonly memoryBytes: number,
 export type ContainerResult = {
 readonly exitCode: number | null,
 readonly output: string,
+readonly errors: string | null,
+readonly isOutOfMemory: boolean,
 };
 export type ContainerStart = {
 readonly image: string,
@@ -369,6 +371,7 @@ readonly networkOf: string | null,
 readonly groups: string[],
 readonly isIsolated: boolean,
 readonly annotations: Record<string, string>,
+readonly logMegabytesLimit: number,
 };
 export type ContainerState = {
 readonly isRunning: boolean,
@@ -376,6 +379,7 @@ readonly exitCode: number,
 readonly status: string,
 readonly startedAt: string,
 readonly finishedAt: string | null,
+readonly isOutOfMemory: boolean,
 };
 export type ContainerSummary = {
 readonly id: string,

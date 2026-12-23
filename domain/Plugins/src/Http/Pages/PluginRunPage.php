@@ -10,6 +10,7 @@ use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use Domain\Plugins\Data\PluginFindingsData;
 use Domain\Plugins\Data\PluginRunPageData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
@@ -17,6 +18,7 @@ use Domain\Plugins\Http\Pages\Concerns\HasPluginSteps;
 use Domain\Plugins\Http\Requests\PluginCheckRunRequest;
 use Domain\Plugins\Http\Requests\PluginCheckShowRequest;
 use Domain\Plugins\Http\Support\PluginRunReader;
+use Domain\Plugins\Http\Support\RunFindingsReader;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
@@ -44,6 +46,9 @@ final class PluginRunPage extends PluginsPageLayout
     #[Hidden, FromContainer(PluginRunReader::class)]
     public PluginRunReader $runs;
 
+    #[Hidden, FromContainer(RunFindingsReader::class)]
+    public RunFindingsReader $findingsReader;
+
     #[Hidden, FromContainer(ProjectsApi::class)]
     public ProjectsApi $projects;
 
@@ -54,6 +59,17 @@ final class PluginRunPage extends PluginsPageLayout
     public LiveProp|PluginRunPageData $run {
         get => DataResolver::liveReadOf(
             fn (): PluginRunPageData => $this->runs->read($this->request->record()),
+            [PluginEvent::class],
+        );
+    }
+
+    /**
+     * What it found, narrowed and paged by the address.
+     */
+    #[Computed]
+    public LiveProp|PluginFindingsData $findings {
+        get => DataResolver::liveReadOf(
+            fn (): PluginFindingsData => $this->findingsReader->read($this->request->record()),
             [PluginEvent::class],
         );
     }

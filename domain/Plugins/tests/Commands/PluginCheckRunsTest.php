@@ -58,7 +58,8 @@ final class PluginCheckRunsTest extends EngineTestCase
 
             $this->assertSame($state, $ended->state);
             $this->assertSame('abc', $ended->head);
-            $this->assertSame($report->findings, $ended->findings);
+            $this->assertSame(count($report->findings), $ended->findings_count);
+            $this->assertSame(array_column($report->findings, 'path'), $ended->findings()->pluck('path')->all());
         }
     }
 

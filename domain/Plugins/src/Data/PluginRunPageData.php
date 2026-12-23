@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One check run on its page: how it stands, its times, its findings by file, how far it came, and what it checked.
+ * One check run on its page: how it stands, its times, how far it came, and what it checked.
  */
 #[TypeScript]
 final class PluginRunPageData extends JournalData
@@ -18,7 +18,6 @@ final class PluginRunPageData extends JournalData
     /**
      * @param  PluginOutcomeData  $outcome
      * @param  PluginRunTimesData  $times
-     * @param  list<PluginFindingFileData>  $files
      * @param  Option<PluginCoverageData>  $coverage  none for a run without a report
      * @param  list<PluginFactData>  $facts
      * @param  list<PluginFactData>  $details
@@ -27,8 +26,6 @@ final class PluginRunPageData extends JournalData
     public function __construct(
         public readonly PluginOutcomeData $outcome,
         public readonly PluginRunTimesData $times,
-        #[DataCollectionOf(PluginFindingFileData::class)]
-        public readonly array $files,
         public readonly Option $coverage,
         #[DataCollectionOf(PluginFactData::class)]
         public readonly array $facts,
