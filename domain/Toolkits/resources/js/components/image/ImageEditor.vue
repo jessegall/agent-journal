@@ -8,6 +8,7 @@ import StateBadge from "@components/feedback/StateBadge.vue";
 import QuietField from "@components/form/QuietField.vue";
 import SearchField from "@components/form/SearchField.vue";
 import Icon from "@components/icon/Icon.vue";
+import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { translate } from "@shared/translate";
 import type { CustomToolData, ImageShowPage, ImageToolkitData } from "@generated/types/toolkits";
 import { useImageChange } from "../../composables/imageChanges";
@@ -128,6 +129,7 @@ function editFailedTool(): void {
                             />
                         </div>
                         <StateBadge :label="image.state.label" :tone="image.state.tone" />
+                        <ItemMenuButton :mark="image.contextMenu.mark" :subject="image.name" />
                     </div>
                     <p class="text-small text-text-3">{{ image.facts }}</p>
                     <p class="text-small text-text-2" data-image-used-by>

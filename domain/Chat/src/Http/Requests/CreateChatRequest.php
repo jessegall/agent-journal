@@ -40,6 +40,7 @@ final class CreateChatRequest extends FormRequest
             'folder' => ['nullable', 'string', 'max:32'],
             'project' => ['nullable', 'string', $this->offeredProject(...)],
             'profile' => ['nullable', 'string'],
+            'image' => ['nullable', 'string'],
         ];
     }
 
@@ -108,6 +109,16 @@ final class CreateChatRequest extends FormRequest
     public function profileId(): Option
     {
         return $this->optionalString('profile');
+    }
+
+    /**
+     * The image the new chat's agent starts on; none for its profile's.
+     *
+     * @return Option<string>
+     */
+    public function imageId(): Option
+    {
+        return $this->optionalString('image');
     }
 
     /**

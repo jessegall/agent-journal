@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use Carbon\CarbonImmutable;
 use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
 use Domain\Plugins\Dto\CheckoutSnapshot;
@@ -25,6 +28,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
@@ -70,7 +74,8 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('plugin_check_runs')]
-final class PluginCheckRun extends ChildModel
+#[KeepsNewest(self::KEPT)]
+final class PluginCheckRun extends ChildModel implements Prunable
 {
     use PluginCheckRunRelationApi;
     use WorksInFolder;
@@ -79,6 +84,16 @@ final class PluginCheckRun extends ChildModel
      * The reason of a run whose plugin was switched off or given other access before it ended.
      */
     public const string GRANT_CHANGED = 'grant-changed';
+
+    /**
+     * The key of the setting that holds how many check runs of plugins are kept.
+     */
+    public const string KEPT = 'plugins.check_runs_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 1000;
 
     protected $attributes = [
         'checkout_id' => Option::NONE,
@@ -278,6 +293,44 @@ final class PluginCheckRun extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
+     * Limits the runs to those that ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ended(Builder $query): void
+    {
+        $query->whereNotNull('ended_at');
+    }
+
+    /**
+     * Limits the runs to those before the last one of the same plugin in the same project.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function replaced(Builder $query): void
+    {
+        $query->whereExists(
+            static fn (Query\Builder $later) => $later->from('plugin_check_runs as later')
+                ->whereColumn('later.plugin_id', 'plugin_check_runs.plugin_id')
+                ->whereColumn('later.project_id', 'plugin_check_runs.project_id')
+                ->whereColumn('later.id', '>', 'plugin_check_runs.id'),
+        );
+    }
+
+    /**
+     * Orders the runs newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
+    }
+
+    /**
      * Limits the runs to the newest one of each project.
      *
      * @param  Builder<self>  $query
@@ -358,6 +411,17 @@ final class PluginCheckRun extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * The runs that ended, but the newest of each plugin in each project: that one shows how the plugin stands there.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::queryUnder(Plugin::query())->ended()->replaced()->newestFirst();
+    }
+
+    /**
      * When a worker took the run, known from the end of its claim; none while it waits.
      *
      * @return Option<CarbonImmutable>
@@ -398,7 +462,7 @@ final class PluginCheckRun extends ChildModel
         return PluginCheckRunResource::from($this);
     }
 
-    // ----------[ Helpers ]----------
+    // ----------[ Internals ]----------
 
     /**
      * Ends the running run the claim holds with the values; whether it did.

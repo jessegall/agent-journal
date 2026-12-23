@@ -19,7 +19,7 @@ final class DispatchRequest extends JournalDto
     /**
      * @param  string  $subject  what the parent was working on when it asked
      * @param  string  $requestDigest  the digest of the subject with the key, or with the values when no key was given
-     * @param  string  $inputDigest  the digest of the profile, name, work, mode and task
+     * @param  string  $inputDigest  the digest of the profile, name, work, mode, task and image
      */
     public function __construct(
         public readonly string $subject,
@@ -42,7 +42,14 @@ final class DispatchRequest extends JournalDto
             throw DelegationRefused::byProfile($reason);
         }
 
-        $inputDigest = self::digestOf([$profileId, $data->role, $data->work, $data->modeKey(), ...$data->taskName()]);
+        $inputDigest = self::digestOf([
+            $profileId,
+            $data->role,
+            $data->work,
+            $data->modeKey(),
+            ...$data->taskName(),
+            ...$data->imageChoice()->map(static fn (string $image): array => ['image' => $image]),
+        ]);
         $token = self::tokenOf($data->key(), $inputDigest);
 
         return new self($origin->subject, self::digestOf([$origin->subject, $token]), $inputDigest);

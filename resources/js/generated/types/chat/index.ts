@@ -1137,6 +1137,7 @@ readonly name: string | null,
 readonly projects: ProjectChoiceData[],
 readonly accounts: AgentAccountChoiceData[],
 readonly profiles: NewChatProfileData[],
+readonly images: NewChatImageData[],
 readonly start: NewChatStartData,
 readonly localStarts: LocalProjectStartData[],
 readonly isConnecting: boolean,
@@ -1144,6 +1145,10 @@ readonly connectingHref: string,
 readonly startedChatHref: string | null,
 readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
+};
+export type NewChatImageData = {
+readonly value: string,
+readonly label: string,
 };
 export type NewChatProfileData = {
 readonly value: string,

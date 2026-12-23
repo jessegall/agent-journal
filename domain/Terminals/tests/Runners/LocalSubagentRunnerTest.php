@@ -16,6 +16,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -24,6 +25,7 @@ use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
 use Domain\Terminals\Data\TerminalSubagentStartData;
@@ -31,8 +33,10 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
+use Spatie\LaravelData\Optional;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -41,6 +45,8 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 {
     use ReadsOverview;
     use ResolvesMessages;
+    use SeedsAccounts;
+    use SeedsToolkitImages;
     use StartsTerminalChats;
 
     public function test_a_subagent_of_an_agent_in_a_terminal_is_started_by_that_terminal_and_not_in_a_container(): void
@@ -66,6 +72,23 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
         $this->assertTrue($receipt->checkout->isEmpty());
         $this->assertSame([], $this->startsOf($parent));
+    }
+
+    public function test_a_subagent_with_an_image_goes_to_a_container_which_needs_a_folder_the_journal_reaches(): void
+    {
+        $parent = $this->startedParent();
+
+        $this->codexAccount('Work');
+
+        $image = $this->storedImage($this->createImage('Web tools'));
+
+        $image->live_digest = str_repeat('a', 64);
+        $image->save();
+
+        $this->assertThrows(fn () => $this->dispatchedBy($parent, imageId: $image->id), ProjectRefused::class);
+
+        $this->assertSame([], $this->startsOf($parent));
+        $this->assertDatabaseCount('toolkit_image_choices', 0);
     }
 
     public function test_a_subagent_runs_headless_on_the_users_machine_and_runs_its_processes_there(): void
@@ -349,8 +372,11 @@ final class LocalSubagentRunnerTest extends EngineTestCase
      * @param  list<string>  $tools
      * @return DispatchedAgentData
      */
-    private function dispatchedBy(TerminalChat $parent, array $tools = ['read']): DispatchedAgentData
-    {
+    private function dispatchedBy(
+        TerminalChat $parent,
+        array $tools = ['read'],
+        string|Optional $imageId = new Optional(),
+    ): DispatchedAgentData {
         $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
             name: 'Critic',
             driver: new CodexAccountProvider(),
@@ -360,10 +386,12 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             access: ProfileAccessData::from(['tools' => $tools]),
         )));
 
-        return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile): DispatchedAgentData {
+        $data = DispatchAgentData::new('Ada', 'Judge the plan.', image: $imageId);
+
+        return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile, $data): DispatchedAgentData {
             $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
 
-            return $this->dispatch(new DispatchAgentCommand($profile->id, DispatchAgentData::new('Ada', 'Judge the plan.')));
+            return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
         });
     }
 

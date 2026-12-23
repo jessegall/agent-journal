@@ -29,6 +29,9 @@ use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Resources\TaskResource;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Resources\ToolkitImageResource;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Mcp\Server\Testing\TestResponse;
 use Override;
@@ -39,6 +42,7 @@ use Tests\Support\EngineTestCase;
 final class DispatchAgentToolTest extends EngineTestCase
 {
     use SeedsNativeHosts;
+    use SeedsToolkitImages;
 
     /**
      * The work.
@@ -134,6 +138,38 @@ final class DispatchAgentToolTest extends EngineTestCase
 
         $this->assertDatabaseMissing('project_checkouts', ['shared_from_id' => $checkout->id]);
         Queue::assertPushed(PrepareProjectCheckout::class);
+    }
+
+    public function test_a_subagent_starts_on_the_image_its_parent_names_and_never_on_one_without_a_good_build(): void
+    {
+        [$host] = $this->hostWithCheckout();
+        $runId = $this->mountedRunOf($host, 'claude');
+
+        $created = $this->asActor($host, fn (): ToolkitImageResource => $this->createImage('Web tools'));
+        $image = $this->storedImage($created);
+
+        $arguments = [
+            'profile' => $this->readerProfile(),
+            'role' => 'Ada',
+            'work' => self::WORK,
+            'image' => $image->id,
+        ];
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasErrors([
+            ToolkitRefused::imageNotBuilt('Web tools')->getMessage(),
+        ]);
+
+        $this->assertDatabaseCount('agents', 1);
+
+        $image->live_digest = str_repeat('a', 64);
+        $image->save();
+
+        $this->dispatchAs($host, $runId, $arguments)->assertHasNoErrors();
+
+        $this->assertDatabaseHas('toolkit_image_choices', [
+            'actor_id' => $this->newestSubagentIn('7')->actorId,
+            'toolkit_image_id' => $image->id,
+        ]);
     }
 
     public function test_a_writer_in_the_parents_folder_is_refused_and_nothing_is_made(): void

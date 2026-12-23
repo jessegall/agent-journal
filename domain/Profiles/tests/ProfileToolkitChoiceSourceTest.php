@@ -13,11 +13,14 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\IdleImageCleaner;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
+use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Profiles\Tests\Support\PicksImages;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
+use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
@@ -26,6 +29,7 @@ use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Http\Filters\ToolkitListFilter;
 use Domain\Toolkits\Images\ToolkitImageSource;
 use Domain\Toolkits\Jobs\ObserveToolkitTarget;
+use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Tests\Support\SeedsToolkitEntries;
 use Domain\Toolkits\Tests\Support\UsesTestCatalogs;
 use Illuminate\Database\Schema\Blueprint;
@@ -87,6 +91,24 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $actual = $this->source()->protectedImages([$started->imageDigest, 'sha256:other']);
 
         $this->assertSame([$started->imageDigest], $actual);
+    }
+
+    public function test_an_image_a_profile_picked_is_deleted_only_once_the_profile_lets_go(): void
+    {
+        $image = $this->createImage('Web tools');
+
+        $this->pick($this->profile, $image);
+
+        $this->assertThrows(
+            fn () => $this->dispatch(new DeleteToolkitImageCommand($image->id)),
+            ToolkitRefused::class,
+            $this->profile->name,
+        );
+
+        $this->dispatch(new UpdateProfileCommand($this->profile->id, UpdateProfileData::new(toolkitImageId: '')));
+        $this->dispatch(new DeleteToolkitImageCommand($image->id));
+
+        $this->assertTrue(ToolkitImage::query()->whereKey($image->id)->doesntExist());
     }
 
     public function test_a_profile_without_an_image_and_an_agent_without_a_profile_get_no_toolkit_image(): void

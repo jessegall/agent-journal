@@ -8,6 +8,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\RecordActionsData;
 use App\Http\Dialogs\Contracts\PageDialog;
+use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Enums\EntryOrigin;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Http\Dialogs\CopyToolkitDialog;
@@ -15,7 +16,7 @@ use Domain\Toolkits\Http\Dialogs\EditToolkitDialog;
 use Domain\Toolkits\Models\ToolkitEntry;
 
 /**
- * What can be done with an entry: a toolkit is copied, and edited when it was made here.
+ * What can be done with an entry: a toolkit is copied, and edited or removed when it was made here.
  */
 final class ToolkitEntryActionsData extends RecordActionsData
 {
@@ -37,7 +38,21 @@ final class ToolkitEntryActionsData extends RecordActionsData
             return $copyable;
         }
 
-        return $copyable->withPrimaryAction(self::opening(EditToolkitDialog::class, __('toolkits.actions.edit'), $entry));
+        return $copyable
+            ->withPrimaryAction(self::opening(EditToolkitDialog::class, __('toolkits.actions.edit'), $entry))
+            ->withDeleteAction(self::removal($entry));
+    }
+
+    /**
+     * The action that takes the toolkit out of the list, at the version it was read at.
+     */
+    private static function removal(ToolkitEntry $entry): PageActionData
+    {
+        $label = __('toolkits.actions.remove');
+        $values = ['version' => $entry->version, 'notice' => __('toolkits.actions.removed')];
+
+        return PageActionData::ofCommand($label, ArchiveToolkitEntryCommand::class, $entry->id, $values)
+            ->withConfirm(__('toolkits.actions.remove_question', ['name' => $entry->name]));
     }
 
     /**

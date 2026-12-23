@@ -9,12 +9,13 @@ import MenuSearch from "@components/menu/MenuSearch.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import Popover from "@components/menu/Popover.vue";
 import { translate } from "@shared/translate";
-import type { AgentAccountChoiceData, NewChatProfileData } from "@generated/types/chat";
+import type { AgentAccountChoiceData, NewChatImageData, NewChatProfileData } from "@generated/types/chat";
 import AgentAccountItems from "./AgentAccountItems.vue";
+import AgentImageItems from "./AgentImageItems.vue";
 import AgentProfileItems from "./AgentProfileItems.vue";
 
 /**
- * What an agent runs on: its account with a model, its profile and its effort, all in one menu. With one account its
+ * What an agent runs on: its account with a model, its profile, its image and its effort, all in one menu. With one account its
  * models stand in the menu itself.
  */
 
@@ -26,6 +27,8 @@ const props = withDefaults(
         chosen: { account: string; model: string; effort: string };
         profiles?: NewChatProfileData[];
         profile?: string;
+        images?: NewChatImageData[];
+        image?: string;
         name?: string;
         side?: "below" | "above";
         align?: "left" | "right";
@@ -34,6 +37,8 @@ const props = withDefaults(
     {
         profiles: () => [],
         profile: "",
+        images: () => [],
+        image: "",
         name: "",
         side: "below",
         align: "left",
@@ -45,6 +50,7 @@ const emit = defineEmits<{
     chooseModel: [account: string, model: string];
     chooseEffort: [effort: string];
     chooseProfile: [profile: string];
+    chooseImage: [image: string];
     addAccount: [];
 }>();
 
@@ -125,6 +131,9 @@ function addAccount(): void {
                 <template v-if="profiles.length > 0 && !isSearching">
                     <MenuSeparator />
                     <AgentProfileItems :profiles="profiles" :chosen="profile" @choose="emit('chooseProfile', $event)" />
+                    <template v-if="images.length > 0">
+                        <AgentImageItems :images="images" :chosen="image" @choose="emit('chooseImage', $event)" />
+                    </template>
                 </template>
                 <template v-if="account">
                     <MenuSeparator />

@@ -7,11 +7,13 @@ namespace Domain\Toolkits\Http\Layouts;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\WayData;
 use App\Http\Layouts\ListPageLayout;
+use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
 use Domain\Toolkits\Enums\EntryType;
 use Domain\Toolkits\Http\Dialogs\ArchiveDialog;
 use Domain\Toolkits\Http\Dialogs\CreateToolkitDialog;
@@ -24,7 +26,7 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 
 /**
- * The Toolkits section: its three tabs, Images, Toolkits and Tools, the ways to make a toolkit or a tool, and the
+ * The Toolkits section: its three tabs, Images, Toolkits and Tools, the ways to make an image, a toolkit or a tool, and the
  * dialogs that make one from any of them.
  *
  * @template TModel of Model
@@ -64,7 +66,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     }
 
     /**
-     * The quick actions beside the list on every tab: a new toolkit and a new tool.
+     * The quick actions beside the list on every tab: a new image, a new toolkit and a new tool.
      *
      * @return list<WayData>
      */
@@ -72,6 +74,7 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final protected function ways(): array
     {
         return [
+            WayData::of(Icon::Layers, self::newImageAction(), __('toolkits.images_page.way_line')),
             WayData::of(EntryType::Toolkit->icon(), self::newToolkitAction(), __('toolkits.landing.way_line')),
             WayData::of(EntryType::Tool->icon(), self::newToolAction(), __('toolkits.tools.way_line')),
         ];
@@ -84,6 +87,17 @@ abstract class ToolkitsPageLayout extends ListPageLayout
     final protected function landingLine(): Option
     {
         return new Some($this->tabLine());
+    }
+
+    /**
+     * The action that makes an image under a name to change, and opens it.
+     */
+    final protected static function newImageAction(): PageActionData
+    {
+        $values = ['name' => __('toolkits.images_page.new_name')];
+        $href = ReaderActionAddress::withoutRecord(CreateToolkitImageCommand::class, $values);
+
+        return PageActionData::post(__('toolkits.images_page.new'), $href)->withIcon(Icon::Add);
     }
 
     /**

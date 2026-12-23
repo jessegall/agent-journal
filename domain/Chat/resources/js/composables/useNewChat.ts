@@ -19,6 +19,7 @@ export function useNewChat(form: () => NewChatFormData) {
         model: start.model ?? "",
         effort: start.effort ?? "",
         profile: start.profile ?? "",
+        image: "",
         project: start.project ?? "",
         folder: "",
     });

@@ -4,6 +4,7 @@ import UpdateProjectPluginSettingsController from './UpdateProjectPluginSettings
 import UpdateProjectPluginController from './UpdateProjectPluginController'
 import StartPluginCheckController from './StartPluginCheckController'
 import RetryPluginCheckController from './RetryPluginCheckController'
+import ReceiveFolderFilesController from './ReceiveFolderFilesController'
 
 const Controllers = {
     StagePluginReleaseController: Object.assign(StagePluginReleaseController, StagePluginReleaseController),
@@ -12,6 +13,7 @@ const Controllers = {
     UpdateProjectPluginController: Object.assign(UpdateProjectPluginController, UpdateProjectPluginController),
     StartPluginCheckController: Object.assign(StartPluginCheckController, StartPluginCheckController),
     RetryPluginCheckController: Object.assign(RetryPluginCheckController, RetryPluginCheckController),
+    ReceiveFolderFilesController: Object.assign(ReceiveFolderFilesController, ReceiveFolderFilesController),
 }
 
 export default Controllers

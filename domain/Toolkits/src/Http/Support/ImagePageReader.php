@@ -6,8 +6,10 @@ namespace Domain\Toolkits\Http\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\ReaderStateData;
+use App\Http\Menus\RecordMenu;
 use Domain\Toolkits\Catalog\CatalogueEntrySource;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\RetryToolkitBuild\RetryToolkitBuildCommand;
@@ -80,6 +82,7 @@ final readonly class ImagePageReader
             ->buildHref(ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id))
             ->saveToolHref(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id))
             ->testToolHref(ReaderActionAddress::of(TestCustomToolCommand::class, $image->id))
+            ->contextMenu(RecordMenu::referenceTo(RecordReference::of($image)))
             ->failure($failed->map(self::problemTextOf(...)))
             ->retryHref($failed->map(self::retryHrefOf(?, $image, $pins)))
             ->failedTool(self::failedToolOf($failed, $image, $entries->all(), $tree))

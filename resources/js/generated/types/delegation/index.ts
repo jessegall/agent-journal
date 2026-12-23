@@ -7,6 +7,7 @@ readonly effort?: string,
 readonly workspaceMode?: DispatchMode,
 readonly requestKey?: string,
 readonly task?: string,
+readonly image?: string,
 };
 export type DispatchRequest = {
 readonly subject: string,
