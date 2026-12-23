@@ -860,7 +860,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
-     * Adds to each inbox how many messages the actor has not read, as unread_count.
+     * Adds to each inbox how many messages the actor has not read, as unread_count; zero for one the actor is not in.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -868,6 +868,13 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     #[Scope]
     protected function withUnreadCount(Builder $query, Actor $actor): void
     {
-        $query->withCount(['messages as unread_count' => self::unreadMessagesOf(?, $actor)]);
+        $membership = Relation::noConstraints($this->members(...))->getQuery()
+            ->whereColumn('inbox_members.inbox_id', 'inboxes.id')
+            ->forActor($actor);
+
+        $query->withCount([
+            'messages as unread_count' => static fn (Builder $messages) => self::unreadMessagesOf($messages, $actor)
+                ->whereExists($membership->toBase()),
+        ]);
     }
 }
