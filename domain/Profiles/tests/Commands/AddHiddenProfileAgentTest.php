@@ -74,8 +74,8 @@ final class AddHiddenProfileAgentTest extends EngineTestCase
         $this->hiddenProfile(self::KEY, agentActorId: new Some($hidden->actorId()));
 
         $agents = $this->domain(AgentsApi::class);
-        $agent = $agents->findMany(AgentFilters::forActors($hidden->actorId()))->sole();
-        $listed = $agents->findMany(AgentFilters::main()->listed())->pluck('actorId')->all();
+        $agent = $agents->findMany(AgentFilters::forActors($hidden->actorId())->limit(1))->sole();
+        $listed = $agents->findMany(AgentFilters::main()->listed()->limit(10))->pluck('actorId')->all();
 
         $this->assertSame([$shown->actorId()], $listed);
 
