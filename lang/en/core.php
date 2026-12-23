@@ -225,6 +225,7 @@ return [
     'engine.drivers.driver_start_refused.not_launchable' => 'This agent works in a terminal. Start it again from there.',
     'engine.drivers.driver_start_refused.session_busy' => 'The agent is still working in this session. Start fresh once it is done.',
     'engine.drivers.driver_start_refused.session_changed' => 'This session changed since you opened it. Look again, then start fresh.',
+    'engine.drivers.driver_start_refused.session_resume_failed' => 'The new image could not resume the conversation.',
     'engine.drivers.tool_type.label.editing_files' => 'editing files',
     'engine.drivers.tool_type.label.other_tools' => 'other tools',
     'engine.drivers.tool_type.label.reading' => 'reading',

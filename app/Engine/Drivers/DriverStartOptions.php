@@ -43,6 +43,11 @@ final readonly class DriverStartOptions
     public Option $driverImage;
 
     /**
+     * Whether this start attempts to resume a conversation on a different image.
+     */
+    public bool $isMovingSession;
+
+    /**
      * @param  string  $actorId
      * @param  Option<DriverEffort>  $effort  how hard the model thinks, such as high; none for the driver's own
      * @param  string  $workingFolder
@@ -64,14 +69,15 @@ final readonly class DriverStartOptions
         public EnvironmentVariableBag $environment = new EnvironmentVariableBag(),
         public array $mounts = [],
         public bool $hasDriverTools = true,
+        public int $compactWindow = 0,
         public Option $accountId = new None(),
         public Option $effort = new None(),
         public Option $resumedSessionId = new None(),
-        public int $compactWindow = 0,
         public Option $contextWindow = new None(),
     ) {
         $this->instructionsFolder = None::create();
         $this->driverImage = None::create();
+        $this->isMovingSession = false;
     }
 
     /**
@@ -80,6 +86,14 @@ final readonly class DriverStartOptions
     public function withDriverImage(DriverImageData $receipt): self
     {
         return clone ($this, ['driverImage' => new Some($receipt)]);
+    }
+
+    /**
+     * The same start attempting to move the conversation to the image it names.
+     */
+    public function movingSession(): self
+    {
+        return clone ($this, ['isMovingSession' => true]);
     }
 
     /**

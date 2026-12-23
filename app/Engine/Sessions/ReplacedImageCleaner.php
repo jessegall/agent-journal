@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\AgentImageResolver;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
+use App\Engine\Sessions\Models\AgentSession;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Contracts\Settings;
@@ -138,7 +139,7 @@ final readonly class ReplacedImageCleaner
         $forgotten = array_flip($this->resolver->forgottenImages(array_keys($byName)));
 
         $newest = array_map(
-            static fn (array $ids): array => array_slice($ids, 0, $kept),
+            array_slice(?, 0, $kept),
             array_diff_key($byName, $forgotten),
         );
 
@@ -146,7 +147,7 @@ final readonly class ReplacedImageCleaner
     }
 
     /**
-     * The images without those a container has, a run works on or a running domain starts agents on.
+     * The old images that no container, run, saved conversation or running domain needs.
      *
      * @param  Collection<int, DriverImage>  $images
      * @return Collection<int, DriverImage>
@@ -159,6 +160,7 @@ final readonly class ReplacedImageCleaner
             ...$this->containerDigests(),
             ...$this->resolver->protectedImages($digests),
             ...self::runDigests($digests),
+            ...self::sessionDigests($digests),
         ];
 
         return $images
@@ -178,6 +180,25 @@ final readonly class ReplacedImageCleaner
 
         foreach (DriverRun::query()->notEnded()->onImages($digests)->get() as $run) {
             foreach ($run->driver_image as $image) {
+                $found[] = $image->imageDigest;
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Those of the digests a saved conversation still needs to resume.
+     *
+     * @param  list<string>  $digests
+     * @return list<string>
+     */
+    private static function sessionDigests(array $digests): array
+    {
+        $found = [];
+
+        foreach (AgentSession::query()->onImages($digests)->get() as $session) {
+            foreach ($session->driver_image as $image) {
                 $found[] = $image->imageDigest;
             }
         }
@@ -217,7 +238,7 @@ final readonly class ReplacedImageCleaner
      */
     private static function nameOf(DriverImage $image): string
     {
-        return $image->name->getOrElse('');
+        return $image->name->getOrElse('(unnamed)');
     }
 
     /**

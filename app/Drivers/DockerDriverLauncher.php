@@ -34,14 +34,10 @@ use App\Engine\Options\Some;
 use App\Engine\Projects\Contracts\ScratchVolumeResolver;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\DriverImageResolver;
-use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Resources\ProcessResource;
 use Carbon\CarbonImmutable;
-use Illuminate\Bus\UniqueLock;
 use Illuminate\Container\Attributes\Config;
-use Illuminate\Contracts\Bus\QueueingDispatcher;
-use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
@@ -112,9 +108,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
         private DockerService $docker,
         private Journal $journal,
         private DriverImageResolver $images,
-        private QueueingDispatcher $jobs,
         private AgentImageResolver $resolver,
-        private Repository $cache,
         private Filesystem $files,
         private LoginFileWriter $logins,
         private AccountProviderRegistry $providers,
@@ -199,7 +193,18 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             return StartStep::MakeContainer->andLater();
         }
 
-        if ($this->keptDrivers->hasOpenDriver($start->actorId)) {
+        return $this->stepsInContainer($start->actorId);
+    }
+
+    /**
+     * The steps left when the agent already has the container it needs.
+     *
+     * @param  string  $actorId
+     * @return list<StartStep>
+     */
+    private function stepsInContainer(string $actorId): array
+    {
+        if ($this->keptDrivers->hasOpenDriver($actorId)) {
             return [];
         }
 
@@ -377,25 +382,9 @@ final readonly class DockerDriverLauncher implements DriverLauncher
      */
     private function preparedProviderImageOf(AccountProvider $provider): string
     {
-        foreach ($this->images->existingProviderImage($provider) as $image) {
-            return $image->digest;
-        }
+        $receipt = $this->images->preparedProviderReceipt($provider)->getOrThrow(DriverImagePreparing::refusal());
 
-        $this->requestImage(new PrepareProviderImage($provider->key()));
-
-        throw DriverImagePreparing::refusal();
-    }
-
-    /**
-     * Queues the build of an image, unless a build of it is queued or running already.
-     */
-    private function requestImage(PrepareProviderImage $preparation): void
-    {
-        $isFirst = new UniqueLock($this->cache)->acquire($preparation);
-
-        if ($isFirst) {
-            $this->jobs->dispatch($preparation);
-        }
+        return $receipt->imageDigest;
     }
 
     /**

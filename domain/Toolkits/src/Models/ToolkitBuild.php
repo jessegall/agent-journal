@@ -72,9 +72,9 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> problems()
+ * @method static \App\Engine\Domains\ModelQuery<static> publishedFor(string $provider, \App\Engine\Drivers\Data\DriverImageData $previous)
  * @method static \App\Engine\Domains\ModelQuery<static> publishing(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> withProof(string $proofDigest)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutWorkerAt(\Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
@@ -843,6 +843,22 @@ final class ToolkitBuild extends RootModel
     }
 
     /**
+     * Limits published builds to the provider and Docker host of the conversation.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $provider
+     * @param  DriverImageData  $previous
+     */
+    #[Scope]
+    protected function publishedFor(Builder $query, string $provider, DriverImageData $previous): void
+    {
+        $query->whereNotNull('published_attempt')
+            ->where('target->provider', $provider)
+            ->where('target->machine', $previous->machine)
+            ->where('target->platform', $previous->platform);
+    }
+
+    /**
      * Orders the builds from the newest to the first requested.
      *
      * @param  Builder<self>  $query
@@ -938,20 +954,5 @@ final class ToolkitBuild extends RootModel
     protected function problems(Builder $query): void
     {
         $query->whereIn('status', [BuildStatus::Failed, BuildStatus::Interrupted]);
-    }
-
-    /**
-     * Limits the builds to the one an attempt of which has the proof.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $proofDigest
-     */
-    #[Scope]
-    protected function withProof(Builder $query, string $proofDigest): void
-    {
-        $query->whereHas(
-            'attempts',
-            static fn (Builder $attempts): Builder => $attempts->where('proof_digest', $proofDigest),
-        );
     }
 }
