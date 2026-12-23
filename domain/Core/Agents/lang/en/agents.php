@@ -152,8 +152,6 @@ return [
 
     'landing.agent_count' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
 
-    // ----------[ List ]----------
-
     // ----------[ Mcp ]----------
 
     'mcp.tools.await_process.answer' => 'You are waiting for this process. End your turn when you have nothing else to do: you are told when it ends.',

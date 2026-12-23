@@ -53,16 +53,12 @@ return [
 
     // ----------[ Process Check ]----------
 
-    'process_check' => 'Check your command ":name" (process :process). It has run for :minutes min. '
-        .'Last output: :output. Processor: :processor. '
-        .'Is it still doing useful work that will end, or is it stuck or in an endless loop? Look with processes_read.',
+    'process_check' => 'Check your command ":name" (process :process). It has run for :minutes min. Last output: :output. Processor: :processor. Is it still doing useful work that will end, or is it stuck or in an endless loop? Look with processes_read.',
     'process_check.choices' => 'Stuck: processes_stop. Fine: processes_await; without an answer it is stopped after :minutes min. A server that has to stay on: give it the type server with processes_update, and you are not asked again.',
     'process_check.idle' => 'not in use',
     'process_check.minutes_ago' => ':minutes min ago',
     'process_check.nothing' => 'none yet',
-    'process_check.subagent' => 'Check your subagent’s command ":name" (process :process). '
-        .'It has run for :minutes min. Last output: :output. Processor: :processor. '
-        .'Is it still doing useful work that will end, or is it stuck? Look with processes_read.',
+    'process_check.subagent' => 'Check your subagent’s command ":name" (process :process). It has run for :minutes min. Last output: :output. Processor: :processor. Is it still doing useful work that will end, or is it stuck? Look with processes_read.',
     'process_check.unknown' => 'unknown',
     'process_check.working' => 'in use',
 
@@ -71,10 +67,8 @@ return [
     'process_line' => 'Your agents have waited :minutes min together for a place to run a process: :agents. These processes hold the places:',
     'process_line.agent' => ':name (:minutes min)',
     'process_line.choices' => 'Is one of them stuck? Look with processes_read, and stop it with processes_stop to let the next one start. You hear of this line again once the wait has doubled.',
-    'process_line.holder' => '- ":name" (process :process) of :agent: runs for :minutes min. '
-        .'Processor: :processor. Last output: :output.',
-    'process_line.holder_elsewhere' => '- ":name" (process :process) of :agent in another chat: runs for :minutes min. '
-        .'Processor: :processor.',
+    'process_line.holder' => '- ":name" (process :process) of :agent: runs for :minutes min. Processor: :processor. Last output: :output.',
+    'process_line.holder_elsewhere' => '- ":name" (process :process) of :agent in another chat: runs for :minutes min. Processor: :processor.',
     'process_line.last' => ' Last line: :line',
 
     // ----------[ Process Ended ]----------
@@ -87,13 +81,11 @@ return [
 
     // ----------[ Process Stop Failed ]----------
 
-    'process_stop_failed' => 'Your command ":name" (process :process) could not be stopped. '
-        .'Check whether it still runs and end it yourself in your shell.',
+    'process_stop_failed' => 'Your command ":name" (process :process) could not be stopped. Check whether it still runs and end it yourself in your shell.',
 
     // ----------[ Process Unreachable ]----------
 
-    'process_unreachable' => 'The journal cannot see whether your command ":name" (process :process) still runs. '
-        .'If it does, end it in your shell.',
+    'process_unreachable' => 'The journal cannot see whether your command ":name" (process :process) still runs. If it does, end it in your shell.',
 
     // ----------[ Reacted ]----------
 

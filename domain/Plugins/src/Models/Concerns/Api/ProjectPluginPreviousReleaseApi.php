@@ -37,21 +37,21 @@ trait ProjectPluginPreviousReleaseApi
     /**
      * Links the record's previous release, without saving.
      *
-     * @param  PluginRelease  $pluginRelease
+     * @param  PluginRelease|Option<PluginRelease>  $pluginRelease
      * @return void
      */
-    protected function setPreviousRelease(PluginRelease $pluginRelease): void
+    protected function setPreviousRelease(PluginRelease|Option $pluginRelease): void
     {
-        $this->previousRelease()->associate($pluginRelease);
+        $this->previousRelease()->associate(Option::ensure($pluginRelease)->getOrElse(null));
     }
 
     /**
      * Links the record's previous release and saves the record.
      *
-     * @param  PluginRelease  $pluginRelease
+     * @param  PluginRelease|Option<PluginRelease>  $pluginRelease
      * @return void
      */
-    public function assignPreviousRelease(PluginRelease $pluginRelease): void
+    public function assignPreviousRelease(PluginRelease|Option $pluginRelease): void
     {
         $this->setPreviousRelease($pluginRelease);
 

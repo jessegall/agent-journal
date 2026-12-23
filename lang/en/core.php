@@ -1085,9 +1085,7 @@ return [
     'mcp.tools.search.type.description' => 'The one type of record to look in.',
     'mcp.tools.search.words.description' => 'The words to find, as they stand in the text.',
     'mcp.tools.start_process.command.description' => 'The command as you would write it in the shell. It starts in your working folder.',
-    'mcp.tools.start_process.description' => 'Starts a command that keeps running while you go on. '
-        .'It answers at once with the process number and id. '
-        .'Read it with processes_read, wait with processes_await or stop it with processes_stop.',
+    'mcp.tools.start_process.description' => 'Starts a command that keeps running while you go on. It answers at once with the process number and id. Read it with processes_read, wait with processes_await or stop it with processes_stop.',
     'mcp.tools.start_process.name.description' => 'A few words on what it is, such as frontend test suite.',
     'mcp.tools.start_process.type.description' => 'What it is, which the user sees before its name: test for tests and checks such as a type check or a linter, build for what makes files such as a bundle, an image or a generator, server for what has to stay on until you stop it, command for anything else.',
     'mcp.tools.start_process.type.missing' => 'Give type as well: test, build, server or command.',
@@ -1107,7 +1105,7 @@ return [
     'page_action.delete' => 'Delete',
     'page_action.menu_label' => 'More actions',
 
-    // ----------[ Processes ]----------
+    // ----------[ Process ]----------
 
     'process.open' => 'Open process',
     'process.number' => 'Process :number',

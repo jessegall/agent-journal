@@ -12,8 +12,8 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait ToolkitEntryRelationApi
 {
-    use ToolkitEntryLatestRevisionApi;
     use ToolkitEntryNewestRevisionsApi;
     use ToolkitEntryRevisionsApi;
+    use ToolkitEntryLatestRevisionApi;
     use ToolkitEntryRevisionsNumberedApi;
 }

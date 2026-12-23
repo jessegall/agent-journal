@@ -43,6 +43,9 @@ return [
     'frontend.repeat.no_next' => 'No time is left.',
     'frontend.repeat.until' => 'Ends after',
     'frontend.repeat.until_hint' => 'Leave empty to go on.',
+
+    // ----------[ Restricted ]----------
+
     'restricted' => 'Restricted automation',
 
     // ----------[ Refused ]----------
