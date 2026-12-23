@@ -11,9 +11,12 @@ use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
+use App\Mcp\Contracts\ToolIndex;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Generator;
+use Illuminate\Container\Container;
 
 /**
  * Keeps the subagents of an agent's own program from starting chats. One without a run of its own writes no messages
@@ -22,17 +25,6 @@ use Generator;
 #[State(AgentActorType::class, 'chat.root', isRoot: true)]
 final class ChatRootState extends ActorState
 {
-    /**
-     * The tools that write in a chat under the name of whoever uses them.
-     */
-    private const array TOOLS_THAT_WRITE = [
-        'messages_create',
-        'messages_update',
-        'messages_delete',
-        'message_reactions_add',
-        'message_reactions_remove',
-    ];
-
     /**
      * Refuses a subagent the tool that starts a chat, and one without a run of its own the tools that write in one.
      *
@@ -52,8 +44,18 @@ final class ChatRootState extends ActorState
             yield StateResponse::deny(__('chat.prompts.subagent_starts_no_chat'));
         }
 
-        if ($call->isToolOfAnother() && $tool->filter(in_array(?, self::TOOLS_THAT_WRITE, true))->isDefined()) {
+        if ($call->isToolOfAnother() && $tool->filter(self::writesMessage(...))->isDefined()) {
             yield StateResponse::deny(__('chat.prompts.subagent_writes_no_message'));
         }
+    }
+
+    /**
+     * Whether the registered tool changes a message or its reactions as the current actor.
+     */
+    private static function writesMessage(string $name): bool
+    {
+        $tools = Container::getInstance()->make(ToolIndex::class);
+
+        return in_array($name, $tools->namesWith(WritesMessage::class), true);
     }
 }

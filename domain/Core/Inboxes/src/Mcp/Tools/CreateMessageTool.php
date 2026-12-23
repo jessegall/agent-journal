@@ -6,8 +6,10 @@ namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Command;
+use App\Mcp\Attributes\KeptByEveryProfile;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
+use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\SharedInboxResolver;
@@ -20,6 +22,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('messages_create')]
+#[KeptByEveryProfile]
+#[WritesMessage]
 #[UseWords('inboxes.mcp.tools.create_message.done')]
 #[Description('inboxes.mcp.tools.create_message.description')]
 final class CreateMessageTool extends CommandTool

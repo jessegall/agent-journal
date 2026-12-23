@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
 use App\Mcp\CommandTool;
+use Domain\Core\Inboxes\Attributes\WritesMessage;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -12,6 +13,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('messages_delete')]
+#[WritesMessage]
 #[Description('inboxes.mcp.tools.delete_message.description.deletes_a_message')]
 final class DeleteMessageTool extends CommandTool
 {

@@ -8,6 +8,8 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\States\Models\ActorFrame;
+use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Contracts\ToolIndex;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
@@ -86,6 +88,19 @@ final class ProfileRootStateTest extends EngineTestCase
             HookDecision::Deny,
             $this->request('mcp__journal__processes_start', ToolType::Journal)->decision,
         );
+    }
+
+    public function test_every_kept_tool_remains_available_under_a_restrictive_profile(): void
+    {
+        $access = new ProfileAccessData(tools: [ToolType::Read], journalTools: ['tasks_overview']);
+        $tools = $this->app->make(ToolIndex::class)->namesWith(KeptByEveryProfile::class);
+
+        $this->assertCount(8, $tools);
+        $this->assertTrue($access->refusalOfJournalTool('tasks_create')->isDefined());
+
+        foreach ($tools as $name) {
+            $this->assertTrue($access->refusalOfJournalTool($name)->isEmpty(), $name);
+        }
     }
 
     public function test_a_journal_tool_that_writes_or_runs_outside_the_journal_counts_as_that(): void

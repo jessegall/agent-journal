@@ -6,6 +6,7 @@ namespace Domain\Chat\Mcp\Tools;
 
 use App\Engine\Bus\Command;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Mcp\Attributes\KeptByEveryProfile;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Chat\Commands\UndockItem\UndockItemCommand;
@@ -20,6 +21,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('dock_items_close')]
+#[KeptByEveryProfile]
 #[UseWords('chat.mcp.tools.close_dock_item.done')]
 #[Description('chat.mcp.tools.close_dock_item.description')]
 final class UndockItemTool extends CommandTool

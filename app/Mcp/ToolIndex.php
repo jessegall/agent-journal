@@ -42,6 +42,14 @@ final readonly class ToolIndex implements Contracts\ToolIndex
         return $names;
     }
 
+    #[Override]
+    public function namesWith(string $attribute): array
+    {
+        $tools = $this->journal->tools()->withAttribute($attribute);
+
+        return array_keys($tools->keyedBy(Name::class, 'value', ToolNameConflict::twoTools(...)));
+    }
+
     /**
      * {@inheritDoc}
      */

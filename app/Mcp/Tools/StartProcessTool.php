@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessType;
+use App\Mcp\Attributes\RunsShellCommand;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -16,6 +17,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('processes_start')]
+#[RunsShellCommand]
 #[Description('core.mcp.tools.start_process.description')]
 final class StartProcessTool extends CommandTool
 {

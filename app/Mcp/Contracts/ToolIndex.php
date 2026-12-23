@@ -33,4 +33,12 @@ interface ToolIndex
      * @return list<string>
      */
     public function names(): array;
+
+    /**
+     * The names of enabled tools marked with the given attribute.
+     *
+     * @param  class-string  $attribute
+     * @return list<string>
+     */
+    public function namesWith(string $attribute): array;
 }
