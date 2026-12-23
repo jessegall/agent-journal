@@ -62,4 +62,14 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
     {
         return None::create();
     }
+
+    /**
+     * The trigger as a short label in the automation list.
+     *
+     * @param  array<string, string>  $names  the names of the speakers by actor id
+     */
+    public function listLabel(array $names): string
+    {
+        return __('automation.page.event');
+    }
 }

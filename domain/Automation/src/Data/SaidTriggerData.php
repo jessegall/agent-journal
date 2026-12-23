@@ -62,6 +62,15 @@ final class SaidTriggerData extends TriggerData
         return new Some($this);
     }
 
+    #[Override]
+    public function listLabel(array $names): string
+    {
+        return $this->actorId->map(static fn (string $id): string => __('automation.page.said_by', [
+            'name' => $names[$id] ?? __('automation.page.unknown_speaker'),
+            'phrase' => $this->phrase,
+        ]))->getOrCall(fn (): string => __('automation.page.said', ['phrase' => $this->phrase]));
+    }
+
     /**
      * The word a message is looked up by; none for a phrase without one.
      *
