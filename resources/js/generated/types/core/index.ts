@@ -2559,6 +2559,9 @@ export type StepProgressData = {
 readonly step: number,
 readonly count: number,
 };
+export type StopIdleProcessData = {
+readonly idleMinutes: number,
+};
 export type StopProcessData = {
 readonly output: string | null,
 };
