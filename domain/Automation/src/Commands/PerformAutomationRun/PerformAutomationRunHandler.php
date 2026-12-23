@@ -108,7 +108,9 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
     /** Whether the profile and any approval still let the automation do its work. */
     private function isAllowed(Automation $automation): bool
     {
-        if ($automation->reach()->leavesHome() || $automation->approver_actor_id->isDefined()) {
+        if ($automation->reach()->leavesHome()
+            || $automation->approver_actor_id->isDefined()
+            || $automation->trigger->check()->isDefined()) {
             return $this->access->originalActorsHaveAccess($automation);
         }
 

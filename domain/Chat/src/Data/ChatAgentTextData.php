@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\TextBlockData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -41,6 +42,14 @@ final class ChatAgentTextData extends JournalData
     public static function fromWrittenText(WrittenTextData $written): self
     {
         return self::after($written, []);
+    }
+
+    /**
+     * The empty text that takes the place of what the page shows of the run.
+     */
+    public static function withdrawn(string $runId, int $position): self
+    {
+        return new self($runId, $position, new None(), 0, []);
     }
 
     /**

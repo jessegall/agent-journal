@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Automation\Contracts\Action;
@@ -16,6 +17,7 @@ use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Http\Support\CheckDisplay;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
@@ -23,6 +25,7 @@ use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\CheckRunners;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\TriggerRegistry;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -46,7 +49,33 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
         private TriggerRegistry $triggers,
         private CurrentRun $currentRun,
         private Dispatcher $jobs,
+        private CheckDisplay $checks,
+        private CheckRunners $checkRunners,
     ) {}
+
+    #[Override]
+    public function checksFor(Actor $viewer, array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        $results = [];
+
+        foreach ($this->records()->whereKey($ids)->get() as $automation) {
+            foreach ($this->checks->of($viewer, $automation) as $result) {
+                $results[$automation->id] = $result;
+            }
+        }
+
+        return $results;
+    }
+
+    #[Override]
+    public function checkTargets(Actor $viewer, RecordReference $home): array
+    {
+        return $this->checkRunners->choices($viewer, $home);
+    }
 
     #[Override]
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void

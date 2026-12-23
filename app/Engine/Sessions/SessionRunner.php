@@ -297,6 +297,10 @@ final readonly class SessionRunner implements Contracts\SessionRunner
             $collector->refusedStopTexts = $endedRun->textsOfRefusedStops();
             $collector->hasJustAnswered = $endedRun->hasJustAnswered();
             $collector->lengthsInMessages = $this->texts->lengthsInMessagesOf($origin);
+
+            if ($collector->endedWithoutReply()) {
+                $this->texts->withdraw($origin);
+            }
         } finally {
             $this->commands->dispatch(new EndDriverRunCommand($runId, $collector->contextPercent));
         }

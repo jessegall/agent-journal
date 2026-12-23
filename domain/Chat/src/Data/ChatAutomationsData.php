@@ -6,6 +6,7 @@ namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Http\Data\CreationOptionData;
 use Domain\Automation\AutomationDomain;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,6 +28,7 @@ final class ChatAutomationsData extends JournalData
      * @param  list<ChatAutomationEventData>  $events
      * @param  list<ChatAutomationPlaceData>  $destinations
      * @param  list<ChatAutomationPlaceData>  $sources
+     * @param  list<CreationOptionData>  $checkTargets
      */
     public function __construct(
         #[DataCollectionOf(ChatAutomationData::class)]
@@ -44,5 +46,7 @@ final class ChatAutomationsData extends JournalData
         public readonly array $sources,
         #[DataCollectionOf(ChatAutomationEventData::class)]
         public readonly array $events = [],
+        #[DataCollectionOf(CreationOptionData::class)]
+        public readonly array $checkTargets = [],
     ) {}
 }

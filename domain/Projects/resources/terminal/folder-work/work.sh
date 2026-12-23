@@ -13,7 +13,9 @@ main() {
     read -r key
     # shellcheck disable=SC1091
     . "$(dirname "$0")/../lib/run-locked.sh"
-    is_lockable_folder "$folder" || exit 1
+    if [ -e "$folder" ] || [ -L "$folder" ]; then
+        is_lockable_folder "$folder" || exit 1
+    fi
     umask 077
     work=$(mktemp -d) || exit 1
     # shellcheck disable=SC2064
@@ -44,7 +46,11 @@ run_work() {
     case "$id" in '' | *[!0-9A-Za-z]*) return 0 ;; esac
     command=$(jq -r '.command' "$work/next.json")
     jq -j '.input // ""' "$work/next.json" | base64 -d > "$work/input" || return 0
-    is_lockable_folder "$folder" || exit 1
+    if ! is_lockable_folder "$folder"; then
+        post_with_key "$key" "$origin/folder-work/$id/end" '{"exitCode":127,"folderMissing":true}' \
+            /dev/null 'application/json' > /dev/null
+        return 0
+    fi
     run_locked "$folder" "$image" "journal-work-$id" "$command" "$work/input" > "$work/output" 2>&1 &
     pid=$!
     send_output_while_running "$origin" "$id" "$key" "$pid" "$work"

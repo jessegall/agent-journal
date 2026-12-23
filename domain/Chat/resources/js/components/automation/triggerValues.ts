@@ -12,6 +12,9 @@ export type TriggerValues = {
     eventKey: string;
     subject: string | null;
     source: string;
+    command: string;
+    target: string;
+    everyMinutes: number;
 };
 
 /** The values a form starts from, those of the automation it changes or those of a new one. */
@@ -25,11 +28,14 @@ export function triggerValues(trigger?: ChatAutomationTriggerData): TriggerValue
         eventKey: trigger?.eventKey ?? "",
         subject: trigger?.subject ?? null,
         source: "",
+        command: trigger?.command ?? "",
+        target: trigger?.target ?? "",
+        everyMinutes: trigger?.everyMinutes ?? 0,
     };
 }
 
 /** Whether everything its type needs was chosen. */
-export function isWholeTrigger({ type, localTime, phrase, eventKey }: TriggerValues): boolean {
+export function isWholeTrigger({ type, localTime, phrase, eventKey, command, target, everyMinutes }: TriggerValues): boolean {
     switch (type) {
         case "time":
             return localTime !== "";
@@ -37,12 +43,14 @@ export function isWholeTrigger({ type, localTime, phrase, eventKey }: TriggerVal
             return phrase.trim() !== "";
         case "event":
             return eventKey !== "";
+        case "check":
+            return command.trim() !== "" && target !== "" && everyMinutes >= 0 && everyMinutes <= 525600;
     }
 }
 
 /** The trigger as it is saved, with the values of its own type only. */
 export function sentTrigger(values: TriggerValues, repeat: RepeatData) {
-    const { type, localTime, timezone, phrase, actorId, eventKey, subject, source } = values;
+    const { type, localTime, timezone, phrase, actorId, eventKey, subject, source, command, target, everyMinutes } = values;
     const listening = source ? { source } : {};
 
     switch (type) {
@@ -52,5 +60,7 @@ export function sentTrigger(values: TriggerValues, repeat: RepeatData) {
             return { type, phrase, actorId, ...listening };
         case "event":
             return { type, key: eventKey, subject, ...listening };
+        case "check":
+            return { type, command, target, everyMinutes };
     }
 }

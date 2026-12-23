@@ -106,6 +106,7 @@ write_cluster_values() {
     jq -n --arg dns "$dns" --arg commit "$commit" --arg name "${JOURNAL_NAME:-Agent Journal}" --arg domain "${JOURNAL_DOMAIN:-}" \
         --arg address "$address" --arg port "${JOURNAL_NODE_PORT:-30700}" --arg registry "$registry" \
         --arg cpu "${JOURNAL_AGENTS_MAX_CPU:-}" --arg memory "${JOURNAL_AGENTS_MAX_MEMORY:-}" \
+        --arg open "${JOURNAL_AGENTS_MAY_REACH:-}" \
         --arg apparmor "$profile" --argjson certificate "$certificate" -f "$release/installer/cluster-values.jq" > "$folder/values.json"
     echo "$folder/values.json"
 }
@@ -152,7 +153,7 @@ write_cluster_settings() {
 # The settings a cluster install takes as they were given, each empty when it was not.
 list_cluster_settings() {
     printf '%s\n' JOURNAL_NAME JOURNAL_DOMAIN JOURNAL_NODE_PORT JOURNAL_IMAGE_REGISTRY JOURNAL_APPARMOR JOURNAL_TLS_SECRET \
-        JOURNAL_AGENTS_MAX_CPU JOURNAL_AGENTS_MAX_MEMORY
+        JOURNAL_AGENTS_MAX_CPU JOURNAL_AGENTS_MAX_MEMORY JOURNAL_AGENTS_MAY_REACH
 }
 
 # The updater runs without anyone to type a password, which the k3s of this machine asks of who is no administrator.

@@ -19,6 +19,8 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  */
 final class CreateAutomationData extends CommandData
 {
+    use NamesCheck;
+
     /**
      * @param  string  $title
      * @param  string  $place

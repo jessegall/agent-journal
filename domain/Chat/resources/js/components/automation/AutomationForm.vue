@@ -15,6 +15,7 @@ import LimitField from "@domain/automation/exports/LimitField.vue";
 import RepeatFields from "@domain/automation/exports/RepeatFields.vue";
 import { translate } from "@shared/translate";
 import { ONCE, type AutomationDraft } from "./automationDraft";
+import CheckFields from "./CheckFields.vue";
 import TriggerFields from "./TriggerFields.vue";
 import { isWholeTrigger, sentTrigger, triggerValues } from "./triggerValues";
 
@@ -44,6 +45,7 @@ const SEND = "chat.send_message";
 const form = useForm({
     trigger: {
         ...triggerValues(props.automation?.trigger),
+        target: props.automation?.trigger.target ?? props.automations.checkTargets[0]?.value ?? "",
         source: props.automation?.source?.value ?? "",
         ...props.draft?.trigger,
     },
@@ -53,7 +55,9 @@ const form = useForm({
     text: props.automation?.text ?? props.draft?.text ?? "",
     actionInput: { ...props.automation?.actionInput } as Record<string, CreationValue>,
     to: props.automation?.destination?.value ?? "",
-    title: props.automation?.restricted ? "" : props.automation?.title ?? props.draft?.title ?? "",
+    title: props.automation?.restricted || props.automation?.trigger.hasDefaultName
+        ? ""
+        : props.automation?.title ?? props.draft?.title ?? "",
 });
 
 // ----------[ Computed ]----------
@@ -75,7 +79,7 @@ const isWhole = computed(
     () =>
         isWholeTrigger(form.trigger) &&
         (form.trigger.type !== "time" || isRepeatWhole.value) &&
-        form.title.trim() !== "" &&
+        (form.trigger.type === "check" || form.title.trim() !== "") &&
         action.value !== undefined &&
         (form.text.trim() !== "" || !action.value.needsText) &&
         action.value.required.every((name) => actionValue(name).trim() !== ""),
@@ -130,8 +134,19 @@ function save(): void {
             :speakers="automations.speakers"
             :events="automations.events"
             :sources="automations.sources"
+            :can-check="automations.checkTargets.length > 0 || form.trigger.type === 'check'"
             :errors="errors"
         />
+        <template v-if="form.trigger.type === 'check'">
+            <Field
+                v-model="form.title"
+                :label="translate('automation.frontend.check.name')"
+                :error="errors.title"
+                :maxlength="120"
+                data-automation-name
+            />
+            <CheckFields v-model="form.trigger" :targets="automations.checkTargets" :place="automations.place" :errors="errors" />
+        </template>
         <RepeatFields
             v-if="form.trigger.type === 'time'"
             v-model="form.repeat"
@@ -192,6 +207,7 @@ function save(): void {
         />
         <FieldNote v-if="errors['action.input']" tone="error" role="alert">{{ errors["action.input"] }}</FieldNote>
         <Field
+            v-if="form.trigger.type !== 'check'"
             v-model="form.title"
             :label="translate('chat.frontend.automations.name')"
             :placeholder="translate('chat.frontend.automations.name_placeholder')"

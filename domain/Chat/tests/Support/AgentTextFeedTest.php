@@ -81,6 +81,24 @@ final class AgentTextFeedTest extends EngineTestCase
         $this->assertSame(['<p>First</p>', '<p>Second</p>'], self::htmlOf($feed->textOf($origin)->get()));
     }
 
+    public function test_words_no_message_will_hold_are_taken_back_from_every_page_that_shows_them(): void
+    {
+        $origin = $this->chatOrigin();
+        $feed = $this->feed();
+
+        $feed->receive($origin, new TurnTextPiece(DriverTextType::Reply, 1, 1, 'As I said'));
+
+        Event::fake([ChatAgentWordsWritten::class]);
+
+        $this->feed()->withdraw($origin);
+
+        Event::assertDispatched(ChatAgentWordsWritten::class, static fn (ChatAgentWordsWritten $written): bool => (
+            $written->words->position === 2 && $written->words->from === 0 && $written->words->blocks === []
+        ));
+
+        $this->assertTrue($feed->textOf($origin)->isEmpty());
+    }
+
     public function test_a_reply_is_sent_from_the_first_block_that_changed_as_its_message_will_be_drawn(): void
     {
         $origin = $this->chatOrigin();

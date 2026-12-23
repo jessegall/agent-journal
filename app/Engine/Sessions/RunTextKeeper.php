@@ -39,4 +39,10 @@ final readonly class RunTextKeeper implements TurnTextReceiver
     {
         $this->texts->clear($origin);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withdraw(RunOrigin $origin): void {}
 }

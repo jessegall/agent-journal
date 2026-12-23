@@ -1,6 +1,6 @@
-import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, PageComponentData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CreationFieldData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageLinkData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, PageComponentData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CreationFieldData, CreationOptionData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageLinkData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
-import { Limit, TriggerType, RepeatData } from '../automation';
+import { Limit, CheckDisplayData, TriggerType, RepeatData } from '../automation';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -256,6 +256,7 @@ readonly decline: PageActionData | null,
 readonly recipient: string | null,
 readonly actionInput: Record<string, string>,
 readonly actionDetails: Record<string, string>,
+readonly check: CheckDisplayData | null,
 };
 export type ChatAutomationEventData = {
 readonly value: string,
@@ -295,6 +296,10 @@ readonly line: string | null,
 readonly repeat: RepeatData | null,
 readonly eventKey: string | null,
 readonly subject: string | null,
+readonly command: string | null,
+readonly target: string | null,
+readonly everyMinutes: number,
+readonly hasDefaultName: boolean,
 };
 export type ChatAutomationsData = {
 readonly items: ChatAutomationData[],
@@ -306,6 +311,7 @@ readonly createHref: string,
 readonly destinations: ChatAutomationPlaceData[],
 readonly sources: ChatAutomationPlaceData[],
 readonly events: ChatAutomationEventData[],
+readonly checkTargets: CreationOptionData[],
 };
 export type ChatCard = {
 panel: ChatPanelData,

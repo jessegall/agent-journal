@@ -54,6 +54,18 @@ final class AgentsNetworkScriptTest extends EngineTestCase
         ], array_slice($rules, -4));
     }
 
+    public function test_an_address_the_installation_opens_comes_before_what_is_closed(): void
+    {
+        $rules = $this->rulesOf('10.43.0.9 54700 10.43.0.10 10.210.0.0/16 "" 443 "203.0.113.7/32:22 10.1.0.0/16:5432 "');
+
+        $this->assertSame([
+            '-d 10.210.0.0/16 -j RETURN',
+            '-d 203.0.113.7/32 -p tcp --dport 22 -j ACCEPT',
+            '-d 10.1.0.0/16 -p tcp --dport 5432 -j ACCEPT',
+            '-d 0.0.0.0/8 -j DROP',
+        ], array_slice($rules, 5, 4));
+    }
+
     public function test_the_port_agents_are_sent_to_answers_every_address_a_run_calls(): void
     {
         preg_match('/:54701 \{\s+@other not path (.+)/', File::get(base_path('.docker/web/Caddyfile')), $match);

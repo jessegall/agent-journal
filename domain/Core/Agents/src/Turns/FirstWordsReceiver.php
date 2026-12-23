@@ -41,4 +41,10 @@ final class FirstWordsReceiver implements TurnTextReceiver
      */
     #[Override]
     public function forget(RunOrigin $origin): void {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function withdraw(RunOrigin $origin): void {}
 }

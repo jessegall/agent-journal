@@ -20,6 +20,7 @@ const props = defineProps<{
     speakers: ChatAutomationSpeakerData[];
     events: ChatAutomationEventData[];
     sources: ChatAutomationPlaceData[];
+    canCheck: boolean;
     errors: Record<string, string | undefined>;
 }>();
 
@@ -89,6 +90,16 @@ function chooseEvent(eventKey: string): void {
             >
                 {{ event.label }}
             </ChipButton>
+            <ChipButton
+                v-if="canCheck"
+                size="lg"
+                class="pointer-coarse:h-11"
+                :pressed="trigger.type === 'check'"
+                data-automation-trigger="check"
+                @click="change({ type: 'check' })"
+            >
+                {{ translate("automation.frontend.check.label") }}
+            </ChipButton>
         </div>
     </Field>
     <template v-if="trigger.type === 'time'">
@@ -122,7 +133,7 @@ function chooseEvent(eventKey: string): void {
             />
         </Field>
     </template>
-    <template v-if="trigger.type !== 'time'">
+    <template v-if="trigger.type === 'said' || trigger.type === 'event'">
         <Field
             v-slot="{ id, invalid }"
             :label="translate('chat.frontend.automations.in')"

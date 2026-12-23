@@ -12,6 +12,12 @@ use Carbon\CarbonImmutable;
  */
 final class AutomationRefused extends DomainRefusal
 {
+    /** A check's action can only start from a failed check. */
+    public static function runCheck(): self
+    {
+        return new self('automation.run_check', __('automation.check.refused.run_check'));
+    }
+
     /** One of the places cannot be used by the actor. */
     public static function unavailableReach(): self
     {

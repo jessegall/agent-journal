@@ -17,10 +17,13 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
+use Domain\Automation\Commands\FinishCheck\FinishCheckCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
 use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryCommand;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
+use Domain\Automation\Commands\RunCheck\RunCheckCommand;
+use Domain\Automation\Commands\StartDueCheck\StartDueCheckCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
@@ -29,6 +32,7 @@ use Domain\Automation\Http\Pages\AutomationShowPage;
 use Domain\Automation\Http\Pages\AutomationsIndexPage;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
+use Domain\Automation\Jobs\StartDueChecks;
 use Domain\Automation\Listeners\CheckChangedInbox;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Mcp\Tools\DeleteAutomationTool;
@@ -68,6 +72,9 @@ use Override;
         DeleteAutomationCommand::class,
         RunAutomationCommand::class,
         RunAutomationNowCommand::class,
+        RunCheckCommand::class,
+        StartDueCheckCommand::class,
+        FinishCheckCommand::class,
         TryAutomationRunAgainCommand::class,
         PerformAutomationRunCommand::class,
         FailAutomationRunCommand::class,
@@ -88,6 +95,7 @@ use Override;
         LookForSaidWords::class,
         LookForEventTriggers::class,
         StartDueAutomations::class,
+        StartDueChecks::class,
         PruneAutomationHistories::class,
     ],
 )]

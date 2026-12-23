@@ -124,6 +124,11 @@ interface RunTextLog
     public function clear(RunOrigin $origin): void;
 
     /**
+     * Has everyone who shows what the run wrote last take it away, as no message will hold it.
+     */
+    public function withdraw(RunOrigin $origin): void;
+
+    /**
      * Forgets the texts of the run's turn that ended, but keeps the words it closed with, as the driver may report them
      * once more when the next turn starts.
      *

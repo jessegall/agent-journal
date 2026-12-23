@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
+use App\Http\Data\CreationOptionData;
+use Domain\Automation\Contracts\CheckRunner;
+use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Data\CheckTriggerData;
+use Domain\Automation\Enums\CheckStatus;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Cache\CacheManager;
+
+/** Finds the installed runner that owns a check's target. */
+final readonly class CheckRunners
+{
+    public function __construct(private Journal $journal, private CacheManager $cache) {}
+
+    /** Whether the check's target is available to this actor. */
+    public function allows(Actor $actor, CheckTriggerData $check): bool
+    {
+        $target = $check->targetReference();
+
+        return $this->allowsTarget($actor, $target);
+    }
+
+    /** Whether the actor can run in a current or previously recorded target. */
+    public function allowsTarget(Actor $actor, RecordReference $target): bool
+    {
+        return $this->for($target)->filter(static fn (CheckRunner $runner): bool => $runner->allows($actor, $target))
+            ->isDefined();
+    }
+
+    /** The permitted folders where a check may run. @return list<CreationOptionData> */
+    public function choices(Actor $actor, RecordReference $home): array
+    {
+        $choices = [];
+
+        foreach ($this->all() as $runner) {
+            array_push($choices, ...$runner->choices($actor, $home));
+        }
+
+        return $choices;
+    }
+
+    /** Runs the command through the target's owner. */
+    public function run(Actor $actor, CheckTriggerData $check): CheckResultData
+    {
+        $target = $check->targetReference();
+        $runner = $this->for($target)->getOrThrow(new AuthorizationException());
+        $key = 'automation-check:'.hash('sha256', $target->toText()."\0".$check->command);
+        $work = static fn (): CheckResultData => $runner->run($actor, $target, $check->command);
+        $result = $this->cache->lock($key, 540)->get($work);
+
+        return $result instanceof CheckResultData ? $result : new CheckResultData(CheckStatus::Waiting);
+    }
+
+    /** The owner of a target when installed. @return Option<CheckRunner> */
+    private function for(RecordReference $target): Option
+    {
+        foreach ($this->all() as $runner) {
+            if ($runner->serves($target)) {
+                return new Some($runner);
+            }
+        }
+
+        return new None();
+    }
+
+    /** The installed providers. @return list<CheckRunner> */
+    private function all(): array
+    {
+        return $this->journal->extensions()->implementing(CheckRunner::class)->make();
+    }
+}

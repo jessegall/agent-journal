@@ -240,6 +240,14 @@ final class TurnCollector implements DriverListener
     }
 
     /**
+     * Whether the turn completed and leaves no text for a message, as its messages hold it all or it only closed one.
+     */
+    public function endedWithoutReply(): bool
+    {
+        return $this->isCompleted && $this->reply()->isEmpty();
+    }
+
+    /**
      * Whether the turn completed with something written.
      *
      * @param  list<string>  $written

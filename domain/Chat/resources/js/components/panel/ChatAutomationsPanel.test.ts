@@ -67,6 +67,10 @@ const TIME: ChatAutomationTriggerData = {
     line: null,
     eventKey: null,
     subject: null,
+    command: null,
+    target: null,
+    everyMinutes: 0,
+    hasDefaultName: false,
 };
 
 const SWITCH = { label: "Turn off", disabledReason: null };
@@ -98,6 +102,7 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
         approve: null,
         decline: null,
         recipient: null,
+        check: null,
         ...values,
     };
 }
@@ -116,6 +121,7 @@ function draw(items: ChatAutomationData[], canChange = true) {
         createHref: "/actions/CreateAutomationCommand",
         destinations: [{ value: "c2", label: "Release team" }],
         sources: [{ value: "c2", label: "Release team" }],
+        checkTargets: [],
     };
 
     return mount(ChatAutomationsPanel, { props: { panel: PANEL, automations } });

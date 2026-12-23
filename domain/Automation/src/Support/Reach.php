@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Core\Inboxes\Models\Inbox;
 
@@ -19,11 +20,13 @@ final readonly class Reach
      * @param  RecordReference  $home
      * @param  Option<RecordReference>  $source
      * @param  Option<RecordReference>  $destination
+     * @param  Option<CheckTriggerData>  $check
      */
     private function __construct(
         public RecordReference $home,
         public Option $source = new None(),
         public Option $destination = new None(),
+        public Option $check = new None(),
     ) {}
 
     /** The additional records named by the definition. */
@@ -35,7 +38,7 @@ final readonly class Reach
         $source = self::outside($home, $source);
         $destination = self::outside($home, $destination);
 
-        return new self($home, $source, $destination);
+        return new self($home, $source, $destination, $trigger->check());
     }
 
     /** Whether the definition names any additional record. */

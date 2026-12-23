@@ -21,4 +21,9 @@ interface TurnTextReceiver
      * Lets go of what the agent wrote in the run, as it stands in a message now.
      */
     public function forget(RunOrigin $origin): void;
+
+    /**
+     * Takes back what the agent wrote in the run and still shows, as no message will hold it.
+     */
+    public function withdraw(RunOrigin $origin): void;
 }
