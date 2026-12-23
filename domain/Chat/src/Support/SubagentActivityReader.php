@@ -96,7 +96,13 @@ final readonly class SubagentActivityReader
         $status = SubagentStatus::Running;
         $since = new Some($newest->request->createdAt->toIso8601String());
 
-        return new SubagentNowData($status, $status->label(), new Some($this->pastWordsOf($newest)), $text, $since);
+        return SubagentNowData::from([
+            'status' => $status,
+            'label' => $status->label(),
+            'line' => new Some($this->pastWordsOf($newest)),
+            'text' => $text,
+            'runningSince' => $since,
+        ]);
     }
 
     /**
@@ -116,18 +122,18 @@ final readonly class SubagentActivityReader
             static fn (): ChatTerminalLineData => self::commandOf($newest),
         );
 
-        return new SubagentActivityData(
-            array_last($calls)->request->id,
-            self::iconOf($newest),
-            $names === [] ? $this->wordsOfOne($newest) : self::wordsOfFiles($newest, $names),
-            $command->isDefined() && $newest->purpose->isEmpty(),
-            count($names) > 1 ? $names : [],
-            $command,
-            $command->isEmpty() && $names === [] && $newest->hasInput(),
-            self::failureOf($newest),
-            CarbonImmutable::parse($request->createdAt),
-            $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()),
-        );
+        return SubagentActivityData::from([
+            'key' => array_last($calls)->request->id,
+            'icon' => self::iconOf($newest),
+            'words' => $names === [] ? $this->wordsOfOne($newest) : self::wordsOfFiles($newest, $names),
+            'isRawCommand' => $command->isDefined() && $newest->purpose->isEmpty(),
+            'names' => count($names) > 1 ? $names : [],
+            'command' => $command,
+            'opensToCall' => $command->isEmpty() && $names === [] && $newest->hasInput(),
+            'failure' => self::failureOf($newest),
+            'startedAt' => CarbonImmutable::parse($request->createdAt),
+            'finishedAt' => $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()),
+        ]);
     }
 
     /**

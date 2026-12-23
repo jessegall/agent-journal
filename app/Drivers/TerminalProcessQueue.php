@@ -74,7 +74,10 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     {
         // Most polls find nothing: they read one key and take no lock.
         if (! $this->hasWork($actorId)) {
-            return new TerminalProcessWorkData([], []);
+            return TerminalProcessWorkData::from([
+                'starts' => [],
+                'stops' => [],
+            ]);
         }
 
         return $this->cache->lock($this->workKey($actorId).':lock', self::LOCK_SECONDS_LIMIT)->block(
@@ -162,14 +165,17 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
                 && $this->isStillSent($lent["stop:{$processId}"] ?? null),
         ));
 
-        $due = new TerminalProcessWorkData(
-            array_values(array_filter($starts, fn (TerminalProcessStartData $start): bool => $this->isDue($lent["start:{$start->process}"] ?? null))),
-            array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
-        );
+        $due = TerminalProcessWorkData::from([
+            'starts' => array_values(array_filter($starts, fn (TerminalProcessStartData $start): bool => $this->isDue($lent["start:{$start->process}"] ?? null))),
+            'stops' => array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
+        ]);
 
         $this->keep(
             $actorId,
-            new TerminalProcessWorkData($starts, $stops),
+            TerminalProcessWorkData::from([
+                'starts' => $starts,
+                'stops' => $stops,
+            ]),
             $this->lentAfter($lent, $starts, $stops, $due),
         );
 

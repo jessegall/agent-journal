@@ -117,7 +117,11 @@ final readonly class KeptDriverLauncher
     {
         $name = strtolower((string) Str::ulid());
         $token = $start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE)->getOrElse('');
-        $driver = new KeptDriverData($name, $digest, DriverRun::hashOf($token));
+        $driver = KeptDriverData::from([
+            'folder' => $name,
+            'digest' => $digest,
+            'tokenHash' => DriverRun::hashOf($token),
+        ]);
         $openSeconds = $this->settings->numberOf(self::OPEN_MINUTES) * 60;
 
         $this->writer->write($this->folderOf($start->actorId, $driver), $start);

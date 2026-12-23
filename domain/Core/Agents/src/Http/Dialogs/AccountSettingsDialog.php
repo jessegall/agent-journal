@@ -46,14 +46,14 @@ final readonly class AccountSettingsDialog implements PageDialog
         $signIn = AddAccountDialogData::signInAgainAction($account->id);
         $removal = AccountMenu::removalOf($account);
 
-        return new AccountSettingsData(
-            $account->label,
-            ReaderActionAddress::of(UpdateAccountCommand::class, $account->id),
-            Option::when(! $account->isLocal(), static fn (): ReaderSettingData => self::everyoneOf($account)),
-            $account->is_for_everyone,
-            $account->isLocal() ? [] : self::usersOf($account),
-            $account->isLocal() ? [$removal] : [$signIn, $removal],
-        );
+        return AccountSettingsData::from([
+            'title' => $account->label,
+            'renameUrl' => ReaderActionAddress::of(UpdateAccountCommand::class, $account->id),
+            'everyone' => Option::when(! $account->isLocal(), static fn (): ReaderSettingData => self::everyoneOf($account)),
+            'isForEveryone' => $account->is_for_everyone,
+            'users' => $account->isLocal() ? [] : self::usersOf($account),
+            'actions' => $account->isLocal() ? [$removal] : [$signIn, $removal],
+        ]);
     }
 
     /**

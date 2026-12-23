@@ -27,6 +27,9 @@ final class AgentPlaceBadge
             return new None();
         }
 
-        return new Some(new BadgeData(__('chat.agent_place.local'), __('chat.agent_place.local_hint')));
+        return new Some(BadgeData::from([
+            'label' => __('chat.agent_place.local'),
+            'hint' => __('chat.agent_place.local_hint'),
+        ]));
     }
 }

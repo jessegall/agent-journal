@@ -158,7 +158,10 @@ final readonly class ProjectPlaceReader
                 'isCopyable' => true,
                 'isTime' => false,
             ]),
-            'moves' => new ProjectMovesData(self::sentLineOf($project), $moves),
+            'moves' => ProjectMovesData::from([
+                'line' => self::sentLineOf($project),
+                'actions' => $moves,
+            ]),
             'actions' => [
                 ...ProjectActionsData::keepFilesActionOf($project),
                 ...ProjectActionsData::stopAgentsActionOf($project),

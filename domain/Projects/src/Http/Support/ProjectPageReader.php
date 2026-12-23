@@ -350,15 +350,30 @@ final readonly class ProjectPageReader
     private function fieldsOf(Project $project): array
     {
         return [
-            new ReaderFieldData(__('projects.page.about.number'), (string) $project->number, false, false),
-            new ReaderFieldData(__('projects.page.about.letters'), $project->short_name, false, false),
-            ...Option::fromValue($project->created_at)->map(static fn ($time): ReaderFieldData => new ReaderFieldData(
-                __('projects.page.about.added'),
-                $time->toIso8601String(),
-                false,
-                true,
-            )),
-            new ReaderFieldData(__('projects.page.about.added_by'), $this->names->nameOf($project->actor_id), false, false),
+            ReaderFieldData::from([
+                'label' => __('projects.page.about.number'),
+                'value' => (string) $project->number,
+                'isCopyable' => false,
+                'isTime' => false,
+            ]),
+            ReaderFieldData::from([
+                'label' => __('projects.page.about.letters'),
+                'value' => $project->short_name,
+                'isCopyable' => false,
+                'isTime' => false,
+            ]),
+            ...Option::fromValue($project->created_at)->map(static fn ($time): ReaderFieldData => ReaderFieldData::from([
+                'label' => __('projects.page.about.added'),
+                'value' => $time->toIso8601String(),
+                'isCopyable' => false,
+                'isTime' => true,
+            ])),
+            ReaderFieldData::from([
+                'label' => __('projects.page.about.added_by'),
+                'value' => $this->names->nameOf($project->actor_id),
+                'isCopyable' => false,
+                'isTime' => false,
+            ]),
         ];
     }
 

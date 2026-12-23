@@ -879,7 +879,10 @@ abstract class ListPageLayout extends PageObject implements Screen
             $links[] = PageLinkData::of($label, $href, $value === $chosen);
         }
 
-        return new ListFilterGroupData($group->title, $links);
+        return ListFilterGroupData::from([
+            'title' => $group->title,
+            'choices' => $links,
+        ]);
     }
 
     /**

@@ -124,10 +124,18 @@ final readonly class SearchMarkReader
                 $href = $this->addressOf($record);
             }
 
-            $hits[] = new ChatSearchHitData($title, $href);
+            $hits[] = ChatSearchHitData::from([
+                'title' => $title,
+                'href' => $href,
+            ]);
         }
 
-        return new Some(new ChatSearchData($words, $place, count($rows), $hits));
+        return new Some(ChatSearchData::from([
+            'words' => $words,
+            'place' => $place,
+            'count' => count($rows),
+            'hits' => $hits,
+        ]));
     }
 
     /**

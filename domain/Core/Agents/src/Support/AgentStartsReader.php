@@ -66,7 +66,11 @@ final readonly class AgentStartsReader
         $title = self::titleOf($known, $data);
         $description = self::descriptionOf($known);
 
-        return new Some(new AgentStartsData($title, $description, $data->values()->all()));
+        return new Some(AgentStartsData::from([
+            'title' => $title,
+            'description' => $description,
+            'starts' => $data->values()->all(),
+        ]));
     }
 
     /**
@@ -110,16 +114,16 @@ final readonly class AgentStartsReader
 
         $failure = $start->failure->map(self::failureOf(?, $start, $agent, $isAlone));
 
-        return new AgentStartData(
-            $start->id,
-            $agent->name,
-            $this->drivers->markOf($agent->driver),
-            $start->status,
-            (int) $start->created_at?->diffInSeconds(),
-            self::stepLineOf($start),
-            $steps->values()->all(),
-            $failure,
-        );
+        return AgentStartData::from([
+            'id' => $start->id,
+            'name' => $agent->name,
+            'mark' => $this->drivers->markOf($agent->driver),
+            'status' => $start->status,
+            'secondsRunning' => (int) $start->created_at?->diffInSeconds(),
+            'line' => self::stepLineOf($start),
+            'steps' => $steps->values()->all(),
+            'failure' => $failure,
+        ]);
     }
 
     /**
@@ -153,7 +157,11 @@ final readonly class AgentStartsReader
             static fn (): PageActionData => AddAccountDialogData::signInAgainAction($agent->account_id),
         );
 
-        return new AgentStartFailureData($failure->reason, $failure->output, [...$signIn, ...$tryAgain]);
+        return AgentStartFailureData::from([
+            'reason' => $failure->reason,
+            'output' => $failure->output,
+            'actions' => [...$signIn, ...$tryAgain],
+        ]);
     }
 
     /**

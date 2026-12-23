@@ -872,11 +872,11 @@ final class DriverRun extends RootModel
     public function subagentMessageOf(array $payload): Option
     {
         return $this->hooks()->subagentMessageOf($payload)->map(
-            fn (NativeSubagentMessage $sent): NativeSubagentMessageData => new NativeSubagentMessageData(
-                $this->nativeSubagentKeyOf($sent->child),
-                $sent->isByChild,
-                $sent->words,
-            ),
+            fn (NativeSubagentMessage $sent): NativeSubagentMessageData => NativeSubagentMessageData::from([
+                'key' => $this->nativeSubagentKeyOf($sent->child),
+                'isByChild' => $sent->isByChild,
+                'words' => $sent->words,
+            ]),
         );
     }
 
@@ -915,7 +915,7 @@ final class DriverRun extends RootModel
                 fn (FileChangeData $change): bool => ! in_array($this->pathInProject($change->path), $others, true),
             );
 
-            return new RecordFileChangesData(array_values($changes), $data->call);
+            return RecordFileChangesData::new(array_values($changes), $data->call);
         }
 
         return $data;

@@ -38,7 +38,7 @@ final readonly class StopProcessHandler extends CommandHandler
     public function handle(StopProcessCommand $command, Process $process): Generator
     {
         if ($process->status->is(ProcessStatus::Queued)) {
-            $process->stop(new StopProcessData(new None()));
+            $process->stop(StopProcessData::from(['output' => new None()]));
 
             return $process;
         }
