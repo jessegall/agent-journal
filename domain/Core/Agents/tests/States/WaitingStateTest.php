@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Models\Process;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
@@ -77,6 +78,23 @@ final class WaitingStateTest extends EngineTestCase
 
         $this->assertSame(0, $this->waitCountOf($agent));
         $this->assertTrue($this->waitOf($agent)->isEmpty());
+    }
+
+    public function test_the_wait_ends_when_the_process_could_not_be_stopped(): void
+    {
+        $agent = $this->agentActor();
+        $processId = $this->suiteOf($agent);
+
+        $this->waitFor($agent, $processId);
+        $this->dispatch(new RecordFailedStopCommand($processId));
+        $this->hookOf($agent, 'PostToolUse');
+
+        $this->assertSame(0, $this->waitCountOf($agent));
+
+        $this->waitFor($agent, $processId);
+        $this->hookOf($agent, 'PostToolUse');
+
+        $this->assertSame(0, $this->waitCountOf($agent));
     }
 
     public function test_the_wait_lasts_after_the_end_of_the_process_until_the_agent_is_told(): void

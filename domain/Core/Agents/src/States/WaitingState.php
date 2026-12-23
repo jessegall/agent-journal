@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
+use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\Shell\Models\Process;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -73,7 +74,8 @@ final class WaitingState extends ActorState
     // ----------[ Lifecycle ]----------
 
     /**
-     * Sees whether the process ended just before the wait began, as its end is reported only once.
+     * Sees whether the process ended just before the wait began, as its end is reported only once; the end of one that
+     * could not be stopped may never come.
      *
      * @return list<never>
      */
@@ -81,7 +83,10 @@ final class WaitingState extends ActorState
     public function onEnter(): array
     {
         $this->hasProcessEnded = Process::findById($this->processId)
-            ->filterNot(static fn (Process $process): bool => $process->status->isPending())
+            ->filter(
+                static fn (Process $process): bool => ! $process->status->isPending()
+                    || $process->stop_failed_at->isDefined(),
+            )
             ->isDefined();
 
         return [];
@@ -155,6 +160,21 @@ final class WaitingState extends ActorState
      * @return list<never>
      */
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): array
+    {
+        if ($event->processId === $this->processId) {
+            $this->hasProcessEnded = true;
+        }
+
+        return [];
+    }
+
+    /**
+     * Takes a stop that failed for the end of the process, as its true end may never come.
+     *
+     * @param  ProcessStopFailed  $event
+     * @return list<never>
+     */
+    public function onProcessStopFailed(ProcessStopFailed $event): array
     {
         if ($event->processId === $this->processId) {
             $this->hasProcessEnded = true;
