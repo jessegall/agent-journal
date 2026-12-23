@@ -53,6 +53,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the messages that answer one of the actor.
+     */
+    public function replyingTo(Actor $actor): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->replyingTo($actor));
+    }
+
+    /**
      * Keeps the messages that wait for the actor: unread, and written since it joined their inbox.
      */
     public function waitingFor(Actor $actor): self

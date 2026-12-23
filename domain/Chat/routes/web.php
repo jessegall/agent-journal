@@ -16,6 +16,7 @@ use Domain\Chat\Http\Controllers\OpenChatController;
 use Domain\Chat\Http\Controllers\OwnMessageController;
 use Domain\Chat\Http\Controllers\PinChatTabController;
 use Domain\Chat\Http\Controllers\PlaceChatCardController;
+use Domain\Chat\Http\Controllers\ReadChatMessagesController;
 use Domain\Chat\Http\Controllers\RemoveChatFavoriteController;
 use Domain\Chat\Http\Controllers\RenameChatController;
 use Domain\Chat\Http\Controllers\ShareChatUploadController;
@@ -32,6 +33,7 @@ Route::post('/chats', CreateChatController::class)->name('chats.store');
 Route::post('/chat-cards/{card}/place', PlaceChatCardController::class)->name('chats.cards.place');
 Route::middleware(GuardChat::class)->group(static function (): void {
     Route::post('/chats/{inbox}/open', OpenChatController::class)->name('chats.open');
+    Route::post('/chats/{inbox}/read', ReadChatMessagesController::class)->name('chats.read');
     Route::post('/chats/{inbox}/move', MoveChatTabController::class)->name('chats.move');
     Route::post('/chats/{inbox}/close', CloseChatTabController::class)->name('chats.close');
     Route::post('/chats/{inbox}/close-others', KeepOnlyChatTabController::class)->name('chats.closeOthers');

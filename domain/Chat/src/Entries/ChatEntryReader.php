@@ -177,9 +177,14 @@ final readonly class ChatEntryReader
         $viewer = $this->current->actor();
         $messages = $this->messagesOf($inbox, $page, $viewer);
 
-        $this->readShown($inbox, $viewer, $messages);
-
-        $factory = $this->factoryFor($inbox, $page, $messages, $viewer->actorId(), $cursor->isAgentAway);
+        $factory = $this->factoryFor(
+            $inbox,
+            $page,
+            $messages,
+            $viewer->actorId(),
+            $cursor->isAgentAway,
+            missedIds: $this->readShown($inbox, $viewer, $messages),
+        );
 
         $items = [];
 
@@ -193,20 +198,35 @@ final readonly class ChatEntryReader
     }
 
     /**
-     * Records the version of each unread message shown on this page.
+     * Records the version of each unread message on this page, but for the replies to the viewer: the browser says when
+     * one of those was on the screen.
      *
      * @param  InboxContract  $inbox
      * @param  Actor  $viewer
      * @param  Collection<string, covariant MessageContract>  $messages
+     * @return list<string> the ids of those replies
      */
-    private function readShown(InboxContract $inbox, Actor $viewer, Collection $messages): void
+    private function readShown(InboxContract $inbox, Actor $viewer, Collection $messages): array
     {
         $versions = $messages->pluck('version', 'id')->all();
         $filters = MessageFilters::inInbox($inbox->id)->only(array_keys($versions))->unreadBy($viewer);
         $unread = $this->inboxes->messageHeaders($filters);
-        $shown = array_intersect_key($versions, $unread->all());
+        $missed = $messages->intersectByKeys($unread)->filter(self::isReplyTo(?, $viewer));
+        $shown = array_intersect_key($versions, $unread->diffKeys($missed)->all());
 
         $this->inboxes->read([$inbox->id], $shown);
+
+        return $missed->keys()->values()->all();
+    }
+
+    /**
+     * Whether the message answers one of the viewer.
+     */
+    private static function isReplyTo(MessageContract $message, Actor $viewer): bool
+    {
+        $isOfViewer = static fn (MessageContract $quoted): bool => $quoted->actorId === $viewer->actorId();
+
+        return $message->quotedMessage()->filter($isOfViewer)->isDefined();
     }
 
     /**
@@ -252,6 +272,7 @@ final readonly class ChatEntryReader
      * @param  Collection<string, covariant MessageContract>  $messages
      * @param  string  $viewerId
      * @param  bool  $isAgentAway
+     * @param  list<string>  $missedIds  the replies to the viewer that were not on the screen yet
      * @return ChatEntryFactory
      */
     private function factoryFor(
@@ -260,6 +281,7 @@ final readonly class ChatEntryReader
         Collection $messages,
         string $viewerId,
         bool $isAgentAway,
+        array $missedIds = [],
     ): ChatEntryFactory {
         $marks = $page->marks();
         $quotes = $messages->flatMap(static fn (MessageContract $message): array => [...$message->quotedMessage()]);
@@ -302,6 +324,7 @@ final readonly class ChatEntryReader
             $madeRecords,
             $this->moments->momentsOf($records),
             $talks,
+            $missedIds,
         );
     }
 

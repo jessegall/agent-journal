@@ -809,6 +809,18 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
+     * Limits the messages to those that answer one of the actor.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function replyingTo(Builder $query, Actor $actor): void
+    {
+        $query->whereHas('repliesToMessage', self::writtenBy(?, $actor));
+    }
+
+    /**
      * Limits the messages to the replies to the actor that request one back.
      *
      * @param  Builder<self>  $query

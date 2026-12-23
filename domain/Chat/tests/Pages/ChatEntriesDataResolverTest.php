@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Inertia\Support\Header;
 use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\Attributes\WritesRecords;
@@ -129,6 +130,58 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $ids = array_column([...$older['items'], ...$newest['items']], 'id');
 
         $this->assertCount(ChatEntryPager::PAGE_SIZE + 6, array_unique($ids));
+    }
+
+    public function test_a_chat_opens_at_the_newest_reply_the_viewer_missed_and_takes_all_but_the_replies_as_read(): void
+    {
+        $writer = $this->newActor();
+        $viewer = $this->actor();
+        $chatId = $this->chatWith($viewer, $writer);
+        $question = $this->writeMessages($chatId, 1, 'Question');
+
+        $replies = $this->asActor($writer, function () use ($chatId, $question): array {
+            $first = $this->reply($chatId, $question);
+            $second = $this->reply($chatId, $question);
+
+            $this->writeHistory($chatId, 2 * ChatEntryPager::PAGE_SIZE, 'New');
+
+            return [$first->id, $second->id];
+        });
+
+        $entries = $this->entriesOf($chatId);
+        $missed = array_filter($entries['items'], static fn (array $entry): bool => $entry['isMissed']);
+
+        $this->assertSame($replies[1], $entries['firstUnreadKey']);
+        $this->assertFalse($entries['isAtEnd']);
+        $this->assertSame($replies, array_values(array_column($missed, 'id')));
+        $this->assertSame($replies, $this->unreadIdsOf($chatId, $viewer));
+    }
+
+    public function test_a_missed_reply_among_the_newest_messages_opens_the_newest_page(): void
+    {
+        $writer = $this->newActor();
+        $chatId = $this->chatWith($this->actor(), $writer);
+        $question = $this->writeMessages($chatId, 1, 'Question');
+        $reply = $this->asActor($writer, fn (): MessageHeader => $this->reply($chatId, $question));
+
+        $entries = $this->entriesOf($chatId);
+
+        $this->assertTrue($entries['isAtEnd']);
+        $this->assertSame($reply->id, $entries['firstUnreadKey']);
+    }
+
+    public function test_an_open_page_that_reads_its_entries_again_gets_the_newest_also_with_a_missed_reply_above(): void
+    {
+        $writer = $this->newActor();
+        $chatId = $this->chatWith($this->actor(), $writer);
+        $question = $this->writeMessages($chatId, 1, 'Question');
+
+        $this->asActor($writer, function () use ($chatId, $question): void {
+            $this->reply($chatId, $question);
+            $this->writeHistory($chatId, 2 * ChatEntryPager::PAGE_SIZE, 'New');
+        });
+
+        $this->assertTrue($this->entriesAgainOf($chatId)['isAtEnd']);
     }
 
     public function test_a_chat_with_many_unread_messages_opens_at_its_newest_and_takes_all_of_them_as_read(): void
@@ -279,6 +332,45 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->dispatch(new DeleteAgentCommand($agent->id, new DeleteAgentData()));
 
         $this->assertSame($agent->name(), $this->entriesOf($chatId)['items'][0]['author']['name']);
+    }
+
+    /**
+     * The entries an open page of the chat gets when it reads them again.
+     *
+     * @return array<string, mixed>
+     */
+    private function entriesAgainOf(string $chatId): array
+    {
+        $address = route('chats.show', $chatId);
+        $page = $this->get($address)->viewData('page');
+
+        $headers = [
+            Header::VERSION => $page['version'],
+            Header::PARTIAL_COMPONENT => $page['component'],
+            Header::PARTIAL_ONLY => 'entries',
+        ];
+
+        return $this->get($address, $headers)->viewData('page')['props']['entries'];
+    }
+
+    /**
+     * An answer of the acting actor to the message.
+     */
+    private function reply(string $chatId, MessageHeader $question): MessageHeader
+    {
+        return $this->domain(InboxesApi::class)->send($chatId, 'Answer', new Some($question->id));
+    }
+
+    /**
+     * The ids of the messages the actor has not read, the first written first.
+     *
+     * @return list<string>
+     */
+    private function unreadIdsOf(string $chatId, Actor $actor): array
+    {
+        $filters = MessageFilters::inInbox($chatId)->unreadBy($actor);
+
+        return $this->domain(InboxesApi::class)->messageHeaders($filters)->sortBy('number')->keys()->all();
     }
 
     /**

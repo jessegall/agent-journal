@@ -395,6 +395,7 @@ readonly subagentMessage: SubagentMessageData | null,
 readonly moment: RecordMomentData | null,
 readonly search?: ChatSearchData | null,
 readonly requestsAnswer?: boolean,
+readonly isMissed: boolean,
 };
 export type ChatEntryDirection = 'older' | 'newer' | 'around';
 export type ChatEntryListData = {

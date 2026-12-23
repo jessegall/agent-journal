@@ -20,6 +20,7 @@ import { useStartShow } from "../composables/useStartShow";
 import { useSendQueue } from "../composables/useSendQueue";
 import { useMessageEdits } from "../composables/useMessageEdits";
 import { useMessageReactions } from "../composables/useMessageReactions";
+import { useMissedReplies } from "../composables/useMissedReplies";
 import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -190,6 +191,12 @@ const {
     shownText: shownTextOf,
     joinedIds,
 });
+
+useMissedReplies(
+    () => props.conversation.key,
+    () => shownEntries.value,
+    messageLog,
+);
 
 provide(automationFromMessage, openSaidDraft);
 

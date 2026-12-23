@@ -17,6 +17,9 @@ type ChatScrollOptions = {
     joinedIds: Ref<ReadonlySet<string>>;
 };
 
+/** The space above a message the chat opens at, in pixels. */
+const AIR_ABOVE = 24;
+
 /** Keeps the reader at the chosen message or follows newer turns at the bottom of the chat. */
 export function useChatScroll(options: ChatScrollOptions) {
     const { chatKey, entryWindow, entries, isAtEnd, messageLog, shownText, joinedIds } = options;
@@ -44,10 +47,21 @@ export function useChatScroll(options: ChatScrollOptions) {
     function standAtNewest(): void {
         if (showNamed()) return;
 
-        const { firstUnreadKey, isAtEnd: loadedAtEnd } = entryWindow();
+        const { firstUnreadKey } = entryWindow();
         const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
 
-        standAt(firstUnread === null || loadedAtEnd ? (messageLog.value?.scrollHeight ?? 0) : firstUnread.offsetTop);
+        standAt(firstUnread === null ? (messageLog.value?.scrollHeight ?? 0) : topOf(firstUnread));
+    }
+
+    /** How far the list scrolls to show the message at its top, with some air above it. */
+    function topOf(message: HTMLElement): number {
+        const list = messageLog.value;
+
+        if (list === null) return 0;
+
+        const distance = message.getBoundingClientRect().top - list.getBoundingClientRect().top;
+
+        return Math.max(0, list.scrollTop + distance - AIR_ABOVE);
     }
 
     function followReplyLine(event: MouseEvent): void {

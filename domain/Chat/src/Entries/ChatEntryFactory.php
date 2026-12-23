@@ -55,6 +55,7 @@ final readonly class ChatEntryFactory
      * @param  array<string, list<RecordReference>>  $madeRecords  what was made of each message, by its id
      * @param  array<string, RecordMomentData>  $moments  the records their own domain draws, by their reference
      * @param  array<string, SubagentTalk>  $talks  what the agent and its subagents wrote each other, by the id of its mark
+     * @param  list<string>  $missedIds  the replies to the viewer that were not on the screen yet
      */
     public function __construct(
         private array $authorsByActorId,
@@ -70,6 +71,7 @@ final readonly class ChatEntryFactory
         private array $madeRecords,
         private array $moments,
         private array $talks,
+        private array $missedIds,
     ) {}
 
     /**
@@ -106,6 +108,7 @@ final readonly class ChatEntryFactory
             $this->attachmentsOf($message),
             $this->reactionsOf($message),
             $this->recordsOf($message),
+            in_array($message->id, $this->missedIds, true),
         );
     }
 

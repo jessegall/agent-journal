@@ -80,6 +80,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  Option<RecordMomentData>  $moment  a record as its own domain draws it; none for any other entry
      * @param  Option<ChatSearchData>|Optional  $search  the results shown by a search mark
      * @param  bool|Optional  $requestsAnswer  whether the author asks for an answer, when the entry is a message
+     * @param  bool  $isMissed  whether the message answers one of the viewer, who has not seen it yet
      */
     public function __construct(
         #[Ulid]
@@ -119,6 +120,7 @@ final class ChatEntryData extends JournalData implements Contextual
         public readonly Option $moment = new None(),
         public readonly Option|Optional $search = new Optional(),
         public readonly bool|Optional $requestsAnswer = new Optional(),
+        public readonly bool $isMissed = false,
     ) {}
 
     /**
@@ -171,6 +173,7 @@ final class ChatEntryData extends JournalData implements Contextual
      * @param  list<ChatAttachmentData>  $attachments
      * @param  list<ChatReactionData>  $reactions
      * @param  array  $records
+     * @param  bool  $isMissed
      * @return self
      */
     public static function ofMessage(
@@ -183,6 +186,7 @@ final class ChatEntryData extends JournalData implements Contextual
         array $attachments,
         array $reactions,
         array $records,
+        bool $isMissed,
     ): self {
         $html = SafeMarkdown::htmlOf($shownText, LineBreakStyle::Kept);
         $textBlocks = TextBlockData::listOf($shownText, $message->id, LineBreakStyle::Kept);
@@ -211,6 +215,7 @@ final class ChatEntryData extends JournalData implements Contextual
             isEdited: $message->version > 1,
             records: $records,
             requestsAnswer: $message->requestsAnswer,
+            isMissed: $isMissed,
         );
     }
 

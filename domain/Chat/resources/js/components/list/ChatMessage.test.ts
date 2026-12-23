@@ -83,6 +83,7 @@ const agentMessage: ChatEntryData = {
     subagentMessage: null,
     moment: null,
     isEdited: false,
+    isMissed: false,
     requestsAnswer: false,
     records: [],
     href: null,

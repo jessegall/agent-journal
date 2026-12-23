@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Routes;
+
+use Domain\Chat\Http\Controllers\ReadChatMessagesController;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(ReadChatMessagesController::class)]
+final class ReadChatMessagesControllerTest extends EngineTestCase
+{
+    public function test_only_the_messages_that_were_on_the_screen_are_read(): void
+    {
+        $writer = $this->newActor();
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$viewer, $writer]);
+        $seen = $this->asActor($writer, fn () => $inboxes->send($chat->id, 'Seen'));
+        $below = $this->asActor($writer, fn () => $inboxes->send($chat->id, 'Below'));
+
+        $this->postJson("/chats/{$chat->id}/read", ['messages' => [$seen->id]])->assertNoContent();
+
+        $unread = $inboxes->messageHeaders(MessageFilters::inInbox($chat->id)->unreadBy($viewer));
+
+        $this->assertSame([$below->id], $unread->keys()->all());
+    }
+
+    public function test_a_message_of_another_chat_stays_unread(): void
+    {
+        $writer = $this->newActor();
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$viewer, $writer]);
+        $other = $inboxes->create(label: 'Other', members: [$viewer, $writer]);
+        $message = $this->asActor($writer, fn () => $inboxes->send($other->id, 'Hello'));
+
+        $this->postJson("/chats/{$chat->id}/read", ['messages' => [$message->id]])->assertNoContent();
+
+        $this->assertCount(1, $inboxes->messageHeaders(MessageFilters::inInbox($other->id)->unreadBy($viewer)));
+    }
+}
