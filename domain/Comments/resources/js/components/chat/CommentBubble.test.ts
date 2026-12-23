@@ -2,8 +2,6 @@
 import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import { nextTick } from "vue";
-import type { ChatEntryData } from "@generated/types/chat";
-import type { CommentMomentData } from "@generated/types/comments";
 import { openedKey } from "../../openComment";
 import CommentBubble from "./CommentBubble.vue";
 
@@ -15,12 +13,18 @@ vi.stubGlobal(
     },
 );
 
-function answer(id: string, question: string, text: string): ChatEntryData {
+type Entry = InstanceType<typeof CommentBubble>["$props"]["entries"][number];
+
+function answer(id: string, question: string, text: string): Entry {
     return {
         id,
         at: "2026-12-21T10:46:00+00:00",
-        author: { name: "Juniper", initials: "J", mark: null },
+        href: null,
+        mark: null,
         moment: {
+            component: { owner: "Comments", path: "components/chat/CommentBubble" },
+            about: "plan:4",
+            label: "Comment",
             title: "Plan 4 · Close the station",
             icon: "flag",
             href: "/plans/4",
@@ -28,7 +32,7 @@ function answer(id: string, question: string, text: string): ChatEntryData {
             isUserComment: false,
             answer: { id, writerName: "Juniper", text, quote: null },
         },
-    } as unknown as ChatEntryData;
+    };
 }
 
 const stubs = { Link: { props: ["href"], template: '<a :href="href"><slot /></a>' } };
@@ -55,8 +59,7 @@ it("shows the record once, with each comment and its answer", () => {
 it("shows a folded user comment on the right, opens it beside the chat, and fills in the answer when it arrives", async () => {
     const text = "Please remind everyone.\nInclude the time.\nSay where to meet.\nUse the new address.";
     const answered = answer("1", text, "The reminder is ready.");
-    const moment = answered.moment as CommentMomentData;
-    const reply = { ...moment, isUserComment: true };
+    const reply = { ...answered.moment, isUserComment: true };
     const own = { ...answered, href: "/chats/talk/plans/4", moment: { ...reply, answer: null } };
 
     const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(320);

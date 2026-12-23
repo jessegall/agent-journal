@@ -59,6 +59,10 @@ const NO_PLACES: CardPlaces = { emptyIds: NONE, joinedIds: NONE, openIds: NONE, 
 
 const entry = computed(() => props.turn.entry);
 
+const moments = computed(() =>
+    props.turn.marks.map(({ id, at, href, author, moment }) => ({ id, at, href, mark: author.mark, moment })),
+);
+
 const shape = computed(() => {
     if (standsInChat(entry.value)) return "bars";
     if (entry.value.card !== null) return "card";
@@ -87,7 +91,7 @@ const isWaiting = computed(() => entry.value.delivery.state === "waiting");
             />
         </template>
         <template #moments>
-            <component :is="pageComponent(entry.moment!.component)" :entries="turn.marks" />
+            <component :is="pageComponent(entry.moment!.component)" :entries="moments" />
         </template>
         <template #agentMessages>
             <AgentMessageBoxes :entries="turn.marks" :states="agentMessageStates" />
