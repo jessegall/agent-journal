@@ -7,6 +7,7 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
 use Domain\Chat\Models\ChatMark;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -16,6 +17,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class DockItemPositionData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $entryId,
         public readonly string $position,
     ) {}

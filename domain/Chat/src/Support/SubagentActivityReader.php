@@ -99,12 +99,12 @@ final readonly class SubagentActivityReader
     public function nowOf(DriverRunToolCall $newest, Option $text = new None()): SubagentNowData
     {
         $status = SubagentStatus::Running;
-        $runningSince = new Some($newest->request->createdAt->toIso8601String());
+        $runningSince = $newest->request->createdAt->toIso8601String();
 
         return SubagentNowData::from([
             'status' => $status,
             'label' => $status->label(),
-            'line' => new Some($this->pastWordsOf($newest)),
+            'line' => $this->pastWordsOf($newest),
             'text' => $text,
             'runningSince' => $runningSince,
         ]);

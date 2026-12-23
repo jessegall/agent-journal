@@ -13,14 +13,16 @@ use Domain\Notifications\Models\Notification;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(NotifyRecipient::class)]
 #[CoversClass(AutomatedNoticeData::class)]
+#[Tests(NotifyRecipient::class)]
 final class NotifyRecipientTest extends EngineTestCase
 {
     #[DataProvider('texts')]
-    public function test_the_person_it_is_for_gets_one_notification_which_is_the_receipt(string $text): void
+    public function test_the_recipient_gets_one_notification_which_is_the_receipt(string $text): void
     {
         $maker = $this->actor();
         $recipient = $this->newActor();

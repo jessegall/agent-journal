@@ -42,9 +42,11 @@ final class PanelListRequest extends FormRequest
      */
     public static function versionOf(string $digest, Option $holdsUntil = new None()): string
     {
-        $end = $holdsUntil->map(static fn (CarbonImmutable $expiry): string => (string) $expiry->getTimestamp());
+        $prefix = $digest.self::VERSION_SEPARATOR;
 
-        return $digest.self::VERSION_SEPARATOR.$end->getOrElse('');
+        return $holdsUntil
+            ->map(static fn (CarbonImmutable $expiry): string => $prefix.$expiry->getTimestamp())
+            ->getOrElse($prefix);
     }
 
     /**
