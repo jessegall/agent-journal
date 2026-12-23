@@ -16,7 +16,7 @@ import WaitingUser from "./partials/WaitingUser.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<UsersPage>>();
+const props = defineProps<UsersPage>();
 
 const MARK_MILLISECONDS = 1500;
 

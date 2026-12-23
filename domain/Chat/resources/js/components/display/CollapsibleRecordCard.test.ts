@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import type { RecordCardData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
 
@@ -46,6 +47,17 @@ describe("CollapsibleRecordCard", () => {
         expect(title.attributes("href")).toBe(card.href);
         expect(shown.emitted("update:open")).toBeUndefined();
         expect(shown.get("[data-record-card-toggle]").find("a").exists()).toBe(false);
+    });
+
+    it("is its type, title and value where it stands in the chat itself, and folds by its title too", () => {
+        const shown = mount(CollapsibleRecordCard, {
+            props: { card: { ...card, standsInChat: true, iconStatus: "cancelled" }, open: false },
+        });
+
+        expect(shown.get("[data-record-card-name]").text()).toBe(card.title);
+        expect(shown.get("[data-record-card-label]").text()).toBe(card.label);
+        expect(shown.find("a").exists()).toBe(false);
+        expect(shown.get("[data-record-card-toggle]").attributes("aria-label")).toBe("Command: npm run build, Running");
     });
 
     it("says in words how long a record that ended ran, in the colour of how it ended", () => {

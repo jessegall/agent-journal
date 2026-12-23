@@ -1,10 +1,11 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import ScrollList from "@components/list/ScrollList.vue";
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     InfiniteScroll: { props: ["data"], template: "<div class='infinite' :data-prop='data'><slot /></div>" },
 }));
 

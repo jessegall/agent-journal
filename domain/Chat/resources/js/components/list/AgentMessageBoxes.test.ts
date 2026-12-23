@@ -48,7 +48,9 @@ describe("AgentMessageBoxes", () => {
     });
 
     it("keeps each box to one line from four on", () => {
-        const boxes = mount(AgentMessageBoxes, { props: { entries: ["1", "2", "3", "4"].map((id) => box(id)) } });
+        const boxes = mount(AgentMessageBoxes, {
+            props: { entries: ["1", "2", "3", "4"].map((id) => box(id)), states: [] },
+        });
 
         expect(boxes.findAll("[data-agent-message-before]")).toHaveLength(0);
         expect(boxes.get("[data-agent-message-text]").classes()).toContain("line-clamp-1");

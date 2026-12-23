@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { h } from "vue";
 import type { ListPageItemData, ListResultsData, ListSectionData } from "@/generated/types/core";
 import { listPageLayout } from "@shared/testing/listPage";
 
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
 }));
 
 vi.mock("@shared/reducedMotion", () => ({ prefersReducedMotion: () => true }));

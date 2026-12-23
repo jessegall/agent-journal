@@ -78,7 +78,6 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagentOverview.work', self::RECORDED_WORK)
             ->has('subagentOverview.activity', 2)
             ->where('subagentOverview.activity.1.words', trans_choice('chat.pages.subagents.did.read', 1, ['name' => 'notes.txt']))
-            ->where('subagentOverview.activity.1.command', null)
             ->has('subagentOverview.records', 0)
             ->has('subagentOverview.log', 0)
             ->missing('subagentFiles'));
@@ -221,8 +220,8 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagentActivity.1.words', 'Search the routes')
             ->where('subagentActivity.1.isRawCommand', false)
             ->where('subagentActivity.1.failure', null)
-            ->where('subagentActivity.1.command.output', null)
-            ->where('subagentActivity.1.command.isOutputLeftOut', true)
+            ->where('subagentActivity.1.opensToCall', true)
+            ->missing('subagentActivity.1.command')
             ->missing('subagentCalls'));
 
         $terminal = $this->open($chatId, $child, 'chats.subagents.terminal');
@@ -243,7 +242,8 @@ final class ChatSubagentPageTest extends EngineTestCase
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->has('subagentCalls', 1)
             ->where('subagentCalls.0.key', $address['call'])
-            ->where('subagentCalls.0.printed', 'ten'));
+            ->where('subagentCalls.0.command.text', 'grep x')
+            ->where('subagentCalls.0.command.output', 'ten'));
     }
 
     public function test_a_journal_tool_opens_to_what_it_was_given_and_answered(): void
@@ -261,7 +261,6 @@ final class ChatSubagentPageTest extends EngineTestCase
         $activity = $this->open($chatId, $child, 'chats.subagents.activity');
         $activity->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentActivity.0.opensToCall', true)
-            ->where('subagentActivity.0.command', null)
             ->missing('subagentActivity.0.input')
             ->missing('subagentCalls'));
 
@@ -271,11 +270,40 @@ final class ChatSubagentPageTest extends EngineTestCase
             'call' => $activity->inertiaProps('subagentActivity.0.key'),
         ];
         $page = $activity->viewData('page');
-        $reload = new ReloadRequest(route('chats.subagents.activity', $address), $page['component'], $page['version'], only: 'subagentCalls');
+        $href = route('chats.subagents.activity', $address);
+        $reload = new ReloadRequest($href, $page['component'], $page['version'], only: 'subagentCalls');
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->has('subagentCalls', 1)
             ->where('subagentCalls.0.input', json_encode($input, JSON_PRETTY_PRINT))
             ->where('subagentCalls.0.output', static fn (string $text): bool => str_contains($text, 'Read the routes')));
+    }
+
+    public function test_a_long_command_comes_short_with_its_line_and_whole_once_the_line_opens(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId, $chatId] = $this->familyInChat();
+
+        $runId = $this->startChatRun($child, $inboxId);
+        $command = 'php vendor/bin/phpunit '.str_repeat('tests/Http/ListPageTest.php ', 40);
+
+        $this->runCommand($runId, $command, '');
+
+        $activity = $this->open($chatId, $child, 'chats.subagents.activity');
+        $line = $activity->inertiaProps('subagentActivity.0');
+
+        $this->assertStringStartsWith(Str::before($line['words'], '…'), $command);
+        $this->assertLessThan(Str::length($command) / 4, Str::length($line['words']));
+
+        $address = [
+            'inbox' => $chatId,
+            'record' => $child->id,
+            'call' => $line['key'],
+        ];
+        $page = $activity->viewData('page');
+        $href = route('chats.subagents.activity', $address);
+        $reload = new ReloadRequest($href, $page['component'], $page['version'], only: 'subagentCalls');
+        $reload()->assertInertia(fn (AssertableInertia $page) => $page->where('subagentCalls.0.command.text', $command));
     }
 
     public function test_a_tool_of_which_nothing_is_kept_does_not_open(): void

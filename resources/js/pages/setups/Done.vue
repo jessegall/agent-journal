@@ -9,7 +9,7 @@ import type { DoneSetupPage } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<DoneSetupPage>>();
+const props = defineProps<DoneSetupPage>();
 </script>
 
 <template>

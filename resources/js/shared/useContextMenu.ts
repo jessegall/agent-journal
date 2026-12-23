@@ -11,7 +11,7 @@ import {
     type ComputedRef,
     type InjectionKey,
 } from "vue";
-import type { MenuData, MenuGroupData, MenuItemData, MenuReplyData, ShellData } from "@/generated/types/core";
+import type { MenuData, MenuGroupData, MenuItemData, MenuReplyData } from "@/generated/types/core";
 import {
     executorsFor,
     MenuBinding,
@@ -175,13 +175,13 @@ function withPageAddress(values: Record<string, string>, pageAddress: string): R
  * A reply to an earlier opening, or of another subject, is never taken.
  */
 export function createMenuHost() {
-    const page = usePage<{ shell?: ShellData; menuReply?: MenuReplyData }>();
+    const page = usePage();
     const bindings = new Map<string, ComputedRef<MenuBindingInput>>();
     const opened = shallowRef<OpenMenu | null>(null);
     const status = ref<ContextMenuStatus>("loading");
     const menu = shallowRef<MenuData | null>(null);
     const chosenTarget = shallowRef<MenuTarget | null>(null);
-    const executors = computed(() => executorsFor(page.props.shell?.menuOwners ?? []));
+    const executors = computed(() => executorsFor(page.props.shell.menuOwners));
     let openings = 0;
 
     function attach(mark: string, binding: ComputedRef<MenuBindingInput>): void {
@@ -283,7 +283,7 @@ export function createMenuHost() {
             ...held,
             groups: [
                 ...held.groups.filter(isNotDeleteGroup),
-                pageSubmenuOf(reply.menu, page.props.shell?.menu.openPage ?? ""),
+                pageSubmenuOf(reply.menu, page.props.shell.menu.openPage),
                 ...held.groups.filter(isDeleteGroup),
             ],
             forms: [...held.forms, ...reply.menu.forms],
@@ -357,9 +357,7 @@ export function createMenuHost() {
 
     /** Shows that a chosen action could not run. */
     function showActionError(): void {
-        const text = page.props.shell?.menu.failed;
-
-        if (text !== undefined) showToast(text, "danger");
+        showToast(page.props.shell.menu.failed, "danger");
     }
 
     return {

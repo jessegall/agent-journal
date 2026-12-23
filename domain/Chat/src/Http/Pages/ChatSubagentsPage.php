@@ -6,10 +6,10 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\PanelListData;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
-use Domain\Chat\Data\ChatSubagentsData;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Inertia\LiveProp;
@@ -31,7 +31,7 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
      * One page of the subagents started in the chat, the newest first.
      */
     #[Computed]
-    public LiveProp|ChatSubagentsData $items {
+    public LiveProp|PanelListData $items {
         get => DataResolver::liveReadOf($this->subagentItems->resolve(...), $this->subagentSignals->all());
     }
 

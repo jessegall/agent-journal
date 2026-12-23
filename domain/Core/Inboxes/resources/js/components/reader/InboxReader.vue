@@ -12,7 +12,7 @@ import type { InboxShowPage } from "@generated/types/inboxes";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<Required<InboxShowPage>, "reader" | "members" | "messages">>();
+defineProps<Pick<InboxShowPage, "reader" | "members" | "messages">>();
 </script>
 
 <template>

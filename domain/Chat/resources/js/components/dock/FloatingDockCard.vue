@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { ref, useTemplateRef } from "vue";
 import IconButton from "@components/button/IconButton.vue";
 import CollapsibleRecordCard from "../display/CollapsibleRecordCard.vue";
 import Select from "@components/form/Select.vue";
@@ -8,7 +8,6 @@ import type { WindowPosition } from "@components/layout/FloatingWindow.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { translate } from "@shared/translate";
-import { useDockCardOpen } from "../../composables/useDockFolds";
 import type { DockItemData } from "@generated/types/chat";
 
 /**
@@ -37,10 +36,9 @@ const RESIZE_LABEL = translate("chat.frontend.dock.resize");
 // ----------[ State ]----------
 
 const window = useTemplateRef<InstanceType<typeof FloatingWindow>>("window");
+const isOpen = ref(true);
 
 // ----------[ Composables ]----------
-
-const isOpen = useDockCardOpen(() => props.item.key);
 
 const windowTarget = useMenuTarget(() => ({
     key: "chat.floating-card",

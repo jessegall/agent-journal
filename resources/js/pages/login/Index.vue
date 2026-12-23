@@ -17,7 +17,7 @@ import type { LoginPage } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<LoginPage>>();
+const props = defineProps<LoginPage>();
 
 const NOTE_FLASH_KEY = "signInNote";
 const TRIES_FIELD = "tries";

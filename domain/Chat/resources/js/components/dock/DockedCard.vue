@@ -13,9 +13,9 @@ import { dockedCard } from "../../menuActions";
 import { waitsForViewer } from "./dockCards";
 
 /**
- * A card docked above the message box: its record's card, folded as this browser left it, with its menu and Close, and a
- * pin while it is kept there. It opens when its record starts to wait for the viewer and folds once that is over; a card
- * that starts folded is folded each time it is shown.
+ * A card docked above the message box: its record's card, collapsed until the viewer opens it, with its menu and Close,
+ * and a pin while it is kept there. It folds once its record waited for the viewer and that is over; a card that starts
+ * folded is folded each time it is shown. One with a place in the chat closes from its menu.
  */
 
 // ----------[ Setup ]----------
@@ -49,7 +49,9 @@ const isPinned = computed(() => props.item.isPinned !== isAsked(props.item.pin))
 
 watch(
     () => waitsForViewer(props.item),
-    (isWaiting) => (IS_OPEN.value = isWaiting),
+    (isWaiting) => {
+        if (!isWaiting) IS_OPEN.value = false;
+    },
 );
 
 watch(IS_OPEN, tellOpened);
@@ -80,7 +82,14 @@ function tellOpened(isOpened: boolean): void {
                     square
                     data-dock-card-menu
                 />
-                <PageActionIconButton class="@max-[480px]:hidden" :action="item.close" icon="close" data-dock-close />
+                <template v-if="!item.place">
+                    <PageActionIconButton
+                        class="@max-[480px]:hidden"
+                        :action="item.close"
+                        icon="close"
+                        data-dock-close
+                    />
+                </template>
             </template>
         </CollapsibleRecordCard>
     </div>

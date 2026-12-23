@@ -50,6 +50,7 @@ use Domain\Tasks\Http\Extensions\ProjectTasksPart;
 use Domain\Tasks\Http\Extensions\TaskPlaceReaderExtension;
 use Domain\Tasks\Http\Menus\AgentTasksMenuExtension;
 use Domain\Tasks\Http\Menus\ProjectTasksMenuExtension;
+use Domain\Tasks\Http\Menus\TaskPriorityMenu;
 use Domain\Tasks\Http\Menus\TaskReferenceMenuExtension;
 use Domain\Tasks\Http\Pages\ActorTasksPage;
 use Domain\Tasks\Http\Pages\ChatTaskPage;
@@ -141,6 +142,7 @@ use Override;
         ProjectTasksMenuExtension::class,
         ProjectTasksPart::class,
         TaskPlaceReaderExtension::class,
+        TaskPriorityMenu::class,
         TaskReferenceMenuExtension::class,
     ],
 )]

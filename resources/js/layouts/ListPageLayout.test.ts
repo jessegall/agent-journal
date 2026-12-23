@@ -2,6 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { nextTick } from "vue";
 import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { hosted } from "@shared/testing/pageActionHost";
 import type { CreationFormData, ListLandingData, ListPageItemData, PageActionData } from "@/generated/types/core";
 import { listPageLayout } from "@shared/testing/listPage";
@@ -15,7 +16,7 @@ vi.mock("@inertiajs/vue3", () => ({
     useForm: (data: Record<string, string>) => ({ ...data, errors: {}, processing: false, post: () => undefined }),
     setLayoutProps: () => undefined,
     useProp: () => ({ value: { value: null } }),
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     Link: { props: ["href", "only"], template: "<a :href='href' :data-only='(only ?? []).join()'><slot /></a>" },
     router: {
         get: (url: string, _data: unknown, options: { only?: string[] }) => {

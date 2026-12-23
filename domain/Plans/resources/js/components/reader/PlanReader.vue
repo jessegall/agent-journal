@@ -10,7 +10,7 @@ import type { PlanShowPage } from "@generated/types/plans";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<Required<PlanShowPage>, "reader" | "phases">>();
+defineProps<Pick<PlanShowPage, "reader" | "phases">>();
 
 defineOptions({
     inheritAttrs: false,

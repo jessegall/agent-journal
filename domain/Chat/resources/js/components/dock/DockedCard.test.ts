@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import type { DockItemData } from "@generated/types/chat";
 import { hosted } from "@shared/testing/pageActionHost";
 
@@ -9,7 +10,7 @@ const visit = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     useProp: () => ({ value: { value: null } }),
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     router: { visit: (...visited: unknown[]) => visit(...visited), on: () => () => undefined, reload: () => undefined },
 }));
 
@@ -67,20 +68,21 @@ describe("DockedCard", () => {
         expect(visit.mock.calls[0][0]).toBe("/actions/Close");
     });
 
-    it("folds once the viewer answered, and opens when its record waits for them", async () => {
+    it("stays collapsed when its record waits for the viewer, and folds once they answered", async () => {
         const waiting = item("2");
         const value = { text: "Waits", elapsedMs: null, isCounting: false, phrase: null, tone: "waiting" as const };
         const shown = mount(hosted(DockedCard), { props: { item: { ...waiting, card: { ...waiting.card, value } } } });
         const isOpen = (): string | undefined => shown.get("[data-record-card-toggle]").attributes("aria-expanded");
+
+        expect(isOpen()).toBe("false");
+        expect(shown.text()).toContain("Waits");
+
+        await shown.get("[data-record-card-toggle]").trigger("click");
 
         expect(isOpen()).toBe("true");
 
         await shown.setProps({ item: { ...waiting, card: { ...waiting.card, status: "ended" as const } } });
 
         expect(isOpen()).toBe("false");
-
-        await shown.setProps({ item: { ...waiting, card: { ...waiting.card, value } } });
-
-        expect(isOpen()).toBe("true");
     });
 });

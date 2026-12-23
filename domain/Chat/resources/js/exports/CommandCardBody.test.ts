@@ -1,8 +1,14 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import type { CommandCardData } from "@generated/types/chat";
 import CommandCardBody from "./CommandCardBody.vue";
+
+vi.mock("@inertiajs/vue3", async (load) => ({
+    ...(await load<object>()),
+    usePage: () => ({ props: { shell } }),
+}));
 
 const card = {
     label: "Command",

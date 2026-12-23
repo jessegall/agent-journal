@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { computed, defineComponent, h, ref } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { provideRecordPageVisit, type RecordPageVisit } from "@shared/recordPageVisit";
 import { translate } from "@shared/translate";
 import type { ReloadOptions } from "@inertiajs/core";
@@ -9,17 +10,19 @@ import type {
     ChatEditedFileData,
     ChatFileEditData,
     ChatSubagentData,
+    ChatTerminalLineData,
     SubagentActivityData,
     SubagentOverviewData,
 } from "@generated/types/chat";
 import type { ChildScreenTabData, PanelItemData } from "@/generated/types/core";
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {}, url: "/chats/1/subagents/2" }),
+    usePage: () => ({ props: { shell }, url: "/chats/1/subagents/2" }),
     router: {
         reload: (options: ReloadOptions) => {
             const fileEditDetails = [{ path: "domain/Chat/x.vue", editKey: EDIT.key, edits: [EDIT] }];
-            const page = { props: { fileEditDetails } };
+            const subagentCalls = [{ key: "2", input: "{}", output: null, command: WHOLE_COMMAND, refusal: null }];
+            const page = { props: { fileEditDetails, subagentCalls } };
             options.onSuccess?.(page as unknown as Parameters<NonNullable<ReloadOptions["onSuccess"]>>[0]);
             options.onFinish?.({} as Parameters<NonNullable<ReloadOptions["onFinish"]>>[0]);
         },
@@ -37,19 +40,20 @@ const COMMAND: SubagentActivityData = {
     words: "Counts the routes",
     isRawCommand: false,
     names: [],
-    command: {
-        key: "2",
-        prompt: "$",
-        text: "grep -c Route routes.php",
-        output: "42",
-        refusal: null,
-        contextMenu: null,
-        isOutputLeftOut: false,
-    },
-    opensToCall: false,
+    opensToCall: true,
     failure: null,
     startedAt: "2026-12-21T10:00:00Z",
     finishedAt: "2026-12-21T10:00:05Z",
+};
+
+const WHOLE_COMMAND: ChatTerminalLineData = {
+    key: "2",
+    prompt: "$",
+    text: "grep -c Route routes.php",
+    output: "42",
+    refusal: null,
+    contextMenu: null,
+    isOutputLeftOut: false,
 };
 
 const FILES: SubagentActivityData = {
@@ -58,7 +62,7 @@ const FILES: SubagentActivityData = {
     icon: "book",
     words: "Read 2 files",
     names: ["routes/web.php", "routes/api.php"],
-    command: null,
+    opensToCall: false,
 };
 
 const EDIT: ChatFileEditData = {
@@ -121,7 +125,7 @@ const TABS: ChildScreenTabData[] = (["overview", "chat", "activity", "files", "t
 const TAB_DATA = {
     activity: [COMMAND, FILES],
     files: CHANGED,
-    commands: COMMAND.command === null ? [] : [COMMAND.command],
+    commands: [WHOLE_COMMAND],
 };
 
 function draw(
@@ -236,7 +240,7 @@ it("folds the finished tasks behind their number", async () => {
     expect(records.findAll("[data-panel-item]")).toHaveLength(2);
 });
 
-it("opens a command to what it printed and several files to their names", async () => {
+it("opens a command to the whole of it with what it printed, and several files to their names", async () => {
     const lines = draw({}, "activity").findAll("[data-subagent-activity-line]");
 
     expect(lines[0].text()).not.toContain("grep");

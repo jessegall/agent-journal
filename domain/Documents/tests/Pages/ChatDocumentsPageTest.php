@@ -36,10 +36,10 @@ final class ChatDocumentsPageTest extends EngineTestCase
 
         $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatDocumentsPage::class)->key)
-            ->has('items', 1)
-            ->where('items.0.href', $panelAddress)
-            ->where('items.0.group', null)
-            ->has('items.0.number')
+            ->has('items.items', 1)
+            ->where('items.items.0.href', $panelAddress)
+            ->where('items.items.0.group', null)
+            ->has('items.items.0.number')
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
     }
@@ -49,7 +49,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
 
         $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items', 0));
+            ->has('items.items', 0));
     }
 
     public function test_the_tab_keeps_a_document_whose_card_was_closed(): void
@@ -59,7 +59,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
         $this->domain(ChatApi::class)->undock(RecordReference::to(Document::class, $recordId));
 
         $this->get(route('chats.documents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items', 1)
+            ->has('items.items', 1)
             ->where('dock.items', []));
     }
 
@@ -82,7 +82,7 @@ final class ChatDocumentsPageTest extends EngineTestCase
 
         $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($chatId, $message));
 
-        $items = $this->get(route('chats.documents', ['inbox' => $chatId]))->inertiaProps('items');
+        $items = $this->get(route('chats.documents', ['inbox' => $chatId]))->inertiaProps('items.items');
 
         $this->assertEqualsCanonicalizing([$read->id, $mentioned->id, $written->id], array_column($items, 'key'));
     }

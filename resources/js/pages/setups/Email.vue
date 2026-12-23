@@ -10,7 +10,7 @@ import type { EmailSetupPage } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<EmailSetupPage>>();
+const props = defineProps<EmailSetupPage>();
 
 // ----------[ Composables ]----------
 

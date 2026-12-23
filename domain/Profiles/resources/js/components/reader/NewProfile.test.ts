@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount, type VueWrapper } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import type { NewProfileData } from "@generated/types/profiles";
 
 type Visit = { onError: (errors: Record<string, string>) => void };
@@ -19,7 +20,7 @@ vi.mock("@inertiajs/vue3", async () => {
                     h("a", { href: props.href }, slots.default?.()),
         }),
         router: { post: vi.fn(), on: () => () => undefined },
-        usePage: () => ({ props: {}, url: "/profiles/new" }),
+        usePage: () => ({ props: { shell }, url: "/profiles/new" }),
         useForm: (start: Record<string, unknown>) => {
             const form = reactive({
                 ...start,

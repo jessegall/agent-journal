@@ -12,7 +12,7 @@ import type { BackupCodesSetupPage } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<BackupCodesSetupPage>>();
+const props = defineProps<BackupCodesSetupPage>();
 
 // ----------[ Methods ]----------
 

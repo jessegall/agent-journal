@@ -39,6 +39,7 @@ class RecordCardData extends JournalData implements Contextual
      * @param  RecordCardValueData|Optional  $value
      * @param  Option<IconStatus>  $iconStatus
      * @param  Option<PageActionData>  $action  what the viewer can do on the card's line, such as Stop
+     * @param  bool|Optional  $standsInChat  whether it is a bar in a chat, which docks only off the screen
      */
     public function __construct(
         public readonly string $label,
@@ -52,6 +53,7 @@ class RecordCardData extends JournalData implements Contextual
         public readonly RecordCardValueData|Optional $value = new Optional(),
         public readonly Option $iconStatus = new None(),
         public readonly Option $action = new None(),
+        public readonly bool|Optional $standsInChat = new Optional(),
     ) {}
 
     /**

@@ -11,16 +11,12 @@ declare module "vite/client" {
     }
 }
 
-import type { AppContextData, InstallationData, ViewerData } from "@/generated/types/core";
+import type { AppContextData } from "@/generated/types/core";
 
 declare module "@inertiajs/core" {
     export interface InertiaConfig {
-        // The generator prints a lazy field as optional, while the server sends the installation on every full visit
-        // and the viewer on every response, and a partial reload keeps them.
-        sharedPageProps: AppContextData & {
-            installation: InstallationData;
-            viewer: ViewerData;
-        };
+        // Every signed-in page has them; the login and the setup come before anyone signed in and read none.
+        sharedPageProps: AppContextData;
         // What a page action flashes with its redirect back: a notice the toast region shows, and any value a form
         // reads from its own answer, such as the id of what it made.
         flashDataType: { notice?: string; refusal_code?: string; [key: string]: unknown };

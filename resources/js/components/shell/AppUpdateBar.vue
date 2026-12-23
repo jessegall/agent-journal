@@ -6,7 +6,6 @@ import NoticeBar from "@components/feedback/NoticeBar.vue";
 import UpdateBar from "@components/feedback/UpdateBar.vue";
 import { versionReloader } from "@/framework/versionReloader";
 import { translate } from "@shared/translate";
-import type { UpdateBarData } from "@/generated/types/core";
 
 /**
  * The update the journal works on, above every page: it reads the update again while it runs, through the restart that
@@ -20,12 +19,12 @@ const POLL_INTERVAL = 2000;
 
 // ----------[ Composables ]----------
 
-const page = usePage<{ updateBar?: UpdateBarData | null }>();
+const page = usePage();
 const barPoll = usePoll(POLL_INTERVAL, { only: ["updateBar"] }, { autoStart: false, background: "pause" });
 
 // ----------[ Computed ]----------
 
-const bar = computed(() => page.props.updateBar ?? null);
+const bar = computed(() => page.props.updateBar);
 // The headline names the version, and this bar stays for as long as its page is not loaded anew.
 const HEADLINE_AT_LOAD = bar.value?.headline;
 const isPageOlder = computed(() => bar.value?.headline !== HEADLINE_AT_LOAD);

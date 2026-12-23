@@ -11,7 +11,7 @@ import AgentMessageBox from "./AgentMessageBox.vue";
 
 const props = defineProps<{
     entries: ChatEntryData[];
-    states?: AgentMessageStateData[];
+    states: AgentMessageStateData[];
 }>();
 
 const COMPACT_FROM = 4;
@@ -21,7 +21,7 @@ const COMPACT_FROM = 4;
 function stateOf(entry: ChatEntryData): AgentMessageStateData | undefined {
     const box = entry.agentMessage;
 
-    return box?.isLast ? props.states?.find((state) => state.inboxId === box.inboxId) : undefined;
+    return box?.isLast ? props.states.find((state) => state.inboxId === box.inboxId) : undefined;
 }
 </script>
 

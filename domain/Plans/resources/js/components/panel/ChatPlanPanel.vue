@@ -8,7 +8,7 @@ import type { ChatPlanPage } from "@generated/types/plans";
 
 // ----------[ Setup ]----------
 
-defineProps<Partial<Pick<ChatPlanPage, "record" | "phases">>>();
+defineProps<Pick<ChatPlanPage, "record" | "phases">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -16,5 +16,5 @@ defineOptions({
 </script>
 
 <template>
-    <template v-if="record && phases"><PlanReader :reader="record" :phases="phases" /></template>
+    <PlanReader :reader="record" :phases="phases" />
 </template>

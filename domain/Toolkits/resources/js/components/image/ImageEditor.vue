@@ -24,7 +24,7 @@ import ImageToolkitBlock from "./ImageToolkitBlock.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<Required<ImageShowPage>, "image">>();
+const props = defineProps<Pick<ImageShowPage, "image">>();
 
 defineOptions({
     inheritAttrs: false,

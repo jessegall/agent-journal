@@ -2,7 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
-import type { SubagentCallData } from "@generated/types/chat";
+import type { ChatTerminalLineData, SubagentCallData } from "@generated/types/chat";
 
 interface Reload {
     data: { call: string };
@@ -19,17 +19,28 @@ vi.mock("@inertiajs/vue3", async (importOriginal) => ({
 }));
 
 const { default: SubagentCallDetail } = await import("./SubagentCallDetail.vue");
+const { menuHosted } = await import("@shared/testing/pageActionHost");
 
 const CALL: SubagentCallData = {
     key: "c1",
     input: '{"task":"T-1"}',
     output: '{"title":"Read the routes"}',
-    printed: null,
+    command: null,
     refusal: null,
 };
 
+const COMMAND: ChatTerminalLineData = {
+    key: "c1",
+    prompt: "$",
+    text: "ls",
+    output: null,
+    refusal: null,
+    contextMenu: null,
+    isOutputLeftOut: false,
+};
+
 async function opened(calls: SubagentCallData[]) {
-    const view = mount(SubagentCallDetail, { props: { callKey: "c1" } });
+    const view = mount(menuHosted(SubagentCallDetail), { props: { callKey: "c1" } });
     const options = reload.mock.lastCall![0];
 
     options.onSuccess({ props: { subagentCalls: calls } });
@@ -48,6 +59,18 @@ describe("SubagentCallDetail", () => {
         expect(reload.mock.lastCall![0].data).toEqual({ call: "c1" });
         expect(view.text()).toContain("T-1");
         expect(view.text()).toContain("Read the routes");
+    });
+
+    it("shows the whole command with what it printed, and closes when that is pressed", async () => {
+        const command = { ...COMMAND, text: "ls -la src", output: "A.php" };
+        const view = await opened([{ ...CALL, input: "{}", output: null, command }]);
+
+        expect(view.get("[data-chat-terminal-text]").text()).toBe("ls -la src");
+        expect(view.get("[data-chat-terminal-output]").text()).toBe("A.php");
+
+        await view.get("[data-chat-terminal-line] button").trigger("click");
+
+        expect(view.findComponent(SubagentCallDetail).emitted("close")).toHaveLength(1);
     });
 
     it("shows why a tool was refused, and that it answered nothing", async () => {

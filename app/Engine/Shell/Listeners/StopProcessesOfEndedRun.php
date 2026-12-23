@@ -48,18 +48,13 @@ final readonly class StopProcessesOfEndedRun
     }
 
     /**
-     * The background work that ends with the run: none while a subagent goes on in a next run, and of one on the user's
-     * own machine also what its earlier turns left.
+     * The background work that ends with the run, of a subagent on the user's own machine also what its earlier runs left.
      *
      * @return Collection<int, Process>
      */
     private function endedProcessesOf(DriverRunEnded $ended): Collection
     {
         $run = DriverRun::query()->findOrFail($ended->runId);
-
-        if ($run->goesOnInNextRun()) {
-            return new Collection();
-        }
 
         $pending = Process::query()->pendingInBackground()->oldest('status');
 

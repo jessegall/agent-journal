@@ -107,7 +107,7 @@ final readonly class RefactorToolValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Keep each refactoring tool and step on the framework: see .ai/guidelines/rules-and-tools.md.';
+        return 'Keep each refactoring tool and step on the framework: see section 14 of .ai/guidelines/developing-the-journal.md.';
     }
 
     /**

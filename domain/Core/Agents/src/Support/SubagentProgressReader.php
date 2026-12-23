@@ -174,8 +174,8 @@ final readonly class SubagentProgressReader
         }
 
         if ($run->isDefined()) {
-            // Between two turns, as when what it waited for just ended, it is at work: its next run is on its way.
-            if ($run->get()->goesOnInNextRun()) {
+            // Between two turns, as when what it waited for just ended, it is at work: its next turn is on its way.
+            if ($run->get()->isBetweenTurns()) {
                 return SubagentStatus::Running;
             }
 

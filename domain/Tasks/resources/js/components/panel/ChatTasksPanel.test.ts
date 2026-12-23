@@ -28,8 +28,10 @@ const currentTask: CurrentTaskData = {
 const panel = { emptyNotice: { icon: "todos", title: "None", text: "" }, endedNotice: null } as never;
 
 function draw(items: string[], task: CurrentTaskData | null) {
+    const listed = items.map((key) => ({ key }) as PanelItemData);
+
     return mount(ChatTasksPanel, {
-        props: { panel, items: items.map((key) => ({ key }) as PanelItemData), currentTask: task },
+        props: { panel, items: { items: listed, olderCounts: {}, pager: null }, currentTask: task },
         global: {
             stubs: {
                 PanelList: {

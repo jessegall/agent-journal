@@ -1,13 +1,14 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { defineComponent, nextTick } from "vue";
 import type { PagePanelData } from "@/generated/types/core";
 
 const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {}, url: "/pages/1" }),
+    usePage: () => ({ props: { shell }, url: "/pages/1" }),
     router: { visit: (...visited: unknown[]) => visit(...visited), on: () => () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
@@ -102,6 +103,9 @@ describe("PagePanelLayout", () => {
 
         expect(view.findAll("[data-page-panel] header [data-panel-menu]")).toHaveLength(1);
         expect(header.lastElementChild?.hasAttribute("data-panel-close")).toBe(true);
+        expect(header.lastElementChild?.previousElementSibling?.querySelector("button")).toBe(
+            view.get("[data-panel-menu] button").element,
+        );
 
         await view.get("[data-panel-menu] button").trigger("click");
 

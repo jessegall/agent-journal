@@ -10,9 +10,9 @@ import type { InstallationData, NavigationData, SystemData, ViewerData } from "@
 export type AppContext = {
     installation: ComputedRef<InstallationData>;
     viewer: ComputedRef<ViewerData>;
-    navigation: ComputedRef<NavigationData | undefined>;
-    navigationCurrent: ComputedRef<string[] | undefined>;
-    system: ComputedRef<SystemData | undefined>;
+    navigation: ComputedRef<NavigationData>;
+    navigationCurrent: ComputedRef<string[]>;
+    system: ComputedRef<SystemData>;
 };
 
 export function useAppContext(): AppContext {

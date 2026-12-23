@@ -13,4 +13,23 @@ return [
      * so they load once.
      */
     'agents' => ['claude_code' => ['guidelines_path' => 'AGENTS.md']],
+
+    /*
+     * The journal has one guideline, "Developing the Journal". What Boost would add says the same again or says it
+     * differently, so only the parts on Octane and Wayfinder stay.
+     */
+    'guidelines' => [
+        'exclude' => [
+            'foundation',
+            'boost',
+            'php',
+            'deployments',
+            'tests',
+            'laravel/core',
+            'pint/core',
+            'phpunit/core',
+            'inertia-laravel/core',
+            'inertia-vue/core',
+        ],
+    ],
 ];

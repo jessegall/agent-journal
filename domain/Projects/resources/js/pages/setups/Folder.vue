@@ -9,10 +9,7 @@ import type { FolderSetupPage } from "@generated/types/projects";
 
 // ----------[ Setup ]----------
 
-defineProps<
-    Required<Omit<FolderSetupPage, "folderListing" | "folderMatches">> &
-        Pick<FolderSetupPage, "folderListing" | "folderMatches">
->();
+defineProps<FolderSetupPage>();
 </script>
 
 <template>

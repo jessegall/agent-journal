@@ -38,8 +38,7 @@ defineOptions({
     inheritAttrs: false,
 });
 
-const PROPS =
-    defineProps<Pick<Required<ScriptCompilationPage>, "reader" | "vocabulary" | "script" | "compilation" | "panel">>();
+const PROPS = defineProps<Pick<ScriptCompilationPage, "reader" | "vocabulary" | "script" | "compilation" | "panel">>();
 
 const COMPILE_AFTER_MS = 600;
 

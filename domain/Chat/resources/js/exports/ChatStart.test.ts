@@ -2,6 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { expect, it, vi } from "vitest";
 import { reactive } from "vue";
+import { composer } from "../testing/composer";
 import ChatComposer from "../components/form/ChatComposer.vue";
 
 const post = vi.fn();
@@ -9,7 +10,7 @@ const post = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     router: {},
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { composer } }),
     useForm: (data: Record<string, unknown>) => reactive({ ...data, errors: {}, processing: false, post }),
 }));
 

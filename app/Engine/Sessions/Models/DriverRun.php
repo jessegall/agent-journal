@@ -582,26 +582,16 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether the run ended with its turn and the subagent goes on in a next run, such as when what it waits for is done;
-     * one that was stopped or broke off does not.
+     * Whether the subagent's turn ended and its next one follows, such as when what it waits for is done; one that was
+     * stopped or broke off does not go on.
      */
-    public function goesOnInNextRun(): bool
+    public function isBetweenTurns(): bool
     {
-        return $this->is_ended
-            && ! $this->is_stop_requested
+        return ! $this->is_stop_requested
             && $this->isTurnOnUserMachine()
             && $this->firstNewestHookCall()->filter(
                 static fn (DriverRunHookCall $call): bool => $call->event === HookType::SessionEnded->value,
             )->isDefined();
-    }
-
-    /**
-     * Whether a process of the run that waited for its place may still start: while the run is open, and between two turns
-     * of a subagent.
-     */
-    public function mayStartProcess(): bool
-    {
-        return ! $this->is_ended || $this->goesOnInNextRun();
     }
 
     /**

@@ -1,7 +1,13 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import FoldedText from "./FoldedText.vue";
+
+vi.mock("@inertiajs/vue3", async (load) => ({
+    ...(await load<object>()),
+    usePage: () => ({ props: { shell } }),
+}));
 
 it("shows a short text whole, without a button", () => {
     const view = mount(FoldedText, { props: { text: "Count the routes." } });

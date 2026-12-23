@@ -94,6 +94,106 @@ final class DevelopmentUpdaterScriptTest extends EngineTestCase
         $this->assertSame('install', $status['step']);
     }
 
+    public function test_a_checkout_of_its_own_moves_to_the_projects_newest_commit_and_not_to_what_is_not_committed(): void
+    {
+        [$first, $newest] = $this->projectWithACheckout();
+
+        File::put("{$this->folder}/project/app.txt", 'half done');
+        File::put("{$this->folder}/checkout/storage/installation/updates/request", "yes\n");
+
+        $this->assertTrue($this->roundOfCheckout()->successful());
+
+        $this->assertNotSame($first, $newest);
+        $this->assertSame($newest, trim(File::get("{$this->folder}/checkout/.installed-commit")));
+        $this->assertSame('new', File::get("{$this->folder}/checkout/app.txt"));
+    }
+
+    public function test_a_checkout_of_its_own_goes_back_when_the_migration_fails(): void
+    {
+        [$first, $newest] = $this->projectWithACheckout();
+
+        File::put("{$this->folder}/checkout/storage/installation/updates/request", "yes\n");
+
+        $this->assertTrue($this->roundOfCheckout(['MIGRATE_STATUS' => '1'])->successful());
+
+        $status = File::get("{$this->folder}/checkout/storage/installation/updates/status");
+
+        $this->assertSame($first, trim(File::get("{$this->folder}/checkout/.installed-commit")));
+        $this->assertSame('old', File::get("{$this->folder}/checkout/app.txt"));
+        $this->assertStringContainsString("newest={$newest}", $status);
+        $this->assertStringContainsString('result=failed', $status);
+    }
+
+    /**
+     * A project with two commits beside a checkout of its first, which runs the journal.
+     *
+     * @return array{string, string} the first commit and the newest
+     */
+    private function projectWithACheckout(): array
+    {
+        $project = "{$this->folder}/project";
+        $checkout = "{$this->folder}/checkout";
+
+        File::ensureDirectoryExists($project);
+
+        $this->git($project, 'init', '--quiet', '--initial-branch=version-6');
+
+        $first = $this->commitOf($project, 'old');
+
+        $this->git($this->folder, 'clone', '--quiet', $project, $checkout);
+
+        File::ensureDirectoryExists("{$checkout}/storage/installation/updates");
+        File::put("{$checkout}/.installed-commit", "{$first}\n");
+
+        return [$first, $this->commitOf($project, 'new')];
+    }
+
+    /**
+     * Commits the text in the project and gives the commit.
+     */
+    private function commitOf(string $project, string $text): string
+    {
+        File::put("{$project}/app.txt", $text);
+
+        $this->git($project, 'add', '--all');
+        $this->git($project, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', 'commit', '--quiet', '-m', $text);
+
+        return trim($this->git($project, 'rev-parse', 'HEAD'));
+    }
+
+    /**
+     * Runs Git in the folder and gives what it prints.
+     */
+    private function git(string $folder, string ...$arguments): string
+    {
+        return Process::path($folder)->run(['git', ...$arguments])->throw()->output();
+    }
+
+    /**
+     * Runs one round of the updater in the checkout that follows the project, with the real Git and PHP standing in.
+     *
+     * @param  array<string, string>  $environment
+     * @return ProcessResult
+     */
+    private function roundOfCheckout(array $environment = []): ProcessResult
+    {
+        $programs = "{$this->folder}/bin";
+
+        File::ensureDirectoryExists($programs);
+        File::copy(base_path('tests/Fixtures/Development/bin/php'), "{$programs}/php");
+        File::chmod("{$programs}/php", 0755);
+
+        return Process::path("{$this->folder}/checkout")
+            ->env([
+                'PATH' => $programs.':'.getenv('PATH'),
+                'UPDATER_ROUND' => 'once',
+                'JOURNAL_PROJECT_REPOSITORY' => "{$this->folder}/project/.git",
+                ...$environment,
+            ])
+            ->timeout(20)
+            ->run(['sh', base_path('.docker/dev/updater.sh')]);
+    }
+
     /**
      * Runs one round of the updater in the checkout, with PHP and Git standing in.
      *

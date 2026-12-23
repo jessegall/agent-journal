@@ -19,6 +19,7 @@ use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessAskedAbout;
@@ -50,6 +51,7 @@ use Override;
  * @property string $command
  * @property ClearableOption<string> $output
  * @property ProcessStatus $status
+ * @property ProcessType $type
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $name
@@ -107,6 +109,7 @@ final class Process extends RootModel
      */
     protected $attributes = [
         'status' => ProcessStatus::Running,
+        'type' => ProcessType::Command,
         'queue_order' => 0,
     ];
 
@@ -127,6 +130,7 @@ final class Process extends RootModel
     {
         return [
             'status' => ProcessStatus::class,
+            'type' => ProcessType::class,
             'started_at' => ClearableOption::class,
             'output' => ClearableOption::class,
             'name' => ClearableOption::class,
@@ -188,7 +192,7 @@ final class Process extends RootModel
 
         $process->saveIn($actor, $run);
 
-        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id));
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfSubagent()));
 
         return $process;
     }
@@ -240,7 +244,7 @@ final class Process extends RootModel
 
         $this->save();
 
-        $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id));
+        $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id, $this->isOfSubagent()));
     }
 
     /**
@@ -343,12 +347,12 @@ final class Process extends RootModel
     }
 
     /**
-     * Whether the terminal of the agent is open, or opens again with the next turn of a subagent.
+     * Whether the terminal of the agent is open, so its waiter can end programs there.
      */
     public function hasOpenTerminal(): bool
     {
         return DriverRun::query()->forActorId($this->actor_id)->newestFirst()->option()
-            ->filter(static fn (DriverRun $run): bool => $run->mayStartProcess())
+            ->filterNot(static fn (DriverRun $run): bool => $run->is_ended)
             ->isDefined();
     }
 
@@ -358,7 +362,7 @@ final class Process extends RootModel
      */
     public function isMovedByDriver(): bool
     {
-        return $this->name->isDefined() && $this->tool_call_id !== $this->id;
+        return $this->name->isDefined() && $this->queue_order === 0;
     }
 
     /**
@@ -405,6 +409,14 @@ final class Process extends RootModel
     public function isAnswered(): bool
     {
         return $this->asked_at->filter($this->isNamedSince(...))->isDefined();
+    }
+
+    /**
+     * Whether a native child of the agent started the process.
+     */
+    public function isOfSubagent(): bool
+    {
+        return $this->native_subagent_key->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -526,7 +538,7 @@ final class Process extends RootModel
                 $this->actor_id,
                 $this->run->subject,
                 $name,
-                $this->native_subagent_key->isDefined(),
+                $this->isOfSubagent(),
                 Option::fromValue($this->exit_code->getOrElse(null)),
                 $mayStillRun,
             ));
@@ -547,7 +559,9 @@ final class Process extends RootModel
 
         $this->save();
 
-        $this->raise(new ProcessCreated($this->id, $this->actor_id));
+        $isInBackground = $this->name->isDefined();
+
+        $this->raise(new ProcessCreated($this->id, $this->actor_id, $isInBackground, $this->isOfSubagent()));
     }
 
     // ----------[ Scopes ]----------
@@ -584,6 +598,7 @@ final class Process extends RootModel
             'name',
             'exit_code',
             'working_folder',
+            'type',
             'driver',
             'created_at',
             'updated_at',
@@ -592,15 +607,27 @@ final class Process extends RootModel
     }
 
     /**
-     * Limits the processes to the shell commands that drivers moved to the background and that still run there. One an
-     * agent started in the background has its own id in the place of a tool call.
+     * Limits the processes to the shell commands that drivers moved to the background and that still run there. They
+     * never waited in line.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function movedByDriver(Builder $query): void
     {
-        $query->runningInBackground()->whereColumn('tool_call_id', '!=', 'id');
+        $query->runningInBackground()->where('queue_order', 0);
+    }
+
+    /**
+     * Limits the processes to those an agent started with the tool for it, which wait in line, and not the shell commands
+     * its driver moved to the background.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startedByTool(Builder $query): void
+    {
+        $query->where('queue_order', '>', 0);
     }
 
     /**
@@ -669,7 +696,7 @@ final class Process extends RootModel
     protected function runningUnseenBy(Builder $query, string $actorId, array $liveIds, Carbon $before): void
     {
         $query->forActor($actorId)->runningInBackground()
-            ->whereColumn('tool_call_id', 'id')
+            ->startedByTool()
             ->whereNotIn('id', $liveIds)
             ->whereRaw('coalesce(started_at, created_at) <= ?', [$before]);
     }

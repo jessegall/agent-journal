@@ -1,9 +1,15 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import ChatActivityPanel from "./ChatActivityPanel.vue";
 import { choosePanelView, panelHosted } from "@shared/testing/panelHost";
 import type { ChatActivityData, ChatLayoutData, ChatPanelData } from "@generated/types/chat";
+
+vi.mock("@inertiajs/vue3", async (load) => ({
+    ...(await load<object>()),
+    usePage: () => ({ props: { shell } }),
+}));
 
 const panel: ChatPanelData = {
     key: "terminal",

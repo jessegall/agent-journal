@@ -35,6 +35,8 @@ function draw(entry: ChatEntryData) {
         props: {
             turn: { entry, marks: [entry], showsName: false, showsReplyTo: true, isNewest: false },
             conversation: conversation as never,
+            agentMessageStates: [],
+            subagentStates: [],
             openMark: null,
         },
         global: { stubs: { SwitchCase: false, ChatBoundary: false, IconText: false } },

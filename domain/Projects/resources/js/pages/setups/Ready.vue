@@ -9,7 +9,7 @@ import type { ReadySetupPage } from "@generated/types/projects";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<ReadySetupPage>>();
+const props = defineProps<ReadySetupPage>();
 
 // ----------[ Methods ]----------
 

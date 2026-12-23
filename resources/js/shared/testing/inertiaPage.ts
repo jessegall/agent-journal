@@ -1,12 +1,13 @@
 import { reactive } from "vue";
 import { vi } from "vitest";
 import type { ReloadOptions } from "@inertiajs/core";
+import { shell } from "@shared/testing/shellTesting";
 
 /** The page a component under test stands on; a test fills in the props it reads. */
 export const testPage = reactive({
     component: "test/Page",
     url: "/",
-    props: { errors: {} } as Record<string, unknown>,
+    props: { errors: {}, shell } as Record<string, unknown>,
     flash: {} as Record<string, unknown>,
 });
 
@@ -46,7 +47,7 @@ export async function standInInertia(changes: object = {}): Promise<object> {
  */
 export function resetInertiaPage(): void {
     testPage.url = "/";
-    testPage.props = { errors: {} };
+    testPage.props = { errors: {}, shell };
     testPage.flash = {};
     reloads.length = 0;
     visits.length = 0;

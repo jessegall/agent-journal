@@ -7,7 +7,8 @@ import type { HttpRequestConfig, ReloadOptions } from "@inertiajs/core";
  */
 export const CAUSE_HEADER = "Journal-Request-Cause";
 
-const AUTOMATIC = "automatic";
+/** What the header says of a request that no user made. */
+export const AUTOMATIC = "automatic";
 
 const PARTIAL_DATA_HEADER = "X-Inertia-Partial-Data";
 
@@ -76,7 +77,7 @@ export function markedIfLive(config: HttpRequestConfig): HttpRequestConfig {
 /**
  * The props a partial reload asks for; none for any other request.
  */
-function requestedNames(config: HttpRequestConfig): string[] {
+export function requestedNames(config: HttpRequestConfig): string[] {
     const names = String(config.headers?.[PARTIAL_DATA_HEADER] ?? "");
 
     return names.split(",").filter(Boolean);

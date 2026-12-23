@@ -21,9 +21,7 @@ import type { SettingSearchSectionData, SettingsPageLayout } from "@/generated/t
 
 // ----------[ Setup ]----------
 
-const props = defineProps<
-    Required<Omit<SettingsPageLayout, "searchSections">> & Partial<Pick<SettingsPageLayout, "searchSections">>
->();
+const props = defineProps<SettingsPageLayout>();
 
 defineOptions({
     inheritAttrs: false,

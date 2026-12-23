@@ -30,7 +30,7 @@ import ProfileTop from "./ProfileTop.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<Required<ProfileShowPage>, "reader" | "panel" | "profile">>();
+const props = defineProps<Pick<ProfileShowPage, "reader" | "panel" | "profile">>();
 
 defineOptions({
     inheritAttrs: false,

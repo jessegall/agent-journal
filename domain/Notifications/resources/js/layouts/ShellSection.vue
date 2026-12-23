@@ -27,12 +27,10 @@ const page = usePage<NotificationBellPropsData>();
 
 const bell = computed(() => page.props.notificationBell);
 const unread = computed(() => page.props.unreadNotifications);
-const recent = computed(() => page.props.recentNotificationItems ?? []);
+const recent = computed(() => page.props.recentNotificationItems);
 
 const label = computed(() => {
-    if (bell.value === undefined || unread.value === undefined || unread.value === 0) {
-        return bell.value?.label ?? "";
-    }
+    if (unread.value === 0) return bell.value.label;
 
     return `${bell.value.label}, ${unread.value} ${bell.value.unreadLabel}`;
 });
@@ -52,16 +50,14 @@ recent.value.forEach((item) => seenKeys.add(item.key));
 </script>
 
 <template>
-    <template v-if="bell">
-        <Popover v-model:open="isOpen" :label="bell.label" align="right" :width="400">
-            <template #trigger="{ toggle }">
-                <IconButton dense icon="bell" :label="label" haspopup="dialog" data-notification-bell @click="toggle">
-                    <template v-if="unread !== undefined" #badge>
-                        <CountBadge class="pointer-events-none absolute -top-1 -right-1" :count="unread" />
-                    </template>
-                </IconButton>
-            </template>
-            <NotificationList v-model:is-open="isOpen" :recent="recent" :bell="bell" />
-        </Popover>
-    </template>
+    <Popover v-model:open="isOpen" :label="bell.label" align="right" :width="400">
+        <template #trigger="{ toggle }">
+            <IconButton dense icon="bell" :label="label" haspopup="dialog" data-notification-bell @click="toggle">
+                <template #badge>
+                    <CountBadge class="pointer-events-none absolute -top-1 -right-1" :count="unread" />
+                </template>
+            </IconButton>
+        </template>
+        <NotificationList v-model:is-open="isOpen" :recent="recent" :bell="bell" />
+    </Popover>
 </template>

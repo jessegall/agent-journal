@@ -3,7 +3,8 @@
 Start every test, check, build, install, server and other long command with `processes_start`, so the user can watch it.
 Use your shell for quick reads such as `ls` and `git status`.
 
-- Give it a short name, such as “frontend test suite”, and the command without `&` or a filter on its output.
+- Give it a short name, such as “frontend test suite”, its type, and the command without `&` or a filter on its output.
+  The type is `test` for tests and checks, `build` for what makes files, and `command` for the rest.
 - Only a few run at once, counted over all agents. Yours waits its turn by itself: a queued one is no fault, so never
   start it twice or run it in your shell instead.
 - A shell command that takes long moves to the background and takes a place too. After 30 minutes you are asked whether

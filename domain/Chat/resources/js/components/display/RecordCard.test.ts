@@ -1,11 +1,12 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { defineComponent, h, nextTick, ref } from "vue";
 import type { RecordCardData } from "@generated/types/chat";
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     router: { reload: () => undefined },
     Link: defineComponent({
         props: ["href"],

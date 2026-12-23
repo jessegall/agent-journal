@@ -31,7 +31,7 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<PluginRunPage>>();
+const props = defineProps<PluginRunPage>();
 
 const POLL_MS = 2000;
 

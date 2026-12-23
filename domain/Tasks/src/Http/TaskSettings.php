@@ -6,11 +6,14 @@ namespace Domain\Tasks\Http;
 
 use App\Engine\Options\Some;
 use App\Http\Data\PageActionData;
+use App\Http\Data\PanelItemSettingData;
 use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Enums\ReaderMark;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Enums\TaskPriority;
+use Domain\Tasks\Http\Menus\TaskPriorityMenu;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -40,6 +43,22 @@ final class TaskSettings
             'choices' => $choices,
             'mark' => ReaderMark::Priority,
         ]);
+    }
+
+    /**
+     * The priority of the task on its line in a list, whose menu reads the others when it opens.
+     */
+    public static function priorityOnLineOf(Task $task): PanelItemSettingData
+    {
+        $current = TaskPriority::nearestTo($task->priority);
+
+        return new PanelItemSettingData(
+            title: __('tasks.reader.priority'),
+            mark: ReaderMark::Priority,
+            label: $current->label(),
+            level: $current->value,
+            menu: MenuReferenceData::to(TaskPriorityMenu::class, $task->id),
+        );
     }
 
     /**

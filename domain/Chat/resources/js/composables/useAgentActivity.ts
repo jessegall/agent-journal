@@ -12,13 +12,13 @@ type ActivityShown = { inboxId: string; activities?: ChatAgentActivityData[] };
  * brings none, and the page reads them again.
  */
 export function useAgentActivity(
-    props: Required<Pick<ChatShowPage, "conversation">> & Partial<Pick<ChatShowPage, "agentActivity">>,
+    props: Pick<ChatShowPage, "conversation" | "agentActivity">,
 ): Ref<ChatAgentActivityData[]> {
-    const shown = ref<ChatAgentActivityData[]>(props.agentActivity ?? []);
+    const shown = ref<ChatAgentActivityData[]>(props.agentActivity);
 
     watch(
         () => props.agentActivity,
-        (read) => (shown.value = read ?? []),
+        (read) => (shown.value = read),
     );
 
     useViewerEvent<ActivityShown>(ACTIVITY_SHOWN, ({ inboxId, activities }) => {
