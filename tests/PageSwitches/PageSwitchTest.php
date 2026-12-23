@@ -12,7 +12,6 @@ use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestComman
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Models\User;
-use Carbon\CarbonImmutable;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -40,8 +39,6 @@ use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
-use Domain\Reminders\Commands\CreateReminder\CreateReminderCommand;
-use Domain\Reminders\Data\CreateReminderData;
 use Domain\Rules\Commands\CreateRule\CreateRuleCommand;
 use Domain\Rules\Data\CreateRuleData;
 use Domain\Scripts\Tests\Support\SeedsScripts;
@@ -170,7 +167,6 @@ final class PageSwitchTest extends PageSwitchTestCase
             'notifications/{notification}' => $this->notificationFor($this->viewer()->actorId())->id,
             'profiles/{profile}' => $this->profile()->id,
             'projects/{project}', 'tasks/projects/{project}' => $this->project(),
-            'reminders/{reminder}' => $this->reminder(),
             'rules/{rule}' => $this->rule(),
             'scripts/{script}' => $this->script()->id,
             'scripts/{script}/chat/{inbox}' => $this->scriptChat($records['scripts/{script}']),
@@ -333,13 +329,6 @@ final class PageSwitchTest extends PageSwitchTestCase
         $data = CreateRuleData::new(text: "Write plain English {$this->made}.");
 
         return $this->dispatch(new CreateRuleCommand($data))->id;
-    }
-
-    private function reminder(): string
-    {
-        $data = CreateReminderData::new(title: "Check it {$this->made}", dueAt: CarbonImmutable::now()->addDay());
-
-        return $this->dispatch(new CreateReminderCommand($data))->id;
     }
 
     private function project(): string

@@ -17,7 +17,6 @@ use Domain\Plugins\PluginsDomain;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Questions\QuestionsDomain;
-use Domain\Reminders\RemindersDomain;
 use Domain\Rules\RulesDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Secrets\SecretsDomain;
@@ -86,7 +85,6 @@ return [
         ProjectsDomain::class,
         IntegrationsDomain::class,
         CommentsDomain::class,
-        RemindersDomain::class,
         AutomationDomain::class,
         SkillsDomain::class,
         InstructionsDomain::class,
