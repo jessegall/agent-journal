@@ -32,8 +32,8 @@ final class RunAutomationTest extends EngineTestCase
         $this->actor();
 
         $automation = $this->automationAt('2027-02-01T10:30');
-        $firstPick = $this->stored($automation->id)->pickedTime();
-        $secondPick = $this->stored($automation->id)->pickedTime();
+        $firstPick = $this->stored($automation->id)->pickedTime(50);
+        $secondPick = $this->stored($automation->id)->pickedTime(50);
 
         $this->recordEvents();
 
@@ -81,7 +81,7 @@ final class RunAutomationTest extends EngineTestCase
         $this->actor();
 
         $automation = $this->automationAt('2027-02-01T10:30');
-        $picked = $this->stored($automation->id)->pickedTime();
+        $picked = $this->stored($automation->id)->pickedTime(50);
         $moved = UpdateAutomationData::new($automation->title, self::timeIn('2027-02-02T10:30'), self::action(), 1);
 
         $this->dispatch(new UpdateAutomationCommand($automation->id, $moved));
@@ -101,7 +101,7 @@ final class RunAutomationTest extends EngineTestCase
         $this->actor();
 
         $automation = $this->automationAt('2027-02-01T10:30');
-        $picked = $this->stored($automation->id)->pickedTime();
+        $picked = $this->stored($automation->id)->pickedTime(50);
 
         $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(false, 1)));
 

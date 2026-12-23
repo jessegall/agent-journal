@@ -5,13 +5,21 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Jobs;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Options\Some;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\MissedTimes;
+use Domain\Automation\Enums\RepeatKind;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Support\MissedTimeLimits;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\EngineTestCase;
@@ -96,6 +104,144 @@ final class StartDueAutomationsTest extends EngineTestCase
             PerformAutomationRun::class,
             static fn (PerformAutomationRun $job): bool => $job->runId === $run->id,
         );
+    }
+
+    public function test_a_repeat_runs_each_time_and_is_done_after_the_last_one(): void
+    {
+        $this->actor();
+
+        $automation = $this->everyTwoHours(MissedTimes::OnlyLast);
+
+        foreach (['14:00', '16:00', '18:00', '20:00', '22:00'] as $time) {
+            $this->assertSame(AutomationStatus::On, $this->stored($automation->id)->status);
+
+            $this->tickAt($time);
+        }
+
+        $this->assertSame(['14:00', '16:00', '18:00', '20:00', '22:00'], $this->timesThatRan()->all());
+        $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
+        $this->assertDatabaseCount('notifications', 5);
+    }
+
+    public function test_only_the_last_of_the_missed_times_runs_and_the_rest_is_skipped(): void
+    {
+        $this->actor();
+        $this->everyTwoHours(MissedTimes::OnlyLast);
+
+        $this->tickAt('21:00');
+        $this->tickAt('21:01');
+
+        $skipped = AutomationRun::query()->where('status', RunStatus::Skipped)->sole();
+
+        $this->assertSame(['20:00'], $this->timesThatRan()->all());
+        $this->assertSame(3, $skipped->times);
+        $this->assertTrue($skipped->scheduled_at->equalTo('2027-02-01T14:00:00+01:00'));
+
+        $this->tickAt('22:00');
+
+        $this->assertSame(['20:00', '22:00'], $this->timesThatRan()->all());
+    }
+
+    public function test_every_missed_time_runs_one_a_minute_in_its_order(): void
+    {
+        $this->actor();
+        $this->everyTwoHours(MissedTimes::EveryOne);
+
+        $this->tickAt('21:00');
+        $this->tickAt('21:00:59');
+        $this->assertSame(['14:00'], $this->timesThatRan()->all());
+
+        $this->tickAt('21:01');
+        $this->tickAt('21:02');
+        $this->tickAt('21:03');
+        $this->tickAt('21:04');
+        $this->assertSame(['14:00', '16:00', '18:00', '20:00'], $this->timesThatRan()->all());
+
+        $this->tickAt('22:00');
+        $this->assertSame(['14:00', '16:00', '18:00', '20:00', '22:00'], $this->timesThatRan()->all());
+        $this->assertDatabaseCount('automation_runs', 5);
+    }
+
+    public function test_the_settings_say_how_fast_and_how_many_missed_times_still_run(): void
+    {
+        $this->actor();
+        $this->dispatch(new UpdateSettingCommand(MissedTimeLimits::MOST, 2));
+        $this->dispatch(new UpdateSettingCommand(MissedTimeLimits::MINUTES_BETWEEN, 10));
+        $this->everyTwoHours(MissedTimes::EveryOne);
+
+        $this->tickAt('21:00');
+        $this->tickAt('21:09');
+        $this->assertSame(['18:00'], $this->timesThatRan()->all());
+
+        $this->tickAt('21:10');
+        $this->assertSame(['18:00', '20:00'], $this->timesThatRan()->all());
+
+        $skipped = AutomationRun::query()->where('status', RunStatus::Skipped)->sole();
+        $last = self::moment($skipped->scheduled_until->get());
+
+        $this->assertSame(2, $skipped->times);
+        $this->assertTrue($last->equalTo('2027-02-01T16:00:00+01:00'));
+    }
+
+    public function test_a_missed_time_waits_for_the_run_before_it(): void
+    {
+        Queue::fake([PerformAutomationRun::class]);
+
+        $this->actor();
+        $this->everyTwoHours(MissedTimes::EveryOne);
+
+        $this->tickAt('21:00');
+        $this->tickAt('21:01');
+
+        $this->assertDatabaseCount('automation_runs', 1);
+    }
+
+    public function test_a_failed_time_holds_the_next_ones_until_someone_looked(): void
+    {
+        $this->actor();
+
+        $automation = $this->everyTwoHours(MissedTimes::EveryOne, 'refuse');
+
+        $this->tickAt('14:00');
+        $this->tickAt('16:00');
+
+        $this->assertSame(AutomationStatus::NeedsYou, $this->stored($automation->id)->status);
+        $this->assertSame(RunStatus::Failed, AutomationRun::query()->sole()->status);
+    }
+
+    /**
+     * An automation that runs five times on the first of February, from two in the afternoon to ten.
+     */
+    private function everyTwoHours(MissedTimes $missedTimes, string $text = 'What is missing?'): AutomationResource
+    {
+        $repeat = new RepeatData(RepeatKind::Hours, 2, missedTimes: $missedTimes, until: new Some('2027-02-01'));
+
+        return $this->automationAt('2027-02-01T14:00', $text, $repeat);
+    }
+
+    /**
+     * The times that ran, as the clock of Amsterdam shows them, in the order they ran in.
+     *
+     * @return Collection<int, string>
+     */
+    private function timesThatRan(): Collection
+    {
+        return AutomationRun::query()
+            ->where('status', RunStatus::Succeeded)
+            ->oldest('id')
+            ->get()
+            ->map(static fn (AutomationRun $run): string => $run->scheduled_at
+                ->setTimezone('Europe/Amsterdam')
+                ->format('H:i'));
+    }
+
+    /**
+     * One round of the clock at the time in Amsterdam.
+     */
+    private function tickAt(string $time): void
+    {
+        $this->travelTo("2027-02-01T{$time}+01:00");
+        $this->tick();
     }
 
     /**

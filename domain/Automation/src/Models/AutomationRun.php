@@ -12,6 +12,7 @@ use Carbon\CarbonInterface;
 use Domain\Automation\Data\FailureData;
 use Domain\Automation\Data\OccurrenceData;
 use Domain\Automation\Data\OutcomeData;
+use Domain\Automation\Data\SkippedTimesData;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationEvent;
 use Domain\Automation\Models\Concerns\Api\AutomationRunRelationApi;
@@ -24,7 +25,8 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * One time an automation ran, or is about to: the occurrence it ran for, how it ended and what proves it.
+ * One time an automation ran, or is about to: the occurrence it ran for, how it ended and what proves it. One that is
+ * skipped stands for every time from its first to its last that did not run.
  *
  * @property string $id
  * @property string $automation_id
@@ -37,12 +39,15 @@ use Override;
  * @property ClearableOption<string> $finished_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property int $times
+ * @property ClearableOption<string> $scheduled_until
  * @property-read Automation $automation
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forOccurrence(string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
@@ -58,7 +63,10 @@ final class AutomationRun extends RootModel
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['status' => RunStatus::Waiting];
+    protected $attributes = [
+        'status' => RunStatus::Waiting,
+        'times' => 1,
+    ];
 
     /**
      * {@inheritDoc}
@@ -66,6 +74,7 @@ final class AutomationRun extends RootModel
      * @column receipt \App\Engine\Options\ClearableOption<string>
      * @column reason \App\Engine\Options\ClearableOption<string>
      * @column finished_at \App\Engine\Options\ClearableOption<string>
+     * @column scheduled_until \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -79,6 +88,8 @@ final class AutomationRun extends RootModel
             'receipt' => ClearableOption::class,
             'reason' => ClearableOption::class,
             'finished_at' => ClearableOption::class,
+            'times' => 'integer',
+            'scheduled_until' => ClearableOption::class,
         ];
     }
 
@@ -98,6 +109,24 @@ final class AutomationRun extends RootModel
         $run->version = $occurrence->version;
 
         $run->save();
+
+        return $run;
+    }
+
+    /**
+     * Made only by its automation, for the times it did not run for.
+     */
+    public static function skip(Automation $automation, SkippedTimesData $skipped): self
+    {
+        $run = new self();
+
+        $run->setAutomation($automation);
+        $run->fillFromData($skipped);
+
+        $run->occurrence = "skipped:{$automation->version}:{$skipped->scheduledAt->toIso8601ZuluString()}";
+        $run->version = $automation->version;
+
+        $run->endAs(RunStatus::Skipped);
 
         return $run;
     }
@@ -169,6 +198,17 @@ final class AutomationRun extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the runs that wait for their work.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waiting(Builder $query): void
+    {
+        $query->where('status', RunStatus::Waiting);
+    }
 
     /**
      * Keeps the runs that wait for their work since before the time.

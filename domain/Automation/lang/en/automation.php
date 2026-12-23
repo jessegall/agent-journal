@@ -8,6 +8,29 @@ return [
     'domain.description' => 'What the journal does by itself at a time you choose, such as sending a message.',
     'domain.title' => 'Automations',
 
+    // ----------[ Frontend ]----------
+
+    'frontend.repeat.days' => 'On these days',
+    'frontend.repeat.hours' => 'Hours between',
+    'frontend.repeat.hours_unit' => 'hours',
+    'frontend.repeat.kind.chosen_days' => 'Chosen days',
+    'frontend.repeat.kind.every_day' => 'Every day',
+    'frontend.repeat.kind.every_month' => 'Every month',
+    'frontend.repeat.kind.hours' => 'Every so many hours',
+    'frontend.repeat.kind.once' => 'Once',
+    'frontend.repeat.kind.weekdays' => 'Weekdays',
+    'frontend.repeat.label' => 'Repeats',
+    'frontend.repeat.missed_times' => 'Missed times',
+    'frontend.repeat.missed_times_hint' => 'What happens with times that passed while the journal was off.',
+    'frontend.repeat.missed_times_every_one' => 'Every one missed',
+    'frontend.repeat.missed_times_only_last' => 'Only the last',
+    'frontend.repeat.month_hint' => 'Skips a month without day :day.',
+    'frontend.repeat.moved' => 'Clock changes',
+    'frontend.repeat.next' => 'Next',
+    'frontend.repeat.no_next' => 'No time is left.',
+    'frontend.repeat.until' => 'Ends after',
+    'frontend.repeat.until_hint' => 'Leave empty to go on.',
+
     // ----------[ Refused ]----------
 
     'refused.action_unavailable' => 'What it does is switched off in the journal. Switch it on, or choose something else.',
@@ -18,6 +41,15 @@ return [
     // ----------[ Run ]----------
 
     'run.failed' => 'Something went wrong. Try it again at another time.',
+
+    // ----------[ Settings ]----------
+
+    'settings.minutes_between.description' => 'How long an automation waits between two times it missed.',
+    'settings.minutes_between.label' => 'Between missed times',
+    'settings.minutes_between.unit' => 'minutes',
+    'settings.most_missed.description' => 'How many missed times an automation still runs for. Older ones are skipped.',
+    'settings.most_missed.label' => 'Missed times that still run',
+    'settings.most_missed.unit' => 'times',
 
     // ----------[ Status ]----------
 
