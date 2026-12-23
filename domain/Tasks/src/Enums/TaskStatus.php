@@ -87,6 +87,15 @@ enum TaskStatus: string
     }
 
     /**
+     * Whether the task keeps an outcome in this status: what was done or why it was cancelled once it ended, or why it is
+     * blocked.
+     */
+    public function hasOutcome(): bool
+    {
+        return $this->isEnded() || $this === self::Blocked;
+    }
+
+    /**
      * Whether somebody works on the task now, or tries what was done.
      */
     public function isWorkedOn(): bool

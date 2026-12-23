@@ -134,6 +134,7 @@ export type CheckResultData = {
 readonly status: CheckStatus,
 readonly output: string,
 readonly reason: string,
+readonly exitCode: number | null,
 };
 export type CheckStateData = {
 readonly result: CheckResultData,

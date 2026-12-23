@@ -252,9 +252,9 @@ print_names() {
 is_chat_running() {
     local pid
     pid=$(jq -r '.pid // empty' "$2/running.json" 2> /dev/null)
-    [ -z "$pid" ] || ! printf '%s\n' "$1" | grep -q "^$pid .*launcher\.sh" || return 0
+    [ -z "$pid" ] || ! printf '%s\n' "$1" | grep "^$pid .*launcher\.sh" > /dev/null || return 0
     pid=$(cat "$2/wake.lock/pid" 2> /dev/null)
-    [ -n "$pid" ] && printf '%s\n' "$1" | grep -q "^$pid .*wait-for-work\.sh"
+    [ -n "$pid" ] && printf '%s\n' "$1" | grep "^$pid .*wait-for-work\.sh" > /dev/null
 }
 
 # Whether the program that waits for the command is there: the one before a part of a shell line, the shell of a line
@@ -267,7 +267,7 @@ is_command_running() {
         *"export JOURNAL_SEGMENT=$2;"*) print_marked_lines "$1" | grep -q " $2\$" && return 0 ;;
     esac
     case "$1" in
-        *run-process.sh*" $2 "*) printf '%s\n' "$1" | grep -q "run-process\.sh .* $2 " && return 0 ;;
+        *run-process.sh*" $2 "*) printf '%s\n' "$1" | grep "run-process\.sh .* $2 " > /dev/null && return 0 ;;
     esac
     return 1
 }
@@ -284,7 +284,7 @@ end_command() {
             end_tree "$pid"
         fi
         end_part "$2" || return 1
-    elif printf '%s\n' "$4" | grep -q " $2\$"; then
+    elif printf '%s\n' "$4" | grep " $2\$" > /dev/null; then
         end_leftovers "$2" || return 1
     fi
     end_in_containers "$1" "$2"

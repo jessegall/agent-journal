@@ -127,6 +127,13 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function homeCacheFolders(): array;
 
     /**
+     * The folders this driver saves a run's output in, in the folder the run keeps its files in on the user's machine.
+     *
+     * @return list<string>
+     */
+    abstract public function runOutputFolders(): array;
+
+    /**
      * The files of the image that a terminal uses too, by their name in the terminal's bundle.
      *
      * @return array<string, string>

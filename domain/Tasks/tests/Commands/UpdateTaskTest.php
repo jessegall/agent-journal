@@ -79,6 +79,24 @@ final class UpdateTaskTest extends EngineTestCase
         $this->assertTrue($reopened->outcome->isEmpty());
     }
 
+    public function test_a_blocked_task_keeps_its_reason_until_its_status_changes(): void
+    {
+        $task = $this->task();
+
+        $blocked = $this->dispatch(
+            new UpdateTaskCommand(
+                $task->id,
+                UpdateTaskData::new(status: TaskStatus::Blocked, outcome: 'It waits for the release.'),
+            ),
+        );
+        $renamed = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::new(title: 'Fix both sockets')));
+        $started = $this->dispatch(new UpdateTaskCommand($task->id, UpdateTaskData::fromTaskStatus(TaskStatus::Started)));
+
+        $this->assertSame('It waits for the release.', $blocked->outcome->get());
+        $this->assertSame('It waits for the release.', $renamed->outcome->get());
+        $this->assertTrue($started->outcome->isEmpty());
+    }
+
     /**
      * @return TaskResource
      */

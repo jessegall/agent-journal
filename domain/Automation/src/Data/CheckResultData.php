@@ -5,16 +5,42 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Automation\Enums\CheckStatus;
 
 /** What the most recent attempt to run a check found. */
 final class CheckResultData extends JournalData
 {
+    /**
+     * @param  CheckStatus  $status
+     * @param  string  $output
+     * @param  string  $reason
+     * @param  Option<int>  $exitCode  none for a command that did not end by itself
+     */
     public function __construct(
         public readonly CheckStatus $status,
         public readonly string $output = '',
         public readonly string $reason = '',
+        public readonly Option $exitCode = new None(),
     ) {}
+
+    /** Why it ended this way: the reason and the exit code, as far as they are known. */
+    public function ending(): string
+    {
+        $code = $this->exitCode
+            ->map(static fn (int $code): string => __('automation.check.reason.exit_code', ['code' => $code]))
+            ->getOrElse('');
+
+        return implode(' · ', array_filter([$this->reason, $code]));
+    }
+
+    /** What the command printed, closed with how it ended, so that a silent failure says something too. */
+    public function report(): string
+    {
+        return implode("\n", array_filter([rtrim($this->output), $this->ending()]));
+    }
 
     /** Classifies a shell exit and keeps only the last 4,000 characters printed. */
     public static function exited(int $code, string $output): self
@@ -30,7 +56,7 @@ final class CheckResultData extends JournalData
             default => '',
         };
 
-        return new self($status, self::tail($output), $reason);
+        return new self($status, self::tail($output), $reason, new Some($code));
     }
 
     /** A check whose running time ended. */

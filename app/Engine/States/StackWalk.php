@@ -12,6 +12,7 @@ use App\Engine\Options\Some;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Contracts\AnyEventReceiver;
+use App\Engine\States\Contracts\RemindsAtStop;
 use App\Engine\States\Enums\HookType;
 
 /**
@@ -42,6 +43,8 @@ final class StackWalk
         $result = new WalkResult();
 
         $this->walk->during(fn () => $this->callFrames($result, $states, $handler, $input));
+
+        $result->refuseStopWithReminders();
 
         $result->settle();
 
@@ -83,7 +86,7 @@ final class StackWalk
     private function callFrames(WalkResult $result, array $states, string|HookType $handler, object $input): void
     {
         foreach ($states as $state) {
-            if (! $state->isFinished()) {
+            if (self::isReceiver($state, $result)) {
                 $this->callFrame($result, $state, $handler, $input);
             }
 
@@ -91,6 +94,15 @@ final class StackWalk
                 return;
             }
         }
+    }
+
+    /**
+     * Whether the state still gets the input: one that is not finished, and after a reminder for an agent that wants to
+     * stop only one that reminds too.
+     */
+    private static function isReceiver(ActorState $state, WalkResult $result): bool
+    {
+        return ! $state->isFinished() && (! $result->hasStopReminders() || $state instanceof RemindsAtStop);
     }
 
     /**

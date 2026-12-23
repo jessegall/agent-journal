@@ -1,0 +1,91 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Support;
+
+use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Support\FolderReach;
+use Domain\Core\Agents\Support\OutsidePathReader;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(OutsidePathReader::class)]
+final class OutsidePathReaderTest extends EngineTestCase
+{
+    use SeedsAccounts;
+
+    /**
+     * The folder the agent works in.
+     */
+    private const string FOLDER = '/Users/ada/.local/share/journal/worktrees/ada-builder/project';
+
+    #[TestWith(['Read /Users/ada/plans.', '/Users/ada/plans/day.md'])]
+    #[TestWith(['The rules: `~/plans/rules.md`', '/Users/ada/plans/rules.md'])]
+    #[TestWith(['It breaks at /Users/ada/project/app/User.php:12-14.', '/Users/ada/project/app/User.php'])]
+    #[TestWith(['Look in (/Users/ada/plans/), please', '/Users/ada/plans'])]
+    #[TestWith(['Copy /Users/ada/project/.env.example', '/Users/ada/project/.env.example'])]
+    public function test_a_path_a_message_names_may_be_read(string $message, string $path): void
+    {
+        $this->assertTrue($this->isReadableAfter($message, $path));
+    }
+
+    #[TestWith(['Read /Users/ada/plans.', '/Users/ada/plans-two/day.md'])]
+    #[TestWith(['Read /Users/ada/plans.', '/Users/ada'])]
+    #[TestWith(['All is in /Users/ada or in ~/ somewhere', '/Users/ada/notes.md'])]
+    #[TestWith(['See https://example.com/Users/ada/plans', '/Users/ada/plans'])]
+    #[TestWith(['Read /Users/ada/project', '/Users/ada/project/.env'])]
+    #[TestWith(['Read /Users/ada/project', '/Users/ada/project/.e*'])]
+    #[TestWith(['Read /Users/ada/project', '/Users/ada/project/.journal/localhost/chats/one/journal-mcp.json'])]
+    #[TestWith(['Read ~/.ssh/config', '/Users/ada/.ssh/config'])]
+    #[TestWith(['Read ~/certificates', '/Users/ada/certificates/server.key'])]
+    public function test_other_paths_and_private_files_stay_closed(string $message, string $path): void
+    {
+        $this->assertFalse($this->isReadableAfter($message, $path));
+    }
+
+    public function test_what_the_agent_wrote_itself_opens_nothing(): void
+    {
+        $agent = $this->agentActor();
+        $user = $this->actor();
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $inboxId = $inboxes->sharedBy($user, $agent);
+
+        $this->asActor($agent->actorId(), static fn (): mixed => $inboxes->send($inboxId, 'I read /Users/ada/plans now'));
+
+        $this->assertFalse($this->isOpenTo($agent->actorId(), '/Users/ada/plans'));
+    }
+
+    /**
+     * Whether an agent may read the path once the signed-in user wrote it the message.
+     */
+    private function isReadableAfter(string $message, string $path): bool
+    {
+        $agent = $this->agentActor();
+        $user = $this->actor();
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->send($inboxes->sharedBy($user, $agent), $message);
+
+        return $this->isOpenTo($agent->actorId(), $path);
+    }
+
+    /**
+     * Whether the agent may read the path.
+     */
+    private function isOpenTo(string $actorId, string $path): bool
+    {
+        $reach = FolderReach::from(self::FOLDER);
+
+        return $this->app->make(OutsidePathReader::class)->isReadableBy($actorId, $path, $reach);
+    }
+}
