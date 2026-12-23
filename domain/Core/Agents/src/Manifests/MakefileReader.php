@@ -32,9 +32,9 @@ final readonly class MakefileReader implements ManifestReader
     #[Override]
     public function commandsIn(string $text): array
     {
-        preg_match_all(self::RULE, $text, $rules);
+        preg_match_all(self::RULE, $text, $matches);
 
-        $words = implode(' ', $rules[1]);
+        $words = implode(' ', $matches[1]);
         $names = explode(' ', $words);
         $targets = array_filter($names, static fn (string $name): bool => strlen($name) > 0);
         $unique = array_unique($targets);

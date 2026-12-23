@@ -31,20 +31,40 @@ final readonly class TomlDocument
      */
     public static function read(string $text): self
     {
+        $lines = explode("\n", $text);
+        $tables = self::tablesIn($lines);
+
+        return new self($tables);
+    }
+
+    /**
+     * The table headers and their entries in the order they appear.
+     *
+     * @param  list<string>  $lines
+     * @return list<array{name: string, entries: array<string, string>}>
+     */
+    private static function tablesIn(array $lines): array
+    {
+        /** @var list<array{name: string, entries: array<string, string>}> $tables */
         $tables = [];
 
-        foreach (explode("\n", $text) as $line) {
+        foreach ($lines as $line) {
             if (preg_match(self::HEADER, $line, $header) === 1) {
                 $tables[] = [
                     'name' => $header[1],
                     'entries' => [],
                 ];
             } elseif ($tables !== [] && preg_match(self::ENTRY, $line, $entry) === 1) {
-                $tables[array_key_last($tables)]['entries'][trim($entry[1], '"')] = trim($entry[2]);
+                $index = array_key_last($tables);
+                $table = $tables[$index];
+
+                $table['entries'][trim($entry[1], '"')] = trim($entry[2]);
+
+                $tables[$index] = $table;
             }
         }
 
-        return new self($tables);
+        return $tables;
     }
 
     /**
@@ -80,6 +100,7 @@ final readonly class TomlDocument
         foreach ($this->tables as ['name' => $name, 'entries' => $entries]) {
             if ($name === $table) {
                 $value = Option::fromArraysValue($entries, $key)->flatMap(self::quotedName(...));
+
                 array_push($texts, ...$value);
             }
         }

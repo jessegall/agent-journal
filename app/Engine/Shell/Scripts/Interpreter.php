@@ -43,6 +43,7 @@ enum Interpreter: string
     public static function named(string $program): Option
     {
         $executable = basename($program);
+
         preg_match(self::EXECUTABLE, $executable, $names);
 
         return Option::fromArraysValue($names, 1)->flatMap(self::knownInterpreter(...));

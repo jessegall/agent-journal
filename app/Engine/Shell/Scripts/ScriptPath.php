@@ -26,13 +26,13 @@ final readonly class ScriptPath
         $relative = $folder->map(static fn (string $start): string => "{$start}/{$path}")->getOrElse($path);
         $whole = $isWhole ? $path : $relative;
 
-        return self::normalized($whole);
+        return self::normalised($whole);
     }
 
     /**
      * Resolves the current and parent folder steps in a path.
      */
-    private static function normalized(string $path): string
+    private static function normalised(string $path): string
     {
         $steps = [];
 
@@ -44,8 +44,12 @@ final readonly class ScriptPath
             }
         }
 
-        $normalized = implode('/', $steps);
+        $normalised = implode('/', $steps);
 
-        return str_starts_with($path, '/') ? "/{$normalized}" : $normalized;
+        if (str_starts_with($path, '/')) {
+            return "/{$normalised}";
+        }
+
+        return $normalised;
     }
 }

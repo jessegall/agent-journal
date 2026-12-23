@@ -6,11 +6,13 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Scripts\Dto\ScriptReading;
 use App\Engine\Shell\Scripts\ScriptRunReader;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
@@ -126,10 +128,10 @@ final class ScriptPromptState extends ActorState
             return;
         }
 
-        $reason = StateResponse::deny($this->question());
+        $reason = StateResponse::deny($this->promptText());
 
         yield $reason;
-        yield new OnDelivery(fn (): array => $this->recordQuestion($call), new Some($reason));
+        yield new OnDelivery(fn (): array => $this->recordPrompt($call), new Some($reason));
     }
 
     /**
@@ -145,15 +147,8 @@ final class ScriptPromptState extends ActorState
             return [];
         }
 
-        foreach ($call->shellCall as $shell) {
-            $line = $this->lines->read($shell->command, ShellDialect::Bash);
-            $reading = $this->scripts->read($line, $call->workingFolder());
-            $paths = array_diff($this->writtenPaths, $reading->writtenPaths);
-
-            $this->writtenPaths = array_slice(
-                [...$paths, ...$reading->writtenPaths],
-                -self::REMEMBERED_FILES,
-            );
+        foreach ($this->readingOf($call) as $reading) {
+            $this->rememberWrites($reading->writtenPaths);
         }
 
         return [];
@@ -182,10 +177,7 @@ final class ScriptPromptState extends ActorState
      */
     private function runsAgentScript(HookCall $call): bool
     {
-        foreach ($call->shellCall as $shell) {
-            $line = $this->lines->read($shell->command, ShellDialect::Bash);
-            $reading = $this->scripts->read($line, $call->workingFolder());
-
+        foreach ($this->readingOf($call) as $reading) {
             return $this->finder->isIn($reading, $this->writtenPaths, $this->actorId, $this->sessionStartedAt);
         }
 
@@ -193,12 +185,43 @@ final class ScriptPromptState extends ActorState
     }
 
     /**
-     * Records the question for the agent whose tool was held.
+     * The script activity in a shell call, if it includes a command.
+     *
+     * @param  HookCall  $call
+     * @return Option<ScriptReading>
+     */
+    private function readingOf(HookCall $call): Option
+    {
+        foreach ($call->shellCommand() as $command) {
+            $line = $this->lines->read($command, ShellDialect::Bash);
+            $reading = $this->scripts->read($line, $call->workingFolder());
+
+            return new Some($reading);
+        }
+
+        return new None();
+    }
+
+    /**
+     * Records successful writes, keeping only the newest distinct paths.
+     *
+     * @param  list<string>  $paths
+     */
+    private function rememberWrites(array $paths): void
+    {
+        $recentWrites = array_reverse($paths);
+        $writtenPaths = array_unique([...$recentWrites, ...$this->writtenPaths]);
+
+        $this->writtenPaths = array_slice($writtenPaths, 0, self::REMEMBERED_FILES);
+    }
+
+    /**
+     * Records that the agent received the prompt.
      *
      * @param  HookCall  $call
      * @return list<never>
      */
-    private function recordQuestion(HookCall $call): array
+    private function recordPrompt(HookCall $call): array
     {
         $child = $call->subagentId();
 
@@ -222,7 +245,7 @@ final class ScriptPromptState extends ActorState
     /**
      * What the agent reads: to look for something that exists first, with the commands the project declares.
      */
-    private function question(): string
+    private function promptText(): string
     {
         $shown = array_slice($this->manifestCommands, 0, self::SHOWN_COMMANDS);
 

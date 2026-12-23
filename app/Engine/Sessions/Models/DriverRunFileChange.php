@@ -40,7 +40,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read DriverRun $root
  *
- * @method static ModelQuery<static> createdUnderName(string $name, Option<string> $since = new None())
+ * @method static ModelQuery<static> createdUnderName(string $name, Option<string> $since)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()

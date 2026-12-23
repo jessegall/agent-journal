@@ -190,6 +190,7 @@ final readonly class ScriptRunReader
             $takesNext = $cursor->text()->filter(self::takesNextArgument($wrapper, ?))->isDefined();
 
             $count = $takesNext ? 2 : 1;
+
             $cursor->advance($count);
         }
 

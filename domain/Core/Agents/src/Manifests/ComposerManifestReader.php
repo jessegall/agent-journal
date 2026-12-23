@@ -46,8 +46,8 @@ final readonly class ComposerManifestReader implements ManifestReader
     public function commandsIn(string $text): array
     {
         $names = ScriptsManifest::read($text)->names();
-        $scripts = array_diff($names, self::EVENTS);
-        $commands = array_map(static fn (string $name): string => implode(' ', ['composer', $name]), $scripts);
+        $runnableNames = array_diff($names, self::EVENTS);
+        $commands = array_map(static fn (string $name): string => implode(' ', ['composer', $name]), $runnableNames);
 
         return array_values($commands);
     }

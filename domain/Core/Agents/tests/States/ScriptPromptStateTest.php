@@ -106,6 +106,17 @@ final class ScriptPromptStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $this->shell(self::CREATED_SCRIPT_RUN)->decision);
     }
 
+    public function test_repeated_writes_to_one_path_keep_the_other_recent_paths(): void
+    {
+        $this->startAgentSession();
+        $this->shell('echo code > count.py', event: 'PostToolUse');
+        $writes = array_fill(0, 21, 'echo text >> notes.txt');
+        $line = implode('; ', $writes);
+        $this->shell($line, event: 'PostToolUse');
+
+        $this->assertSame(HookDecision::Deny, $this->shell(self::CREATED_SCRIPT_RUN)->decision);
+    }
+
     public function test_a_script_run_in_a_container_is_the_agents_own_when_it_wrote_a_file_with_the_name(): void
     {
         $this->startAgentSession();

@@ -9,7 +9,7 @@ use Domain\Core\Agents\Manifests\Dto\ScriptsManifest;
 use Override;
 
 /**
- * The scripts of a JavaScript project, run by the package manager it asks for.
+ * The commands and package runner declared by a JavaScript package.
  */
 final readonly class PackageManifestReader implements ManifestReader
 {
@@ -39,9 +39,11 @@ final readonly class PackageManifestReader implements ManifestReader
     public function commandsIn(string $text): array
     {
         $manifest = ScriptsManifest::read($text);
+
         $runner = $manifest->runnerName()
             ->filter(in_array(?, self::PACKAGE_RUNNERS, true))
             ->getOrElse(self::DEFAULT_PACKAGE_RUNNER);
+
         $names = $manifest->names();
         $commands = [];
 
