@@ -339,7 +339,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'work' => self::WORK,
             'project' => '7',
         ])
-            ->assertHasErrors([DelegationRefused::unknownArguments()->getMessage()]);
+            ->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'project'])]);
 
         $this->assertDatabaseCount('agents', 1);
     }

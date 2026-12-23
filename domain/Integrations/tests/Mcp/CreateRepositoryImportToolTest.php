@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Mcp;
 
 use App\Mcp\JournalServer;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Jobs\CloneRepository;
 use Domain\Integrations\Mcp\Tools\CreateRepositoryImportTool;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
@@ -17,6 +19,56 @@ use Tests\Support\EngineTestCase;
 final class CreateRepositoryImportToolTest extends EngineTestCase
 {
     use SeedsIntegrations;
+
+    public function test_an_agent_imports_with_the_account_of_the_user_its_chat_is_for(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->agentsDisk();
+
+        $user = $this->actor();
+        $agent = $this->newActor();
+        $account = $this->connectedAccount($user);
+
+        $this->domain(InboxesApi::class)->createFor($user, 'Garden', [$user, $agent]);
+
+        $this->asActor($agent, fn () => JournalServer::tool(CreateRepositoryImportTool::class, [
+            'account' => $account->id,
+            'repository' => self::READABLE_REPOSITORY,
+        ])->assertHasNoErrors());
+
+        $this->assertDatabaseHas('repository_imports', ['account_id' => $account->id]);
+    }
+
+    public function test_the_account_of_another_user_is_refused_like_one_that_does_not_exist(): void
+    {
+        Bus::fake();
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $this->agentsDisk();
+
+        $user = $this->actor();
+        $agent = $this->newActor();
+        $stranger = $this->newActor();
+        $strangersAccount = $this->connectedAccount($stranger);
+        $missingId = Str::lower((string) Str::ulid());
+
+        $this->domain(InboxesApi::class)->createFor($user, 'Garden', [$user, $agent, $stranger]);
+
+        foreach ([$strangersAccount->id, $missingId] as $accountId) {
+            $this->asActor($agent, fn () => JournalServer::tool(CreateRepositoryImportTool::class, [
+                'account' => $accountId,
+                'repository' => self::READABLE_REPOSITORY,
+            ])->assertHasErrors([__('core.policy.unavailable')]));
+        }
+
+        $this->assertDatabaseEmpty('repository_imports');
+
+        Bus::assertNotDispatched(CloneRepository::class);
+    }
 
     public function test_an_import_is_created_and_its_clone_queued(): void
     {

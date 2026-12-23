@@ -11,7 +11,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 
 /**
- * Changes a profile.
+ * Changes a profile. What its agents may use of other parts of the journal stays, unless the user changes it on the page.
  *
  * @extends ProfileCommand<ProfileResource>
  */
@@ -21,5 +21,6 @@ final readonly class UpdateProfileCommand extends ProfileCommand
         #[Target(Profile::class)]
         public string $profileId,
         public UpdateProfileData $data,
+        public bool $changesGrants = false,
     ) {}
 }

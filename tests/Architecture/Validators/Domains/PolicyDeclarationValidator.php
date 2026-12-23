@@ -102,7 +102,7 @@ final readonly class PolicyDeclarationValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Give the policy beside the model a public method for what the entry declares: view, create, update or delete.';
+        return 'Give the policy beside the model a public method for what the entry declares: view, create, update, delete or use.';
     }
 
     /**

@@ -267,15 +267,24 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     }
 
     /**
-     * Changes the profile by the given values and raises its update event.
+     * Changes the profile by the given values and raises its update event. What its agents may use of other parts of the
+     * journal stays as it is, unless the change is one of those too.
      */
-    public function updateWith(UpdateProfileData $data): void
+    public function updateWith(UpdateProfileData $data, bool $changesGrants): void
     {
         $this->assertOffered();
         $this->assertNotShipped();
 
+        $grants = $this->access->grants;
+
         $this->fillFromData($data, self::columnValueOf(...));
+
+        if (! $changesGrants) {
+            $this->access = $this->access->withGrants($grants);
+        }
+
         $this->saveWhenValid();
+
         $this->raise(new ProfileUpdated($this->id, $this->number));
     }
 

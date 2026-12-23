@@ -1,0 +1,87 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Mcp;
+
+use App\Mcp\CallJournalTool;
+use App\Mcp\Events\ToolRefused;
+use App\Mcp\JournalServer;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
+use Domain\Questions\Mcp\Tools\CreateQuestionTool;
+use Domain\Tasks\Mcp\Tools\CreateTaskTool;
+use Domain\Tasks\Mcp\Tools\IndexTasksTool;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(CallJournalTool::class)]
+final class CallJournalToolTest extends EngineTestCase
+{
+    /**
+     * A question with one choice that also has a field no choice has.
+     */
+    private const array QUESTION = [
+        'title' => 'Which colour?',
+        'context' => 'The door needs paint.',
+        'choices' => [
+            ['label' => 'Green'],
+            [
+                'label' => 'Red',
+                'votes' => 3,
+            ],
+        ],
+    ];
+
+    public function test_an_argument_the_schema_does_not_name_is_refused_by_its_name_and_nothing_changes(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateTaskTool::class, [
+            'title' => 'Fix the socket',
+            'brief' => '',
+            'status' => 'completed',
+        ])->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'status'])]);
+
+        JournalServer::tool(IndexTasksTool::class, ['colour' => 'red'])
+            ->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'colour'])]);
+
+        $this->assertDatabaseEmpty('tasks');
+    }
+
+    public function test_a_field_inside_a_list_that_the_schema_does_not_name_is_refused_by_its_path(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CreateQuestionTool::class, self::QUESTION)
+            ->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'choices.1.votes'])]);
+
+        $this->assertDatabaseEmpty('questions');
+    }
+
+    public function test_an_object_without_named_fields_takes_any(): void
+    {
+        $this->actor();
+
+        JournalServer::tool(CallIntegrationActionTool::class, [
+            'action' => 'gone',
+            'arguments' => ['city' => 'Delft'],
+        ])->assertDontSee('arguments.city');
+    }
+
+    public function test_the_refusal_is_raised_for_the_run_that_called_the_tool(): void
+    {
+        $agent = $this->actor();
+        $inbox = $this->domain(InboxesApi::class)->create('Garden', $agent);
+
+        $this->workInRun($agent, $inbox->id);
+        $this->recordEvents();
+
+        JournalServer::tool(IndexTasksTool::class, ['colour' => 'red'])->assertHasErrors();
+
+        $this->assertRaised(
+            ToolRefused::class,
+            static fn (ToolRefused $refused): bool => $refused->toolName === 'tasks_index',
+        );
+    }
+}

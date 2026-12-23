@@ -36,12 +36,6 @@ final class AutomationRefused extends DomainRefusal
         return new self('automation.decision_required', __('automation.refused.decision_required'), 'form');
     }
 
-    /** A tool call supplied fields that the journal sets itself. */
-    public static function unexpectedToolFields(): self
-    {
-        return new self('automation.unexpected_tool_fields', __('automation.refused.unexpected_tool_fields'));
-    }
-
     /** A tool has no verified home for its automation. */
     public static function withoutHome(): self
     {

@@ -63,7 +63,7 @@ final class ReadIntegrationToolTest extends EngineTestCase
             'operation' => 'github.repositories',
             'url' => 'https://example.com',
         ])
-            ->assertHasErrors([__('integrations.account_refused.unavailable')]);
+            ->assertHasErrors([__('core.mcp.unknown_arguments', ['names' => 'url'])]);
 
         JournalServer::tool(ReadIntegrationTool::class, ['operation' => 'github.repositories'])
             ->assertHasErrors([__('integrations.not_ready.missing', ['provider' => 'GitHub'])]);

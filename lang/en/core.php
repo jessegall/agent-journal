@@ -1109,6 +1109,7 @@ return [
     'mcp.tools.index_system_log.description' => 'List what the journal logged, newest first: errors, warnings and notes with their data and where they came from. Use it to find out why something in the journal failed.',
     'mcp.tools.index_system_log.done' => 'Read the system log',
     'mcp.tools.index_system_log.words' => 'Only entries whose message holds these words.',
+    'mcp.unknown_arguments' => 'This tool does not take :names. Leave it out and call again: the schema of the tool names everything it takes.',
 
     // ----------[ Page Action ]----------
 
