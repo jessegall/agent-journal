@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Pruning;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
+use App\Engine\Pruning\Contracts\PrunedByCommand;
 use App\Engine\Settings\Contracts\Settings;
 
 /**
@@ -24,7 +26,11 @@ final readonly class RecordPruner
      */
     private const int RUN_LIMIT = 20_000;
 
-    public function __construct(private Journal $journal, private Settings $settings) {}
+    public function __construct(
+        private Journal $journal,
+        private Settings $settings,
+        private CommandBus $commands,
+    ) {}
 
     /**
      * Deletes the records beyond the newest ones of each prunable model.
@@ -49,7 +55,24 @@ final readonly class RecordPruner
         $ids = $model->prunable()->offset(max(1, $kept))->limit(self::RUN_LIMIT)->pluck('id');
 
         foreach ($ids->chunk(self::BATCH_SIZE) as $batch) {
-            $model->prunable()->whereKey($batch)->delete();
+            $this->pruneBatch($model, $batch->values()->all());
         }
+    }
+
+    /**
+     * Deletes those of the records that are still prunable, through the model's command when it has one.
+     *
+     * @param  Prunable  $model
+     * @param  list<string>  $ids
+     */
+    private function pruneBatch(Prunable $model, array $ids): void
+    {
+        if ($model instanceof PrunedByCommand) {
+            $this->commands->dispatch($model->pruneCommand($ids));
+
+            return;
+        }
+
+        $model->prunable()->whereKey($ids)->delete();
     }
 }
