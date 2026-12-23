@@ -6,7 +6,6 @@ namespace Domain\Core\Agents\Turns;
 
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
-use Closure;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\InboxSubject;
@@ -25,32 +24,37 @@ final readonly class NoticeHandover
     ) {}
 
     /**
-     * Hands the notice to the place of its own the agent runs in, or starts a turn on it for an agent without one. An
-     * agent whose turn was stopped waits for the next message, so the notice is held until then; one that was deleted
-     * gets nothing.
-     *
-     * @param  TextNotice  $notice
-     * @param  Closure(): void  $startTurn
+     * Hands the notice to the place of its own the agent runs in, and gives whether that is all; an agent without one
+     * still needs a turn. An agent whose turn was stopped waits for the next message, so the notice is held until then;
+     * one that was deleted gets nothing.
      */
-    public function handOver(TextNotice $notice, Closure $startTurn): void
+    public function handOver(TextNotice $notice): bool
     {
         if (Agent::query()->forActorId($notice->agentActorId)->doesntExist()) {
-            return;
+            return true;
         }
 
         if ($this->isStopped($notice)) {
             $this->agents->holdNotice($notice);
 
-            return;
+            return true;
         }
 
+        return $this->deliver($notice);
+    }
+
+    /**
+     * Gives the notice to the place the agent runs in, and gives whether it has one.
+     */
+    private function deliver(TextNotice $notice): bool
+    {
         foreach ($this->runners->claimingRunnerOf($notice->agentActorId) as $claimingRunner) {
             $claimingRunner->deliver($notice);
 
-            return;
+            return true;
         }
 
-        $startTurn();
+        return false;
     }
 
     /**

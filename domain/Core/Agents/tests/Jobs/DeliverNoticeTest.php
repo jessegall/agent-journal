@@ -5,19 +5,24 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(DeliverNotice::class)]
 final class DeliverNoticeTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private Actor $agent;
 
     private string $inboxId;
@@ -51,6 +56,8 @@ final class DeliverNoticeTest extends EngineTestCase
 
     public function test_a_notice_for_an_agent_whose_turn_was_stopped_is_held_without_a_turn(): void
     {
+        $this->app->instance(DockerService::class, new SeenDocker());
+
         $run = $this->workInRun($this->agent, $this->inboxId);
 
         $this->dispatch(new StopDriverRunCommand($run->id));

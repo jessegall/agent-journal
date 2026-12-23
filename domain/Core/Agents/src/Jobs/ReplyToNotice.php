@@ -37,10 +37,9 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
     ): void {
         $notice = TextNotice::of($this->actorId, $this->inboxId, $this->notice);
 
-        $handover->handOver(
-            $notice,
-            fn () => $turns->run($this->actorId, $this, fn () => $this->reply($runner, $agents, $notice)),
-        );
+        if (! $handover->handOver($notice)) {
+            $turns->run($this->actorId, $this, fn () => $this->reply($runner, $agents, $notice));
+        }
     }
 
     /**

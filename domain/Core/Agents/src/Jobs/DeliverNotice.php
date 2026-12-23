@@ -25,13 +25,10 @@ final readonly class DeliverNotice implements BusMessage, ShouldQueue
      */
     public function handle(NoticeHandover $handover, Dispatcher $jobs): void
     {
-        $turn = new ReplyToNotice($this->actorId, $this->inboxId, $this->notice);
+        $notice = TextNotice::of($this->actorId, $this->inboxId, $this->notice);
 
-        $handover->handOver(
-            TextNotice::of($this->actorId, $this->inboxId, $this->notice),
-            static function () use ($jobs, $turn): void {
-                $jobs->dispatch($turn);
-            },
-        );
+        if (! $handover->handOver($notice)) {
+            $jobs->dispatch(new ReplyToNotice($this->actorId, $this->inboxId, $this->notice));
+        }
     }
 }
