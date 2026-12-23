@@ -1469,7 +1469,7 @@ readonly words: string,
 export type NativeSubagentReport = {
 readonly title: string | null,
 readonly work: string | null,
-readonly newestTool: DriverRunHookCallResource | null,
+readonly currentTool: ToolType | null,
 readonly result: string | null,
 };
 export type NativeSubagentSighting = {
@@ -1610,7 +1610,9 @@ readonly group: ListItemGroupData | null,
 readonly note: string | null,
 readonly settings: PanelItemSettingData[],
 readonly number: number | null,
-readonly facts: string | null,
+readonly mark: PanelItemMarkData | null,
+readonly aside: string | null,
+readonly noteLine: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -1623,6 +1625,10 @@ readonly href: string | null,
 readonly isUnread: boolean,
 readonly lineType: string | null,
 readonly section: string | null,
+};
+export type PanelItemMarkData = {
+readonly driver: DriverMarkData,
+readonly isDashed: boolean,
 };
 export type PanelItemSettingData = {
 readonly title: string,

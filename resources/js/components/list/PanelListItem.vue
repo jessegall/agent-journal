@@ -4,14 +4,18 @@ import { computed } from "vue";
 import HoverItemMenu from "@components/list/HoverItemMenu.vue";
 import ListItem from "@components/list/ListItem.vue";
 import PanelItemIcon from "@components/list/PanelItemIcon.vue";
+import PanelItemMark from "@components/list/PanelItemMark.vue";
+import PanelItemNote from "@components/list/PanelItemNote.vue";
 import PanelItemSetting from "@components/list/PanelItemSetting.vue";
+import PanelItemTitle from "@components/list/PanelItemTitle.vue";
 import type { PanelItemData } from "@/generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 import type { PanelListPart, PanelListSize } from "@shared/usePanelListView";
 
 /**
- * An item of a list in a panel, in the size and with the parts the user chose for the list, and quiet once it has ended. The dots of its menu take the place of the note at its end
- * under the pointer, and stand beside it where there is no pointer.
+ * An item of a list in a panel, led by its icon or a product mark, in the size and with the parts the user chose for
+ * the list, and quiet once it has ended. The dots of its menu take the place of the note at its end under the pointer,
+ * and stand beside it where there is no pointer.
  */
 
 // ----------[ Setup ]----------
@@ -26,6 +30,7 @@ const props = defineProps<{
 const NOTE_UNDER_MENU =
     "group-focus-within/item:opacity-0 group-hover/item:opacity-0 group-has-aria-expanded/item:opacity-0 pointer-coarse:opacity-100!";
 
+const MARKED_HEIGHTS = { compact: undefined, normal: "h-13.5 py-0!", large: "h-16 py-0!" };
 const SETTING_WIDTHS = { compact: 24, normal: 28, large: 32 };
 
 // ----------[ Composables ]----------
@@ -35,6 +40,8 @@ const { shown } = useShownPaths();
 // ----------[ Computed ]----------
 
 const hasLine = computed(() => props.item.line !== null && props.parts.includes("line"));
+const hasMediumTitle = computed(() => (hasLine.value || props.item.mark !== null) && props.size !== "compact");
+const hasNote = computed(() => props.item.note !== null || props.item.noteLine !== null);
 const hasEnded = computed(() => props.item.group?.isFolded === true);
 const shownSettings = computed(() => props.item.settings.filter(({ mark }) => props.parts.includes(mark)));
 const settingsWidth = computed(() => `${shownSettings.value.length * SETTING_WIDTHS[props.size]}px`);
@@ -65,41 +72,28 @@ const settingsPlace = computed(() =>
                 :size="size"
                 :opens="Boolean(item.href)"
                 static
+                :class="item.mark && MARKED_HEIGHTS[size]"
                 :selected="selected"
                 :dim="hasEnded"
                 :title="shown(item.label)"
             >
-                <template v-if="item.icon" #lead>
-                    <PanelItemIcon :item="item" :size="size" :has-line="hasLine || item.facts !== null" />
+                <template v-if="item.mark || item.icon" #lead>
+                    <template v-if="item.mark">
+                        <PanelItemMark :mark="item.mark" :status="item.iconStatus" :size="size" />
+                    </template>
+                    <template v-else>
+                        <PanelItemIcon :item="item" :size="size" :has-line="hasLine" />
+                    </template>
                 </template>
                 <template #title>
-                    <template v-if="item.number !== null">
-                        <span class="mr-1.5 text-text-4 tabular-nums" data-panel-item-number>#{{ item.number }}</span>
-                    </template>
-                    <span :class="{ 'font-medium': (hasLine || item.facts !== null) && size !== 'compact' }">
-                        {{ shown(item.label) }}
-                    </span>
-                    <template v-if="item.iconStatusLabel">
-                        <span class="sr-only">{{ item.iconStatusLabel }}</span>
-                    </template>
+                    <PanelItemTitle :item="item" :is-medium="hasMediumTitle" />
                 </template>
                 <template v-if="hasLine" #subline>{{ shown(item.line ?? "") }}</template>
-                <template v-if="item.facts" #extra>
-                    <span class="block truncate text-meta text-text-3" :title="item.facts" data-panel-item-facts>
-                        {{ item.facts }}
-                    </span>
-                </template>
-                <template v-if="item.note || item.contextMenu || shownSettings.length > 0" #trail>
+                <template v-if="hasNote || item.contextMenu || shownSettings.length > 0" #trail>
                     <template v-if="shownSettings.length > 0">
                         <span class="-mr-1 flex-none" :style="{ width: settingsWidth }" />
                     </template>
-                    <span
-                        class="min-w-7 flex-none text-right text-text-4 tabular-nums"
-                        :class="[size === 'large' ? 'text-small' : 'text-meta', noteWhileMenuShows]"
-                        data-panel-item-note
-                    >
-                        {{ item.note }}
-                    </span>
+                    <PanelItemNote :class="noteWhileMenuShows" :item="item" :size="size" :selected="selected" />
                 </template>
             </ListItem>
         </component>
