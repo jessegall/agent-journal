@@ -3,7 +3,7 @@
     "url": "/settings/switch",
     "body": {
         "owner": "Core",
-        "group": "domain_reminders",
+        "group": "domain_questions",
         "revision": 0,
         "enabled": "1"
     },
