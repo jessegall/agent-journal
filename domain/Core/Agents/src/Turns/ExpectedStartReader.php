@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
+use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartCause;
+use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Models\AgentStart;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\OwnerInboxReader;
@@ -33,5 +35,17 @@ final readonly class ExpectedStartReader
         return $this->causes->causeOf($actorId, $inboxId, [])->is(StartCause::First)
             && $this->ownerInboxes->isOwnerIn($inboxId, $actorId)
             && $this->runners->claimingRunnerOf($actorId)->isEmpty();
+    }
+
+    /**
+     * Whether the agent's start in the inbox is still to come: it is recorded, and no worker began it.
+     */
+    public function isToCome(string $actorId, string $inboxId): bool
+    {
+        return AgentStart::query()->forActorId($actorId)->inInbox($inboxId)
+            ->withStatus(AgentStartStatus::Running)
+            ->option()
+            ->filter(static fn (AgentStart $start): bool => $start->stepsThatAre(StartStepStatus::Running) === [])
+            ->isDefined();
     }
 }

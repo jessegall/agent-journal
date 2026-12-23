@@ -28,6 +28,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\Events\MessageUpdated;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
@@ -90,6 +91,19 @@ final class MessagesState extends ActorState
             }
 
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
+        }
+    }
+
+    /**
+     * Ends the start that was to come once the agent has the message without it.
+     *
+     * @param  MessageRead  $event
+     * @return Generator<mixed, RecordAgentStartCommand>
+     */
+    public function onMessageRead(MessageRead $event): Generator
+    {
+        if ($event->readerId === $this->actorId && $this->starts->isToCome($this->actorId, $event->inboxId)) {
+            yield new RecordAgentStartCommand($this->actorId, $event->inboxId, StartObservation::finished());
         }
     }
 

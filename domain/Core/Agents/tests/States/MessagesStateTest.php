@@ -17,6 +17,7 @@ use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
+use Domain\Core\Agents\Enums\AgentStartStatus;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -130,6 +131,16 @@ final class MessagesStateTest extends EngineTestCase
         $this->write($this->inboxId, self::SECOND_TEXT);
 
         $this->assertFalse(AgentStart::query()->exists());
+    }
+
+    public function test_a_start_to_come_ends_once_the_agent_has_the_message_without_it(): void
+    {
+        $message = $this->inboxes()->send($this->inboxId, self::TEXT);
+        $versions = [$message->id => $message->version];
+
+        $this->asActor($this->agent, fn () => $this->inboxes()->read([$this->inboxId], $versions));
+
+        $this->assertSame(AgentStartStatus::Finished, AgentStart::query()->forActor($this->agent)->sole()->status);
     }
 
     public function test_a_message_between_two_agents_records_no_start_to_come(): void
