@@ -6,19 +6,22 @@ namespace Domain\Terminals\Support;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Request;
 
 /**
- * Ends the running processes of a terminal agent whose runner its waiter no longer has, as their end never reached the
+ * Ends the running processes of a terminal agent of which its waiter has nothing left, as their end never reached the
  * journal; a process that has just started is left alone, as its runner may not stand yet.
  */
 final readonly class LostProcesses
@@ -27,6 +30,11 @@ final readonly class LostProcesses
      * The live header.
      */
     public const string LIVE_HEADER = 'Journal-Live-Processes';
+
+    /**
+     * The header with the commands of the chat of which something may still run.
+     */
+    public const string COMMANDS_HEADER = 'Journal-Live-Commands';
 
     /**
      * The seconds to start.
@@ -38,10 +46,16 @@ final readonly class LostProcesses
      */
     private const int ENDED_UNSEEN = 137;
 
+    /**
+     * The seconds the journal remembers that the waiter named a command.
+     */
+    private const int NAMED_SECONDS = 86_400;
+
     public function __construct(
         private CommandBus $commands,
         private TerminalProcessQueue $queue,
         private ShellSegmentReader $segments,
+        private Repository $cache,
     ) {}
 
     /**
@@ -53,13 +67,7 @@ final readonly class LostProcesses
      */
     public function liveIdsIn(Request $request): Option
     {
-        $header = (string) $request->header(self::LIVE_HEADER, '');
-
-        if (! str_starts_with($header, 'ids=')) {
-            return None::create();
-        }
-
-        return new Some(array_values(array_filter(explode(',', substr($header, 4)))));
+        return self::idsIn($request, self::LIVE_HEADER);
     }
 
     /**
@@ -73,13 +81,14 @@ final readonly class LostProcesses
 
             $seen = [...$live, ...$this->queue->waitingStartsOf($run->id)];
             $before = now()->subSeconds(self::SECONDS_TO_START);
-            $lost = Process::query()->runningUnseenBy($run->id, $seen, $before)->pluck('id');
 
-            foreach ($lost as $processId) {
-                $data = FinishProcessData::new(self::ENDED_UNSEEN, __('terminals.lost_process_ended'));
-
-                $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
+            foreach (Process::query()->runningUnseenBy($run->id, $seen, $before)->get() as $process) {
+                $this->end($process->id);
             }
+        }
+
+        foreach (self::idsIn($request, self::COMMANDS_HEADER) as $live) {
+            $this->endMovedWithout($run->id, $live);
         }
     }
 
@@ -101,6 +110,93 @@ final readonly class LostProcesses
         $others = array_diff($processIds, $processes->pluck('id')->map(strval(...))->all());
 
         return [...$started, ...array_filter($others, $this->hasReportedStart(...))];
+    }
+
+    /**
+     * The ids the waiter sends in the header; none without the header, such as from an older bundle.
+     *
+     * @param  Request  $request
+     * @param  string  $name
+     * @return Option<list<string>>
+     */
+    private static function idsIn(Request $request, string $name): Option
+    {
+        return Option::fromValue($request->headers->get($name))
+            ->filter(str_starts_with(?, 'ids='))
+            ->map(static fn (string $header): array => array_values(array_filter(explode(',', substr($header, 4)))));
+    }
+
+    /**
+     * Ends the shell commands of the run its driver moved to the background that should still run, though the waiter
+     * has nothing left of them, and records the start of a segment that never reached the journal.
+     *
+     * @param  string  $runId
+     * @param  list<string>  $live
+     */
+    private function endMovedWithout(string $runId, array $live): void
+    {
+        foreach (Process::query()->movedToBackgroundIn($runId)->get() as $process) {
+            $progress = $this->segments->segmentsOfCall($process->tool_call_id);
+
+            $this->recordLostStarts($progress, $live);
+
+            if ($this->isEachLost($progress->running(), $live)) {
+                $this->end($process->id);
+            }
+        }
+    }
+
+    /**
+     * Records the start of each segment the waiter names of which neither the start nor the end was reported.
+     *
+     * @param  ShellCallProgress  $progress
+     * @param  list<string>  $live
+     */
+    private function recordLostStarts(ShellCallProgress $progress, array $live): void
+    {
+        foreach ($progress->withoutEnd() as $segment) {
+            if ($segment->startedAt->isEmpty() && in_array($segment->id, $live, strict: true)) {
+                $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
+
+                $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment->id, $data));
+            }
+        }
+    }
+
+    /**
+     * Whether each of the segments that should run is gone from the list of the waiter, which named it before. One the
+     * waiter never named may run without the file the list is made of; one that just started may not stand in it yet.
+     *
+     * @param  list<ShellSegmentTime>  $running
+     * @param  list<string>  $live
+     * @return bool
+     */
+    private function isEachLost(array $running, array $live): bool
+    {
+        $lost = 0;
+        $before = now()->subSeconds(self::SECONDS_TO_START);
+
+        foreach ($running as $segment) {
+            $key = "terminal-command:{$segment->id}";
+
+            if (in_array($segment->id, $live, strict: true)) {
+                $this->cache->put($key, true, self::NAMED_SECONDS);
+            } elseif ($this->cache->has($key) && ! $segment->isRunningSince($before)) {
+                $lost++;
+            }
+        }
+
+        return $lost > 0 && $lost === count($running);
+    }
+
+    /**
+     * Ends the process as one whose end nobody saw.
+     */
+    private function end(string $processId): void
+    {
+        $data = FinishProcessData::new(self::ENDED_UNSEEN, __('terminals.lost_process_ended'));
+
+        $this->commands->dispatch(new FinishProcessCommand($processId, $data));
     }
 
     /**

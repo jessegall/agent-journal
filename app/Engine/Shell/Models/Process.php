@@ -1282,6 +1282,19 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Limits the processes to the shell commands of the run, and of the native children in it, that their driver moved
+     * to the background and that still run.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     */
+    #[Scope]
+    protected function movedToBackgroundIn(Builder $query, string $runId): void
+    {
+        $query->inHostRun($runId)->runningInBackground()->where('queue_order', 0);
+    }
+
+    /**
      * Limits the processes to those of the run's tool calls with one of the driver's ids.
      *
      * @param  Builder<self>  $query

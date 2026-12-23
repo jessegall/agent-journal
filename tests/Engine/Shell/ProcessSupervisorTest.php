@@ -160,16 +160,8 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
 
     public function test_a_command_in_a_terminal_is_stopped_by_its_waiter_and_ends_with_its_report(): void
     {
-        $actor = $this->actor();
-        $run = $this->dispatch(new CreateDriverRunCommand(
-            $actor->actorId(),
-            'chat',
-            DriverRun::hashOf('terminal-token'),
-            TerminalDriver::class,
-            DriverRunType::Terminal,
-            workingFolder: None::create(),
-        ));
-        [$moved, $segment] = $this->movedCommandWithSegments($run->id, 1);
+        $runId = $this->terminalRun();
+        [$moved, $segment] = $this->movedCommandWithSegments($runId, 1);
 
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(30)->minutes();
@@ -177,13 +169,36 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->travel(30)->minutes();
         $this->superviseAll();
 
-        $work = $this->domain(TerminalProcessQueue::class)->take($run->id, [], []);
+        $work = $this->domain(TerminalProcessQueue::class)->take($runId, [], []);
 
         $this->assertSame([$segment], $work->segments);
         $this->assertSame([], $work->stops);
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
 
         $this->signal($segment, ShellSegmentSignal::Stopped, 143);
+
+        $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
+    }
+
+    public function test_a_stop_waits_for_the_end_of_a_segment_whose_start_never_reached_the_journal(): void
+    {
+        $runId = $this->terminalRun();
+        [$moved, $first, $unheard] = $this->movedCommandWithSegments($runId, 2);
+
+        $this->signal($first, ShellSegmentSignal::Started);
+        $this->signal($first, ShellSegmentSignal::Stopped);
+        $this->dispatch(new StopProcessCommand($moved->id));
+
+        $work = $this->domain(TerminalProcessQueue::class)->take($runId, [], []);
+
+        $this->assertSame([$first, $unheard], $work->segments);
+
+        $this->travel(1)->minutes();
+        $this->superviseAll();
+
+        $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
+
+        $this->signal($unheard, ShellSegmentSignal::Stopped, 143);
 
         $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
     }
@@ -308,6 +323,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->superviseAll();
 
         $this->assertSame(ProcessStatus::Stopped, $failed->refresh()->status);
+        $this->assertSame(__('core.engine.shell.nothing_to_stop'), $failed->output->get());
     }
 
     public function test_a_command_nothing_is_known_of_is_let_go_at_its_limit_as_one_that_may_still_run(): void
@@ -321,6 +337,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->superviseAll();
 
         $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
+        $this->assertSame(__('core.engine.shell.nothing_to_stop'), $moved->output->get());
         $this->assertRaised(
             BackgroundProcessEnded::class,
             static fn (BackgroundProcessEnded $ended): bool => $ended->isEndUnknown,
@@ -681,6 +698,21 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->domain(TerminalProcessQueue::class)->take($run->id, [], []);
 
         return $process;
+    }
+
+    /**
+     * Starts the run of a terminal chat, and gives its id.
+     */
+    private function terminalRun(): string
+    {
+        return $this->dispatch(new CreateDriverRunCommand(
+            $this->actor()->actorId(),
+            'chat',
+            DriverRun::hashOf('terminal-token'),
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+            workingFolder: None::create(),
+        ))->id;
     }
 
     /**

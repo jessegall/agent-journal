@@ -59,7 +59,7 @@ main() {
     end_group "$pid"
     end_until_gone "$JOURNAL_COMMANDS_FOLDER" "$process"
     rm -f -- "$JOURNAL_COMMANDS_FOLDER/$process"
-    post_output "$origin" "$process" "$key" "$log"
+    post_last_output "$origin" "$process" "$key" "$log"
     post_end "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":$code,\"at\":$(now)}"
     rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner" "$log.stop"
 }
@@ -136,6 +136,11 @@ wait_two_seconds() {
         sleep 0.5
         tries=$((tries + 1))
     done
+}
+
+# The end of the output goes before the report of the end, which closes it: a slow journal gets it again.
+post_last_output() {
+    post_output "$@" || { sleep 2 && post_output "$@"; } || { sleep 2 && post_output "$@"; }
 }
 
 post_output() {

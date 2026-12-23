@@ -14,6 +14,8 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 STOPPED_CODE=143
 # The seconds between two readings of the processor time that the agent's programs use.
 TIMES_SECONDS=60
+# The most ids of commands one request holds, as they go in a header.
+COMMANDS_LIMIT=100
 # A missed file change is picked up by the next full check.
 FULL_POLL_SECONDS=30
 # The journal can retry a line that did not start a turn after sixty seconds.
@@ -78,7 +80,7 @@ main() {
         times=$(take_times "$folder")
         last_poll=$now
         status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
-            "$live" "$times" "$takes_wake") || status=000
+            "$live" "$times" "$takes_wake" "$(live_commands "$folder")") || status=000
         case "$status" in
             200|204)
                 signal=$(signal_offer "$response.headers")
@@ -190,6 +192,21 @@ live_processes() {
         [ ! -f "$file" ] || ids="$ids,$(basename "$file" .log.left)"
     done
     printf 'ids=%s\n' "${ids#,}"
+}
+
+# The commands of the chat of which something may still run, as ids=<id>,<id>: each has its file until the look of every
+# minute found nothing of it. Nothing when they are too many for a header.
+live_commands() {
+    local file ids='' count=0
+    [ -d "$1/commands" ] || return 0
+    for file in "$1"/commands/*; do
+        [ -f "$file" ] || continue
+        # The records of a command have more behind its id.
+        case "${file##*/}" in *.*) continue ;; esac
+        ids="$ids,${file##*/}"
+        count=$((count + 1))
+    done
+    [ "$count" -gt "$COMMANDS_LIMIT" ] || printf 'ids=%s\n' "${ids#,}"
 }
 
 # Reads the processor times beside the waiter, as Docker may take long to answer: keep_times <chat folder> <driver id>
@@ -336,6 +353,7 @@ post_with_token() {
             printf 'header = "Journal-Takes-Wake: %s"\n' "$6"
             printf 'header = "Journal-Work-Signal: yes"\n'
         fi
+        [ -z "${7:-}" ] || printf 'header = "Journal-Live-Commands: %s"\n' "$7"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
     } | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \

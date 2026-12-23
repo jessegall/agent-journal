@@ -27,6 +27,14 @@ final class ShellCallProgress extends JournalDto
     }
 
     /**
+     * Whether the end of each segment is known; one whose start was never reported may run, or never have had its turn.
+     */
+    public function isEachStopped(): bool
+    {
+        return $this->withoutEnd() === [];
+    }
+
+    /**
      * Whether the call has run and nothing of it runs any more; not known, so false, for a line that was not wrapped.
      */
     public function hasEnded(): bool
@@ -78,6 +86,21 @@ final class ShellCallProgress extends JournalDto
         );
 
         return array_values($running);
+    }
+
+    /**
+     * The segments whose end is not known.
+     *
+     * @return list<ShellSegmentTime>
+     */
+    public function withoutEnd(): array
+    {
+        $open = array_filter(
+            $this->segments,
+            static fn (ShellSegmentTime $segment): bool => $segment->stoppedAt->isEmpty() || $segment->isRunning(),
+        );
+
+        return array_values($open);
     }
 
     /**

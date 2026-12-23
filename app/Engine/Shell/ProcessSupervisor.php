@@ -195,7 +195,7 @@ final readonly class ProcessSupervisor
         }
 
         if ($process->isStopRequested()) {
-            return new Some(new StopProcessCommand($process->id));
+            return $this->requestedStopFor($process, $segments);
         }
 
         $reportedUntil = now()->subSeconds(self::REPORT_SECONDS);
@@ -205,6 +205,24 @@ final readonly class ProcessSupervisor
         }
 
         return $this->timedStepFor($process);
+    }
+
+    /**
+     * The stop of a process whose end was requested and of which nothing is reported running. A command its driver
+     * moved waits until its machine reported the end of each segment, as the start of one may not have reached the
+     * journal.
+     *
+     * @param  Process  $process
+     * @param  ShellCallProgress  $segments
+     * @return Option<Command<mixed>>
+     */
+    private function requestedStopFor(Process $process, ShellCallProgress $segments): Option
+    {
+        if ($process->isMovedByDriver() && ! $segments->isEachStopped()) {
+            return new None();
+        }
+
+        return new Some(new StopProcessCommand($process->id));
     }
 
     /**
@@ -318,7 +336,7 @@ final readonly class ProcessSupervisor
 
         $launcher = $this->drivers->processLauncherFor($process->processDriver());
 
-        foreach ($segments->running() as $segment) {
+        foreach ($segments->withoutEnd() as $segment) {
             foreach ($launcher->unreportedEndOf($process->machineActorId(), $segment->id) as $exitCode) {
                 $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), $exitCode);
 

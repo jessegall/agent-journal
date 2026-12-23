@@ -8,6 +8,7 @@ use Domain\Terminals\Tests\Support\BundlesWaiter;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
@@ -187,13 +188,21 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $report = "{$folder}/report.jsonl";
         $segmentId = (string) Str::ulid();
 
-        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/chat/commands");
         File::ensureDirectoryExists("{$folder}/bin");
         File::copy(base_path('app/Drivers/resources/journal-command-executor.sh'), "{$folder}/bin/journal-command-executor");
         File::chmod("{$folder}/bin/journal-command-executor", 0755);
 
-        $running = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/no-origin"])
+        $running = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/no-origin",
+            'JOURNAL_COMMANDS_FOLDER' => "{$folder}/chat/commands",
+        ])
             ->start(['sh', '-c', "{$folder}/bin/journal-command-executor {$segmentId} sleep 60; touch {$folder}/after"]);
+
+        while (! File::exists("{$folder}/chat/commands/{$segmentId}")) {
+            Sleep::for(20)->milliseconds();
+        }
+
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => $report,
             'PROCESS_COMMAND' => 'true',
@@ -223,6 +232,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertFalse($running->running());
         $this->assertFileDoesNotExist("{$folder}/after");
+        $this->assertContains("ids={$segmentId}", $this->requestsIn($report)->pluck('commands')->all());
         $this->assertSame('Bearer '.self::RUN_TOKEN, $end['authorization']);
         $this->assertStringContainsString('signal=stopped&exitCode=143&at=', $end['body']);
     }
