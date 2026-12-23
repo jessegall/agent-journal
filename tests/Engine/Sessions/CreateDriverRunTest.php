@@ -10,6 +10,7 @@ use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\WorkScopeClosed;
 use App\Engine\Sessions\Models\DriverRun;
@@ -79,6 +80,21 @@ final class CreateDriverRunTest extends EngineTestCase
         $this->assertNotSame($scopeId, $next->work_scope_id->get());
         $this->assertFalse($next->hasEarlierRun());
         $this->assertSame($scopeId, $second->refresh()->work_scope_id->get());
+    }
+
+    public function test_a_new_run_ends_the_one_the_actor_still_had_open_on_the_same_work(): void
+    {
+        $actorId = $this->actor()->actorId();
+        $earlier = $this->runOf($actorId, 'chat');
+        $elsewhere = $this->runOf($actorId, 'other');
+
+        $this->recordEvents();
+        $newest = $this->runOf($actorId, 'chat');
+
+        $this->assertRaised(DriverRunEnded::class);
+        $this->assertTrue($earlier->refresh()->is_ended);
+        $this->assertFalse($elsewhere->refresh()->is_ended);
+        $this->assertFalse($newest->is_ended);
     }
 
     public function test_the_runs_that_are_open_at_the_update_get_a_scope_and_those_that_ended_do_not(): void

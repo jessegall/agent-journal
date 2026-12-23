@@ -63,7 +63,7 @@ final readonly class WakeTerminalDriverController
                 return new Response(status: Response::HTTP_UNAUTHORIZED);
             }
 
-            if ($run->isWorkingOnTurn() || $this->processes->hasWork($run->actor_id)) {
+            if ($run->isWorkingOnTurn() || $this->processes->hasWork($run->id)) {
                 return new Response(
                     status: Response::HTTP_NO_CONTENT,
                     headers: [TakeTerminalProcessWorkController::POLL_HEADER => 'yes'],

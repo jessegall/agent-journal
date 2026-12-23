@@ -24,6 +24,7 @@ use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Http\Controllers\TakeWaitingSubagentsController;
 use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
 use Domain\Terminals\Http\Middleware\LinkedFolderThrottleMiddleware;
+use Domain\Terminals\Http\Middleware\StopWorkOfEndedRunMiddleware;
 use Domain\Terminals\Http\Middleware\UndrawableScreenMiddleware;
 use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\ProjectFilesMenu;
@@ -90,17 +91,24 @@ Route::withoutMiddleware(['auth', PreventRequestForgery::class])->group(function
         ->name('terminals.menus.profiles');
 });
 
-// The waiter beside a driver in a terminal asks, with the run's token, whether work waits for the driver's agent.
+// The waiter beside a driver in a terminal asks, with the run's token, whether work waits for the driver's agent. That of
+// a run that ended still gets the stops of what the run left there.
+Route::withoutMiddleware([
+    'auth',
+    PreventRequestForgery::class,
+    ...MachineRoute::BROWSER_MIDDLEWARE,
+])->middleware([StopWorkOfEndedRunMiddleware::class, ActAsDriverRun::class])->group(function (): void {
+    Route::post('/hooks/journal/wake', WakeTerminalDriverController::class)->name('terminals.wake');
+
+    Route::post('/hooks/journal/processes', TakeTerminalProcessWorkController::class)
+        ->name('terminals.processes');
+});
+
 Route::withoutMiddleware([
     'auth',
     PreventRequestForgery::class,
     ...MachineRoute::BROWSER_MIDDLEWARE,
 ])->middleware(ActAsDriverRun::class)->group(function (): void {
-    Route::post('/hooks/journal/wake', WakeTerminalDriverController::class)->name('terminals.wake');
-
-    Route::post('/hooks/journal/processes', TakeTerminalProcessWorkController::class)
-        ->name('terminals.processes');
-
     /** @deprecated Older terminal bundles keep using these addresses until their chats close. */
     Route::post('/hooks/journal/terminal-wake', [WakeTerminalDriverController::class, 'once']);
     Route::post('/hooks/journal/terminal-processes', [TakeTerminalProcessWorkController::class, 'legacy']);

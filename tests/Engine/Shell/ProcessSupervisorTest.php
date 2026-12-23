@@ -178,7 +178,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->travel(30)->minutes();
         $this->superviseAll();
 
-        $work = $this->domain(TerminalProcessQueue::class)->take($actor->actorId(), [], []);
+        $work = $this->domain(TerminalProcessQueue::class)->take($run->id, [], []);
 
         $this->assertSame([$segment], $work->segments);
         $this->assertSame([], $work->stops);

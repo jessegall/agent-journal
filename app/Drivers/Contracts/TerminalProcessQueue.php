@@ -8,39 +8,49 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Drivers\Data\TerminalProcessWorkData;
 
 /**
- * Keeps in the cache the process starts and stops that wait for the waiter beside an agent's terminal, and what each
- * process printed as the waiter reported it.
+ * Keeps the process starts and stops that wait for the waiter beside a terminal, each for the run whose waiter it is,
+ * and what each process printed as the waiter reported it.
  */
 interface TerminalProcessQueue
 {
     /**
-     * Whether a start or stop is waiting for the agent's terminal.
+     * Whether a start or stop is waiting for the run's waiter.
      */
-    public function hasWork(string $actorId): bool;
+    public function hasWork(string $runId): bool;
 
     /**
      * Lends the waiter the work that is due: each piece goes again after a while until the terminal shows it has it, a
      * start once its process lives there or reported its start, a stop once its process no longer lives there.
      *
-     * @param  string  $actorId
+     * @param  string  $runId
      * @param  list<string>  $liveIds  the processes that live at the terminal
      * @param  list<string>  $startedIds  the processes whose start the terminal reported
      * @return TerminalProcessWorkData
      */
-    public function take(string $actorId, array $liveIds, array $startedIds): TerminalProcessWorkData;
+    public function take(string $runId, array $liveIds, array $startedIds): TerminalProcessWorkData;
 
     /**
-     * The processes whose start waits for the agent's terminal, sent or not.
+     * Lets go of the starts that wait for the run's waiter: nothing starts any more in a run that ended.
+     */
+    public function dropStarts(string $runId): void;
+
+    /**
+     * The processes whose start waits for the run's waiter, sent or not.
      *
-     * @param  string  $actorId
+     * @param  string  $runId
      * @return list<string>
      */
-    public function waitingStartsOf(string $actorId): array;
+    public function waitingStartsOf(string $runId): array;
 
     /**
-     * Adds a start for the agent's waiter.
+     * Adds a start for the run's waiter, once for each process.
      */
-    public function addStart(string $actorId, TerminalProcessStartData $start): void;
+    public function addStart(string $runId, TerminalProcessStartData $start): void;
+
+    /**
+     * Adds a stop of the process for the run's waiter, in the place of its start when that still waits.
+     */
+    public function addStop(string $runId, string $processId): void;
 
     /**
      * Keeps the end of what the process printed, as its waiter reported it.

@@ -20,14 +20,17 @@ final readonly class CreateDriverRunHandler extends CommandHandler
     public function __construct(private RunSubjectReader $subjects, private ConnectionInterface $database) {}
 
     /**
-     * Creates the driver run for the actor, in the period of work that is open on what it works for. Two starts of the
-     * actor wait for each other, so they never open two.
+     * Creates the driver run for the actor, in the period of work that is open on what it works for, and ends the runs
+     * it still had open there: the driver that connects last is the one that works. Two starts of the actor wait for
+     * each other, so they never leave two.
      */
     public function handle(CreateDriverRunCommand $command, Actor $actor): DriverRun
     {
         TransactionLock::named($this->database, "driver-runs:{$actor->actorId()}")->acquire();
 
         $subject = $this->subjects->subjectOf($command->inboxId);
+
+        $this->endOpenRunsOn($subject, $actor);
 
         $data = new CreateDriverRunData(
             subject: $subject,
@@ -40,5 +43,17 @@ final readonly class CreateDriverRunHandler extends CommandHandler
         );
 
         return DriverRun::create($actor, WorkScope::openFor($actor, $subject), $data);
+    }
+
+    /**
+     * Ends the open runs of the actor on the subject, so their drivers may no longer act for it.
+     */
+    private function endOpenRunsOn(string $subject, Actor $actor): void
+    {
+        $open = DriverRun::query()->forOrigin($actor->actorId(), $subject)->notEnded();
+
+        foreach ($open->lockForUpdate()->get() as $run) {
+            $run->end();
+        }
     }
 }

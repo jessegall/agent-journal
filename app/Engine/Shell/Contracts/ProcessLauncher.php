@@ -49,12 +49,14 @@ interface ProcessLauncher
     public function stop(string $actorId, string $processId): void;
 
     /**
-     * Ends the segments of a shell line of the agent, each with everything it started and with the shell of its line.
+     * Ends the segments of the shell line that is the process, each with everything it started and with the shell of its
+     * line.
      *
      * @param  string  $actorId
+     * @param  string  $processId
      * @param  list<string>  $segmentIds
      */
-    public function stopSegments(string $actorId, array $segmentIds): void;
+    public function stopSegments(string $actorId, string $processId, array $segmentIds): void;
 
     /**
      * The code of a process, or of a segment that was stopped, that ended without its report reaching the journal; none

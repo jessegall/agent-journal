@@ -33,7 +33,7 @@ final readonly class TakeTerminalProcessWorkController
     ) {}
 
     /**
-     * The process starts and stops due for the run's agent, lent until its terminal has them, or no content.
+     * The process starts and stops due for the run's waiter, lent until its terminal has them, or no content.
      */
     public function __invoke(Request $request): Response|JsonResponse
     {
@@ -43,8 +43,8 @@ final readonly class TakeTerminalProcessWorkController
             $this->runs->end($subagent->token, __('terminals.subagent.never_started'));
         }
 
-        $startedIds = $this->lost->startedAmong($this->queue->waitingStartsOf($run->actor_id));
-        $work = $this->queue->take($run->actor_id, $this->lost->liveIdsIn($request)->getOrElse([]), $startedIds);
+        $startedIds = $this->lost->startedAmong($this->queue->waitingStartsOf($run->id));
+        $work = $this->queue->take($run->id, $this->lost->liveIdsIn($request)->getOrElse([]), $startedIds);
         $this->lost->endFor($run, $request);
         $this->times->record($run->actor_id, $request);
 

@@ -68,7 +68,13 @@ final readonly class StartProcess implements Job
         }
 
         $token = Str::random(self::TOKEN_LENGTH);
-        $start = new ProcessStartOptions($this->processId, $process->actor_id, $process->command, $token);
+        $start = new ProcessStartOptions(
+            $this->processId,
+            $process->actor_id,
+            $process->run_id,
+            $process->command,
+            $token,
+        );
 
         $segments->registerProcess($process->actor_id, $this->processId, $process->command, $token);
 

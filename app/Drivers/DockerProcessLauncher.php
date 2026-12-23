@@ -138,7 +138,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function stopSegments(string $actorId, array $segmentIds): void
+    public function stopSegments(string $actorId, string $processId, array $segmentIds): void
     {
         foreach ($segmentIds as $segmentId) {
             $command = [self::STOP_EXECUTABLE, self::SEGMENT_OPTION, $segmentId, self::FOLDER_IN_CONTAINER];

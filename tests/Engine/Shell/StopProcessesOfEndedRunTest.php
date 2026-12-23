@@ -59,7 +59,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($running->id)->status);
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($queued->id)->status);
-        $this->assertSame([], $this->domain(TerminalProcessQueue::class)->take($actorId, [], [])->starts);
+        $this->assertSame([], $this->domain(TerminalProcessQueue::class)->take($run->id, [], [])->starts);
     }
 
     public function test_a_shell_call_whose_end_a_killed_driver_never_reported_is_finished(): void
@@ -134,12 +134,12 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->dispatch(new RecordHookCallCommand($run->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
 
         $queue = $this->domain(TerminalProcessQueue::class);
-        $queue->take($actor->actorId(), [], []);
+        $queue->take($run->id, [], []);
 
         $this->dispatch(new FinishProcessCommand($first->id, FinishProcessData::new(0, 'passed')));
 
         $this->assertSame(ProcessStatus::Running, $this->statusOf($waiting));
-        $this->assertSame($waiting->id, $queue->take($actor->actorId(), [], [])->starts[0]->process);
+        $this->assertSame($waiting->id, $queue->take($run->id, [], [])->starts[0]->process);
     }
 
     public function test_a_subagent_on_the_users_machine_that_is_stopped_leaves_no_process_of_any_turn(): void

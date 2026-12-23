@@ -176,9 +176,12 @@ final readonly class LocalSubagentQueue
             'key' => Str::random(self::KEY_LENGTH),
         ]);
 
-        $this->segments->registerProcess($parentActorId, $start->process, $start->command, $start->key);
+        // A parent whose terminal closed meanwhile has no waiter; its end already finished the subagent's start.
+        foreach ($this->runs->openRunOfActor($parentActorId) as $run) {
+            $this->segments->registerProcess($parentActorId, $start->process, $start->command, $start->key);
 
-        $this->processes->addStart($parentActorId, $start);
+            $this->processes->addStart($run->id, $start);
+        }
     }
 
     /**

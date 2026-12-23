@@ -776,18 +776,18 @@ final class Process extends RootModel
     }
 
     /**
-     * Limits the processes to the actor's running background processes that began before the moment and are not among
+     * Limits the processes to the run's running background processes that began before the moment and are not among
      * the ones still alive on its machine. A command its driver moved there is never among them.
      *
      * @param  Builder<self>  $query
-     * @param  string  $actorId
+     * @param  string  $runId
      * @param  list<string>  $liveIds
      * @param  Carbon  $before
      */
     #[Scope]
-    protected function runningUnseenBy(Builder $query, string $actorId, array $liveIds, Carbon $before): void
+    protected function runningUnseenBy(Builder $query, string $runId, array $liveIds, Carbon $before): void
     {
-        $query->forActor($actorId)->runningInBackground()
+        $query->where('run_id', $runId)->runningInBackground()
             ->startedByTool()
             ->whereNotIn('id', $liveIds)
             ->whereRaw('coalesce(started_at, created_at) <= ?', [$before]);
