@@ -44,9 +44,10 @@ interface ProcessLauncher
     public function lastPrintedAt(string $actorId, string $processId): Option;
 
     /**
-     * Ends the process with everything it started; nothing when it runs no more.
+     * Ends the process with everything it started, and gives whether it is certain to have ended. When it is not, the
+     * process reports its end itself.
      */
-    public function stop(string $actorId, string $processId): void;
+    public function stop(string $actorId, string $processId): bool;
 
     /**
      * Ends the segments of the shell line that is the process, each with everything it started and with the shell of its

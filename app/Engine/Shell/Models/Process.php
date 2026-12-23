@@ -229,14 +229,14 @@ final class Process extends RootModel
     }
 
     /**
-     * Finishes the process with its output and the code it ended with.
+     * Finishes the process with its output and the code it ended with; one that was asked to end is stopped by that.
      */
     public function finish(FinishProcessData $data): void
     {
         $this->assertRunning();
         $this->fillFromData($data);
 
-        $this->endAs(ProcessStatus::Finished);
+        $this->endAs($this->isStopRequested() ? ProcessStatus::Stopped : ProcessStatus::Finished);
     }
 
     /**
@@ -426,6 +426,19 @@ final class Process extends RootModel
         $latest = now()->subSeconds(self::STOP_SECONDS);
 
         return $this->stop_failed_at->isEmpty() && self::isPast($latest, $this->stop_requested_at);
+    }
+
+    /**
+     * Whether nobody will ever report the end of the process: it was asked to end long enough ago, and the run whose
+     * terminal ran it is over.
+     */
+    public function isLostWithTerminal(): bool
+    {
+        $latest = now()->subSeconds(self::STOP_SECONDS);
+
+        return ! $this->worksInAgentContainer()
+            && $this->getRun()->is_ended
+            && self::isPast($latest, $this->stop_requested_at);
     }
 
     /**

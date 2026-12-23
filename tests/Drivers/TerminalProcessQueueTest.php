@@ -114,12 +114,20 @@ final class TerminalProcessQueueTest extends EngineTestCase
         $this->assertSame($start->toArray(), $starts[0]->toArray());
     }
 
-    public function test_a_stop_takes_the_place_of_a_start_that_still_waits(): void
+    public function test_a_stop_takes_away_a_start_that_was_never_sent_and_follows_one_that_was(): void
     {
         $queue = $this->app->make(TerminalProcessQueue::class);
         $runId = $this->terminalRun();
-        $queue->addStart($runId, new TerminalProcessStartData('process-1', 'echo hi', 'key-1'));
-        $queue->addStop($runId, 'process-1');
+        $start = new TerminalProcessStartData('process-1', 'echo hi', 'key-1');
+        $queue->addStart($runId, $start);
+
+        $this->assertTrue($queue->addStop($runId, 'process-1'));
+        $this->assertFalse($queue->hasWork($runId));
+
+        $queue->addStart($runId, $start);
+        $queue->take($runId, [], []);
+
+        $this->assertFalse($queue->addStop($runId, 'process-1'));
 
         $work = $queue->take($runId, [], []);
 

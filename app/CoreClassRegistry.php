@@ -39,6 +39,7 @@ use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublication
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
+use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -196,6 +197,7 @@ final class CoreClassRegistry
         UpdateSettingCommand::class,
         ResetSettingCommand::class,
         ResetSettingsCommand::class,
+        CloseWorkScopeCommand::class,
         CreateDriverRunCommand::class,
         EndDriverRunCommand::class,
         ComparePublicationCommand::class,

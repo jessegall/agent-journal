@@ -64,6 +64,8 @@ final readonly class StopWorkOfEndedRunMiddleware
         $liveIds = $this->lost->liveIdsIn($request)->getOrElse([]);
         $work = $this->queue->take($run->id, $liveIds, []);
 
+        $this->lost->endFor($run, $request);
+
         if ($work->isEmpty()) {
             return new Response(status: Response::HTTP_NO_CONTENT, headers: $headers);
         }

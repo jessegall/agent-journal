@@ -68,9 +68,9 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
-    public function stop(string $actorId, string $processId): void
+    public function stop(string $actorId, string $processId): bool
     {
-        $this->queue->addStop(self::runIdOf($processId), $processId);
+        return $this->queue->addStop(self::runIdOf($processId), $processId);
     }
 
     /**

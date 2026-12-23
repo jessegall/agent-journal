@@ -34,8 +34,9 @@ final readonly class StopProcessHandler extends CommandHandler
     ) {}
 
     /**
-     * Stops the process, keeps what it printed, and reports its end, as a stopped program reports none itself. A
-     * command its driver moved to the background is asked to end while a segment of it runs, and stops once none does.
+     * Stops the process, keeps what it printed, and reports its end when nobody else does. One at a terminal is asked to
+     * end and keeps its place until the terminal reports that, or until that terminal is gone for good. A command its
+     * driver moved to the background is asked to end while a segment of it runs, and stops once none does.
      *
      * @param  StopProcessCommand  $command
      * @param  Process  $process
@@ -77,8 +78,23 @@ final readonly class StopProcessHandler extends CommandHandler
 
         $output = $launcher->outputOf($process->actor_id, $command->processId);
 
+        if ($process->isLostWithTerminal()) {
+            $process->stop(StopProcessData::from(['output' => $output]), isEndUnknown: true);
+
+            yield from $this->queue->fill();
+
+            return $process;
+        }
+
+        if (! $launcher->stop($process->actor_id, $command->processId)) {
+            if (! $process->isStopRequested()) {
+                $process->requestStop();
+            }
+
+            return $process;
+        }
+
         $process->stop(StopProcessData::from(['output' => $output]));
-        $launcher->stop($process->actor_id, $command->processId);
 
         yield new RecordShellSegmentSignalCommand(
             $command->processId,

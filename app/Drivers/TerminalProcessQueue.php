@@ -74,12 +74,20 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      * {@inheritDoc}
      */
     #[Override]
-    public function addStop(string $runId, string $processId): void
+    public function addStop(string $runId, string $processId): bool
     {
-        $this->database->transaction(function () use ($runId, $processId): void {
-            $this->workOf($runId)->where('type', TerminalWorkType::Start)->where('reference', $processId)->delete();
+        return $this->database->transaction(function () use ($runId, $processId): bool {
+            $start = $this->workOf($runId)->where('type', TerminalWorkType::Start)->where('reference', $processId);
+
+            if ($start->clone()->where('sends', 0)->delete() > 0) {
+                return true;
+            }
+
+            $start->delete();
 
             $this->add($runId, TerminalWorkType::Stop, $processId);
+
+            return false;
         });
     }
 
