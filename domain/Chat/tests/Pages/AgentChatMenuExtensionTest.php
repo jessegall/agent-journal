@@ -33,7 +33,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $this->assertNull($this->panelsOf($agent->id));
     }
 
-    public function test_an_agent_with_a_chat_leads_with_its_newest_chat_and_offers_its_activity_and_terminal(): void
+    public function test_an_agent_with_a_chat_leads_with_its_newest_chat_and_offers_the_panels_that_are_no_tab(): void
     {
         $actor = $this->actor();
 
@@ -52,6 +52,7 @@ final class AgentChatMenuExtensionTest extends EngineTestCase
         $this->assertSame([
             route('chats.activity', $chat->id),
             route('chats.terminal', $chat->id),
+            route('chats.memories', $chat->id),
         ], array_column($panels, 'href'));
     }
 

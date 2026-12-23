@@ -29,7 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ListsRecords(Task::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/panel/ChatTasksPanel')]
-#[ChildScreen('tasks', 'chats.tasks', 'tasks.chat_panel.label', Icon::Todos, 80)]
+#[ChildScreen('tasks', 'chats.tasks', 'tasks.chat_panel.label', Icon::Todos, 60)]
 #[EmptyNotice('tasks.chat_panel.empty_notice.title', 'tasks.chat_panel.empty_notice.text')]
 #[EndedNotice('tasks.chat_panel.ended_notice.title', 'tasks.chat_panel.ended_notice.text')]
 final class ChatTasksPage extends ChatRecordsPanelPageLayout
