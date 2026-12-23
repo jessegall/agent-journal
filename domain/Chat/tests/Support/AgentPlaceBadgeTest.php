@@ -14,15 +14,15 @@ use Tests\Support\EngineTestCase;
 #[Tests(AgentPlaceBadge::class)]
 final class AgentPlaceBadgeTest extends EngineTestCase
 {
-    #[TestWith([false, true])]
-    #[TestWith([true, false])]
-    public function test_an_agent_on_the_users_computer_is_marked_and_one_in_a_container_is_not(
-        bool $worksInAgentContainer,
-        bool $isLocal,
-    ): void {
+    #[TestWith([false, 'local'])]
+    #[TestWith([true, 'container'])]
+    public function test_the_badge_says_where_an_agent_runs(bool $worksInAgentContainer, string $place): void
+    {
         $agent = $this->createStub(AgentContract::class);
         $agent->method(PropertyHook::get('worksInAgentContainer'))->willReturn($worksInAgentContainer);
 
-        $this->assertSame($isLocal, AgentPlaceBadge::of($agent)->isDefined());
+        $badge = AgentPlaceBadge::of($agent);
+
+        $this->assertSame(__("agents.facts.{$place}"), $badge->label);
     }
 }

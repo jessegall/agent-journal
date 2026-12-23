@@ -226,7 +226,7 @@ final readonly class ChatEntryFactory
                 $content->agentId,
                 $talk->subagent->name,
                 $this->authorOf($mark->actor_id),
-                AgentPlaceBadge::of($talk->subagent),
+                new Some(AgentPlaceBadge::of($talk->subagent)),
                 $content->type,
                 $content->isBySubagent,
                 $content->title->orElse($talk->subagent->role),

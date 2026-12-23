@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Messages;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
@@ -17,8 +18,11 @@ use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(AssignmentAnswer::class)]
@@ -33,9 +37,7 @@ final class AssignmentAnswerTest extends EngineTestCase
         $received = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Read the tests too.'));
         $this->receive($child, $inboxId, [$received => 1]);
 
-        foreach (range(1, 26) as $number) {
-            $this->asActor($child, fn (): string => $this->write($inboxId, "Read file {$number}."));
-        }
+        $this->fillInbox($inboxId, $child, 26);
 
         $edited = UpdateMessageData::new('Read the tests of the API too.');
         $this->asActor($parent, fn () => $this->dispatch(new UpdateMessageCommand($inboxId, $received, $edited)));
@@ -101,5 +103,24 @@ final class AssignmentAnswerTest extends EngineTestCase
             'to' => $inboxId,
             'body' => 'Both are fine.',
         ])->assertHasNoErrors());
+    }
+
+    /**
+     * Puts messages of the actor in the inbox, as many as asked, without sending each of them.
+     */
+    #[WritesRecords('more messages than one page, which only have to stand there and take long to send one by one')]
+    private function fillInbox(string $inboxId, Actor $actor, int $count): void
+    {
+        $last = (int) DB::table('messages')->where('inbox_id', $inboxId)->max('number');
+
+        DB::table('messages')->insert(array_map(static fn (int $step): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'inbox_id' => $inboxId,
+            'actor_id' => $actor->actorId(),
+            'number' => $last + $step,
+            'body' => "Read file {$step}.",
+            'created_at' => now(),
+            'updated_at' => now(),
+        ], range(1, $count)));
     }
 }
