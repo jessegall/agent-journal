@@ -92,6 +92,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> free()
  * @method static \App\Engine\Domains\ModelQuery<static> heldBy(string ...$actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -1018,5 +1019,27 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function startedLowestNumberFirst(Builder $query): void
     {
         $query->where('status', TaskStatus::Started)->orderBy('number');
+    }
+
+    /**
+     * Gives the tasks with only what an item of a list shows, in the order of a list: the open ones by their priority and
+     * then their number, any other by its last change or log line, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forPanelList(Builder $query): void
+    {
+        $query
+            ->select(['id', 'number', 'title', 'status', 'priority', 'holder_actor_id', 'needs_holder'])
+            ->selectRaw(<<<'SQL'
+                greatest(
+                    updated_at,
+                    (select max(task_logs.created_at) from task_logs where task_logs.task_id = tasks.id)
+                ) as last_change_at
+                SQL)
+            ->orderByRaw('case when status = ? then -priority end', [TaskStatus::Open->value])
+            ->orderByRaw('case when status = ? then number end', [TaskStatus::Open->value])
+            ->orderByDesc('last_change_at');
     }
 }

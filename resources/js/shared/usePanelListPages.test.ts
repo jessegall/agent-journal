@@ -2,6 +2,7 @@
 import { effectScope } from "vue";
 import { expect, it, vi } from "vitest";
 import type { HttpRequestConfig } from "@inertiajs/core";
+import type { PanelItemData } from "@/generated/types/core";
 
 const reload = vi.fn();
 const requestHandlers: ((config: HttpRequestConfig) => HttpRequestConfig)[] = [];
@@ -17,18 +18,27 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-const { PAGE_COUNTS_HEADER, usePanelListPages } = await import("./usePanelListPages");
+const { HELD_VERSIONS_HEADER, PAGE_COUNTS_HEADER, shownItemsOf, usePanelListPages } = await import(
+    "./usePanelListPages"
+);
+
+function itemOf(key: string, version: string | null = null): PanelItemData {
+    return { key, version } as PanelItemData;
+}
 
 function pageCountsOfRead(only: string): unknown {
-    const read = { url: "/list", method: "get", headers: { "X-Inertia-Partial-Data": only } } as HttpRequestConfig;
-    const sent = requestHandlers.reduce((config, handler) => handler(config), read);
+    return headersOfRead(only)?.[PAGE_COUNTS_HEADER];
+}
 
-    return sent.headers?.[PAGE_COUNTS_HEADER];
+function headersOfRead(only: string): HttpRequestConfig["headers"] {
+    const read = { url: "/list", method: "get", headers: { "X-Inertia-Partial-Data": only } } as HttpRequestConfig;
+
+    return requestHandlers.reduce((config, handler) => handler(config), read).headers;
 }
 
 it("names the pages shown of each group in every read of the list, until the panel closes", () => {
     const scope = effectScope();
-    const { showOlder } = scope.run(() => usePanelListPages())!;
+    const { showOlder } = scope.run(() => usePanelListPages(() => []))!;
 
     expect(pageCountsOfRead("items")).toBeUndefined();
 
@@ -47,7 +57,7 @@ it("names the pages shown of each group in every read of the list, until the pan
 
 it("names them for a list inside a card, also when the whole card is read", () => {
     const scope = effectScope();
-    const { showOlder } = scope.run(() => usePanelListPages("cardContents.guests.items"))!;
+    const { showOlder } = scope.run(() => usePanelListPages(() => [], "cardContents.guests.items"))!;
 
     showOlder("open");
 
@@ -56,4 +66,30 @@ it("names them for a list inside a card, also when the whole card is read", () =
     expect(pageCountsOfRead("items,cardContents.guest")).toBeUndefined();
 
     scope.stop();
+});
+
+it("names the version of each item the panel holds in every read of the list, and of no more than a header takes", () => {
+    let held: PanelItemData[] = [];
+    const scope = effectScope();
+
+    scope.run(() => usePanelListPages(() => held));
+
+    expect(headersOfRead("items")?.[HELD_VERSIONS_HEADER]).toBeUndefined();
+
+    held = [itemOf("one", "a.5"), itemOf("two")];
+
+    expect(headersOfRead("items")?.[HELD_VERSIONS_HEADER]).toBe('{"one":"a.5"}');
+    expect(headersOfRead("dock")?.[HELD_VERSIONS_HEADER]).toBeUndefined();
+
+    held = Array.from({ length: 150 }, (_, index) => itemOf(`item-${index}`, "a."));
+
+    expect(Object.keys(JSON.parse(String(headersOfRead("items")?.[HELD_VERSIONS_HEADER])))).toHaveLength(100);
+
+    scope.stop();
+});
+
+it("shows the items in the order of the list, without one the list no longer names", () => {
+    const list = { items: [itemOf("gone"), itemOf("one"), itemOf("two")], keys: ["two", "one"], olderCounts: {} };
+
+    expect(shownItemsOf(list).map(({ key }) => key)).toEqual(["two", "one"]);
 });

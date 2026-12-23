@@ -110,6 +110,8 @@ use Override;
  * @property-read int|null $open_runs_count
  * @property-read Agent|null $parent
  * @property-read AgentPublication|null $publication
+ * @property-read Collection<int, DriverRun> $runs
+ * @property-read int|null $runs_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> startedBy(Agent $parent)
  * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
@@ -119,6 +121,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorIds(list<string> $actorIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> forStandings()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> main()
@@ -420,6 +423,16 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
+     * The runs of the agent's actor.
+     *
+     * @return HasMany<DriverRun, $this>
+     */
+    public function runs(): HasMany
+    {
+        return $this->hasMany(DriverRun::class, 'actor_id', 'actor_id');
+    }
+
+    /**
      * The files the journal gives the agent, with the version it has in use.
      *
      * @return HasOne<AgentPublication, $this>
@@ -546,6 +559,14 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public function isNative(): bool
     {
         return $this->subagent_type->filter(self::isNativeType(...))->isDefined();
+    }
+
+    /**
+     * Whether the agent was given work, for one read with how it stands.
+     */
+    public function isReadWithWork(): bool
+    {
+        return (bool) $this->getAttribute('has_assignment');
     }
 
     // ----------[ Getters ]----------
@@ -1012,5 +1033,23 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     protected function countedByAccount(Builder $query): void
     {
         $query->select('account_id')->selectRaw('count(*) as agent_count')->groupBy('account_id');
+    }
+
+    /**
+     * Gives the agents with only what a list shows of them: when a run of theirs last changed, whether they were given
+     * work, and the native child each may be.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forStandings(Builder $query): void
+    {
+        $hasAssignment = AgentAssignment::query()->existingForAgents();
+
+        $query
+            ->select(['id', 'name', 'role', 'driver', 'model', 'effort', 'native_key', 'actor_id'])
+            ->selectSub($hasAssignment, 'has_assignment')
+            ->withMax('runs', 'updated_at')
+            ->with('nativeOccurrence');
     }
 }

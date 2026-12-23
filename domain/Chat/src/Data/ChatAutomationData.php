@@ -9,6 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\AutomationDomain;
+use Domain\Automation\Data\RepeatData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -28,6 +29,7 @@ final class ChatAutomationData extends JournalData
      * @param  Option<string>  $nextAt  the moment it runs next
      * @param  string  $localTime  the time as its zone's clock shows it
      * @param  string  $timezone
+     * @param  RepeatData  $repeat  how its time comes back
      * @param  string  $actionKey
      * @param  string  $actionLabel
      * @param  Option<string>  $text  what it says; none when it needs no text
@@ -46,6 +48,7 @@ final class ChatAutomationData extends JournalData
         public readonly Option $nextAt,
         public readonly string $localTime,
         public readonly string $timezone,
+        public readonly RepeatData $repeat,
         public readonly string $actionKey,
         public readonly string $actionLabel,
         public readonly Option $text,

@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import LoadedList from "@components/list/LoadedList.vue";
 import PanelList from "@components/list/PanelList.vue";
+import { shownItemsOf } from "@shared/usePanelListPages";
 import type { ChatPanelData } from "@generated/types/chat";
 import type { PanelItemData, PanelListData } from "@generated/types/core";
 
@@ -12,7 +14,7 @@ import type { PanelItemData, PanelListData } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     panel: Pick<ChatPanelData, "emptyNotice" | "endedNotice">;
     items: PanelListData;
 }>();
@@ -20,6 +22,10 @@ defineProps<{
 defineOptions({
     inheritAttrs: false,
 });
+
+// ----------[ Computed ]----------
+
+const shownItems = computed(() => shownItemsOf(props.items));
 
 // ----------[ Methods ]----------
 
@@ -29,7 +35,7 @@ function hasAllEnded(items: PanelItemData[]): boolean {
 </script>
 
 <template>
-    <LoadedList v-slot="{ items: loaded }" :items="items.items" :empty="panel.emptyNotice">
+    <LoadedList v-slot="{ items: loaded }" :items="shownItems" :empty="panel.emptyNotice">
         <template v-if="panel.endedNotice && hasAllEnded(loaded)">
             <EmptyState
                 density="panel"

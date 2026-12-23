@@ -1,5 +1,6 @@
 import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageComponentData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartsData, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
+import { RepeatData } from '../automation';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -196,6 +197,7 @@ readonly needsSomeone: boolean,
 readonly nextAt: string | null,
 readonly localTime: string,
 readonly timezone: string,
+readonly repeat: RepeatData,
 readonly actionKey: string,
 readonly actionLabel: string,
 readonly text: string | null,
@@ -1393,6 +1395,7 @@ readonly number: number | null,
 readonly mark: PanelItemMarkData | null,
 readonly aside: string | null,
 readonly noteLine: string | null,
+readonly version: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,

@@ -49,6 +49,7 @@ use Override;
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
  * @method static \App\Engine\Domains\ModelQuery<static> forChildActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forChildren(list<string> $childIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forInbox(string $inboxId)
@@ -351,5 +352,16 @@ final class AgentAssignment extends RootModel
     protected function forInboxes(Builder $query, array $inboxIds): void
     {
         $query->whereIn('inbox_id', $inboxIds);
+    }
+
+    /**
+     * Gives, within a query of agents, whether the agent was given work.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function existingForAgents(Builder $query): void
+    {
+        $query->selectRaw('count(*) > 0')->whereColumn('child_id', 'agents.id');
     }
 }

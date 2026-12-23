@@ -54,13 +54,13 @@ final class TaskPanelItemData extends PanelItemData
             return $item->withLine($task->holderName());
         }
 
-        return $item->withLine(self::lineOf($task));
+        return $item->withLine(self::lineOf($task))->sayingAgeOf($task->lastChangeAt());
     }
 
     /**
      * The group a task of the status stands in.
      */
-    private static function groupOf(TaskStatus $status): ListItemGroupData
+    public static function groupOf(TaskStatus $status): ListItemGroupData
     {
         $group = $status->isEnded() ? TaskStatus::Completed : $status;
 

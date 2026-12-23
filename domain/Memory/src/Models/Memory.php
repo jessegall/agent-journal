@@ -61,6 +61,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> faded()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> heaviestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -401,5 +402,16 @@ final class Memory extends RootModel implements ActionableRecord, ListedRecord, 
     protected function heaviestFirst(Builder $query): void
     {
         $query->orderByRaw('status = ? desc', [MemoryStatus::Permanent->value])->orderByDesc('weight')->orderBy('number');
+    }
+
+    /**
+     * Gives the memories with only what an item of a list shows.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forPanelList(Builder $query): void
+    {
+        $query->select(['id', 'number', 'text', 'status', 'weight']);
     }
 }

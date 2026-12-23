@@ -32,8 +32,8 @@ final class RunAutomationTest extends EngineTestCase
         $this->actor();
 
         $automation = $this->automationAt('2027-02-01T10:30');
-        $firstPick = $this->stored($automation->id)->pickedTime();
-        $secondPick = $this->stored($automation->id)->pickedTime();
+        $firstPick = $this->stored($automation->id)->pickedTime(50);
+        $secondPick = $this->stored($automation->id)->pickedTime(50);
 
         $this->recordEvents();
 
@@ -46,6 +46,7 @@ final class RunAutomationTest extends EngineTestCase
         $this->assertRaisedTimes(AutomationRunStarted::class, 1);
 
         Queue::assertPushed(PerformAutomationRun::class, 1);
+
         Queue::assertPushed(
             PerformAutomationRun::class,
             static fn (PerformAutomationRun $job): bool => $job->runId === $run->id,
@@ -65,8 +66,10 @@ final class RunAutomationTest extends EngineTestCase
         $this->dispatch(new RunAutomationCommand($automation->id, self::occurrenceOf($automation)));
 
         $queries = array_column(DB::getQueryLog(), 'query');
+
         $lock = array_find_key($queries, static fn (string $query): bool => str_contains($query, '"automations"')
             && str_ends_with($query, 'for update'));
+
         $insert = array_find_key($queries, static fn (string $query): bool => str_starts_with(
             $query,
             'insert into "automation_runs"',
@@ -81,7 +84,7 @@ final class RunAutomationTest extends EngineTestCase
         $this->actor();
 
         $automation = $this->automationAt('2027-02-01T10:30');
-        $picked = $this->stored($automation->id)->pickedTime();
+        $picked = $this->stored($automation->id)->pickedTime(50);
         $moved = UpdateAutomationData::new($automation->title, self::timeIn('2027-02-02T10:30'), self::action(), 1);
 
         $this->dispatch(new UpdateAutomationCommand($automation->id, $moved));
@@ -101,7 +104,7 @@ final class RunAutomationTest extends EngineTestCase
         $this->actor();
 
         $automation = $this->automationAt('2027-02-01T10:30');
-        $picked = $this->stored($automation->id)->pickedTime();
+        $picked = $this->stored($automation->id)->pickedTime(50);
 
         $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(false, 1)));
 

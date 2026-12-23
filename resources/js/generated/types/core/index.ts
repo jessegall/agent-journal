@@ -676,6 +676,7 @@ readonly machine: string,
 readonly platform: string,
 readonly contentKey: string,
 readonly privateTag: string,
+readonly name: string | null,
 readonly generation: number,
 readonly ownerHash: string | null,
 readonly expiresAt: undefined | null,
@@ -985,9 +986,11 @@ readonly imageDigest: string | null,
 readonly useKey: string | null,
 readonly ownerHash: string | null,
 readonly tag: string | null,
+readonly name: string | null,
 };
 export type ImageDefinition = {
 readonly key: string,
+readonly name: string,
 readonly folder: string,
 readonly sources: SourceImage[],
 readonly recipe: undefined,
@@ -1001,6 +1004,7 @@ readonly rootFs: {
 Type?: string,
 Layers?: string[],
 },
+readonly repoTags: string[],
 };
 export type ImageMachine = {
 readonly id: string,
@@ -1008,6 +1012,10 @@ readonly os: string,
 readonly architecture: string,
 };
 export type ImageOperation = 'reserve' | 'publish' | 'hold' | 'release' | 'retire' | 'stamp_removal';
+export type ImageSummary = {
+readonly id: string,
+readonly repoTags: string[],
+};
 export type InstallationData = {
 readonly name: string,
 readonly version: string,
@@ -1632,6 +1640,7 @@ readonly number: number | null,
 readonly mark: PanelItemMarkData | null,
 readonly aside: string | null,
 readonly noteLine: string | null,
+readonly version: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -1658,8 +1667,8 @@ readonly menu: MenuReferenceData,
 };
 export type PanelListData = {
 readonly items: PanelItemData[],
+readonly keys: string[],
 readonly olderCounts: Record<string, number>,
-readonly pager: ListPagePagerData | null,
 };
 export type PasswordSetupPage = {
 passwordLabel: string,

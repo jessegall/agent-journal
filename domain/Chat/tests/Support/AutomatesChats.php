@@ -28,7 +28,10 @@ trait AutomatesChats
         $data = CreateAutomationData::new(
             title: 'Release watch',
             place: RecordReference::to(Inbox::class, $chatId)->toText(),
-            trigger: TimeTriggerData::at(CarbonImmutable::now()->addMinutes(2), 'Europe/Amsterdam'),
+            trigger: new TimeTriggerData(
+                CarbonImmutable::now('Europe/Amsterdam')->addMinutes(2)->format('Y-m-d\TH:i'),
+                'Europe/Amsterdam',
+            ),
             action: SendMessage::saying($text),
         );
 
