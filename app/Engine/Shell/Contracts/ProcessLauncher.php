@@ -35,6 +35,15 @@ interface ProcessLauncher
     public function outputOf(string $actorId, string $processId): Option;
 
     /**
+     * When the process last printed something, as a Unix timestamp; none when it printed nothing.
+     *
+     * @param  string  $actorId
+     * @param  string  $processId
+     * @return Option<int>
+     */
+    public function lastPrintedAt(string $actorId, string $processId): Option;
+
+    /**
      * Ends the process with everything it started; nothing when it runs no more.
      */
     public function stop(string $actorId, string $processId): void;

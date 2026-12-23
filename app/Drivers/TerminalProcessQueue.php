@@ -112,7 +112,25 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     #[Override]
     public function keepOutput(string $processId, string $output): void
     {
-        $this->cache->put($this->outputKey($processId), $output, self::KEPT_SECONDS_LIMIT);
+        $key = $this->outputKey($processId);
+
+        // The waiter sends the output only when it grew, and once more at the end.
+        if ($output !== '' && $output !== $this->cache->get($key)) {
+            $this->cache->put("{$key}:at", now()->getTimestamp(), self::KEPT_SECONDS_LIMIT);
+        }
+
+        $this->cache->put($key, $output, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * When the output of the process last grew, as a Unix timestamp; none while it printed nothing.
+     *
+     * @param  string  $processId
+     * @return Option<int>
+     */
+    public function lastPrintedAt(string $processId): Option
+    {
+        return Option::fromValue($this->cache->get($this->outputKey($processId).':at'));
     }
 
     /**

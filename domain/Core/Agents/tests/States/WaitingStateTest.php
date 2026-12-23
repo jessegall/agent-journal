@@ -12,6 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Commands\AskAboutProcess\AskAboutProcessCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
@@ -102,6 +103,28 @@ final class WaitingStateTest extends EngineTestCase
         $this->hookOf($agent, 'PostToolUse');
 
         $this->assertSame(0, $this->waitCountOf($agent));
+    }
+
+    public function test_a_waiting_agent_is_started_for_the_question_about_its_process_and_goes_on_waiting(): void
+    {
+        $agent = $this->agentActor();
+        $processId = $this->suiteOf($agent);
+
+        $this->waitFor($agent, $processId);
+        $this->hookOf($agent, 'Stop');
+        $this->dispatch(new AskAboutProcessCommand($processId));
+
+        Queue::assertPushed(
+            ReplyToNotice::class,
+            static fn (ReplyToNotice $job): bool => $job->actorId === $agent->actorId()
+                && str_contains($job->notice, $processId)
+                && str_contains($job->notice, 'processes_update'),
+        );
+        $this->assertSame(1, $this->waitCountOf($agent));
+
+        $this->waitFor($agent, $processId);
+        $this->assertSame(1, $this->waitCountOf($agent));
+        $this->assertSame(HookDecision::Allow, $this->hookOf($agent, 'Stop')->decision);
     }
 
     public function test_an_older_wait_that_ends_leaves_the_newer_one_waiting(): void

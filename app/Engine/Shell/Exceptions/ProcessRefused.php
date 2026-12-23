@@ -23,6 +23,17 @@ final class ProcessRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to change a shell command its driver moved to the background, which the agent did not start as a process.
+     */
+    public static function notStartedByTool(string $processId): self
+    {
+        return new self(
+            'process.not_started_by_tool',
+            __('core.engine.shell.process_refused.not_started_by_tool', ['process_id' => $processId]),
+        );
+    }
+
+    /**
      * Refuses a background process of an agent with no run of its own working now.
      */
     public static function noActiveRun(): self

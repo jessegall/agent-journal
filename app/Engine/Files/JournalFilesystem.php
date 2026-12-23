@@ -70,6 +70,27 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
     }
 
     /**
+     * When a file in a folder others may write in was last written, as a Unix timestamp; none when there is no such
+     * file, nothing in it, or when its path leads out of the folder.
+     *
+     * @param  string  $folder
+     * @param  string  $name
+     * @return Option<int>
+     */
+    public function writtenAtIn(string $folder, string $name): Option
+    {
+        foreach ($this->openIn($folder, $name) as $file) {
+            $facts = self::factsOf($file, $folder);
+
+            fclose($file);
+
+            return new Some($facts['mtime'])->filter(static fn (): bool => $facts['size'] > 0);
+        }
+
+        return None::create();
+    }
+
+    /**
      * The file of that name in a folder others may write in, opened to read; none when it is no file, or when a link in its
      * path leads out of the folder. What was opened is checked, not the path, as the path can change in between.
      *
@@ -104,11 +125,11 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
     }
 
     /**
-     * The size, the number and the disk of the opened file.
+     * The size, the number, the disk and the last change of the opened file.
      *
      * @param  resource  $file
      * @param  string  $folder
-     * @return array{dev: int, ino: int, size: int, ...}
+     * @return array{dev: int, ino: int, size: int, mtime: int, ...}
      */
     private static function factsOf(mixed $file, string $folder): array
     {

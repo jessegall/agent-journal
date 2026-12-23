@@ -88,6 +88,25 @@ final class TerminalProcessQueueTest extends EngineTestCase
         $this->assertTrue($queue->take(self::ACTOR, [], [])->isEmpty());
     }
 
+    public function test_the_time_of_the_output_is_the_last_time_it_grew(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+
+        $queue->keepOutput('process-1', '');
+        $this->assertTrue($queue->lastPrintedAt('process-1')->isEmpty());
+
+        $queue->keepOutput('process-1', 'one');
+
+        $printedAt = now()->getTimestamp();
+
+        $this->travel(5)->minutes();
+        $queue->keepOutput('process-1', 'one');
+        $this->assertSame($printedAt, $queue->lastPrintedAt('process-1')->get());
+
+        $queue->keepOutput('process-1', 'one two');
+        $this->assertSame(now()->getTimestamp(), $queue->lastPrintedAt('process-1')->get());
+    }
+
     /**
      * The processes the work starts.
      *

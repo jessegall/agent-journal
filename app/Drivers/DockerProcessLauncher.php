@@ -116,6 +116,17 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
+    public function lastPrintedAt(string $actorId, string $processId): Option
+    {
+        $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
+
+        return $this->files->writtenAtIn($folder, "{$processId}.log");
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function stop(string $actorId, string $processId): void
     {
         $command = [self::STOP_EXECUTABLE, $processId, self::FOLDER_IN_CONTAINER];

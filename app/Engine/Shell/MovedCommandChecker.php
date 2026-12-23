@@ -11,7 +11,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
-use App\Engine\Shell\Commands\AskAboutProcess\AskAboutProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
@@ -27,23 +26,13 @@ use App\Engine\Shell\Segments\Dto\ShellCallSegments;
 use Spatie\LaravelData\Optional;
 
 /**
- * Checks the shell commands drivers moved to the background: finishes one that ended without a report, asks the agent
- * about one that runs for long, and stops it when the agent does not answer.
+ * Checks the shell commands drivers moved to the background: finishes one that ended without a report, and stops one
+ * that runs for long when its agent does not answer the questions about it.
  */
 final readonly class MovedCommandChecker
 {
     /**
-     * The setting for the minutes a command runs in the background before its agent is asked about it.
-     */
-    public const string ASK_AFTER_MINUTES = 'engine.background_command_ask_minutes';
-
-    /**
-     * The default of that setting.
-     */
-    public const int ASK_AFTER_MINUTES_DEFAULT = 30;
-
-    /**
-     * The setting for the minutes after which a command whose agent did not answer is stopped.
+     * The setting for the minutes a command runs, since its start or its agent's last answer, before it is stopped.
      */
     public const string STOP_AFTER_MINUTES = 'engine.background_command_stop_minutes';
 
@@ -162,23 +151,21 @@ final readonly class MovedCommandChecker
     }
 
     /**
-     * What the limit asks for: a word to the agent when the command runs for long or could not be stopped, more time
-     * when the agent answered, and the stop when it did not.
+     * What the limit asks for: a word to the agent when the command could not be stopped, more time when the agent
+     * answered, and the stop when it did not.
      *
      * @param  Process  $process
      * @return Option<Command<mixed>>
      */
     private function limitStepFor(Process $process): Option
     {
-        $askAfter = max(1, $this->settings->numberOf(self::ASK_AFTER_MINUTES));
-        $minutesLeft = max(1, $this->settings->numberOf(self::STOP_AFTER_MINUTES) - $askAfter);
+        $stopAfter = max(1, $this->settings->numberOf(self::STOP_AFTER_MINUTES));
 
         return match (true) {
             $process->hasFailedToStop() => new Some(new RecordFailedStopCommand($process->id)),
             $process->isStopRequested() => new None(),
             $process->isAnswered() => new Some(new KeepProcessCommand($process->id)),
-            $process->isUnansweredFor($minutesLeft) => new Some(new StopProcessCommand($process->id)),
-            $process->runsUnaskedFor($askAfter) => new Some(new AskAboutProcessCommand($process->id, $minutesLeft)),
+            $process->hasRunUnansweredFor($stopAfter) => new Some(new StopProcessCommand($process->id)),
             default => new None(),
         };
     }

@@ -5,11 +5,14 @@
 set -u
 
 . "$(dirname "$0")/lib/end-programs.sh"
+. "$(dirname "$0")/lib/processor-times.sh"
 
 STOPPED_CODE=143
+# The seconds between two readings of the processor time that the agent's programs use.
+TIMES_SECONDS=60
 
 main() {
-    local driver folder driver_pid origin response status delay endpoint last_sign
+    local driver folder driver_pid origin response status delay endpoint last_sign last_times times now
     driver=$1
     folder=$2
     driver_pid=$PPID
@@ -22,10 +25,17 @@ main() {
     delay=2
     endpoint=wake
     last_sign=0
+    last_times=0
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
         last_sign=$(sign_when_due "$origin" "$last_sign")
+        times=
+        now=$(date +%s)
+        if [ $(( now - last_times )) -ge "$TIMES_SECONDS" ]; then
+            times=$(processor_times "$folder" "$driver_pid")
+            last_times=$now
+        fi
         status=$(post_with_token "$(address_of "$origin" "$endpoint")" "$response" "$response.headers" \
-            "$(live_processes "$folder")") || status=000
+            "$(live_processes "$folder")" "$times") || status=000
         case "$status" in
             200|204)
                 [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response"
@@ -173,6 +183,7 @@ post_with_token() {
     {
         printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}"
         [ -z "${4:-}" ] || printf 'header = "Journal-Live-Processes: %s"\n' "$4"
+        [ -z "${5:-}" ] || printf 'header = "Journal-Processor-Times: %s"\n' "$5"
     } | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"

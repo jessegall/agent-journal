@@ -23,15 +23,16 @@ final class KeepProcessTest extends AgentContainerTestCase
 
         $moved = $this->moveCommandToBackground(DriverRun::query()->sole()->id);
 
-        $this->travel(30)->minutes();
-        $this->dispatch(new AskAboutProcessCommand($moved->id, 30));
+        $this->travel(60)->minutes();
+        $this->dispatch(new AskAboutProcessCommand($moved->id));
+        $this->assertTrue($moved->refresh()->hasRunUnansweredFor(60));
+
         $this->recordEvents();
         $this->dispatch(new KeepProcessCommand($moved->id));
 
         $moved->refresh();
 
-        $this->assertTrue($moved->asked_at->isEmpty());
-        $this->assertFalse($moved->runsUnaskedFor(30));
+        $this->assertFalse($moved->hasRunUnansweredFor(60));
         $this->assertRaised(ProcessKept::class);
     }
 }

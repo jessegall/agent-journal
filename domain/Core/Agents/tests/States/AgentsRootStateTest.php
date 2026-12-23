@@ -191,7 +191,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $moved = $this->moveCommandToBackground($run->id, 'make all');
         $values = ['name' => 'make all', 'process' => $moved->id];
 
-        $this->dispatch(new AskAboutProcessCommand($moved->id, 30));
+        $this->dispatch(new AskAboutProcessCommand($moved->id));
         $this->dispatch(new RecordFailedStopCommand($moved->id));
 
         $notices = Queue::pushed(ReplyToNotice::class)
@@ -199,7 +199,12 @@ final class AgentsRootStateTest extends EngineTestCase
             ->all();
 
         $this->assertSame([
-            __('agents.prompts.process_asked_about', [...$values, 'minutes' => 30]),
+            __('agents.prompts.process_check', [
+                ...$values,
+                'minutes' => 0,
+                'output' => __('agents.prompts.process_check.unknown'),
+                'processor' => __('agents.prompts.process_check.unknown'),
+            ])."\n".__('agents.prompts.process_check.moved', ['minutes' => 60]),
             __('agents.prompts.process_stop_failed', $values),
         ], $notices);
     }

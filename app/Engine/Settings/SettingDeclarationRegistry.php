@@ -13,6 +13,7 @@ use App\Engine\Sessions\OldActivityCleaner;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
 use App\Engine\Shell\MovedCommandChecker;
+use App\Engine\Shell\ProcessAsker;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Updates\UpdateFolder;
 use Illuminate\Container\Attributes\Config;
@@ -116,12 +117,12 @@ final class SettingDeclarationRegistry
                 default: ProcessQueue::DEFAULT_LIMIT,
             ),
             new SettingDeclaration(
-                MovedCommandChecker::ASK_AFTER_MINUTES,
+                ProcessAsker::ASK_EVERY_MINUTES,
                 __('core.engine.settings.declaration_registry.engine_settings.background_command_ask'),
                 __('core.engine.settings.declaration_registry.engine_settings.background_command_ask_description'),
                 SettingGroup::System,
                 SettingType::Number,
-                default: MovedCommandChecker::ASK_AFTER_MINUTES_DEFAULT,
+                default: ProcessAsker::ASK_EVERY_MINUTES_DEFAULT,
                 unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.minutes')),
             ),
             new SettingDeclaration(

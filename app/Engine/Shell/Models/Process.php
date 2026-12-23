@@ -11,13 +11,16 @@ use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\StopProcessData;
+use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessReadiness;
+use App\Engine\Shell\Dto\ProcessSigns;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
@@ -29,6 +32,7 @@ use App\Engine\Shell\Events\ProcessKept;
 use App\Engine\Shell\Events\ProcessStarted;
 use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\Shell\Events\ProcessStopRequested;
+use App\Engine\Shell\Events\ProcessTypeUpdated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Concerns\Api\ProcessRelationApi;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
@@ -265,9 +269,29 @@ final class Process extends RootModel
     }
 
     /**
-     * Records that the agent was asked whether it still needs the command, with the minutes it has to answer.
+     * Changes what the process is for; refuses a shell command its driver moved to the background.
      */
-    public function askWhetherNeeded(int $minutesLeft): void
+    public function updateWith(UpdateProcessData $data): void
+    {
+        if ($this->isMovedByDriver()) {
+            throw ProcessRefused::notStartedByTool($this->id);
+        }
+
+        if (! $this->status->isPending()) {
+            throw ProcessRefused::finished($this->id);
+        }
+
+        $this->fillFromData($data);
+        $this->save();
+
+        $this->raise(new ProcessTypeUpdated($this->id, $this->actor_id));
+    }
+
+    /**
+     * Records that the agent was asked to check on the command. Without an answer, one its driver moved to the
+     * background is stopped after the minutes.
+     */
+    public function askToCheck(ProcessSigns $signs, int $stopsAfterMinutes): void
     {
         $this->assertRunning();
 
@@ -279,7 +303,8 @@ final class Process extends RootModel
             $this->actor_id,
             $this->run->subject,
             $this->shownName(),
-            $minutesLeft,
+            $signs,
+            new Some($stopsAfterMinutes)->filter(fn (): bool => $this->isMovedByDriver()),
         ));
     }
 
@@ -291,7 +316,6 @@ final class Process extends RootModel
         $this->assertRunning();
 
         $this->kept_at = now();
-        $this->asked_at->clear();
         $this->save();
 
         $this->raise(new ProcessKept($this->id, $this->actor_id));
@@ -384,31 +408,49 @@ final class Process extends RootModel
     }
 
     /**
-     * Whether the command ran for the minutes since it started, or since its agent last said it needs it, and the agent
-     * was not asked about it yet.
+     * The whole minutes the process runs, without the time it waited in line.
      */
-    public function runsUnaskedFor(int $minutes): bool
+    public function minutesRunning(): int
+    {
+        return $this->minutesRunningAt(now());
+    }
+
+    /**
+     * Whether another full round of the minutes passed since the process started, about which its agent was not asked
+     * yet.
+     */
+    public function isDueForQuestion(int $minutes): bool
+    {
+        $round = intdiv($this->minutesRunning(), $minutes);
+        $askedRound = $this->asked_at
+            ->map(fn (string $at): int => intdiv($this->minutesRunningAt(Carbon::parse($at)), $minutes))
+            ->getOrElse(0);
+
+        return ! $this->isStopRequested() && $round > $askedRound;
+    }
+
+    /**
+     * Whether the command ran for the minutes since it started, or since its agent last answered a question about it.
+     */
+    public function hasRunUnansweredFor(int $minutes): bool
     {
         $since = $this->kept_at->orElse($this->started_at);
 
-        return $this->asked_at->isEmpty() && self::isPast($since, now()->subMinutes($minutes));
+        return $this->asked_at->isDefined() && self::isPast($since, now()->subMinutes($minutes));
     }
 
     /**
-     * Whether the agent was asked about the command the minutes ago.
-     */
-    public function isUnansweredFor(int $minutes): bool
-    {
-        return self::isPast($this->asked_at, now()->subMinutes($minutes));
-    }
-
-    /**
-     * Whether the agent used a tool since it was asked about the command that names it, such as one that reads it or
-     * writes a message about it.
+     * Whether the agent answered the last question about the command, which nobody recorded yet: since then it used a
+     * tool that names the command, such as one that reads it or writes a message about it.
      */
     public function isAnswered(): bool
     {
-        return $this->asked_at->filter($this->isNamedSince(...))->isDefined();
+        return $this->asked_at
+            ->filterNot(fn (string $at): bool => $this->kept_at
+                ->filter(static fn (string $kept): bool => Carbon::parse($kept) >= Carbon::parse($at))
+                ->isDefined())
+            ->filter($this->isNamedSince(...))
+            ->isDefined();
     }
 
     /**
@@ -498,6 +540,16 @@ final class Process extends RootModel
         return $time
             ->filter(static fn (string $at): bool => Carbon::parse($at)->lessThanOrEqualTo($moment))
             ->isDefined();
+    }
+
+    /**
+     * The whole minutes the process ran at the moment; none before its start is known.
+     */
+    private function minutesRunningAt(Carbon $moment): int
+    {
+        return $this->started_at
+            ->map(static fn (string $at): int => (int) Carbon::parse($at)->diffInMinutes($moment))
+            ->getOrElse(0);
     }
 
     /**
@@ -616,6 +668,17 @@ final class Process extends RootModel
     protected function movedByDriver(Builder $query): void
     {
         $query->runningInBackground()->where('queue_order', 0);
+    }
+
+    /**
+     * Limits the processes to the background processes that run and are meant to end, so all but servers.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function endingByItself(Builder $query): void
+    {
+        $query->runningInBackground()->where('type', '!=', ProcessType::Server->value);
     }
 
     /**

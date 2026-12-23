@@ -293,6 +293,7 @@ return [
     'command_card.output_when_ended' => 'Output available when finished',
     'command_card.passed' => 'Passed · :time',
     'command_card.running' => 'Running · :time',
+    'command_card.server' => 'Server',
     'command_card.stop' => 'Stop',
     'command_card.stopped' => 'Stopped · :time',
     'command_card.test' => 'Test',

@@ -32,6 +32,20 @@ final class JournalFilesystemTest extends EngineTestCase
         $this->assertTrue($this->app->make(JournalFilesystem::class)->textEndIn('/nowhere', 'at-all.log', 4)->isEmpty());
     }
 
+    public function test_a_file_tells_when_it_was_written_unless_it_is_empty_or_gone(): void
+    {
+        $folder = $this->folder();
+        $files = $this->app->make(JournalFilesystem::class);
+
+        File::put("{$folder}/empty.log", '');
+        File::put("{$folder}/printed.log", 'printed');
+        touch("{$folder}/printed.log", 1_700_000_000);
+
+        $this->assertSame(1_700_000_000, $files->writtenAtIn($folder, 'printed.log')->get());
+        $this->assertTrue($files->writtenAtIn($folder, 'empty.log')->isEmpty());
+        $this->assertTrue($files->writtenAtIn($folder, 'gone.log')->isEmpty());
+    }
+
     public function test_a_link_out_of_the_folder_reads_as_none(): void
     {
         $folder = $this->folder();

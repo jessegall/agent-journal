@@ -64,6 +64,7 @@ use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
@@ -141,6 +142,7 @@ use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\StartProcessTool;
 use App\Mcp\Tools\StopProcessTool;
+use App\Mcp\Tools\UpdateProcessTool;
 use App\Mcp\Tools\UpdateSettingTool;
 use Laravel\Mcp\Server\Tool;
 
@@ -212,6 +214,7 @@ final class CoreClassRegistry
         MoveProcessToBackgroundCommand::class,
         CreateBackgroundProcessCommand::class,
         StopProcessCommand::class,
+        UpdateProcessCommand::class,
         AskAboutProcessCommand::class,
         KeepProcessCommand::class,
         RecordFailedStopCommand::class,
@@ -250,6 +253,7 @@ final class CoreClassRegistry
         StartProcessTool::class,
         ReadProcessTool::class,
         StopProcessTool::class,
+        UpdateProcessTool::class,
     ];
 
     /**

@@ -34,6 +34,7 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
+use Domain\Core\Agents\Support\ProcessQuestion;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
@@ -252,7 +253,7 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Asks the agent whether it still needs a command that has run in the background for long.
+     * Asks the agent to check on a command it has running in the background, and starts it for that when it is idle.
      *
      * @param  ProcessAskedAbout  $event
      * @return Generator<mixed, ReplyToNotice>
@@ -264,11 +265,7 @@ final class AgentsRootState extends ActorState
             return;
         }
 
-        yield from $this->noticesIn($event->subject, __('agents.prompts.process_asked_about', [
-            'name' => $event->name,
-            'process' => $event->processId,
-            'minutes' => $event->minutesLeft,
-        ]));
+        yield from $this->noticesIn($event->subject, ProcessQuestion::textOf($event));
     }
 
     /**
