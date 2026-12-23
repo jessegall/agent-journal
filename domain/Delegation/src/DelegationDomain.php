@@ -8,13 +8,17 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Delegation\Automation\StartSubagent;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Instructions\SubagentInstructionFilter;
 use Domain\Delegation\Marks\StartedSubagentMark;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
+use Domain\Delegation\States\DelegationRootState;
+use Domain\Delegation\States\StartChildState;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
 use Domain\Toolkits\ToolkitsDomain;
@@ -26,7 +30,8 @@ use Override;
 #[Registers(
     commands: [DispatchAgentCommand::class],
     tools: [DispatchAgentTool::class],
-    extensions: [SubagentInstructionFilter::class, StartedSubagentMark::class],
+    states: [DelegationRootState::class, StartChildState::class],
+    extensions: [SubagentInstructionFilter::class, StartedSubagentMark::class, StartSubagent::class],
 )]
 final readonly class DelegationDomain implements Domain
 {
@@ -53,7 +58,7 @@ final readonly class DelegationDomain implements Domain
                 ProjectsDomain::class,
                 ToolkitsDomain::class,
             ],
-            optional: [ChatDomain::class],
+            optional: [ChatDomain::class, AutomationDomain::class],
         );
     }
 
