@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\States;
 
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
@@ -20,6 +19,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -68,7 +68,7 @@ final class ClosingWordsState extends ActorState
         private readonly RunTextLog $texts,
         private readonly TypedPromptReader $prompts,
         private readonly InboxesApi $inboxes,
-        private readonly ActorResolver $actors,
+        private readonly TurnQuestionReader $questions,
         private readonly DriverRunStore $runs,
         private readonly AnsweredMessageReader $answered,
         private readonly RunDeliveries $deliveries,
@@ -213,8 +213,7 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * The question of another agent the turn answers: the last message the journal gave the agent to start the turn when
-     * no user typed it, or else the last it read, in an inbox beside its chat, that answers nothing itself.
+     * The question the turn answers in an inbox beside the agent's chat; none for a turn a user typed.
      *
      * @param  TerminalChat  $chat
      * @return Option<MessageContract>
@@ -225,26 +224,7 @@ final class ClosingWordsState extends ActorState
             return new None();
         }
 
-        $questions = $this->inboxes->findMessages($this->startingMessages())->values()
-            ->filter(fn (MessageContract $message): bool => $message->actorId !== $this->actorId
-                && $message->inboxId !== $chat->inbox_id
-                && $message->quotedMessage()->isEmpty());
-
-        return Option::fromValue($questions->last());
-    }
-
-    /**
-     * The messages the journal gave the agent to start this turn; the last it read when it gave none.
-     */
-    private function startingMessages(): MessageFilters
-    {
-        $filters = MessageFilters::acrossInboxes()->withQuoteAndFiles();
-
-        if ($this->givenMessageIds !== []) {
-            return $filters->only($this->givenMessageIds);
-        }
-
-        return $filters->seenBy($this->actors->actorOf($this->actorId))->last(1);
+        return $this->questions->questionFor($this->actorId, $chat->inbox_id, $this->givenMessageIds);
     }
 
     /**
