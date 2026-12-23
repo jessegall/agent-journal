@@ -6,10 +6,14 @@ import { shell } from "@shared/testing/shellTesting";
 import ProcessMark from "./ProcessMark.vue";
 import type { ProcessMarkData } from "@generated/types/chat";
 
+const reload = vi.hoisted(() => vi.fn());
+
 vi.mock("@inertiajs/vue3", async (load) => ({
     ...(await load<object>()),
     usePage: () => ({ props: { shell } }),
 }));
+
+vi.mock("@shared/useDialog", () => ({ useDialog: () => ({ reload }) }));
 
 function contentOf(given: Partial<ProcessMarkData> = {}): ProcessMarkData {
     return {
@@ -36,6 +40,7 @@ it("counts on each second while the command runs and settles on the time it is g
     await nextTick();
 
     expect(view.get("[data-process-elapsed]").text()).toBe("5 s");
+    expect(reload).toHaveBeenCalledOnce();
 
     await view.setProps({ content: contentOf({ isRunning: false, elapsedMs: 4200, exitCode: 0 }) });
     vi.advanceTimersByTime(3000);
@@ -43,6 +48,7 @@ it("counts on each second while the command runs and settles on the time it is g
 
     expect(view.get("[data-process-elapsed]").text()).toBe("4 s");
     expect(view.find("[data-process-exit]").exists()).toBe(true);
+    expect(reload).toHaveBeenCalledOnce();
 
     view.unmount();
 });
