@@ -25,6 +25,7 @@ use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -52,7 +53,16 @@ final class ProjectShowPage extends ProjectsPageLayout
      */
     #[Computed]
     public LiveProp|ProjectPageData $sections {
-        get => DataResolver::liveReadOf($this->readSections(...), $this->pages->reloadSignals());
+        get => DataResolver::liveReadOfNamedEvents($this->readSections(...), $this->sectionEvents(...));
+    }
+
+    /**
+     * Whether the machine the project's agents work on is connected. The page reads it at an interval, as no event is
+     * raised when a machine goes offline.
+     */
+    #[Computed]
+    public ClosureLazy|bool $isMachineOnline {
+        get => DataResolver::lazyReadOf(fn (): bool => $this->pages->isMachineOnline($this->request->project()));
     }
 
     /**
@@ -72,5 +82,15 @@ final class ProjectShowPage extends ProjectsPageLayout
     private function readSections(): ProjectPageData
     {
         return $this->pages->read($this->request->project());
+    }
+
+    /**
+     * The broadcasts after which the sections are read again.
+     *
+     * @return list<string>
+     */
+    private function sectionEvents(): array
+    {
+        return $this->pages->reloadEvents($this->request->project());
     }
 }

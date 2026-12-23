@@ -682,6 +682,7 @@ readonly rows: ProjectRowData[],
 export type ProjectShowPage = {
 reader: RecordReaderData,
 sections: ProjectPageData,
+isMachineOnline: boolean,
 folderListing?: FolderListingData,
 folderMatches?: FolderMatchesData,
 results: ListResultsData,
