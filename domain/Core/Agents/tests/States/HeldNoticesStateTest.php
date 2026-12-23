@@ -98,6 +98,8 @@ final class HeldNoticesStateTest extends EngineTestCase
         );
 
         $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
+        $this->assertTrue($this->wakeOf($actorId)->context->isEmpty());
+        $this->assertStringContainsString('Your process ended.', $this->toolRequestOf($actorId)->context->getOrElse(''));
 
         $this->dispatch(
             new HoldAgentNoticeCommand($actorId, HoldAgentNoticeData::new('message:7', 'Message 7 waits.')),
