@@ -10,9 +10,11 @@ use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use App\Enums\Icon;
 use App\Http\Data\PageComponentData;
+use App\Http\Enums\CardPlace;
 use App\Http\Screens\Attributes\ChildCard;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\CardObject;
+use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -30,6 +32,9 @@ final class ChildCardData extends JournalData
      * @param  PageComponentData  $component
      * @param  bool  $staysOnPhone  whether its button stays in the bar on a phone
      * @param  bool  $opensWithPage  whether the address of the page names it, so it is open from the start
+     * @param  CardPlace  $place  where it opens
+     * @param  string|Optional  $placeHref  the address that moves it to another place; left out where it always hangs under
+     *                                      its button
      */
     public function __construct(
         public readonly string $key,
@@ -39,7 +44,33 @@ final class ChildCardData extends JournalData
         public readonly PageComponentData $component,
         public readonly bool $staysOnPhone,
         public readonly bool $opensWithPage,
+        public readonly CardPlace $place = CardPlace::Button,
+        public readonly string|Optional $placeHref = new Optional(),
     ) {}
+
+    /**
+     * The same card at the place its viewer chose, with the address that moves it.
+     */
+    public function placedAt(CardPlace $place, string $placeHref): self
+    {
+        return clone ($this, ['place' => $place, 'placeHref' => $placeHref]);
+    }
+
+    /**
+     * Whether the card opens as a tab of the panel beside its page.
+     */
+    public function isTab(): bool
+    {
+        return $this->place->is(CardPlace::Tabs);
+    }
+
+    /**
+     * The card as a tab of the panel beside its page.
+     */
+    public function asTab(): ChildScreenTabData
+    {
+        return new ChildScreenTabData($this->key, $this->label, $this->icon, $this->href);
+    }
 
     /**
      * The card of the class, for its parent's route values.

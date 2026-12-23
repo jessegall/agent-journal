@@ -1,15 +1,28 @@
 import { router, usePage } from "@inertiajs/vue3";
-import { onUnmounted, ref, watch, type Ref } from "vue";
-import type { ChildCardData } from "@/generated/types/core";
+import { onUnmounted, ref, watch } from "vue";
+import type { CardPlace, ChildCardData } from "@/generated/types/core";
 import { opensPage } from "@shared/childPage";
+import { useCardWindows } from "@shared/useCardWindows";
+import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
+
+/** Which cards of a page are open over it, and where each opens on this screen. */
+type OpenCards = {
+    isOpen: (card: ChildCardData) => boolean;
+    setOpen: (card: ChildCardData, isNowOpen: boolean) => void;
+    opensAt: (card: ChildCardData) => CardPlace;
+};
 
 /**
- * Which floating card of a page is open: one at a time, by its key. A visit to the address of a card opens it at once, over
- * the page as it stands, and closes a panel that is open beside the page first; any other visit closes the card.
+ * Which floating cards of a page are open: one at a time under its button, and any that the viewer made a window. A visit
+ * to the address of a card opens it at once, over the page as it stands, and closes a panel that is open beside the page
+ * first; any other visit closes the one under its button. The address of a card that is a tab opens the panel, as that of
+ * any other tab.
  */
-export function useChildCards(cards: () => ChildCardData[], pageHref: () => string): { openKey: Ref<string | null> } {
+export function useChildCards(cards: () => ChildCardData[], pageHref: () => string): OpenCards {
     const page = usePage();
     const openKey = ref<string | null>(null);
+    const windows = useCardWindows();
+    const isPhone = useMediaMatch(PHONE_BAR);
 
     const stopListening = router.on("before", (event) => {
         const { visit } = event.detail;
@@ -24,28 +37,52 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
             return;
         }
 
+        if (opensAt(card) === "tabs") return;
+
         event.preventDefault();
-        openOverPage(card.key);
+        openOverPage(card);
     });
 
-    watch(
-        () => cards().find((card) => card.opensWithPage)?.key,
-        (key) => key !== undefined && (openKey.value = key),
-        { immediate: true },
-    );
+    watch(() => cards().find((card) => card.opensWithPage && opensAt(card) !== "tabs"), openNamed, {
+        immediate: true,
+    });
 
     watch(openKey, (key) => key === null && leaveCardAddress());
 
     onUnmounted(stopListening);
 
-    function openOverPage(key: string): void {
+    /** Where the card opens: a phone has no room for a window. */
+    function opensAt(card: ChildCardData): CardPlace {
+        return card.place === "window" && isPhone.value ? "button" : card.place;
+    }
+
+    function isOpen(card: ChildCardData): boolean {
+        return opensAt(card) === "window" ? windows.isOpen(card.key) : openKey.value === card.key;
+    }
+
+    function setOpen(card: ChildCardData, isNowOpen: boolean): void {
+        if (opensAt(card) === "window") windows.setOpen(card.key, isNowOpen);
+        else if (isNowOpen) openKey.value = card.key;
+        else if (openKey.value === card.key) openKey.value = null;
+    }
+
+    /** Opens the card the address names. A window leaves the address at once, as it stays open without it. */
+    function openNamed(card: ChildCardData | undefined): void {
+        if (card === undefined) return;
+
+        setOpen(card, true);
+
+        if (opensAt(card) === "window") leaveCardAddress();
+    }
+
+    function openOverPage(card: ChildCardData): void {
         if (pathOf(page.url) === pathOf(pageHref())) {
-            openKey.value = key;
+            setOpen(card, true);
 
             return;
         }
 
-        router.visit(pageHref(), { onFinish: () => (openKey.value = key) });
+        router.visit(pageHref(), { onFinish: () => setOpen(card, true) });
     }
 
     /** Takes the card out of the address that opened it, so reading the page anew leaves it closed. */
@@ -55,7 +92,7 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
         router.replace({ url: pathOf(page.url), preserveScroll: true, preserveState: true });
     }
 
-    return { openKey };
+    return { isOpen, setOpen, opensAt };
 }
 
 function pathOf(href: string): string {

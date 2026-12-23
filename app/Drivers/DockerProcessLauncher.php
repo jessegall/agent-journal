@@ -109,7 +109,8 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     {
         $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
 
-        return $this->files->textEndIn($folder, "{$processId}.log", self::OUTPUT_BYTES_LIMIT);
+        return $this->files->textEndIn($folder, "{$processId}.log", self::OUTPUT_BYTES_LIMIT)
+            ->map(EscapeRemover::plainTextOf(...));
     }
 
     /**
