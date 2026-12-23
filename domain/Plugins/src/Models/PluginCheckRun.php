@@ -26,12 +26,48 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
 
 /**
  * A manual check of a plugin in one place of a project. Each change of state is one conditional update, so a job
  * delivered twice or a claim that ran out never gives a run a second outcome.
+ *
+ * @property string $id
+ * @property string $plugin_id
+ * @property string $release_id
+ * @property string $project_id
+ * @property ClearableOption<string> $checkout_id
+ * @property string $actor_id
+ * @property int $grant_revision
+ * @property CheckRunState $state
+ * @property string|null $claim
+ * @property CarbonImmutable|null $claimed_until
+ * @property string|null $snapshot_folder
+ * @property string|null $snapshot_digest
+ * @property string|null $head
+ * @property array<array-key, mixed>|null $findings
+ * @property array<array-key, mixed>|null $coverage
+ * @property string|null $reason
+ * @property CarbonImmutable|null $ended_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property string $check_key
+ * @property CheckTrigger $trigger
+ * @property CheckoutScope $checkout_scope
+ * @property-read PluginRelease $release
+ * @property-read Plugin $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forPlace(\Domain\Plugins\Dto\WorkingPlace $place)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfEachProject()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForFolder()
+ *
+ * @mixin \Eloquent
  */
 #[Table('plugin_check_runs')]
 final class PluginCheckRun extends ChildModel

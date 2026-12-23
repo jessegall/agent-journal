@@ -28,11 +28,42 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * A plugin chosen for one project: the place it works in, the release, whether it is on, the revision of its grant
  * and its settings. Reading the release gives no say over it.
+ *
+ * @property string $id
+ * @property string $plugin_id
+ * @property string $release_id
+ * @property string $project_id
+ * @property ClearableOption<string> $checkout_id
+ * @property ProjectPluginState $state
+ * @property int $grant_revision
+ * @property array<array-key, mixed> $settings
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property array<array-key, mixed> $permissions
+ * @property bool $managers_may_update
+ * @property ClearableOption<string> $previous_release_id
+ * @property array<array-key, mixed> $previous_settings
+ * @property array<array-key, mixed> $previous_permissions
+ * @property array<array-key, mixed> $eligible_paths
+ * @property CheckRuns $check_runs
+ * @property-read PluginRelease|null $previousRelease
+ * @property-read PluginRelease $release
+ * @property-read Plugin $root
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forPlace(\Domain\Plugins\Dto\WorkingPlace $place)
+ * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> onWithoutRelease(string $releaseId)
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ *
+ * @mixin \Eloquent
  */
 #[Table('project_plugins')]
 final class ProjectPlugin extends ChildModel

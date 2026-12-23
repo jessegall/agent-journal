@@ -24,13 +24,41 @@ use Domain\Plugins\Support\ReleaseStanding;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * A plugin the journal knows: its stable key, where it comes from and who installed it. Its releases and the projects
  * it is switched on for are read through it.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property string $key
+ * @property string $source
+ * @property PluginStatus $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, PluginCheckRun> $checkRuns
+ * @property-read int|null $check_runs_count
+ * @property-read PluginCheckRun|null $newestCheckRun
+ * @property-read Collection<int, ProjectPlugin> $projectPlugins
+ * @property-read int|null $project_plugins_count
+ * @property-read Collection<int, PluginRelease> $releases
+ * @property-read int|null $releases_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> listed()
+ * @method static \App\Engine\Domains\ModelQuery<static> named(string $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withReleaseToReview()
+ *
+ * @mixin \Eloquent
  */
 #[Table('plugins')]
 final class Plugin extends RootModel
