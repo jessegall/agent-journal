@@ -21,11 +21,13 @@ final readonly class ToolFixtureCase
      * @param  string  $name
      * @param  RefactorTool  $tool
      * @param  list<string>  $paths  the input files, relative to the project, under tests/Fixtures
+     * @param  list<string>  $createdPaths  new files the tool must write
      */
     public function __construct(
         public string $name,
         public RefactorTool $tool,
         public array $paths,
+        public array $createdPaths = [],
     ) {}
 
     /**

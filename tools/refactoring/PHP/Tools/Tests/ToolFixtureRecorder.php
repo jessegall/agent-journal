@@ -8,6 +8,7 @@ use Illuminate\Container\Container;
 use Override;
 use Tests\Architecture\Engine\RefactorToolTestCase;
 use Tests\Architecture\Engine\ToolFixtureCase;
+use Tools\Refactoring\PHP\Support\ArgumentReceiver;
 use Tools\Refactoring\PHP\Support\CodebaseTree;
 use Tools\Refactoring\PHP\Support\Committer;
 use Tools\Refactoring\PHP\Support\RefactorTool;
@@ -18,8 +19,17 @@ use Tools\Refactoring\PHP\Support\RefactorToolRegistry;
  * leaves it, to its after copy beside it, which ArchitectureTest then compares against. Read each recorded copy before
  * you keep it: it is what the tool does now, right or wrong.
  */
-final class ToolFixtureRecorder extends RefactorTool
+final class ToolFixtureRecorder extends RefactorTool implements ArgumentReceiver
 {
+    /** @param list<string> $tools */
+    public function __construct(private readonly array $tools = []) {}
+
+    #[Override]
+    public static function fromArguments(array $arguments): static
+    {
+        return new self($arguments);
+    }
+
     /**
      * {@inheritDoc}
      */
@@ -35,7 +45,12 @@ final class ToolFixtureRecorder extends RefactorTool
      */
     private function record(CodebaseTree $tree): void
     {
-        foreach (RefactorToolRegistry::ALL as $tool) {
+        $tools = $this->tools === [] ? RefactorToolRegistry::ALL : array_map(
+            RefactorToolRegistry::classOf(...),
+            $this->tools,
+        );
+
+        foreach ($tools as $tool) {
             foreach ($tool::tests()->fixtures() as $case) {
                 $this->recordCase($tree, $case);
             }
@@ -54,7 +69,9 @@ final class ToolFixtureRecorder extends RefactorTool
 
         $case->tool->run($fixtureTree, new Committer(false), new Container());
 
-        foreach ($paths as $path) {
+        $created = array_map(static fn (string $path): string => $tree->root().'/'.$path, $case->createdPaths);
+
+        foreach ([...$paths, ...$created] as $path) {
             $after = $tree->textFile(ToolFixtureCase::afterPathOf($path));
             $code = $fixtureTree->codeOf($path);
 
