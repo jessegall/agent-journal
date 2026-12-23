@@ -14,6 +14,8 @@ vi.mock("@inertiajs/vue3", () => ({
         ...data,
         post(url: string) {
             post(url, this.messages);
+
+            return Promise.resolve();
         },
     }),
 }));

@@ -63,7 +63,7 @@ export function useMissedReplies(
         }
 
         reading.messages = messages;
-        void reading.post(readMessages(chatKey()).url);
+        reading.post(readMessages(chatKey()).url).catch(() => messages.forEach((id) => seenIds.delete(id)));
     }
 
     onMounted(() => document.addEventListener("visibilitychange", waitUntilSeen));
