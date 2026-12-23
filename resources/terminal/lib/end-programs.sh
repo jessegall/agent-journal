@@ -18,6 +18,10 @@ STAYING="$STAYING|(^|[ /])(colima|limactl|qemu-system[^ ]*|vfkit|gvproxy|krunkit
 STAYING="$STAYING|(^|[ /])(podman|dockerd|containerd|orbstack)( |\$)"
 STAYING="$STAYING|(^|[ /])(adb|watchman|sccache|ssh-agent|gpg-agent|git-credential-cache--daemon|launchd)( |\$)"
 
+# The command line of the journal's command executor, or of the setsid that becomes it. The last group but one is the id
+# of its part.
+EXECUTOR='(setsid )?([^ ]*/)?((ba|da|z)?sh )?([^ ]*/)?journal-command-executor (--[a-z]+ )?([0-9A-Za-z]{26})( .*)?$'
+
 # Ends a part of a shell line with everything it started, and with the shell that runs its line. It gives 0 only once
 # nothing of the part runs; 1 when something still does, or when what runs is no line of the journal.
 #   end_part <part id>
@@ -84,6 +88,7 @@ end_leftovers() {
         marks=$(list_marks)
         processes=$(list_processes)
         [ -n "$(parent_of "$processes" "$$")" ] || return 1
+        marks=$(marks_beside_others "$marks" "$processes" "$1")
         marked=$(marked_with "$marks" "$processes" "$1")
         [ -n "$marked" ] || return 0
         for pid in $marked; do
@@ -123,8 +128,7 @@ list_marks() {
     local pid
     if [ -d /proc/self ]; then
         for pid in $(LC_ALL=C grep -ls JOURNAL_SEGMENT= /proc/[0-9]*/environ | cut -d / -f 3); do
-            { tr '\000\n' '\n ' < "/proc/$pid/environ"; } 2> /dev/null |
-                LC_ALL=C sed -n "s/^JOURNAL_SEGMENT=\([0-9A-Za-z]*\)\$/$pid \1/p" | tail -n 1
+            mark_of "$pid" | sed "s/^/$pid /"
         done
     else
         ps -xwwE -o pid=,command= -U "$(id -u)" | LC_ALL=C grep ' JOURNAL_SEGMENT=' |
@@ -133,11 +137,31 @@ list_marks() {
     fi
 }
 
-# The processes whose own mark is the part; one that only mentions a mark in its command line is none.
+# The mark in the environment of a process on a Linux machine.
+mark_of() {
+    { tr '\000\n' '\n ' < "/proc/$1/environ"; } 2> /dev/null |
+        LC_ALL=C sed -n 's/^JOURNAL_SEGMENT=\([0-9A-Za-z]*\)$/\1/p' | tail -n 1
+}
+
+# The marks, with each executor of another part given to that part. A command the part started may start one: that one
+# still has the mark it was started with, and only its command gets its own.
+#   marks_beside_others <marks> <processes> <part id>
+marks_beside_others() {
+    local others pid mark
+    others=$(printf '%s\n' "$2" | LC_ALL=C sed -En "s#^([0-9]+) [0-9]+ $EXECUTOR#\\1 \\8#p" | sed "/ $3\$/d")
+    printf '%s\n' "$1" | while read -r pid mark; do
+        printf '%s\n' "$others" | grep -q "^$pid " || printf '%s %s\n' "$pid" "$mark"
+    done
+    printf '%s\n' "$others"
+}
+
+# The processes whose own mark is the part. One that only mentions a mark in its command line is none, and neither is
+# one that became the command of another part since the marks were read.
 #   marked_with <marks> <processes> <part id>
 marked_with() {
     local pid
     for pid in $(printf '%s\n' "$1" | sed -n "s/^\([0-9]*\) $3\$/\1/p"); do
+        [ ! -d /proc/self ] || [ "$(mark_of "$pid")" = "$3" ] || continue
         [ "$pid" = 1 ] || printf '%s\n' "$2" | LC_ALL=C grep -E "^$pid " | LC_ALL=C grep -Fv JOURNAL_SEGMENT= |
             cut -d ' ' -f 1
     done
