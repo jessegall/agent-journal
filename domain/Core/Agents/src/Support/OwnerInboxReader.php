@@ -32,7 +32,8 @@ final readonly class OwnerInboxReader
     {
         $agent = $this->actors->actorOf($agentActorId);
 
-        return $this->ownerOf($agentActorId)
+        return self::ownerIdOf($agentActorId)
+            ->map($this->actors->actorOf(...))
             ->map(static fn (Actor $owner): InboxFilters => InboxFilters::forActor($agent)->alsoWith($owner))
             ->flatMap(fn (InboxFilters $filters): Option => Option::fromValue(
                 $this->inboxes->findMany($filters->matching(ArchiveFilter::Active)->limit(1))->first(),
@@ -47,9 +48,7 @@ final readonly class OwnerInboxReader
     {
         $memberIds = $this->inboxes->memberActorIds($inboxId);
 
-        return $this->ownerOf($agentActorId)
-            ->filter(static fn (Actor $owner): bool => in_array($owner->actorId(), $memberIds, true))
-            ->isDefined();
+        return self::ownerIdOf($agentActorId)->filter(in_array(?, $memberIds, true))->isDefined();
     }
 
     /**
@@ -104,15 +103,14 @@ final readonly class OwnerInboxReader
     }
 
     /**
-     * The owner of the agent; none for an agent without one.
+     * The actor id of the agent's owner; none for an agent without one.
      *
      * @param  string  $agentActorId
-     * @return Option<Actor>
+     * @return Option<string>
      */
-    private function ownerOf(string $agentActorId): Option
+    private static function ownerIdOf(string $agentActorId): Option
     {
         return Agent::query()->forActorId($agentActorId)->option()
-            ->flatMap(static fn (Agent $agent): Option => Option::fromValue($agent->owner_actor_id))
-            ->map($this->actors->actorOf(...));
+            ->flatMap(static fn (Agent $agent): Option => Option::fromValue($agent->owner_actor_id));
     }
 }

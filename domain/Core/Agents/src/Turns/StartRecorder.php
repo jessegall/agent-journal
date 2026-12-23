@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Enums\StartStep;
@@ -25,7 +24,6 @@ final readonly class StartRecorder
 {
     public function __construct(
         private CommandBus $commands,
-        private ActorResolver $actors,
         private SessionRunner $sessions,
         private StartCauseReader $causes,
     ) {}
@@ -114,7 +112,7 @@ final readonly class StartRecorder
             ->filter(static fn (array $running): bool => $running !== [])
             ->getOrElse([StartStep::StartDriver]);
 
-        $cause = $this->causes->causeOf($this->actors->actorOf($actorId), $inboxId, $steps);
+        $cause = $this->causes->causeOf($actorId, $inboxId, $steps);
 
         $this->record($actorId, $inboxId, StartObservation::failed($failure, $steps, $cause));
     }
@@ -162,7 +160,7 @@ final readonly class StartRecorder
      */
     private function run(string $actorId, string $inboxId, array $steps): void
     {
-        $cause = $this->causes->causeOf($this->actors->actorOf($actorId), $inboxId, $steps);
+        $cause = $this->causes->causeOf($actorId, $inboxId, $steps);
 
         $this->record($actorId, $inboxId, StartObservation::running($steps, $cause));
     }
