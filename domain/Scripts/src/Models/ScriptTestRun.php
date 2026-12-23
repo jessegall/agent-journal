@@ -8,6 +8,9 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use Domain\Scripts\Data\ScriptTestCaseData;
 use Domain\Scripts\Data\ScriptTestResultData;
 use Domain\Scripts\Dto\TestedSource;
@@ -18,6 +21,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -44,10 +48,21 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('script_test_runs')]
-final class ScriptTestRun extends ChildModel
+#[KeepsNewest(self::KEPT)]
+final class ScriptTestRun extends ChildModel implements Prunable
 {
     use BelongsToOneActor;
     use ScriptTestRunRelationApi;
+
+    /**
+     * The key of the setting that holds how many test runs of scripts are kept.
+     */
+    public const string KEPT = 'scripts.test_runs_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 1000;
 
     /**
      * @return array<string, string>
@@ -104,6 +119,17 @@ final class ScriptTestRun extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * The test runs, but the newest of each script: the next one is numbered after it.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::queryUnder(Script::query())->replaced()->startedLastFirst();
+    }
+
+    /**
      * The cases the run went through, so it can be run again.
      *
      * @return list<ScriptTestCaseData>
@@ -129,6 +155,32 @@ final class ScriptTestRun extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the runs to those before the last one of the same script.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function replaced(Builder $query): void
+    {
+        $query->whereExists(
+            static fn (Query\Builder $later) => $later->from('script_test_runs as later')
+                ->whereColumn('later.script_id', 'script_test_runs.script_id')
+                ->whereColumn('later.number', '>', 'script_test_runs.number'),
+        );
+    }
+
+    /**
+     * Orders the runs of all scripts by when they started, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startedLastFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
+    }
 
     /**
      * Orders the runs by their number, the newest first.

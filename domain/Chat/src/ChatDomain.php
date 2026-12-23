@@ -15,6 +15,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
+use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
@@ -113,7 +114,9 @@ use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatPinTool;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
+use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\ChatPreference;
+use Domain\Chat\Models\DockItem;
 use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatBelongings;
@@ -191,6 +194,8 @@ use Override;
         ChatFileEditsPage::class,
     ],
     extensions: [
+        ChatMark::class,
+        DockItem::class,
         AgentCompactionSetting::class,
         ChatAgentCommandGuard::class,
         CommandCard::class,
@@ -295,7 +300,22 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            SettingDeclaration::number(
+                ChatMark::KEPT,
+                __('chat.settings.steps_kept.label'),
+                __('chat.settings.steps_kept.description'),
+                ChatMark::KEPT_DEFAULT,
+                __('chat.settings.steps_kept.unit'),
+            ),
+            SettingDeclaration::number(
+                DockItem::KEPT,
+                __('chat.settings.closed_command_cards_kept.label'),
+                __('chat.settings.closed_command_cards_kept.description'),
+                DockItem::KEPT_DEFAULT,
+                __('chat.settings.closed_command_cards_kept.unit'),
+            ),
+        ];
     }
 
     /**

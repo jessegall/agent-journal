@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Pruning;
+
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
+use App\Engine\Settings\Contracts\Settings;
+
+/**
+ * Deletes the oldest records of every table that grows by itself, once it holds more of them than a user keeps.
+ */
+final readonly class RecordPruner
+{
+    /**
+     * How many records are deleted at once, so no table is held for long.
+     */
+    private const int BATCH_SIZE = 500;
+
+    /**
+     * The most records deleted from one table in one run; the next run deletes the rest.
+     */
+    private const int RUN_LIMIT = 20_000;
+
+    public function __construct(private Journal $journal, private Settings $settings) {}
+
+    /**
+     * Deletes the records beyond the newest ones of each prunable model.
+     */
+    public function __invoke(): void
+    {
+        $models = $this->journal->extensions()->implementing(Prunable::class);
+
+        foreach ($models->all() as $model) {
+            $setting = $model->attribute(KeepsNewest::class)->setting;
+
+            $this->prune($model->make(), $this->settings->numberOf($setting));
+        }
+    }
+
+    /**
+     * Deletes the records of the model beyond the newest ones. Each batch is limited to the prunable records again, so a
+     * record that came in use meanwhile is kept.
+     */
+    private function prune(Prunable $model, int $kept): void
+    {
+        $ids = $model->prunable()->offset(max(1, $kept))->limit(self::RUN_LIMIT)->pluck('id');
+
+        foreach ($ids->chunk(self::BATCH_SIZE) as $batch) {
+            $model->prunable()->whereKey($batch)->delete();
+        }
+    }
+}

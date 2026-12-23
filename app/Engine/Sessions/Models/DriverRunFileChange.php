@@ -6,9 +6,12 @@ namespace App\Engine\Sessions\Models;
 
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\ChildModel;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Sessions\Dto\CreateDriverRunFileChangeData;
 use App\Engine\Sessions\Models\Concerns\Api\DriverRunFileChangeRelationApi;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
@@ -44,9 +47,20 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('driver_run_file_changes')]
-final class DriverRunFileChange extends ChildModel
+#[KeepsNewest(self::KEPT)]
+final class DriverRunFileChange extends ChildModel implements Prunable
 {
     use DriverRunFileChangeRelationApi;
+
+    /**
+     * The key of the setting that holds how many file edits of agents are kept.
+     */
+    public const string KEPT = 'engine.file_changes_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 1000;
 
     /**
      * {@inheritDoc}
@@ -94,6 +108,17 @@ final class DriverRunFileChange extends ChildModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * Every change, also of a run that goes on.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::queryUnder(DriverRun::query())->newestFirst();
+    }
 
     /**
      * {@inheritDoc}

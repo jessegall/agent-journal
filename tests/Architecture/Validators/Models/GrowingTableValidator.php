@@ -1,0 +1,320 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Architecture\Validators\Models;
+
+use Illuminate\Support\Str;
+use Override;
+use PhpParser\Node\Expr\ClassConstFetch;
+use PhpParser\Node\Name;
+use PhpParser\Node\Stmt\Class_;
+use Tests\Architecture\Engine\CodeValidator;
+use Tests\Architecture\Engine\CodeValidatorTestCase;
+use Tests\Architecture\Engine\FixtureCase;
+use Tests\Support\ScanCache\NodeIndex;
+use Tests\Support\ScanCache\ParsedFile;
+
+/**
+ * A model whose table nobody decided on: it neither implements Prunable, so only its newest rows are kept, nor stands
+ * here among the models that keep every row, with the reason. A Prunable model must also be registered, or its rows are
+ * never deleted. Each fault is "file<TAB>fault".
+ *
+ * @extends CodeValidator<array{fact: string, name: string, file: string}>
+ */
+final readonly class GrowingTableValidator extends CodeValidator
+{
+    /**
+     * The models that keep every row, by the reason they do.
+     */
+    private const array KEPT = [
+        'what a user or an agent wrote, or what came of it' => [
+            'Comment',
+            'CommentReceipt',
+            'Document',
+            'DocumentRevision',
+            'Draft',
+            'Inbox',
+            'InboxMember',
+            'Link',
+            'Memory',
+            'Message',
+            'MessageReaction',
+            'MessageReader',
+            'MessageReceipt',
+            'Notification',
+            'Phase',
+            'PhaseTask',
+            'Plan',
+            'Question',
+            'Reminder',
+            'RemovedText',
+            'Rule',
+            'Script',
+            'ScriptRevision',
+            'ScriptStoreValue',
+            'Skill',
+            'SkillRevision',
+            'SubagentMessage',
+            'Task',
+            'TaskLog',
+            'TaskProjectChoice',
+            'Upload',
+            'UserInstruction',
+            'UserInstructionRevision',
+        ],
+        'a choice of a user, or what they set up' => [
+            'Account',
+            'AgentProfile',
+            'ChatPin',
+            'ChatPinOpening',
+            'ChatPreference',
+            'DomainSwitch',
+            'IntegrationAccount',
+            'LearnedClassification',
+            'Plugin',
+            'PluginRelease',
+            'Profile',
+            'Project',
+            'ProjectCheckout',
+            'ProjectLink',
+            'ProjectPlugin',
+            'Secret',
+            'SettingValue',
+            'SetupRun',
+            'ToolkitEntry',
+            'ToolkitImage',
+            'ToolkitRevision',
+            'User',
+        ],
+        'who works in the journal, and each run they made: messages, steps and commands name them' => [
+            'Actor',
+            'ActorPresence',
+            'Agent',
+            'AgentAssignment',
+            'AgentSession',
+            'AgentStart',
+            'DriverRun',
+            'NativeOccurrence',
+            'TerminalChat',
+        ],
+        'rows that go by themselves once they are handled' => [
+            'ActorFrame',
+            'DriverImageUse',
+            'IntegrationChange',
+            'StorageLock',
+        ],
+        'one row for each thing a user starts, which says how that thing stands now' => [
+            'AccountLogin',
+            'AgentPublication',
+            'DriverImage',
+            'FolderDocker',
+            'ProjectBackup',
+            'ProjectFolderAgent',
+            'ProjectLeftover',
+            'ProjectStorage',
+            'ProjectTransfer',
+            'PublicationVersion',
+            'RepositoryImport',
+            'RepositoryPublication',
+            'ScratchVolume',
+            'StorageOperation',
+            'ToolkitArchive',
+            'ToolkitAttempt',
+            'ToolkitBuild',
+            'ToolkitProbe',
+            'UnusedVolume',
+        ],
+    ];
+
+    /**
+     * The fact of a model that keeps every row.
+     */
+    private const string TABLE = 'table';
+
+    /**
+     * The fact of a model of which only the newest rows are kept.
+     */
+    private const string PRUNABLE = 'prunable';
+
+    /**
+     * The fact of a class a registry adds.
+     */
+    private const string REGISTERED = 'registered';
+
+    /**
+     * @param  array<string, list<string>>  $kept  the models that keep every row, by the reason they do
+     */
+    public function __construct(private array $kept = self::KEPT) {}
+
+    // ----------[ Rule ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function key(): string
+    {
+        return 'growing-tables:1';
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function collect(ParsedFile $file): array
+    {
+        $facts = [];
+
+        foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            if (self::hasAttribute($class, 'Table')) {
+                $fact = self::isPrunable($class) ? self::PRUNABLE : self::TABLE;
+
+                $facts[] = ['fact' => $fact, 'name' => (string) $class->name, 'file' => self::relative($file->path)];
+            }
+
+            if (self::hasAttribute($class, 'Registers')) {
+                $facts = [...$facts, ...self::registeredIn($class, self::relative($file->path))];
+            }
+        }
+
+        return $facts;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function validate(array $facts): array
+    {
+        $all = array_merge(...array_values($facts));
+        $registered = array_column(array_filter($all, self::isRegistration(...)), 'name');
+        $kept = array_merge(...array_values($this->kept));
+        $faults = [];
+
+        foreach ($all as ['fact' => $fact, 'name' => $name, 'file' => $file]) {
+            $isListed = in_array($name, $kept, true);
+
+            if ($fact === self::TABLE && ! $isListed) {
+                $faults[] = "{$file}\tkeeps every row for no given reason";
+            }
+
+            if ($fact === self::PRUNABLE && ! in_array($name, $registered, true)) {
+                $faults[] = "{$file}\tis Prunable but not registered";
+            }
+
+            if ($fact === self::PRUNABLE && $isListed) {
+                $faults[] = "{$file}\tis Prunable and listed as kept";
+            }
+        }
+
+        sort($faults);
+
+        return $faults;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function message(): string
+    {
+        return 'Let a model whose table grows by itself implement Prunable, and name it among the extensions of its '
+            .'domain. A model that keeps every row goes in GrowingTableValidator::KEPT under its reason.';
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether the fact names a class a registry adds.
+     *
+     * @param  array{fact: string, name: string, file: string}  $fact
+     * @return bool
+     */
+    private static function isRegistration(array $fact): bool
+    {
+        return $fact['fact'] === self::REGISTERED;
+    }
+
+    /**
+     * The path of the file from the project's folder.
+     */
+    private static function relative(string $path): string
+    {
+        return Str::after($path, base_path().'/');
+    }
+
+    /**
+     * The classes a registry names, in its attribute or in the lists it spreads there.
+     *
+     * @param  Class_  $registry
+     * @param  string  $file
+     * @return list<array{fact: string, name: string, file: string}>
+     */
+    private static function registeredIn(Class_ $registry, string $file): array
+    {
+        $registered = [];
+
+        foreach (NodeIndex::findInstanceOf([$registry], ClassConstFetch::class) as $fetch) {
+            if ($fetch->class instanceof Name) {
+                $registered[] = ['fact' => self::REGISTERED, 'name' => $fetch->class->getLast(), 'file' => $file];
+            }
+        }
+
+        return $registered;
+    }
+
+    /**
+     * Whether the class implements Prunable.
+     */
+    private static function isPrunable(Class_ $class): bool
+    {
+        return array_any($class->implements, static fn (Name $contract): bool => $contract->getLast() === 'Prunable');
+    }
+
+    /**
+     * Whether the class carries the attribute of the short name.
+     */
+    private static function hasAttribute(Class_ $class, string $attribute): bool
+    {
+        foreach ($class->attrGroups as $group) {
+            foreach ($group->attrs as $found) {
+                if ($found->name->getLast() === $attribute) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // ----------[ Tests ]----------
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function tests(): CodeValidatorTestCase
+    {
+        return new class($this) extends CodeValidatorTestCase
+        {
+            /**
+             * @return list<FixtureCase>
+             */
+            public function fixtures(): array
+            {
+                return [
+                    new FixtureCase(
+                        'a table nobody decided on and a Prunable model nobody registered are found',
+                        ['tests/Fixtures/GrowingTables'],
+                        [
+                            "tests/Fixtures/GrowingTables/ForgottenLine.php\tis Prunable but not registered",
+                            "tests/Fixtures/GrowingTables/LooseLine.php\tkeeps every row for no given reason",
+                        ],
+                        configuredValidator: new GrowingTableValidator(['what a user wrote' => ['KeptLine']]),
+                    ),
+                ];
+            }
+        };
+    }
+}
