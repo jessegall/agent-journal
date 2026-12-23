@@ -79,6 +79,7 @@ final readonly class LostProcesses
     {
         foreach ($this->liveIdsIn($request) as $live) {
             $this->queue->noteRunning($live);
+
             $this->endUnseen($run->id, $live);
         }
 

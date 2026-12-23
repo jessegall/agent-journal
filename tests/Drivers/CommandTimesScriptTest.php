@@ -28,7 +28,7 @@ final class CommandTimesScriptTest extends EngineTestCase
     private const string WORK = 'timeout 0.3 yes > /dev/null';
 
     /**
-     * The folder with the bundle, the stand-in for Docker and the chat.
+     * The folder with the bundle, the mock of Docker and the chat.
      */
     private string $folder;
 

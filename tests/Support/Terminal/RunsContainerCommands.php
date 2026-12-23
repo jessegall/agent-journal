@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Sleep;
 
 /**
- * Lays out the scripts that end what commands leave running, with a stand-in for Docker whose containers run real
+ * Lays out the scripts that end what commands leave running, with a mock of Docker whose containers run real
  * programs, and follows those programs.
  */
 trait RunsContainerCommands
 {
     /**
-     * The files of the bundle and the stand-in, by where each stands in the folder of a test.
+     * The files of the bundle and the mock, by where each stands in the folder of a test.
      */
     private const array CONTAINER_FILES = [
         'bundle/lib/end-programs.sh' => 'resources/terminal/lib/end-programs.sh',

@@ -115,13 +115,13 @@ final class ProcessorTimesScriptTest extends EngineTestCase
         File::put("{$folder}/bin/ps", "#!/bin/sh\ncat '{$folder}/programs'\n");
         File::chmod("{$folder}/bin/ps", 0755);
 
-        $standIn = 'inside=$3; used_in_containers() { echo "$inside" | grep .; }';
+        $mock = 'inside=$3; used_in_containers() { echo "$inside" | grep .; }';
 
         $result = Process::env(['PATH' => "{$folder}/bin:".getenv('PATH')])
             ->run([
                 'sh',
                 '-c',
-                ". \"\$0\"; . \"\$2\"; {$standIn}; processor_times \"\$1\" 100",
+                ". \"\$0\"; . \"\$2\"; {$mock}; processor_times \"\$1\" 100",
                 $script,
                 "{$folder}/chat",
                 $commandTimes,

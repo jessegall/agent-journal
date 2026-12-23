@@ -57,8 +57,9 @@ final readonly class StartProcess implements Job
         Encrypter $encrypter,
         Queue $queue,
     ): void {
-        $start = fn (): bool => $this->start($segments, $drivers, $encrypter);
-        $reason = self::failureOf(static fn (): bool => $database->transaction($start));
+        $reason = self::failureOf(fn (): bool => $database->transaction(
+            fn (): bool => $this->start($segments, $drivers, $encrypter),
+        ));
 
         if ($reason->isEmpty()) {
             return;

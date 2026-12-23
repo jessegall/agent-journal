@@ -63,7 +63,7 @@ final readonly class ProcessorTimeCache
      */
     public function useOf(string $actorId, array $ids): ProcessorUse
     {
-        $uses = array_map(fn (string $id): ProcessorUse => $this->useOfOne($actorId, $id), $ids);
+        $uses = array_map($this->useOfOne($actorId, ?), $ids);
 
         return match (true) {
             in_array(ProcessorUse::Working, $uses, strict: true) => ProcessorUse::Working,

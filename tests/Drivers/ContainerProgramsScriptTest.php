@@ -26,7 +26,7 @@ final class ContainerProgramsScriptTest extends EngineTestCase
     use RunsContainerCommands;
 
     /**
-     * The folder with the bundle, the stand-in for Docker and the chat.
+     * The folder with the bundle, the mock of Docker and the chat.
      */
     private string $folder;
 
@@ -128,7 +128,7 @@ final class ContainerProgramsScriptTest extends EngineTestCase
     }
 
     /**
-     * @param  string  $file  the file that keeps the stand-in for Docker from saying what runs in its container
+     * @param  string  $file  the file that keeps the mock of Docker from saying what runs in its container
      */
     #[TestWith(['docker-down'])]
     #[TestWith(['docker-blind'])]
