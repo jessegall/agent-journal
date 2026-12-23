@@ -8,7 +8,8 @@ declare(strict_types=1);
  * as well when STOP_AT_ONCE is set and with the end of the part of a shell line STOPPED_PART names. It gives the
  * subagent SUBAGENT_SESSION names, interrupts the driver with each answer about process work when INTERRUPT is set, and
  * has no work to wake the driver with, or answers its ask for that work with the status WAKE_STATUS names, and answers
- * every report of a process with the status SEGMENT_STATUS names when it is set. With one place for a process, it gives
+ * every report of a process with the status SEGMENT_STATUS names when it is set. A waiter that can take a line gets
+ * WAKE_LINE alongside its first start. With one place for a process, it gives
  * the start of QUEUED_COMMAND once process-1 reported its end, and twice, as when the first answer was lost. Every
  * secret is the-value.
  */
@@ -17,6 +18,7 @@ $line = [
     'path' => $path,
     'authorization' => $_SERVER['HTTP_AUTHORIZATION'] ?? '',
     'body' => file_get_contents('php://input'),
+    'takesWake' => $_SERVER['HTTP_JOURNAL_TAKES_WAKE'] ?? '',
 ];
 
 file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_APPEND);
@@ -50,16 +52,28 @@ if ($path === '/hooks/journal/processes' && getenv('INTERRUPT') !== false) {
     header('Journal-Wake-Way: interrupt');
 }
 
-if ($path === '/hooks/journal/processes' && ! file_exists($given)) {
+if ($path === '/hooks/journal/processes' && getenv('WAKE_STATUS') !== false) {
+    http_response_code((int) getenv('WAKE_STATUS'));
+
+    return;
+}
+
+if ($path === '/hooks/journal/processes' && getenv('PROCESS_COMMAND') !== false && ! file_exists($given)) {
     touch($given);
-    header('Journal-Poll-Processes: yes');
     header('Content-Type: application/json');
 
-    echo json_encode([
+    $work = [
         'starts' => [['process' => 'process-1', 'command' => getenv('PROCESS_COMMAND'), 'key' => 'key-of-process-1']],
         'stops' => getenv('STOP_AT_ONCE') !== false ? ['process-1'] : [],
         'segments' => getenv('STOPPED_PART') !== false ? [getenv('STOPPED_PART')] : [],
-    ]);
+    ];
+
+    if ($line['takesWake'] === 'yes' && getenv('WAKE_LINE') !== false) {
+        header('Journal-Wake-Way: typing');
+        $work['line'] = getenv('WAKE_LINE');
+    }
+
+    echo json_encode($work);
 
     return;
 }

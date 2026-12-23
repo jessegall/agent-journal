@@ -344,6 +344,53 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         Sleep::assertNeverSlept();
     }
 
+    public function test_a_waiter_can_take_a_start_and_a_wake_line_in_one_immediate_request(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->withToken(self::TOKEN)
+            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+            ->post(route('terminals.processes'))
+            ->assertNoContent();
+
+        $start = new ProcessStartOptions('process-1', $run->actorId, $run->id, 'npm test', 'process-token');
+        $this->domain(TerminalProcessLauncher::class)->start($start);
+        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
+        $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
+
+        $this->post(route('terminals.processes'))
+            ->assertOk()
+            ->assertJsonPath('starts.0.process', 'process-1')
+            ->assertJsonPath('line', JournalPrompt::of(__('agents.prompts.message_waiting')))
+            ->assertHeader(WakeTerminalDriverController::DELIVERY_METHOD_HEADER, DeliveryMethod::Queue->value);
+
+        $this->post(route('terminals.processes'))->assertNoContent();
+        Sleep::assertNeverSlept();
+    }
+
+    public function test_a_waiter_blocks_only_the_wake_line_while_it_has_a_line_to_deliver(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $data = HoldAgentNoticeData::new('message:7', 'Message 7 waits for you.');
+        $this->dispatch(new HoldAgentNoticeCommand($run->actorId, $data));
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $this->withToken(self::TOKEN)
+            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'no')
+            ->withHeader(TakeTerminalProcessWorkController::INTERRUPTS_HEADER, 'yes')
+            ->post(route('terminals.processes'))
+            ->assertNoContent()
+            ->assertHeader(
+                WakeTerminalDriverController::DELIVERY_METHOD_HEADER,
+                WakeTerminalDriverController::INTERRUPT_WAY,
+            );
+
+        $this->post(route('terminals.processes'))->assertNoContent();
+        $this->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+            ->post(route('terminals.processes'))
+            ->assertOk()
+            ->assertJsonPath('line', JournalPrompt::of(__('agents.prompts.message_waiting')));
+    }
+
     /**
      * Records a hook call of the run.
      *

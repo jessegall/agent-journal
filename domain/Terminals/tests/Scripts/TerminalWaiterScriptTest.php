@@ -35,11 +35,13 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $report = "{$folder}/report.jsonl";
 
         File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/display");
         File::ensureDirectoryExists("{$folder}/my project");
 
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => $report,
             'PROCESS_COMMAND' => 'pwd -P',
+            'WAKE_LINE' => "A message waits.\n",
         ]);
 
         File::put("{$folder}/origin", $journal->address()."\n");
@@ -50,6 +52,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
             'JOURNAL_TOKEN' => self::RUN_TOKEN,
+            'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
         ])
             ->timeout(30)
             ->run(['sh', '-c', $driver, $waiter, "{$folder}/chat", "{$folder}/my project"]);
@@ -67,13 +70,9 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertSame(realpath("{$folder}/my project")."\n", $output['body'] ?? '');
         $this->assertSame(0, json_decode((string) $signals->pluck('body')->last(), true)['exitCode']);
 
-        $polls = $this->requestsIn($report)->pluck('path')
-            ->filter(static fn (string $path): bool => in_array($path, ['/hooks/journal/wake', '/hooks/journal/processes'], true));
-
-        $this->assertSame(
-            ['/hooks/journal/wake', '/hooks/journal/processes', '/hooks/journal/processes', '/hooks/journal/wake'],
-            $polls->take(4)->values()->all(),
-        );
+        $this->assertSame("A message waits.\n", File::get("{$folder}/display/wake-line"));
+        $this->assertSame(['yes', 'no'], $requests->pluck('takesWake')->unique()->values()->all());
+        $this->assertCount(0, $this->requestsTo($report, '/hooks/journal/wake'));
     }
 
     public function test_a_process_stopped_in_the_same_answer_that_starts_it_never_runs_and_reports_its_stop(): void
@@ -193,8 +192,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertFileExists("{$folder}/chat/disconnected");
         $this->assertFileExists("{$folder}/display/disconnected");
-        $this->assertCount(1, $this->requestsTo("{$folder}/report.jsonl", '/hooks/journal/wake'));
-        $this->assertCount(0, $this->requestsTo("{$folder}/report.jsonl", '/hooks/journal/processes'));
+        $this->assertCount(1, $this->requestsTo("{$folder}/report.jsonl", '/hooks/journal/processes'));
     }
 
     public function test_a_queued_process_runs_once_in_the_same_folder_after_the_waiter_was_started_again(): void
@@ -285,7 +283,8 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertSame('the first line', File::get("{$folder}/display/wake-line"));
         $this->assertFileExists("{$folder}/display/interrupt");
         $this->assertCount(0, $this->requestsTo($report, '/hooks/journal/wake'));
-        $this->assertNotCount(0, $this->requestsTo($report, '/hooks/journal/processes'));
+        $polls = $this->requestsTo($report, '/hooks/journal/processes');
+        $this->assertSame(['no'], $polls->pluck('takesWake')->unique()->values()->all());
     }
 
     public function test_it_ends_when_the_folder_of_its_chat_is_gone_while_the_driver_runs(): void

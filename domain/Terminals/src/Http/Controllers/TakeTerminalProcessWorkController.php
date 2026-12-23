@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
+use App\Drivers\Data\TerminalProcessWorkData;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Support\LostProcesses;
@@ -16,8 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * Gives the waiter the process changes waiting for its terminal, and an interrupt when the user stopped the turn its
- * driver works on.
+ * Gives the waiter its process changes and interrupt, or a wake line when the waiter can deliver it.
  */
 final readonly class TakeTerminalProcessWorkController
 {
@@ -31,6 +32,11 @@ final readonly class TakeTerminalProcessWorkController
      */
     public const string INTERRUPTS_HEADER = 'Journal-Takes-Interrupts';
 
+    /**
+     * Whether the waiter can receive a wake line and has room for it.
+     */
+    public const string WAKE_HEADER = 'Journal-Takes-Wake';
+
     public function __construct(
         private TerminalProcessQueue $queue,
         private LostProcesses $lost,
@@ -38,10 +44,11 @@ final readonly class TakeTerminalProcessWorkController
         private LocalSubagentQueue $subagents,
         private TerminalRunEnder $runs,
         private TurnInterrupts $interrupts,
+        private WakeTerminalDriverController $wake,
     ) {}
 
     /**
-     * The process starts and stops due for the run's waiter, lent until its terminal has them, or no content.
+     * The changes due for the run's waiter, or no content while nothing waits.
      */
     public function __invoke(Request $request): Response|JsonResponse
     {
@@ -51,20 +58,61 @@ final readonly class TakeTerminalProcessWorkController
             $this->runs->end($subagent->token, __('terminals.subagent.never_started'));
         }
 
-        $startedIds = $this->lost->startedAmong($this->queue->waitingStartsOf($run->id));
-        $work = $this->queue->take($run->id, $this->lost->liveIdsIn($request)->getOrElse([]), $startedIds);
+        $work = $this->processesFor($run, $request);
         $this->lost->endFor($run, $request);
         $this->times->record($run->actor_id, $request);
 
-        $headers = $run->isWorkingOnTurn() ? [self::POLL_HEADER => 'yes'] : [];
+        $takesWake = $request->header(self::WAKE_HEADER);
+        $isWorking = ($takesWake === null || $takesWake === 'yes') && $run->isWorkingOnTurn();
+        $headers = $takesWake === null && $isWorking ? [self::POLL_HEADER => 'yes'] : [];
 
         if ($request->hasHeader(self::INTERRUPTS_HEADER) && $this->interrupts->takeFor($run)) {
             $headers = [
                 ...$headers,
                 WakeTerminalDriverController::DELIVERY_METHOD_HEADER => WakeTerminalDriverController::INTERRUPT_WAY,
             ];
+
+            return self::processReply($work, $headers);
         }
 
+        if ($takesWake === 'yes' && ! $isWorking) {
+            $wake = $this->wake->lineFor($run);
+
+            if ($wake->getStatusCode() === Response::HTTP_OK) {
+                $way = $wake->headers->get(WakeTerminalDriverController::DELIVERY_METHOD_HEADER);
+                $headers = $way === null ? [] : [WakeTerminalDriverController::DELIVERY_METHOD_HEADER => $way];
+                $body = [...$work->toArray(), 'line' => $wake->getContent()];
+
+                return new JsonResponse($body, headers: $headers);
+            }
+        }
+
+        return self::processReply($work, $headers);
+    }
+
+    /**
+     * Lends the waiter only the changes it has yet to acknowledge.
+     */
+    private function processesFor(DriverRun $run, Request $request): TerminalProcessWorkData
+    {
+        if (! $this->queue->hasWork($run->id)) {
+            return new TerminalProcessWorkData([], []);
+        }
+
+        $starts = $this->queue->waitingStartsOf($run->id);
+        $started = $this->lost->startedAmong($starts);
+        $live = $this->lost->liveIdsIn($request)->getOrElse([]);
+
+        return $this->queue->take($run->id, $live, $started);
+    }
+
+    /**
+     * Answers with the available process changes.
+     *
+     * @param  array<string, string>  $headers
+     */
+    private static function processReply(TerminalProcessWorkData $work, array $headers): Response|JsonResponse
+    {
         if ($work->isEmpty()) {
             return new Response(status: Response::HTTP_NO_CONTENT, headers: $headers);
         }
