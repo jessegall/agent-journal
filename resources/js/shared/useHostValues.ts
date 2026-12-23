@@ -1,6 +1,7 @@
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
 import type { ReloadOptions } from "@inertiajs/core";
 import { computed, inject, provide, type ComputedRef, type InjectionKey } from "vue";
+import { reloadProps } from "@shared/partialReloads";
 import { useDialog } from "@shared/useDialog";
 
 /**
@@ -29,7 +30,7 @@ export function useHostValues(): HostValues {
     const page = usePage();
     const pageValues = {
         values: computed(() => page.props),
-        reload: (options: ReloadOptions) => router.reload(options),
+        reload: reloadProps,
     };
 
     return inject(HOST_VALUES, pageValues);

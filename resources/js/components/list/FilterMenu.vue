@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { router } from "@inertiajs/vue3";
 import BaseButton from "@components/button/BaseButton.vue";
 import Icon from "@components/icon/Icon.vue";
 import Menu from "@components/menu/Menu.vue";
@@ -8,6 +7,7 @@ import MenuGroup from "@components/menu/MenuGroup.vue";
 import MenuItem from "@components/menu/MenuItem.vue";
 import MenuSeparator from "@components/menu/MenuSeparator.vue";
 import type { ListFiltersData } from "@/generated/types/core";
+import { readPropsAt } from "@shared/partialReloads";
 
 /**
  * A list's filters behind one button, with how many records each holds. The first choice is no filter; while another is
@@ -41,7 +41,7 @@ const triggerLook = computed(() =>
 // ----------[ Methods ]----------
 
 function choose(href: string): void {
-    router.get(href, {}, { preserveState: true, preserveScroll: true, replace: true, only: props.only });
+    readPropsAt(href, {}, { preserveScroll: true, only: props.only });
 }
 </script>
 
