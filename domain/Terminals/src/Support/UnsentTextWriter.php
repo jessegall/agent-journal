@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\RunTextLog;
@@ -57,8 +58,8 @@ final readonly class UnsentTextWriter implements MessagePreparation
                 $origin,
                 $inboxId,
                 $texts,
-                $writtenAt,
                 $key,
+                $writtenAt,
             ),
         );
     }
@@ -70,16 +71,16 @@ final readonly class UnsentTextWriter implements MessagePreparation
      * @param  RunOrigin  $origin
      * @param  string  $inboxId
      * @param  list<string>  $texts
-     * @param  Option<CarbonImmutable>  $writtenAt
      * @param  string  $key
+     * @param  Option<CarbonImmutable>  $writtenAt
      * @return bool
      */
     private function writeMessage(
         RunOrigin $origin,
         string $inboxId,
         array $texts,
-        Option $writtenAt,
         string $key,
+        Option $writtenAt = new None(),
     ): bool {
         $body = implode("\n\n", $texts);
 

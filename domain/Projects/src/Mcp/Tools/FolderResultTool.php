@@ -25,7 +25,7 @@ use Override;
 final class FolderResultTool extends FolderTool
 {
     /**
-     * Gives what the command printed so far and its end. An agent that knows no folder_stop yet can still stop it here.
+     * Gives what the command printed so far and its end. An agent that has no folder_stop yet still stops it here.
      */
     public function handle(
         Request $request,
