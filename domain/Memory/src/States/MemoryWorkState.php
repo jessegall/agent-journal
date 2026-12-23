@@ -11,20 +11,22 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
+use App\Engine\States\Contracts\RemindsAtStop;
 use App\Engine\States\Enums\HookType;
-use App\Engine\States\StateResponse;
+use App\Engine\States\StopReminder;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Memory\Events\MemoriesWeighed;
 use Domain\Memory\Events\MemoryCreated;
+use Domain\Memory\Events\MemoryUpdated;
 
 /**
- * Counts an agent's tools since it last kept or weighed a memory, and refuses its stop once after enough work.
+ * Counts an agent's tools since it last kept, changed or weighed a memory, and refuses its stop once after enough work.
  */
 #[State(AgentActorType::class, 'memory.work', uniqueBy: new Some([]))]
-final class MemoryWorkState extends ActorState
+final class MemoryWorkState extends ActorState implements RemindsAtStop
 {
     /**
-     * The tools the agent used since it last kept or weighed a memory.
+     * The tools the agent used since it last kept, changed or weighed a memory.
      */
     public int $toolUses = 0;
 
@@ -55,7 +57,7 @@ final class MemoryWorkState extends ActorState
      * Refuses the agent's stop once after enough work without a memory.
      *
      * @param  HookCall  $call
-     * @return list<StateResponse>
+     * @return list<StopReminder>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): array
@@ -68,7 +70,7 @@ final class MemoryWorkState extends ActorState
 
         $this->wasStopRefused = true;
 
-        return [StateResponse::refuseStop(__('memory.prompts.keep_before_stop'))];
+        return [new StopReminder(MemoryRootState::STOP_TOPIC, __('memory.prompts.keep_before_stop'))];
     }
 
     // ----------[ Events ]----------
@@ -81,6 +83,18 @@ final class MemoryWorkState extends ActorState
      */
     #[ForActor('actorId')]
     public function onMemoryCreated(MemoryCreated $event): array
+    {
+        return $this->startCountAgainFor($event->actorId);
+    }
+
+    /**
+     * Starts the count again once the agent changed a memory.
+     *
+     * @param  MemoryUpdated  $event
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onMemoryUpdated(MemoryUpdated $event): array
     {
         return $this->startCountAgainFor($event->actorId);
     }
