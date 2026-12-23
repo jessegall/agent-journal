@@ -6,6 +6,7 @@ namespace Domain\Toolkits\Tests\Commands;
 
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\ImportToolkitCatalog\ImportToolkitCatalogueCommand;
+use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Enums\ProbeStatus;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
@@ -100,6 +101,30 @@ final class BuildToolkitImageTest extends EngineTestCase
         $this->assertTrue($stored->status->is(ImageStatus::Failed));
         $this->assertSame(['search@1'], $stored->live_pins);
         $this->assertSame(['python-toolkit@1'], $stored->build_pins);
+    }
+
+    public function test_a_selection_whose_build_failed_is_built_again(): void
+    {
+        $image = $this->createImage('Search', ['search']);
+
+        $this->buildImage($image);
+
+        $failed = $this->buildsOfImage($image)->first();
+
+        $this->claim($failed, 'secret-1');
+        $this->finish($failed, 1, 'secret-1', true);
+        $this->assertTrue($this->storedImage($image)->status->is(ImageStatus::Failed));
+
+        $this->buildImage($image);
+
+        $again = ToolkitBuild::query()->findOrFail($failed->id);
+
+        $this->assertTrue($again->status->is(BuildStatus::Queued));
+        $this->assertTrue($this->storedImage($image)->status->is(ImageStatus::Building));
+
+        $this->buildImage($image);
+
+        $this->assertSame($again->version, ToolkitBuild::query()->findOrFail($failed->id)->version);
     }
 
     public function test_building_a_selection_built_before_is_ready_at_once(): void

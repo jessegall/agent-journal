@@ -243,7 +243,7 @@ return [
     'mcp.tools.images_add_tool.lines' => 'The Dockerfile lines that install it as root, such as RUN apt-get update && apt-get install -y rsync.',
     'mcp.tools.images_add_tool.name' => 'What a user calls it, such as rsync.',
     'mcp.tools.images_add_tool.toolkit' => 'The key of the custom toolkit it changes. Leave it out for a new tool.',
-    'mcp.tools.images_build.description' => 'Builds an image as its toolkits are now. Agents take the last good build at their next container start.',
+    'mcp.tools.images_build.description' => 'Builds an image as its toolkits are now, also when that failed before. The status in the answer is ready at once when the same toolkits were built already. Agents take the last good build at their next container start.',
     'mcp.tools.images_build.image' => 'The id of the image, as toolkit_images_index gives it.',
     'mcp.tools.images_create.description' => 'Makes an image of toolkits that a profile can pick. It is built only when you build it.',
     'mcp.tools.images_create.name' => 'What a user calls it, such as Web tools.',
