@@ -38,6 +38,7 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Replies\TaggedReply;
 use Generator;
@@ -54,6 +55,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     use CountsToolUses;
     use EndsWhenReplied {
         onMessageCreated as private endWhenAnswered;
+        onMessageRead as private noteTaken;
     }
 
     /**
@@ -107,6 +109,17 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
      * words of a message, and the agent then never knew of it.
      */
     public bool $isCovered = false;
+
+    /**
+     * Whether it is certain that the agent saw the message: it came with a prompt, or the agent used a tool of the journal
+     * that names it. One given beside another tool can be lost by the driver.
+     */
+    public bool $isSeen = false;
+
+    /**
+     * Whether the agent got a prompt and finished no tool since, so a message it takes now came with that prompt.
+     */
+    public bool $isAtPrompt = false;
 
     /**
      * Whether the journal started the running turn while this answer was owed, so its closing words may answer it.
@@ -193,6 +206,8 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
 
         $this->isStartedByJournal = Option::fromValue($prompt)->isEmpty() || JournalPrompt::isGiven($prompt);
         $this->givenMessageIds = MessageTextWriter::messageIdsIn($prompt);
+        $this->isAtPrompt = true;
+        $this->isSeen = $this->isSeen || in_array($this->messageId, $this->givenMessageIds, true);
 
         return [];
     }
@@ -207,6 +222,9 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): Generator
     {
+        $this->isAtPrompt = false;
+        $this->isSeen = $this->isSeen || $call->isJournalToolWith($this->messageId);
+
         if ($this->isCovered) {
             $this->isDone = true;
 
@@ -287,6 +305,22 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
         if ($this->isDone && ! $event->repliesToMessageId->filter($this->isOwedMessage(...))->isDefined()) {
             $this->cover();
         }
+
+        return [];
+    }
+
+    /**
+     * Notes that the agent took the message, and that it surely saw one that came with its prompt.
+     *
+     * @param  MessageRead  $event
+     * @return list<never>
+     */
+    #[ForActor('readerId')]
+    public function onMessageRead(MessageRead $event): array
+    {
+        $this->noteTaken($event);
+
+        $this->isSeen = $this->isSeen || ($this->isAtPrompt && $this->owesAs($event->readerId, $event->messageId));
 
         return [];
     }
@@ -471,12 +505,13 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     /**
-     * Leaves the debt open until the agent was told that its answer to a later message covered this one.
+     * Ends the debt as an answer to a later message covered this one; one the agent may never have seen stays open until
+     * the agent was told.
      */
     private function cover(): void
     {
-        $this->isDone = false;
-        $this->isCovered = true;
+        $this->isDone = $this->isSeen;
+        $this->isCovered = ! $this->isSeen;
     }
 
     /**
