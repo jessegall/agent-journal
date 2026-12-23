@@ -31,7 +31,7 @@ use Domain\Plans\Http\Pages\PlansIndexPage;
 use Domain\Plans\Http\Pages\PlanTasksPage;
 use Domain\Plans\Http\PlanCard;
 use Domain\Plans\Http\PlanPanelItemSource;
-use Domain\Plans\Listeners\CompletePlanOfEndedTasks;
+use Domain\Plans\Listeners\CompleteFinishedPlan;
 use Domain\Plans\Listeners\StartPlanOfStartedTask;
 use Domain\Plans\Marks\CreatedPlanMark;
 use Domain\Plans\Mcp\Tools\AddPhaseTaskTool;
@@ -124,9 +124,9 @@ final readonly class PlansDomain implements Domain
     {
         return [
             TaskUpdated::class => [StartPlanOfStartedTask::class],
-            TaskEnded::class => [CompletePlanOfEndedTasks::class],
-            TaskDeleted::class => [CompletePlanOfEndedTasks::class],
-            PlanTaskRemoved::class => [CompletePlanOfEndedTasks::class],
+            TaskEnded::class => [CompleteFinishedPlan::class],
+            TaskDeleted::class => [CompleteFinishedPlan::class],
+            PlanTaskRemoved::class => [CompleteFinishedPlan::class],
         ];
     }
 

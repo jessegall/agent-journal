@@ -7,14 +7,17 @@ namespace Tests\Engine\Shell;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\FillProcessLine\FillProcessLineCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Listeners\FillRaisedProcessLine;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Resources\ProcessResource;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\Attributes\ListenerTest;
 use Tests\Support\MovesCommandsToBackground;
 
 #[CommandTest(FillProcessLineCommand::class)]
+#[ListenerTest(FillRaisedProcessLine::class)]
 final class FillProcessLineTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;

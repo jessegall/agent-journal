@@ -160,7 +160,7 @@ final class ValidateChangesState extends ActorState
     }
 
     /**
-     * Ends the checks once the stop goes through, and tells the owner of the profile which requirements did not pass.
+     * Ends the checks once the stop goes through, and notifies the owner of the profile of the requirements that did not pass.
      *
      * @param  Profile  $profile
      * @param  list<ProfileRequirementData>  $due

@@ -179,7 +179,7 @@ The chat makes words for a tool from its name. When those are wrong, give the to
 
 ### A table that grows by itself keeps only its newest rows
 
-Steps, commands and log lines come in all day, without a user who asks for each. Never keep them by age: keep a number of them, as a setting, for the whole journal together.
+Steps, commands and log lines come in all day, without a user who asks for each. Never keep them by age: keep a number of them, as a setting, for the whole journal together. Only the history of automations is kept per automation, so one that runs every minute never pushes out the others.
 
 1. Let the model implement `Prunable`, like `Process`. `prunable()` gives the rows that may go, the newest first. Leave out each row something still needs, such as a command that runs. `#[KeepsNewest]` names the setting that holds the number.
 2. Name the model among the `extensions` of its domain, and declare the setting there. `RecordPruner` deletes the rest every five minutes.
@@ -193,7 +193,7 @@ The agent keeps its identity and work when it changes drivers. Only name a drive
 
 1. **Are you handing over a task?** Check for an explicit assignment, such as the `task` argument in `DispatchAgentData`. A mention in a message, brief or link never assigns it.
 2. **Are you choosing a model or effort?** The profile describes the job. Its model and effort are defaults. Let `AgentChoice` apply the explicit choices and validate them against the provider.
-3. **Are you starting a process?** Follow the run and its account. Use `DriverRun::processDriver()` for the launcher. `StartProcess` gets it through `Process::processDriver()`. A local agent’s children run headless on that same machine. Give a writer a separate worktree.
+3. **Are you starting a process?** Follow the run and its account. Use `DriverRun::processDriver()` for the launcher. `StartProcess` gets it through `Process::processDriver()`. A local agent’s children run headless on that same machine, except one started with an image: that one runs in a container. Give a writer a separate worktree.
 4. **Are you showing where an agent works?** Read `worksInAgentContainer` on `AgentContract`. A headless driver can run locally.
 5. **Are you showing session information?** Read only a bounded tail of the transcript. Show a context percentage only when the driver reports it.
 
@@ -225,6 +225,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
         return [new ToolUseCountdown($this, $this->limit(), $refusal)];
     }
 
+    #[ForActor('readerId')]
     public function onSkillRead(SkillRead $event): array
     {
         if ($event->readerId === $this->actorId) {

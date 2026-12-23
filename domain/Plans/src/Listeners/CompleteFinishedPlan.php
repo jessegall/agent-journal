@@ -16,7 +16,7 @@ use Domain\Tasks\Events\TaskEnded;
 /**
  * Completes a started plan once the last of its tasks is done.
  */
-final readonly class CompletePlanOfEndedTasks
+final readonly class CompleteFinishedPlan
 {
     public function __construct(private CommandBus $commands) {}
 
@@ -36,9 +36,9 @@ final readonly class CompletePlanOfEndedTasks
 
         foreach ($plans->get() as $plan) {
             if ($plan->isDone()) {
-                $complete = UpdatePlanData::fromPlanStatus(PlanStatus::Completed);
+                $data = UpdatePlanData::fromPlanStatus(PlanStatus::Completed);
 
-                $this->commands->dispatch(new UpdatePlanCommand($plan->id, $complete));
+                $this->commands->dispatch(new UpdatePlanCommand($plan->id, $data));
             }
         }
     }

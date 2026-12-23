@@ -477,7 +477,6 @@ readonly diskLabel: string,
 readonly disk: string,
 readonly folders: DockerFolderData[],
 readonly emptyNotice: string,
-readonly switchAction: PageActionData,
 };
 export type ProjectDockerFolder = {
 readonly root: string,

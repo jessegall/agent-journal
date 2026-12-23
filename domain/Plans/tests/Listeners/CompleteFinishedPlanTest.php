@@ -11,7 +11,7 @@ use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
 use Domain\Plans\Enums\PlanStatus;
-use Domain\Plans\Listeners\CompletePlanOfEndedTasks;
+use Domain\Plans\Listeners\CompleteFinishedPlan;
 use Domain\Plans\Models\Plan;
 use Domain\Plans\Tests\Support\StartsPlans;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -27,8 +27,8 @@ use Tests\Support\EngineTestCase;
 /**
  * A plan with one phase of two tasks.
  */
-#[ListenerTest(CompletePlanOfEndedTasks::class)]
-final class CompletePlanOfEndedTasksTest extends EngineTestCase
+#[ListenerTest(CompleteFinishedPlan::class)]
+final class CompleteFinishedPlanTest extends EngineTestCase
 {
     use StartsPlans;
 

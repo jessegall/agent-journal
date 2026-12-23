@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import PageActionButton from "@components/button/PageActionButton.vue";
 import DockerFolderSection from "./DockerFolderSection.vue";
 import OpenedDialog from "@components/dialog/OpenedDialog.vue";
 import FactItem from "@components/list/FactItem.vue";
@@ -8,7 +7,7 @@ import type { ProjectDockerData } from "@generated/types/projects";
 import { translate } from "@shared/translate";
 
 /**
- * A project's own Docker, read when the dialog opens: the disk, each folder's Docker and the switch.
+ * A project's own Docker, read when the dialog opens: the disk, and each folder's Docker.
  */
 
 // ----------[ Setup ]----------
@@ -41,6 +40,5 @@ const CLOSE = translate("projects.frontend.docker.project_docker_dialog.close");
                 </template>
             </div>
         </template>
-        <template v-if="content" #secondary><PageActionButton :action="content.switchAction" /></template>
     </OpenedDialog>
 </template>

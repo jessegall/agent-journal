@@ -8,7 +8,6 @@ use App\Http\Attributes\DialogComponent;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
 use Domain\Projects\Data\DockerFolderData;
-use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectDockerData;
 use Domain\Projects\Http\Support\DockerStateReader;
 use Domain\Projects\Models\FolderDocker;
@@ -23,11 +22,6 @@ use Override;
 #[DialogComponent('components/docker/ProjectDockerDialog')]
 final readonly class ProjectDockerDialog implements PageDialog
 {
-    /**
-     * What the switch changes on the page, read again once it ran: this dialog, the reader and the list's menus.
-     */
-    private const array CHANGED_PROPS = ['reader', 'results'];
-
     public function __construct(
         private DialogRequest $request,
         private ProjectDockerRunner $docker,
@@ -55,7 +49,6 @@ final readonly class ProjectDockerDialog implements PageDialog
             ]),
             'folders' => $folders,
             'emptyNotice' => self::emptyNoticeOf($project),
-            'switchAction' => ProjectActionsData::dockerSwitchOf($project)->reading(self::CHANGED_PROPS),
         ]);
     }
 
