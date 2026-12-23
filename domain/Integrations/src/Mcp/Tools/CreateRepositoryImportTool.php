@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\Attributes\SensitiveTool;
 use App\Mcp\CommandTool;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
+use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -14,6 +17,7 @@ use Override;
 
 #[SensitiveTool]
 #[Name('integrations_import')]
+#[Policy(IntegrationAccount::class, Authorize::Use)]
 #[Description('integrations.mcp.tools.create_repository_import.description')]
 final class CreateRepositoryImportTool extends CommandTool
 {
