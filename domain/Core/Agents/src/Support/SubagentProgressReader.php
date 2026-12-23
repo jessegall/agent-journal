@@ -291,6 +291,7 @@ final readonly class SubagentProgressReader
         $messageAt = self::newestMessageAt($assignment);
         $waitingFor = $this->waitingFor($assignment, $child, $subject, $run);
         $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined());
+
         $changedAt = $run->map(static fn (DriverRun $run): CarbonImmutable => $run->lastActiveAt())
             ->getOrElse($messageAt->toImmutable());
 

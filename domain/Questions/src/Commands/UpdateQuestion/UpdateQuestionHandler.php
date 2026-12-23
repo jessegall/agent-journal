@@ -31,6 +31,7 @@ final readonly class UpdateQuestionHandler extends CommandHandler
         if ($question->updateWith($data)) {
             $chain = $this->inboxes->causeOf($actor);
             $origin = EventOrigin::capture($actor, $chain);
+
             $question->recordAnswer($origin);
         }
 

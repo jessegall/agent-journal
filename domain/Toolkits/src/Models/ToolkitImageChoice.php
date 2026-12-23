@@ -33,6 +33,7 @@ final class ToolkitImageChoice extends ChildModel
 
         $choice->setActor($agent);
         $choice->setToolkitImage($image);
+
         $choice->save();
 
         return $choice;

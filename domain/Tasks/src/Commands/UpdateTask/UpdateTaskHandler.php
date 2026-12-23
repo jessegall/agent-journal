@@ -63,6 +63,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
             $inboxIds = $this->links->idsLinkedTo($subject, Inbox::class);
             $chain = $this->inboxes->causeOf($actor);
             $origin = EventOrigin::capture($actor, $chain);
+
             $task->recordEnd($origin, $inboxIds);
 
             yield from WithdrawTaskNotice::forHolder($command->taskId, $task->holder_actor_id);

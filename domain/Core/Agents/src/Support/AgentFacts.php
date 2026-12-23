@@ -40,6 +40,7 @@ final class AgentFacts
         if ($agent->worksInAgentContainer) {
             return __('agents.facts.container');
         }
+
         return __('agents.facts.local');
     }
 

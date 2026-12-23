@@ -63,6 +63,7 @@ final readonly class AutomationHistoryReader
             $outcome = self::outcomeOf($run, $action);
             $address = self::addressOf($automation, $run, $action);
             $tryAgain = Option::when($isTriable, static fn (): PageActionData => self::tryAgain($run));
+
             $items[] = AutomationRunItemData::ofRun($run, $outcome, $address, $tryAgain);
         }
 

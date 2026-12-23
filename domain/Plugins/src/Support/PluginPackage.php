@@ -146,6 +146,7 @@ final readonly class PluginPackage
 
         self::assertManifest($manifest);
         self::assertFiles($folder, $files, $disk);
+
         PluginManifest::of($manifest);
 
         foreach ($permissions as $permission) {

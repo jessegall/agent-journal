@@ -114,6 +114,7 @@ final readonly class AutomationAccess
         if ($approved) {
             return $this->mayApprove($actor, $automation);
         }
+
         return $this->mayDecline($actor, $automation);
     }
 

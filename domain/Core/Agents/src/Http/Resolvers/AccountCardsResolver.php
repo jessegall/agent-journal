@@ -45,9 +45,11 @@ final readonly class AccountCardsResolver implements PageResolver
         $cards = [];
 
         $viewer = $this->current->actor();
+
         $userNames = new Collection($this->users->all())
             ->mapWithKeys(static fn (Actor $user): array => [$user->actorId() => $user->name()])
             ->all();
+
         $accounts = Account::query()->allowedFor($viewer->actorId())->newestFirst()->get();
 
         foreach ($accounts->reverse() as $account) {
@@ -78,6 +80,7 @@ final readonly class AccountCardsResolver implements PageResolver
         $mark = $this->drivers->markOf($account->provider->agentDriver());
         $audience = AccountAudienceLine::of($account, $viewer, $userNames);
         $isOwn = $account->isOwnedBy($viewer);
+
         $sharing = Option::when(
             $isOwn && ! $account->isLocal(),
             static fn (): AccountSharingData => AccountSharingReader::forAccount($account, $userNames),

@@ -95,6 +95,7 @@ final readonly class ChatAutomationReader
 
             $details = self::detailsOf($automation, $fields[$automation->action->key]['fields'] ?? [], $names);
             $review = Option::fromArraysValue($reviews, $automation->id);
+
             $items[] = $this->itemOf($automation, $names, $events, $details, $places, $action, $review);
         }
 
@@ -273,6 +274,7 @@ final readonly class ChatAutomationReader
 
         foreach ($automations as $automation) {
             $destination = Option::fromArraysValue($automation->action->input, 'to');
+
             array_push($ids, ...$automation->trigger->sourceInbox(), ...$destination);
         }
 
@@ -367,17 +369,23 @@ final readonly class ChatAutomationReader
         $destinationId = Option::fromArraysValue($automation->action->input, 'to');
         $source = $sourceId->flatMap(Option::fromArraysValue($places, ?));
         $destination = $destinationId->flatMap(Option::fromArraysValue($places, ?));
+
         $restricted = ($sourceId->isDefined() && $source->isEmpty())
             || ($destinationId->isDefined() && $destination->isEmpty());
+
         $title = $restricted ? __('automation.restricted') : $automation->title;
+
         $trigger = $restricted
             ? new ChatAutomationTriggerData(TriggerType::Time)
             : self::triggerOf($automation, $names, $events);
+
         $label = $action->map(static fn (ActionDescriptionData $one): string => $one->label)
             ->getOrElse(__('chat.automations.action_gone'));
+
         $text = $restricted ? new None() : Option::fromArraysValue($automation->action->input, 'text');
         $actionLabel = $restricted ? '' : $label;
         $actionKey = $restricted ? '' : $automation->action->key;
+
         $recipient = $action
             ->filter(static fn (ActionDescriptionData $one): bool => $one->namesRecipient)
             ->flatMap(static fn (): Option => Option::fromArraysValue($names, $automation->action->recipientId));
@@ -385,6 +393,7 @@ final readonly class ChatAutomationReader
         $isOver = $automation->trigger->time()
             ->filter(static fn (TimeTriggerData $time): bool => ! $time->isRepeating() && $time->moment()->isPast())
             ->isDefined();
+
         $hasUsedOnce = $automation->limit->is(Limit::Once) && $automation->lastRunAt->isDefined();
 
         return new ChatAutomationData(

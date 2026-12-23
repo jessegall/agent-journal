@@ -62,6 +62,7 @@ final readonly class AgentMessageStateReader
             }
 
             $name = $this->actors->actorOf($working[$subject])->name();
+
             $states[] = new AgentMessageStateData($inboxId, true, __('chat.agent_message.working', ['name' => $name]));
         }
 
@@ -81,8 +82,10 @@ final readonly class AgentMessageStateReader
     private function finishedAmong(array $inboxIds): array
     {
         $filters = InboxFilters::all()->withMembers()->only($inboxIds);
+
         $members = $this->inboxes->findMany($filters)
             ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds());
+
         $actorIds = $members->flatten()->unique()->values()->all();
 
         if ($actorIds === []) {
@@ -91,6 +94,7 @@ final readonly class AgentMessageStateReader
 
         $agents = $this->agents->findMany(AgentFilters::forActors($actorIds));
         $progress = $this->agents->subagentProgressOf($agents->pluck('id')->values()->all());
+
         $finishedActorIds = $agents
             ->filter(
                 static fn (AgentContract $agent): bool => isset($progress[$agent->id])

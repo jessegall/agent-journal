@@ -45,6 +45,7 @@ final readonly class StopProcessesOfEndedRun
         }
 
         $this->unreported->finishAllOf($ended->runId);
+
         $this->supervisor->superviseAllOf($ended->runId);
     }
 

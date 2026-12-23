@@ -125,6 +125,7 @@ final class CommandBus implements Contracts\CommandBus
             } catch (Throwable $thrown) {
                 if ($message instanceof RecoverableJob && isset($keptIds[$position])) {
                     unset($keptIds[$position]);
+
                     report($thrown);
 
                     continue;

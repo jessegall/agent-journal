@@ -44,6 +44,7 @@ final readonly class MessageBoxReader
         }
 
         $subjects = $boxes->pluck('subject')->unique()->values()->all();
+
         $all = ChatMark::query()
             ->inInbox($boxes->firstOrFail()->inbox_id)
             ->messageBoxesOf($subjects)
@@ -53,6 +54,7 @@ final readonly class MessageBoxReader
 
         $read = [];
         $filters = InboxFilters::all()->withMembers()->only($subjects);
+
         $members = $this->inboxes->findMany($filters)
             ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds());
 
@@ -89,6 +91,7 @@ final readonly class MessageBoxReader
         $first = $box->firstMessagePosition()->toText();
         $preview = $filters->last(2)->withQuoteAndFiles();
         $held = $this->inboxes->findMessages($preview)->values();
+
         $newest = Option::fromValue($held->last())
             ->filter(
                 static fn (MessageContract $message): bool => ChatEntryPage::positionOf($message)->toText() >= $first,
@@ -98,6 +101,7 @@ final readonly class MessageBoxReader
 
         if ($newest->isDefined()) {
             $counted = $filters->last(self::COUNT_LIMIT);
+
             $count = $this->inboxes->messageHeaders($counted)
                 ->filter(static fn ($message): bool => ChatEntryPage::positionOf($message)->toText() >= $first)
                 ->count();

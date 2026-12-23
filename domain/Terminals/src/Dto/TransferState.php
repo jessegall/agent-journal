@@ -39,6 +39,7 @@ final class TransferState extends JournalDto
     public static function fromTransfer(ProjectTransferResource $transfer): self
     {
         $step = TransferStep::of($transfer->status);
+
         $unsupported = $transfer->preview
             ->map(static fn (TransferPreviewData $preview): array => $preview->unsupported)
             ->getOrElse([]);
@@ -48,6 +49,7 @@ final class TransferState extends JournalDto
         }
 
         $selected = $transfer->selectedPaths();
+
         $choices = array_map(
             static fn (TransferChangeData $file): TransferChoice => new TransferChoice(
                 $file,

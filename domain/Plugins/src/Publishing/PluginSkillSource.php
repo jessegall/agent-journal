@@ -97,9 +97,11 @@ final readonly class PluginSkillSource implements YieldingFileSource
     private static function folderNameOf(string $key, string $path): string
     {
         $name = Str::slug(basename($path, '.md'));
+
         if (str_starts_with("{$name}-", "{$key}-")) {
             return $name;
         }
+
         return "{$key}-{$name}";
     }
 }

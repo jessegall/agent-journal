@@ -26,6 +26,7 @@ final readonly class HandCommentToAgent implements Job
             $writerName = $names->nameOf($comment->actor_id);
 
             $notice = CommentNotice::of($this->actorId, $comment, $writerName);
+
             $agents->startWith($notice);
         }
     }

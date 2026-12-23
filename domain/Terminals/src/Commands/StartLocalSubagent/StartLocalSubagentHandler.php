@@ -48,8 +48,10 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
     public function handle(StartLocalSubagentCommand $command): Generator
     {
         $options = $command->options;
+
         $hostChat = TerminalChat::query()->forAgent($command->hostActorId)->connected()->lockForUpdate()->option()
             ->getOrThrow(TerminalChatRefused::notConnected());
+
         $project = $this->projects->findOrFailById($hostChat->project_id);
         $role = Option::fromValue($options->role);
 

@@ -26,6 +26,7 @@ final class MakeTaskData extends JournalDto
     public static function read(array $input): self
     {
         $values = ['action' => ['input' => $input]];
+
         Validator::make($values, [
             'action.input' => ['required', 'array:title,brief,holder,project'],
             'action.input.title' => ['required', 'string', 'max:200'],

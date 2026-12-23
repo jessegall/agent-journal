@@ -271,8 +271,10 @@ final class PluginCheckState extends ActorState
     private function tell(string $report): Generator
     {
         $runId = $this->reportedRunId->getOrElse('');
+
         $run = Plugin::query()->whereKey($this->pluginId)->option()
             ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option());
+
         $mayRead = $run->filter(fn (PluginCheckRun $ended): bool => $this->recipients->mayRead($this->actorId, $ended));
 
         if ($mayRead->isEmpty()) {
@@ -296,6 +298,7 @@ final class PluginCheckState extends ActorState
         $this->isDue = false;
 
         $scope = $this->scope();
+
         $data = ScheduleAdvisoryCheckData::new(
             $runId,
             $this->projectId,
@@ -366,6 +369,7 @@ final class PluginCheckState extends ActorState
         if ($this->isShared) {
             return CheckoutScope::Shared;
         }
+
         return CheckoutScope::Own;
     }
 }

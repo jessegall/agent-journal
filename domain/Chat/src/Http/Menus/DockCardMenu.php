@@ -91,6 +91,7 @@ final readonly class DockCardMenu implements LazyMenu
 
         foreach ($this->itemCards->itemsOf([$item]) as $shown) {
             $open = PageActionData::visit($label, $shown->card->href)->withIcon(Icon::Continue);
+
             $items[] = MenuItemData::fromPageActionData($open);
         }
 

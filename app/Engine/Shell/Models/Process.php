@@ -673,6 +673,7 @@ final class Process extends RootModel implements
     {
         $record = RecordReference::of($this);
         $number = __('core.process.number', ['number' => $this->number->get()]);
+
         $title = __('core.process.search_title', [
             'process' => $number,
             'name' => $this->shownName(),

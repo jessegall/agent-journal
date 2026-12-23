@@ -64,6 +64,7 @@ final readonly class ChatPolicy
 
         $chats = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($ids));
         $members = $chats->map(static fn (InboxContract $chat): array => $chat->memberActorIds());
+
         $others = $members->filter(
             static fn (array $actorIds): bool => $actorIds !== [] && ! in_array($viewer->actorId(), $actorIds, true),
         );

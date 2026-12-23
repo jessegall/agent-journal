@@ -165,6 +165,7 @@ final readonly class CheckoutSnapshot
         if (isset($this->lines[$path])) {
             return ['lines' => $this->lines[$path]];
         }
+
         return [];
     }
 

@@ -52,9 +52,11 @@ final readonly class AgentStartsDataResolver implements PageResolver
     public function resolve(): Option
     {
         $inboxId = $this->request->recordId();
+
         $filters = AgentStartFilters::inInbox($inboxId)
             ->exceptCauseUnlessStatus(StartCause::Again, AgentStartStatus::Failed)
             ->overlappingStatuses(AgentStartStatus::Running, AgentStartStatus::Failed);
+
         $starts = $this->agents->findAgentStarts($filters);
 
         if ($starts === []) {
@@ -64,6 +66,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         $actors = array_map(static fn (AgentStartResource $start): string => $start->actorId, $starts);
         $agentFilters = AgentFilters::forActors($actors);
         $agents = $this->agents->findMany($agentFilters)->keyBy('actorId');
+
         $known = new Collection($starts)
             ->filter(static fn (AgentStartResource $start): bool => $agents->has($start->actorId));
 
@@ -74,6 +77,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         $failed = $known->filter(static fn (AgentStartResource $start): bool => $start->failure->isDefined());
         $waiting = $this->agents->findWaitingTurnDeliveries($inboxId, $failed->pluck('actorId')->values()->all());
         $isAlone = $known->count() === 1;
+
         $data = $known->map(fn (AgentStartResource $start): AgentStartData => $this->dataOf(
             $start,
             $agents[$start->actorId],
@@ -175,6 +179,7 @@ final readonly class AgentStartsDataResolver implements PageResolver
         }
 
         $readsPrompt = array_any($first->steps, self::readsPrompt(...));
+
         $key = match (true) {
             $failed > 0 => 'failed',
             $readsPrompt => 'ready',

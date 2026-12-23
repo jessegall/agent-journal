@@ -392,6 +392,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public function interruptNativeOccurrence(): NativeOccurrence
     {
         $occurrence = $this->getNativeOccurrence();
+
         $occurrence->interrupt($this);
 
         return $occurrence;

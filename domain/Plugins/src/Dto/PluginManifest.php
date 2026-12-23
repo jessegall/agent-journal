@@ -45,6 +45,7 @@ final readonly class PluginManifest
 
         foreach ((array) ($manifest['checks'] ?? []) as $check) {
             [$id, $paths] = self::checkOf($check);
+
             $checks[$id] = $paths;
         }
 

@@ -68,6 +68,7 @@ final class ChatCardPlacement extends RootModel
         $placement = new self();
 
         $placement->card_key = $cardKey;
+
         $placement->setActor($actor);
 
         return $placement;

@@ -337,6 +337,7 @@ final class DriverRun extends RootModel
 
         $this->linkStartedSubagent($call);
         $this->linkDispatchedSubagent($hookCall, $call);
+
         $this->endStoppedSubagent($observed);
 
         return $hookCall;
@@ -831,6 +832,7 @@ final class DriverRun extends RootModel
         if ($this->type->is(DriverRunType::Terminal)) {
             return $this->current_turn_id->getOrElse('');
         }
+
         return $this->id;
     }
 

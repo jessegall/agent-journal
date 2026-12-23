@@ -194,6 +194,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     ): StartedConversationData {
         $accountId = $this->agents->newestUsableAccountId($parent->actorId, $choice->driver)
             ->getOrThrow(DelegationRefused::noAccount());
+
         $role = Option::fromValue($data->role);
 
         return $this->agents->startConversation(

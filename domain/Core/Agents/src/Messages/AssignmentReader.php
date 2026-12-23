@@ -86,6 +86,7 @@ final readonly class AssignmentReader
 
         $filters = InboxFilters::all()->withMembers()->only($assignment->inboxId);
         $inbox = $this->inboxes->findMany($filters)->get($assignment->inboxId);
+
         $memberIds = Option::fromValue($inbox)
             ->map(static fn (InboxContract $record): array => $record->memberActorIds())
             ->getOrElse([]);

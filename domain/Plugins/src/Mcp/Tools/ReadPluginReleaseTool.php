@@ -35,6 +35,7 @@ final class ReadPluginReleaseTool extends JournalTool
         }
 
         $releaseId = $request->string('release')->toString();
+
         $found = Plugin::query()->whereKey($request->string('plugin')->toString())->option()
             ->flatMap(static fn (Plugin $plugin): Option => $plugin->releases()->whereKey($releaseId)->option());
 

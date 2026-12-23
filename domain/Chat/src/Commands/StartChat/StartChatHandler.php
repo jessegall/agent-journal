@@ -138,9 +138,11 @@ final readonly class StartChatHandler extends CommandHandler
     {
         $filters = InboxFilters::all()->withMembers()->only($inboxId);
         $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+
         $memberIds = Option::fromValue($inbox)
             ->map(static fn (InboxContract $record): array => $record->memberActorIds())
             ->getOrElse([]);
+
         $members = array_map($this->actors->actorOf(...), $memberIds);
 
         $users = array_values(array_filter($members, new UserActorType()->includes(...)));

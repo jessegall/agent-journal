@@ -60,6 +60,7 @@ final class AgentMessageStatesResolver implements PageResolver
 
         foreach ($this->inboxIds() as $inboxId) {
             $place = RecordReference::to(Inbox::class, $inboxId);
+
             $events[] = DataResolver::broadcastNameAt(MessageEvent::class, $place);
             $events[] = DataResolver::broadcastNameAt(DriverRunShownEvent::class, $place);
         }

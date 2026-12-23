@@ -61,6 +61,7 @@ final readonly class PluginUpdateAccess
     private function isAllowedManager(Actor $actor, ProjectPlugin $choice): bool
     {
         $actorId = $actor->actorId();
+
         $ownsProject = $this->projects->findById($choice->project_id)
             ->filter(static fn (ProjectContract $project): bool => $project->actorId === $actorId)
             ->isDefined();

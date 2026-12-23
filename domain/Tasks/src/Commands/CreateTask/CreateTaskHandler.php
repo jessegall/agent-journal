@@ -97,6 +97,7 @@ final readonly class CreateTaskHandler extends CommandHandler
 
         $source = RecordReference::of($task);
         $target = RecordReference::to(Inbox::class, $inboxId);
+
         $this->commands->dispatch(new CreateLinkCommand($source->toText(), $target->toText()));
     }
 }

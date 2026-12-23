@@ -115,6 +115,7 @@ final class Plugin extends RootModel
             if ($known->digest === $digest) {
                 return $known;
             }
+
             throw PluginRefused::digestChanged($package->version());
         }
 

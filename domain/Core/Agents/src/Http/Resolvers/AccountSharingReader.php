@@ -27,6 +27,7 @@ final readonly class AccountSharingReader
     public static function forAccount(Account $account, array $userNames): AccountSharingData
     {
         unset($userNames[$account->owner_actor_id]);
+
         $users = [];
 
         foreach ($userNames as $actorId => $name) {

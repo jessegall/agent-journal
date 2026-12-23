@@ -35,6 +35,7 @@ final class ReadPluginCheckTool extends JournalTool
     ): Response {
         $actorId = $current->actor()->actorId();
         $runId = $request->string('run')->toString();
+
         $found = Plugin::query()->whereKey($request->string('plugin')->toString())->option()
             ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option())
             ->filter(static fn (PluginCheckRun $run): bool => $recipients->mayRead($actorId, $run));

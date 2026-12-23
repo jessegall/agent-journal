@@ -110,6 +110,7 @@ final class StopTurnState extends ActorState
         if ($this->isInterruptDue) {
             return $this->stop($call);
         }
+
         return [];
     }
 

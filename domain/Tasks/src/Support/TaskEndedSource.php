@@ -45,6 +45,7 @@ final readonly class TaskEndedSource implements EventSource
 
         foreach ($this->inboxes->findManyById($ids) as $inbox) {
             $place = RecordReference::to(Inbox::class, $inbox->id);
+
             $routes[] = $event->origin->routeIn($place, $subject);
         }
 

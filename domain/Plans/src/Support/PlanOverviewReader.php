@@ -29,6 +29,7 @@ final readonly class PlanOverviewReader
     {
         $plan = Plan::offeredQuery()->findOrFail($planId);
         $record = RecordReference::to(Plan::class, $plan->id);
+
         $plan->load('phases.phaseTasksInOrder');
 
         return [

@@ -165,6 +165,7 @@ final readonly class CheckReport
         if (is_string($row[$key] ?? null)) {
             return $row[$key];
         }
+
         return '';
     }
 }

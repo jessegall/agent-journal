@@ -49,6 +49,7 @@ final class ToolkitEntryActionsData extends RecordActionsData
     private static function removal(ToolkitEntry $entry): PageActionData
     {
         $label = __('toolkits.actions.remove');
+
         $values = [
             'version' => $entry->version,
             'notice' => __('toolkits.actions.removed'),

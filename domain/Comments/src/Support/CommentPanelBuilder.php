@@ -80,6 +80,7 @@ final readonly class CommentPanelBuilder
             }
 
             $last = array_key_last($items);
+
             $items[$last] = $items[$last]->withDelivery($this->deliveryOf($comment));
         }
 

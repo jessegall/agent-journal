@@ -33,9 +33,11 @@ final class CompareProjectPluginTool extends JournalTool
         $choiceId = $request->string('projectPlugin')->toString();
         $releaseId = $request->string('release')->toString();
         $plugin = Plugin::query()->whereKey($request->string('plugin')->toString())->option();
+
         $choice = $plugin->flatMap(
             static fn (Plugin $found): Option => $found->projectPlugins()->whereKey($choiceId)->option(),
         );
+
         $release = $plugin->flatMap(
             static fn (Plugin $found): Option => $found->releases()->whereKey($releaseId)->option(),
         );

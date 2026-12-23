@@ -39,6 +39,7 @@ final class PromptOutcome extends JournalDto
         if ($values->isDefined()) {
             return new self($values, $usedTokens, new None());
         }
+
         return self::failed(PromptFailure::NoAnswer, $usedTokens);
     }
 

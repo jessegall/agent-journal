@@ -393,6 +393,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     public function firstTaskIn(TaskStatus ...$statuses): Option
     {
         $this->loadMissing('phases.phaseTasksInOrder');
+
         $this->taskProgress();
 
         $places = $this->phases->sortBy('position')->flatMap(

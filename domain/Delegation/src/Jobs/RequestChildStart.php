@@ -25,6 +25,7 @@ final readonly class RequestChildStart implements Job
     {
         $roots = new PushRootStatesCommand($this->actorId);
         $event = new ListenEventCommand($this->actorId, $this);
+
         $commands->dispatch($roots);
 
         $current->actingAs($this->actorId, static fn () => $commands->dispatch($event));

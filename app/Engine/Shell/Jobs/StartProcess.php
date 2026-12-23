@@ -64,6 +64,7 @@ final readonly class StartProcess implements Job
         }
 
         $token = $this->tokenFor($encrypter);
+
         $start = new ProcessStartOptions(
             $this->processId,
             $process->machineActorId(),
