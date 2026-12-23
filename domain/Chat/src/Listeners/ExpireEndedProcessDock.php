@@ -8,7 +8,6 @@ use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Models\Process;
-use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Models\DockItem;
 use Illuminate\Contracts\Bus\Dispatcher;
@@ -22,33 +21,22 @@ final readonly class ExpireEndedProcessDock
     /**
      * The seconds the cards of a command stay after it ended.
      */
-    public const int SECONDS = 5;
+    public const int SECONDS = 10;
 
     public function __construct(private Dispatcher $jobs) {}
 
     /**
-     * Has the command's cards closed the wait it requests after it ended; nothing for one that failed or has no open
-     * card.
+     * Has the command's cards closed a while after it ended, however it ended; nothing for one without an open card.
      */
     public function handle(ProcessFinished $finished): void
     {
         $record = RecordReference::to(Process::class, $finished->processId);
         $versions = DockItem::query()->openOfRecord($record)->pluck('version', 'id')->all();
 
-        if ($versions === [] || $this->hasFailed($finished->processId)) {
+        if ($versions === []) {
             return;
         }
 
         $this->jobs->dispatch(new CloseRecordDockLater($record->toText(), $versions, self::SECONDS));
-    }
-
-    /**
-     * Whether the command ended badly.
-     */
-    private function hasFailed(string $processId): bool
-    {
-        $process = Process::query()->withOutputEnd()->findOrFail($processId);
-
-        return ProcessOutcome::of($process->asResource())->is(ProcessOutcome::Failed);
     }
 }
