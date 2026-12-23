@@ -34,9 +34,9 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     private const string DOMAIN_NAMESPACE = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?([A-Z][A-Za-z]*)(?:\\\\|$)/';
 
     /**
-     * An API: a class named <Something>Api right under its domain's namespace.
+     * An API: a class named <Something>Api right under its domain's namespace, or the contract it is asked by.
      */
-    private const string API_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*\\\\[A-Z][A-Za-z]*Api$/';
+    private const string API_NAME = '/(?:^|\\\\)Domain\\\\(?:Core\\\\)?[A-Z][A-Za-z]*\\\\(?:Contracts\\\\)?[A-Z][A-Za-z]*Api$/';
 
     /**
      * A model: a class in a domain's Models namespace.
@@ -51,7 +51,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'domain-boundary:5';
+        return 'domain-boundary:6';
     }
 
     /**
@@ -222,6 +222,7 @@ final readonly class DomainBoundaryValidator extends CodeValidator
                         ['tests/Fixtures/DomainBoundaries'],
                         [
                             "17\tReaderPage queries Tests\\Fixtures\\DomainBoundaries\\Domain\\Shelves\\Models\\Shelf::query of the Shelves domain",
+                            "14\tShelfMenu uses its own domain's API Tests\\Fixtures\\DomainBoundaries\\Domain\\Shelves\\Contracts\\ShelvesApi",
                             "18\tShelfPage uses its own domain's API Tests\\Fixtures\\DomainBoundaries\\Domain\\Shelves\\ShelvesApi",
                             "16\tShelvesApi uses Tests\\Fixtures\\DomainBoundaries\\Domain\\Readers\\ReadersApi of the Readers domain",
                         ],

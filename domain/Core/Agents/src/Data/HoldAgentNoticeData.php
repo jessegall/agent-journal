@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\Data;
 
 use App\Engine\Data\CommandData;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Contracts\AgentNotice;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -43,5 +44,13 @@ final class HoldAgentNoticeData extends CommandData
         int|Option|null $version = null,
     ): static {
         return self::validateAndCreate(get_defined_vars());
+    }
+
+    /**
+     * What the notice hands over.
+     */
+    public static function ofNotice(AgentNotice $notice): self
+    {
+        return self::new($notice->source(), $notice->text(), $notice->messageInboxId(), $notice->messageVersion());
     }
 }

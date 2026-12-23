@@ -13,16 +13,16 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Contracts\PresenceReader;
-use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
-use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
+use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
@@ -39,7 +39,6 @@ use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\RecordNotice;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\TurnDeliveryAddress;
-use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
@@ -52,12 +51,10 @@ use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\AgentStartsReader;
-use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\SubagentStandingReader;
 use Domain\Core\Agents\Support\WalkedAgentReader;
-use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Collection;
 use Override;
 use Spatie\LaravelData\Optional;
@@ -77,14 +74,11 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private ActorResolver $actors,
         private KnownFrameReader $frames,
         private AgentRunnerResolver $runners,
-        private LinkReader $links,
         private SubagentProgressReader $subagents,
         private SubagentStandingReader $standings,
-        private OwnerInboxReader $ownerInboxes,
         private AssignmentReader $assignments,
         private AgentAccountAccess $access,
         private PresenceReader $presence,
-        private Dispatcher $jobs,
         private AgentStartsReader $starts,
         private SubagentMessageReader $subagentMessages,
         private WalkedAgentReader $walkedAgents,
@@ -215,12 +209,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     #[Override]
     public function holdNotice(AgentNotice $notice): void
     {
-        $data = HoldAgentNoticeData::new(
-            $notice->source(),
-            $notice->text(),
-            $notice->messageInboxId(),
-            $notice->messageVersion(),
-        );
+        $data = HoldAgentNoticeData::ofNotice($notice);
 
         $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
     }
@@ -231,17 +220,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     #[Override]
     public function startWith(AgentNotice $notice): void
     {
-        $this->holdNotice($notice);
+        $data = HoldAgentNoticeData::ofNotice($notice);
 
-        $actorId = $notice->actorId();
-
-        if ($this->runsElsewhere($actorId)) {
-            return;
-        }
-
-        foreach ($this->ownerInboxes->inboxAwaiting($this->actors->actorOf($actorId)) as $inboxId) {
-            $this->jobs->dispatch(new StartWithNotice($actorId, $inboxId, $notice->source()));
-        }
+        $this->commands->dispatch(new StartWithNoticeCommand($notice->actorId(), $data));
     }
 
     /**
@@ -444,15 +425,9 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function linkRecord(RecordReference $record, string ...$actorIds): void
+    public function linkRecord(RecordReference $record, string $actorId): void
     {
-        foreach (Agent::query()->forActorIds(array_values($actorIds))->get() as $agent) {
-            $reader = RecordReference::of($agent);
-
-            if (! $this->links->isLinked($reader, $record)) {
-                $this->commands->dispatch(new CreateLinkCommand($reader->toText(), $record->toText()));
-            }
-        }
+        $this->commands->dispatch(new LinkAgentToRecordCommand($actorId, $record));
     }
 
     /**
