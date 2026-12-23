@@ -23,6 +23,10 @@ Check these questions in order and stop at the first yes.
 
 - Find the toolkits with `toolkits_index` and the images with `toolkit_images_index`.
 - `toolkit_images_update` takes every toolkit the image keeps, in order: read its toolkits first and send them all.
-- A change builds nothing. Agents keep the image's last good build until a build with `toolkit_images_build` is ready.
+- A change builds nothing. Use `toolkit_images_build` to make the new build ready.
+- Agents follow their profile's image and its last good build when their container next starts. A running container
+  keeps its image. A chat with its own image choice follows that image.
+- Agents resume their conversation when they move images. If resuming on the new image fails, the agent page gives
+  the reason the agent stayed on the previous image.
 - Change an image other profiles use only when the user asked for it; else make a new one.
 - Tell the user which image you changed and that it builds.
