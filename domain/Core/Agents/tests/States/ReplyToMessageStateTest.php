@@ -21,7 +21,10 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -429,6 +432,28 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertStringContainsString($secondId, $refused->reason->getOrElse(''));
     }
 
+    public function test_a_message_of_a_deleted_agent_refuses_no_stop_and_one_of_a_user_still_does(): void
+    {
+        $writer = $this->agentOn($this->codexAccount('Agent'));
+        $agentMessageId = $this->writeAs($writer);
+
+        $this->startTurnElsewhere();
+        $this->read($agentMessageId);
+        $this->dispatch(new DeleteAgentCommand($writer->id, new DeleteAgentData()));
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+
+        $userMessageId = $this->write();
+
+        $this->read($userMessageId);
+
+        $refused = $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertStringContainsString($userMessageId, $refused->reason->getOrElse(''));
+    }
+
     public function test_a_message_the_agent_has_not_taken_is_still_owed_after_its_turn(): void
     {
         $this->write();
@@ -562,8 +587,14 @@ final class ReplyToMessageStateTest extends EngineTestCase
      */
     private function writeAsAgent(): string
     {
-        $writer = $this->agentActor();
+        return $this->writeAs($this->agentOn($this->codexAccount('Agent')));
+    }
 
+    /**
+     * Adds the agent to the inbox and writes a message as that agent; gives back its id.
+     */
+    private function writeAs(AgentResource $writer): string
+    {
         $this->dispatch(new AddInboxMemberCommand($this->inboxId, $writer->actorId()));
 
         return $this->asActor($writer, fn (): string => $this->inboxes()->send($this->inboxId, 'Which one?')->id);
