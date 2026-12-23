@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Mcp\Tools;
 
-use App\Engine\Bus\Contracts\Command;
+use App\Engine\Bus\Command;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Mcp\CommandTool;
