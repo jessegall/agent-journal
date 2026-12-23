@@ -339,9 +339,7 @@ final readonly class ImagePageReader
     {
         $build = $image->test_digest->flatMap(self::newestBuildOf(...));
 
-        return $image->test_toolkit->map(
-            self::testDataOf(?, $build),
-        );
+        return $image->test_toolkit->map(self::testDataOf(?, $build));
     }
 
     /**

@@ -61,7 +61,15 @@ final readonly class CheckoutSnapshot
 
         $copied = $result === SnapshotResult::Captured ? $files : [];
 
-        return new self($folder, $result, $head, $changes, $lines, $copied, $denied);
+        return new self(
+            $folder,
+            $result,
+            $head,
+            $changes,
+            $lines,
+            $copied,
+            $denied,
+        );
     }
 
     /**
@@ -69,7 +77,15 @@ final readonly class CheckoutSnapshot
      */
     public static function unavailable(string $folder): self
     {
-        return new self($folder, SnapshotResult::Unavailable, 'none', [], [], [], []);
+        return new self(
+            $folder,
+            SnapshotResult::Unavailable,
+            'none',
+            [],
+            [],
+            [],
+            [],
+        );
     }
 
     /**

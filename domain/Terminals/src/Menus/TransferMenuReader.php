@@ -205,10 +205,7 @@ final readonly class TransferMenuReader
             return $item->withMark(MenuItemMark::Ticked, "{$label} · {$size}");
         }
 
-        return $item->withMark(
-            MenuItemMark::Unticked,
-            __('terminals.menus.transfer.left_out'),
-        );
+        return $item->withMark(MenuItemMark::Unticked, __('terminals.menus.transfer.left_out'));
     }
 
     /**

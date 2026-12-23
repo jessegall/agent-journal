@@ -51,8 +51,6 @@ final readonly class RecordNativeSubagentTurn implements Job
             return SubagentWords::job($report->title, $report->work);
         }
 
-        return SubagentWords::ending($report->result->filter(
-            fn (): bool => $this->status->is(NativeStatus::Finished),
-        ));
+        return SubagentWords::ending($report->result->filter(fn (): bool => $this->status->is(NativeStatus::Finished)));
     }
 }

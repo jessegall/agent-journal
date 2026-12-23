@@ -83,6 +83,13 @@ final readonly class AccountCardsResolver implements PageResolver
             static fn (): AccountSharingData => AccountSharingReader::forAccount($account, $userNames),
         );
 
-        return AccountCardData::fromAccount($account, $mark, $agents, $audience, $isOwn, $sharing);
+        return AccountCardData::fromAccount(
+            $account,
+            $mark,
+            $agents,
+            $audience,
+            $isOwn,
+            $sharing,
+        );
     }
 }

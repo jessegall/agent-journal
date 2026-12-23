@@ -136,7 +136,14 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $mode,
         );
 
-        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inbox->id, $choice);
+        return DispatchedAgentData::of(
+            $child,
+            $parent,
+            $checkout,
+            $mode,
+            $conversation->inbox->id,
+            $choice,
+        );
     }
 
     /**
