@@ -71,6 +71,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> connected()
  * @method static \App\Engine\Domains\ModelQuery<static> forAgent(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forAgents(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOwner(string $ownerId)
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId)
@@ -580,6 +581,30 @@ final class TerminalChat extends RootModel
     protected function forAgent(Builder $query, string $actorId): void
     {
         $query->where('agent_actor_id', $actorId);
+    }
+
+    /**
+     * Limits the chats to those of the agents.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function forAgents(Builder $query, array $actorIds): void
+    {
+        $query->whereIn('agent_actor_id', $actorIds);
+    }
+
+    /**
+     * Keeps the chats of subagents whose program is gone since the time or longer.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function subagentsGoneSince(Builder $query, CarbonInterface $time): void
+    {
+        $query->whereNotNull('parent_actor_id')->where('is_connected', false)->where('updated_at', '<=', $time);
     }
 
     /**

@@ -191,9 +191,10 @@ final class ContainerProgramsScriptTest extends EngineTestCase
 
         $this->assertTrue($this->stop()->successful());
 
-        $left = array_map(File::get(...), File::glob("{$this->folder}/containers/*"));
+        $containers = implode('', array_map(File::get(...), File::glob("{$this->folder}/containers/*")));
 
-        $this->assertSame(["journal.segment={$this->segmentId} false\n"], $left);
+        $this->assertStringContainsString("state=running\nattached=false\n", $containers);
+        $this->assertStringContainsString("state=exited\nattached=true\n", $containers);
     }
 
     /**

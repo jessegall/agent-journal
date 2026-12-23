@@ -230,6 +230,52 @@ final class EndCommandsScriptTest extends EngineTestCase
         $launcher->signal(SIGKILL);
     }
 
+    public function test_a_container_stops_once_its_agent_is_over_and_goes_with_the_copy_it_was_started_in(): void
+    {
+        $launcher = $this->openChat();
+        $runId = (string) Str::ulid();
+        $copy = "{$this->folder}/.local/share/journal/worktrees/copy";
+        $commands = "{$this->folder}/chats/{$runId}/commands";
+
+        File::ensureDirectoryExists($copy);
+        File::ensureDirectoryExists($commands);
+
+        $this->environment['HOME'] = $this->folder;
+
+        Process::env([...$this->environment, 'JOURNAL_COMMANDS_FOLDER' => $commands])
+            ->path($copy)
+            ->run(['journal-command-executor', (string) Str::ulid(), 'docker', 'run', '-d', 'app'])
+            ->throw();
+
+        $this->answerWith();
+        $this->look('http://journal.test');
+        $this->assertStringContainsString('state=running', $this->containers());
+
+        $this->answerWith($runId);
+        $this->look('http://journal.test');
+        $this->assertStringContainsString('state=exited', $this->containers());
+
+        File::deleteDirectory($copy);
+        $this->answerWith($runId);
+        $this->look('http://journal.test');
+        $this->assertSame('', $this->containers());
+
+        $reported = File::get("{$this->folder}/requests");
+
+        $this->assertStringContainsString("run={$runId}&stopped=app&removed=\n", $reported);
+        $this->assertStringContainsString("run={$runId}&stopped=&removed=app\n", $reported);
+
+        $launcher->signal(SIGKILL);
+    }
+
+    /**
+     * What the stand-in for Docker keeps of its containers.
+     */
+    private function containers(): string
+    {
+        return implode('', array_map(File::get(...), File::glob("{$this->folder}/containers/*")));
+    }
+
     /**
      * The line as the journal has an agent run it: a loop gets one id for all of it.
      */
@@ -251,7 +297,7 @@ final class EndCommandsScriptTest extends EngineTestCase
             #!/bin/sh
             cat > /dev/null
             for word; do
-                case "\$word" in running=* | swept=*) printf '%s\\n' "\$word" >> {$this->folder}/requests ;; esac
+                case "\$word" in run*=* | swept=*) printf '%s\\n' "\$word" >> {$this->folder}/requests ;; esac
             done
             printf '%s' '{$answer}'
             SH);

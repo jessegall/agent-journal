@@ -38,22 +38,44 @@ case "$way" in
         exit "$(cat "$ended")"
         ;;
     run)
-        [ "$1" = --label ] && label=$2 && shift 2
+        labels=
+        while [ "$1" = --label ]; do
+            labels="$labels$2
+"
+            shift 2
+        done
         id=$(printf '%s' "$*" | sha256sum | cut -d ' ' -f 1)
         [ "$1" = -d ] && is_attached=false || is_attached=true
-        printf '%s %s\n' "$label" "$is_attached" > "$DOCKER_CONTAINERS/$id"
+        for name; do :; done
+        printf 'state=running\nattached=%s\nname=%s\n%s' "$is_attached" "$name" "$labels" > "$DOCKER_CONTAINERS/$id"
         [ "$is_attached" = false ] || exec sleep 60
         ;;
     ps)
-        for label in "$@"; do :; done
-        cd "$DOCKER_CONTAINERS" && grep -l "^${label#label=} " ./* 2> /dev/null | cut -c 3-
+        is_all=no
+        for word; do
+            case "$word" in --all) is_all=yes ;; label=*) label=${word#label=} ;; esac
+        done
+        for file in "$DOCKER_CONTAINERS"/*; do
+            grep -Eq "^$label(=|\$)" "$file" 2> /dev/null || continue
+            if [ "$is_all" = yes ]; then
+                printf '%s|%s|%s|%s|%s\n' "$(sed -n 's/^state=//p' "$file")" "${file##*/}" \
+                    "$(sed -n 's/^name=//p' "$file")" "$(sed -n 's/^journal.folder=//p' "$file")" \
+                    "$(sed -n 's/^journal.chat=//p' "$file")"
+            elif grep -qx state=running "$file"; then
+                printf '%s\n' "${file##*/}"
+            fi
+        done
         ;;
     inspect)
-        for id in "$@"; do :; done
-        cut -d ' ' -f 2 "$DOCKER_CONTAINERS/$id"
+        for id; do :; done
+        sed -n 's/^attached=//p' "$DOCKER_CONTAINERS/$id"
         ;;
     stop)
-        for id in "$@"; do :; done
+        for id; do :; done
+        sed -i 's/^state=.*/state=exited/' "$DOCKER_CONTAINERS/$id"
+        ;;
+    rm)
+        for id; do :; done
         rm -- "${DOCKER_CONTAINERS:?}/${id:?}"
         ;;
 esac

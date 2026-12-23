@@ -25,9 +25,11 @@ final class DockerProgramScriptTest extends EngineTestCase
     private const string COMMAND = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
     /**
-     * The label a container of the command gets.
+     * The label a container of the command gets, and those that name its chat and its folder.
      */
     private const string LABEL = '--label journal.segment='.self::COMMAND;
+
+    private const string PLACE = '--label journal.chat=<chat> --label journal.folder=<folder>';
 
     /**
      * The folder with a docker that prints the words it gets, and with the records.
@@ -45,7 +47,7 @@ final class DockerProgramScriptTest extends EngineTestCase
         $this->folder = sys_get_temp_dir().'/docker-program-'.Str::random(8);
 
         File::ensureDirectoryExists("{$this->folder}/bin");
-        File::ensureDirectoryExists("{$this->folder}/records");
+        File::ensureDirectoryExists("{$this->folder}/chat/commands");
         File::put("{$this->folder}/bin/docker", "#!/bin/sh\nprintf '%s\\n' \"\$*\"\n");
         File::chmod("{$this->folder}/bin/docker", 0755);
 
@@ -88,19 +90,19 @@ final class DockerProgramScriptTest extends EngineTestCase
 
         yield 'run' => [
             'line' => 'run --rm image ls',
-            'given' => 'run '.self::LABEL.' --rm image ls',
+            'given' => 'run '.self::LABEL.' '.self::PLACE.' --rm image ls',
             'record' => 'containers docker',
         ];
 
         yield 'run of a service' => [
             'line' => 'compose run --rm -e A=1 web ls',
-            'given' => 'compose run --rm -e A=1 '.self::LABEL.' web ls',
+            'given' => 'compose run --rm -e A=1 '.self::LABEL.' '.self::PLACE.' web ls',
             'record' => 'containers docker',
         ];
 
         yield 'run of a service that goes on by itself' => [
             'line' => 'compose run -dT web ls',
-            'given' => 'compose run -dT web ls',
+            'given' => 'compose run -dT '.self::PLACE.' web ls',
             'record' => '',
         ];
 
@@ -113,13 +115,30 @@ final class DockerProgramScriptTest extends EngineTestCase
         string $given,
         string $record,
     ): void {
+        $given = strtr($given, ['<chat>' => "{$this->folder}/chat", '<folder>' => base_path()]);
+
         $this->assertSame("{$given}\n", $this->docker($line, ['JOURNAL_SEGMENT' => self::COMMAND]));
         $this->assertSame($record, $this->recordedWords());
     }
 
+    public function test_the_docker_of_another_version_of_the_journal_on_the_path_is_passed_over(): void
+    {
+        $other = "{$this->folder}/other";
+
+        File::ensureDirectoryExists("{$other}/programs");
+        File::ensureDirectoryExists("{$other}/lib");
+        File::put("{$other}/lib/container-programs.sh", '');
+        File::copy(base_path('resources/terminal/programs/docker'), "{$other}/programs/docker");
+        File::chmod("{$other}/programs/docker", 0755);
+
+        $environment = ['PATH' => "{$other}/programs:{$this->folder}/bin:".getenv('PATH')];
+
+        $this->assertSame("ps -a\n", $this->docker('ps -a', $environment));
+    }
+
     public function test_docker_outside_a_command_of_the_journal_gets_its_line_as_it_is(): void
     {
-        $this->assertSame("exec app ls\n", $this->docker('exec app ls', []));
+        $this->assertSame("exec app ls\n", $this->docker('exec app ls', ['JOURNAL_SEGMENT' => '']));
         $this->assertSame('', $this->recordedWords());
     }
 
@@ -136,9 +155,9 @@ final class DockerProgramScriptTest extends EngineTestCase
 
         return Process::env([
             'PATH' => "{$this->folder}/bin:".getenv('PATH'),
-            'JOURNAL_COMMANDS_FOLDER' => "{$this->folder}/records",
+            'JOURNAL_COMMANDS_FOLDER' => "{$this->folder}/chat/commands",
             ...$environment,
-        ])->run($command)->throw()->output();
+        ])->path(base_path())->run($command)->throw()->output();
     }
 
     /**
@@ -147,7 +166,7 @@ final class DockerProgramScriptTest extends EngineTestCase
      */
     private function recordedWords(): string
     {
-        $files = File::glob("{$this->folder}/records/".self::COMMAND.'.*');
+        $files = File::glob("{$this->folder}/chat/commands/".self::COMMAND.'.*');
 
         $records = array_map(static function (string $file): string {
             $lines = explode("\n", rtrim(File::get($file)));

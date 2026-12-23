@@ -11,6 +11,8 @@ Use your shell for quick reads such as `ls` and `git status`.
 - A shell command that takes long moves to the background. It holds no place in the line.
 - What a command leaves running ends with it, also what it started in a container, with `docker exec -d` or with `&`.
   Start what has to stay on as a `server`.
+- A container of `docker run -d` goes on. That of a subagent stops 5 minutes after the subagent is done, and is removed
+  with its copy of the project.
 - Every 5 minutes you are asked to check on each running process. Read it with `processes_read`, and stop it when it is
   stuck. Without an answer it is stopped after an hour. Only a `server` is left alone: when a running process is one, set
   its type with `processes_update`.

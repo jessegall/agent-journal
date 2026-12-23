@@ -148,6 +148,38 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
         );
     }
 
+    public function test_what_runs_without_an_owner_stands_in_the_system_log_once_a_day(): void
+    {
+        $unknown = (string) Str::ulid(now()->subHours(3));
+        $log = Mockery::spy(LoggerInterface::class);
+
+        $this->app->instance(LoggerInterface::class, $log);
+
+        $this->endedAmong($unknown, $this->segmentOf((string) Str::ulid()), (string) Str::ulid());
+        $this->endedAmong($unknown);
+
+        $log->shouldHaveReceived('warning')->once()->with(
+            Mockery::on(static fn (string $message): bool => str_contains($message, ' 3 hours ')),
+            ['id' => $unknown],
+        );
+    }
+
+    public function test_the_containers_a_terminal_cleared_stand_in_the_system_log(): void
+    {
+        $log = Mockery::spy(LoggerInterface::class);
+
+        $this->app->instance(LoggerInterface::class, $log);
+
+        $fields = ['run' => $this->runId, 'stopped' => 'x-test-php,x-test-postgres,$(no name)', 'removed' => ''];
+
+        $this->withToken(self::TOKEN)->post(route('terminals.commands'), $fields)->assertOk();
+
+        $log->shouldHaveReceived('warning')->once()->with(
+            Mockery::type('string'),
+            ['stopped' => ['x-test-php', 'x-test-postgres'], 'removed' => [], 'run' => $this->runId],
+        );
+    }
+
     public function test_a_terminal_without_an_open_run_is_refused(): void
     {
         $this->withToken('another')->post(route('terminals.commands'))->assertUnauthorized();

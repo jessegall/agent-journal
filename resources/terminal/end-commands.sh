@@ -2,7 +2,7 @@
 # Ends what the commands of agents left running, on this machine and in containers. Only commands with a file in the
 # folder of their chat are looked at, so a program the journal did not start is never touched.
 #   end-commands.sh --check <folder of the chats> [<origin>]   of a chat that runs what ended commands left, of one that
-#                                   ended all, and of any command on this machine that is over for the journal there
+#                                   ended all, and of any command and container of an agent that is over for the journal
 #   end-commands.sh --ended <chat folder>                      all of this chat
 #   end-commands.sh --left <chat folder>                       what ended commands of this chat left
 set -u
@@ -28,7 +28,10 @@ main() {
         --ended) end_commands_of "$2" no "$files" ;;
         --left) end_commands_of "$2" yes "$files" ;;
         --check)
-            [ -z "${3:-}" ] || sweep_commands "$2" "$3"
+            if [ -n "${3:-}" ]; then
+                sweep_commands "$2" "$3"
+                sweep_containers "$2" "$3"
+            fi
             for folder in "$2"/*/commands; do
                 [ ! -d "$folder" ] || end_commands_of "${folder%/commands}" '' "$files" || left=1
             done
@@ -76,6 +79,63 @@ sweep_commands() {
     [ -z "$swept" ] || request_ended "$2" "swept=${swept#,}" > /dev/null
 }
 
+# Stops the containers that go on by themselves once the subagent that started them is over for the journal, and removes
+# them once its copy of the project is gone. Only one the journal's docker labelled for one of these chats counts.
+#   sweep_containers <folder of the chats> <origin>
+sweep_containers() {
+    local all left run
+    command -v docker > /dev/null 2>&1 || return 0
+    all=$(mktemp) || return 0
+    run_for_a_while "$all" docker ps --all --no-trunc --filter label=journal.chat --format \
+        '{{.State}}|{{.ID}}|{{.Names}}|{{.Label "journal.folder"}}|{{.Label "journal.chat"}}' < /dev/null
+    left=$(print_left_containers "$1" < "$all")
+    rm -f -- "$all"
+    [ -n "$left" ] || return 0
+    for run in $(request_ended "$2" "runs=$(printf '%s\n' "$left" | cut -d ' ' -f 1 | sort -u | paste -sd, -)"); do
+        is_part_id "$run" || continue
+        clear_containers "$2" "$run" "$(printf '%s\n' "$left" | sed -n "s/^$run //p")"
+    done
+}
+
+# Those that still run, or whose copy of the project is gone: the run that started each, what it needs, its id and name.
+#   print_left_containers <folder of the chats> < <lines of docker>
+print_left_containers() {
+    local state id name folder chat
+    while IFS='|' read -r state id name folder chat; do
+        case "$chat" in "$1"/*) ;; *) continue ;; esac
+        if is_copy_gone "$folder"; then
+            state=removed
+        else
+            case "$state" in running | paused | restarting) state=stopped ;; *) continue ;; esac
+        fi
+        printf '%s %s %s %s\n' "${chat##*/}" "$state" "$id" "$name"
+    done
+}
+
+# Whether the folder was a copy the journal made for a subagent, and is there no more.
+is_copy_gone() {
+    case "$1" in "$HOME/.local/share/journal/worktrees/"*) [ ! -d "$1" ] ;; *) return 1 ;; esac
+}
+
+# Stops or removes the containers of one run and reports their names.
+#   clear_containers <origin> <run> <lines of what each needs, its id and its name>
+clear_containers() {
+    local output state id name stopped='' removed=''
+    output=$(mktemp) || return 0
+    while read -r state id name; do
+        if [ "$state" = removed ]; then
+            run_for_a_while "$output" docker rm --force --volumes "$id" < /dev/null && removed="$removed,$name"
+        else
+            run_for_a_while "$output" docker stop --time 3 "$id" < /dev/null && stopped="$stopped,$name"
+        fi
+    done << LINES
+$3
+LINES
+    rm -f -- "$output"
+    [ -z "$stopped$removed" ] ||
+        request_ended "$1" "run=$2&stopped=${stopped#,}&removed=${removed#,}" > /dev/null
+}
+
 # The commands of which something runs, each once: by the marks, by the programs that wait for a part of a shell line,
 # by the shells of lines with an id and by the runners of processes, whose chat folder ends with an id as well.
 list_ids() {
@@ -88,8 +148,8 @@ list_ids() {
     } | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}' | sort -u
 }
 
-# Sends the fields to the journal and prints the commands it says are over. The bearer reaches curl on its standard
-# input, so no process listing shows it.
+# Sends the fields to the journal and prints the commands or runs it says are over. The bearer reaches curl on its
+# standard input, so no process listing shows it.
 #   request_ended <origin> <fields>
 request_ended() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --fail \
