@@ -17,7 +17,20 @@ use Override;
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class AgentCheckSecrets implements CheckSecrets
 {
-    public function __construct(private SecretStorage $secrets, private SecretAccess $access) {}
+    public function __construct(
+        private SecretStorage $secrets,
+        private SecretAccess $access,
+        private SecretTokens $tokens,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function tokensIn(string $command): array
+    {
+        return $this->tokens->tokensIn($command);
+    }
 
     /**
      * {@inheritDoc}

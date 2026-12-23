@@ -248,6 +248,7 @@ use Override;
         AddressRequestCard::class,
         CommandCard::class,
         Http\ChatProcessAddress::class,
+        Http\ChatMessageAddress::class,
         ChatMenu::class,
         MessageMenu::class,
         MarkMenu::class,

@@ -24,7 +24,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\SubagentRunner;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\SubagentStartOptions;
-use Domain\Delegation\Contracts\DispatchedTaskSource;
+use Domain\Delegation\Contracts\DispatchExtension;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\AgentChoice;
@@ -94,7 +94,8 @@ final readonly class DispatchAgentHandler extends CommandHandler
         RunOrigin $origin,
         DispatchRequest $request,
     ): DispatchedAgentData {
-        $taskId = $data->taskName()->map(fn (string $name): string => $this->tasks()->idGivenBy($name, $parent));
+        $extensions = $this->journal->extensions()->implementing(DispatchExtension::class)->make();
+        $texts = self::textsOf($extensions, $data, $parent);
         $choice = AgentChoice::of($data, $profile, $this->providers);
         $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
         $place = $this->placeOf($origin);
@@ -121,12 +122,12 @@ final readonly class DispatchAgentHandler extends CommandHandler
 
         $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
 
-        $work = implode("\n\n", [$data->work, ...$taskId->map(fn (string $id): string => $this->tasks()->textOf($id))]);
+        $work = implode("\n\n", [$data->work, ...$texts]);
 
         $this->assign($child, $conversation->inbox->id, $work, $parent, $request, $choice, $mode);
 
-        foreach ($taskId as $id) {
-            $this->tasks()->giveTo($id, $child->actorId);
+        foreach ($extensions as $extension) {
+            $extension->handOver($data, $child);
         }
 
         $checkout = $runner->isDefined() ? new None() : $this->projects->startSubagentCheckout(
@@ -253,13 +254,26 @@ final readonly class DispatchAgentHandler extends CommandHandler
     }
 
     /**
-     * What keeps the tasks; refused while nothing does.
+     * What the subagent reads below its work; refused when the input names a task and nothing takes it.
+     *
+     * @param  list<DispatchExtension>  $extensions
+     * @param  DispatchAgentData  $data
+     * @param  AgentContract  $parent
+     * @return list<string>
      */
-    private function tasks(): DispatchedTaskSource
+    private static function textsOf(array $extensions, DispatchAgentData $data, AgentContract $parent): array
     {
-        $sources = $this->journal->extensions()->implementing(DispatchedTaskSource::class)->make();
+        $texts = [];
 
-        return Option::fromArraysValue($sources, 0)->getOrThrow(DelegationRefused::noTasks());
+        foreach ($extensions as $extension) {
+            array_push($texts, ...$extension->textFor($data, $parent));
+        }
+
+        if ($texts === [] && $data->taskName()->isDefined()) {
+            throw DelegationRefused::noTasks();
+        }
+
+        return $texts;
     }
 
     /**
