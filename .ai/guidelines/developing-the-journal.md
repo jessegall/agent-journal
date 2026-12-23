@@ -388,12 +388,23 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 
 1. List the behaviours and refusals you will prove before running tests. Give each command, page, tool, state, listener and terminal menu a test class under its owner’s `tests` folder. Mark it for its subject. Check the result as well as the change it made.
 2. Use PHPUnit with `EngineTestCase`. Read `testing-best-practices` when available. Seed through a command or domain Api. Assert fields and events, never the words of a sentence. Add frontend tests for behaviour the server cannot show. A change to copy or appearance alone needs no new behaviour test. Commit a Docker mock scenario with each Docker change. Replay sanitised recordings for Docker and drivers.
-3. Run only affected tests, in Docker, one run at a time. In a plan, run the affected tests at phase end. `composer test:affected` checks changed files against architecture rules too. `AffectedTestPicker` normally caps selection at 50 PHP test methods and skips `tests/Screens`. Compare the selected tests with your list. Run missed ones with `composer test:run -- <files>`.
+3. Run only affected tests, as “Which tests to run” below says. In a plan, run them at phase end. `composer test:affected` checks changed files against architecture rules too. `AffectedTestPicker` normally caps selection at 50 PHP test methods and skips `tests/Screens`. Compare the selected tests with your list. Run missed ones with `composer test:run -- <files>`.
 4. For a page, layout or anything they read, also run `composer test:pages`. Run it before installation too. For a new kind of route record, add its example to `PageSwitchTest`. `PageSwitchTestCase` compares switches with full visits and checks that reloading no page value runs no page query. Reload each value alone. For terminal menus or their scripts run `composer test:screens`.
 5. Fix each cause. For a slow test, find the slow work. For example, replace repeated scans in validators with the shared index. Keep the time limit. Advance the clock or await the actual event. Never wait out real time. Rerun failed tests, including slow ones, by file and method with `--filter=method`. For example, use `composer test:run -- domain/Toolkits/tests/Mcp/BuildToolkitImageToolTest.php --filter=without_toolkits`.
 6. Run `vendor/bin/pint --dirty --format agent` on changed PHP before a commit outside a plan or at phase end. Run PHPStan with `composer types:check` at phase end. Recheck affected behaviour after fixes.
 7. Read the diff and search for remaining callers. Remove dead code, replaced paths and obsolete tests. Keep lines within 120 characters. Follow section 17 for calls, spacing, imports, comments and Laravel conventions.
 8. Say what now holds in the commit message. Report the evidence and any gaps. For example, “The Files tab loads edit details only when opened.”
+
+**Which tests to run**
+
+| When | Tests | How |
+|---|---|---|
+| A change, also before installing it in your own journal | Only the affected ones | One process, one run at a time |
+| Publishing something new for everyone | The whole suite | One process, when no other agent tests |
+
+- Never run the whole suite to feel safe. When a change touches so much that you doubt what it affects, name the affected folders and run those.
+- Tests always run in one process: `--parallel` only with `--processes=1`. Several agents work on this machine, and
+  their hooks wait for the same processor.
 
 **Where the running journal gets its code.** A journal in development runs from its own checkout, so changing files in the project changes nothing in it. It takes over what is committed on `version-6` once an update is started. `sh .docker/dev/run-from.sh checkout` chooses the checkout and `local` the files of the project.
 

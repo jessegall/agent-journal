@@ -23,8 +23,10 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\StateTest;
@@ -89,6 +91,24 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->assertStringNotContainsString(self::TEXT, $second->context->getOrElse(''));
 
         $this->assertCount(0, $this->inboxes()->messageHeaders($filters));
+    }
+
+    public function test_a_message_read_before_the_turn_heard_of_it_is_not_given_again(): void
+    {
+        $this->startTurnIn($this->inboxId);
+
+        $events = [];
+        Event::listen(static function (MessageCreated $event) use (&$events): void {
+            $events[] = $event;
+        });
+
+        $this->write($this->inboxId);
+        $this->listen(HookType::ToolFinished);
+
+        event($events[0]);
+
+        $this->assertStringNotContainsString(self::TEXT, $this->listen(HookType::ToolFinished)->context->getOrElse(''));
+        $this->assertStringNotContainsString(self::TEXT, $this->listen(HookType::StopRequested)->reason->getOrElse(''));
     }
 
     public function test_a_message_that_came_after_the_last_tool_keeps_the_agent_working(): void

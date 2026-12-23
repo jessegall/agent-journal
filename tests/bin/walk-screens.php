@@ -13,7 +13,7 @@ require dirname(__DIR__, 2).'/vendor/autoload.php';
 
 ScreenReport::clear();
 
-passthru('php '.escapeshellarg(__DIR__.'/run-tests.php').' --processes=4 --functional tests/Screens', $exitCode);
+passthru('php '.escapeshellarg(__DIR__.'/run-tests.php').' --functional tests/Screens', $exitCode);
 
 echo "\n", ScreenReport::print();
 

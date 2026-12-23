@@ -125,7 +125,7 @@ foreach ($selection->trailToTests() as $step) {
 }
 
 $configuration = configurationFor($root, $selection->files());
-$processes = processesFor($root, [], $selection->files());
+$processes = processesFor([]);
 $heldDatabases = prepareWorkerDatabases($root, $environment, $processes);
 $exitCode = 0;
 

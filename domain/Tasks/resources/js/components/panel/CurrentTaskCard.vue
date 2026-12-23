@@ -93,7 +93,6 @@ function workedFor(line: CurrentTaskLineData): string | null {
                     {{ line.agentName }}
                 </span>
                 <span class="text-text-4 tabular-nums">
-                    <span class="mr-1 text-text-3 @max-[480px]:hidden">{{ verb }}</span>
                     #{{ line.number }}
                 </span>
                 <span class="truncate" data-current-task-title>{{ line.title }}</span>

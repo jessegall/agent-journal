@@ -14,7 +14,7 @@ import type { PanelListPart, PanelListSize } from "@shared/usePanelListView";
 
 /**
  * An item of a list in a panel, led by its icon or a product mark, in the size and with the parts the user chose for
- * the list, and quiet once it has ended. The dots of its menu take the place of the note at its end under the pointer,
+ * the list, and quiet once it has ended. Its quiet words stand below its title, above what happens now. The dots of its menu take the place of the note at its end under the pointer,
  * and stand beside it where there is no pointer.
  */
 
@@ -31,6 +31,7 @@ const NOTE_UNDER_MENU =
     "group-focus-within/item:opacity-0 group-hover/item:opacity-0 group-has-aria-expanded/item:opacity-0 pointer-coarse:opacity-100!";
 
 const MARKED_HEIGHTS = { compact: undefined, normal: "h-13.5 py-0!", large: "h-16 py-0!" };
+const THREE_LINE_HEIGHTS = { compact: undefined, normal: "h-17 py-0!", large: "h-20 py-0!" };
 const SETTING_WIDTHS = { compact: 24, normal: 28, large: 32 };
 
 // ----------[ Composables ]----------
@@ -40,6 +41,8 @@ const { shown } = useShownPaths();
 // ----------[ Computed ]----------
 
 const hasLine = computed(() => props.item.line !== null && props.parts.includes("line"));
+const hasAside = computed(() => props.item.aside !== null);
+const hasAsideLine = computed(() => hasAside.value && props.size !== "compact");
 const hasMediumTitle = computed(() => (hasLine.value || props.item.mark !== null) && props.size !== "compact");
 const hasNote = computed(() => props.item.note !== null || props.item.noteLine !== null);
 const hasEnded = computed(() => props.item.group?.isFolded === true);
@@ -72,7 +75,7 @@ const settingsPlace = computed(() =>
                 :size="size"
                 :opens="Boolean(item.href)"
                 static
-                :class="item.mark && MARKED_HEIGHTS[size]"
+                :class="item.mark && (hasAsideLine && hasLine ? THREE_LINE_HEIGHTS[size] : MARKED_HEIGHTS[size])"
                 :selected="selected"
                 :dim="hasEnded"
                 :title="shown(item.label)"
@@ -86,9 +89,17 @@ const settingsPlace = computed(() =>
                     </template>
                 </template>
                 <template #title>
-                    <PanelItemTitle :item="item" :is-medium="hasMediumTitle" />
+                    <PanelItemTitle :item="item" :is-medium="hasMediumTitle" :has-aside="hasAside && !hasAsideLine" />
                 </template>
-                <template v-if="hasLine" #subline>{{ shown(item.line ?? "") }}</template>
+                <template v-if="hasAsideLine" #subline>
+                    <span class="block truncate" data-panel-item-aside>{{ item.aside }}</span>
+                    <template v-if="hasLine">
+                        <span class="block truncate text-meta text-text-4" data-panel-item-line>
+                            {{ shown(item.line ?? "") }}
+                        </span>
+                    </template>
+                </template>
+                <template v-else-if="hasLine" #subline>{{ shown(item.line ?? "") }}</template>
                 <template v-if="hasNote || item.contextMenu || shownSettings.length > 0" #trail>
                     <template v-if="shownSettings.length > 0">
                         <span class="-mr-1 flex-none" :style="{ width: settingsWidth }" />

@@ -161,7 +161,8 @@ final class TurnMessagesState extends ActorState
     }
 
     /**
-     * The messages the agent has not been given yet that are still there, oldest first; none once it left the inbox.
+     * The messages the agent has not read yet that are still there, oldest first; none once it left the inbox. On a busy
+     * machine a message can be read before it is put in this state, and no later reading would take it out again.
      *
      * @return list<string>
      */
@@ -173,7 +174,7 @@ final class TurnMessagesState extends ActorState
 
         $messageIds = array_map(strval(...), array_keys($numbers));
         $reader = $this->actors->actorOf($this->actorId);
-        $filters = MessageFilters::inInbox($this->inboxId)->forActor($reader)->only($messageIds);
+        $filters = MessageFilters::inInbox($this->inboxId)->forActor($reader)->unreadBy($reader)->only($messageIds);
 
         return $this->inboxes->messageHeaders($filters)->keys()->values()->all();
     }

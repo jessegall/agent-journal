@@ -50,7 +50,7 @@ it("shows one small line per working agent above the list, which holds their tas
 
     expect(lines).toHaveLength(2);
     expect(lines[0].text()).toContain("Robin");
-    expect(lines[0].text()).toContain("working on");
+    expect(lines[0].text()).not.toContain("working on");
     expect(lines[0].text()).toContain("#188");
     expect(lines[0].text()).toContain("Build the card");
     expect(lines[0].get("[data-current-task-started]").text()).toBe("25 min");

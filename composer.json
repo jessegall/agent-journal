@@ -111,6 +111,7 @@
             "Tests\\": "tests/",
             "Tools\\ModelDocs\\": "tools/model-docs/",
             "Tools\\PHPStan\\": "tools/phpstan/",
+            "Tools\\PageReloads\\": "tools/page-reloads/",
             "Tools\\Refactoring\\PHP\\": "tools/refactoring/PHP/"
         }
     },
@@ -170,7 +171,7 @@
             "@php artisan config:clear --ansi",
             "@lint:check",
             "@types:check",
-            "@php artisan test --parallel --recreate-databases --runner=Tests\\\\Support\\\\Parallel\\\\CrashTolerantParallelRunner --max-batch-size=100"
+            "@php artisan test --parallel --processes=1 --recreate-databases --runner=Tests\\\\Support\\\\Parallel\\\\CrashTolerantParallelRunner --max-batch-size=100"
         ],
         "test:architecture": [
             "Composer\\Config::disableProcessTimeout",
@@ -190,7 +191,7 @@
         ],
         "test:pages-inside": [
             "Composer\\Config::disableProcessTimeout",
-            "@php artisan test --parallel --recreate-databases --testsuite=PageSwitches"
+            "@php artisan test --parallel --processes=1 --recreate-databases --testsuite=PageSwitches"
         ],
         "test:run": [
             "Composer\\Config::disableProcessTimeout",

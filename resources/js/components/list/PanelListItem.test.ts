@@ -55,6 +55,14 @@ it("leads with the product mark in a ring and says the status, the role, the tim
     expect(view.text()).toContain("Runs a command");
 });
 
+it("puts the role below the name and what happens now below the role", () => {
+    const text = draw(markedItem("working")).text();
+    const places = ["Runs a command", "Interface builder"].map((words) => text.indexOf(words));
+
+    expect(draw(markedItem("working")).get("[data-panel-item-line]").text()).toBe("Runs a command");
+    expect(places[0]).toBeGreaterThan(places[1]!);
+});
+
 it("keeps the model of a compact line, which leaves out what happens now", () => {
     const view = draw(markedItem("working"), "compact");
 

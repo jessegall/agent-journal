@@ -220,6 +220,9 @@ return [
 
     'max_execution_time' => 30,
 
+    // The same for a request of an agent's tool, in seconds (AllowMoreTime).
+    'tool_execution_time' => 120,
+
     /*
     |--------------------------------------------------------------------------
     | Octane Server State File

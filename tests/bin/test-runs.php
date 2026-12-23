@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 require_once __DIR__.'/worktree-databases.php';
 
-// The workers a run starts when its --processes names none: room is left for the containers beside it.
-const DEFAULT_PROCESSES = 8;
-
-// The tests one worker takes before the run starts another.
-const TESTS_PER_PROCESS = 25;
+// The workers a run starts when its --processes names none: agents share the machine with the tests.
+const DEFAULT_PROCESSES = 1;
 
 // The runner that fails a crashed worker's tests and goes on; a worker restarts after this many tests, so a crash loses
 // the results of at most so many.
@@ -230,14 +227,11 @@ function dropDatabasesOfRemovedWorktrees(PDO $server, string $root, string $runn
 }
 
 /**
- * How many workers a run of these paths starts: its --processes, else one for the first TESTS_PER_PROCESS tests it
- * runs and one more for each TESTS_PER_PROCESS after them, at most DEFAULT_PROCESSES, as each worker costs a start and
- * a database copy of its own.
+ * How many workers a run starts: its --processes, else DEFAULT_PROCESSES.
  *
  * @param  list<string>  $options
- * @param  list<string>  $paths  the run's folders and test files; none runs every test
  */
-function processesFor(string $root, array $options, array $paths): int
+function processesFor(array $options): int
 {
     foreach ($options as $option) {
         if (preg_match('/^--processes=(\\d+)$/', $option, $count) === 1) {
@@ -245,105 +239,5 @@ function processesFor(string $root, array $options, array $paths): int
         }
     }
 
-    if ($paths === []) {
-        return DEFAULT_PROCESSES;
-    }
-
-    $tests = testCount($root, $paths, filterOf($options));
-
-    return processesForTests($tests);
-}
-
-/**
- * How many workers a run of this many tests starts: one for the first TESTS_PER_PROCESS and one more for each
- * TESTS_PER_PROCESS after them, at most DEFAULT_PROCESSES.
- */
-function processesForTests(int $tests): int
-{
-    return max(1, min(DEFAULT_PROCESSES, intdiv(max(0, $tests - 1), TESTS_PER_PROCESS) + 1));
-}
-
-/**
- * The run's --filter pattern, matched against each test's name as PHPUnit matches it; none runs every test.
- *
- * @param  list<string>  $options
- */
-function filterOf(array $options): string|null
-{
-    foreach ($options as $option) {
-        if (str_starts_with($option, '--filter=')) {
-            return substr($option, strlen('--filter='));
-        }
-    }
-
-    return null;
-}
-
-/**
- * The test methods the paths hold that the filter lets through.
- *
- * @param  list<string>  $paths
- */
-function testCount(string $root, array $paths, string|null $filter = null): int
-{
-    $count = 0;
-
-    foreach (testFilesOf($root, $paths) as $file) {
-        preg_match_all('/function (test_\w+)\(/', (string) file_get_contents($file), $methods);
-
-        $kept = array_filter(
-            $methods[1],
-            fn (string $method) => $filter === null || preg_match("/{$filter}/", $method) === 1,
-        );
-
-        $count += count($kept);
-    }
-
-    return $count;
-}
-
-/**
- * The test files the paths name or hold.
- *
- * @param  list<string>  $paths
- * @return list<string>
- */
-function testFilesOf(string $root, array $paths): array
-{
-    $files = [];
-
-    foreach ($paths as $path) {
-        if (is_file("{$root}/{$path}")) {
-            $files[] = "{$root}/{$path}";
-
-            continue;
-        }
-
-        $folder = new RecursiveDirectoryIterator("{$root}/{$path}", FilesystemIterator::SKIP_DOTS);
-
-        foreach (new RecursiveIteratorIterator($folder) as $file) {
-            if (str_ends_with($file->getFilename(), 'Test.php')) {
-                $files[] = $file->getPathname();
-            }
-        }
-    }
-
-    return $files;
-}
-
-/**
- * A connection to the test Postgres server itself, outside any test database.
- */
-function testServer(string $root): PDO
-{
-    $settings = Dotenv\Dotenv::parse((string) file_get_contents("{$root}/.env"));
-
-    $dsn = sprintf('pgsql:host=%s;port=%s;dbname=postgres', $settings['DB_HOST'], $settings['DB_PORT']);
-
-    return new PDO(
-        $dsn,
-        $settings['DB_USERNAME'],
-        $settings['DB_PASSWORD'],
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
-    );
+    return DEFAULT_PROCESSES;
 }
