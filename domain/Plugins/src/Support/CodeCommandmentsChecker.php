@@ -16,6 +16,7 @@ use Closure;
 use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
+use Domain\Plugins\Dto\CommandmentsConfig;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Models\PluginRelease;
 use Override;
@@ -24,7 +25,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Checks the PHP files of a snapshot with the Code Commandments the journal builds from one exact commit, in a container
  * of its own without network, keys or anything to write to but its scratch folder. Each container checks a batch of the
- * files, one after the other, as each file is judged by itself.
+ * files, one after the other, as each file is judged by itself. The files and rules the project left out in its own
+ * settings stay out.
  */
 final readonly class CodeCommandmentsChecker implements PluginChecker
 {
@@ -92,14 +94,26 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
         Closure $advance,
     ): CheckReport {
         $manifest = PluginManifest::of($release->manifest);
-        $files = $snapshot->filesToCheck($manifest->pathsOf($checkKey));
+        $read = $snapshot->config->flatMap(CommandmentsConfig::fromJson(...));
+        $config = $read->getOrCall(CommandmentsConfig::none(...));
+
+        $files = array_values(array_filter(
+            $snapshot->filesToCheck($manifest->pathsOf($checkKey)),
+            static fn (array $file): bool => $config->judges($file['path']),
+        ));
 
         if ($files === []) {
             return CheckReport::incomplete('no-php-files');
         }
 
         try {
-            return $this->joinedReport($snapshot->folder, $files, $advance);
+            $report = $this->joinedReport($snapshot->folder, $files, $advance)->followingConfig($config);
+
+            if ($snapshot->config->isDefined() && $read->isEmpty()) {
+                return $report->withUnreadableConfig();
+            }
+
+            return $report;
         } catch (ImageBuildFailed) {
             return CheckReport::incomplete('checker-unavailable');
         }
