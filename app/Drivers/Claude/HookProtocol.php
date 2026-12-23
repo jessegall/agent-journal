@@ -108,11 +108,6 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string TOOL_CALL_META = 'claudecode/toolUseId';
 
     /**
-     * The tool Claude finds and loads other tools with, such as those of the journal before it answers there.
-     */
-    private const string SEARCH_TOOL = 'ToolSearch';
-
-    /**
      * Claude's tools by what they do; Bash may read or write.
      */
     protected const array TOOL_TYPES = [
