@@ -4,7 +4,7 @@ import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import Toast from "@components/feedback/Toast.vue";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { showInTopLayer } from "@/composables/overlayLayer";
-import { dismissToast, showToast, shownToasts } from "@shared/toasts";
+import { dismissToast, showNotice, showToast, shownToasts } from "@shared/toasts";
 
 /**
  * The corner of the frame where notices stack for a few seconds, above everything else: the one a page action flashed,
@@ -23,10 +23,8 @@ const page = usePage();
 // ----------[ Watchers ]----------
 
 watch(
-    () => (page.flash as { notice?: unknown } | undefined)?.notice,
-    (text) => {
-        if (typeof text === "string" && text !== "") showToast(text, "good");
-    },
+    [() => flashed("notice"), () => flashed("noticeId")],
+    ([text, id]) => typeof text === "string" && text !== "" && showNotice(text, id),
     { immediate: true },
 );
 
@@ -52,6 +50,10 @@ onBeforeUnmount(
 );
 
 // ----------[ Methods ]----------
+
+function flashed(name: string): unknown {
+    return (page.flash as Record<string, unknown> | undefined)?.[name];
+}
 
 function showRefusal(errors: Record<string, unknown>): void {
     if (isWrite.value && typeof errors.form === "string") showToast(errors.form, "danger");

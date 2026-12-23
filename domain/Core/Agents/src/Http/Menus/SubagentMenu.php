@@ -58,7 +58,12 @@ final readonly class SubagentMenu implements LazyMenu
         $actions = [PageActionData::visit(__('agents.actions.open'), route('agents.show', $agent->id))];
 
         if (! $agent->isDismissed && $progress->status->isOver()) {
-            $actions[] = PageActionData::ofCommand(__('agents.subagent_menu.dismiss'), DismissSubagentCommand::class, $agent->id);
+            $actions[] = PageActionData::ofCommand(
+                __('agents.subagent_menu.dismiss'),
+                DismissSubagentCommand::class,
+                $agent->id,
+                ['notice' => __('agents.subagent_menu.dismissed', ['name' => $agent->name])],
+            );
         }
 
         return MenuData::forSubject(self::KEY, $agent->id, [MenuGroupData::ofActions('related', $actions)]);

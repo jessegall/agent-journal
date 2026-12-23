@@ -1,7 +1,13 @@
 import type { ActiveVisit, CancelToken, VisitOptions } from "@inertiajs/core";
 import { isBackgroundReload, reloadAutomatically } from "@shared/automaticRequests";
 import { opensPage } from "@shared/childPage";
-import { addressOfCall, shownAddress, type NextVisit, type RouterCall, type RouterMiddleware } from "./routerMiddleware";
+import {
+    addressOfCall,
+    shownAddress,
+    type NextVisit,
+    type RouterCall,
+    type RouterMiddleware,
+} from "./routerMiddleware";
 
 /**
  * A read of a part of the page shown that is under way.
@@ -9,6 +15,8 @@ import { addressOfCall, shownAddress, type NextVisit, type RouterCall, type Rout
 interface PageRead {
     names: string[];
     token: CancelToken;
+    /** Whether it took the place of the same read before it, after which nothing takes its place in turn. */
+    hasReplaced: boolean;
 }
 
 /**
@@ -101,7 +109,10 @@ export class PageReadsMiddleware implements RouterMiddleware {
 
         const key = keyOf(call);
 
-        if (isAutomatic && this.reads.has(key)) {
+        const running = this.reads.get(key);
+
+        // One that replaced another always comes back, so asking faster than the answers come still shows something.
+        if (running && (isAutomatic || running.hasReplaced)) {
             this.dropRepeat(key);
 
             return void this.repeats.set(key, { call, next });
@@ -116,7 +127,7 @@ export class PageReadsMiddleware implements RouterMiddleware {
             options: {
                 ...options,
                 onCancelToken: (token) => {
-                    read = { names: only, token };
+                    read = { names: only, token, hasReplaced: running !== undefined };
                     this.reads.set(key, read);
                     options.onCancelToken?.(token);
                 },

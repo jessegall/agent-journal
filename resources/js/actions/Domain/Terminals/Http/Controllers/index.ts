@@ -13,6 +13,7 @@ import ShowProfileMenuController from './ShowProfileMenuController'
 import WakeTerminalDriverController from './WakeTerminalDriverController'
 import TakeTerminalProcessWorkController from './TakeTerminalProcessWorkController'
 import TakeWaitingSubagentsController from './TakeWaitingSubagentsController'
+import SweepTerminalCommandsController from './SweepTerminalCommandsController'
 import TakeSubagentLoginController from './TakeSubagentLoginController'
 import SignTerminalChatController from './SignTerminalChatController'
 import ShowSettingsMenuController from './ShowSettingsMenuController'
@@ -35,6 +36,7 @@ const Controllers = {
     WakeTerminalDriverController: Object.assign(WakeTerminalDriverController, WakeTerminalDriverController),
     TakeTerminalProcessWorkController: Object.assign(TakeTerminalProcessWorkController, TakeTerminalProcessWorkController),
     TakeWaitingSubagentsController: Object.assign(TakeWaitingSubagentsController, TakeWaitingSubagentsController),
+    SweepTerminalCommandsController: Object.assign(SweepTerminalCommandsController, SweepTerminalCommandsController),
     TakeSubagentLoginController: Object.assign(TakeSubagentLoginController, TakeSubagentLoginController),
     SignTerminalChatController: Object.assign(SignTerminalChatController, SignTerminalChatController),
     ShowSettingsMenuController: Object.assign(ShowSettingsMenuController, ShowSettingsMenuController),

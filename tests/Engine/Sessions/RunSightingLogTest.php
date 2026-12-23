@@ -26,7 +26,7 @@ final class RunSightingLogTest extends EngineTestCase
 
         $this->withExceptionHandling()->withToken('a-token-of-the-caller')
             ->postJson('/hooks/claude', ['hook_event_name' => 'SessionStart'])
-            ->assertServerError();
+            ->assertSuccessful();
 
         $sightings = $this->app->make(RunSightingLog::class);
 

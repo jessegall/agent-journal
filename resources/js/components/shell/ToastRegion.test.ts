@@ -50,6 +50,24 @@ describe("ToastRegion", () => {
         expect(view.find("[data-toast]").exists()).toBe(false);
     });
 
+    it("shows a notice once, also when a second read brings it again, and the same words anew for another action", async () => {
+        const view = mount(ToastRegion);
+
+        for (const flash of [
+            { notice: "Ada dismissed", noticeId: "1" },
+            {},
+            { notice: "Ada dismissed", noticeId: "1" },
+        ]) {
+            page.flash = flash;
+            await view.vm.$nextTick();
+        }
+        expect(view.findAll("[data-toast]")).toHaveLength(1);
+
+        page.flash = { notice: "Ada dismissed", noticeId: "2" };
+        await view.vm.$nextTick();
+        expect(view.findAll("[data-toast]")).toHaveLength(2);
+    });
+
     it("shows a refusal that is about no field each time as an alert, and leaves one that is to its form", async () => {
         const view = mount(ToastRegion);
 

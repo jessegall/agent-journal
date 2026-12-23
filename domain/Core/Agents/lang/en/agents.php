@@ -310,6 +310,7 @@ return [
     // ----------[ Subagent Menu ]----------
 
     'subagent_menu.dismiss' => 'Dismiss',
+    'subagent_menu.dismissed' => ':name dismissed',
 
     // ----------[ Subagent Status ]----------
 

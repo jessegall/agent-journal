@@ -30,6 +30,19 @@ export function showToast(text: string, tone: ToastTone): void {
     shownToasts.value = [...shownToasts.value, toast].slice(-MOST_SHOWN);
 }
 
+/** The id of the notice shown last. */
+const shownNoticeId = ref<unknown>();
+
+/**
+ * Shows the notice of a page action once, also when a second read brings it to the page again.
+ */
+export function showNotice(text: string, id: unknown): void {
+    if (id !== undefined && id === shownNoticeId.value) return;
+
+    shownNoticeId.value = id;
+    showToast(text, "good");
+}
+
 /**
  * Takes a toast off the screen.
  */

@@ -230,6 +230,19 @@ describe("the same read", () => {
         expect([first.isCancelled, second.isCancelled, asked.length]).toEqual([true, false, 2]);
     });
 
+    test("comes back however fast the user asks again, and never has more than one waiting", async () => {
+        for (let click = 0; click < 10; click++) await start(() => router.reload({ only: ["books"] }));
+
+        expect(asked.map(({ isCancelled }) => isCancelled)).toEqual([true, false]);
+
+        await asked[1].answer(shelf({ books: "read" }));
+        expect((usePage().props as Json).books).toBe("read");
+        expect(asked).toHaveLength(3);
+
+        await asked[2].answer(shelf());
+        expect(asked).toHaveLength(3);
+    });
+
     test("ends for whoever asked for it when it waits and another page is opened", async () => {
         let ended = 0;
 

@@ -23,6 +23,11 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
      */
     private const string NOTICE = 'notice';
 
+    /**
+     * The name that tells one notice from the next, so a page that gets it twice shows it once.
+     */
+    private const string NOTICE_ID = 'noticeId';
+
     public function __construct(
         private Redirector $redirect,
         private ResponseFactory $inertia,
@@ -134,6 +139,7 @@ final readonly class PageActionResponder implements Contracts\PageActionResponde
     {
         foreach (Option::ensure($notice) as $shown) {
             $this->inertia->flash(self::NOTICE, $shown);
+            $this->inertia->flash(self::NOTICE_ID, (string) Str::ulid());
         }
     }
 }

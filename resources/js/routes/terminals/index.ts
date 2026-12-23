@@ -166,6 +166,37 @@ subagents.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\SweepTerminalCommandsController::__invoke
+* @route '/hooks/journal/terminal-commands'
+*/
+export const commands = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: commands.url(options),
+    method: 'post',
+})
+
+commands.definition = {
+    methods: ["post"],
+    url: '/hooks/journal/terminal-commands',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\SweepTerminalCommandsController::__invoke
+* @route '/hooks/journal/terminal-commands'
+*/
+commands.url = (options?: RouteQueryOptions) => {
+    return commands.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\SweepTerminalCommandsController::__invoke
+* @route '/hooks/journal/terminal-commands'
+*/
+commands.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: commands.url(options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Terminals\Http\Controllers\TakeSubagentLoginController::__invoke
 * @route '/terminal/sessions/login'
 */
@@ -266,6 +297,7 @@ const terminals = {
     wake: Object.assign(wake, wake),
     processes: Object.assign(processes, processes),
     subagents: Object.assign(subagents, subagents),
+    commands: Object.assign(commands, commands),
     login: Object.assign(login, login),
     sign: Object.assign(sign, sign),
     end: Object.assign(end, end),
