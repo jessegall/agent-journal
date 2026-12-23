@@ -43,6 +43,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
         JournalServer::tool(StartProcessTool::class, [
             'name' => 'tests',
             'command' => self::COMMAND,
+            'type' => 'test',
         ])->assertHasNoErrors();
 
         $process = Process::query()->runningInBackground()->forActor($actorId)->firstOrFail();
@@ -57,18 +58,18 @@ final class StartProcessToolTest extends AgentContainerTestCase
         );
     }
 
-    public function test_a_process_keeps_its_type_and_is_a_command_when_none_is_given(): void
+    public function test_a_process_keeps_its_type_and_one_without_a_type_is_refused_with_what_to_add(): void
     {
         $actorId = $this->workingAgent();
 
         JournalServer::tool(StartProcessTool::class, ['name' => 'a', 'command' => self::COMMAND, 'type' => 'test'])
             ->assertHasNoErrors();
-        JournalServer::tool(StartProcessTool::class, ['name' => 'b', 'command' => self::COMMAND])->assertHasNoErrors();
+        JournalServer::tool(StartProcessTool::class, ['name' => 'b', 'command' => self::COMMAND])
+            ->assertHasErrors([__('core.mcp.tools.start_process.type.missing')]);
 
         $types = Process::query()->runningInBackground()->forActor($actorId)->pluck('type', 'name');
 
-        $this->assertSame(ProcessType::Test, $types['a']);
-        $this->assertSame(ProcessType::Command, $types['b']);
+        $this->assertSame(['a' => ProcessType::Test], $types->all());
     }
 
     public function test_a_command_that_pipes_or_redirects_its_output_is_refused_and_a_plain_one_is_not(): void
@@ -76,10 +77,11 @@ final class StartProcessToolTest extends AgentContainerTestCase
         $actorId = $this->workingAgent();
 
         foreach (['phpunit | tail -5', 'phpunit > /tmp/out.log', 'phpunit 2>&1', 'phpunit | tee out.log'] as $command) {
-            JournalServer::tool(StartProcessTool::class, ['name' => 'tests', 'command' => $command])->assertHasErrors();
+            JournalServer::tool(StartProcessTool::class, ['name' => 'tests', 'command' => $command, 'type' => 'test'])
+                ->assertHasErrors();
         }
 
-        JournalServer::tool(StartProcessTool::class, ['name' => 'tests', 'command' => "echo 'a | b > c'"])
+        JournalServer::tool(StartProcessTool::class, ['name' => 'tests', 'command' => "echo 'a | b > c'", 'type' => 'command'])
             ->assertHasNoErrors();
 
         $this->assertSame(1, Process::query()->runningInBackground()->forActor($actorId)->count());
@@ -156,6 +158,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
         JournalServer::tool(StartProcessTool::class, [
             'name' => 'tests',
             'command' => self::COMMAND,
+            'type' => 'test',
         ])->assertHasNoErrors();
 
         $process = Process::query()->runningInBackground()->forActor($actorId)->firstOrFail();

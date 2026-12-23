@@ -19,7 +19,7 @@ final class CreateBackgroundProcessData extends CommandData
         public readonly string $name,
         #[Max(4000), PlainCommand]
         public readonly string $command,
-        public readonly ProcessType $type = ProcessType::Command,
+        public readonly ProcessType $type,
     ) {}
 
     /**
