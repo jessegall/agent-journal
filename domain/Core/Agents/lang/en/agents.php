@@ -102,8 +102,11 @@ return [
 
     // ----------[ Facts ]----------
 
+    'facts.container' => 'Container',
+    'facts.headless' => 'Headless',
     'facts.local' => 'Local',
     'facts.native' => 'Native',
+    'facts.terminal' => 'Terminal',
 
     // ----------[ Filters ]----------
 

@@ -191,7 +191,7 @@ final class ProfileAccessData extends JournalData
      * @param  string  $name
      * @return Option<string>
      */
-    private function refusalOfJournalTool(string $name): Option
+    public function refusalOfJournalTool(string $name): Option
     {
         if (in_array($name, self::KEPT_JOURNAL_TOOLS, true)) {
             return None::create();

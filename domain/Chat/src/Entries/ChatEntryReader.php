@@ -7,12 +7,12 @@ namespace Domain\Chat\Entries;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\LinkReader;
-use App\Models\User;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryData;
@@ -62,6 +62,7 @@ final readonly class ChatEntryReader
         private SubagentTalkReader $talks,
         private RecordMomentRegistry $moments,
         private ActorNameReader $names,
+        private UserReader $users,
     ) {}
 
     /**
@@ -235,8 +236,8 @@ final readonly class ChatEntryReader
             $authors[$actorId] = self::authorByName($actorId, $name);
         }
 
-        foreach (User::query()->findMany($actorIds) as $user) {
-            $authors[$user->actorId()] = ChatAuthorData::ofUser($user->name);
+        foreach ($this->users->among($actorIds) as $user) {
+            $authors[$user->actorId()] = ChatAuthorData::ofUser($user->name());
         }
 
         foreach ($this->agents->findMany(AgentFilters::forActors($actorIds)) as $agent) {

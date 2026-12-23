@@ -38,7 +38,9 @@ const now = useNow();
 // ----------[ Computed ]----------
 
 const line = computed(() => {
-    const { nextAt, status, isOn, trigger, actionLabel, limit } = props.automation;
+    const { nextAt, status, isOn, trigger, actionLabel, limit, restricted } = props.automation;
+    if (restricted) return status;
+
     const state = nextAt === null ? status : dayTime(nextAt, now.value);
     const shownState = isOn && trigger.line !== null ? null : state;
 
@@ -47,7 +49,40 @@ const line = computed(() => {
     return [shownState, trigger.line, actionLabel, limitLabel].filter((part) => part !== null).join(" · ");
 });
 
+const schedule = computed(() => {
+    const { trigger } = props.automation;
+    if (trigger.localTime === null || trigger.repeat === null) return null;
+
+    const { repeat } = trigger;
+    const interval = frequency(repeat);
+    const missed = repeat.type !== "once"
+        ? translate(repeat.missedTimes === "only-last"
+            ? "automation.frontend.repeat.missed_times_only_last"
+            : "automation.frontend.repeat.missed_times_every_one")
+        : null;
+    const end = repeat.until === null
+        ? null
+        : `${translate("automation.frontend.repeat.until")} ${repeat.until}`;
+
+    return [trigger.localTime.replace("T", " "), trigger.timezone, interval, end, missed]
+        .filter((part) => part !== null).join(" · ");
+});
+
 // ----------[ Methods ]----------
+
+function frequency(repeat: NonNullable<ChatAutomationData["trigger"]["repeat"]>): string {
+    if (repeat.type === "hours") {
+        return translate("chat.frontend.automations.interval", { hours: repeat.hours });
+    }
+
+    if (repeat.type === "chosen_days") {
+        const format = new Intl.DateTimeFormat(undefined, { weekday: "short", timeZone: "UTC" });
+
+        return repeat.days.map((day) => format.format(Date.UTC(2024, 0, day))).join(", ");
+    }
+
+    return translate(`automation.frontend.repeat.type.${repeat.type}`);
+}
 
 function flip(): void {
     if (props.automation.switch === null) return emit("edit");
@@ -73,7 +108,7 @@ function flip(): void {
                     {{ line }}
                 </span>
             </BaseButton>
-            <template v-if="canChange">
+            <template v-if="canChange && !automation.hasReview && !automation.restricted">
                 <Toggle
                     :model-value="automation.isOn"
                     :label="automation.switch?.label ?? translate('chat.frontend.automations.turn_on_again')"
@@ -84,6 +119,17 @@ function flip(): void {
         </div>
         <template v-if="isOpen">
             <div class="grid gap-3 px-4 pt-1 pb-4 text-small" data-automation-details>
+                <p v-if="schedule" class="m-0 text-text-2">{{ schedule }}</p>
+                <p v-if="automation.source" class="m-0 text-text-2">
+                    {{ translate("chat.frontend.automations.in") }} · {{ automation.source.label }}
+                </p>
+                <p v-if="automation.actionKey === 'chat.send_message'" class="m-0 text-text-2">
+                    {{ translate("chat.frontend.automations.to") }} ·
+                    {{ automation.destination?.label ?? translate("chat.frontend.automations.this_chat") }}
+                </p>
+                <p v-if="automation.recipient" class="m-0 text-text-2">
+                    {{ translate("chat.frontend.automations.to") }} · {{ automation.recipient }}
+                </p>
                 <template v-if="automation.text">
                     <p class="m-0 wrap-anywhere whitespace-pre-line text-text-2" v-text="automation.text" />
                 </template>
@@ -93,7 +139,11 @@ function flip(): void {
                         <dd class="m-0 wrap-anywhere whitespace-pre-line text-text-2">{{ value }}</dd>
                     </div>
                 </dl>
-                <AutomationRuns :automation="automation" />
+                <AutomationRuns v-if="!automation.restricted" :automation="automation" />
+                <div v-if="automation.approve || automation.decline" class="flex gap-2">
+                    <PageActionButton v-if="automation.approve" :action="automation.approve" data-automation-approve />
+                    <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
+                </div>
                 <template v-if="canChange">
                     <div class="flex gap-2">
                         <SecondaryButton size="touch" data-automation-edit @click="emit('edit')">

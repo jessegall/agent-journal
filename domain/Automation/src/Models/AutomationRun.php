@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -21,6 +22,7 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationEvent;
 use Domain\Automation\Models\Concerns\Api\AutomationRunRelationApi;
 use Domain\Automation\Resources\AutomationRunResource;
+use Domain\Automation\Support\PlaceAccessRegistry;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,6 +51,8 @@ use Override;
  * @property RunCause $cause
  * @property ClearableOption<string> $action_key
  * @property ClearableOption<string> $event_subject
+ * @property ClearableOption<string> $source_place
+ * @property ClearableOption<string> $destination_place
  * @property-read Automation $automation
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
@@ -79,6 +83,9 @@ final class AutomationRun extends RootModel
         'cause' => RunCause::Time,
     ];
 
+    /** @var list<string> */
+    protected $hidden = ['source_place', 'destination_place'];
+
     /**
      * {@inheritDoc}
      *
@@ -89,6 +96,8 @@ final class AutomationRun extends RootModel
      * @column scheduled_until \App\Engine\Options\ClearableOption<string>
      * @column action_key \App\Engine\Options\ClearableOption<string>
      * @column event_subject \App\Engine\Options\ClearableOption<string>
+     * @column source_place \App\Engine\Options\ClearableOption<string>
+     * @column destination_place \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -108,6 +117,8 @@ final class AutomationRun extends RootModel
             'cause' => RunCause::class,
             'action_key' => ClearableOption::class,
             'event_subject' => ClearableOption::class,
+            'source_place' => ClearableOption::class,
+            'destination_place' => ClearableOption::class,
         ];
     }
 
@@ -118,9 +129,7 @@ final class AutomationRun extends RootModel
      */
     public static function create(Automation $automation, OccurrenceData $occurrence): self
     {
-        $run = new self();
-
-        $run->setAutomation($automation);
+        $run = self::forAutomation($automation);
 
         $run->occurrence = $occurrence->key;
         $run->scheduled_at = $occurrence->scheduledAt;
@@ -166,9 +175,7 @@ final class AutomationRun extends RootModel
      */
     public static function skip(Automation $automation, SkippedTimesData $skipped): self
     {
-        $run = new self();
-
-        $run->setAutomation($automation);
+        $run = self::forAutomation($automation);
 
         $run->fillFromData($skipped);
 
@@ -177,6 +184,17 @@ final class AutomationRun extends RootModel
         $run->reason = __('automation.run.missed_time');
 
         $run->endAs(RunStatus::Skipped);
+
+        return $run;
+    }
+
+    /** A run with the places the definition reached at the time. */
+    private static function forAutomation(Automation $automation): self
+    {
+        $run = new self();
+        $run->setAutomation($automation);
+        $run->source_place = $automation->said_place;
+        $run->destination_place = $automation->destination;
 
         return $run;
     }
@@ -240,6 +258,20 @@ final class AutomationRun extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /** Whether the viewer may see the additional places involved in this run. */
+    public function reachIsReadableBy(Actor $viewer, PlaceAccessRegistry $places): bool
+    {
+        foreach ([...$this->source_place, ...$this->destination_place] as $place) {
+            $reference = RecordReference::fromText($place);
+
+            if (! $places->mayRead($viewer, $reference)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     /**
      * What the work of the run follows from: the chain that led to it with its automation, or a new one.

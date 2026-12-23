@@ -62,6 +62,7 @@ type: string,
 };
 export type AutomatedMessageData = {
 readonly text: string,
+readonly to: string | null,
 };
 export type AutomationRunMomentData = {
 readonly automationId: string,
@@ -217,10 +218,21 @@ readonly historyVersion: number,
 readonly updateHref: string,
 readonly switch: PageActionData | null,
 readonly delete: PageActionData,
+readonly restricted: boolean,
+readonly hasReview: boolean,
+readonly source: ChatAutomationPlaceData | null,
+readonly destination: ChatAutomationPlaceData | null,
+readonly approve: PageActionData | null,
+readonly decline: PageActionData | null,
+readonly recipient: string | null,
 readonly actionInput: Record<string, string>,
 readonly actionDetails: Record<string, string>,
 };
 export type ChatAutomationEventData = {
+readonly value: string,
+readonly label: string,
+};
+export type ChatAutomationPlaceData = {
 readonly value: string,
 readonly label: string,
 };
@@ -253,6 +265,8 @@ readonly speakers: ChatAutomationSpeakerData[],
 readonly canChange: boolean,
 readonly place: string,
 readonly createHref: string,
+readonly destinations: ChatAutomationPlaceData[],
+readonly sources: ChatAutomationPlaceData[],
 readonly events: ChatAutomationEventData[],
 };
 export type ChatCard = {

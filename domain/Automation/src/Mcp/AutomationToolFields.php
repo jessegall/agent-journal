@@ -65,6 +65,7 @@ final class AutomationToolFields
             'type' => $schema->string()->enum([TriggerType::Said->value])->required(),
             'phrase' => $schema->string()->max(80)->description(__('automation.mcp.phrase'))->required(),
             'actorId' => $schema->string()->max(64)->nullable()->description(__('automation.mcp.speaker')),
+            'source' => $schema->string()->max(26)->description(__('automation.mcp.source')),
         ])->withoutAdditionalProperties();
         $triggers = [$time, $said];
         $eventKeys = array_keys($this->triggers->labels());
@@ -74,6 +75,7 @@ final class AutomationToolFields
                 'type' => $schema->string()->enum([TriggerType::Event->value])->required(),
                 'key' => $schema->string()->enum($eventKeys)->description(__('automation.mcp.event_key'))->required(),
                 'subject' => $schema->string()->max(100)->description(__('automation.mcp.event_subject')),
+                'source' => $schema->string()->max(26)->description(__('automation.mcp.source')),
             ])->withoutAdditionalProperties();
         }
 
@@ -93,7 +95,10 @@ final class AutomationToolFields
     {
         $text = $schema->object([
             'key' => $schema->string()->description(__('automation.mcp.action_key'))->required(),
-            'input' => $schema->object(['text' => $schema->string()->required()])
+            'input' => $schema->object([
+                'text' => $schema->string()->required(),
+                'to' => $schema->string()->max(26)->description(__('automation.mcp.destination')),
+            ])
                 ->withoutAdditionalProperties()->required(),
         ])->withoutAdditionalProperties();
         $choices = [$text];

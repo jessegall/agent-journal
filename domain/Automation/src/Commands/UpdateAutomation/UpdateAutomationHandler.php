@@ -10,11 +10,16 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationAccess;
 
 #[Handles(UpdateAutomationCommand::class)]
 final readonly class UpdateAutomationHandler extends CommandHandler
 {
-    public function __construct(private ActionRegistry $actions, private TriggerRegistry $triggers) {}
+    public function __construct(
+        private ActionRegistry $actions,
+        private AutomationAccess $access,
+        private TriggerRegistry $triggers,
+    ) {}
 
     /**
      * The automation as the actor changed it.
@@ -23,11 +28,11 @@ final readonly class UpdateAutomationHandler extends CommandHandler
     {
         $data = $command->data;
         $place = $automation->placeReference();
-        $this->triggers->assertFits($data->trigger, $place);
+        $this->triggers->assertFits($data->trigger, $actor, $place);
 
         $action = $this->actions->chosenBy($actor, $data->action, $place);
 
-        $automation->updateWith($action, $data);
+        $automation->updateWith($actor, $action, $command->data, $this->access);
 
         return $automation;
     }

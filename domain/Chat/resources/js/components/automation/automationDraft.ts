@@ -75,7 +75,7 @@ function speakerOf(name: string, choices: ChatAutomationChoicesData): string | n
 function actionOf(sentence: string, available: string[]): { actionKey: string; text: string } | null {
     const notice = /^(?:notify me(?:\s*:\s*(.+))?|tell me\s+(.+))$/i.exec(sentence);
     if (notice && available.includes(NOTICE)) {
-        return { actionKey: NOTICE, text: unquote(notice[1] ?? notice[2] ?? "") };
+        return { actionKey: NOTICE, text: capitalised(unquote(notice[1] ?? notice[2] ?? "")) };
     }
 
     const send = /^send\s+("[^"]+"|“[^”]+”)$/i.exec(sentence);
@@ -89,6 +89,11 @@ function unquote(words: string): string {
     const quoted = /^(?:"([^"]+)"|“([^”]+)”)$/.exec(text);
 
     return quoted ? (quoted[1] ?? quoted[2]).trim() : text;
+}
+
+/** The text with a capital first, as it stands on its own in a notification. */
+function capitalised(text: string): string {
+    return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 /** Whether the text includes a record token that the draft should never copy. */

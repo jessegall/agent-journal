@@ -23,8 +23,6 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
-use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
-use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Generator;
 
@@ -62,11 +60,11 @@ final readonly class StartChatHandler extends CommandHandler
 
         $inboxId = $conversation->inbox->id;
 
-        $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $actor->actorId()));
+        $this->inboxes->addMember($inboxId, $actor->actorId());
 
         $this->inboxes->send($inboxId, $data->message);
 
-        $this->commands->dispatch(new RemoveInboxMemberCommand($inboxId, $actor->actorId()));
+        $this->inboxes->removeMember($inboxId, $actor->actorId());
 
         yield new MarkStartedChat($inboxId, $data->title, $this->run->origin());
 

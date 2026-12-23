@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\States;
 
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\States\SubagentResultState;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\CreateMessageData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -48,6 +51,23 @@ final class SubagentResultStateTest extends EngineTestCase
             'message_id' => $replyId,
             'actor_id' => $parent->actorId(),
         ]);
+    }
+
+    public function test_only_a_message_that_answers_the_parent_is_quoted_as_the_answer(): void
+    {
+        [$parent, $child, $inboxId, $briefId] = $this->assignedFamily();
+        $answer = new CreateMessageCommand($inboxId, CreateMessageData::new(self::REPLY), new Some($briefId));
+
+        $this->openRun($parent, self::INBOX_ID);
+        $this->asActor($child, fn (): string => $this->write($inboxId, 'I read the routes first.'));
+
+        $words = $this->toolRequestOf($parent)->context->getOrElse('');
+
+        $this->asActor($child, fn () => $this->dispatch($answer));
+
+        $this->assertStringContainsString('not as its answer', $words);
+        $this->assertStringNotContainsString('no other comes', $words);
+        $this->assertStringContainsString('no other comes', $this->toolRequestOf($parent)->context->getOrElse(''));
     }
 
     public function test_a_turn_about_another_subject_quotes_nothing_and_the_reply_waits(): void

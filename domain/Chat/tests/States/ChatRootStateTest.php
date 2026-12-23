@@ -33,7 +33,7 @@ final class ChatRootStateTest extends EngineTestCase
         $this->assertSame(__('chat.prompts.subagent_starts_no_chat'), $subagent->reason->getOrElse(''));
     }
 
-    public function test_a_subagent_of_its_program_writes_no_message_under_the_name_of_the_agent(): void
+    public function test_a_subagent_without_a_run_of_its_own_writes_no_message_under_the_name_of_the_agent(): void
     {
         $this->actor();
 
@@ -46,6 +46,16 @@ final class ChatRootStateTest extends EngineTestCase
 
         $this->assertNotSame(__('chat.prompts.subagent_writes_no_message'), $own->reason->getOrElse(''));
         $this->assertSame(__('chat.prompts.subagent_writes_no_message'), $subagent->reason->getOrElse(''));
+    }
+
+    public function test_a_subagent_with_a_run_of_its_own_writes_messages_under_its_own_name(): void
+    {
+        $this->actor();
+
+        $request = self::requestFor('messages_create', ['agent_id' => 'child'])->fromRun('run-of-the-child', true);
+        $answer = $this->dispatch(new ListenHookCommand($this->agentActor()->actorId(), $request));
+
+        $this->assertNotSame(__('chat.prompts.subagent_writes_no_message'), $answer->reason->getOrElse(''));
     }
 
     /**

@@ -155,6 +155,10 @@ return [
 
     'subagent_brief' => 'You work as a subagent. Your work is in inbox :inbox, its newest part in message :message. When it is done, answer there with what you found or changed.',
 
+    // ----------[ Subagent Words ]----------
+
+    'subagent_words' => "Your subagent :name wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body",
+
     // ----------[ Turn Stopped ]----------
 
     'turn_stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
@@ -162,4 +166,8 @@ return [
     // ----------[ Unnamed Subagent Answer ]----------
 
     'unnamed_subagent_answer' => "This is the answer of your subagent; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
+
+    // ----------[ Unnamed Subagent Words ]----------
+
+    'unnamed_subagent_words' => "Your subagent wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body",
 ];

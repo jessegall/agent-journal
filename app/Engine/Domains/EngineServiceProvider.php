@@ -9,6 +9,7 @@ use App\Engine\Actors\ActorNameReader;
 use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\UserReader;
 use App\Engine\Bus;
 use App\Engine\Bus\CommandBus;
 use App\Engine\Bus\HandlerRegistry;
@@ -463,6 +464,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->alias(CurrentActor::class, Contracts\CurrentActor::class);
 
         $this->app->bind(Contracts\ActorNameReader::class, ActorNameReader::class);
+        $this->app->bind(Contracts\UserReader::class, UserReader::class);
         $this->app->bind(Contracts\ActorResolver::class, ActorResolver::class);
 
         $this->app->scoped(RefusableCommandRegistry::class);

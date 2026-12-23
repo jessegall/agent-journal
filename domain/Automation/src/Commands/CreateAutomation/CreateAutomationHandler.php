@@ -11,11 +11,16 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\TriggerRegistry;
+use Domain\Automation\Support\AutomationAccess;
 
 #[Handles(CreateAutomationCommand::class)]
 final readonly class CreateAutomationHandler extends CommandHandler
 {
-    public function __construct(private ActionRegistry $actions, private TriggerRegistry $triggers) {}
+    public function __construct(
+        private ActionRegistry $actions,
+        private AutomationAccess $access,
+        private TriggerRegistry $triggers,
+    ) {}
 
     /**
      * The new automation of the actor.
@@ -24,10 +29,10 @@ final readonly class CreateAutomationHandler extends CommandHandler
     {
         $data = $command->data;
         $place = RecordReference::fromText($data->place);
-        $this->triggers->assertFits($data->trigger, $place);
+        $this->triggers->assertFits($data->trigger, $actor, $place);
 
         $action = $this->actions->chosenBy($actor, $data->action, $place);
 
-        return Automation::create($actor, $action, $data);
+        return Automation::create($actor, $action, $command->data, $this->access);
     }
 }

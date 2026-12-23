@@ -77,7 +77,7 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
             place: __('terminals.project_agents.place'),
             state: new Some($state),
             startedAt: Option::fromValue($chat->created_at?->toImmutable()),
-            badge: AgentPlaceBadge::of($agent),
+            badge: new Some(AgentPlaceBadge::of($agent)),
         );
     }
 

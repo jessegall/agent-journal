@@ -10,21 +10,17 @@ namespace App\Engine\Shell;
 final readonly class BackgroundedAnswer
 {
     /**
-     * The words a driver answers with when it moves a shell command to the background.
+     * The sentence a driver answers with when it moves a shell command to the background, on a line of its own and with
+     * the id it gave the command. What a command prints may hold the same words.
      */
-    private const array MARKS = ['moved to the background', 'running in background with ID'];
+    private const string SENTENCE = '/^Command (?:did not complete\b.{0,80} and was moved to the background \(ID: \w+\)'
+        .'|running in background with ID: \w+)\./m';
 
     /**
      * Whether the answer says the command went on in the background.
      */
     public static function isIn(string $answer): bool
     {
-        foreach (self::MARKS as $mark) {
-            if (str_contains($answer, $mark)) {
-                return true;
-            }
-        }
-
-        return false;
+        return preg_match(self::SENTENCE, $answer) === 1;
     }
 }

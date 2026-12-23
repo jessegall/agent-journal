@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Skills\Shipping;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Models\User;
 use Domain\Skills\Commands\RemoveShippedSkill\RemoveShippedSkillCommand;
 use Domain\Skills\Commands\WriteShippedSkill\WriteShippedSkillCommand;
 use Domain\Skills\Data\ShippedSkillData;
@@ -21,6 +21,7 @@ final readonly class ShippedSkillWriter
         private ShippedSkillReader $reader,
         private CurrentActor $current,
         private CommandBus $commands,
+        private JournalOwners $owners,
     ) {}
 
     /**
@@ -38,8 +39,8 @@ final readonly class ShippedSkillWriter
             return;
         }
 
-        foreach (User::query()->firstOwner()->get() as $owner) {
-            $this->current->actingAs($owner->id, fn () => $this->writeEach($changed, $stale));
+        foreach ($this->owners->first() as $owner) {
+            $this->current->actingAs($owner->actorId(), fn () => $this->writeEach($changed, $stale));
         }
     }
 

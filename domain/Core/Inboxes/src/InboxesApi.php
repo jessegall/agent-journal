@@ -11,7 +11,6 @@ use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
@@ -24,24 +23,27 @@ use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateInbox\CreateInboxCommand;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
+use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\DeleteUpload\DeleteUploadCommand;
 use Domain\Core\Inboxes\Commands\HideInbox\HideInboxCommand;
 use Domain\Core\Inboxes\Commands\OpenInbox\OpenInboxCommand;
 use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionCommand;
 use Domain\Core\Inboxes\Commands\RenameInbox\RenameInboxCommand;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
-use Domain\Core\Inboxes\Contracts\MessagePreparation;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\Data\MessageHeaderData;
 use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\InboxMember;
@@ -49,6 +51,7 @@ use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Support\InboxPreparer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -68,8 +71,8 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         private CommandBus $commands,
         private CurrentActor $current,
         private SharedInboxResolver $shared,
-        private Journal $journal,
         private Support\MessageChainReader $causes,
+        private InboxPreparer $preparer,
     ) {}
 
     // ----------[ Inboxes ]----------
@@ -253,7 +256,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         $inboxId = $this->shared->inboxIdOf($recipient);
         $repliesTo = Option::ensure($repliesToMessageId);
 
-        $this->prepareFor($inboxId);
+        $this->preparer->prepare($inboxId);
 
         $command = Option::ensure($origin)
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(
@@ -281,7 +284,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     ): MessageHeader {
         $data = CreateMessageData::new($body, files: $files);
 
-        $this->prepareFor($inboxId);
+        $this->preparer->prepare($inboxId);
 
         $command = new CreateMessageCommand(
             $inboxId,
@@ -300,7 +303,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader
     {
-        $this->prepareFor($inboxId);
+        $this->preparer->prepare($inboxId);
 
         $command = new CreateMessageCommand($inboxId, CreateMessageData::new($body), writtenAt: $writtenAt);
 
@@ -314,6 +317,33 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     public function addMember(string $inboxId, string $memberId): void
     {
         $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $memberId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function removeMember(string $inboxId, string $memberId): void
+    {
+        $this->commands->dispatch(new RemoveInboxMemberCommand($inboxId, $memberId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function updateMessage(string $inboxId, string $messageId, string $body): void
+    {
+        $this->commands->dispatch(new UpdateMessageCommand($inboxId, $messageId, UpdateMessageData::new($body)));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function deleteMessage(string $inboxId, string $messageId): void
+    {
+        $this->commands->dispatch(new DeleteMessageCommand($inboxId, $messageId));
     }
 
     /**
@@ -426,16 +456,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
 
                 $this->commands->dispatch(ReadMessagesCommand::ofMessages($shown));
             }
-        }
-    }
-
-    /**
-     * Lets the domains make the inbox ready before a message is written in it.
-     */
-    private function prepareFor(string $inboxId): void
-    {
-        foreach ($this->journal->extensions()->implementing(MessagePreparation::class)->make() as $preparation) {
-            $preparation->prepare($inboxId);
         }
     }
 }

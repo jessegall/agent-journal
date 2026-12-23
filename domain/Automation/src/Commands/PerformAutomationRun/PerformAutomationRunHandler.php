@@ -9,11 +9,14 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Trigger;
+use Domain\Automation\Data\FailureData;
 use Domain\Automation\Dto\Execution;
+use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\RunWorker;
 use Domain\Automation\Support\TriggerRegistry;
@@ -24,6 +27,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
     public function __construct(
         private RunWorker $worker,
         private HistoryPruner $history,
+        private AutomationAccess $access,
         private TriggerRegistry $triggers,
     ) {}
 
@@ -41,8 +45,24 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             return $run;
         }
 
-        if (! $automation->stillAsksFor($run) || ! $this->reaches($automation, $run)) {
+        $callerHasAccess = $this->access->callerHasAccess($command->callerActorId, $automation);
+
+        if (! $automation->stillAsksFor($run) || ! $callerHasAccess || ! $this->reaches($automation, $run)) {
             $automation->cancel($run);
+            $this->history->prune($automation);
+
+            return $run;
+        }
+
+        $allowed = $automation->reach()->leavesHome() || $automation->approver_actor_id->isDefined()
+            ? $this->access->originalActorsHaveAccess($automation)
+            : $this->access->profileAllowsWork($automation);
+
+        $needsDecision = $automation->decision === ReachDecision::None && $this->access->needsDecision($automation);
+
+        if (! $allowed || $needsDecision) {
+            $automation->lostReach($needsDecision);
+            $automation->fail($run, FailureData::because(__('automation.refused.unavailable_reach')));
             $this->history->prune($automation);
 
             return $run;
@@ -64,7 +84,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             return true;
         }
 
-        $place = $automation->placeReference();
+        $place = $automation->reach()->listeningPlace();
 
         foreach ($run->event_subject->map(RecordReference::fromText(...)) as $subject) {
             foreach ($automation->event_key as $key) {

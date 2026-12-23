@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\Option;
-use App\Models\User;
 use Domain\Core\Agents\Models\Agent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -22,6 +23,7 @@ final readonly class AgentAccountAccess
 {
     public function __construct(
         private CurrentActor $current,
+        private UserReader $users,
     ) {}
 
     /**
@@ -113,7 +115,7 @@ final readonly class AgentAccountAccess
     public function userIdsOf(Agent $agent): array
     {
         foreach (Option::fromValue($agent->owner_actor_id) as $ownerId) {
-            return User::query()->whereKey($ownerId)->pluck('id')->values()->all();
+            return array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among([$ownerId]));
         }
 
         foreach ($agent->parent_id as $parentId) {

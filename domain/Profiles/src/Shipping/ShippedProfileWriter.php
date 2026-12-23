@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\Profiles\Shipping;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Models\User;
 use Domain\Profiles\Commands\RemoveShippedProfile\RemoveShippedProfileCommand;
 use Domain\Profiles\Commands\WriteShippedProfile\WriteShippedProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
@@ -21,6 +21,7 @@ final readonly class ShippedProfileWriter
         private ShippedProfiles $shipped,
         private CurrentActor $current,
         private CommandBus $commands,
+        private JournalOwners $owners,
     ) {}
 
     /**
@@ -37,8 +38,8 @@ final readonly class ShippedProfileWriter
             return;
         }
 
-        foreach (User::query()->firstOwner()->get() as $owner) {
-            $this->current->actingAs($owner->id, fn () => $this->writeEach($changed, $stale));
+        foreach ($this->owners->first() as $owner) {
+            $this->current->actingAs($owner->actorId(), fn () => $this->writeEach($changed, $stale));
         }
     }
 

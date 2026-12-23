@@ -9,6 +9,8 @@ use App\Engine\Bus\CauseChain;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
 use Domain\Automation\Models\AutomationRun;
@@ -32,7 +34,8 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
      */
     public int $tries = 3;
 
-    public function __construct(public readonly string $runId) {}
+    /** @param  Option<string>  $caller */
+    public function __construct(public readonly string $runId, public readonly Option $caller = new None()) {}
 
     /**
      * The work of one run is queued once at a time.
@@ -48,7 +51,7 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
     public function handle(CommandBus $commands, CurrentActor $current, CauseChain $causes): void
     {
         foreach (AutomationRun::findById($this->runId) as $run) {
-            $command = new PerformAutomationRunCommand($run->automation_id, $run->id);
+            $command = PerformAutomationRunCommand::forRun($run, $this->caller);
             $work = static fn (): AutomationRunResource => $commands->dispatch($command);
 
             try {

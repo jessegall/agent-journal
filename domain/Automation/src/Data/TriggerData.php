@@ -73,4 +73,14 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
     {
         return None::create();
     }
+
+    /**
+     * The inbox the trigger listens in when one was selected.
+     *
+     * @return Option<string>
+     */
+    public function sourceInbox(): Option
+    {
+        return None::create();
+    }
 }

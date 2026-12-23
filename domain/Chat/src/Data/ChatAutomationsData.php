@@ -25,6 +25,8 @@ final class ChatAutomationsData extends JournalData
      * @param  string  $place  the chat, as a new one names it
      * @param  string  $createHref
      * @param  list<ChatAutomationEventData>  $events
+     * @param  list<ChatAutomationPlaceData>  $destinations
+     * @param  list<ChatAutomationPlaceData>  $sources
      */
     public function __construct(
         #[DataCollectionOf(ChatAutomationData::class)]
@@ -36,6 +38,10 @@ final class ChatAutomationsData extends JournalData
         public readonly bool $canChange,
         public readonly string $place,
         public readonly string $createHref,
+        #[DataCollectionOf(ChatAutomationPlaceData::class)]
+        public readonly array $destinations,
+        #[DataCollectionOf(ChatAutomationPlaceData::class)]
+        public readonly array $sources,
         #[DataCollectionOf(ChatAutomationEventData::class)]
         public readonly array $events = [],
     ) {}

@@ -187,6 +187,7 @@ use Tests\Architecture\Validators\Domains\SubjectWordValidator;
 use Tests\Architecture\Validators\Domains\ToolCommandValidator;
 use Tests\Architecture\Validators\Domains\ToolDataValidator;
 use Tests\Architecture\Validators\Domains\UnusedCommandPropertyValidator;
+use Tests\Architecture\Validators\Domains\UserTableValidator;
 use Tests\Architecture\Validators\Facts\CallGraphScan;
 use Tests\Architecture\Validators\Facts\CallScan;
 use Tests\Architecture\Validators\Facts\ClassesDeclared;
@@ -666,6 +667,7 @@ final class CodeValidatorRegistry
         HandlerAssertValidator::class,
         RelayCommandValidator::class,
         DomainCommandYieldValidator::class,
+        UserTableValidator::class,
         CommandHandlerPairValidator::class,
         PolicyDeclarationValidator::class,
         DomainEventListenerValidator::class,

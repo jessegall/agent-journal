@@ -18,12 +18,15 @@ use App\Http\Data\CreationOptionData;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\ConfiguresAction;
+use Domain\Automation\Contracts\ChecksActionReach;
 use Domain\Automation\Contracts\LinksReceipts;
 use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Contracts\ProjectRecords;
+use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Exceptions\TaskRefused;
@@ -37,7 +40,7 @@ use Override;
 /** Creates the saved task in the automation's chat and keeps a link to the run that created it. */
 #[ActionKey('tasks.create')]
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class MakeTask implements ConfiguresAction, LinksReceipts
+final readonly class MakeTask implements ConfiguresAction, ChecksActionReach, LinksReceipts
 {
     public function __construct(
         private CommandBus $commands,
@@ -45,12 +48,27 @@ final readonly class MakeTask implements ConfiguresAction, LinksReceipts
         private TaskChoices $choices,
         private TaskReceivers $receivers,
         private TaskProjects $projects,
+        private WorkingProjectReader $workingProjects,
     ) {}
 
     #[Override]
     public function describe(): ActionDescriptionData
     {
-        return new ActionDescriptionData(__('tasks.automation.make'), __('tasks.automation.made'), needsText: false);
+        return new ActionDescriptionData(
+            __('tasks.automation.make'),
+            __('tasks.automation.made'),
+            needsText: false,
+            assigneeField: new Some('holder'),
+        );
+    }
+
+    #[Override]
+    public function leavesHome(ActionData $action, string $makerId): bool
+    {
+        $holder = $action->input['holder'] ?? '';
+        $project = $action->input['project'] ?? '';
+
+        return $holder !== $makerId || $this->workingProjects->projectOf($makerId)->select($project)->isEmpty();
     }
 
     #[Override]

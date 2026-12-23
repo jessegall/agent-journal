@@ -8,6 +8,7 @@ import CreationField from "@components/dialog/CreationField.vue";
 import type { CreationValue } from "@components/dialog/creationValues";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
+import Select from "@components/form/Select.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
 import type { ChatAutomationData, ChatAutomationsData } from "@generated/types/chat";
 import LimitField from "@domain/automation/exports/LimitField.vue";
@@ -35,23 +36,33 @@ const emit = defineEmits<{
 }>();
 
 const VERSION = props.automation?.version;
+const SEND = "chat.send_message";
 
 // ----------[ State ]----------
 
 const form = useForm({
-    trigger: { ...triggerValues(props.automation?.trigger), ...props.draft?.trigger },
+    trigger: {
+        ...triggerValues(props.automation?.trigger),
+        source: props.automation?.source?.value ?? "",
+        ...props.draft?.trigger,
+    },
     repeat: props.automation?.trigger.repeat ?? props.draft?.repeat ?? ONCE,
     limit: props.automation?.limit ?? "none",
-    actionKey: props.automation?.actionKey ?? props.draft?.actionKey ?? props.automations.actions[0]?.value ?? "",
+    actionKey: props.automation?.actionKey || props.draft?.actionKey || props.automations.actions[0]?.value || "",
     text: props.automation?.text ?? props.draft?.text ?? "",
     actionInput: { ...props.automation?.actionInput } as Record<string, CreationValue>,
-    title: props.automation?.title ?? props.draft?.title ?? "",
+    to: props.automation?.destination?.value ?? "",
+    title: props.automation?.restricted ? "" : props.automation?.title ?? props.draft?.title ?? "",
 });
 
 // ----------[ Computed ]----------
 
 const errors = computed<Record<string, string | undefined>>(() => form.errors);
 const action = computed(() => props.automations.actions.find(({ value }) => value === form.actionKey));
+const destinations = computed(() => [
+    { value: "", label: translate("chat.frontend.automations.this_chat") },
+    ...props.automations.destinations,
+]);
 
 const isRepeatWhole = computed(
     () =>
@@ -85,7 +96,9 @@ function actionValue(name: string): string {
 function sentInput(): Record<string, string> {
     const fields = action.value?.fields ?? [];
 
-    if (fields.length === 0) return { text: form.text };
+    if (fields.length === 0) {
+        return { text: form.text, ...(form.actionKey === SEND && form.to ? { to: form.to } : {}) };
+    }
 
     return Object.fromEntries(fields.map(({ name }) => [name, actionValue(name)]));
 }
@@ -114,6 +127,7 @@ function save(): void {
             v-model="form.trigger"
             :speakers="automations.speakers"
             :events="automations.events"
+            :sources="automations.sources"
             :errors="errors"
         />
         <RepeatFields
@@ -149,6 +163,22 @@ function save(): void {
             @update:model-value="form.actionInput[field.name] = $event"
             @submit="save"
         />
+        <Field
+            v-if="form.actionKey === SEND"
+            v-slot="{ id, invalid }"
+            :label="translate('chat.frontend.automations.to')"
+            :error="errors['action.input.to'] ?? errors.to"
+        >
+            <Select
+                :id="id"
+                :model-value="form.to"
+                :options="destinations"
+                :placeholder="translate('chat.frontend.automations.this_chat')"
+                :invalid="invalid"
+                data-automation-to
+                @update:model-value="form.to = String($event ?? '')"
+            />
+        </Field>
         <Field
             v-if="!action?.fields.length"
             v-model="form.text"

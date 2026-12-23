@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Support;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\SourceOf;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\Journal;
@@ -16,11 +17,12 @@ use Domain\Automation\Contracts\Trigger;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Exceptions\RegistrationConflict;
 use Illuminate\Validation\ValidationException;
+use Domain\Core\Inboxes\Models\Inbox;
 
 /** The event triggers supplied by enabled domains. */
 final readonly class TriggerRegistry
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private PlaceAccessRegistry $places) {}
 
     /** @return Option<Trigger> The installed provider of the saved key. */
     public function find(string $key): Option
@@ -53,17 +55,20 @@ final readonly class TriggerRegistry
     }
 
     /** Refuses an unavailable trigger or a subject outside its place. */
-    public function assertFits(TriggerData $trigger, RecordReference $place): void
+    public function assertFits(TriggerData $trigger, Actor $actor, RecordReference $home): void
     {
         foreach ($trigger->event() as $condition) {
             $missing = ValidationException::withMessages(['trigger.key' => __('automation.refused.trigger_type')]);
             $provider = $this->find($condition->key)->getOrThrow($missing);
+            $place = $condition->sourceInbox()->map(RecordReference::to(Inbox::class, ?))->getOrElse($home);
 
             foreach ($condition->subject as $text) {
                 $subject = RecordReference::findInText($text);
-                $reaches = $subject->filter(static fn (RecordReference $one): bool => $provider->reaches($place, $one));
+                $reaches = $this->places->mayRead($actor, $place)
+                    && $subject->filter(static fn (RecordReference $one): bool => $provider->reaches($place, $one))
+                        ->isDefined();
 
-                if ($reaches->isEmpty()) {
+                if (! $reaches) {
                     throw ValidationException::withMessages([
                         'trigger.subject' => __('automation.refused.event_subject'),
                     ]);

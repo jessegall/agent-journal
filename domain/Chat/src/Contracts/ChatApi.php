@@ -55,6 +55,11 @@ interface ChatApi extends DomainApi
     public function dock(string $inboxId, RecordReference $record): void;
 
     /**
+     * Docks the record in the chat, or shows its card there again when it was closed.
+     */
+    public function dockAgain(string $inboxId, RecordReference $record): void;
+
+    /**
      * Closes every card of the record in every chat.
      *
      * @param  RecordReference  $record

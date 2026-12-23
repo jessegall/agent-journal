@@ -11,6 +11,7 @@ export type TriggerValues = {
     actorId: string | null;
     eventKey: string;
     subject: string | null;
+    source: string;
 };
 
 /** The values a form starts from, those of the automation it changes or those of a new one. */
@@ -23,6 +24,7 @@ export function triggerValues(trigger?: ChatAutomationTriggerData): TriggerValue
         actorId: trigger?.actorId ?? null,
         eventKey: trigger?.eventKey ?? "",
         subject: trigger?.subject ?? null,
+        source: "",
     };
 }
 
@@ -40,14 +42,15 @@ export function isWholeTrigger({ type, localTime, phrase, eventKey }: TriggerVal
 
 /** The trigger as it is saved, with the values of its own type only. */
 export function sentTrigger(values: TriggerValues, repeat: RepeatData) {
-    const { type, localTime, timezone, phrase, actorId, eventKey, subject } = values;
+    const { type, localTime, timezone, phrase, actorId, eventKey, subject, source } = values;
+    const listening = source ? { source } : {};
 
     switch (type) {
         case "time":
             return { type, localTime, timezone, repeat };
         case "said":
-            return { type, phrase, actorId };
+            return { type, phrase, actorId, ...listening };
         case "event":
-            return { type, key: eventKey, subject };
+            return { type, key: eventKey, subject, ...listening };
     }
 }

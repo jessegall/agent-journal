@@ -39,6 +39,13 @@ final class ChatAutomationData extends JournalData
      * @param  PageActionData  $delete
      * @param  array<string, string>  $actionInput
      * @param  array<string, string>  $actionDetails
+     * @param  bool  $restricted
+     * @param  bool  $hasReview
+     * @param  Option<ChatAutomationPlaceData>  $source
+     * @param  Option<ChatAutomationPlaceData>  $destination
+     * @param  Option<PageActionData>  $approve
+     * @param  Option<PageActionData>  $decline
+     * @param  Option<string>  $recipient
      */
     public function __construct(
         public readonly string $id,
@@ -57,6 +64,13 @@ final class ChatAutomationData extends JournalData
         public readonly string $updateHref,
         public readonly Option $switch,
         public readonly PageActionData $delete,
+        public readonly bool $restricted,
+        public readonly bool $hasReview,
+        public readonly Option $source,
+        public readonly Option $destination,
+        public readonly Option $approve,
+        public readonly Option $decline,
+        public readonly Option $recipient,
         #[LiteralTypeScriptType('Record<string, string>')]
         public readonly array $actionInput = [],
         #[LiteralTypeScriptType('Record<string, string>')]

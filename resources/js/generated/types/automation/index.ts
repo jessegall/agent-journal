@@ -8,6 +8,8 @@ export type ActionDescriptionData = {
 readonly label: string,
 readonly doneLabel: string,
 readonly needsText: boolean,
+readonly namesRecipient: boolean,
+readonly assigneeField: string | null,
 };
 export type AutomationHistoryData = {
 readonly runs: AutomationRunRowData[],
@@ -81,6 +83,7 @@ readonly requestKey: string | null,
 export type EventTriggerData = {
 readonly key: string,
 readonly subject: string | null,
+readonly source: string | null,
 readonly type: TriggerType,
 };
 export type Execution = {
@@ -112,6 +115,7 @@ readonly subject: string | null,
 export type OutcomeData = {
 readonly receipt: string,
 };
+export type ReachDecision = 'none' | 'pending' | 'approved' | 'declined';
 export type RepeatData = {
 readonly type: RepeatType,
 readonly hours: number,
@@ -128,6 +132,7 @@ export type RunStatus = 'waiting' | 'succeeded' | 'failed' | 'cancelled' | 'stop
 export type SaidTriggerData = {
 readonly phrase: string,
 readonly actorId: string | null,
+readonly source: string | null,
 readonly type: TriggerType,
 };
 export type SkippedTimesData = {

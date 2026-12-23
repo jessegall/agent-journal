@@ -5,7 +5,7 @@ import Field from "@components/form/Field.vue";
 import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import type { TriggerType } from "@generated/types/automation";
-import type { ChatAutomationEventData, ChatAutomationSpeakerData } from "@generated/types/chat";
+import type { ChatAutomationEventData, ChatAutomationPlaceData, ChatAutomationSpeakerData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 import { zoneChoices } from "../../timeZones";
 import type { TriggerValues } from "./triggerValues";
@@ -19,6 +19,7 @@ import type { TriggerValues } from "./triggerValues";
 const props = defineProps<{
     speakers: ChatAutomationSpeakerData[];
     events: ChatAutomationEventData[];
+    sources: ChatAutomationPlaceData[];
     errors: Record<string, string | undefined>;
 }>();
 
@@ -39,7 +40,11 @@ const phraseError = computed(() => props.errors["trigger.phrase"] ?? props.error
 
 const speakerChoices = computed(() => [
     { value: ANYONE, label: translate("chat.frontend.automations.anyone") },
-    ...props.speakers,
+    ...(trigger.value.source === "" ? props.speakers : []),
+]);
+const sourceChoices = computed(() => [
+    { value: "", label: translate("chat.frontend.automations.this_chat") },
+    ...props.sources,
 ]);
 
 const speaker = computed({
@@ -117,6 +122,23 @@ function chooseEvent(eventKey: string): void {
             />
         </Field>
     </template>
+    <template v-if="trigger.type !== 'time'">
+        <Field
+            v-slot="{ id, invalid }"
+            :label="translate('chat.frontend.automations.in')"
+            :error="errors['trigger.source']"
+        >
+            <Select
+                :id="id"
+                :model-value="trigger.source"
+                :options="sourceChoices"
+                :placeholder="translate('chat.frontend.automations.this_chat')"
+                :invalid="invalid"
+                data-automation-source
+                @update:model-value="change({ source: String($event), actorId: null })"
+            />
+        </Field>
+    </template>
     <template v-if="trigger.type === 'said'">
         <Field
             :model-value="trigger.phrase"
@@ -128,6 +150,7 @@ function chooseEvent(eventKey: string): void {
             @update:model-value="change({ phrase: String($event) })"
         />
         <Field
+            v-if="trigger.source === ''"
             v-slot="{ id, invalid }"
             :label="translate('chat.frontend.automations.said_by')"
             :error="errors['trigger.actorId']"

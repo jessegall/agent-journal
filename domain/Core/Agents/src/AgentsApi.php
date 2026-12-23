@@ -20,6 +20,7 @@ use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -411,5 +412,14 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
                 $this->commands->dispatch(new CreateLinkCommand($reader->toText(), $record->toText()));
             }
         }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reportStoppedWork(string $assignmentId, string $runId, string $report, bool $isInTurn): void
+    {
+        $this->commands->dispatch(new ReportStoppedWorkCommand($assignmentId, $runId, $report, $isInTurn));
     }
 }
