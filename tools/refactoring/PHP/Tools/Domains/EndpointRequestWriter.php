@@ -6,7 +6,6 @@ namespace Tools\Refactoring\PHP\Tools\Domains;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Screens\Attributes\PageRequest;
-use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\Concerns\ChecksChatInput;
 use Illuminate\Container\Attributes\Scoped;
@@ -213,11 +212,21 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         }
 
         $declaration = $sources->find($own);
+        $optional = array_filter(
+            self::optionalDomains($endpoint->class),
+            static fn (string $domain): bool => str_starts_with($base, ClassNameText::namespaceOf($domain).'\\'),
+        );
 
         if ($declaration->isDefined()) {
             [$file, $class] = $declaration->get();
             $this->markScoped($file, $class);
             $this->giveBase($sources, $file, $class, $own, $base);
+
+            foreach (array_diff($optional, self::optionalDomains($class)) as $domain) {
+                $class->attrGroups[] = self::optionalAttribute($domain);
+                $file->importAll([RequiresOptionalDomain::class, $domain]);
+                $file->markChanged();
+            }
         } else {
             $parent = $concern === '' && $sources->extends($previous, FormRequest::class) ? $previous : $base;
 
@@ -227,9 +236,6 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
             }
 
             $interfaces = $this->needsChatChecks($endpoint, $base, $previous) ? [ChecksChatInput::class] : [];
-            $needsChat = $base === ChatRequest::class
-                && EndpointSyntax::attribute($endpoint->class, RequiresOptionalDomain::class)->isDefined();
-            $optional = $needsChat ? [ChatDomain::class] : [];
             $this->addRequest(
                 $tree,
                 $sources,
@@ -240,13 +246,45 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
                 true,
                 $concern,
                 $interfaces,
-                $optional,
+                array_values($optional),
             );
         }
 
         $this->bindEndpoint($endpoint, $own, $parameters);
 
         return $own;
+    }
+
+    /**
+     * The optional domains the endpoint declares.
+     *
+     * @return list<string>
+     */
+    private static function optionalDomains(Class_ $class): array
+    {
+        $domains = [];
+
+        foreach (EndpointSyntax::attributes($class, RequiresOptionalDomain::class) as $attribute) {
+            $domain = EndpointSyntax::argument($attribute->args, 0, 'domain')->flatMap(EndpointSyntax::className(...));
+
+            foreach ($domain as $name) {
+                $domains[] = $name;
+            }
+        }
+
+        return $domains;
+    }
+
+    /**
+     * The requirement that keeps a request on the same optional boundary as its base.
+     */
+    private static function optionalAttribute(string $domain): AttributeGroup
+    {
+        $domainName = new Name(ClassNameText::shortName($domain), ['resolvedName' => new FullyQualified($domain)]);
+        $arguments = [new Arg(new ClassConstFetch($domainName, 'class'))];
+        $name = new Name('RequiresOptionalDomain', ['resolvedName' => new FullyQualified(RequiresOptionalDomain::class)]);
+
+        return new AttributeGroup([new Attribute($name, $arguments)]);
     }
 
     /**
@@ -405,6 +443,11 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
     {
         $missing = new LogicException('Expected an endpoint namespace.');
         $namespace = $endpoint->file->namespaceName()->getOrThrow($missing);
+
+        if (str_ends_with($namespace, '\\Http')) {
+            return [$namespace.'\\Requests', dirname($endpoint->file->path).'/Requests'];
+        }
+
         $names = explode('\\Http\\', $namespace, limit: 2);
         $paths = explode('/Http/', $endpoint->file->path, limit: 2);
 
@@ -489,9 +532,7 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         foreach ($optional as $domain) {
             $imports[] = RequiresOptionalDomain::class;
             $imports[] = $domain;
-            $domainName = new Name(ClassNameText::shortName($domain));
-            $arguments = [new Arg(new ClassConstFetch($domainName, 'class'))];
-            $groups[] = new AttributeGroup([new Attribute(new Name('RequiresOptionalDomain'), $arguments)]);
+            $groups[] = self::optionalAttribute($domain);
         }
 
         sort($imports);

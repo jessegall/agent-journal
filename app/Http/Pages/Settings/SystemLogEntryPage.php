@@ -10,9 +10,11 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\SystemLogEntryPanelData;
 use App\Http\Layouts\Settings\SystemLogPageLayout;
+use App\Http\Requests\SettingSystemLogShowRequest;
 use App\Http\Requests\SystemLogEntryRequest;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Override;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildAddress('{entry}', 'settings.system-log.show')]
 #[PanelComponent('pages/settings/partials/SystemLogEntryPanel')]
 #[ChildScreen('entry', 'settings.system-log.show', 'core.pages.settings.system_log.entry_label', Icon::Activity, 10)]
+#[PageRequest(SettingSystemLogShowRequest::class)]
 final class SystemLogEntryPage extends SystemLogPageLayout
 {
     #[Hidden, FromContainer(SystemLogEntryRequest::class)]

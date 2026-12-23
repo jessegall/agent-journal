@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Http\Requests\ProfileChangeRequest;
-use Domain\Profiles\Http\Requests\ProfileRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,9 +20,9 @@ final readonly class UpdateProfileController
     /**
      * Changes the profile and goes back, or back with what was refused.
      */
-    public function __invoke(ProfileRequest $profile, ProfileChangeRequest $change): RedirectResponse
+    public function __invoke(ProfileChangeRequest $request): RedirectResponse
     {
-        $this->commands->dispatch(new UpdateProfileCommand($profile->recordId(), $change->changes()));
+        $this->commands->dispatch(new UpdateProfileCommand($request->recordId(), $request->changes()));
 
         return $this->responder->back();
     }

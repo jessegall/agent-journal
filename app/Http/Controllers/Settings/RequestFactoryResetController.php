@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Engine\Bus\CommandBus;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
-use App\Http\Requests\PasswordConfirmationRequest;
+use App\Http\Requests\SettingFactoryResetRequest;
 use App\Http\Responses\PageActionResponder;
 use App\Http\Support\SetupCode;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +23,7 @@ final readonly class RequestFactoryResetController
      * Requests that the host updater delete everything in the journal once the password was typed, and goes back to the page
      * with the code that lets this browser make the first account again.
      */
-    public function __invoke(PasswordConfirmationRequest $request): RedirectResponse
+    public function __invoke(SettingFactoryResetRequest $request): RedirectResponse
     {
         $this->commands->dispatch(new RequestFactoryResetCommand());
 

@@ -7,9 +7,11 @@ namespace Domain\Profiles\Http\Pages;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\Scoped;
 use App\Http\Scopes\RecordValue;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Core\Agents\Http\Layouts\AgentsPageLayout;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Profiles\Http\Requests\ProfileAgentsRequest;
 use Domain\Profiles\Http\Requests\ProfileRequest;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -22,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Route('/profiles/{profile}/agents', 'profiles.agents')]
 #[Scoped(Agent::class, 'forActorIds', new RecordValue(ProfileRequest::class, 'agentActorIds'))]
+#[PageRequest(ProfileAgentsRequest::class)]
 final class ProfileAgentsPage extends AgentsPageLayout
 {
     #[Hidden, FromContainer(ProfileRequest::class)]

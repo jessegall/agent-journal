@@ -36,12 +36,23 @@ final class EndpointSyntax
      */
     public static function attribute(Class_ $class, string $name): Option
     {
-        $attributes = array_merge([], ...array_column($class->attrGroups, 'attrs'));
+        return Option::fromValue(array_first(self::attributes($class, $name)));
+    }
 
-        return Option::fromValue(array_find(
+    /**
+     * The occurrences of an attribute on the class.
+     *
+     * @return list<Attribute>
+     */
+    public static function attributes(Class_ $class, string $name): array
+    {
+        $attributes = array_merge([], ...array_column($class->attrGroups, 'attrs'));
+        $matches = array_filter(
             $attributes,
             static fn (Attribute $attribute): bool => CodebaseTree::resolvedNameOf($attribute->name) === $name,
-        ));
+        );
+
+        return array_values($matches);
     }
 
     /**

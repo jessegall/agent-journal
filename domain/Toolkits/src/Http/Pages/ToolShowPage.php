@@ -8,9 +8,11 @@ use App\Engine\Options\Option;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Toolkits\Http\Layouts\ToolsPageLayout;
 use Domain\Toolkits\Http\Requests\ToolkitEntryRequest;
+use Domain\Toolkits\Http\Requests\ToolkitToolShowRequest;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -22,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/toolkits/tools/{entry}', 'toolkits.tools.show')]
+#[PageRequest(ToolkitToolShowRequest::class)]
 final class ToolShowPage extends ToolsPageLayout
 {
     use SelectsRecord;

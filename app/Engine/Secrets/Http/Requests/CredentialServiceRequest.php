@@ -11,7 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * One request to the credentials container: the secret to seal, or the reference to open or erase, with its owner.
  */
 #[Scoped]
-final class CredentialServiceRequest extends FormRequest
+class CredentialServiceRequest extends FormRequest
 {
     /**
      * The seal.
