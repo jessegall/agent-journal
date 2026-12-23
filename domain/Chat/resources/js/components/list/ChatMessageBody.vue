@@ -3,7 +3,7 @@ import RichText from "@components/text/RichText.vue";
 import TextBlocks from "@components/reader/TextBlocks.vue";
 import type { ChatEntryData, ChatReplyData } from "@generated/types/chat";
 import MessageReplyLine from "../conversation/MessageReplyLine.vue";
-import WrittenText from "../display/WrittenText.vue";
+import WrittenMessage from "../display/WrittenMessage.vue";
 import MessageFiles from "./MessageFiles.vue";
 
 /** The reply, files and words in a chat message. */
@@ -33,9 +33,7 @@ defineProps<{
     <div class="contents" data-message-text>
         <slot name="text">
             <template v-if="isWritten">
-                <p v-if="text" class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
-                    <WrittenText :text="text" />
-                </p>
+                <WrittenMessage v-if="text" :text="text" />
             </template>
             <template v-else-if="blocks?.length"><TextBlocks :blocks="blocks" /></template>
             <template v-else-if="html !== undefined"><RichText class="text-body" :html="html" /></template>

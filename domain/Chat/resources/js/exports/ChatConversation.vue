@@ -375,14 +375,23 @@ function replyTo(entry: ChatEntryData): void {
     replyingTo.value = {
         id: entry.id,
         authorName: entry.author.name,
-        text: entry.text.slice(0, REPLY_TEXT_LENGTH),
+        text: readableTextOf(entry).replace(/\s+/g, " ").slice(0, REPLY_TEXT_LENGTH),
         isByViewer: entry.isByViewer,
     };
     void nextTick(() => composer.value?.focus());
 }
 
 function quote(entry: ChatEntryData): void {
-    addQuote(entry.text);
+    addQuote(readableTextOf(entry));
+}
+
+/** The words of the message as the page shows them, without the marks of markdown; the viewer's own stay as typed. */
+function readableTextOf(entry: ChatEntryData): string {
+    if (entry.isByViewer) return entry.text;
+
+    const shown = document.querySelector<HTMLElement>(`#message-${entry.id} [data-message-text]`);
+
+    return shown?.innerText.trim() || entry.text;
 }
 
 function quoteWords(messageId: string, words: string): void {
