@@ -7,6 +7,7 @@ namespace Domain\Memory\States;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
@@ -94,6 +95,7 @@ final class WeighMemoriesState extends ActorState
      * @param  MemoriesWeighed  $event
      * @return list<never>
      */
+    #[ForActor('actorId')]
     public function onMemoriesWeighed(MemoriesWeighed $event): array
     {
         if ($event->actorId === $this->actorId) {

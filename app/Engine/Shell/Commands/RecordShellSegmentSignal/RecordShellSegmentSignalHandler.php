@@ -43,6 +43,8 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
 
         $this->segments->stop($command->segmentId, $data->at, $data->exitCode);
 
-        yield new ShellSegmentStopped($command->segmentId, $data->exitCode);
+        $actorId = $this->segments->actorOf($command->segmentId);
+
+        yield new ShellSegmentStopped($command->segmentId, $data->exitCode, $actorId);
     }
 }

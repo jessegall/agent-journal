@@ -36,6 +36,11 @@ final class CreateMessageTest extends EngineTestCase
         $this->assertSame([1, 2], [$first->number, $second->number]);
         $this->assertSame($writer->actorId(), $second->actorId);
         $this->assertRaised(MessageCreated::class, fn (MessageCreated $event) => $event->number === 2);
+
+        $this->assertRaised(
+            MessageCreated::class,
+            static fn (MessageCreated $event): bool => $event->memberActorIds === [$writer->actorId()],
+        );
     }
 
     public function test_the_journal_writes_once_under_a_key_in_an_inbox_it_is_no_member_of(): void

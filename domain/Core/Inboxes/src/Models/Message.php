@@ -181,22 +181,22 @@ final class Message extends ChildModel implements ApiRecordProvider
         $message->fillFromData($data);
 
         foreach ($writtenAt as $moment) {
-            $message->created_at = $moment;
+            $message->created_at = Carbon::instance($moment);
         }
 
         $message->save();
 
         $writerId = $actor->actorId();
         $repliesToMessageId = $repliesTo->map(self::idOf(...));
-        $originalBody = new Some($message->body);
 
         $message->raise(new MessageCreated(
             $inbox->id,
             $message->id,
             $message->number,
             $writerId,
+            $inbox->memberActorIds(),
             $repliesToMessageId,
-            $originalBody,
+            new Some($message->body),
         ));
 
         return $message;
@@ -219,7 +219,9 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         $this->save();
 
-        $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id));
+        $memberActorIds = $this->root->memberActorIds();
+
+        $this->raise(new MessageUpdated($this->inbox_id, $this->id, $this->actor_id, $memberActorIds));
     }
 
     /**
@@ -267,8 +269,11 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         $inboxId = $this->inbox_id;
         $messageId = $this->id;
+        $memberActorIds = $this->root->memberActorIds();
 
-        Upload::deleteFilesOnceUnused($this->uploads()->pluck('stored_path')->all());
+        $storedPaths = $this->uploads()->pluck('stored_path')->map(strval(...))->values()->all();
+
+        Upload::deleteFilesOnceUnused($storedPaths);
 
         $deleted = (bool) parent::delete();
 
@@ -276,7 +281,7 @@ final class Message extends ChildModel implements ApiRecordProvider
             $replied->touch();
         }
 
-        $this->raise(new MessageDeleted($inboxId, $messageId));
+        $this->raise(new MessageDeleted($inboxId, $messageId, $memberActorIds));
 
         return $deleted;
     }
@@ -360,7 +365,15 @@ final class Message extends ChildModel implements ApiRecordProvider
             $this->receiptOf($actor)->acknowledge();
         }
 
-        $this->raise(new MessageReactionAdded($this->inbox_id, $this->id, $actor->actorId(), $data->reaction));
+        $event = new MessageReactionAdded(
+            $this->inbox_id,
+            $this->id,
+            $actor->actorId(),
+            $data->reaction,
+            $this->actor_id,
+        );
+
+        $this->raise($event);
     }
 
     /**
@@ -618,6 +631,30 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
+     * Limits the quoted messages to those the actor wrote.
+     *
+     * @param  Builder<self>  $quoted
+     * @param  Actor  $actor
+     * @return Builder<self>
+     */
+    private static function writtenBy(Builder $quoted, Actor $actor): Builder
+    {
+        return $quoted->forActor($actor);
+    }
+
+    /**
+     * Keeps the replies to the actor that request one back.
+     *
+     * @param  Builder<self>  $replies
+     * @param  Actor  $actor
+     * @return Builder<self>
+     */
+    private static function repliesRequestedFrom(Builder $replies, Actor $actor): Builder
+    {
+        return $replies->requestingReplyFrom($actor);
+    }
+
+    /**
      * Keeps the replies others than the viewer wrote.
      *
      * @param  Builder<self>  $replies
@@ -761,11 +798,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function addressedTo(Builder $query, Actor $actor): void
     {
         $targets = self::replyTargetsOf(?, $actor);
-        $written = static fn (Builder $quoted): Builder => $quoted->forActor($actor);
-
-        $requesting = static fn (Builder $message): Builder => $message
-            ->where('requests_answer', true)
-            ->whereHas('repliesToMessage', $written);
+        $requesting = self::repliesRequestedFrom(?, $actor);
 
         $query->where(
             static fn (Builder $message): Builder => $message
@@ -773,6 +806,18 @@ final class Message extends ChildModel implements ApiRecordProvider
                 ->orWhereHas('repliesToMessage', $targets)
                 ->orWhere($requesting),
         );
+    }
+
+    /**
+     * Limits the messages to the replies to the actor that request one back.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function requestingReplyFrom(Builder $query, Actor $actor): void
+    {
+        $query->where('requests_answer', true)->whereHas('repliesToMessage', self::writtenBy(?, $actor));
     }
 
     /**

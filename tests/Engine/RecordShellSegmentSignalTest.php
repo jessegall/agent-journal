@@ -56,7 +56,8 @@ final class RecordShellSegmentSignalTest extends EngineTestCase
 
         $this->assertRaised(
             ShellSegmentStopped::class,
-            static fn (ShellSegmentStopped $event): bool => $event->exitCode === 1,
+            static fn (ShellSegmentStopped $event): bool => $event->exitCode === 1
+                && $event->actorId->get() === $actorId,
         );
     }
 }

@@ -227,6 +227,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     public function delete(): bool
     {
         $inboxId = $this->id;
+        $memberActorIds = $this->memberActorIds();
         $paths = $this->uploads()->pluck('stored_path')->all();
         $storedPaths = array_map(strval(...), array_values($paths));
 
@@ -234,7 +235,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
 
         $deleted = (bool) parent::delete();
 
-        $this->raise(new InboxDeleted($inboxId));
+        $this->raise(new InboxDeleted($inboxId, $memberActorIds));
 
         return $deleted;
     }

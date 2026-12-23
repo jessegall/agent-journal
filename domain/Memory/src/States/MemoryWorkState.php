@@ -8,6 +8,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
@@ -78,6 +79,7 @@ final class MemoryWorkState extends ActorState
      * @param  MemoryCreated  $event
      * @return list<never>
      */
+    #[ForActor('actorId')]
     public function onMemoryCreated(MemoryCreated $event): array
     {
         return $this->startCountAgainFor($event->actorId);
@@ -89,6 +91,7 @@ final class MemoryWorkState extends ActorState
      * @param  MemoriesWeighed  $event
      * @return list<never>
      */
+    #[ForActor('actorId')]
     public function onMemoriesWeighed(MemoriesWeighed $event): array
     {
         return $this->startCountAgainFor($event->actorId);

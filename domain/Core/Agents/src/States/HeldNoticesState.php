@@ -14,6 +14,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
@@ -200,6 +201,7 @@ final class HeldNoticesState extends ActorState
      * @param  MessageDeleted  $event
      * @return list<never>
      */
+    #[ForActor('memberActorIds')]
     public function onMessageDeleted(MessageDeleted $event): array
     {
         $this->forgetMessage($event->messageId);
@@ -213,6 +215,7 @@ final class HeldNoticesState extends ActorState
      * @param  AgentNoticeWithdrawn  $event
      * @return list<never>
      */
+    #[ForActor('actorId')]
     public function onAgentNoticeWithdrawn(AgentNoticeWithdrawn $event): array
     {
         if ($event->actorId === $this->actorId) {

@@ -16,6 +16,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Settings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -303,6 +304,54 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->listen(HookType::ToolFinished, ToolType::Shell);
 
         $this->assertNotContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 1));
+    }
+
+    public function test_a_message_the_agent_took_in_a_turn_elsewhere_is_owed_until_that_turn_ends(): void
+    {
+        $messageId = $this->write();
+
+        $this->read($messageId);
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+
+        $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_message_the_agent_has_not_taken_is_still_owed_after_its_turn(): void
+    {
+        $this->write();
+        $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_message_read_before_its_debt_was_noted_counts_as_taken(): void
+    {
+        $messageId = $this->write();
+
+        ActorFrame::query()->forActor($this->agent->actorId())->forTypes(['agents.reply_to_message'])->delete();
+        $this->read($messageId);
+
+        $values = ['inboxId' => $this->inboxId, 'messageId' => $messageId];
+        $state = $this->app->make(StateBuilder::class)
+            ->build(ReplyToMessageState::class, $values, $this->agent->actorId());
+
+        $state->onEnter();
+
+        $this->assertFalse($state->awaitsTurnIn($this->inboxId));
+    }
+
+    /**
+     * Records that the agent read the message.
+     */
+    private function read(string $messageId): void
+    {
+        $command = new ReadMessagesCommand([$this->inboxId], [$messageId => 1]);
+
+        $this->asActor($this->agent, fn (): mixed => $this->dispatch($command));
     }
 
     /**

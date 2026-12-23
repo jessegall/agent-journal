@@ -22,7 +22,7 @@ final class DismissSubagentTest extends EngineTestCase
     {
         Queue::fake();
 
-        [, $child, $inboxId] = $this->assignedFamily();
+        [$parent, $child, $inboxId] = $this->assignedFamily();
         $this->asActor($child, fn (): string => $this->write($inboxId, 'The routes are ready.'));
         $this->recordEvents();
 
@@ -31,6 +31,12 @@ final class DismissSubagentTest extends EngineTestCase
         $this->assertTrue($this->dispatch($command)->isDismissed);
         $this->assertTrue($this->dispatch($command)->isDismissed);
         $this->assertRaisedTimes(SubagentDismissed::class, 1);
+
+        $this->assertRaised(
+            SubagentDismissed::class,
+            static fn (SubagentDismissed $event): bool => $event->parentActorId->get() === $parent->actorId(),
+        );
+
         $progress = $this->domain(AgentsApi::class)->subagentProgressOf([$child->id]);
         $this->assertSame('The routes are ready.', $progress[$child->id]->result->get());
     }

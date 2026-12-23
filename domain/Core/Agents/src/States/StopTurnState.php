@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
@@ -160,6 +161,7 @@ final class StopTurnState extends ActorState
      * @param  DriverRunEnded  $event
      * @return list<never>
      */
+    #[ForActor('actorId')]
     public function onDriverRunEnded(DriverRunEnded $event): array
     {
         if ($event->runId === $this->runId) {

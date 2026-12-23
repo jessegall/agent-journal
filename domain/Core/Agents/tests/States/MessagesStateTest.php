@@ -11,8 +11,12 @@ use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
+use Closure;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -42,6 +46,7 @@ use Illuminate\Queue\QueueManager;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Override;
 use RuntimeException;
 use Tests\Support\Attributes\StateTest;
@@ -127,6 +132,40 @@ final class MessagesStateTest extends EngineTestCase
         $this->write($inboxId);
 
         $this->assertSame([], $tables);
+    }
+
+    public function test_with_200_idle_agents_a_message_and_a_reaction_reach_only_the_agent_they_are_for(): void
+    {
+        $this->seedIdleAgents(200);
+
+        $agentId = $this->agent->actorId();
+        $reachedByMessage = $this->stacksReachedBy(fn (): string => $this->write($this->inboxId));
+        $messageId = $this->asActor($this->agent, fn (): string => $this->write($this->inboxId));
+
+        $reachedByReaction = $this->stacksReachedBy(
+            fn (): mixed => $this->inboxes()->addReaction($this->inboxId, $messageId, Reaction::ThumbsUp),
+        );
+
+        $this->assertSame([$agentId], $reachedByMessage);
+        $this->assertSame([$agentId], $reachedByReaction);
+    }
+
+    public function test_an_agent_that_stopped_still_gets_the_message_that_starts_it_again(): void
+    {
+        $run = $this->dispatch(
+            new CreateDriverRunCommand(
+                $this->agent->actorId(),
+                $this->inboxId,
+                DriverRun::hashOf('token'),
+                StreamJsonDriver::class,
+            ),
+        );
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+        $this->write($this->inboxId);
+
+        $this->assertStackHolds('agents.reply_to_message');
+        Queue::assertPushed(ReplyToMessage::class, 1);
     }
 
     public function test_an_agents_question_and_its_answer_start_a_turn_and_an_answer_to_the_answer_none(): void
@@ -571,6 +610,53 @@ final class MessagesStateTest extends EngineTestCase
     private function inboxes(): InboxesApi
     {
         return $this->domain(InboxesApi::class);
+    }
+
+    /**
+     * Gives that many made-up agents that stopped long ago the state that takes in messages.
+     */
+    private function seedIdleAgents(int $count): void
+    {
+        $frames = array_map(static fn (int $number): array => [
+            'id' => strtolower((string) Str::ulid()),
+            'actor_id' => "idle-{$number}",
+            'depth' => 0,
+            'type' => 'agents.messages',
+            'data' => '[]',
+        ], range(1, $count));
+
+        ActorFrame::query()->insert($frames);
+    }
+
+    /**
+     * The actors whose stacks the work locks, one for each command on a stack.
+     *
+     * @param  Closure(): mixed  $work
+     * @return list<string>
+     */
+    private function stacksReachedBy(Closure $work): array
+    {
+        $actorIds = [];
+
+        DB::listen(static function (QueryExecuted $query) use (&$actorIds): void {
+            $name = (string) array_first($query->bindings);
+
+            if (str_starts_with($name, 'actor-stack:')) {
+                $actorIds[] = Str::after($name, 'actor-stack:');
+            }
+        });
+
+        $work();
+
+        return $actorIds;
+    }
+
+    /**
+     * Fails unless the agent's stack holds a state of the type.
+     */
+    private function assertStackHolds(string $type): void
+    {
+        $this->assertTrue(ActorFrame::query()->forActor($this->agent->actorId())->forTypes([$type])->exists());
     }
 
     /**

@@ -130,6 +130,7 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
      * @param  TaskUpdated  $event
      * @return list<never>
      */
+    #[ForActor('holderId')]
     public function onTaskUpdated(TaskUpdated $event): array
     {
         if ($event->status->isNot(TaskStatus::Started)) {
@@ -145,6 +146,7 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
      * @param  TaskHolderChanged  $event
      * @return list<never>
      */
+    #[ForActor('previousHolderId')]
     public function onTaskHolderChanged(TaskHolderChanged $event): array
     {
         $this->forget($event->taskId);
@@ -158,6 +160,7 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
      * @param  TaskDeleted  $event
      * @return list<never>
      */
+    #[ForActor('holderId')]
     public function onTaskDeleted(TaskDeleted $event): array
     {
         $this->forget($event->taskId);

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\States;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Behaviours\ToolUseCountdown;
@@ -16,19 +18,22 @@ use App\Engine\States\Concerns\CountsToolUses;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\ToolUseCounter;
 use App\Engine\States\Enums\HookType;
+use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\MessageFilters;
 use Generator;
 use Override;
 
 /**
- * The answer an agent owes to one message, until the agent answers it or reacts to it, or the message or the agent's
- * place in its inbox is gone. A user's message that comes while the agent works has to be answered within a few tool
- * uses and before the agent stops: until then its tools and its stop are refused.
+ * The answer an agent owes to one message, until it answers or reacts, or the message or its place in the inbox is gone.
+ * One to a user's message that comes while it works refuses its tools after a few uses, and its stop; any other ends
+ * with the turn in which the agent took the message.
  */
 #[State(Actor::class, 'agents.reply_to_message', uniqueBy: new Some(['inboxId', 'messageId']))]
 final class ReplyToMessageState extends ActorState implements ReplyOwingState, ToolUseCounter
@@ -90,7 +95,11 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
      */
     public bool $isCovered = false;
 
-    public function __construct(private readonly Settings $settings) {}
+    public function __construct(
+        private readonly Settings $settings,
+        private readonly InboxesApi $inboxes,
+        private readonly ActorResolver $actors,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -122,6 +131,21 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     public function isCounting(): bool
     {
         return $this->isUrgent && $this->isTaken && ! $this->isDone && ! $this->isCovered;
+    }
+
+    // ----------[ Lifecycle ]----------
+
+    /**
+     * Sees whether the agent took the message before this debt was noted, as that is reported only once.
+     *
+     * @return list<never>
+     */
+    #[Override]
+    public function onEnter(): array
+    {
+        $this->isTaken = $this->hasTakenMessage();
+
+        return [];
     }
 
     // ----------[ Hooks ]----------
@@ -175,9 +199,10 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
 
     /**
      * Keeps the agent working while a user's message it got during its turn has no answer; of several only the newest.
+     * Any other debt lasts until the end of the turn in which the agent took the message, answered or not.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, StateResponse>
+     * @return Generator<mixed, StateResponse|OnDelivery>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -187,6 +212,10 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
                 'number' => $this->number,
                 'message' => $this->messageId,
             ]));
+        }
+
+        if (! $this->isUrgent && ! $this->isCovered) {
+            yield new OnDelivery($this->endWithTurn(...));
         }
     }
 
@@ -198,6 +227,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
      * @param  MessageCreated  $event
      * @return list<never>
      */
+    #[ForActor('memberActorIds')]
     public function onMessageCreated(MessageCreated $event): array
     {
         $isLaterMessage = $event->inboxId === $this->inboxId && $event->messageId > $this->messageId;
@@ -221,6 +251,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
      * @param  MessageReactionAdded  $event
      * @return list<never>
      */
+    #[ForActor('actorId')]
     public function onMessageReactionAdded(MessageReactionAdded $event): array
     {
         if (
@@ -240,6 +271,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
      * @param  MessageDeleted  $event
      * @return list<never>
      */
+    #[ForActor('memberActorIds')]
     public function onMessageDeleted(MessageDeleted $event): array
     {
         if ($event->messageId === $this->messageId) {
@@ -250,6 +282,33 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Ends the debt of a message the agent took, as its turn is over.
+     *
+     * @return list<never>
+     */
+    private function endWithTurn(): array
+    {
+        $this->isDone = $this->hasTakenMessage();
+
+        return [];
+    }
+
+    /**
+     * Whether the agent took the message, also when it read it before this debt was noted.
+     */
+    private function hasTakenMessage(): bool
+    {
+        if ($this->isTaken) {
+            return true;
+        }
+
+        $reader = $this->actors->actorOf($this->actorId);
+        $filters = MessageFilters::inInbox($this->inboxId)->unreadBy($reader)->only($this->messageId);
+
+        return $this->inboxes->messageHeaders($filters)->isEmpty();
+    }
 
     /**
      * Leaves the debt open until the agent was told that its answer to a later message covered this one.
