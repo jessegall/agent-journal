@@ -29,6 +29,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessorUse;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessorTimeCache;
 use App\Engine\Shell\ProcessStartOptions;
@@ -43,6 +44,7 @@ use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Override;
@@ -217,6 +219,27 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->assertNotSame(ProcessStatus::Running, Process::query()->findOrFail($lost->id)->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live->id)->status);
+    }
+
+    public function test_a_process_that_waited_long_stays_while_its_start_is_on_its_way_to_the_terminal(): void
+    {
+        Queue::fake([StartProcess::class]);
+
+        $run = $this->startedChat(self::TOKEN);
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+
+        $data = CreateBackgroundProcessData::new('tests', 'npm test');
+        $process = $this->asActor($run->actorId, fn (): mixed => $this->dispatch(
+            new CreateBackgroundProcessCommand($data),
+        ));
+
+        // Its row is as old as that of one that waited in the line, and says it runs before the terminal has its start.
+        $this->travel(1)->minutes();
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+            ->post(route('terminals.processes'))
+            ->assertSuccessful();
+
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status);
     }
 
     public function test_what_the_waiter_says_lives_is_seen_running_until_it_no_longer_says_so(): void

@@ -19,6 +19,7 @@ use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 
 /**
  * Ends the running processes of a terminal agent of which its waiter has nothing left, as their end never reached the
@@ -83,7 +84,9 @@ final readonly class LostProcesses
             $before = now()->subSeconds(self::SECONDS_TO_START);
 
             foreach (Process::query()->runningUnseenBy($run->id, $seen, $before)->get() as $process) {
-                $this->end($process->id);
+                if ($this->isGivenBefore($process, $before)) {
+                    $this->end($process->id);
+                }
             }
         }
 
@@ -124,6 +127,18 @@ final readonly class LostProcesses
         return Option::fromValue($request->headers->get($name))
             ->filter(str_starts_with(?, 'ids='))
             ->map(static fn (string $header): array => array_values(array_filter(explode(',', substr($header, 4)))));
+    }
+
+    /**
+     * Whether the terminal had the start of the process before the moment. One that just left the line is running
+     * already, while its start is still on its way.
+     */
+    private function isGivenBefore(Process $process, Carbon $before): bool
+    {
+        return $process->started_at->isDefined() || $this->segments->segment($process->id)
+            ->filter(static fn (ShellSegmentTime $time): bool => $time->startedAt->isDefined())
+            ->filterNot(static fn (ShellSegmentTime $time): bool => $time->isRunningSince($before))
+            ->isDefined();
     }
 
     /**
