@@ -27,7 +27,7 @@ use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Data\UpdateAutomationData;
 use Domain\Automation\Enums\AutomationStatus;
-use Domain\Automation\Enums\MissedTimes;
+use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Events\AutomationCreated;
 use Domain\Automation\Events\AutomationDeleted;
 use Domain\Automation\Events\AutomationEvent;
@@ -204,7 +204,13 @@ final class Automation extends RootModel
         }
 
         $this->skipTimesBefore($occurrence->scheduledAt);
-        $this->waitForTimeAfter($occurrence->scheduledAt, $nextStart);
+
+        $this->clearTimes();
+
+        foreach ($this->timetable()->firstAfter($occurrence->scheduledAt) as $next) {
+            $this->slot_at = $next;
+            $this->next_at = $next->isFuture() ? $next : $nextStart;
+        }
 
         $this->save();
 
@@ -301,7 +307,7 @@ final class Automation extends RootModel
     public function pickedTime(int $mostMissed): OccurrenceData
     {
         $came = $this->timesThatCame();
-        $kept = $this->trigger->repeat->missedTimes->is(MissedTimes::OnlyLast) ? 1 : $mostMissed;
+        $kept = $this->trigger->repeat->missedTimes->is(CatchUp::OnlyLast) ? 1 : $mostMissed;
         $time = Option::fromArraysValue($came, max(0, count($came) - $kept))->getOrElse($this->slot());
 
         return OccurrenceData::ofTime($time, $this->version);
@@ -353,19 +359,6 @@ final class Automation extends RootModel
         $this->status = AutomationStatus::On;
         $this->slot_at = $next;
         $this->next_at = $next;
-    }
-
-    /**
-     * Waits for the first time after the one that runs now; a time that was missed too waits until it may start.
-     */
-    private function waitForTimeAfter(CarbonImmutable $time, CarbonImmutable $nextStart): void
-    {
-        $this->clearTimes();
-
-        foreach ($this->timetable()->firstAfter($time) as $next) {
-            $this->slot_at = $next;
-            $this->next_at = $next->isFuture() ? $next : $nextStart;
-        }
     }
 
     /**

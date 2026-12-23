@@ -10,7 +10,7 @@ use Carbon\CarbonImmutable;
 /**
  * How fast an automation catches up with the times it missed, as the settings say.
  */
-final readonly class MissedTimeLimits
+final readonly class CatchUpPacer
 {
     /**
      * The setting with the minutes between two missed times of one automation.

@@ -34,8 +34,6 @@ trait PicksOccurrences
     {
         $nextStart = CarbonImmutable::now()->addMinute();
 
-        return $this->seedAsCommand(
-            fn (): Option => $this->stored($automationId)->admit($occurrence, $nextStart),
-        );
+        return $this->seedAsCommand(fn (): Option => $this->stored($automationId)->admit($occurrence, $nextStart));
     }
 }

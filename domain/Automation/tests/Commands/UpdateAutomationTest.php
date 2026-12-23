@@ -10,8 +10,8 @@ use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Data\UpdateAutomationData;
 use Domain\Automation\Enums\AutomationStatus;
-use Domain\Automation\Enums\MissedTimes;
-use Domain\Automation\Enums\RepeatKind;
+use Domain\Automation\Enums\CatchUp;
+use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationUpdated;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -83,7 +83,7 @@ final class UpdateAutomationTest extends EngineTestCase
     {
         $this->actor();
 
-        $repeat = new RepeatData(RepeatKind::Hours, hours: 2, missedTimes: MissedTimes::EveryOne);
+        $repeat = new RepeatData(RepeatType::Hours, hours: 2, missedTimes: CatchUp::EveryOne);
         $automation = $this->automationAt('2027-02-01T10:00', repeat: $repeat);
 
         $this->travelTo('2027-02-01T17:00:00+01:00');
@@ -99,7 +99,7 @@ final class UpdateAutomationTest extends EngineTestCase
     {
         $this->actor();
 
-        $repeat = new RepeatData(RepeatKind::Hours, hours: 2, missedTimes: MissedTimes::EveryOne);
+        $repeat = new RepeatData(RepeatType::Hours, hours: 2, missedTimes: CatchUp::EveryOne);
         $automation = $this->automationAt('2027-02-01T10:00', repeat: $repeat);
 
         $this->travelTo('2027-02-01T17:00:00+01:00');

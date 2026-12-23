@@ -121,6 +121,7 @@ final class AutomationRun extends RootModel
         $run = new self();
 
         $run->setAutomation($automation);
+
         $run->fillFromData($skipped);
 
         $run->occurrence = "skipped:{$automation->version}:{$skipped->scheduledAt->toIso8601ZuluString()}";

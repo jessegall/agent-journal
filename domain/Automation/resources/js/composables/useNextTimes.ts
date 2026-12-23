@@ -19,16 +19,16 @@ export function useNextTimes(trigger: () => TimeTriggerData) {
     let newest = 0;
 
     async function read(): Promise<void> {
-        const asked = ++newest;
+        const requestNumber = ++newest;
 
         request.cancel();
 
-        const answer = await request
+        const output = await request
             .transform(() => trigger())
             .post(nextTimesRoute().url)
             .catch(() => null);
 
-        if (asked === newest) times.value = answer?.times ?? null;
+        if (requestNumber === newest) times.value = output?.times ?? null;
     }
 
     function readSoon(): void {

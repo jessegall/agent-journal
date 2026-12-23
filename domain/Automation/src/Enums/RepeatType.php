@@ -9,7 +9,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 /**
  * How a time comes back: not at all, on days at the same time on the clock, or every so many hours.
  */
-enum RepeatKind: string
+enum RepeatType: string
 {
     use ComparesSelf;
 

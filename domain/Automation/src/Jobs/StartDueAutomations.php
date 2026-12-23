@@ -10,7 +10,7 @@ use App\Engine\Domains\Attributes\RunEvery;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
-use Domain\Automation\Support\MissedTimeLimits;
+use Domain\Automation\Support\CatchUpPacer;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -34,9 +34,9 @@ final class StartDueAutomations implements BusMessage, ShouldQueue
     /**
      * Starts one round, the earliest first. One that cannot start holds up none of the others.
      */
-    public function handle(CommandBus $commands, Dispatcher $jobs, MissedTimeLimits $limits): void
+    public function handle(CommandBus $commands, Dispatcher $jobs, CatchUpPacer $pacer): void
     {
-        $most = $limits->most();
+        $most = $pacer->most();
 
         foreach (Automation::query()->due(now())->oldest('next_at')->limit(self::MOST)->get() as $automation) {
             $command = new RunAutomationCommand($automation->id, $automation->pickedTime($most));

@@ -7,11 +7,11 @@ import Select from "@components/form/Select.vue";
 import UnitInput from "@components/form/UnitInput.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { translate } from "@shared/translate";
-import type { MissedTimes, RepeatData, RepeatKind } from "@generated/types/automation";
+import type { CatchUp, RepeatData, RepeatType } from "@generated/types/automation";
 import NextTimes from "../components/form/NextTimes.vue";
 
 /**
- * How the time of an automation comes back: the kind of repeat with what that kind needs, its last day, what happens
+ * How the time of an automation comes back: the type of repeat with what that type needs, its last day, what happens
  * with missed times, and the next three times as the server works them out. A time that comes once shows only the
  * choice.
  */
@@ -28,16 +28,16 @@ const repeat = defineModel<RepeatData>({ required: true });
 
 const LAST_DAY_OF_EVERY_MONTH = 28;
 
-const KINDS: { value: RepeatKind; label: string }[] = [
-    { value: "once", label: translate("automation.frontend.repeat.kind.once") },
-    { value: "every_day", label: translate("automation.frontend.repeat.kind.every_day") },
-    { value: "weekdays", label: translate("automation.frontend.repeat.kind.weekdays") },
-    { value: "chosen_days", label: translate("automation.frontend.repeat.kind.chosen_days") },
-    { value: "every_month", label: translate("automation.frontend.repeat.kind.every_month") },
-    { value: "hours", label: translate("automation.frontend.repeat.kind.hours") },
+const TYPES: { value: RepeatType; label: string }[] = [
+    { value: "once", label: translate("automation.frontend.repeat.type.once") },
+    { value: "every_day", label: translate("automation.frontend.repeat.type.every_day") },
+    { value: "weekdays", label: translate("automation.frontend.repeat.type.weekdays") },
+    { value: "chosen_days", label: translate("automation.frontend.repeat.type.chosen_days") },
+    { value: "every_month", label: translate("automation.frontend.repeat.type.every_month") },
+    { value: "hours", label: translate("automation.frontend.repeat.type.hours") },
 ];
 
-const MISSED_TIMES: { value: MissedTimes; label: string }[] = [
+const MISSED_TIMES: { value: CatchUp; label: string }[] = [
     { value: "only-last", label: translate("automation.frontend.repeat.missed_times_only_last") },
     { value: "every-one", label: translate("automation.frontend.repeat.missed_times_every_one") },
 ];
@@ -52,9 +52,9 @@ const trigger = computed(() => ({
     repeat: repeat.value,
 }));
 
-const kind = computed({
-    get: () => repeat.value.kind,
-    set: (chosen: RepeatKind) => change({ kind: chosen }),
+const type = computed({
+    get: () => repeat.value.type,
+    set: (chosen: RepeatType) => change({ type: chosen }),
 });
 
 const hours = computed({
@@ -74,13 +74,13 @@ const until = computed({
 
 const missedTimes = computed({
     get: () => repeat.value.missedTimes,
-    set: (chosen: MissedTimes) => change({ missedTimes: chosen }),
+    set: (chosen: CatchUp) => change({ missedTimes: chosen }),
 });
 
 const monthHint = computed(() => {
     const day = Number(props.localTime.slice(8, 10));
 
-    if (kind.value !== "every_month" || day <= LAST_DAY_OF_EVERY_MONTH) return null;
+    if (type.value !== "every_month" || day <= LAST_DAY_OF_EVERY_MONTH) return null;
 
     return translate("automation.frontend.repeat.month_hint", { day });
 });
@@ -95,7 +95,6 @@ function errorOf(field: keyof RepeatData): string | undefined {
     return props.errors?.[`trigger.repeat.${field}`];
 }
 
-/** The short name of a day of the week, from 1 for Monday, in the viewer's language. */
 function weekdayName(day: number): string {
     const inFirstWeek = new Date(Date.UTC(2024, 0, day));
 
@@ -109,11 +108,11 @@ function weekdayName(day: number): string {
             v-slot="{ id, describedBy }"
             :label="translate('automation.frontend.repeat.label')"
             :hint="monthHint"
-            :error="errorOf('kind')"
+            :error="errorOf('type')"
         >
-            <Select :id="id" v-model="kind" :options="KINDS" :aria-describedby="describedBy" data-repeat-kind />
+            <Select :id="id" v-model="type" :options="TYPES" :aria-describedby="describedBy" data-repeat-type />
         </Field>
-        <template v-if="kind === 'chosen_days'">
+        <template v-if="type === 'chosen_days'">
             <ChoiceField
                 v-model="days"
                 :label="translate('automation.frontend.repeat.days')"
@@ -122,7 +121,7 @@ function weekdayName(day: number): string {
                 data-repeat-days
             />
         </template>
-        <template v-if="kind === 'hours'">
+        <template v-if="type === 'hours'">
             <Field
                 v-slot="{ id, describedBy, invalid }"
                 :label="translate('automation.frontend.repeat.hours')"
@@ -142,7 +141,7 @@ function weekdayName(day: number): string {
                 />
             </Field>
         </template>
-        <template v-if="kind !== 'once'">
+        <template v-if="type !== 'once'">
             <Field
                 v-slot="{ id, describedBy, invalid }"
                 :label="translate('automation.frontend.repeat.until')"

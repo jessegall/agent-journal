@@ -9,7 +9,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 /**
  * Which of the times that passed while the journal could not run them still run.
  */
-enum MissedTimes: string
+enum CatchUp: string
 {
     use ComparesSelf;
 

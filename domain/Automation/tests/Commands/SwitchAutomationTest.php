@@ -8,8 +8,8 @@ use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Enums\AutomationStatus;
-use Domain\Automation\Enums\MissedTimes;
-use Domain\Automation\Enums\RepeatKind;
+use Domain\Automation\Enums\CatchUp;
+use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationSwitched;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -52,6 +52,7 @@ final class SwitchAutomationTest extends EngineTestCase
         $automation = $this->automationAt('2027-02-01T10:30');
 
         $this->switchTo(false, $automation->id, 1);
+
         $this->travel(2)->hours();
 
         try {
@@ -81,10 +82,11 @@ final class SwitchAutomationTest extends EngineTestCase
     {
         $this->actor();
 
-        $repeat = new RepeatData(RepeatKind::Hours, hours: 2, missedTimes: MissedTimes::EveryOne);
+        $repeat = new RepeatData(RepeatType::Hours, hours: 2, missedTimes: CatchUp::EveryOne);
         $automation = $this->automationAt('2027-02-01T10:00', repeat: $repeat);
 
         $this->switchTo(false, $automation->id, 1);
+
         $this->travelTo('2027-02-01T17:00:00+01:00');
 
         $on = $this->switchTo(true, $automation->id, 2);
@@ -97,10 +99,11 @@ final class SwitchAutomationTest extends EngineTestCase
     {
         $this->actor();
 
-        $repeat = new RepeatData(RepeatKind::Hours, hours: 2, missedTimes: MissedTimes::EveryOne);
+        $repeat = new RepeatData(RepeatType::Hours, hours: 2, missedTimes: CatchUp::EveryOne);
         $automation = $this->automationAt('2027-02-01T10:00', repeat: $repeat);
 
         $this->travelTo('2027-02-01T17:00:00+01:00');
+
         $this->switchTo(false, $automation->id, 1);
 
         $skipped = AutomationRun::query()->sole();

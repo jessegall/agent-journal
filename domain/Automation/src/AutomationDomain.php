@@ -20,7 +20,7 @@ use Domain\Automation\Http\AutomationCommandGuard;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
-use Domain\Automation\Support\MissedTimeLimits;
+use Domain\Automation\Support\CatchUpPacer;
 use Override;
 
 /**
@@ -85,14 +85,14 @@ final readonly class AutomationDomain implements Domain
     {
         return [
             SettingDeclaration::number(
-                MissedTimeLimits::MINUTES_BETWEEN,
+                CatchUpPacer::MINUTES_BETWEEN,
                 __('automation.settings.minutes_between.label'),
                 __('automation.settings.minutes_between.description'),
                 1,
                 __('automation.settings.minutes_between.unit'),
             ),
             SettingDeclaration::number(
-                MissedTimeLimits::MOST,
+                CatchUpPacer::MOST,
                 __('automation.settings.most_missed.label'),
                 __('automation.settings.most_missed.description'),
                 50,

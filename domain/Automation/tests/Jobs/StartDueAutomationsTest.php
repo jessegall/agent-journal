@@ -9,14 +9,14 @@ use App\Engine\Options\Some;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Enums\AutomationStatus;
-use Domain\Automation\Enums\MissedTimes;
-use Domain\Automation\Enums\RepeatKind;
+use Domain\Automation\Enums\CatchUp;
+use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
-use Domain\Automation\Support\MissedTimeLimits;
+use Domain\Automation\Support\CatchUpPacer;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
 use Illuminate\Support\Collection;
@@ -40,6 +40,7 @@ final class StartDueAutomationsTest extends EngineTestCase
         $this->assertDatabaseCount('automation_runs', 0);
 
         $this->travelTo('2027-02-01T10:30:00+01:00');
+
         $this->tick();
         $this->tick();
 
@@ -48,6 +49,7 @@ final class StartDueAutomationsTest extends EngineTestCase
         $this->assertSame(RunStatus::Succeeded, $run->status);
         $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
         $this->assertDatabaseCount('notifications', 1);
+
         $this->assertDatabaseHas('notifications', [
             'actor_id' => $maker->actorId(),
             'text' => 'What is missing?',
@@ -60,6 +62,7 @@ final class StartDueAutomationsTest extends EngineTestCase
         $this->automationAt('2027-02-01T10:30');
 
         $this->travel(3)->days();
+
         $this->tick();
         $this->tick();
 
@@ -94,10 +97,13 @@ final class StartDueAutomationsTest extends EngineTestCase
         $run = $this->admit($automation->id, self::occurrenceOf($automation))->get();
 
         $this->travel(5)->minutes();
+
         $this->tick();
+
         Queue::assertNothingPushed();
 
         $this->travel(6)->minutes();
+
         $this->tick();
 
         Queue::assertPushed(
@@ -110,7 +116,7 @@ final class StartDueAutomationsTest extends EngineTestCase
     {
         $this->actor();
 
-        $automation = $this->everyTwoHours(MissedTimes::OnlyLast);
+        $automation = $this->everyTwoHours(CatchUp::OnlyLast);
 
         foreach (['14:00', '16:00', '18:00', '20:00', '22:00'] as $time) {
             $this->assertSame(AutomationStatus::On, $this->stored($automation->id)->status);
@@ -126,7 +132,7 @@ final class StartDueAutomationsTest extends EngineTestCase
     public function test_only_the_last_of_the_missed_times_runs_and_the_rest_is_skipped(): void
     {
         $this->actor();
-        $this->everyTwoHours(MissedTimes::OnlyLast);
+        $this->everyTwoHours(CatchUp::OnlyLast);
 
         $this->tickAt('21:00');
         $this->tickAt('21:01');
@@ -145,19 +151,22 @@ final class StartDueAutomationsTest extends EngineTestCase
     public function test_every_missed_time_runs_one_a_minute_in_its_order(): void
     {
         $this->actor();
-        $this->everyTwoHours(MissedTimes::EveryOne);
+        $this->everyTwoHours(CatchUp::EveryOne);
 
         $this->tickAt('21:00');
         $this->tickAt('21:00:59');
+
         $this->assertSame(['14:00'], $this->timesThatRan()->all());
 
         $this->tickAt('21:01');
         $this->tickAt('21:02');
         $this->tickAt('21:03');
         $this->tickAt('21:04');
+
         $this->assertSame(['14:00', '16:00', '18:00', '20:00'], $this->timesThatRan()->all());
 
         $this->tickAt('22:00');
+
         $this->assertSame(['14:00', '16:00', '18:00', '20:00', '22:00'], $this->timesThatRan()->all());
         $this->assertDatabaseCount('automation_runs', 5);
     }
@@ -165,12 +174,15 @@ final class StartDueAutomationsTest extends EngineTestCase
     public function test_the_settings_say_how_fast_and_how_many_missed_times_still_run(): void
     {
         $this->actor();
-        $this->dispatch(new UpdateSettingCommand(MissedTimeLimits::MOST, 2));
-        $this->dispatch(new UpdateSettingCommand(MissedTimeLimits::MINUTES_BETWEEN, 10));
-        $this->everyTwoHours(MissedTimes::EveryOne);
+
+        $this->dispatch(new UpdateSettingCommand(CatchUpPacer::MOST, 2));
+        $this->dispatch(new UpdateSettingCommand(CatchUpPacer::MINUTES_BETWEEN, 10));
+
+        $this->everyTwoHours(CatchUp::EveryOne);
 
         $this->tickAt('21:00');
         $this->tickAt('21:09');
+
         $this->assertSame(['18:00'], $this->timesThatRan()->all());
 
         $this->tickAt('21:10');
@@ -188,7 +200,7 @@ final class StartDueAutomationsTest extends EngineTestCase
         Queue::fake([PerformAutomationRun::class]);
 
         $this->actor();
-        $this->everyTwoHours(MissedTimes::EveryOne);
+        $this->everyTwoHours(CatchUp::EveryOne);
 
         $this->tickAt('21:00');
         $this->tickAt('21:01');
@@ -200,7 +212,7 @@ final class StartDueAutomationsTest extends EngineTestCase
     {
         $this->actor();
 
-        $automation = $this->everyTwoHours(MissedTimes::EveryOne, 'refuse');
+        $automation = $this->everyTwoHours(CatchUp::EveryOne, 'refuse');
 
         $this->tickAt('14:00');
         $this->tickAt('16:00');
@@ -212,9 +224,9 @@ final class StartDueAutomationsTest extends EngineTestCase
     /**
      * An automation that runs five times on the first of February, from two in the afternoon to ten.
      */
-    private function everyTwoHours(MissedTimes $missedTimes, string $text = 'What is missing?'): AutomationResource
+    private function everyTwoHours(CatchUp $missedTimes, string $text = 'What is missing?'): AutomationResource
     {
-        $repeat = new RepeatData(RepeatKind::Hours, 2, missedTimes: $missedTimes, until: new Some('2027-02-01'));
+        $repeat = new RepeatData(RepeatType::Hours, 2, missedTimes: $missedTimes, until: new Some('2027-02-01'));
 
         return $this->automationAt('2027-02-01T14:00', $text, $repeat);
     }
@@ -241,6 +253,7 @@ final class StartDueAutomationsTest extends EngineTestCase
     private function tickAt(string $time): void
     {
         $this->travelTo("2027-02-01T{$time}+01:00");
+
         $this->tick();
     }
 

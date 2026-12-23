@@ -20,7 +20,7 @@ vi.mock("@inertiajs/vue3", async () => ({
     }),
 }));
 
-const ONCE: RepeatData = { kind: "once", hours: 1, days: [], missedTimes: "only-last", until: null };
+const ONCE: RepeatData = { type: "once", hours: 1, days: [], missedTimes: "only-last", until: null };
 
 function fieldsWith(repeat: Partial<RepeatData>, localTime = "2027-02-01T09:00") {
     return mount(RepeatFields, {
@@ -56,14 +56,14 @@ it("shows the next times the server gives, with the one the clock moves", async 
         ],
     };
 
-    const fields = fieldsWith({ kind: "every_day" }, "2027-02-01T02:30");
+    const fields = fieldsWith({ type: "every_day" }, "2027-02-01T02:30");
 
     await showTimes();
 
     expect(asked).toHaveBeenCalledWith({
         localTime: "2027-02-01T02:30",
         timezone: "Europe/Amsterdam",
-        repeat: { ...ONCE, kind: "every_day" },
+        repeat: { ...ONCE, type: "every_day" },
     });
     expect(fields.findAll("[data-next-time]")).toHaveLength(2);
     expect(fields.findAll("[data-next-time-moved]")).toHaveLength(1);
@@ -72,32 +72,32 @@ it("shows the next times the server gives, with the one the clock moves", async 
 it("shows no times while the form is not complete, and says when none is left", async () => {
     answer = new Error("refused");
 
-    const fields = fieldsWith({ kind: "chosen_days" });
+    const fields = fieldsWith({ type: "chosen_days" });
 
     await showTimes();
     expect(fields.find("[data-next-times]").exists()).toBe(false);
 
     answer = { times: [] };
-    await fields.setProps({ modelValue: { ...ONCE, kind: "chosen_days", days: [1] } });
+    await fields.setProps({ modelValue: { ...ONCE, type: "chosen_days", days: [1] } });
     await showTimes();
 
     expect(fields.find("[data-no-next-time]").exists()).toBe(true);
 });
 
 it("gives the chosen days as numbers, in their order", async () => {
-    const fields = fieldsWith({ kind: "chosen_days", days: [5] });
+    const fields = fieldsWith({ type: "chosen_days", days: [5] });
 
     await fields.get('[data-choice="2"]').trigger("click");
 
-    expect(fields.emitted("update:modelValue")!.at(-1)).toEqual([{ ...ONCE, kind: "chosen_days", days: [2, 5] }]);
+    expect(fields.emitted("update:modelValue")!.at(-1)).toEqual([{ ...ONCE, type: "chosen_days", days: [2, 5] }]);
 });
 
 it("keeps every missed time when that is chosen", async () => {
-    const fields = fieldsWith({ kind: "every_day" });
+    const fields = fieldsWith({ type: "every_day" });
 
     await fields.get('[data-segment="every-one"]').trigger("click");
 
     expect(fields.emitted("update:modelValue")!.at(-1)).toEqual([
-        { ...ONCE, kind: "every_day", missedTimes: "every-one" },
+        { ...ONCE, type: "every_day", missedTimes: "every-one" },
     ]);
 });

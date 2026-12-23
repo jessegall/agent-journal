@@ -8,13 +8,13 @@ use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\TimeTriggerData;
-use Domain\Automation\Enums\RepeatKind;
+use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Support\Timetable;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(Timetable::class)]
+#[Tests(Timetable::class)]
 final class TimetableTest extends EngineTestCase
 {
     /**
@@ -49,76 +49,76 @@ final class TimetableTest extends EngineTestCase
             ],
             'every day, from its first day' => [
                 '2027-02-01T09:00',
-                new RepeatData(RepeatKind::EveryDay),
+                new RepeatData(RepeatType::EveryDay),
                 '2027-01-01T00:00Z',
                 ['2027-02-01T09:00+01:00', '2027-02-02T09:00+01:00', '2027-02-03T09:00+01:00'],
             ],
             'nine stays nine as summer time starts' => [
                 '2027-02-01T09:00',
-                new RepeatData(RepeatKind::EveryDay),
+                new RepeatData(RepeatType::EveryDay),
                 '2027-03-27T12:00Z',
                 ['2027-03-28T09:00+02:00', '2027-03-29T09:00+02:00', '2027-03-30T09:00+02:00'],
             ],
             'nine stays nine as summer time ends' => [
                 '2027-02-01T09:00',
-                new RepeatData(RepeatKind::EveryDay),
+                new RepeatData(RepeatType::EveryDay),
                 '2027-10-30T06:00Z',
                 ['2027-10-30T09:00+02:00', '2027-10-31T09:00+01:00', '2027-11-01T09:00+01:00'],
             ],
             'a time the clock skips moves on with it' => [
                 '2027-02-01T02:30',
-                new RepeatData(RepeatKind::EveryDay),
+                new RepeatData(RepeatType::EveryDay),
                 '2027-03-27T12:00Z',
                 ['2027-03-28T03:30+02:00', '2027-03-29T02:30+02:00', '2027-03-30T02:30+02:00'],
             ],
             'a time the clock shows twice comes once' => [
                 '2027-02-01T02:30',
-                new RepeatData(RepeatKind::EveryDay),
+                new RepeatData(RepeatType::EveryDay),
                 '2027-10-30T12:00Z',
                 ['2027-10-31T02:30+02:00', '2027-11-01T02:30+01:00', '2027-11-02T02:30+01:00'],
             ],
             'weekdays' => [
                 '2027-02-06T09:00',
-                new RepeatData(RepeatKind::Weekdays),
+                new RepeatData(RepeatType::Weekdays),
                 '2027-01-01T00:00Z',
                 ['2027-02-08T09:00+01:00', '2027-02-09T09:00+01:00', '2027-02-10T09:00+01:00'],
             ],
             'chosen days' => [
                 '2027-02-01T09:00',
-                new RepeatData(RepeatKind::ChosenDays, days: [2, 7]),
+                new RepeatData(RepeatType::ChosenDays, days: [2, 7]),
                 '2027-01-01T00:00Z',
                 ['2027-02-02T09:00+01:00', '2027-02-07T09:00+01:00', '2027-02-09T09:00+01:00'],
             ],
             'the 31st passes over the months without one' => [
                 '2027-01-31T09:00',
-                new RepeatData(RepeatKind::EveryMonth),
+                new RepeatData(RepeatType::EveryMonth),
                 '2027-02-01T00:00Z',
                 ['2027-03-31T09:00+02:00', '2027-05-31T09:00+02:00', '2027-07-31T09:00+02:00'],
             ],
             'hours run on through the clock change' => [
                 '2027-03-27T23:00',
-                new RepeatData(RepeatKind::Hours, hours: 2),
+                new RepeatData(RepeatType::Hours, hours: 2),
                 '2027-03-27T22:00Z',
                 ['2027-03-28T01:00+01:00', '2027-03-28T04:00+02:00', '2027-03-28T06:00+02:00'],
             ],
             'until its last day, that day included' => [
                 '2027-02-01T09:00',
-                new RepeatData(RepeatKind::EveryDay, until: new Some('2027-02-02')),
+                new RepeatData(RepeatType::EveryDay, until: new Some('2027-02-02')),
                 '2027-01-01T00:00Z',
                 ['2027-02-01T09:00+01:00', '2027-02-02T09:00+01:00'],
             ],
             'nothing once its last day is over' => [
                 '2027-02-01T09:00',
-                new RepeatData(RepeatKind::Hours, until: new Some('2027-02-02')),
+                new RepeatData(RepeatType::Hours, until: new Some('2027-02-02')),
                 '2027-03-01T00:00Z',
                 [],
             ],
         ];
     }
 
-    public function test_the_times_between_two_moments_hold_both_ends(): void
+    public function test_the_times_from_the_first_to_the_last_hold_both_ends(): void
     {
-        $timetable = self::timetable('2027-02-01T09:00', new RepeatData(RepeatKind::EveryDay));
+        $timetable = self::timetable('2027-02-01T09:00', new RepeatData(RepeatType::EveryDay));
         $first = CarbonImmutable::parse('2027-02-01T09:00+01:00');
         $last = CarbonImmutable::parse('2027-02-03T09:00+01:00');
 
@@ -126,6 +126,7 @@ final class TimetableTest extends EngineTestCase
             ['2027-02-01T09:00+01:00', '2027-02-02T09:00+01:00', '2027-02-03T09:00+01:00'],
             self::inAmsterdam($timetable->between($first, $last)),
         );
+
         $this->assertTrue($timetable->firstAfter($last)->get()->equalTo('2027-02-04T09:00+01:00'));
         $this->assertTrue(self::timetable('2027-02-01T09:00')->firstAfter($last)->isEmpty());
     }

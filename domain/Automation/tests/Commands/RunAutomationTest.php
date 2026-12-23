@@ -46,6 +46,7 @@ final class RunAutomationTest extends EngineTestCase
         $this->assertRaisedTimes(AutomationRunStarted::class, 1);
 
         Queue::assertPushed(PerformAutomationRun::class, 1);
+
         Queue::assertPushed(
             PerformAutomationRun::class,
             static fn (PerformAutomationRun $job): bool => $job->runId === $run->id,
@@ -65,8 +66,10 @@ final class RunAutomationTest extends EngineTestCase
         $this->dispatch(new RunAutomationCommand($automation->id, self::occurrenceOf($automation)));
 
         $queries = array_column(DB::getQueryLog(), 'query');
+
         $lock = array_find_key($queries, static fn (string $query): bool => str_contains($query, '"automations"')
             && str_ends_with($query, 'for update'));
+
         $insert = array_find_key($queries, static fn (string $query): bool => str_starts_with(
             $query,
             'insert into "automation_runs"',

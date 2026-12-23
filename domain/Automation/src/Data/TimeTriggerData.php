@@ -7,7 +7,7 @@ namespace Domain\Automation\Data;
 use App\Engine\Data\JournalData;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
-use Domain\Automation\Enums\RepeatKind;
+use Domain\Automation\Enums\RepeatType;
 use Spatie\LaravelData\Attributes\Validation\DateFormat;
 use Spatie\LaravelData\Attributes\Validation\Rule;
 
@@ -40,7 +40,7 @@ final class TimeTriggerData extends JournalData
      */
     public function moment(): CarbonImmutable
     {
-        return $this->momentOf($this->localTime);
+        return $this->timeOf($this->localTime);
     }
 
     /**
@@ -48,7 +48,7 @@ final class TimeTriggerData extends JournalData
      */
     public function isRepeating(): bool
     {
-        return $this->repeat->kind->isNot(RepeatKind::Once);
+        return $this->repeat->type->isNot(RepeatType::Once);
     }
 
     /**
@@ -68,29 +68,29 @@ final class TimeTriggerData extends JournalData
     }
 
     /**
-     * The day the zone has at the moment, written as 2027-02-01.
+     * The day the zone has at the time, written as 2027-02-01.
      */
-    public function dayOf(CarbonInterface $moment): string
+    public function dayOf(CarbonInterface $time): string
     {
-        return $moment->toImmutable()->setTimezone($this->timezone)->toDateString();
+        return $time->toImmutable()->setTimezone($this->timezone)->toDateString();
     }
 
     /**
-     * The moment of the same time on the clock on another day.
+     * The same time on the clock on another day.
      */
     public function onDay(string $day): CarbonImmutable
     {
-        return $this->momentOf($day.substr($this->localTime, 10));
+        return $this->timeOf($day.substr($this->localTime, 10));
     }
 
     /**
-     * Whether the clock shows another time at the moment than the one that was chosen. A repeat by hours holds to no
+     * Whether the clock shows another time then than the one that was chosen. A repeat by hours holds to no
      * time on the clock.
      */
-    public function isMovedAt(CarbonInterface $moment): bool
+    public function isMovedAt(CarbonInterface $time): bool
     {
-        return $this->repeat->kind->isNot(RepeatKind::Hours)
-            && substr($this->localTimeOf($moment), 10) !== substr($this->localTime, 10);
+        return $this->repeat->type->isNot(RepeatType::Hours)
+            && substr($this->localTimeOf($time), 10) !== substr($this->localTime, 10);
     }
 
     /**
@@ -102,22 +102,26 @@ final class TimeTriggerData extends JournalData
     }
 
     /**
-     * The moment the clock of the zone shows the time, the first one of a time it shows twice.
+     * When the clock of the zone shows the local time, the first one of a time it shows twice.
      */
-    private function momentOf(string $localTime): CarbonImmutable
+    private function timeOf(string $localTime): CarbonImmutable
     {
-        $moment = CarbonImmutable::parse($localTime, $this->timezone);
-        $offsetBefore = $moment->subDay()->getOffset();
+        $time = CarbonImmutable::parse($localTime, $this->timezone);
+        $offsetBefore = $time->subDay()->getOffset();
         $first = CarbonImmutable::parse($localTime, 'UTC')->subSeconds($offsetBefore);
 
-        return $this->localTimeOf($first) === $localTime ? $first : $moment->utc();
+        if ($this->localTimeOf($first) === $localTime) {
+            return $first;
+        }
+
+        return $time->utc();
     }
 
     /**
-     * What the clock of the zone shows at the moment.
+     * What the clock of the zone shows at the time.
      */
-    private function localTimeOf(CarbonInterface $moment): string
+    private function localTimeOf(CarbonInterface $time): string
     {
-        return $moment->toImmutable()->setTimezone($this->timezone)->format(self::LOCAL_FORMAT);
+        return $time->toImmutable()->setTimezone($this->timezone)->format(self::LOCAL_FORMAT);
     }
 }

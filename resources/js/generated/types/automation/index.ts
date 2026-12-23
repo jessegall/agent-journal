@@ -33,6 +33,7 @@ readonly times: number,
 readonly scheduledUntil: string | null,
 };
 export type AutomationStatus = 'on' | 'off' | 'needs_you' | 'done';
+export type CatchUp = 'only-last' | 'every-one';
 export type CreateAutomationData = {
 readonly title: string,
 readonly place: string,
@@ -49,7 +50,6 @@ readonly input: Record<string, string>,
 export type FailureData = {
 readonly reason: string,
 };
-export type MissedTimes = 'only-last' | 'every-one';
 export type NextTimeData = {
 readonly at: string,
 readonly isMoved: boolean,
@@ -66,13 +66,13 @@ export type OutcomeData = {
 readonly receipt: string,
 };
 export type RepeatData = {
-readonly kind: RepeatKind,
+readonly type: RepeatType,
 readonly hours: number,
 readonly days: number[],
-readonly missedTimes: MissedTimes,
+readonly missedTimes: CatchUp,
 readonly until: string | null,
 };
-export type RepeatKind = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
+export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
 export type RunStatus = 'waiting' | 'succeeded' | 'failed' | 'cancelled' | 'skipped';
 export type SkippedTimesData = {
 readonly times: number,

@@ -10,7 +10,7 @@ use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Data\TimeTriggerData;
-use Domain\Automation\Enums\RepeatKind;
+use Domain\Automation\Enums\RepeatType;
 use Generator;
 
 /**
@@ -22,14 +22,14 @@ final readonly class Timetable
     public function __construct(private TimeTriggerData $trigger) {}
 
     /**
-     * The first time after the moment; none once the last one is over.
+     * The first time after the start; none once the last one is over.
      *
-     * @param  CarbonInterface  $moment
+     * @param  CarbonInterface  $start
      * @return Option<CarbonImmutable>
      */
-    public function firstAfter(CarbonInterface $moment): Option
+    public function firstAfter(CarbonInterface $start): Option
     {
-        foreach ($this->after($moment) as $time) {
+        foreach ($this->after($start) as $time) {
             return new Some($time);
         }
 
@@ -37,17 +37,17 @@ final readonly class Timetable
     }
 
     /**
-     * The next times after the moment, at most as many as asked for.
+     * The next times after the start, at most so many.
      *
-     * @param  CarbonInterface  $moment
+     * @param  CarbonInterface  $start
      * @param  int  $count
      * @return list<CarbonImmutable>
      */
-    public function nextAfter(CarbonInterface $moment, int $count): array
+    public function nextAfter(CarbonInterface $start, int $count): array
     {
         $times = [];
 
-        foreach ($this->after($moment) as $time) {
+        foreach ($this->after($start) as $time) {
             $times[] = $time;
 
             if (count($times) === $count) {
@@ -59,7 +59,7 @@ final readonly class Timetable
     }
 
     /**
-     * The times from the first moment up to and including the last one.
+     * The times from the first up to and including the last.
      *
      * @param  CarbonImmutable  $first
      * @param  CarbonInterface  $last
@@ -81,50 +81,50 @@ final readonly class Timetable
     }
 
     /**
-     * Every time after the moment, without an end while the repeat has none.
+     * Every time after the start, without an end while the repeat has none.
      *
-     * @param  CarbonInterface  $moment
+     * @param  CarbonInterface  $start
      * @return Generator<int, CarbonImmutable>
      */
-    private function after(CarbonInterface $moment): Generator
+    private function after(CarbonInterface $start): Generator
     {
-        foreach ($this->candidatesFrom($moment) as $time) {
+        foreach ($this->candidatesFrom($start) as $time) {
             if ($this->isOver($time)) {
                 return;
             }
 
-            if ($time->isAfter($moment)) {
+            if ($time->isAfter($start)) {
                 yield $time;
             }
         }
     }
 
     /**
-     * The times that may lie after the moment, the first of them on its day or a little before it.
+     * The times that may lie after the start, the first of them on its day or a little before it.
      *
-     * @param  CarbonInterface  $moment
+     * @param  CarbonInterface  $start
      * @return iterable<int, CarbonImmutable>
      */
-    private function candidatesFrom(CarbonInterface $moment): iterable
+    private function candidatesFrom(CarbonInterface $start): iterable
     {
-        return match ($this->trigger->repeat->kind) {
-            RepeatKind::Once => [$this->trigger->moment()],
-            RepeatKind::Hours => $this->hoursFrom($moment),
-            default => $this->daysFrom($moment),
+        return match ($this->trigger->repeat->type) {
+            RepeatType::Once => [$this->trigger->moment()],
+            RepeatType::Hours => $this->hoursFrom($start),
+            default => $this->daysFrom($start),
         };
     }
 
     /**
-     * The first time and each one so many hours later, from the last one that is not after the moment.
+     * The first time and each one so many hours later, from the last one that is not after the start.
      *
-     * @param  CarbonInterface  $moment
+     * @param  CarbonInterface  $start
      * @return Generator<int, CarbonImmutable>
      */
-    private function hoursFrom(CarbonInterface $moment): Generator
+    private function hoursFrom(CarbonInterface $start): Generator
     {
         $hours = $this->trigger->repeat->hours;
         $first = $this->trigger->moment();
-        $passed = intdiv(max(0, $moment->getTimestamp() - $first->getTimestamp()), $hours * 3600);
+        $passed = intdiv(max(0, $start->getTimestamp() - $first->getTimestamp()), $hours * 3600);
 
         while (true) {
             yield $first->addHours($passed * $hours);
@@ -134,18 +134,18 @@ final readonly class Timetable
     }
 
     /**
-     * The time of the trigger on each day of the repeat, from the day of the moment on and never before the first day;
+     * The time of the trigger on each day of the repeat, from the day of the start on and never before the first day;
      * none for chosen days of which none is chosen.
      *
-     * @param  CarbonInterface  $moment
+     * @param  CarbonInterface  $start
      * @return Generator<int, CarbonImmutable>
      */
-    private function daysFrom(CarbonInterface $moment): Generator
+    private function daysFrom(CarbonInterface $start): Generator
     {
         $firstDay = CarbonImmutable::parse($this->trigger->day(), 'UTC');
-        $dayOfMoment = CarbonImmutable::parse($this->trigger->dayOf($moment), 'UTC');
-        $day = $firstDay->max($dayOfMoment);
-        $comesBack = $this->trigger->repeat->kind->isNot(RepeatKind::ChosenDays) || $this->trigger->repeat->days !== [];
+        $startDay = CarbonImmutable::parse($this->trigger->dayOf($start), 'UTC');
+        $day = $firstDay->max($startDay);
+        $comesBack = $this->trigger->repeat->type->isNot(RepeatType::ChosenDays) || $this->trigger->repeat->days !== [];
 
         while ($comesBack) {
             if ($this->isOn($day)) {
@@ -161,10 +161,10 @@ final readonly class Timetable
      */
     private function isOn(CarbonImmutable $day): bool
     {
-        return match ($this->trigger->repeat->kind) {
-            RepeatKind::Weekdays => $day->isWeekday(),
-            RepeatKind::ChosenDays => in_array($day->dayOfWeekIso, $this->trigger->repeat->days, true),
-            RepeatKind::EveryMonth => str_ends_with($this->trigger->day(), $day->format('-d')),
+        return match ($this->trigger->repeat->type) {
+            RepeatType::Weekdays => $day->isWeekday(),
+            RepeatType::ChosenDays => in_array($day->dayOfWeekIso, $this->trigger->repeat->days, true),
+            RepeatType::EveryMonth => str_ends_with($this->trigger->day(), $day->format('-d')),
             default => true,
         };
     }
