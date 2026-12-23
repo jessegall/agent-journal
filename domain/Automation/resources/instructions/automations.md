@@ -12,10 +12,10 @@ speaker's `actorId` when only that speaker should set it off. A run cannot set o
 To run when a command first fails, set `trigger.type` to `check`, give a `command`, and name its project as
 `trigger.target` with a `project:` reference. To check something outside the folder of a project, such as a server
 over SSH, name an agent of your user as `agent:` instead: the command then runs as that agent would, on its image,
-with the addresses its profile may reach and the secrets it can use, each as its token in the command. Set
-`everyMinutes` to the interval or to 0 for manual checks. Use `{output}` in the action's text for the last 4,000
-characters the command prints. The owner approves a check supplied by an agent. The check can trigger the action again
-after a pass.
+with the addresses its profile may reach and the secrets it can use, each as its token in the command. Say in
+`explanation` what the command does in plain words, as the user approves on it. Set `everyMinutes` to the interval or
+to 0 for manual checks. Use `{output}` in the action's text for the last 4,000 characters the command prints. The
+owner approves a check supplied by an agent. The check can trigger the action again after a pass.
 
 To send to another chat, give its inbox id under `action.input.to`. To wait for words in another chat, give its inbox
 id under `trigger.source`. The automation stays in this chat. Work beyond this chat shows Needs you until the user

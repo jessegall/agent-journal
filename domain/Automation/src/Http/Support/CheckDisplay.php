@@ -10,15 +10,17 @@ use App\Http\Data\PageActionData;
 use Domain\Automation\Commands\RunCheck\RunCheckCommand;
 use Domain\Automation\Data\CheckDisplayData;
 use Domain\Automation\Data\CheckStateData;
+use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\CheckRunners;
 
 /** Presents check status and output to a viewer authorized for its folder. */
 final readonly class CheckDisplay
 {
-    public function __construct(private AutomationPolicy $policy, private AutomationAccess $access) {}
+    public function __construct(private AutomationPolicy $policy, private AutomationAccess $access, private CheckRunners $runners) {}
 
     /** @return Option<CheckDisplayData> The readable result, including a check that has yet to run. */
     public function of(Actor $viewer, Automation $automation): Option
@@ -53,6 +55,9 @@ final readonly class CheckDisplay
             $state->map(static fn (CheckStateData $one): string => $one->result->output)->getOrElse(''),
             $state->map(static fn (CheckStateData $one): string => $one->result->reason)->getOrElse(''),
             $run,
+            $automation->trigger->check()->flatMap(
+                fn (CheckTriggerData $check): Option => $this->runners->nameOf($check->targetReference()),
+            ),
         );
     }
 
