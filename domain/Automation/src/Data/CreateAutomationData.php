@@ -22,7 +22,7 @@ final class CreateAutomationData extends CommandData
     /**
      * @param  string  $title
      * @param  string  $place
-     * @param  TimeTriggerData  $trigger
+     * @param  TriggerData  $trigger
      * @param  ChosenActionData  $action
      * @param  Limit  $limit
      * @param  Option<string>  $requestKey
@@ -33,7 +33,7 @@ final class CreateAutomationData extends CommandData
         public readonly string $title,
         #[RecordReferenceText]
         public readonly string $place,
-        public readonly TimeTriggerData $trigger,
+        public readonly TriggerData $trigger,
         #[ChildValue]
         public readonly ChosenActionData $action,
         public readonly Limit $limit = Limit::None,
@@ -47,7 +47,7 @@ final class CreateAutomationData extends CommandData
     public static function new(
         string $title,
         string $place,
-        TimeTriggerData $trigger,
+        TriggerData $trigger,
         ChosenActionData $action,
         Limit $limit = Limit::None,
     ): static {

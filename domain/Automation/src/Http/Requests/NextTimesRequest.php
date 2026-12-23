@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Http\Requests;
 
 use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Enums\TriggerType;
 use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -19,6 +20,6 @@ final class NextTimesRequest extends FormRequest
      */
     public function trigger(): TimeTriggerData
     {
-        return TimeTriggerData::validateAndCreate($this->all());
+        return TimeTriggerData::validateAndCreate([...$this->all(), 'type' => TriggerType::Time->value]);
     }
 }

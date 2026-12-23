@@ -5,3 +5,6 @@ need a reminder to return to this chat. For a reminder, choose `chat.send_messag
 `action.input.text`. Read the current definition and version with `automations_read`, or find it with
 `automations_index`. Use `automations_update`, `automations_switch`, or `automations_delete` when the request
 changes. Use `automations_run` to do the work immediately within the limit. Reuse the request key if the answer is lost.
+
+To run when someone says a word or phrase in this chat, give the trigger type `said` and the `phrase`. Give the
+speaker's `actorId` when only that speaker should set it off. A run cannot set off its own rule.

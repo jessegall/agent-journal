@@ -82,7 +82,11 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
             return;
         }
 
-        router.visit(pageHref(), { onFinish: () => setOpen(card, true) });
+        router.visit(pageHref(), {
+            preserveScroll: true,
+            preserveState: true,
+            onFinish: () => setOpen(card, true),
+        });
     }
 
     /** Takes the card out of the address that opened it, so reading the page anew leaves it closed. */

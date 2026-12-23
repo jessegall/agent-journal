@@ -33,12 +33,14 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\CatchUpPacer;
 use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\LookForSaidWords;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
 /**
- * The Automation domain: what the journal does by itself, at a time, in a record of any domain.
+ * The Automation domain: what the journal does by itself, at a time or when someone says something, in a record of any
+ * domain.
  */
 #[Registers(
     models: [
@@ -66,7 +68,12 @@ use Override;
         RunAutomationTool::class,
         DeleteAutomationTool::class,
     ],
-    extensions: [AutomationCommandGuard::class, StartDueAutomations::class, PruneAutomationHistories::class],
+    extensions: [
+        AutomationCommandGuard::class,
+        LookForSaidWords::class,
+        StartDueAutomations::class,
+        PruneAutomationHistories::class,
+    ],
 )]
 final readonly class AutomationDomain implements Domain
 {

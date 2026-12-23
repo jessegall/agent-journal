@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Models;
 
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\RecordReference;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Data\FailureData;
@@ -41,6 +43,7 @@ use Override;
  * @property ClearableOption<string> $finished_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<ChainData> $chain
  * @property int $times
  * @property ClearableOption<string> $scheduled_until
  * @property RunCause $cause
@@ -81,6 +84,7 @@ final class AutomationRun extends RootModel
      * @column receipt \App\Engine\Options\ClearableOption<string>
      * @column reason \App\Engine\Options\ClearableOption<string>
      * @column finished_at \App\Engine\Options\ClearableOption<string>
+     * @column chain \App\Engine\Options\ClearableOption<\App\Engine\Bus\Data\ChainData>
      * @column scheduled_until \App\Engine\Options\ClearableOption<string>
      * @column action_key \App\Engine\Options\ClearableOption<string>
      *
@@ -96,6 +100,7 @@ final class AutomationRun extends RootModel
             'receipt' => ClearableOption::class,
             'reason' => ClearableOption::class,
             'finished_at' => ClearableOption::class,
+            'chain' => ClearableOption::asCast(ChainData::class),
             'times' => 'integer',
             'scheduled_until' => ClearableOption::class,
             'cause' => RunCause::class,
@@ -118,9 +123,36 @@ final class AutomationRun extends RootModel
         $run->scheduled_at = $occurrence->scheduledAt;
         $run->version = $occurrence->version;
         $run->cause = $occurrence->cause;
+        $run->chain = $occurrence->chain;
         $run->action_key = $automation->action->key;
 
         $run->save();
+
+        return $run;
+    }
+
+    /**
+     * Made only by its automation, for a chain that ended before its work, with the reason.
+     */
+    public static function stop(Automation $automation, OccurrenceData $end, FailureData $reason): self
+    {
+        $run = self::create($automation, $end);
+
+        $run->fillFromData($reason);
+
+        $run->endAs(RunStatus::Stopped);
+
+        return $run;
+    }
+
+    /**
+     * Records the words an automation could not admit because its limit still held.
+     */
+    public static function skipOccurrence(Automation $automation, OccurrenceData $occurrence): self
+    {
+        $run = self::create($automation, $occurrence);
+        $run->reason = __('automation.run.word_limit');
+        $run->endAs(RunStatus::Skipped);
 
         return $run;
     }
@@ -204,6 +236,18 @@ final class AutomationRun extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * What the work of the run follows from: the chain that led to it with its automation, or a new one.
+     */
+    public function chainOfWork(): ChainData
+    {
+        $step = RecordReference::to(Automation::class, $this->automation_id)->toText();
+
+        return $this->chain
+            ->map(static fn (ChainData $cause): ChainData => $cause->followedBy($step))
+            ->getOrCall(fn (): ChainData => ChainData::startedBy($this->id, $step));
+    }
 
     /**
      * When it went off, if that was more than a minute after its time; none for times that were skipped.

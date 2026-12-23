@@ -33,6 +33,7 @@ const props =
             | "cardContents"
             | "openPanel"
             | "conversation"
+            | "automationChoices"
             | "entries"
             | "newestEntries"
             | "agentBar"
@@ -63,6 +64,7 @@ const { openArrival, allowOpening } = useArrivalPanel(
 
 /** The card the viewer moved to the tabs, while it is the open one. */
 const tabCard = computed(() => props.cards.find(({ key, place }) => place === "tabs" && key === props.panel.openKey));
+const automationHref = computed(() => props.cards.find(({ key }) => key === "automations")?.href);
 
 // ----------[ Methods ]----------
 
@@ -88,6 +90,8 @@ function followStartShow(isAlone: boolean): void {
         <ChatConversation
             ref="conversationView"
             :conversation="conversation"
+            :automation-choices="automationChoices"
+            :automation-href="automationHref"
             :entries="entries"
             :newest-entries="newestEntries"
             :agent-bar="agentBar"

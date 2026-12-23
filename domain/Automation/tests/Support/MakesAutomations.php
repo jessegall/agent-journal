@@ -13,6 +13,7 @@ use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
@@ -54,10 +55,21 @@ trait MakesAutomations
         RepeatData $repeat = new RepeatData(),
         Limit $limit = Limit::None,
     ): AutomationResource {
+        return $this->automationOn(self::timeIn($localTime, $repeat), $text, $limit);
+    }
+
+    /**
+     * A new automation at the desk of the actor that writes the note when the trigger says so.
+     */
+    private function automationOn(
+        TriggerData $trigger,
+        string $text = 'What is missing?',
+        Limit $limit = Limit::None,
+    ): AutomationResource {
         $data = CreateAutomationData::new(
             title: 'Release watch',
             place: $this->deskOf($this->current()->actor()),
-            trigger: self::timeIn($localTime, $repeat),
+            trigger: $trigger,
             action: self::action($text),
             limit: $limit,
         );

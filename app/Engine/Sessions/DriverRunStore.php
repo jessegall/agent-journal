@@ -160,6 +160,21 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function startOfTurn(string $runId): CarbonInterface
+    {
+        $calls = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId));
+        $latestTurn = (clone $calls)->whereNotNull('turn_id')->latest('number')->limit(1)->select('turn_id');
+        $firstCall = $calls->where('turn_id', $latestTurn)->oldest('number')->option();
+
+        return $firstCall
+            ->flatMap(static fn (DriverRunHookCall $call): Option => Option::fromValue($call->created_at))
+            ->getOrCall(fn (): CarbonInterface => $this->startOf($runId));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function hasActiveRunIn(string $actorId, string $subject): bool
     {
         return DriverRun::query()->forOrigin($actorId, $subject)->notEnded()->exists();

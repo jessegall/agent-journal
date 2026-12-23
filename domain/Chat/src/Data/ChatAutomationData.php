@@ -9,7 +9,6 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Enums\Limit;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -26,10 +25,8 @@ final class ChatAutomationData extends JournalData
      * @param  string  $status
      * @param  bool  $isOn
      * @param  bool  $needsSomeone  whether it waits for someone to change it
-     * @param  Option<string>  $nextAt  the moment it runs next
-     * @param  string  $localTime  the time as its zone's clock shows it
-     * @param  string  $timezone
-     * @param  RepeatData  $repeat  how its time comes back
+     * @param  Option<string>  $nextAt  the moment it runs next; none when it waits for words
+     * @param  ChatAutomationTriggerData  $trigger  what it waits for
      * @param  string  $actionKey
      * @param  string  $actionLabel
      * @param  Option<string>  $text  what it says; none when it needs no text
@@ -47,9 +44,7 @@ final class ChatAutomationData extends JournalData
         public readonly bool $isOn,
         public readonly bool $needsSomeone,
         public readonly Option $nextAt,
-        public readonly string $localTime,
-        public readonly string $timezone,
-        public readonly RepeatData $repeat,
+        public readonly ChatAutomationTriggerData $trigger,
         public readonly string $actionKey,
         public readonly string $actionLabel,
         public readonly Option $text,

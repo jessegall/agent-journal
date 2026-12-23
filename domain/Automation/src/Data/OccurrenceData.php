@@ -4,21 +4,33 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Data;
 
+use App\Engine\Bus\Data\ChainData;
+use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Automation\Enums\RunCause;
 
 /**
  * One moment an automation may run for: the one key it has, its time, the version of the automation it was
- * picked from, and what set it off.
+ * picked from, what set it off and the chain that led to it.
  */
 final class OccurrenceData extends JournalData
 {
+    /**
+     * @param  string  $key
+     * @param  CarbonImmutable  $scheduledAt
+     * @param  int  $version
+     * @param  RunCause  $cause
+     * @param  Option<ChainData>  $chain  earlier steps of the work that led here
+     */
     public function __construct(
         public readonly string $key,
         public readonly CarbonImmutable $scheduledAt,
         public readonly int $version,
         public readonly RunCause $cause,
+        public readonly Option $chain = new None(),
     ) {}
 
     /**
@@ -34,8 +46,24 @@ final class OccurrenceData extends JournalData
     /**
      * The request of a user to run now, one for each key.
      */
-    public static function ofRequest(string $requestKey, int $version): self
+    public static function ofRequest(string $requestKey, int $version, Option $chain = new None()): self
     {
-        return new self("now:{$requestKey}", CarbonImmutable::now(), $version, RunCause::RunNow);
+        return new self("now:{$requestKey}", CarbonImmutable::now(), $version, RunCause::RunNow, $chain);
+    }
+
+    /**
+     * What happened, for an automation of the version that waits for it.
+     */
+    public static function ofEvent(EventRouteData $route, int $version): self
+    {
+        return new self($route->key, $route->happenedAt, $version, RunCause::Said, $route->chain);
+    }
+
+    /**
+     * The same moment as the end of the chain that led to it, which has one key however long it goes on.
+     */
+    public function asEndOf(ChainData $chain): self
+    {
+        return new self("chain:{$chain->root}", $this->scheduledAt, $this->version, $this->cause, $this->chain);
     }
 }

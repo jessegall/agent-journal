@@ -20,7 +20,7 @@ final class UpdateAutomationData extends CommandData
         #[Trimmed]
         #[Max(120)]
         public readonly string $title,
-        public readonly TimeTriggerData $trigger,
+        public readonly TriggerData $trigger,
         #[ChildValue]
         public readonly ChosenActionData $action,
         #[Min(1)]
@@ -33,7 +33,7 @@ final class UpdateAutomationData extends CommandData
      */
     public static function new(
         string $title,
-        TimeTriggerData $trigger,
+        TriggerData $trigger,
         ChosenActionData $action,
         int $version,
         Limit $limit = Limit::None,

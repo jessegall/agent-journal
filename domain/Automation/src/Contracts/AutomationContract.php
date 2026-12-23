@@ -7,7 +7,7 @@ namespace Domain\Automation\Contracts;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Options\Option;
 use Domain\Automation\Data\ActionData;
-use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\Limit;
 
@@ -29,7 +29,7 @@ interface AutomationContract extends ApiRecord
     /**
      * When it runs.
      */
-    public TimeTriggerData $trigger { get; }
+    public TriggerData $trigger { get; }
 
     /**
      * What it does.
@@ -47,6 +47,13 @@ interface AutomationContract extends ApiRecord
      * How often it may run at most.
      */
     public Limit $limit { get; }
+
+    /**
+     * The last time a run was admitted.
+     *
+     * @var Option<string>
+     */
+    public Option $lastRunAt { get; }
 
     /**
      * Which state of the run history the card represents.

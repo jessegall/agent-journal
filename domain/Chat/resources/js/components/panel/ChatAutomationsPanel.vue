@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref } from "vue";
+import { computed, onUnmounted, ref, watch } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import type { ChatAutomationsData, ChatPanelData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
-import { openAutomationId } from "../../openAutomation";
+import { openAutomationId, pendingAutomationDraft } from "../../openAutomation";
+import type { AutomationDraft } from "../automation/automationDraft";
 import AutomationForm from "../automation/AutomationForm.vue";
 import AutomationRow from "../automation/AutomationRow.vue";
 
@@ -26,7 +27,8 @@ defineOptions({
 
 // ----------[ State ]----------
 
-const edited = ref<{ id: string | null } | null>(null);
+const edited = ref<{ id: string | null; draft?: AutomationDraft } | null>(null);
+const formVersion = ref(0);
 
 // ----------[ Computed ]----------
 
@@ -37,6 +39,17 @@ const formTitle = computed(() =>
         ? translate("chat.frontend.automations.edit_title")
         : translate("chat.frontend.automations.new_title"),
 );
+
+// ----------[ Watchers ]----------
+
+watch(pendingAutomationDraft, (pending) => {
+    if (pending === null || pending.place !== props.automations.place || !props.automations.canChange) return;
+
+    openAutomationId.value = null;
+    edited.value = { id: null, draft: pending.draft };
+    formVersion.value++;
+    pendingAutomationDraft.value = null;
+}, { immediate: true });
 
 // ----------[ Lifecycle ]----------
 
@@ -52,7 +65,13 @@ function toggle(id: string): void {
 <template>
     <template v-if="edited">
         <h3 class="m-0 px-4 pt-3 text-field font-medium text-text">{{ formTitle }}</h3>
-        <AutomationForm :automations="automations" :automation="editedAutomation" @done="edited = null" />
+        <AutomationForm
+            :key="formVersion"
+            :automations="automations"
+            :automation="editedAutomation"
+            :draft="edited.draft"
+            @done="edited = null"
+        />
     </template>
     <template v-else>
         <template v-if="automations.items.length === 0">

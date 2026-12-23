@@ -59,6 +59,14 @@ final class AutomationRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a phrase without a letter or a number, which nobody can say.
+     */
+    public static function nothingToSay(): self
+    {
+        return new self('automation.nothing_to_say', __('automation.refused.nothing_to_say'), 'trigger');
+    }
+
+    /**
      * The refusal for another run while one is not done yet.
      */
     public static function stillRunning(): self

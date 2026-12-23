@@ -6,8 +6,11 @@ namespace Domain\Automation\Tests\Mcp;
 
 use App\Mcp\JournalServer;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\RunCause;
+use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
+use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -54,6 +57,32 @@ final class CreateAutomationToolTest extends EngineTestCase
         });
 
         $this->assertDatabaseCount('automations', 0);
+    }
+
+    public function test_a_word_automation_created_by_an_agent_cannot_trigger_itself(): void
+    {
+        [$agent, $home] = $this->workingPlace();
+        Queue::fake([ReplyToMessage::class]);
+
+        $this->asActor($agent, static function (): void {
+            JournalServer::tool(CreateAutomationTool::class, [
+                ...self::creation(),
+                'trigger' => ['type' => 'said', 'phrase' => 'blocked'],
+                'action' => ['key' => 'chat.send_message', 'input' => ['text' => 'Still blocked.']],
+                'limit' => 'none',
+            ])->assertHasNoErrors();
+        });
+
+        $automation = Automation::query()->sole();
+        $this->assertSame("inbox:{$home}", $automation->place);
+
+        $this->domain(InboxesApi::class)->send($home, 'Blocked!');
+
+        $this->assertDatabaseCount('messages', 2);
+        $this->assertDatabaseHas('messages', ['inbox_id' => $home, 'body' => 'Still blocked.']);
+        $runs = $automation->runs()->orderBy('id')->get();
+        $this->assertSame([RunStatus::Succeeded, RunStatus::Stopped], $runs->pluck('status')->all());
+        $this->assertSame([RunCause::Said, RunCause::Said], $runs->pluck('cause')->all());
     }
 
     public function test_an_action_outside_the_chat_needs_approval(): void

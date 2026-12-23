@@ -18,6 +18,7 @@ final readonly class MessageCreated implements MessageEvent
      * @param  int  $number
      * @param  string  $writerId
      * @param  Option<string>  $repliesToMessageId  the message it answers; none when it answers none
+     * @param  Option<string>  $originalBody  the text at creation, including an empty body
      */
     public function __construct(
         public string $inboxId,
@@ -25,5 +26,16 @@ final readonly class MessageCreated implements MessageEvent
         public int $number,
         public string $writerId,
         public Option $repliesToMessageId = new None(),
+        public Option $originalBody = new None(),
     ) {}
+
+    /**
+     * The text at creation, or none for an event stored before it was recorded.
+     *
+     * @return Option<string>
+     */
+    public function bodyAtCreation(): Option
+    {
+        return $this->originalBody ?? new None();
+    }
 }

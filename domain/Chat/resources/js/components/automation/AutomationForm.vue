@@ -6,15 +6,14 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
-import Input from "@components/form/Input.vue";
-import Select from "@components/form/Select.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
-import type { RepeatData } from "@generated/types/automation";
 import type { ChatAutomationData, ChatAutomationsData } from "@generated/types/chat";
 import LimitField from "@domain/automation/exports/LimitField.vue";
 import RepeatFields from "@domain/automation/exports/RepeatFields.vue";
 import { translate } from "@shared/translate";
-import { viewerZone, zoneChoices } from "../../timeZones";
+import { ONCE, type AutomationDraft } from "./automationDraft";
+import TriggerFields from "./TriggerFields.vue";
+import { isWholeTrigger, sentTrigger, triggerValues } from "./triggerValues";
 
 /**
  * The one form a new automation is made with and an old one is changed with: when it runs, what it does and what it is
@@ -26,35 +25,30 @@ import { viewerZone, zoneChoices } from "../../timeZones";
 const props = defineProps<{
     automations: ChatAutomationsData;
     automation?: ChatAutomationData;
+    draft?: AutomationDraft;
 }>();
 
 const emit = defineEmits<{
     done: [];
 }>();
 
-const FIRST_ZONE = props.automation?.timezone ?? viewerZone();
-const ZONES = zoneChoices(FIRST_ZONE);
 const VERSION = props.automation?.version;
-
-const ONCE: RepeatData = { type: "once", hours: 1, days: [], missedTimes: "only-last", until: null };
 
 // ----------[ State ]----------
 
 const form = useForm({
-    localTime: props.automation?.localTime ?? "",
-    timezone: FIRST_ZONE,
-    repeat: props.automation?.repeat ?? ONCE,
+    trigger: { ...triggerValues(props.automation?.trigger), ...props.draft?.trigger },
+    repeat: props.automation?.trigger.repeat ?? props.draft?.repeat ?? ONCE,
     limit: props.automation?.limit ?? "none",
-    actionKey: props.automation?.actionKey ?? props.automations.actions[0]?.value ?? "",
-    text: props.automation?.text ?? "",
-    title: props.automation?.title ?? "",
+    actionKey: props.automation?.actionKey ?? props.draft?.actionKey ?? props.automations.actions[0]?.value ?? "",
+    text: props.automation?.text ?? props.draft?.text ?? "",
+    title: props.automation?.title ?? props.draft?.title ?? "",
 });
 
 // ----------[ Computed ]----------
 
 const errors = computed<Record<string, string | undefined>>(() => form.errors);
 const action = computed(() => props.automations.actions.find(({ value }) => value === form.actionKey));
-const timeError = computed(() => errors.value.trigger ?? errors.value["trigger.localTime"]);
 
 const isRepeatWhole = computed(
     () =>
@@ -64,8 +58,8 @@ const isRepeatWhole = computed(
 
 const isWhole = computed(
     () =>
-        form.localTime !== "" &&
-        isRepeatWhole.value &&
+        isWholeTrigger(form.trigger) &&
+        (form.trigger.type !== "time" || isRepeatWhole.value) &&
         form.title.trim() !== "" &&
         action.value !== undefined &&
         (form.text.trim() !== "" || !action.value.needsText),
@@ -85,7 +79,7 @@ function save(): void {
     form.transform((values) => ({
         title: values.title,
         place: props.automations.place,
-        trigger: { localTime: values.localTime, timezone: values.timezone, repeat: values.repeat },
+        trigger: sentTrigger(values.trigger, values.repeat),
         limit: values.limit,
         action: { key: values.actionKey, input: { text: values.text } },
         version: VERSION,
@@ -99,37 +93,12 @@ function save(): void {
 
 <template>
     <form class="flex flex-col gap-4 p-4" data-automation-form @submit.prevent="save">
-        <Field
-            v-slot="{ id, describedBy, invalid }"
-            :label="translate('chat.frontend.automations.when')"
-            :error="timeError"
-        >
-            <Input
-                :id="id"
-                v-model="form.localTime"
-                type="datetime-local"
-                :invalid="invalid"
-                :aria-describedby="describedBy"
-                data-automation-time
-            />
-        </Field>
-        <Field
-            v-slot="{ id, invalid }"
-            :label="translate('chat.frontend.automations.zone')"
-            :error="errors['trigger.timezone']"
-        >
-            <Select
-                :id="id"
-                v-model="form.timezone"
-                :options="ZONES"
-                :search-label="translate('chat.frontend.automations.find_zone')"
-                :invalid="invalid"
-            />
-        </Field>
+        <TriggerFields v-model="form.trigger" :speakers="automations.speakers" :errors="errors" />
         <RepeatFields
+            v-if="form.trigger.type === 'time'"
             v-model="form.repeat"
-            :local-time="form.localTime"
-            :timezone="form.timezone"
+            :local-time="form.trigger.localTime"
+            :timezone="form.trigger.timezone"
             :errors="form.errors"
         />
         <LimitField v-model="form.limit" :error="errors.limit" />

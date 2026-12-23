@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -20,12 +22,20 @@ use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Contracts\AutomationsApi;
 use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\SaidTriggerData;
+use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\Limit;
+use Domain\Chat\Contracts\AutomationDraftChoices;
 use Domain\Chat\Data\ChatAutomationActionData;
+use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatAutomationData;
 use Domain\Chat\Data\ChatAutomationsData;
+use Domain\Chat\Data\ChatAutomationSpeakerData;
+use Domain\Chat\Data\ChatAutomationTriggerData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Policies\ChatPolicy;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Override;
@@ -36,7 +46,7 @@ use Override;
  * @implements PageResolver<ChatAutomationsData>
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class ChatAutomationsResolver implements PageResolver
+final readonly class ChatAutomationsResolver implements AutomationDraftChoices, PageResolver
 {
     /**
      * How many automations the card shows at most.
@@ -47,6 +57,8 @@ final readonly class ChatAutomationsResolver implements PageResolver
         private ChatRequest $request,
         private AutomationsApi $automations,
         private ChatPolicy $policy,
+        private InboxesApi $inboxes,
+        private ActorNameReader $names,
     ) {}
 
     /**
@@ -58,21 +70,44 @@ final readonly class ChatAutomationsResolver implements PageResolver
         $place = $this->request->place();
         $automations = $this->automationsOfChat();
         $actions = $this->automations->actions();
+        $memberIds = $this->inboxes->memberActorIds($place->id);
+        $names = $this->names->namesOf([...$memberIds, ...self::speakersIn($automations)]);
         $items = [];
 
         foreach ($automations as $automation) {
             $action = Option::fromArraysValue($actions, $automation->action->key);
 
-            $items[] = self::itemOf($automation, $action);
+            $items[] = self::itemOf($automation, $names, $action);
         }
 
         return new ChatAutomationsData(
             $items,
             self::choicesOf($actions),
+            self::speakersOf($memberIds, $names),
             $this->policy->write($place->id),
             $place->toText(),
             ReaderActionAddress::withoutRecord(CreateAutomationCommand::class),
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function draftChoices(): Option
+    {
+        $inboxId = $this->request->recordId();
+
+        if (! $this->policy->write($inboxId)) {
+            return new None();
+        }
+
+        $actions = array_keys($this->automations->actions());
+        $memberIds = $this->inboxes->memberActorIds($inboxId);
+        $names = $this->names->namesOf($memberIds);
+        $speakers = self::speakersOf($memberIds, $names);
+
+        return new Some(new ChatAutomationChoicesData($actions, $speakers));
     }
 
     /**
@@ -123,17 +158,72 @@ final readonly class ChatAutomationsResolver implements PageResolver
     }
 
     /**
+     * The members of the chat, each as a choice.
+     *
+     * @param  list<string>  $memberIds
+     * @param  array<string, string>  $names
+     * @return list<ChatAutomationSpeakerData>
+     */
+    private static function speakersOf(array $memberIds, array $names): array
+    {
+        return array_map(
+            static fn (string $id): ChatAutomationSpeakerData => new ChatAutomationSpeakerData($id, $names[$id] ?? $id),
+            $memberIds,
+        );
+    }
+
+    /**
+     * The ids of those whose words the automations wait for, who may have left the chat.
+     *
+     * @param  Collection<string, AutomationContract>  $automations
+     * @return list<string>
+     */
+    private static function speakersIn(Collection $automations): array
+    {
+        $ids = [];
+
+        foreach ($automations as $automation) {
+            array_push($ids, ...$automation->trigger->said()->flatMap(
+                static fn (SaidTriggerData $said): Option => $said->actorId,
+            ));
+        }
+
+        return $ids;
+    }
+
+    /**
+     * What the automation waits for.
+     *
+     * @param  AutomationContract  $automation
+     * @param  array<string, string>  $names
+     * @return ChatAutomationTriggerData
+     */
+    private static function triggerOf(AutomationContract $automation, array $names): ChatAutomationTriggerData
+    {
+        return $automation->trigger->said()
+            ->map(ChatAutomationTriggerData::ofWords(?, $names))
+            ->getOrCall(static fn () => ChatAutomationTriggerData::ofTime($automation->trigger->time()->get()));
+    }
+
+    /**
      * The automation as a row.
      *
      * @param  AutomationContract  $automation
+     * @param  array<string, string>  $names  the name of each actor by its id
      * @param  Option<ActionDescriptionData>  $action  none while its domain is off
      * @return ChatAutomationData
      */
     private static function itemOf(
         AutomationContract $automation,
+        array $names,
         Option $action = new None(),
     ): ChatAutomationData {
         $isOn = $automation->status->is(AutomationStatus::On);
+
+        $isOver = $automation->trigger->time()
+            ->filter(static fn (TimeTriggerData $time): bool => ! $time->isRepeating() && $time->moment()->isPast())
+            ->isDefined();
+        $hasUsedOnce = $automation->limit->is(Limit::Once) && $automation->lastRunAt->isDefined();
 
         return new ChatAutomationData(
             id: $automation->id,
@@ -142,9 +232,7 @@ final readonly class ChatAutomationsResolver implements PageResolver
             isOn: $isOn,
             needsSomeone: $automation->status->is(AutomationStatus::NeedsYou),
             nextAt: $automation->nextAt->map(static fn (string $at): string => Carbon::parse($at)->toIso8601String()),
-            localTime: $automation->trigger->localTime,
-            timezone: $automation->trigger->timezone,
-            repeat: $automation->trigger->repeat,
+            trigger: self::triggerOf($automation, $names),
             actionKey: $automation->action->key,
             actionLabel: $action
                 ->map(static fn (ActionDescriptionData $one): string => $one->label)
@@ -155,7 +243,7 @@ final readonly class ChatAutomationsResolver implements PageResolver
             historyVersion: $automation->historyVersion,
             updateHref: ReaderActionAddress::of(UpdateAutomationCommand::class, $automation->id),
             switch: Option::when(
-                $isOn || $automation->trigger->isRepeating() || $automation->trigger->moment()->isFuture(),
+                $isOn || (! $isOver && ! $hasUsedOnce),
                 static fn (): PageActionData => self::switchOf($automation, ! $isOn),
             ),
             delete: PageActionData::deleteThrough(

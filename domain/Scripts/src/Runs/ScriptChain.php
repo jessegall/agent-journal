@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Runs;
 
+use App\Engine\Bus\CauseChain;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Closure;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Log\Context\Repository;
@@ -37,14 +41,32 @@ final readonly class ScriptChain
      */
     private const string NOTIFIED_KEY = 'scripts.chain.notified';
 
-    public function __construct(private Repository $context, private LoggerInterface $log) {}
+    public function __construct(
+        private Repository $context,
+        private LoggerInterface $log,
+        private CauseChain $causes,
+    ) {}
 
     /**
-     * Whether the chain is as deep as a chain may go.
+     * Whether the chain is as deep as a chain may go, also with the automations that led to it.
      */
     public function isAtLimit(): bool
     {
-        return $this->depth() >= self::LIMIT;
+        $isCauseAtLimit = $this->causes->current()->filter(static fn (ChainData $cause): bool => $cause->isAtLimit());
+
+        return $this->depth() >= self::LIMIT || $isCauseAtLimit->isDefined();
+    }
+
+    /**
+     * Has the chain go on from what led to it, when an automation did.
+     *
+     * @param  Option<ChainData>  $found
+     */
+    public function followChain(Option $found = new None()): void
+    {
+        foreach ($found as $cause) {
+            $this->causes->follow($cause);
+        }
     }
 
     /**
@@ -96,7 +118,7 @@ final readonly class ScriptChain
         $this->context->addHidden(self::DEPTH_KEY, $depth + 1);
 
         try {
-            return $work();
+            return $this->causes->deeper($work);
         } finally {
             $this->context->addHidden(self::DEPTH_KEY, $depth);
         }

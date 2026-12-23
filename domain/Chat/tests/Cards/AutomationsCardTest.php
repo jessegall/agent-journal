@@ -42,6 +42,7 @@ final class AutomationsCardTest extends EngineTestCase
             'limit' => 'hourly',
             'place' => $empty['place'],
             'trigger' => [
+                'type' => 'time',
                 'localTime' => now('Europe/Amsterdam')->addDay()->format('Y-m-d\TH:i'),
                 'timezone' => 'Europe/Amsterdam',
             ],
@@ -58,7 +59,7 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertSame('Release watch', $made['title']);
         $this->assertSame('hourly', $made['limit']);
         $this->assertSame('What is missing?', $made['text']);
-        $this->assertSame($sent['trigger']['localTime'], $made['localTime']);
+        $this->assertSame($sent['trigger']['localTime'], $made['trigger']['localTime']);
         $this->assertTrue($made['isOn']);
         $this->assertSame(1, $this->badgeIn($chat->id, AutomationsCard::class)['count']);
 
@@ -90,6 +91,48 @@ final class AutomationsCardTest extends EngineTestCase
         $this->fromChat($chat->id)->post($off['delete']['href'])->assertRedirect(route('chats.show', $chat->id));
 
         $this->assertSame([], $this->automationsIn($chat->id)['items']);
+    }
+
+    public function test_the_card_makes_an_automation_that_waits_for_the_words_of_a_member(): void
+    {
+        $this->withExceptionHandling();
+
+        $user = $this->actor();
+        $chat = $this->inboxWith($user, $this->newActor());
+        $card = $this->automationsIn($chat->id);
+
+        $this->assertContains($user->actorId(), array_column($card['speakers'], 'value'));
+
+        $sent = [
+            'title' => 'Release watch',
+            'place' => $card['place'],
+            'trigger' => [
+                'type' => 'said',
+                'phrase' => 'blocked',
+                'actorId' => $user->actorId(),
+            ],
+            'action' => [
+                'key' => SendMessage::KEY,
+                'input' => ['text' => 'What is missing?'],
+            ],
+        ];
+
+        $this->fromChat($chat->id)->post($card['createHref'], $sent)->assertSessionHasNoErrors();
+
+        $made = $this->automationsIn($chat->id)['items'][0];
+
+        $this->assertSame('said', $made['trigger']['type']);
+        $this->assertSame('blocked', $made['trigger']['phrase']);
+        $this->assertSame($user->actorId(), $made['trigger']['actorId']);
+        $this->assertStringContainsString($user->name(), $made['trigger']['line']);
+        $this->assertNull($made['nextAt']);
+
+        $this->fromChat($chat->id)->post($made['switch']['href'])->assertSessionHasNoErrors();
+
+        $off = $this->automationsIn($chat->id)['items'][0];
+
+        $this->assertFalse($off['isOn']);
+        $this->assertNotNull($off['switch']);
     }
 
     public function test_an_automation_that_ran_shows_its_run_and_has_to_get_another_time_to_run_again(): void
@@ -158,6 +201,7 @@ final class AutomationsCardTest extends EngineTestCase
             'title' => 'Release watch',
             'place' => RecordReference::to(Inbox::class, $chat->id)->toText(),
             'trigger' => [
+                'type' => 'time',
                 'localTime' => now()->addDay()->format('Y-m-d\TH:i'),
                 'timezone' => 'UTC',
             ],

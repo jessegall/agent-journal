@@ -56,6 +56,7 @@ vi.mock("@inertiajs/vue3", () => ({
 const { useDialog } = await import("@shared/useDialog");
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 const { default: ChatConversation } = await import("./ChatConversation.vue");
+const { pendingAutomationDraft } = await import("../openAutomation");
 const { dayTime } = await import("@shared/format");
 const { clockTime } = await import("@shared/format");
 const { timeLineOf } = await import("../components/conversation/chatTimes");
@@ -182,6 +183,43 @@ it("empties the composer as the message leaves", async () => {
 
     expect(submit).toHaveBeenCalledTimes(1);
     expect(page.findComponent(ChatComposer).props("modelValue")).toBe("");
+});
+
+it("opens a proposed automation without sending the draft, and still sends it as a message", async () => {
+    const href = "/chats/talk/automations";
+    const body = "Every Friday at 16:00, tell me what we shipped";
+    submit.mockClear();
+    visit.mockClear();
+    const page = shallowMount(ChatConversation, {
+        props: {
+            ...chat,
+            entries: list(),
+            automationHref: href,
+            automationChoices: { actions: ["notifications.create"], speakers: [] },
+        },
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "If it gets worrying, tell them later");
+    expect(page.find("[data-make-automation]").exists()).toBe(false);
+
+    await composer.vm.$emit("update:modelValue", body);
+    await page.get("[data-make-automation]").trigger("click");
+
+    expect(pendingAutomationDraft.value?.draft).toMatchObject({
+        repeat: { type: "chosen_days", days: [5] },
+        actionKey: "notifications.create",
+        text: "what we shipped",
+    });
+    expect(visit).toHaveBeenCalledWith(href, { preserveScroll: true, preserveState: true });
+    expect(submit).not.toHaveBeenCalled();
+    expect(composer.props("modelValue")).toBe(body);
+
+    await composer.vm.$emit("send");
+
+    expect(submit).toHaveBeenCalledTimes(1);
+    expect(transformed.at(-1)?.()).toMatchObject({ body });
+    pendingAutomationDraft.value = null;
 });
 
 it("keeps a refused message in its place with why, and sends it again on Try again", async () => {
