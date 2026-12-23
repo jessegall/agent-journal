@@ -1,0 +1,878 @@
+{
+    "build": "Claude Code 2.1.356",
+    "transport": "claude -p with stream-json, hooks and an HTTP MCP server",
+    "verdicts": {
+        "caller of a journal tool": {
+            "verdict": "proved",
+            "evidence": "_meta[\"claudecode/toolUseId\"] is the tool_use_id of the PreToolUse, which names the child with agent_id and the main agent by its absence."
+        },
+        "launch": {
+            "verdict": "proved",
+            "evidence": "SubagentStart follows the allowed PreToolUse of Agent; task_started of the stream names child, launch and giver together."
+        },
+        "giver from hooks alone": {
+            "verdict": "not observed",
+            "missing": "SubagentStart names no launch and no giver; the finish of a launch in the foreground names the child only once it ended."
+        },
+        "refused launch": {
+            "verdict": "proved",
+            "evidence": "After a PreToolUse that exits with 2 there is no SubagentStart and no task_started."
+        },
+        "message to a child": {
+            "verdict": "proved",
+            "evidence": "The finish of SendMessage names the child in resumedAgentId and a new SubagentStart has the same agent_id."
+        },
+        "result in the foreground": {
+            "verdict": "proved",
+            "evidence": "The finish of Agent holds the result of the child; its giver gets no prompt for it."
+        },
+        "result in the background": {
+            "verdict": "proved",
+            "evidence": "Claude itself starts the giver with a task-notification once the child stopped."
+        },
+        "interactive terminal": {
+            "verdict": "not observed",
+            "missing": "No run in a terminal was measured."
+        },
+        "lost hook": {
+            "verdict": "not observed",
+            "missing": "No run with a lost hook was measured; without the PreToolUse nothing names the caller."
+        }
+    },
+    "runs": {
+        "siblings and nested children": [
+            {
+                "hook": {
+                    "hook_event_name": "SessionStart",
+                    "session_id": "session-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "UserPromptSubmit",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "prompt": "The work."
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose",
+                        "run_in_background": false
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose"
+                }
+            },
+            {
+                "provider": {
+                    "type": "system",
+                    "subtype": "task_started",
+                    "task_id": "child-1",
+                    "tool_use_id": "call-1",
+                    "is_backgrounded": false,
+                    "spawn_depth": 1
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-2",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose",
+                        "run_in_background": false
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-2",
+                    "agent_type": "general-purpose"
+                }
+            },
+            {
+                "provider": {
+                    "type": "system",
+                    "subtype": "task_started",
+                    "task_id": "child-2",
+                    "tool_use_id": "call-2",
+                    "is_backgrounded": false,
+                    "spawn_depth": 1
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-2",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-3",
+                    "tool_input": {
+                        "word": "same"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "claudecode/toolUseId": "call-3"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-2",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-3",
+                    "tool_input": {
+                        "word": "same"
+                    },
+                    "tool_response": [
+                        {
+                            "type": "text",
+                            "text": "done"
+                        }
+                    ]
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-4",
+                    "tool_input": {
+                        "word": "same"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "claudecode/toolUseId": "call-4"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-4",
+                    "tool_input": {
+                        "word": "same"
+                    },
+                    "tool_response": [
+                        {
+                            "type": "text",
+                            "text": "done"
+                        }
+                    ]
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-2",
+                    "agent_type": "general-purpose",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-5",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-3",
+                    "agent_type": "general-purpose"
+                }
+            },
+            {
+                "provider": {
+                    "type": "system",
+                    "subtype": "task_started",
+                    "task_id": "child-3",
+                    "tool_use_id": "call-5",
+                    "is_backgrounded": false,
+                    "spawn_depth": 2,
+                    "parent_task_id": "child-2"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-6",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-4",
+                    "agent_type": "general-purpose"
+                }
+            },
+            {
+                "provider": {
+                    "type": "system",
+                    "subtype": "task_started",
+                    "task_id": "child-4",
+                    "tool_use_id": "call-6",
+                    "is_backgrounded": false,
+                    "spawn_depth": 2,
+                    "parent_task_id": "child-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-3",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-7",
+                    "tool_input": {
+                        "word": "same"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "claudecode/toolUseId": "call-7"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-3",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-7",
+                    "tool_input": {
+                        "word": "same"
+                    },
+                    "tool_response": [
+                        {
+                            "type": "text",
+                            "text": "done"
+                        }
+                    ]
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-3",
+                    "agent_type": "general-purpose",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-2",
+                    "agent_type": "general-purpose",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-5",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose"
+                    },
+                    "tool_response": {
+                        "status": "completed",
+                        "agentId": "child-3"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-4",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-8",
+                    "tool_input": {
+                        "word": "same"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "claudecode/toolUseId": "call-8"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-4",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-8",
+                    "tool_input": {
+                        "word": "same"
+                    },
+                    "tool_response": [
+                        {
+                            "type": "text",
+                            "text": "done"
+                        }
+                    ]
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-2",
+                    "agent_type": "general-purpose",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-2",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose",
+                        "run_in_background": false
+                    },
+                    "tool_response": {
+                        "status": "completed",
+                        "agentId": "child-2"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-4",
+                    "agent_type": "general-purpose",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-6",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose"
+                    },
+                    "tool_response": {
+                        "status": "completed",
+                        "agentId": "child-4"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose",
+                        "run_in_background": false
+                    },
+                    "tool_response": {
+                        "status": "completed",
+                        "agentId": "child-1"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-9",
+                    "tool_input": {
+                        "word": "same"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "same"
+                    },
+                    "_meta": {
+                        "claudecode/toolUseId": "call-9"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-9",
+                    "tool_input": {
+                        "word": "same"
+                    },
+                    "tool_response": [
+                        {
+                            "type": "text",
+                            "text": "done"
+                        }
+                    ]
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "Stop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SessionEnd",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1"
+                }
+            }
+        ],
+        "background child and a message to it": [
+            {
+                "hook": {
+                    "hook_event_name": "SessionStart",
+                    "session_id": "session-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "UserPromptSubmit",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "prompt": "The work."
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose",
+                        "run_in_background": true
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose"
+                }
+            },
+            {
+                "provider": {
+                    "type": "system",
+                    "subtype": "task_started",
+                    "task_id": "child-1",
+                    "tool_use_id": "call-1",
+                    "is_backgrounded": true,
+                    "spawn_depth": 1
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose",
+                        "run_in_background": true
+                    },
+                    "tool_response": {
+                        "isAsync": true,
+                        "status": "async_launched",
+                        "agentId": "child-1"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "Stop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-2",
+                    "tool_input": {
+                        "word": "back"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "back"
+                    },
+                    "_meta": {
+                        "claudecode/toolUseId": "call-2"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-2",
+                    "tool_input": {
+                        "word": "back"
+                    },
+                    "tool_response": [
+                        {
+                            "type": "text",
+                            "text": "done"
+                        }
+                    ]
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "UserPromptSubmit",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-2",
+                    "prompt": "<task-notification>"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-2",
+                    "tool_name": "SendMessage",
+                    "tool_use_id": "call-3",
+                    "tool_input": {
+                        "to": "child-1",
+                        "message": "Go on."
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStart",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-2",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose"
+                }
+            },
+            {
+                "provider": {
+                    "type": "system",
+                    "subtype": "task_started",
+                    "task_id": "child-1",
+                    "tool_use_id": "call-3",
+                    "is_backgrounded": true,
+                    "spawn_depth": 1
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-2",
+                    "tool_name": "SendMessage",
+                    "tool_use_id": "call-3",
+                    "tool_input": {
+                        "to": "child-1",
+                        "message": "Go on."
+                    },
+                    "tool_response": {
+                        "success": true,
+                        "resumedAgentId": "child-1",
+                        "revivedAgentId": "child-1"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "Stop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-2"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-2",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-4",
+                    "tool_input": {
+                        "word": "again"
+                    }
+                }
+            },
+            {
+                "mcp": {
+                    "name": "note",
+                    "arguments": {
+                        "word": "again"
+                    },
+                    "_meta": {
+                        "claudecode/toolUseId": "call-4"
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PostToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-2",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "tool_name": "mcp__probe__note",
+                    "tool_use_id": "call-4",
+                    "tool_input": {
+                        "word": "again"
+                    },
+                    "tool_response": [
+                        {
+                            "type": "text",
+                            "text": "done"
+                        }
+                    ]
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SubagentStop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-2",
+                    "agent_id": "child-1",
+                    "agent_type": "general-purpose",
+                    "stop_hook_active": false,
+                    "last_assistant_message": "done"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "UserPromptSubmit",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-3",
+                    "prompt": "<task-notification>"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "Stop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-3"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SessionEnd",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-3"
+                }
+            }
+        ],
+        "refused launch": [
+            {
+                "hook": {
+                    "hook_event_name": "SessionStart",
+                    "session_id": "session-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "UserPromptSubmit",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "prompt": "The work."
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "PreToolUse",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1",
+                    "tool_name": "Agent",
+                    "tool_use_id": "call-1",
+                    "tool_input": {
+                        "description": "A piece of work",
+                        "prompt": "Do the work.",
+                        "subagent_type": "general-purpose",
+                        "run_in_background": false
+                    }
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "Stop",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1"
+                }
+            },
+            {
+                "hook": {
+                    "hook_event_name": "SessionEnd",
+                    "session_id": "session-1",
+                    "prompt_id": "prompt-1"
+                }
+            }
+        ]
+    }
+}
