@@ -9,7 +9,9 @@ use Domain\Documents\Data\DocumentReadingData;
 use Domain\Documents\Data\ReadDocumentData;
 use Domain\Documents\Enums\DocumentScope;
 use Domain\Documents\Exceptions\DocumentRefused;
+use Domain\Documents\Models\DocumentRevision;
 use Domain\Documents\Resources\DocumentResource;
+use Illuminate\Support\Collection;
 use League\CommonMark\Environment\Environment;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
 use League\CommonMark\Extension\CommonMark\Node\Block\Heading;
@@ -17,7 +19,8 @@ use League\CommonMark\Node\StringContainerHelper;
 use League\CommonMark\Parser\MarkdownParser;
 
 /**
- * Reads the part of a document an agent needs: its abstract, its chapters, one chapter, some lines or all of it.
+ * Reads the part of a document an agent needs: its abstract, its chapters, one chapter, some lines, all of it or
+ * its revisions.
  */
 final readonly class DocumentScopeReader
 {
@@ -28,8 +31,13 @@ final readonly class DocumentScopeReader
 
     /**
      * The document with the requested part.
+     *
+     * @param  DocumentResource  $document
+     * @param  Collection<int, DocumentRevision>  $revisions
+     * @param  ReadDocumentData  $data
+     * @return DocumentReadingData
      */
-    public function read(DocumentResource $document, ReadDocumentData $data): DocumentReadingData
+    public function read(DocumentResource $document, Collection $revisions, ReadDocumentData $data): DocumentReadingData
     {
         $lines = $document->body->map(explode(self::LINE_BREAK, ?))->getOrElse([]);
         $lastLine = $data->toLine->getOrElse(count($lines));
@@ -44,6 +52,7 @@ final readonly class DocumentScopeReader
             DocumentScope::Chapter => self::chapterReadingOf($document, $lines, $data->chapter->get()),
             DocumentScope::Lines => self::linesReadingOf($document, $lines, $data->fromLine->get(), $lastLine),
             DocumentScope::Whole => self::wholeReadingOf($document, $lines),
+            DocumentScope::Revisions => DocumentReadingData::ofRevisions($document, count($lines), $revisions),
         };
     }
 

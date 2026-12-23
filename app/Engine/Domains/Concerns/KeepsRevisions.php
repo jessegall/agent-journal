@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Domains\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Attributes\TextColumns;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Contracts\TextRevision;
@@ -20,15 +21,15 @@ use Illuminate\Support\Collection;
 use Spatie\LaravelData\Optional;
 
 /**
- * Keeps every version of the text of a record, and counts each change of its title or body in text_version. What the same
- * actor writes soon after changes the newest version in place of making one.
+ * Keeps every version of the text of a record, and counts each change of its title or body in text_version. Each save of
+ * an agent is a version, and what a user goes on writing soon after changes the newest one, as the editor saves by itself.
  *
  * @template TRevision of ChildModel&TextRevision
  */
 trait KeepsRevisions
 {
     /**
-     * The minutes after a save within which the same actor goes on with the version it made.
+     * The minutes after a save within which the same user goes on with the version it made.
      */
     private const int REVISION_MINUTES = 30;
 
@@ -104,6 +105,14 @@ trait KeepsRevisions
     }
 
     /**
+     * The number of its newest version; 0 while nobody wrote in it.
+     */
+    public function newestRevisionNumber(): int
+    {
+        return $this->findNewestRevision()->map(static fn (TextRevision $revision): int => $revision->number)->getOrElse(0);
+    }
+
+    /**
      * The version with the number.
      *
      * @param  int  $number
@@ -153,7 +162,7 @@ trait KeepsRevisions
     }
 
     /**
-     * Saves the record, and keeps its text when it changed: in the newest version while the same actor goes on writing, or
+     * Saves the record, and keeps its text when it changed: in the newest version while the same user goes on writing, or
      * else in a new one.
      */
     protected function saveText(Actor $actor, bool $isNewRevision = false): void
@@ -213,13 +222,15 @@ trait KeepsRevisions
     }
 
     /**
-     * Whether the actor is still writing the version.
+     * Whether the actor is a user who is still writing the version.
      */
     private function isRecent(TextRevision $revision, Actor $actor): bool
     {
         $isOfActor = $revision->actor_id === $actor->actorId();
 
-        return $isOfActor && $this->updated_at->isAfter(now()->subMinutes(self::REVISION_MINUTES));
+        $isFresh = $this->updated_at->isAfter(now()->subMinutes(self::REVISION_MINUTES));
+
+        return $isOfActor && $isFresh && new UserActorType()->includes($actor);
     }
 
     /**

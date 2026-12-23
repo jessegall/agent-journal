@@ -208,11 +208,13 @@ readonly document: number,
 readonly title: string,
 readonly status: DocumentStatus,
 readonly lineCount: number,
+readonly revision: number,
 readonly abstract: string | null,
 readonly fromLine: number | null,
 readonly toLine: number | null,
 readonly text: string | null,
 readonly chapters: DocumentChapterData[],
+readonly revisions: DocumentRevisionLineData[],
 };
 export type DocumentResource = {
 readonly id: string,
@@ -227,6 +229,11 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly textVersion: number,
 readonly revisions: DocumentRevisionResource[],
+};
+export type DocumentRevisionLineData = {
+readonly revision: number,
+readonly actor: string,
+readonly savedAt: string,
 };
 export type DocumentRevisionPage = {
 text: EditorTextData,
@@ -249,7 +256,7 @@ readonly body: string | null,
 readonly createdAt: string,
 readonly root: DocumentResource | null,
 };
-export type DocumentScope = 'abstract' | 'chapters' | 'chapter' | 'lines' | 'whole';
+export type DocumentScope = 'abstract' | 'chapters' | 'chapter' | 'lines' | 'whole' | 'revisions';
 export type DocumentShowPage = {
 text: EditorTextData,
 title: string,
@@ -289,6 +296,14 @@ readonly scope: DocumentScope,
 readonly chapter: string | null,
 readonly fromLine: number | null,
 readonly toLine: number | null,
+readonly revision: number | null,
+};
+export type SavedDocument = {
+readonly id: string,
+readonly number: number,
+readonly title: string,
+readonly status: DocumentStatus,
+readonly revision: number,
 };
 export type UpdateDocumentData = {
 readonly title?: string,

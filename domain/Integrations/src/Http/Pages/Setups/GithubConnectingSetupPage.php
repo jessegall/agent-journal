@@ -41,7 +41,7 @@ final class GithubConnectingSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public ClosureLazy|CloneProgressData $progress {
-        get => Lazy::closure(static fn (): CloneProgressData => CloneProgressData::from([]));
+        get => Lazy::closure(static fn (): CloneProgressData => CloneProgressData::from());
     }
 
     /**

@@ -34,7 +34,7 @@ final class ValidateDataMiddlewareTest extends TestDomainTestCase
     {
         $box = $this->dispatch(new StockBoxCommand('Winter'));
 
-        $labelled = $this->dispatch(new LabelBoxCommand($box->id, LabelBoxData::from([])));
+        $labelled = $this->dispatch(new LabelBoxCommand($box->id, LabelBoxData::from()));
 
         $this->assertSame('Winter', $labelled->label);
     }

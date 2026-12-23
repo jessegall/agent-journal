@@ -94,6 +94,6 @@ final readonly class SecretsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function sharedProps(): array
     {
-        return [SecretChoicesPropsData::from([])];
+        return [SecretChoicesPropsData::class];
     }
 }

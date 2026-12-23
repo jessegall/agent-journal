@@ -69,7 +69,7 @@ final readonly class DockCardMenu implements LazyMenu
     {
         $items = $this->openItemsOf($item, $record);
         $pin = DockItemData::ofActions($item)->pin->withIcon(Icon::Pin);
-        $window = ShowInWindowMenuActionData::from([]);
+        $window = ShowInWindowMenuActionData::from();
 
         $items[] = MenuItemData::fromPageActionData($pin);
         $items[] = MenuItemData::action('window', __('chat.dock.window_label'), $window, Icon::OpenOutside);

@@ -56,7 +56,7 @@ final readonly class ChildCardRegistry implements Contracts\ChildCardRegistry
         $badges = [];
 
         foreach ($this->children->of($parent) as $card) {
-            $badges[ChildPlace::of($card)->key] = $card::from([])->badge();
+            $badges[ChildPlace::of($card)->key] = $card::from()->badge();
         }
 
         return $badges;
@@ -69,7 +69,7 @@ final readonly class ChildCardRegistry implements Contracts\ChildCardRegistry
     public function badgeSignalsOf(string $parent): array
     {
         $signals = array_map(
-            static fn (string $card): array => $card::from([])->badgeSignals(),
+            static fn (string $card): array => $card::from()->badgeSignals(),
             $this->children->of($parent),
         );
 

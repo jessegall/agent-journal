@@ -50,7 +50,7 @@ final readonly class RenderPageController
             $this->app->make($own);
         }
 
-        $page = $class::from([]);
+        $page = $class::from();
 
         if ($page instanceof RedirectingPage) {
             foreach ($page->redirection() as $address) {

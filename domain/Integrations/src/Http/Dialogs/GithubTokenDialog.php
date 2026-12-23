@@ -29,7 +29,7 @@ final class GithubTokenDialog extends GithubStepDialog
      */
     #[Computed]
     public ClosureLazy|GithubTokenData $token {
-        get => Lazy::closure(static fn (): GithubTokenData => GithubTokenData::from([]));
+        get => Lazy::closure(static fn (): GithubTokenData => GithubTokenData::from());
     }
 
     /**

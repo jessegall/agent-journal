@@ -20,6 +20,7 @@ final class ReadDocumentData extends CommandData
      * @param  Option<string>  $chapter  the number or the heading of the chapter to read
      * @param  Option<int>  $fromLine  the first line to read
      * @param  Option<int>  $toLine  the last line to read; the last of the document when left out
+     * @param  Option<int>  $revision  the number of the revision to read; the newest when left out
      */
     public function __construct(
         public readonly DocumentScope $scope,
@@ -29,6 +30,8 @@ final class ReadDocumentData extends CommandData
         public readonly Option $fromLine,
         #[Min(1)]
         public readonly Option $toLine,
+        #[Min(1)]
+        public readonly Option $revision,
     ) {}
 
     /**
@@ -38,6 +41,7 @@ final class ReadDocumentData extends CommandData
      * @param  string|Option<string>|null  $chapter
      * @param  int|Option<int>|null  $fromLine
      * @param  int|Option<int>|null  $toLine
+     * @param  int|Option<int>|null  $revision
      * @return static
      */
     public static function new(
@@ -45,6 +49,7 @@ final class ReadDocumentData extends CommandData
         string|Option|null $chapter = null,
         int|Option|null $fromLine = null,
         int|Option|null $toLine = null,
+        int|Option|null $revision = null,
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }

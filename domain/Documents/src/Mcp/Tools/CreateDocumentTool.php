@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Mcp\CommandTool;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -13,7 +12,7 @@ use Override;
 
 #[Name('documents_create')]
 #[Description('documents.mcp.tools.create.description')]
-final class CreateDocumentTool extends CommandTool
+final class CreateDocumentTool extends DocumentWritingTool
 {
     protected string $command = CreateDocumentCommand::class;
 

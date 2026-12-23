@@ -10,7 +10,7 @@ namespace App\Http\AppContext\Contracts;
 interface SharedPropsProvider
 {
     /**
-     * The props to share: each by its name, or a value that provides its own props under a numeric key.
+     * The props to share: each by its name, or under a numeric key a value or data class that provides its own props.
      *
      * @return array<array-key, mixed>
      */

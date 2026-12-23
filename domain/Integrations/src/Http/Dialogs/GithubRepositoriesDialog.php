@@ -37,7 +37,7 @@ final class GithubRepositoriesDialog extends GithubStepDialog
      */
     #[Computed]
     public ClosureLazy|RepositoryPickerData $picker {
-        get => Lazy::closure(static fn (): RepositoryPickerData => RepositoryPickerData::from([]));
+        get => Lazy::closure(static fn (): RepositoryPickerData => RepositoryPickerData::from());
     }
 
     /**

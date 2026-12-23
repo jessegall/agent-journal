@@ -27,7 +27,14 @@ final readonly class ReadDocumentHandler extends CommandHandler
             throw new ModelNotFoundException()->setModel(Document::class, [$command->documentId]);
         }
 
-        $reading = $this->scopes->read($document->asResource(), $command->data);
+        $revision = $command->data->revision;
+        $text = $revision->map($document->withTextOfRevision(...))->getOrElse($document);
+        $number = $revision->getOrElse($document->newestRevisionNumber());
+
+        $reading = $this->scopes
+            ->read($text->asResource(), $document->newestRevisions(), $command->data)
+            ->ofRevision($number);
+
         $record = RecordReference::of($document);
 
         $this->agents->linkRecord($record, $actor->actorId());

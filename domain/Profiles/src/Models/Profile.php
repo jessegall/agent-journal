@@ -191,7 +191,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
 
         $profile->fillFromData($data, self::columnValueOf(...));
 
-        $profile->keepAddresses($actor, ProfileAccessData::from([]));
+        $profile->keepAddresses($actor, ProfileAccessData::from());
         $profile->setActor($actor);
         $profile->saveWhenValid();
 

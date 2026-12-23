@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Mcp\Tools;
 
-use App\Mcp\CommandTool;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Enums\DocumentStatus;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -14,7 +13,7 @@ use Override;
 
 #[Name('documents_update')]
 #[Description('documents.mcp.tools.update.description')]
-final class UpdateDocumentTool extends CommandTool
+final class UpdateDocumentTool extends DocumentWritingTool
 {
     protected string $command = UpdateDocumentCommand::class;
 

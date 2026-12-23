@@ -118,7 +118,7 @@ final class ProfileAddressesTest extends EngineTestCase
 
         $this->assertSame(['203.0.113.7:22'], $this->addressesOf($profile->id));
 
-        $closed = UpdateProfileData::new(access: ProfileAccessData::from([]));
+        $closed = UpdateProfileData::new(access: ProfileAccessData::from());
 
         $this->dispatch(new UpdateProfileCommand($profile->id, $closed));
 

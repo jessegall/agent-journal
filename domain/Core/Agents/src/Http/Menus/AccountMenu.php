@@ -62,7 +62,7 @@ final readonly class AccountMenu implements LazyMenu
      */
     private static function itemsOf(Account $account): array
     {
-        $rename = MenuItemData::action('rename', __('agents.account.rename'), RenameAccountMenuActionData::from([]));
+        $rename = MenuItemData::action('rename', __('agents.account.rename'), RenameAccountMenuActionData::from());
 
         if ($account->isLocal()) {
             return [$rename];

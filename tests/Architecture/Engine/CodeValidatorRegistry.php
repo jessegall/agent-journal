@@ -117,6 +117,7 @@ use Tests\Architecture\Validators\Data\ContextualDataValidator;
 use Tests\Architecture\Validators\Data\DataClassScan;
 use Tests\Architecture\Validators\Data\DataExitScan;
 use Tests\Architecture\Validators\Data\DataExitValidator;
+use Tests\Architecture\Validators\Data\EmptyBuildValidator;
 use Tests\Architecture\Validators\Data\EnumValueStringValidator;
 use Tests\Architecture\Validators\Data\EnvironmentArrayValidator;
 use Tests\Architecture\Validators\Data\FormattedDatesValidator;
@@ -515,6 +516,7 @@ final class CodeValidatorRegistry
         SiblingChangeValidator::class,
         JoinedCastValidator::class,
         OneValueBuildValidator::class,
+        EmptyBuildValidator::class,
         BlankStringValidator::class,
         InstanceComparisonValidator::class,
         KeyedDtoValidator::class,

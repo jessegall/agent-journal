@@ -47,7 +47,7 @@ abstract class CardObject extends JournalData
     final public static function namedIn(array $names): Option
     {
         if (array_intersect([self::CONTENTS, self::contentName()], $names) !== []) {
-            return new Some(static::from([]));
+            return new Some(static::from());
         }
 
         $values = [];
@@ -58,7 +58,7 @@ abstract class CardObject extends JournalData
             }
         }
 
-        return Option::when($values !== [], static fn (): static => static::from([])->only(...$values));
+        return Option::when($values !== [], static fn (): static => static::from()->only(...$values));
     }
 
     /**

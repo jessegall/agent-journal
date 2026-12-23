@@ -42,7 +42,7 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public ClosureLazy|RepositoryPickerData $picker {
-        get => Lazy::closure(static fn (): RepositoryPickerData => RepositoryPickerData::from([]));
+        get => Lazy::closure(static fn (): RepositoryPickerData => RepositoryPickerData::from());
     }
 
     /**

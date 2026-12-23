@@ -18,4 +18,5 @@ enum DocumentScope: string
     case Chapter = 'chapter';
     case Lines = 'lines';
     case Whole = 'whole';
+    case Revisions = 'revisions';
 }

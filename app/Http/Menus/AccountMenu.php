@@ -43,8 +43,8 @@ final readonly class AccountMenu
                 self::schemeItem('dark', __('core.app_context.account_menu.of.dark'), Icon::Moon),
             ]),
             MenuGroupData::items('browser', [
-                MenuItemData::action('full-screen', __('core.app_context.account_menu.of.full_screen'), FullScreenMenuActionData::from([]), Icon::Wide),
-                MenuItemData::action('keyboard-help', __('core.app_context.account_menu.of.keyboard_help'), KeyboardHelpMenuActionData::from([]), Icon::Keyboard)
+                MenuItemData::action('full-screen', __('core.app_context.account_menu.of.full_screen'), FullScreenMenuActionData::from(), Icon::Wide),
+                MenuItemData::action('keyboard-help', __('core.app_context.account_menu.of.keyboard_help'), KeyboardHelpMenuActionData::from(), Icon::Keyboard)
                     ->withShortcut('?'),
             ]),
             MenuGroupData::items('sign-out', [

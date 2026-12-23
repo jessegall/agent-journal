@@ -34,6 +34,17 @@ final class DocumentRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a revision the document does not have.
+     */
+    public static function revisionMissing(int $number, int $revision): self
+    {
+        return new self('document.revision_missing', __('documents.refused.revision_missing', [
+            'number' => $number,
+            'revision' => $revision,
+        ]));
+    }
+
+    /**
      * The refusal for lines past the end of the document.
      */
     public static function linesMissing(int $number, int $lineCount): self

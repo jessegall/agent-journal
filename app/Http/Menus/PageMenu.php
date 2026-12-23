@@ -58,7 +58,7 @@ final readonly class PageMenu implements LazyMenu
      */
     public static function from(array $groups, array $forms, string $address): MenuData
     {
-        $search = MenuItemData::action('search', __('core.http.menus.page_menu.search'), OpenSearchMenuActionData::from([]));
+        $search = MenuItemData::action('search', __('core.http.menus.page_menu.search'), OpenSearchMenuActionData::from());
 
         return MenuData::forSubject(self::KEY, $address, [
             ...$groups,
@@ -86,6 +86,6 @@ final readonly class PageMenu implements LazyMenu
      */
     private static function pageOf(string $class): PageObject
     {
-        return $class::from([]);
+        return $class::from();
     }
 }

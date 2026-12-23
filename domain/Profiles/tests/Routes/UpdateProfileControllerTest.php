@@ -99,7 +99,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
 
         $this->change($profile, ['access' => ['journalTools' => []]])->assertSessionHasNoErrors();
 
-        $this->assertEquals(ProfileAccessData::from([]), $this->reread($profile)->access);
+        $this->assertEquals(ProfileAccessData::from(), $this->reread($profile)->access);
     }
 
     public function test_an_unknown_tool_a_folder_outside_and_native_subagents_alone_are_refused(): void
@@ -113,7 +113,7 @@ final class UpdateProfileControllerTest extends EngineTestCase
         $this->change($profile, ['access' => ['canDispatchNativeSubagents' => true]])
             ->assertSessionHasErrors('access.canDispatchSubagents');
 
-        $this->assertEquals(ProfileAccessData::from([]), $this->reread($profile)->access);
+        $this->assertEquals(ProfileAccessData::from(), $this->reread($profile)->access);
     }
 
     public function test_an_address_with_its_port_is_saved_and_a_private_one_is_refused(): void

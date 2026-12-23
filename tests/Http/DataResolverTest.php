@@ -22,7 +22,7 @@ final class DataResolverTest extends EngineTestCase
     {
         $this->actor();
 
-        $values = TypeOrderPage::from([])->toArray();
+        $values = TypeOrderPage::from()->toArray();
 
         foreach (['lazyFirst', 'lazyLast', 'lazyBetween'] as $name) {
             $this->assertInstanceOf(Closure::class, $values[$name], $name);
@@ -38,6 +38,6 @@ final class DataResolverTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->assertInstanceOf(LiveProp::class, TypeOrderPage::from([])->toArray()['lazyBeforeLive']);
+        $this->assertInstanceOf(LiveProp::class, TypeOrderPage::from()->toArray()['lazyBeforeLive']);
     }
 }

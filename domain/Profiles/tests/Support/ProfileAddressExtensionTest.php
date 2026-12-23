@@ -63,7 +63,7 @@ final class ProfileAddressExtensionTest extends EngineTestCase
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
 
         $before = $this->containerOf($agent);
-        $closed = UpdateProfileData::new(access: ProfileAccessData::from([]));
+        $closed = UpdateProfileData::new(access: ProfileAccessData::from());
 
         $this->dispatch(new UpdateProfileCommand($profile->id, $closed));
 

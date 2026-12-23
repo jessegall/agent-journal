@@ -94,7 +94,7 @@ final readonly class OpenDialogReader
     private function made(string $dialog): PageDialog
     {
         if ($this->reflectors->isSubclassOf($dialog, DialogObject::class)) {
-            return $dialog::from([]);
+            return $dialog::from();
         }
 
         return $this->app->make($dialog);

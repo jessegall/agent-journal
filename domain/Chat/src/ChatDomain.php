@@ -406,6 +406,6 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     #[Override]
     public function sharedProps(): array
     {
-        return [FloatingDockItemsPropsData::from([]), ComposerPropsData::from([])];
+        return [FloatingDockItemsPropsData::class, ComposerPropsData::class];
     }
 }

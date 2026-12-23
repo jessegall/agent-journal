@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Middleware;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Http\AppContext\AppContextData;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 use Inertia\Middleware;
 use Inertia\ResponseFactory;
 use Override;
+use Spatie\LaravelData\Contracts\BaseData;
 
 /**
  * Inertia's middleware for the journal's pages: the root view, and the app context every signed-in page shares.
@@ -25,6 +27,7 @@ final class InertiaMiddleware extends Middleware
         private readonly Guard $guard,
         private readonly Journal $journal,
         private readonly ResponseFactory $inertia,
+        private readonly ReflectorFactory $reflectors,
     ) {}
 
     /**
@@ -44,7 +47,7 @@ final class InertiaMiddleware extends Middleware
             return $shared;
         }
 
-        $this->inertia->share(AppContextData::from([]));
+        $this->inertia->share(AppContextData::from());
 
         $domainProps = $this->domainProps();
 
@@ -70,9 +73,21 @@ final class InertiaMiddleware extends Middleware
         $props = [];
 
         foreach ($this->journal->domains()->implementing(SharedPropsProvider::class)->make() as $domain) {
-            $props = [...$props, ...$domain->sharedProps()];
+            $props = [...$props, ...array_map($this->sharedValue(...), $domain->sharedProps())];
         }
 
         return $props;
+    }
+
+    /**
+     * What a domain shares: a data class given by its name is built, anything else stays as it is.
+     */
+    private function sharedValue(mixed $shared): mixed
+    {
+        if (is_string($shared) && $this->reflectors->isSubclassOf($shared, BaseData::class)) {
+            return $shared::from();
+        }
+
+        return $shared;
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Documents\Tests\Commands;
 
 use App\Engine\Domains\Exceptions\WrittenTextRefused;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -18,6 +19,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UpdateDocumentCommand::class)]
 final class UpdateDocumentTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     private const string SAMPLE_DOMAIN_BLUEPRINT_REVISED = '# Domain blueprint, revised';
 
     public function test_the_segments_given_change(): void
@@ -58,7 +61,20 @@ final class UpdateDocumentTest extends EngineTestCase
         ]);
     }
 
-    public function test_one_stretch_of_writing_is_one_revision_and_a_later_one_is_the_next(): void
+    public function test_each_save_of_an_agent_is_a_revision(): void
+    {
+        $document = $this->document();
+
+        $this->asActor($this->agentActor(), function () use ($document): void {
+            $this->write($document, 'First.');
+            $this->write($document, 'Second.');
+        });
+
+        $this->assertDatabaseHas('document_revisions', ['number' => 2, 'body' => 'First.']);
+        $this->assertDatabaseHas('document_revisions', ['number' => 3, 'body' => 'Second.']);
+    }
+
+    public function test_one_stretch_of_writing_of_a_user_is_one_revision_and_a_later_one_is_the_next(): void
     {
         $document = $this->document();
 

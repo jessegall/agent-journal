@@ -44,7 +44,7 @@ final class NewProjectSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public ClosureLazy|NewProjectFormData $form {
-        get => Lazy::closure(fn (): NewProjectFormData => NewProjectFormData::from([]));
+        get => Lazy::closure(fn (): NewProjectFormData => NewProjectFormData::from());
     }
 
     /**

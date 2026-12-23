@@ -35,6 +35,7 @@ final class ReadDocumentTool extends CommandTool
                 ->required(),
             'chapter' => $schema->string()->description(__('documents.mcp.tools.read.chapter.description')),
             'fromLine' => $schema->integer()->description(__('documents.mcp.tools.read.from_line.description')),
+            'revision' => $schema->integer()->description(__('documents.mcp.tools.read.revision.description')),
             'toLine' => $schema->integer()->description(__('documents.mcp.tools.read.to_line.description')),
         ];
     }

@@ -13,7 +13,9 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\DraftDocument\DraftDocumentCommand;
 use Domain\Documents\Commands\ReadDocument\ReadDocumentCommand;
+use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
+use Domain\Documents\Data\UpdateDocumentData;
 use Domain\Documents\Exceptions\DocumentRefused;
 use Domain\Documents\Mcp\Tools\ReadDocumentTool;
 use Domain\Documents\Resources\DocumentResource;
@@ -154,6 +156,24 @@ final class ReadDocumentToolTest extends EngineTestCase
             'fromLine' => 10,
         ])
             ->assertHasErrors([DocumentRefused::linesMissing($document->number, 9)->getMessage()]);
+    }
+
+    public function test_the_revisions_are_listed_and_an_earlier_one_is_read(): void
+    {
+        $document = $this->documentOfAnotherActor();
+
+        $this->asActor($this->newActor(), fn () => $this->dispatch(
+            new UpdateDocumentCommand($document->id, UpdateDocumentData::new(body: 'Rewritten.')),
+        ));
+
+        $this->actor();
+
+        $this->read($document, ['scope' => 'revisions'])->assertSee(['"revision":2', '"revision":1', '"savedAt"']);
+        $this->read($document, ['scope' => 'whole'])->assertSee(['"revision":2', 'Rewritten.']);
+        $this->read($document, ['scope' => 'whole', 'revision' => 1])->assertSee(['"revision":1', 'Sails.']);
+
+        $this->read($document, ['scope' => 'whole', 'revision' => 9])
+            ->assertHasErrors([DocumentRefused::revisionMissing($document->number, 9)->getMessage()]);
     }
 
     /**

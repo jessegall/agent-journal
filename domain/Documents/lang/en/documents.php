@@ -66,10 +66,11 @@ return [
     'mcp.tools.update.title.description' => 'The title, in one line.',
     'mcp.tools.index.description' => 'Lists every document, whoever wrote it, a page at a time, newest first, with its id, number, title, summary and status.',
     'mcp.tools.read.chapter.description' => 'With the scope chapter: its number or its heading, as the scope chapters gives them.',
-    'mcp.tools.read.description' => 'Reads a document, whoever wrote it: its summary, its chapters, one chapter, some lines or the whole text.',
+    'mcp.tools.read.description' => 'Reads a document, whoever wrote it: its summary, its chapters, one chapter, some lines or the whole text, of the newest or an earlier revision.',
     'mcp.tools.read.document.description' => 'The id of the document.',
     'mcp.tools.read.from_line.description' => 'With the scope lines: the first line to read.',
-    'mcp.tools.read.scope.description' => 'What to read: abstract for the summary, chapters for the list of chapters with their lines, chapter, lines, or whole for all of it.',
+    'mcp.tools.read.revision.description' => 'The number of an earlier revision to read; the newest when left out. The scope revisions gives the numbers.',
+    'mcp.tools.read.scope.description' => 'What to read: abstract for the summary, chapters for the list of chapters with their lines, chapter, lines, whole for all of it, or revisions for the list of its revisions.',
     'mcp.tools.read.to_line.description' => 'With the scope lines: the last line to read. Left out, it reads to the end.',
 
     // ----------[ Navigation ]----------
@@ -87,6 +88,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.chapter_missing' => 'Document :number has no chapter ":chapter". Read its chapters first.',
+    'refused.revision_missing' => 'Document :number has no revision :revision. Read its revisions first.',
     'refused.lines_missing' => 'Document :number has only :count lines.',
     'refused.ended' => 'Document :number is final and cannot be changed to :status.',
 

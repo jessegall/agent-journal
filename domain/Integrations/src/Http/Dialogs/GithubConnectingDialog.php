@@ -39,7 +39,7 @@ final class GithubConnectingDialog extends GithubStepDialog
      */
     #[Computed]
     public ClosureLazy|CloneProgressData $progress {
-        get => Lazy::closure(static fn (): CloneProgressData => CloneProgressData::from([]));
+        get => Lazy::closure(static fn (): CloneProgressData => CloneProgressData::from());
     }
 
     /**

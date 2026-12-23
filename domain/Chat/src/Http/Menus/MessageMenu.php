@@ -168,7 +168,7 @@ final readonly class MessageMenu implements LazyMenu
         $edit = MenuItemData::action(
             'edit',
             __('chat.message_menu.edit'),
-            EditMessageMenuActionData::from([]),
+            EditMessageMenuActionData::from(),
             Icon::Lines,
         );
 
@@ -192,7 +192,7 @@ final readonly class MessageMenu implements LazyMenu
         return MenuItemData::action(
             'reply',
             __('chat.message_menu.reply'),
-            ReplyToMessageMenuActionData::from([]),
+            ReplyToMessageMenuActionData::from(),
             Icon::Reply,
         );
     }
@@ -205,7 +205,7 @@ final readonly class MessageMenu implements LazyMenu
         return MenuItemData::action(
             'quote',
             __('chat.message_menu.quote'),
-            QuoteMessageMenuActionData::from([]),
+            QuoteMessageMenuActionData::from(),
             Icon::Speech,
         );
     }
@@ -218,7 +218,7 @@ final readonly class MessageMenu implements LazyMenu
         return MenuItemData::action(
             'copy',
             __('chat.message_menu.copy_message'),
-            CopyMessageMenuActionData::from([]),
+            CopyMessageMenuActionData::from(),
             Icon::Copy,
         );
     }

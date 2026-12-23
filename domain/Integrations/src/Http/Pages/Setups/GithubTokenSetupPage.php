@@ -31,7 +31,7 @@ final class GithubTokenSetupPage extends SetupStepPageLayout
      */
     #[Computed]
     public ClosureLazy|GithubTokenData $token {
-        get => Lazy::closure(static fn (): GithubTokenData => GithubTokenData::from([]));
+        get => Lazy::closure(static fn (): GithubTokenData => GithubTokenData::from());
     }
 
     /**

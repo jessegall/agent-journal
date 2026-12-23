@@ -61,7 +61,9 @@ final class PageValuesAreLazyTest extends EngineTestCase
         $shared = [AppContextData::class];
 
         foreach ($this->domain(Journal::class)->domains()->implementing(SharedPropsProvider::class)->make() as $domain) {
-            $shared = [...$shared, ...array_map(get_class(...), $domain->sharedProps())];
+            foreach ($domain->sharedProps() as $value) {
+                $shared[] = is_string($value) ? $value : $value::class;
+            }
         }
 
         $this->assertSame([], $this->plainPropertiesOf($shared));

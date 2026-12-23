@@ -40,7 +40,7 @@ final class NewProjectDialog extends AddProjectStepDialog
      */
     #[Computed]
     public ClosureLazy|NewProjectFormData $form {
-        get => Lazy::closure(fn (): NewProjectFormData => NewProjectFormData::from([]));
+        get => Lazy::closure(fn (): NewProjectFormData => NewProjectFormData::from());
     }
 
     /**

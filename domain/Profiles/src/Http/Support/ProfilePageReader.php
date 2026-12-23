@@ -81,7 +81,7 @@ final readonly class ProfilePageReader
             'meta' => self::metaOf(Profile::upcomingNumber()),
             'agent' => $this->agentOfNew(),
             'image' => $this->imageOf(),
-            'access' => ProfileAccessData::from([]),
+            'access' => ProfileAccessData::from(),
             'choices' => $this->choices(),
             'placeholders' => $this->placeholders(),
             'createHref' => route('profiles.store'),

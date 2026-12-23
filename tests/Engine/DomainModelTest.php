@@ -51,7 +51,7 @@ final class DomainModelTest extends TestDomainTestCase
     {
         $box = new Box();
 
-        $box->setFrom(LabelBoxData::from([]), fn () => $this->fail());
+        $box->setFrom(LabelBoxData::from(), fn () => $this->fail());
 
         $this->assertSame([], $box->getAttributes());
     }

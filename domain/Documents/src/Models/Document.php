@@ -255,6 +255,19 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     // ----------[ Getters ]----------
 
     /**
+     * The document with the text it had in the revision, without saving it; refused when it has no such revision.
+     */
+    public function withTextOfRevision(int $number): self
+    {
+        $missing = DocumentRefused::revisionMissing($this->number, $number);
+        $document = clone $this;
+
+        $document->setTextOf($this->findRevision($number)->getOrThrow($missing));
+
+        return $document;
+    }
+
+    /**
      * The number of the document, followed by its abstract when it has one.
      */
     public function numberLine(): string

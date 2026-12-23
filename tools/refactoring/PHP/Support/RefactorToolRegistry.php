@@ -61,6 +61,7 @@ use Tools\Refactoring\PHP\Tools\Data\BuildableValueWriter;
 use Tools\Refactoring\PHP\Tools\Data\CommandDataWriter;
 use Tools\Refactoring\PHP\Tools\Data\DataBaseSwitcher;
 use Tools\Refactoring\PHP\Tools\Data\DataBuilderWriter;
+use Tools\Refactoring\PHP\Tools\Data\EmptyBuildWriter;
 use Tools\Refactoring\PHP\Tools\Data\EnvironmentBagWriter;
 use Tools\Refactoring\PHP\Tools\Data\InstanceComparisonWriter;
 use Tools\Refactoring\PHP\Tools\Data\JournalBaseSwitcher;
@@ -338,6 +339,7 @@ final class RefactorToolRegistry
         'constructors-always-make' => ConstructorsAlwaysMake::class,
         'data-bases' => DataBaseSwitcher::class,
         'journal-bases' => JournalBaseSwitcher::class,
+        'empty-builds' => EmptyBuildWriter::class,
         'value-from' => ValueFromWriter::class,
         'keyed-dtos' => KeyedDtoWriter::class,
         'command-data' => CommandDataWriter::class,

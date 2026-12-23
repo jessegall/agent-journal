@@ -45,6 +45,6 @@ final class NextStepData extends JournalData
      */
     public static function closing(): self
     {
-        return self::from([]);
+        return self::from();
     }
 }
