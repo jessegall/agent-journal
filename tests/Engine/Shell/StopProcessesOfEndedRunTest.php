@@ -29,6 +29,7 @@ use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Listeners\StopProcessesOfEndedRun;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
@@ -223,6 +224,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Stopped, $this->statusOf($earlier));
         $this->assertSame(ProcessStatus::Stopped, $this->statusOf($later));
+        $this->assertSame(StopReason::RunEnded, Process::query()->findOrFail($later->id)->stop_reason->get());
     }
 
     public function test_a_process_of_a_subagent_goes_on_after_it_and_ends_with_the_run_of_its_driver(): void

@@ -7,6 +7,7 @@ namespace App\Engine\Shell\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartReader;
 
@@ -28,7 +29,7 @@ final readonly class StopProcessesOfContainer
         $inContainer = $running->filter($this->endsWithContainer(...));
 
         foreach ($inContainer as $process) {
-            $this->commands->dispatchAfterCommit(new StopProcessCommand($process->id));
+            $this->commands->dispatchAfterCommit(new StopProcessCommand($process->id, StopReason::ContainerGone));
         }
     }
 

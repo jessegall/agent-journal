@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Dto;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Shell\Enums\ProcessStage;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Resources\ProcessResource;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
@@ -12,14 +16,21 @@ use Illuminate\Support\Number;
 
 /**
  * One process as a reader sees it now: the process with the last lines it printed, when it started, when it last
- * changed, and the id of the request or background process its timed segments are kept under.
+ * changed, the id of the request or background process its timed segments are kept under, and who stopped it.
  */
 final readonly class ProcessObservation
 {
+    /**
+     * @param  ProcessResource  $process
+     * @param  string  $requestId
+     * @param  int  $queuePosition
+     * @param  Option<string>  $stopperName  none for a process nobody asked to stop
+     */
     public function __construct(
         public ProcessResource $process,
         public string $requestId,
         public int $queuePosition,
+        public Option $stopperName = new None(),
     ) {}
 
     /**
@@ -28,6 +39,29 @@ final readonly class ProcessObservation
     public function withLastLines(int $linesLimit): self
     {
         return clone ($this, ['process' => $this->process->withLastLines($linesLimit)]);
+    }
+
+    /**
+     * How far the process is.
+     */
+    public function stage(): ProcessStage
+    {
+        return ProcessStage::of($this->process);
+    }
+
+    /**
+     * The process as an agent reads it, with how far it is at the time.
+     *
+     * @param  CarbonInterface  $now
+     * @return array<string, mixed>
+     */
+    public function detailsAt(CarbonInterface $now): array
+    {
+        return [
+            ...$this->process->toArray(),
+            'status' => $this->stage()->value,
+            'statusLabel' => $this->statusLabel($now),
+        ];
     }
 
     /**
@@ -63,15 +97,17 @@ final readonly class ProcessObservation
     }
 
     /**
-     * The status with its queue place or running time.
+     * How far the process is, with its queue place, its running time or why it was stopped.
      */
     public function statusLabel(CarbonInterface $now): string
     {
-        return match ($this->process->status) {
-            ProcessStatus::Queued => $this->queuedLabel(),
-            ProcessStatus::Running => $this->runningLabel($now),
-            ProcessStatus::Finished => __('core.engine.shell.process_observation.finished'),
-            ProcessStatus::Stopped => __('core.engine.shell.process_observation.stopped'),
+        return match ($this->stage()) {
+            ProcessStage::Queued => $this->queuedLabel(),
+            ProcessStage::Starting => __('core.engine.shell.process_observation.starting'),
+            ProcessStage::Running => $this->runningLabel($now),
+            ProcessStage::Stopping => __('core.engine.shell.process_observation.stopping'),
+            ProcessStage::Finished => __('core.engine.shell.process_observation.finished'),
+            ProcessStage::Stopped => $this->stoppedLabel(),
         };
     }
 
@@ -80,10 +116,6 @@ final readonly class ProcessObservation
      */
     private function runningLabel(CarbonInterface $now): string
     {
-        if ($this->process->startedAt->isEmpty()) {
-            return __('core.engine.shell.process_observation.starting');
-        }
-
         $seconds = intdiv($this->elapsedMs($now), 1000);
 
         $time = $seconds < 60
@@ -91,5 +123,17 @@ final readonly class ProcessObservation
             : __('core.engine.shell.process_observation.minutes', ['minutes' => intdiv($seconds, 60)]);
 
         return __('core.engine.shell.process_observation.running', ['time' => $time]);
+    }
+
+    /**
+     * The stopped status with who stopped it or why, as far as that is known.
+     */
+    private function stoppedLabel(): string
+    {
+        $idleMinutes = $this->process->idleMinutes->getOrElse(0);
+
+        return $this->process->stopReason
+            ->map(fn (StopReason $reason): string => $reason->label($idleMinutes, $this->stopperName))
+            ->getOrElse(__('core.engine.shell.process_observation.stopped'));
     }
 }

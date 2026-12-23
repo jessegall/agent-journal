@@ -9,6 +9,7 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Exceptions\ProcessRefused;
@@ -78,6 +79,46 @@ final class StopProcessTest extends AgentContainerTestCase
         $this->assertRaised(
             BackgroundProcessEnded::class,
             static fn (BackgroundProcessEnded $ended): bool => $ended->exitCode->isEmpty() && ! $ended->isEndUnknown,
+        );
+    }
+
+    public function test_a_stopped_process_keeps_who_stopped_it_first(): void
+    {
+        $this->workingAgent();
+
+        $started = $this->startProcess();
+        $first = $this->newActor();
+
+        $this->asActor($first, fn () => $this->dispatch(new StopProcessCommand($started->id)));
+        $this->asActor($this->newActor(), fn () => $this->dispatch(new StopProcessCommand($started->id)));
+        $this->recordEvents();
+        $this->dispatch(new FinishProcessCommand($started->id, FinishProcessData::new(143)));
+
+        $process = Process::query()->findOrFail($started->id);
+
+        $this->assertSame(StopReason::Requested, $process->stop_reason->get());
+        $this->assertSame($first->actorId(), $process->stopper_actor_id->get());
+        $this->assertRaised(
+            BackgroundProcessEnded::class,
+            static fn (BackgroundProcessEnded $ended): bool => $ended->stopReason->select(StopReason::Requested)->isDefined()
+                && $ended->stopperActorId->select($first->actorId())->isDefined(),
+        );
+    }
+
+    public function test_a_stop_in_a_container_that_nobody_reports_and_left_nothing_is_known_to_have_ended_it(): void
+    {
+        $this->workingAgent();
+
+        $started = $this->startProcess();
+
+        $this->dispatch(new StopProcessCommand($started->id));
+        $this->travel(3)->minutes();
+        $this->recordEvents();
+        $this->dispatch(new StopProcessCommand($started->id));
+
+        $this->assertRaised(
+            BackgroundProcessEnded::class,
+            static fn (BackgroundProcessEnded $ended): bool => ! $ended->isEndUnknown,
         );
     }
 

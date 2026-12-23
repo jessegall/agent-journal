@@ -8,6 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessSupervisor;
@@ -38,7 +39,7 @@ final readonly class StopProcessesOfEndedRun
             }
 
             try {
-                $this->commands->dispatch(new StopProcessCommand($process->id));
+                $this->commands->dispatch(new StopProcessCommand($process->id, StopReason::RunEnded));
             } catch (ProcessRefused) {
                 continue;
             }

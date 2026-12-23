@@ -88,7 +88,7 @@ final readonly class ProcessDialog implements MarkDialog
         $dock = self::dockActionOf($mark, $seen->process->id);
         $dialog = MarkDialogData::content($mark, $component, $content, $dock);
 
-        return $dialog->withStatus($outcome->is(ProcessOutcome::Running), $outcome->label());
+        return $dialog->withStatus($outcome->isBusy(), $outcome->label());
     }
 
     /**

@@ -6,7 +6,6 @@ namespace App\Mcp\Tools;
 
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Enums\ProcessType;
-use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -14,7 +13,7 @@ use Override;
 
 #[Name('processes_update')]
 #[Description('core.mcp.tools.update_process.description')]
-final class UpdateProcessTool extends CommandTool
+final class UpdateProcessTool extends ProcessCommandTool
 {
     protected string $command = UpdateProcessCommand::class;
 

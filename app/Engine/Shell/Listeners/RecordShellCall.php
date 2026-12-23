@@ -7,6 +7,8 @@ namespace App\Engine\Shell\Listeners;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
@@ -17,6 +19,7 @@ use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Dto\BackgroundEnd;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\UnreportedShellCallFinisher;
 use Spatie\LaravelData\Optional;
@@ -96,11 +99,11 @@ final readonly class RecordShellCall
         $moved = Process::query()->movedToBackgroundBy($runId, $end->driverCallId);
 
         if ($end->isStopped) {
-            $this->stopAll($moved->clone());
+            $this->stopAll($moved->clone(), $end->output);
         }
 
         foreach ($moved->whereNull('stop_requested_at')->pluck('id') as $processId) {
-            $data = FinishProcessData::new(exitCode: $end->exitCode->getOrElse(new Optional()), output: $end->summary);
+            $data = FinishProcessData::new($end->exitCode->getOrElse(new Optional()), $end->shownOutput());
 
             $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
         }
@@ -110,12 +113,13 @@ final readonly class RecordShellCall
      * Stops the commands of which a segment is known, so what their driver left of them ends.
      *
      * @param  ModelQuery<Process>  $processes
+     * @param  Option<string>  $output  what they printed
      */
-    private function stopAll(ModelQuery $processes): void
+    private function stopAll(ModelQuery $processes, Option $output = new None()): void
     {
         foreach ($processes->get() as $process) {
             if ($this->segments->segmentsOfCall($process->tool_call_id)->ids() !== []) {
-                $this->commands->dispatch(new StopProcessCommand($process->id));
+                $this->commands->dispatch(new StopProcessCommand($process->id, StopReason::Driver, $output));
             }
         }
     }

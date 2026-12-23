@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Mcp;
 
 use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Exceptions\ProcessRefused;
@@ -26,7 +27,8 @@ final class StopProcessToolTest extends AgentContainerTestCase
         $this->writeOutput($process, 'listening');
 
         JournalServer::tool(StopProcessTool::class, ['process' => $process->number->get()])
-            ->assertHasNoErrors();
+            ->assertHasNoErrors()
+            ->assertSee('"status":"stopping"');
 
         $this->assertTrue(Process::query()->findOrFail($process->id)->isStopRequested());
 
@@ -48,6 +50,14 @@ final class StopProcessToolTest extends AgentContainerTestCase
         $this->recordEnd($process);
 
         $this->assertThrows(fn () => $this->dispatch(new StopProcessCommand($process->id)), ProcessRefused::class);
+    }
+
+    public function test_a_process_that_is_gone_is_answered_in_words(): void
+    {
+        $this->workingAgent();
+
+        JournalServer::tool(StopProcessTool::class, ['process' => 987_654])
+            ->assertHasErrors([RecordMissing::of(Process::class)->getMessage()]);
     }
 
     public function test_the_processes_of_a_container_that_is_gone_are_stopped(): void

@@ -418,6 +418,51 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertLessThan(400, strlen($ends[0]));
     }
 
+    public function test_what_a_background_command_printed_is_sent_along_once_and_no_other_file_is(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-outputs-'.Str::random(8);
+        $tasks = "{$folder}/claude-501/session/tasks";
+
+        File::ensureDirectoryExists($tasks);
+        File::ensureDirectoryExists("{$folder}/config");
+        File::put("{$tasks}/b1.output", str_repeat('x', 40_000)."\nlast line\n");
+        File::put("{$folder}/secret.output", 'not for the journal');
+        symlink("{$folder}/secret.output", "{$tasks}/b3.output");
+
+        $notices = [
+            'toolu_1' => "{$tasks}/b1.output",
+            'toolu_2' => "{$folder}/secret.output",
+            'toolu_3' => "{$tasks}/b3.output",
+            'toolu_4' => "{$tasks}/../../../secret.output",
+        ];
+
+        $prompt = '';
+
+        foreach ($notices as $call => $file) {
+            $prompt .= "<task-notification>\n<tool-use-id>{$call}</tool-use-id>\n<output-file>{$file}</output-file>\n"
+                ."<status>completed</status>\n<summary>ended</summary>\n</task-notification>\n";
+        }
+
+        $payload = json_encode(['hook_event_name' => 'UserPromptSubmit', 'prompt' => $prompt], JSON_THROW_ON_ERROR);
+        $environment = ['CLAUDE_CONFIG_DIR' => "{$folder}/config"];
+        $received = "{$folder}/received.json";
+
+        $this->relay(['exitCode' => 0], 'UserPromptSubmit', $payload, $received, environment: $environment);
+
+        $sent = File::json($received)['journal_background_outputs'];
+
+        $this->relay(['exitCode' => 0], 'UserPromptSubmit', $payload, $received, environment: $environment);
+
+        $sentAgain = File::json($received);
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame(['toolu_1'], array_keys($sent));
+        $this->assertStringEndsWith("x\nlast line\n", $sent['toolu_1']);
+        $this->assertSame(32_768, strlen($sent['toolu_1']));
+        $this->assertArrayNotHasKey('journal_background_outputs', $sentAgain);
+    }
+
     public function test_a_call_claude_refused_after_the_journal_allowed_it_is_sent_along_but_no_failed_one(): void
     {
         $folder = sys_get_temp_dir().'/journal-refused-'.Str::random(8);

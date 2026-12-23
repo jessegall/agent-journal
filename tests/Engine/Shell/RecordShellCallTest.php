@@ -142,7 +142,11 @@ final class RecordShellCallTest extends EngineTestCase
         $notice = "<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>call-1</tool-use-id>\n"
             ."<status>failed</status>\n<summary>Background command \"x\" failed (exit code 2)</summary>\n"
             .'</task-notification>';
-        $prompt = new HookProtocol()->callOf(['hook_event_name' => 'UserPromptSubmit', 'prompt' => $notice]);
+        $prompt = new HookProtocol()->callOf([
+            'hook_event_name' => 'UserPromptSubmit',
+            'prompt' => $notice,
+            'journal_background_outputs' => ['call-1' => 'two tests failed'],
+        ]);
 
         $recorded = $prompt->withHookId((string) Str::ulid());
 
@@ -152,6 +156,7 @@ final class RecordShellCallTest extends EngineTestCase
 
         $this->assertSame(ProcessStatus::Finished, $process->status);
         $this->assertSame(2, $process->exit_code->get());
+        $this->assertSame('two tests failed', $process->output->get());
     }
 
     public function test_a_quick_command_of_a_native_subagent_gets_no_process(): void

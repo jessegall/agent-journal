@@ -49,7 +49,7 @@ final class StartProcessToolTest extends AgentContainerTestCase
         $process = Process::query()->runningInBackground()->forActor($actorId)->firstOrFail();
         $number = $process->number->get();
 
-        $result->assertSee('"number":'.$number);
+        $result->assertSee('"number":'.$number)->assertSee('"status":"starting"');
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertContains($process->id, $this->lastExec()->command);
         $this->assertSame($process->id, $this->runningSegmentOf($actorId, self::COMMAND)->get()->id);

@@ -43,6 +43,7 @@ use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessCreated;
@@ -60,6 +61,7 @@ use App\Engine\Shell\Models\Support\ProcessOutputColumn;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Pages\Contracts\AddressedRecord;
 use App\Http\Pages\Contracts\ProcessAddress;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -92,9 +94,11 @@ use Override;
  * @property ClearableOption<string> $kept_at
  * @property ClearableOption<string> $stop_requested_at
  * @property ClearableOption<string> $stop_failed_at
- * @property ClearableOption<int> $idle_minutes
  * @property ProcessType $type
  * @property ClearableOption<int> $number
+ * @property ClearableOption<int> $idle_minutes
+ * @property ClearableOption<StopReason> $stop_reason
+ * @property ClearableOption<string> $stopper_actor_id
  * @property-read DriverRun $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
@@ -103,6 +107,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirstWithAndWithoutName()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forDriverCalls(string $runId, list<string> $driverCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingText(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
@@ -114,6 +119,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundAs(string $runId, string $backgroundId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundBy(string $runId, string $driverCallId)
+ * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundIn(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -143,6 +149,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
  * @method static \App\Engine\Domains\ModelQuery<static> withReference(string $reference)
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutNumberOrEndedBefore(\Carbon\CarbonInterface $time)
  *
  * @mixin \Eloquent
  */
@@ -209,7 +216,7 @@ final class Process extends RootModel implements
     ];
 
     /**
-     * The queue order, stop times and native subagent key are internal to the engine.
+     * The queue order, the times of its reviews and the native subagent key are internal to the engine.
      *
      * @var list<string>
      */
@@ -217,14 +224,13 @@ final class Process extends RootModel implements
         'queue_order',
         'asked_at',
         'kept_at',
-        'stop_requested_at',
         'stop_failed_at',
-        'idle_minutes',
         'native_subagent_key',
     ];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
+     * @column stop_reason \App\Engine\Options\ClearableOption<\App\Engine\Shell\Enums\StopReason>
      *
      * @return array<string, string>
      */
@@ -245,6 +251,8 @@ final class Process extends RootModel implements
             'stop_requested_at' => ClearableOption::class,
             'stop_failed_at' => ClearableOption::class,
             'idle_minutes' => ClearableOption::class,
+            'stop_reason' => ClearableOption::asCast(StopReason::class),
+            'stopper_actor_id' => ClearableOption::class,
             'driver' => DriverCast::class,
             'number' => ClearableOption::class,
         ];
@@ -472,6 +480,38 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Keeps why the command is stopped, and who requested that, unless it ended or its end was requested before.
+     *
+     * @param  StopReason  $reason
+     * @param  Option<Actor>  $stopper
+     */
+    public function keepStopReason(StopReason $reason, Option $stopper = new None()): void
+    {
+        if (! $this->needsStopReason()) {
+            return;
+        }
+
+        $this->stop_reason = $reason;
+        $this->stopper_actor_id = $stopper->map(static fn (Actor $actor): string => $actor->actorId());
+
+        $this->save();
+    }
+
+    /**
+     * Keeps what the command printed, as its driver reports that before the command ended.
+     *
+     * @param  Option<string>  $output
+     */
+    public function keepOutput(Option $output = new None()): void
+    {
+        foreach ($output as $printed) {
+            $this->output = $printed;
+
+            $this->save();
+        }
+    }
+
+    /**
      * Requests the end of the command; it runs, and keeps its place, until its end is known or its stop failed.
      */
     public function requestStop(): void
@@ -691,15 +731,18 @@ final class Process extends RootModel implements
     // ----------[ Getters ]----------
 
     /**
-     * Every command that ended, those kept longest first; one that runs or waits in the queue is kept. Commands with a
-     * name and plain shell lines take turns, so the many shell lines never push out what an agent still reads.
+     * Every command that ended, those kept longest first; one that runs or waits in the queue is kept, as is one with a
+     * number for a day. Commands with a name and plain shell lines take turns, so shell lines never push out the others.
      *
      * @return ModelQuery<self>
      */
     #[Override]
     public function prunable(): ModelQuery
     {
-        return self::query()->ended()->endedLastFirstWithAndWithoutName();
+        return self::query()
+            ->ended()
+            ->withoutNumberOrEndedBefore(now()->subDay())
+            ->endedLastFirstWithAndWithoutName();
     }
 
     /**
@@ -949,6 +992,14 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Whether nobody requested the end of the command yet, and it did not end.
+     */
+    private function needsStopReason(): bool
+    {
+        return $this->status->isPending() && ! $this->isStopRequested() && $this->stop_reason->isEmpty();
+    }
+
+    /**
      * Lets every process that waits behind this one report that it stands a place further, as this one left the line.
      */
     private function moveUpNextInLine(): void
@@ -991,6 +1042,8 @@ final class Process extends RootModel implements
                 $isEndUnknown,
                 $this->number,
                 $this->idle_minutes,
+                $this->stop_reason,
+                $this->stopper_actor_id,
             );
 
             $this->raise($event);
@@ -1141,6 +1194,20 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Leaves out the processes with a number that changed after the time, which for an ended one is its end.
+     *
+     * @param  Builder<self>  $query
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function withoutNumberOrEndedBefore(Builder $query, CarbonInterface $time): void
+    {
+        $query->where(static fn (Builder $deletable): Builder => $deletable
+            ->whereNull('number')
+            ->orWhere('updated_at', '<=', $time));
+    }
+
+    /**
      * The id of the run the process ran in.
      *
      * @param  Builder<self>  $query
@@ -1175,6 +1242,10 @@ final class Process extends RootModel implements
             'working_folder',
             'type',
             'driver',
+            'stop_requested_at',
+            'idle_minutes',
+            'stop_reason',
+            'stopper_actor_id',
             'created_at',
             'updated_at',
             ProcessOutputColumn::end(),

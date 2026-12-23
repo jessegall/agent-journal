@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
+use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
@@ -28,7 +30,11 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private const int LINES_LIMIT = 200;
 
-    public function __construct(private DriverRegistry $drivers, private ProcessStartReader $starts) {}
+    public function __construct(
+        private ActorNameReader $names,
+        private DriverRegistry $drivers,
+        private ProcessStartReader $starts,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -36,9 +42,20 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     #[Override]
     public function read(string $processId, int $linesLimit): ProcessObservation
     {
-        $process = Process::query()->withOutputEnd()->withReference($processId)->firstOrFail();
+        $process = Process::query()->withOutputEnd()->withReference($processId)->option();
 
-        return $this->observationOf($process, $linesLimit);
+        return $this->observationOf($process->getOrThrow(RecordMissing::of(Process::class)), $linesLimit);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function progressOf(ProcessResource $process): ProcessObservation
+    {
+        $found = Process::query()->whereKey($process->id)->firstOrFail();
+
+        return $this->seenAs($found, $process);
     }
 
     /**
@@ -71,9 +88,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         $ends = [];
 
         foreach ($processes as $process) {
-            $resource = $this->withOutputEnd($process);
-
-            $ends[] = new ProcessObservation($resource, $process->tool_call_id, $process->queuePosition());
+            $ends[] = $this->seenAs($process, $this->withOutputEnd($process));
         }
 
         return $ends;
@@ -155,7 +170,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $resource = $this->withOutputEnd($process)->withLastLines($linesLimit);
 
-        return new ProcessObservation($resource, $process->tool_call_id, $process->queuePosition());
+        return $this->seenAs($process, $resource);
     }
 
     /**
@@ -163,7 +178,17 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private function observationWithOutput(Process $process): ProcessObservation
     {
-        return new ProcessObservation($this->withOutput($process), $process->tool_call_id, $process->queuePosition());
+        return $this->seenAs($process, $this->withOutput($process));
+    }
+
+    /**
+     * The process in this form, with its place in the line and the name of who stopped it.
+     */
+    private function seenAs(Process $process, ProcessResource $resource): ProcessObservation
+    {
+        $stopperName = $process->stopper_actor_id->map($this->names->nameOf(...));
+
+        return new ProcessObservation($resource, $process->tool_call_id, $process->queuePosition(), $stopperName);
     }
 
     /**

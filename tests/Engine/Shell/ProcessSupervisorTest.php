@@ -35,6 +35,7 @@ use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Events\ProcessStopFailed;
@@ -251,6 +252,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->notifyMovedCommandEnded($runId, 143, 'killed');
 
         $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
+        $this->assertSame(StopReason::Driver, $moved->stop_reason->get());
         $this->assertContains($segment, $this->lastExec()->command);
     }
 
@@ -408,6 +410,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->signal($silent->id, ShellSegmentSignal::Stopped, 143);
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($silent->id)->status);
+        $this->assertSame(StopReason::Unanswered, Process::query()->findOrFail($silent->id)->stop_reason->get());
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($replied->id)->status);
     }
 

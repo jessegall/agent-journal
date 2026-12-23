@@ -14,6 +14,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Support\Arr;
 use LogicException;
@@ -59,6 +60,11 @@ final readonly class HookProtocol extends JsonHookProtocol
      * The payload key of the notices the hook relay found in the agent's transcript.
      */
     private const string BACKGROUND_ENDS = 'journal_background_ends';
+
+    /**
+     * The key of the hook under which the hook script sends what those commands printed, by the id of their call.
+     */
+    private const string BACKGROUND_OUTPUTS = 'journal_background_outputs';
 
     /**
      * The payload key of the ids of the calls Claude itself or the user refused after the journal allowed them, found by
@@ -157,8 +163,7 @@ final readonly class HookProtocol extends JsonHookProtocol
     public function callOf(array $payload, Option $projectFolder = new None()): HookCall
     {
         $call = parent::callOf($payload, $projectFolder);
-        $notices = [$call->promptText(), ...(array) ($payload[self::BACKGROUND_ENDS] ?? [])];
-        $ends = BackgroundNotice::endsIn(implode(PHP_EOL, array_filter($notices, is_string(...))));
+        $ends = self::backgroundEndsIn($call, $payload);
         $isMoved = $this->isMovedToBackground($call);
         $stoppedId = $this->stoppedBackgroundId($call);
         $refusedIds = array_filter((array) ($payload[self::REFUSED_CALLS] ?? []), is_string(...));
@@ -185,6 +190,22 @@ final readonly class HookProtocol extends JsonHookProtocol
         }
 
         return parent::loadedToolsOf($hook);
+    }
+
+    /**
+     * The ends of background commands Claude reports in the prompt and in the transcript, each with what it printed.
+     *
+     * @param  HookCall  $call
+     * @param  array<array-key, mixed>  $payload
+     * @return list<BackgroundEnd>
+     */
+    private static function backgroundEndsIn(HookCall $call, array $payload): array
+    {
+        $notices = [$call->promptText(), ...(array) ($payload[self::BACKGROUND_ENDS] ?? [])];
+        $prompt = implode(PHP_EOL, array_filter($notices, is_string(...)));
+        $outputs = array_filter((array) ($payload[self::BACKGROUND_OUTPUTS] ?? []), is_string(...));
+
+        return BackgroundNotice::endsIn($prompt, $outputs);
     }
 
     /**

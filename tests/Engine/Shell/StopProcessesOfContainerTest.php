@@ -11,6 +11,7 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\Shell\Models\Process;
@@ -37,6 +38,7 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
             [ProcessStatus::Stopped, ProcessStatus::Stopped],
             [Process::query()->findOrFail($first->id)->status, Process::query()->findOrFail($second->id)->status],
         );
+        $this->assertSame(StopReason::ContainerGone, Process::query()->findOrFail($first->id)->stop_reason->get());
     }
 
     public function test_a_command_that_did_not_begin_yet_starts_in_the_next_container(): void

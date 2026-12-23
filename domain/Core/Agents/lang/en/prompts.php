@@ -79,9 +79,19 @@ return [
 
     'process_ended' => 'Your process ":name" ended with code :code. Read what it printed with processes_read, process :process.',
 
+    // ----------[ Process Ended Without Code ]----------
+
+    'process_ended_without_code' => 'Your process ":name" (process :process) ended, but with which code is not known. Read what it printed with processes_read.',
+
     // ----------[ Process Stopped ]----------
 
     'process_stopped' => 'Your process ":name" (process :process) was stopped.',
+    'process_stopped.by' => 'Your process ":name" (process :process) was stopped by :stopper.',
+    'process_stopped.container_gone' => 'Your process ":name" (process :process) was stopped, as the container it ran in is gone. Start it again if you still need it.',
+    'process_stopped.driver' => 'Your process ":name" (process :process) was stopped by the program you run in, not by the journal. Start it again if you still need it.',
+    'process_stopped.run_ended' => 'Your process ":name" (process :process) was stopped, as the run it belonged to ended. Start it again if you still need it.',
+    'process_stopped.unanswered' => 'Your process ":name" (process :process) was stopped, as you did not answer when the journal asked you to check on it. Start it again if you still need it, and read it with processes_read when you are asked.',
+    'process_stopped.yourself' => 'You stopped your process ":name" (process :process).',
 
     // ----------[ Process Idle ]----------
 

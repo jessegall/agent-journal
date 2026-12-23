@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Enums\StopReason;
 use App\Engine\Shell\Models\Process;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
@@ -36,7 +37,7 @@ final readonly class DeleteAgentHandler extends CommandHandler
         yield new PushRootStatesCommand($actorId);
 
         foreach ($processIds as $processId) {
-            yield new StopProcessCommand((string) $processId);
+            yield new StopProcessCommand((string) $processId, StopReason::AgentDeleted);
         }
 
         foreach ($openRunIds as $runId) {

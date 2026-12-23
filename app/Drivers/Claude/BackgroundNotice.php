@@ -27,22 +27,24 @@ final readonly class BackgroundNotice
      * The ends reported in a prompt, in order.
      *
      * @param  string  $prompt
+     * @param  array<array-key, string>  $outputs  what the commands printed, by the id of their call
      * @return list<BackgroundEnd>
      */
-    public static function endsIn(string $prompt): array
+    public static function endsIn(string $prompt, array $outputs = []): array
     {
         preg_match_all(self::NOTICE, $prompt, $notices, PREG_SET_ORDER);
 
-        return array_map(self::endOf(...), $notices);
+        return array_map(self::endOf(?, $outputs), $notices);
     }
 
     /**
      * The end of one command from its notice.
      *
      * @param  array<string>  $notice
+     * @param  array<array-key, string>  $outputs
      * @return BackgroundEnd
      */
-    private static function endOf(array $notice): BackgroundEnd
+    private static function endOf(array $notice, array $outputs): BackgroundEnd
     {
         $status = trim($notice['status']);
         $summary = trim($notice['summary']);
@@ -52,7 +54,8 @@ final readonly class BackgroundNotice
 
         $exitCode = Option::fromValue($code[1] ?? null)->map(intval(...));
         $driverCallId = trim($notice['call']);
+        $output = Option::fromArraysValue($outputs, $driverCallId);
 
-        return BackgroundEnd::ofCommand($driverCallId, $summary, $isStopped, $exitCode);
+        return BackgroundEnd::ofCommand($driverCallId, $summary, $isStopped, $exitCode, $output);
     }
 }
