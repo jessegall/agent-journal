@@ -39,6 +39,11 @@ final class PluginCheckRun extends ChildModel
     use PluginCheckRunRelationApi;
     use WorksInPlace;
 
+    /**
+     * The reason of a run whose plugin was switched off or given other access before it ended.
+     */
+    public const string GRANT_CHANGED = 'grant-changed';
+
     protected $attributes = [
         'checkout_id' => Option::NONE,
         'state' => CheckRunState::Queued,
@@ -156,14 +161,7 @@ final class PluginCheckRun extends ChildModel
         array $findings,
         array $coverage,
     ): bool {
-        $stillGranted = ProjectPlugin::queryUnder(Plugin::query())
-            ->where('plugin_id', $this->plugin_id)
-            ->where('project_id', $this->project_id)
-            ->where('grant_revision', $this->grant_revision)
-            ->where('state', ProjectPluginState::On)
-            ->exists();
-
-        return $stillGranted && $this->endHeld($claim, [
+        return $this->isStillGranted() && $this->endHeld($claim, [
             'state' => $state,
             'snapshot_folder' => $snapshot->folder,
             'snapshot_digest' => $snapshot->digest(),
@@ -290,6 +288,19 @@ final class PluginCheckRun extends ChildModel
     public function isWaitingForFolder(): bool
     {
         return $this->state->is(CheckRunState::Queued) && $this->checkout_id->isEmpty();
+    }
+
+    /**
+     * Whether the plugin is still on for the project under the grant revision the run started with.
+     */
+    public function isStillGranted(): bool
+    {
+        return ProjectPlugin::queryUnder(Plugin::query())
+            ->where('plugin_id', $this->plugin_id)
+            ->where('project_id', $this->project_id)
+            ->where('grant_revision', $this->grant_revision)
+            ->where('state', ProjectPluginState::On)
+            ->exists();
     }
 
     /**

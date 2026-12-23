@@ -51,10 +51,15 @@ final readonly class FolderFilesRequester
 
     /**
      * Asks for the files of the queued run, unless an ask is under way, and says on the run what it waits for; whether
-     * it goes on waiting. A run whose project is linked to no folder any more ends as failed.
+     * it goes on waiting. A run whose plugin was switched off or given other access meanwhile ends as failed, as does
+     * one whose project is linked to no folder any more.
      */
     public function askFor(PluginCheckRun $run): bool
     {
+        if (! $run->isStillGranted()) {
+            return ! $run->failQueued(PluginCheckRun::GRANT_CHANGED);
+        }
+
         $folder = $this->folderOf($run->project_id);
 
         if ($folder->isEmpty()) {

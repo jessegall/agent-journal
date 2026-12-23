@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Models\User;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
+use Domain\Plugins\Commands\SwitchPluginOff\SwitchPluginOffCommand;
 use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
@@ -171,6 +172,26 @@ final class TerminalFolderShellTest extends EngineTestCase
         $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
 
         $this->assertNotEmpty($this->takenStarts());
+    }
+
+    public function test_a_waiting_check_asks_no_computer_once_the_plugin_is_switched_off(): void
+    {
+        $this->dispatch(new DisconnectTerminalChatCommand($this->chat->id));
+
+        $run = $this->startCheck();
+
+        $this->asActor($this->owner, fn () => $this->dispatch(
+            new SwitchPluginOffCommand($this->pluginId, $this->chat->project_id, $run->grant_revision),
+        ));
+
+        $this->chat->refresh()->forceFill(['is_connected' => true, 'connected_until' => now()->addMinutes(5)]);
+        $this->seedAsCommand(fn (): bool => $this->chat->save());
+        $this->app->call([new RecoverPluginCheckRuns(), 'handle']);
+
+        $ended = $this->checkOf($run->id);
+
+        $this->assertSame([CheckRunState::Failed, PluginCheckRun::GRANT_CHANGED], [$ended->state, $ended->reason]);
+        $this->assertSame([], $this->takenStarts());
     }
 
     public function test_a_folder_without_git_ends_the_check_with_that_reason(): void

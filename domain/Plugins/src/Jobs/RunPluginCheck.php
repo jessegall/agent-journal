@@ -92,6 +92,6 @@ final class RunPluginCheck implements Job, ShouldQueue
         $report = $checker->reportOn($run->release, $run->check_key, $snapshot);
 
         $run->endWith($claim, $report->state, $snapshot, $report->findings, $report->coverage)
-            || $run->failWith($claim, 'grant-changed');
+            || $run->failWith($claim, PluginCheckRun::GRANT_CHANGED);
     }
 }
