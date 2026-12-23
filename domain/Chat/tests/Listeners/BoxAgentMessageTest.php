@@ -35,6 +35,21 @@ final class BoxAgentMessageTest extends EngineTestCase
     use OpensCards;
     use SeedsAccounts;
 
+    private Actor $user;
+
+    private Actor $agent;
+
+    private Actor $other;
+
+    private string $chatId;
+
+    private string $secondChatId;
+
+    /**
+     * The inbox the two agents share.
+     */
+    private string $sharedId;
+
     /**
      * {@inheritDoc}
      */
@@ -45,75 +60,90 @@ final class BoxAgentMessageTest extends EngineTestCase
 
         // The agents only write here; none of them is started.
         Queue::fake([ReplyToMessage::class]);
+
+        $this->user = $this->actor();
+
+        [$this->chatId, $this->agent] = $this->chatWithAgent('Atlas');
+        [$this->secondChatId, $this->other] = $this->chatWithAgent('Hermes');
+
+        $this->sharedId = $this->domain(InboxesApi::class)
+            ->create(label: 'Tests', members: [$this->agent, $this->other])
+            ->id;
     }
 
-    public function test_messages_between_agents_share_a_box_until_something_is_written_below_it(): void
+    public function test_messages_between_agents_share_a_box(): void
     {
-        $user = $this->actor();
-        [$chatId, $agent] = $this->chatWithAgent('Atlas');
-        [$otherChatId, $other] = $this->chatWithAgent('Hermes');
-        $shared = $this->domain(InboxesApi::class)->create(label: 'Tests', members: [$agent, $other])->id;
+        $this->write($this->user, $this->chatId, 'Ask Hermes how the tests go.');
+        $this->write($this->agent, $this->sharedId, 'Do the **tests** pass?');
+        $this->write($this->other, $this->sharedId, 'All but two.');
 
-        $this->write($user, $chatId, 'Ask Hermes how the tests go.');
-        $this->write($agent, $shared, 'Do the **tests** pass?');
-        $this->write($other, $shared, 'All but two.');
-
-        [$box] = $this->boxesIn($chatId);
+        [$box] = $this->boxesIn($this->chatId);
 
         $this->assertSame('All but two.', $box->text);
-        $this->assertSame($other->actorId(), $box->actorId);
+        $this->assertSame($this->other->actorId(), $box->actorId);
         $this->assertSame('Do the tests pass?', self::heldBy($box)->previous->get()->text);
         $this->assertSame(2, self::heldBy($box)->count);
         $this->assertTrue(self::heldBy($box)->isLast);
+    }
 
-        $this->write($agent, $chatId, 'Two tests fail.');
-        $this->write($agent, $shared, 'Which two?');
+    public function test_a_message_after_something_written_below_the_box_gets_a_new_box(): void
+    {
+        $this->write($this->agent, $this->sharedId, 'Do the tests pass?');
+        $this->write($this->other, $this->sharedId, 'All but two.');
+        $this->write($this->agent, $this->chatId, 'Two tests fail.');
+        $this->write($this->agent, $this->sharedId, 'Which two?');
 
-        [$older, $newer] = $this->boxesIn($chatId);
+        [$older, $newer] = $this->boxesIn($this->chatId);
 
         $this->assertSame(['All but two.', 'Which two?'], [$older->text, $newer->text]);
         $this->assertSame([2, 1], [self::heldBy($older)->count, self::heldBy($newer)->count]);
         $this->assertSame([false, true], [self::heldBy($older)->isLast, self::heldBy($newer)->isLast]);
-        $this->assertCount(1, $this->boxesIn($otherChatId));
+        $this->assertCount(1, $this->boxesIn($this->secondChatId));
     }
 
     public function test_a_message_a_user_reads_in_its_own_chat_makes_no_box(): void
     {
-        $user = $this->actor();
-        [$chatId, $agent] = $this->chatWithAgent('Atlas');
+        $this->write($this->agent, $this->chatId, 'Done.');
+        $this->write($this->user, $this->chatId, 'Thanks.');
 
-        $this->write($agent, $chatId, 'Done.');
-        $this->write($user, $chatId, 'Thanks.');
-
-        $this->assertSame([], $this->boxesIn($chatId));
+        $this->assertSame([], $this->boxesIn($this->chatId));
     }
 
-    public function test_the_box_opens_the_messages_beside_the_chat_and_no_other_inbox_does(): void
+    public function test_an_inbox_without_a_box_does_not_open_beside_the_chat(): void
     {
-        $this->actor();
+        $this->assertThrows(fn () => $this->get($this->besideChat()), NotFoundHttpException::class);
+    }
 
-        [$chatId, $agent] = $this->chatWithAgent('Atlas');
-        [, $other] = $this->chatWithAgent('Hermes');
-        $shared = $this->domain(InboxesApi::class)->create(label: 'Tests', members: [$agent, $other])->id;
+    public function test_the_box_opens_the_messages_beside_the_chat(): void
+    {
+        $this->write($this->agent, $this->sharedId, 'Do the tests pass?');
 
-        $address = route('chats.agent-messages.show', ['inbox' => $chatId, 'record' => $shared]);
-
-        $this->assertThrows(fn () => $this->get($address), NotFoundHttpException::class);
-
-        $this->write($agent, $shared, 'Do the tests pass?');
-
-        $opened = $this->boxesIn($chatId)[0]->href->get();
-        $inShared = MessageFilters::inInbox($shared);
+        $inShared = MessageFilters::inInbox($this->sharedId);
         $messageId = $this->domain(InboxesApi::class)->messageHeaders($inShared)->sole()->id;
+        $opened = $this->boxesIn($this->chatId)[0]->href->get();
+        $agentId = $this->agent->actorId();
 
-        $this->assertSame("{$address}?at={$messageId}", $opened);
+        $this->assertSame("{$this->besideChat()}?at={$messageId}", $opened);
 
         $this->get($opened)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
             ->where('agentMessages.entries.items.0.text', 'Do the tests pass?')
-            ->where('agentMessages.ownActorIds', [$agent->actorId()])
+            ->where('agentMessages.ownActorIds', [$agentId])
             ->where('agentMessages.reader.title', 'Atlas and Hermes'));
+    }
 
-        $this->assertSame([], $this->cardIn($chatId, SubagentsCard::class)['items']['items']);
+    public function test_an_agent_that_is_written_to_is_no_subagent_of_the_chat(): void
+    {
+        $this->write($this->agent, $this->sharedId, 'Do the tests pass?');
+
+        $this->assertSame([], $this->cardIn($this->chatId, SubagentsCard::class)['items']['items']);
+    }
+
+    /**
+     * The address of the shared inbox beside the chat.
+     */
+    private function besideChat(): string
+    {
+        return route('chats.agent-messages.show', ['inbox' => $this->chatId, 'record' => $this->sharedId]);
     }
 
     /**

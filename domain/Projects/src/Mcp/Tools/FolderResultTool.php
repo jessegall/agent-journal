@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Projects\Mcp\Tools;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Mcp\Attributes\ToolUse;
 use App\Mcp\Attributes\UseWords;
+use Domain\Projects\Commands\StopFolderWork\StopFolderWorkCommand;
 use Domain\Projects\Support\MachineFolder;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -23,11 +25,21 @@ use Override;
 final class FolderResultTool extends FolderTool
 {
     /**
-     * Gives what the command printed so far and its end.
+     * Gives what the command printed so far and its end. An agent that has no folder_stop yet still stops it here.
      */
-    public function handle(Request $request, CurrentActor $current, MachineFolder $folder): Response
-    {
-        $work = $folder->follow($current->actor(), $request->string('id')->toString());
+    public function handle(
+        Request $request,
+        CurrentActor $current,
+        MachineFolder $folder,
+        CommandBus $commands,
+    ): Response {
+        $id = $request->string('id')->toString();
+
+        if ($request->boolean('stop')) {
+            $commands->dispatch(new StopFolderWorkCommand($id));
+        }
+
+        $work = $folder->follow($current->actor(), $id);
 
         return Response::json($folder->reportOf($work));
     }
@@ -40,6 +52,7 @@ final class FolderResultTool extends FolderTool
     {
         return [
             'id' => $schema->string()->description(__('projects.mcp.tools.folder_result.id.description'))->required(),
+            'stop' => $schema->boolean()->description(__('projects.mcp.tools.folder_result.stop.description')),
         ];
     }
 }

@@ -27,6 +27,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
@@ -206,6 +207,45 @@ final class ClosingWordsStateTest extends EngineTestCase
             'Call it notes.',
             'Now it is called notes.',
         ], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_what_the_agent_wrote_stands_there_once_when_the_message_after_it_is_sent_again(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $texts = $this->app->make(RunTextLog::class);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $send = fn () => $this->asActor(
+            $chat->owner_id,
+            fn () => $this->domain(InboxesApi::class)->send($chat->inbox_id, 'Call it notes.'),
+        );
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+
+        $texts->add($origin, RunTextPieceData::new('first', 0, 'I look at the folder.'));
+
+        $isCutOff = true;
+
+        // The request ends right after the text is stored, before the journal knows that it stands in a message.
+        Event::listen(MessageCreated::class, static function () use (&$isCutOff): void {
+            if ($isCutOff) {
+                throw new RuntimeException('The request took too long.');
+            }
+        });
+
+        $this->assertThrows($send, RuntimeException::class);
+
+        $isCutOff = false;
+
+        $texts->add($origin, RunTextPieceData::new('last', 0, 'It is there.'));
+
+        $send();
+
+        $this->assertSame(
+            ['Rename the folder.', "I look at the folder.\n\nIt is there.", 'Call it notes.'],
+            array_column($this->messagesOf($chat), 'body'),
+        );
+        $this->assertSame([], $texts->textsOf($origin));
     }
 
     public function test_what_the_agent_wrote_also_stands_before_a_message_someone_else_sends_with_the_tool(): void

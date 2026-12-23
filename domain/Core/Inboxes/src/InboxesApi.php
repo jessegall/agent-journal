@@ -278,11 +278,21 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader
-    {
+    public function sendWritten(
+        string $inboxId,
+        string $body,
+        Option $writtenAt = new None(),
+        Option $key = new None(),
+    ): MessageHeader {
         $this->preparer->prepare($inboxId);
 
-        $command = new CreateMessageCommand($inboxId, CreateMessageData::new($body), writtenAt: $writtenAt);
+        $command = new CreateMessageCommand(
+            $inboxId,
+            CreateMessageData::new($body),
+            writtenAt: $writtenAt,
+            sendKey: $key,
+            sendRevision: strlen($body),
+        );
 
         return MessageHeaderData::from($this->commands->dispatch($command));
     }
