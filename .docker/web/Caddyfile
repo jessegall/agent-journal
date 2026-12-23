@@ -48,6 +48,10 @@
 		lb_try_interval 250ms
 		# A request the closing app dropped passes it over only for a moment: at an update the new app has the same name.
 		fail_duration 1s
+		# Each request opens its own connection: one kept open breaks when the app closes, and a form is not sent twice.
+		transport http {
+			keepalive off
+		}
 		# What a form sends is kept until an app took it, so it can be sent again; a larger body is sent once.
 		request_buffers 1MiB
 	}

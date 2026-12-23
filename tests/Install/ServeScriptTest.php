@@ -36,6 +36,7 @@ final class ServeScriptTest extends EngineTestCase
 
         $this->assertSame(['artisan', 'octane:frankenphp'], array_slice($lines, 0, 2));
         $this->assertContains("--workers={$workers}", $lines);
+        $this->assertContains('--max-requests=5000', $lines);
     }
 
     /**
