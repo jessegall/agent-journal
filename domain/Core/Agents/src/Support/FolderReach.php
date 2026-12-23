@@ -7,7 +7,9 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
+use Closure;
 
 /**
  * The paths of a shell line that reach outside a local subagent's own folder, such as a search from the home folder.
@@ -88,7 +90,7 @@ final readonly class FolderReach
     /**
      * Whether the path is the folder itself or is inside it.
      */
-    private static function contains(string $folder, string $path): bool
+    public static function contains(string $folder, string $path): bool
     {
         $prefix = rtrim($folder, '/').'/';
 
@@ -121,27 +123,48 @@ final readonly class FolderReach
     }
 
     /**
-     * The paths of the line outside the folder, as the line wrote them.
+     * The paths of the line outside the folder, as the line wrote them, without those the subagent may read there. Of a
+     * command that runs in such a folder outside, each word is read as a path in it.
      *
      * @param  ShellLine  $line
+     * @param  Closure(string): bool  $isReadable  whether the subagent may read the full path outside
      * @return list<string>
      */
-    public function outsideOf(ShellLine $line): array
+    public function outsideOf(ShellLine $line, Closure $isReadable): array
     {
         $outside = [];
         $folders = LineFolderReader::read($line, $this->currentFolder);
 
         foreach ($line->segments as $index => $segment) {
-            foreach (PathWordReader::read($segment) as $word) {
-                foreach ($this->pathIn($word, $folders[$index]) as $path) {
-                    if (! $this->mayReach($path)) {
-                        $outside[] = $word;
-                    }
+            $outside = [...$outside, ...$this->outsideIn($segment, $folders[$index], $isReadable)];
+        }
+
+        return array_values(array_unique($outside));
+    }
+
+    /**
+     * The paths of one command outside the folder, as the line wrote them.
+     *
+     * @param  CommandSegment  $segment
+     * @param  string  $folder  the folder the command runs in
+     * @param  Closure(string): bool  $isReadable
+     * @return list<string>
+     */
+    private function outsideIn(CommandSegment $segment, string $folder, Closure $isReadable): array
+    {
+        $wholeFolder = $this->wholeOf($folder);
+        $runsOutside = ! $this->mayReach($wholeFolder) && $isReadable($wholeFolder);
+        $outside = [];
+
+        foreach (PathWordReader::read($segment) as $word) {
+            foreach ($this->pathIn($word, $folder, $runsOutside) as $path) {
+                if (! $this->mayReach($path) && ! $isReadable($path)) {
+                    $outside[] = $word;
                 }
             }
         }
 
-        return array_values(array_unique($outside));
+        return $outside;
     }
 
     /**
@@ -149,9 +172,10 @@ final readonly class FolderReach
      *
      * @param  string  $word
      * @param  string  $folder  the folder the command runs in
+     * @param  bool  $runsOutside  whether that is a folder outside, where any word may name a file
      * @return Option<string>
      */
-    private function pathIn(string $word, string $folder): Option
+    private function pathIn(string $word, string $folder, bool $runsOutside): Option
     {
         $value = $word;
 
@@ -170,7 +194,7 @@ final readonly class FolderReach
             return new Some($this->wholeOf($value));
         }
 
-        if ($value === '..' || str_starts_with($value, '../') || str_contains($value, '/../')) {
+        if ($runsOutside || self::goesUp($value)) {
             $path = "{$folder}/{$value}";
 
             return new Some($this->wholeOf($path));
@@ -188,9 +212,17 @@ final readonly class FolderReach
     }
 
     /**
+     * Whether the path goes up a folder.
+     */
+    private static function goesUp(string $path): bool
+    {
+        return $path === '..' || str_starts_with($path, '../') || str_contains($path, '/../');
+    }
+
+    /**
      * The path with its home folder and its steps up worked out.
      */
-    private function wholeOf(string $path): string
+    public function wholeOf(string $path): string
     {
         if (self::isFromHome($path)) {
             return self::normalized($this->home().substr($path, 1));
@@ -219,7 +251,7 @@ final readonly class FolderReach
     /**
      * The home folder of the user the folder belongs to, such as /Users/ada.
      */
-    private function home(): string
+    public function home(): string
     {
         $parts = explode('/', trim($this->folder, '/'));
 

@@ -210,6 +210,11 @@ interface DriverRunStore
     public function isRunOf(RunOrigin $origin): bool;
 
     /**
+     * Whether the run is one of the actor, in any subject, stopped, ended or not.
+     */
+    public function isRunOfActor(string $runId, string $actorId): bool;
+
+    /**
      * What the agent wrote at the stop of its turn the journal refused last, when nothing came after it in the turn; none
      * otherwise.
      *

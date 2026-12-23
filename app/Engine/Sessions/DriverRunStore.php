@@ -295,6 +295,15 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function isRunOfActor(string $runId, string $actorId): bool
+    {
+        return DriverRun::query()->whereKey($runId)->forActors([$actorId])->exists();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function wordsOfRefusedStop(RunOrigin $origin): Option
     {
         return DriverRun::findById($origin->runId)
