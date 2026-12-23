@@ -41,7 +41,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> runningIn(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> running()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningIn(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withIdentity(string $sessionDigest, string $occurrence)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutChild()
  *

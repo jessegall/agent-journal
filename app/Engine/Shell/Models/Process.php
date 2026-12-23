@@ -59,7 +59,6 @@ use Override;
  * @property string $command
  * @property ClearableOption<string> $output
  * @property ProcessStatus $status
- * @property ProcessType $type
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $name
@@ -73,24 +72,38 @@ use Override;
  * @property ClearableOption<string> $kept_at
  * @property ClearableOption<string> $stop_requested_at
  * @property ClearableOption<string> $stop_failed_at
+ * @property ProcessType $type
  * @property-read DriverRun $run
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> inRunsFor(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
+ * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundAs(string $runId, string $backgroundId)
+ * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundBy(string $runId, string $driverCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> onMachineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
- * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
+ * @method static \App\Engine\Domains\ModelQuery<static> reportedStarted()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> runningInBackgroundIn(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
+ * @method static \App\Engine\Domains\ModelQuery<static> runningInForegroundOf(string $runId)
+ * @method static \App\Engine\Domains\ModelQuery<static> runningUnseenBy(string $runId, list<string> $liveIds, \Illuminate\Support\Carbon $before)
+ * @method static \App\Engine\Domains\ModelQuery<static> startedByTool()
+ * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
  *

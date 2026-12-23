@@ -64,6 +64,8 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $inbox_id
+ * @property DataCollection<int, QuestionChoiceData> $choices
+ * @property bool $takes_several
  * @property ClearableOption<string> $shown_inbox_id
  * @property-read Inbox|null $inbox
  *

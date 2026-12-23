@@ -80,8 +80,10 @@ use Override;
  * @property ClearableOption<string> $current_turn_id
  * @property ClearableOption<int> $context_percent
  * @property ClearableOption<string> $folder_key
- * @property ClearableOption<string> $work_scope_id
  * @property ClearableOption<string> $reused_token_hash
+ * @property ClearableOption<string> $work_scope_id
+ * @property ClearableOption<string> $host_run_id
+ * @property ClearableOption<string> $native_key
  * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
  * @property-read int|null $awaiting_subagent_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
@@ -90,10 +92,13 @@ use Override;
  * @property-read int|null $file_changes_in_order_count
  * @property-read Collection<int, DriverRunHookCall> $hookCalls
  * @property-read int|null $hook_calls_count
+ * @property-read DriverRun|null $hostRun
  * @property-read Collection<int, DriverRunHookCall> $newestHookCalls
  * @property-read int|null $newest_hook_calls_count
  * @property-read Collection<int, DriverRunHookCall> $newestTurnBounds
  * @property-read int|null $newest_turn_bounds_count
+ * @property-read Collection<int, DriverRun> $observedRuns
+ * @property-read int|null $observed_runs_count
  * @property-read Collection<int, DriverRunHookCall> $refusedStops
  * @property-read int|null $refused_stops_count
  *
@@ -103,6 +108,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(string $actorId, string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingContext()
+ * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $hostRunId)
  * @method static \App\Engine\Domains\ModelQuery<static> inTerminalSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurn()
  * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
@@ -116,6 +122,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onImages(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> openOfNative(string $nativeKey)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> reportingContext()

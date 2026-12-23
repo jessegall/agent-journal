@@ -22,6 +22,7 @@ use Domain\Core\Inboxes\Models\Message;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -42,15 +43,21 @@ use Override;
  * @property string $input_digest
  * @property string $inbox_id
  * @property string $message_id
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property ClearableOption<string> $received_message_id
  * @property ClearableOption<int> $received_message_number
  * @property ClearableOption<int> $received_message_version
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $provider
+ * @property ClearableOption<string> $model
+ * @property ClearableOption<string> $effort
+ * @property ClearableOption<string> $workspace_mode
  * @property-read Agent $child
  * @property-read Actor $childActor
  * @property-read Inbox $inbox
  * @property-read Message $message
+ * @property-read Collection<int, Message> $messages
+ * @property-read int|null $messages_count
  * @property-read Message|null $newestMessage
  * @property-read Agent $parent
  * @property-read Actor $parentActor
@@ -65,6 +72,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withoutReport()
  *
  * @mixin \Eloquent
  */
