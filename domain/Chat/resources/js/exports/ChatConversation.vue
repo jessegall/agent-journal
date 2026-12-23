@@ -70,6 +70,7 @@ const props =
             | "entries"
             | "newestEntries"
             | "agentBar"
+            | "agentStop"
             | "agentMenu"
             | "agentActivity"
             | "agentText"
@@ -196,6 +197,11 @@ provide(automationFromMessage, openSaidDraft);
 // ----------[ Computed ]----------
 
 const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props.automationHref);
+const shownAgentBar = computed(() => ({
+    ...props.agentBar,
+    stop: props.agentStop,
+    isWorking: props.agentStop !== null && props.agentBar.startLine === null,
+}));
 const suggestedAutomation = computed(() => {
     const choices = props.automationChoices;
 
@@ -356,14 +362,13 @@ function putBackRefused(key: string): void {
 }
 
 function stopTurn(): void {
-    const bar = props.agentBar;
+    const stop = props.agentStop;
 
-    if (!bar.stop) return;
+    if (!stop) return;
 
-    const stopping = { ...bar, stop: { ...bar.stop, isRequested: true } };
     useForm({})
-        .optimistic(() => ({ agentBar: stopping }))
-        .post(bar.stop.url, { preserveScroll: true, preserveState: true });
+        .optimistic(() => ({ agentStop: { ...stop, isRequested: true } }))
+        .post(stop.url, { preserveScroll: true, preserveState: true });
 }
 
 function replyTo(entry: ChatEntryData): void {
@@ -683,7 +688,7 @@ defineExpose({
                     :send-label="conversation.sendLabel"
                     :is-sending="false"
                     :reply-to="replyingTo"
-                    :stop="agentBar.stop"
+                    :stop="agentStop"
                     @send="writeMessage"
                     :is-editing="isEditing"
                     @cancel-reply="replyingTo = null"
@@ -693,7 +698,7 @@ defineExpose({
                 />
             </template>
             <ChatAgentLine
-                :bar="agentBar"
+                :bar="shownAgentBar"
                 :activity="activity"
                 :menu="agentMenu"
                 :is-start-in-sight="areStartsInSight"

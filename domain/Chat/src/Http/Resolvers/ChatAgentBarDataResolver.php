@@ -30,7 +30,6 @@ use Domain\Chat\Support\ProjectChoiceReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\AgentStatus;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Override;
@@ -40,18 +39,24 @@ use Override;
  *
  * @implements PageResolver<ChatAgentBarData>
  */
-final readonly class ChatAgentBarDataResolver implements PageResolver
+final class ChatAgentBarDataResolver implements PageResolver
 {
+    /** @var Option<ChatStopData> */
+    private Option $stop;
+
+    /** @var Option<AgentContract> */
+    private Option $foundAgent;
+
     public function __construct(
-        private ChatRequest $request,
-        private DriverRunStore $runs,
-        private DriverRegistry $drivers,
-        private PresenceReader $presence,
-        private ChatAgentReader $chatAgents,
-        private AgentsApi $agents,
-        private Journal $journal,
-        private ProjectChoiceReader $projectChoices,
-        private AgentAccountReader $accounts,
+        private readonly ChatRequest $request,
+        private readonly DriverRunStore $runs,
+        private readonly DriverRegistry $drivers,
+        private readonly PresenceReader $presence,
+        private readonly ChatAgentReader $chatAgents,
+        private readonly AgentsApi $agents,
+        private readonly Journal $journal,
+        private readonly ProjectChoiceReader $projectChoices,
+        private readonly AgentAccountReader $accounts,
     ) {}
 
     /**
@@ -61,7 +66,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     public function resolve(): ChatAgentBarData
     {
         $inbox = $this->request->record();
-        $foundAgent = $this->chatAgents->agentOf($inbox);
+        $foundAgent = $this->agentInChat();
 
         return $this->barOf($inbox, $foundAgent);
     }
@@ -73,9 +78,17 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     public function agent(): Option
     {
-        $inbox = $this->request->record();
+        return $this->agentInChat()->map($this->chatAgentOf(...));
+    }
 
-        return $this->chatAgents->agentOf($inbox)->map($this->chatAgentOf(...));
+    /**
+     * The chat's agent, shared by the bar, menu and live subscriptions.
+     *
+     * @return Option<AgentContract>
+     */
+    public function agentInChat(): Option
+    {
+        return $this->foundAgent ??= $this->chatAgents->agentOf($this->request->record());
     }
 
     /**
@@ -87,7 +100,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
      */
     private function barOf(InboxContract $inbox, Option $foundAgent = new None()): ChatAgentBarData
     {
-        $stop = $this->stopButtonOf($inbox->id);
+        $stop = $this->stopInChat();
 
         $agentStatus = $foundAgent->map(
             fn (AgentContract $agent): AgentStatus => $this->agents->statusIn($agent->actorId, $inbox->id),
@@ -161,14 +174,13 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     /**
      * The way to stop the turn that works for the chat; none when no turn runs.
      *
-     * @param  string  $inboxId
      * @return Option<ChatStopData>
      */
-    private function stopButtonOf(string $inboxId): Option
+    public function stopInChat(): Option
     {
-        $subject = InboxSubject::of($inboxId);
+        $subject = $this->request->runSubject();
 
-        return $this->runs->workingRunOf($subject)->map(ChatStopData::ofRun(...));
+        return $this->stop ??= $this->runs->workingRunOf($subject)->map(ChatStopData::ofRun(...));
     }
 
     /**

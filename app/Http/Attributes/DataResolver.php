@@ -136,11 +136,22 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     public static function liveReadOfLate(Closure $read, Closure $reloadSignals): LiveProp
     {
-        return new LateLiveValue(
-            static fn (): mixed => Option::plainValueOf($read()),
+        return self::liveReadOfNamedEvents(
+            $read,
             static fn (): array => array_map(self::broadcastNameOf(...), $reloadSignals()),
-            self::viewerChannel(),
         );
+    }
+
+    /**
+     * A prop whose named broadcast events are resolved only when the prop is sent.
+     *
+     * @param  Closure  $read
+     * @param  Closure(): list<string>  $events
+     * @return LiveProp
+     */
+    public static function liveReadOfNamedEvents(Closure $read, Closure $events): LiveProp
+    {
+        return new LateLiveValue(static fn (): mixed => Option::plainValueOf($read()), $events, self::viewerChannel());
     }
 
     /**
@@ -151,6 +162,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  list<class-string>  $reloadSignals
      * @param  RecordReference  $place
      * @param  int|null  $pauseMilliseconds  the least time between two reloads; none waits for none
+     * @param  list<class-string>  $globalSignals  groups that also affect this prop when they happen elsewhere
      * @return LiveProp
      */
     public static function liveReadAt(
@@ -158,10 +170,12 @@ final readonly class DataResolver implements InjectsPropertyValue
         array $reloadSignals,
         RecordReference $place,
         int|null $pauseMilliseconds = null,
+        array $globalSignals = [],
     ): LiveProp {
         $events = array_map(self::broadcastNameAt(?, $place), $reloadSignals);
+        $globalEvents = array_map(self::broadcastNameOf(...), $globalSignals);
 
-        return self::liveReadOfEvents($read, $events, $pauseMilliseconds);
+        return self::liveReadOfEvents($read, [...$events, ...$globalEvents], $pauseMilliseconds);
     }
 
     /**
@@ -228,7 +242,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  class-string  $group
      * @return string
      */
-    private static function broadcastNameOf(string $group): string
+    public static function broadcastNameOf(string $group): string
     {
         return '.'.LiveGroup::nameOf($group);
     }
@@ -241,7 +255,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      * @param  RecordReference  $place
      * @return string
      */
-    private static function broadcastNameAt(string $group, RecordReference $place): string
+    public static function broadcastNameAt(string $group, RecordReference $place): string
     {
         return '.'.LiveGroup::listenedNameAt($group, $place);
     }

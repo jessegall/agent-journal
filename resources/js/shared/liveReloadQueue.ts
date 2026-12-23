@@ -2,10 +2,7 @@ import { router } from "@inertiajs/vue3";
 import { reloadAutomatically } from "./automaticRequests";
 
 /** The props a reload is reading now. */
-const loading = new Set<string>();
-
-/** The props a live update made stale while they were loading: read once more after that reload returns. */
-const waiting = new Set<string>();
+const loading = new Map<string, number>();
 
 /** How long the queue gathers the updates that come close together before it reads them, in milliseconds. */
 const GATHER_MS = 250;
@@ -19,6 +16,8 @@ const gathered = new Set<string>();
 let gatherTimer: ReturnType<typeof setTimeout> | undefined;
 
 let lastGatheredAt = 0;
+let address = "";
+let catchingUp = false;
 
 /**
  * Keeps one reload per prop on its way and at most one waiting: a live update for a prop that is still loading only
@@ -27,44 +26,54 @@ let lastGatheredAt = 0;
  * different updates make stale do not each go out on their own.
  */
 export function queueLiveReloads(): void {
+    address = window.location.pathname;
     router.on("live", (event) => takesOver(event.detail.props, event.detail.payload) && event.preventDefault());
     router.on("start", (event) => noteLoading(event.detail.visit.only));
     router.on("finish", (event) => readWaitingAfter(event.detail.visit.only));
+    router.on("navigate", ({ detail }) => {
+        const next = new URL(detail.page.url, window.location.origin).pathname;
+
+        if (next === address) return;
+
+        address = next;
+        gathered.clear();
+        clearTimeout(gatherTimer);
+        gatherTimer = undefined;
+        lastGatheredAt = 0;
+        catchingUp = false;
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) catchingUp = true;
+        else readGathered();
+    });
 }
 
 /**
  * Notes the props a reload is reading now.
  */
 export function noteLoading(props: string[]): void {
-    props.forEach((prop) => loading.add(prop));
+    props.forEach((prop) => loading.set(prop, (loading.get(prop) ?? 0) + 1));
 }
 
 /**
  * Whether the live update may reload now; otherwise its props wait for the reload on its way.
  */
-export function holdWhileLoading(props: string[]): boolean {
-    const isLoading = props.some((prop) => loading.has(prop));
-
-    if (isLoading) {
-        props.forEach((prop) => waiting.add(prop));
-    }
-
-    return !isLoading;
+function hasReloadInFlight(props: string[]): boolean {
+    return props.some((prop) => loading.has(prop));
 }
 
 /**
  * Reads once more the props that went stale while a reload was on its way, once nothing reads them any more.
  */
 export function readWaitingAfter(finished: string[]): void {
-    finished.forEach((prop) => loading.delete(prop));
+    finished.forEach((prop) => {
+        const count = loading.get(prop) ?? 0;
 
-    const again = [...waiting].filter((prop) => !loading.has(prop));
+        if (count > 1) loading.set(prop, count - 1);
+        else loading.delete(prop);
+    });
 
-    again.forEach((prop) => waiting.delete(prop));
-
-    if (again.length > 0) {
-        reloadAutomatically({ only: again });
-    }
+    if (gatherTimer === undefined) readGathered();
 }
 
 /**
@@ -72,26 +81,43 @@ export function readWaitingAfter(finished: string[]): void {
  * its props is left to Inertia, unless a reload of them is on its way.
  */
 export function takesOver(props: string[], payload: unknown): boolean {
-    if (bringsValues(payload)) {
-        return !holdWhileLoading(props);
+    if (bringsValues(payload) && !hasReloadInFlight(props)) {
+        props.forEach((prop) => gathered.delete(prop));
+        return false;
     }
 
-    props.forEach((prop) => gathered.add(prop));
-    gatherTimer ??= setTimeout(readGathered, Math.max(GATHER_MS, lastGatheredAt + SPACING_MS - Date.now()));
-
+    gatherLiveProps(props);
     return true;
+}
+
+/** Queues props that a websocket update could only invalidate. */
+export function gatherLiveProps(props: string[]): void {
+    props.forEach((prop) => gathered.add(prop));
+    scheduleRead();
+}
+
+function scheduleRead(): void {
+    if (document.hidden || ![...gathered].some((prop) => !loading.has(prop))) return;
+
+    gatherTimer ??= setTimeout(readGathered, Math.max(GATHER_MS, lastGatheredAt + SPACING_MS - Date.now()));
 }
 
 /**
  * Reads the gathered props in one reload; one still loading waits for the reload on its way.
  */
 export function readGathered(): void {
+    clearTimeout(gatherTimer);
     gatherTimer = undefined;
 
-    const ready = [...gathered].filter((prop) => !loading.has(prop));
+    if (document.hidden) return;
 
-    gathered.forEach((prop) => loading.has(prop) && waiting.add(prop));
-    gathered.clear();
+    const pending = [...gathered];
+
+    if (catchingUp && hasReloadInFlight(pending)) return;
+
+    catchingUp = false;
+    const ready = pending.filter((prop) => !loading.has(prop));
+    ready.forEach((prop) => gathered.delete(prop));
 
     if (ready.length > 0) {
         lastGatheredAt = Date.now();

@@ -22,6 +22,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 final class ChatPanelRecordRequest extends RecordRequest
 {
     /**
+     * The record the viewer opened, shared by the panel's resolvers during this request.
+     */
+    private RootModel $openedRecord;
+
+    /**
      * The record the address names, of the type of its tab; not found when it does not exist.
      */
     #[Override]
@@ -30,7 +35,7 @@ final class ChatPanelRecordRequest extends RecordRequest
         $route = $this->route();
         $routeName = (string) $route?->getName();
 
-        return $this->makeApi(RecordPanelRegistry::class)
+        return $this->openedRecord ??= $this->makeApi(RecordPanelRegistry::class)
             ->listPageOfRoute($routeName)
             ->flatMap($this->recordOfTab(...))
             ->getOrThrow(new NotFoundHttpException());

@@ -1,5 +1,5 @@
-import { router } from "@inertiajs/vue3";
 import { computed, ref, watch, type ComputedRef, type Ref } from "vue";
+import { gatherLiveProps } from "@shared/liveReloadQueue";
 import { joinedHtmlBlocks } from "../textBlocks";
 import { useGradualBlocks } from "./useGradualBlocks";
 import { useViewerEvent } from "@shared/useViewerEvent";
@@ -23,7 +23,6 @@ export function useAgentText(
     const text = ref<ChatAgentTextData | null>(props.agentText);
     const writtenIds = ref<ReadonlySet<string>>(new Set());
     const missed: ChatAgentTextData[] = [];
-    let isReading = false;
 
     const thought = computed(() => text.value?.thought ?? "");
     const shownBlocks = useGradualBlocks(() => text.value?.blocks ?? []);
@@ -46,26 +45,13 @@ export function useAgentText(
             text.value = { ...next, from: 0, blocks: [...held.blocks.slice(0, next.from), ...next.blocks] };
         } else {
             missed.push(next);
-            readAgain();
+            gatherLiveProps(["agentText"]);
         }
-    }
-
-    function readAgain(): void {
-        if (isReading) return;
-
-        isReading = true;
-        router.reload({
-            only: ["agentText"],
-            preserveErrors: true,
-            onFinish: () => {
-                isReading = false;
-                missed.splice(0).forEach(add);
-            },
-        });
     }
 
     function forget(): void {
         text.value = null;
+        missed.length = 0;
     }
 
     // Once the agent is done its reply waits for its message, without the line it thought about last.
@@ -82,6 +68,8 @@ export function useAgentText(
     }
 
     function takeRead(read: ChatAgentTextData | null): void {
+        const held = missed.splice(0);
+
         if (!read) {
             stopThinking();
 
@@ -89,6 +77,7 @@ export function useAgentText(
         }
 
         if (!isBehind(read)) text.value = read;
+        held.forEach(add);
     }
 
     function isBehind(next: ChatAgentTextData): boolean {

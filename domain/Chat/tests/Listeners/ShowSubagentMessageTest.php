@@ -13,6 +13,7 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Live\RecordsChanged;
 use App\Http\Support\SafeMarkdown;
 use App\Mcp\JournalServer;
 use Domain\Chat\Http\Cards\SubagentsCard;
@@ -33,6 +34,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Override;
@@ -149,6 +151,9 @@ final class ShowSubagentMessageTest extends EngineTestCase
     public function test_all_three_views_show_who_the_subagent_is_waiting_for(): void
     {
         $user = $this->current()->actor();
+        $uri = route('chats.show', $this->chatId);
+        $liveProps = $this->get($uri)->viewData('page')['liveProps'];
+        Event::fake([RecordsChanged::class]);
         $token = DriverRun::hashOf('asking-child');
         $run = $this->dispatch(
             new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, AppServerDriver::class),
@@ -156,13 +161,31 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->app->make(CurrentRun::class)->enter($run);
         $question = CreateQuestionData::new('Which language comes first?', 'We can start with German or Dutch.');
         $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($question)));
+        Event::fake([RecordsChanged::class]);
         $this->dispatch(new EndDriverRunCommand($run->id));
         $label = __('agents.subagent_status.wait.agent', ['name' => $user->name()]);
+        $subject = InboxSubject::of($this->chatId);
+        $signal = "SubagentWorkEvent@{$subject}";
 
-        $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('subagentStates.0.label', $label));
+        foreach (['subagentStates', 'cardBadges'] as $name) {
+            $this->assertContains('.'.$signal, $liveProps[$name]['listeners'][0]['events']);
+        }
+
+        $viewerId = $user->actorId();
+        Event::assertDispatched(
+            RecordsChanged::class,
+            static fn (RecordsChanged $change): bool => $change->group === $signal && $change->userId === $viewerId,
+        );
+        $this->get($uri)->assertInertia(static fn (AssertableInertia $page) => $page->reloadOnly(
+            ['subagentStates', 'cardBadges'],
+            static fn (AssertableInertia $updated) => $updated
+                ->where('subagentStates.0.status', SubagentStatus::Waiting->value)
+                ->where('subagentStates.0.label', $label)
+                ->where('cardBadges.subagents.count', 1)
+                ->where('cardBadges.subagents.needsViewer', true),
+        ));
+
         $this->assertSame($label, $this->cardIn($this->chatId, SubagentsCard::class)['items']['items'][0]['line']);
-        $this->assertTrue($this->badgeIn($this->chatId, SubagentsCard::class)['needsViewer']);
         $this->get(route('chats.subagents.show', [$this->chatId, $this->child->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->where('subagent.reader.state.label', $label));
     }

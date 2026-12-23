@@ -37,11 +37,13 @@ use App\Enums\Icon;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\UsageData;
+use App\Http\Live\RecordsChanged;
 use App\Http\Menus\PageMenu;
 use App\Http\Screens\Attributes\ChildPlace;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\PageRouteRegistrar;
+use Domain\Chat\Broadcasts\ChatAgentTurnShown;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Data\ChatStopData;
@@ -81,6 +83,7 @@ use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
@@ -208,6 +211,66 @@ final class ChatShowPageTest extends EngineTestCase
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.isWorking', false)
             ->where('agentBar.stop', null));
+    }
+
+    public function test_a_run_sends_the_working_state_to_its_own_chat_without_reloading_the_bar(): void
+    {
+        $actor = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $agent = $this->dispatch(
+            new CreateAgentCommand(
+                $this->accountId(),
+                CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
+            ),
+        );
+        $chat = $inboxes->create(label: 'Talk', members: [$actor, $agent]);
+        $other = $inboxes->create(label: 'Other', members: [$actor, $agent]);
+        $here = $this->get(route('chats.show', $chat->id))->viewData('page')['liveProps'];
+        $away = $this->get(route('chats.show', $other->id))->viewData('page')['liveProps'];
+
+        Event::fake([ChatAgentTurnShown::class]);
+        $run = $this->startChatRun($agent, $chat->id);
+        $event = Event::dispatched(ChatAgentTurnShown::class)->first()[0];
+        $signal = '.'.$event->broadcastAs();
+
+        $this->assertContains($signal, $here['agentStop']['listeners'][0]['events']);
+        $this->assertNotContains($signal, $away['agentStop']['listeners'][0]['events']);
+        $this->assertNotContains($signal, $here['agentBar']['listeners'][0]['events']);
+        $this->assertSame([$actor->actorId()], $event->viewerIds);
+        $button = ChatStopData::ofRun(DriverRun::query()->findOrFail($run));
+        $this->assertEquals($button, $event->broadcastWith()['__inertia']['props']['agentStop']);
+
+        $this->dispatch(new EndDriverRunCommand($run));
+        $end = Event::dispatched(ChatAgentTurnShown::class)->last()[0];
+
+        $this->assertSame($signal, '.'.$end->broadcastAs());
+        $this->assertNull($end->broadcastWith()['__inertia']['props']['agentStop']);
+    }
+
+    public function test_a_new_message_invalidates_the_entries_of_its_chat_and_arrives_on_that_read(): void
+    {
+        $viewer = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$viewer]);
+        $uri = route('chats.show', $chat->id);
+        $page = $this->get($uri)->viewData('page');
+        $listeners = $page['liveProps']['newestEntries']['listeners'][0]['events'];
+        $place = InboxSubject::of($chat->id);
+
+        Event::fake([RecordsChanged::class]);
+        $inboxes->send($chat->id, 'A new message');
+
+        $this->assertContains(".MessageEvent@{$place}", $listeners);
+        $viewerId = $viewer->actorId();
+        $group = "MessageEvent@{$place}";
+        Event::assertDispatched(
+            RecordsChanged::class,
+            static fn (RecordsChanged $event): bool => $event->group === $group && $event->userId === $viewerId,
+        );
+        $this->get($uri)->assertInertia(static fn (AssertableInertia $page) => $page->reloadOnly(
+            'newestEntries',
+            static fn (AssertableInertia $read) => $read->where('newestEntries.items.0.text', 'A new message'),
+        ));
     }
 
     public function test_a_first_start_shows_its_steps_and_the_bar_what_it_is_at(): void
@@ -553,7 +616,8 @@ final class ChatShowPageTest extends EngineTestCase
         $listeners = json_encode($page['liveProps']['layout'], JSON_THROW_ON_ERROR);
 
         $this->assertStringContainsString('.MessageEvent', $listeners);
-        $this->assertStringContainsString('.ChatEvent', $listeners);
+        $this->assertStringContainsString('.DockItemEvent', $listeners);
+        $this->assertStringNotContainsString('.ChatEvent', $listeners);
         $this->assertStringContainsString('.ChatPreferenceEvent', $listeners);
     }
 
@@ -582,7 +646,8 @@ final class ChatShowPageTest extends EngineTestCase
         $listeners = json_encode($page['liveProps']['agentMenu'], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
 
         $this->assertStringContainsString(".InboxEvent@{$place}\"", $listeners);
-        $this->assertStringContainsString('.DriverRunShownEvent"', $listeners);
+        $this->assertStringContainsString(".DriverRunShownEvent@{$place}\"", $listeners);
+        $this->assertStringNotContainsString('.DriverRunShownEvent"', $listeners);
         $this->assertStringNotContainsString('.ChatEvent', $listeners);
     }
 
