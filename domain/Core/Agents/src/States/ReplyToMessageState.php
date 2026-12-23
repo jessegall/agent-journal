@@ -55,7 +55,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     use CountsToolUses;
     use EndsWhenReplied {
         onMessageCreated as private endWhenAnswered;
-        onMessageRead as private noteTaken;
+        onMessageRead as private __onMessageRead;
     }
 
     /**
@@ -105,7 +105,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     public bool $isFollowed = false;
 
     /**
-     * Whether an answer to a later message covered this one, which the agent still has to be told: a driver can lose the
+     * Whether an answer to a later message covered this one, of which the agent still gets a notice: a driver can lose the
      * words of a message, and the agent then never knew of it.
      */
     public bool $isCovered = false;
@@ -257,7 +257,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
             return;
         }
 
-        if ($usesLeft <= self::USES_LEFT_TOLD && $this->tellsNewCount()) {
+        if ($usesLeft <= self::USES_LEFT_TOLD && $this->startsNewCount()) {
             yield new ContextLine(__('agents.prompts.reply_uses_left', $values));
         }
     }
@@ -318,7 +318,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     #[ForActor('readerId')]
     public function onMessageRead(MessageRead $event): array
     {
-        $this->noteTaken($event);
+        $this->__onMessageRead($event);
 
         $this->isSeen = $this->isSeen || ($this->isAtPrompt && $this->owesAs($event->readerId, $event->messageId));
 
@@ -506,7 +506,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
 
     /**
      * Ends the debt as an answer to a later message covered this one; one the agent may never have seen stays open until
-     * the agent was told.
+     * the agent got a notice of it.
      */
     private function cover(): void
     {

@@ -31,7 +31,7 @@ final readonly class NextTaskReader
 
     /**
      * The task the journal may hand the agent next; none while it has one started, when nothing is left for it where it
-     * works, or while its newest message first asks for an open task it does not have.
+     * works, or while the first open task its newest message names is not its own.
      *
      * @param  string  $actorId
      * @return Option<Task>
@@ -53,14 +53,14 @@ final readonly class NextTaskReader
     }
 
     /**
-     * The task of its own the agent can go on with, also while its newest message asks for one it does not have.
+     * The task of its own the agent can go on with, also while its newest message names one of another agent.
      *
      * @param  string  $actorId
      * @return Option<Task>
      */
     public function openTaskOf(string $actorId): Option
     {
-        $tasks = $this->tasksToChooseFrom($this->nextTasksOf($actorId), $actorId);
+        $tasks = $this->openTasksIn($this->nextTasksOf($actorId), $actorId);
 
         if ($tasks === []) {
             return new None();
@@ -94,7 +94,7 @@ final readonly class NextTaskReader
      */
     private function handedOutFrom(ModelQuery $query, string $actorId): Option
     {
-        $tasks = $this->tasksToChooseFrom($query, $actorId);
+        $tasks = $this->openTasksIn($query, $actorId);
 
         if ($tasks === []) {
             return new None();
@@ -102,11 +102,11 @@ final readonly class NextTaskReader
 
         $named = $this->named->openTasksNamedTo($actorId);
 
-        $isAskedForAnother = Option::fromValue(array_first($named))
+        $isHeldElsewhere = Option::fromValue(array_first($named))
             ->filter(static fn (Task $task): bool => $task->holder_actor_id->select($actorId)->isEmpty())
             ->isDefined();
 
-        if ($isAskedForAnother) {
+        if ($isHeldElsewhere) {
             return new None();
         }
 
@@ -120,7 +120,7 @@ final readonly class NextTaskReader
      * @param  string  $actorId
      * @return list<Task>
      */
-    private function tasksToChooseFrom(ModelQuery $query, string $actorId): array
+    private function openTasksIn(ModelQuery $query, string $actorId): array
     {
         if (Task::query()->heldBy($actorId)->withStatuses(TaskStatus::Started)->exists()) {
             return [];
@@ -138,13 +138,13 @@ final readonly class NextTaskReader
      */
     private function firstFreeOf(array $tasks, array $named): Option
     {
-        $ownIds = array_map(self::idOf(...), $tasks);
-        $own = array_combine($ownIds, $tasks);
-        $namedIds = array_intersect(array_map(self::idOf(...), $named), $ownIds);
+        $taskIds = array_map(self::idOf(...), $tasks);
+        $tasksById = array_combine($taskIds, $tasks);
+        $namedIds = array_intersect(array_map(self::idOf(...), $named), $taskIds);
 
-        foreach (array_unique([...$namedIds, ...$ownIds]) as $id) {
-            if ($this->holds->isFree($own[$id])) {
-                return new Some($own[$id]);
+        foreach (array_unique([...$namedIds, ...$taskIds]) as $id) {
+            if ($this->holds->isFree($tasksById[$id])) {
+                return new Some($tasksById[$id]);
             }
         }
 

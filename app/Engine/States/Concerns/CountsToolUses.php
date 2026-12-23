@@ -20,9 +20,9 @@ trait CountsToolUses
     public int $toolUses = 0;
 
     /**
-     * The count at which the agent was last told how many tool uses it has left; below zero before the first time.
+     * The count at which the agent was last notified of the tool uses it has left; below zero before the first time.
      */
-    public int $toldAtToolUses = -1;
+    public int $notifiedAtToolUses = -1;
 
     /**
      * {@inheritDoc}
@@ -34,14 +34,14 @@ trait CountsToolUses
     }
 
     /**
-     * Whether the agent was not told of this count yet, which it is from now on: tools that ran side by side end one by
-     * one at the same count.
+     * Whether this count is new since the last notice, which it no longer is after this call: tools that ran side by side
+     * end one by one at the same count.
      */
-    private function tellsNewCount(): bool
+    private function startsNewCount(): bool
     {
-        $isNew = $this->toldAtToolUses !== $this->toolUses;
+        $isNew = $this->notifiedAtToolUses !== $this->toolUses;
 
-        $this->toldAtToolUses = $this->toolUses;
+        $this->notifiedAtToolUses = $this->toolUses;
 
         return $isNew;
     }
@@ -52,7 +52,7 @@ trait CountsToolUses
     private function restartToolUses(): void
     {
         $this->toolUses = 0;
-        $this->toldAtToolUses = -1;
+        $this->notifiedAtToolUses = -1;
     }
 
     /**

@@ -69,7 +69,9 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     {
         if ($incoming instanceof self) {
             $this->unreadIds = $incoming->unreadIds;
+
             $this->restartToolUses();
+
             $this->isAnnounced = false;
         }
     }
@@ -136,7 +138,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
             return;
         }
 
-        if ($usesLeft <= self::USES_LEFT_TOLD && $this->tellsNewCount()) {
+        if ($usesLeft <= self::USES_LEFT_TOLD && $this->startsNewCount()) {
             yield new ContextLine(__('skills.prompts.read_uses_left', $values));
         }
     }

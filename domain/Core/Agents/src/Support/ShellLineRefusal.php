@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Classifying\Dto\LineClassification;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
@@ -66,8 +67,8 @@ final readonly class ShellLineRefusal
     }
 
     /**
-     * The refusal for a line that belongs in a process, including a subagent's line. A check of single files does not, as it
-     * is done in a moment.
+     * The refusal for a line that belongs in a process, including a subagent's line. A lint of single files does not, as it
+     * ends within a second.
      *
      * @param  ShellLine  $line
      * @param  LineClassification  $classification
@@ -75,14 +76,13 @@ final readonly class ShellLineRefusal
      */
     public static function processReasonFor(ShellLine $line, LineClassification $classification): Option
     {
-        return Option::when(
-            array_any(
-                $classification->segments,
-                static fn (SegmentClassification $segment, int $index): bool => self::isTestOrBuild($segment)
-                    && ! FileCheckReader::isFileCheck($line->segments[$index]),
-            ),
-            static fn (): string => __('agents.prompts.start_as_process'),
-        );
+        foreach ($classification->segments as $index => $segment) {
+            if (self::isTestOrBuild($segment) && ! FileLintReader::isFileLint($line->segments[$index])) {
+                return Option::fromValue(__('agents.prompts.start_as_process'));
+            }
+        }
+
+        return new None();
     }
 
     /**

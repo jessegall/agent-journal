@@ -12,7 +12,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 
 /**
- * Reads which tasks an agent was asked for in a message, so the journal hands out those before any other.
+ * Reads which tasks a message to an agent names, so the journal hands out those before any other.
  */
 final readonly class NamedTaskReader
 {
@@ -22,7 +22,7 @@ final readonly class NamedTaskReader
     private const int MESSAGES_READ = 10;
 
     /**
-     * A task in a text, by its id as task:01J... or by its number as task 12.
+     * A task in a text, by its id as task:01J... or by its number after the word task.
      */
     private const string NAMED_TASK = '/\btask(?::|\s+#?)(?<name>[0-9a-hjkmnp-tv-z]{26}|\d{1,9})\b/i';
 
@@ -44,7 +44,7 @@ final readonly class NamedTaskReader
 
         $tasks = Task::query()->namedByAny($names)->withStatuses(TaskStatus::Open)->get()->all();
 
-        usort($tasks, static fn (Task $one, Task $other): int => self::placeOf($one, $names) <=> self::placeOf($other, $names));
+        usort($tasks, static fn (Task $one, Task $other): int => self::positionOf($one, $names) <=> self::positionOf($other, $names));
 
         return $tasks;
     }
@@ -76,13 +76,13 @@ final readonly class NamedTaskReader
     }
 
     /**
-     * The place of the task among the names.
+     * The position of the task among the names.
      *
      * @param  Task  $task
      * @param  list<string>  $names
      * @return int
      */
-    private static function placeOf(Task $task, array $names): int
+    private static function positionOf(Task $task, array $names): int
     {
         return (int) array_find_key(
             $names,

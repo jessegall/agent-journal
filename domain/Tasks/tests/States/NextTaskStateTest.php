@@ -166,8 +166,8 @@ final class NextTaskStateTest extends EngineTestCase
         $second = $this->taskOf($agent, 'Fix the footer');
         $urgent = $this->taskOf($agent, 'Fix the login', TaskPriority::High);
 
-        $this->tell($agent, "First task:{$first->id}, then task {$second->number}.");
-        $this->tell($agent, 'Take your time.');
+        $this->writeTo($agent, "First task:{$first->id}, then task {$second->number}.");
+        $this->writeTo($agent, 'Take your time.');
 
         $this->finishStartedTaskOf($agent);
         $this->linesAfter($agent, ToolType::Journal);
@@ -182,19 +182,19 @@ final class NextTaskStateTest extends EngineTestCase
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($urgent->id)->status);
     }
 
-    public function test_an_agent_whose_message_asks_for_an_open_task_of_another_is_handed_none(): void
+    public function test_an_agent_whose_message_names_an_open_task_of_another_is_handed_none(): void
     {
         $agent = $this->agentWithStartedTask();
-        $own = $this->taskOf($agent, 'Write the docs');
-        $asked = $this->taskOf($this->agentActor(), 'Fix the login');
+        $heldTask = $this->taskOf($agent, 'Write the docs');
+        $namedTask = $this->taskOf($this->agentActor(), 'Fix the login');
 
-        $this->tell($agent, "Next is task:{$asked->id}.");
+        $this->writeTo($agent, "Next is task:{$namedTask->id}.");
 
         $this->finishStartedTaskOf($agent);
 
         $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
-        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($own->id)->status);
-        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($asked->id)->status);
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($heldTask->id)->status);
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($namedTask->id)->status);
     }
 
     public function test_an_agent_with_another_task_started_or_that_chooses_itself_is_handed_none(): void
@@ -296,7 +296,7 @@ final class NextTaskStateTest extends EngineTestCase
     /**
      * Writes a message to the agent as the signed-in user, without starting a turn of the agent.
      */
-    private function tell(Actor $agent, string $text): void
+    private function writeTo(Actor $agent, string $text): void
     {
         Queue::fake([ReplyToMessage::class, StartWithNotice::class]);
 

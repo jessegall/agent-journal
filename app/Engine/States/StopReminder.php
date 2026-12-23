@@ -8,8 +8,8 @@ use App\Engine\States\Contracts\WalkEffect;
 use Override;
 
 /**
- * Work an agent has left when it wants to stop. It refuses the stop, and the walk still asks the states below that remind
- * at a stop too, so the agent reads all its reminders in one refusal. Of one topic only the first counts.
+ * Work an agent has left when it wants to stop, which refuses that stop. The states below that remind at a stop get it too,
+ * so the agent reads the first reminder of each topic in one refusal.
  */
 final readonly class StopReminder implements WalkEffect
 {

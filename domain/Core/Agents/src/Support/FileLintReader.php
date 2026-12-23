@@ -10,13 +10,13 @@ use App\Engine\Shell\Parsing\Dto\Argument;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 
 /**
- * Tells a quick check of single files, such as php -l or a style check of named files, from one of a whole project. It is
- * done in a moment, so it needs no process.
+ * Recognises a lint of single files, such as php -l or a linter given only file names. It ends within a second, so it
+ * needs no process, as one of a whole project does.
  */
-final readonly class FileCheckReader
+final readonly class FileLintReader
 {
     /**
-     * The option with which a program only reads the syntax of a file, by the program.
+     * The option with which a command only reads the syntax of a file, by the command.
      */
     private const array SYNTAX_OPTIONS = [
         'php' => ['-l', '--syntax-check'],
@@ -30,9 +30,9 @@ final readonly class FileCheckReader
     ];
 
     /**
-     * The programs that check the style of the files they are given.
+     * The commands that lint the files they are given.
      */
-    private const array STYLE_CHECKS = [
+    private const array LINTERS = [
         'pint',
         'php-cs-fixer',
         'phpcs',
@@ -46,12 +46,12 @@ final readonly class FileCheckReader
     ];
 
     /**
-     * The words with which a style check says what to do, next to the files.
+     * The words with which a linter gets its task, next to the files.
      */
     private const array SUBCOMMANDS = ['check', 'lint', 'format', 'fix'];
 
     /**
-     * The options of a style check whose value is the argument after them.
+     * The options of a linter whose value is the argument after them.
      */
     private const array OPTIONS_WITH_VALUE = [
         '--config',
@@ -65,9 +65,14 @@ final readonly class FileCheckReader
     ];
 
     /**
-     * The programs that run the check in their arguments elsewhere or fetch it first.
+     * The commands that run the linter in their arguments elsewhere or fetch it first.
      */
     private const array CARRIERS = ['docker', 'podman', 'npx', 'bunx', 'env', 'command', 'time', 'timeout', 'xargs'];
+
+    /**
+     * What stands for a word known only when the line runs, which is no name of a file.
+     */
+    private const string UNKNOWN_WORD = '$';
 
     /**
      * A name with an extension and no wildcard, as a file has.
@@ -75,46 +80,42 @@ final readonly class FileCheckReader
     private const string FILE = '/^[^*?]*[^*?\/.]\.\w+$/';
 
     /**
-     * Whether the command only checks single files.
+     * Whether the command only lints single files.
      */
-    public static function isFileCheck(CommandSegment $segment): bool
+    public static function isFileLint(CommandSegment $segment): bool
     {
         $words = self::wordsOf($segment);
-        $start = self::checkIn($words);
 
-        return $start->filter(static fn (int $index): bool => self::checksFiles(
-            basename($words[$index]),
-            array_slice($words, $index + 1),
-        ))->isDefined();
+        return self::linterIndexIn($words)
+            ->filter(static fn (int $index): bool => self::isLintOfFiles(array_slice($words, $index)))
+            ->isDefined();
     }
 
     /**
-     * The command and its arguments; a word that is known only when the line runs is empty.
+     * The command and its arguments.
      *
      * @param  CommandSegment  $segment
      * @return list<string>
      */
     private static function wordsOf(CommandSegment $segment): array
     {
-        $arguments = array_map(
-            static fn (Argument $argument): string => $argument->literal()->getOrElse(''),
-            $segment->arguments,
-        );
+        $arguments = array_map(static fn (Argument $argument): Option => $argument->literal(), $segment->arguments);
 
-        return [$segment->programName()->getOrElse(''), ...$arguments];
+        return array_map(
+            static fn (Option $word): string => $word->getOrElse(self::UNKNOWN_WORD),
+            [$segment->programName(), ...$arguments],
+        );
     }
 
     /**
-     * The index of the program that checks: the command itself, or the one it runs elsewhere.
+     * The index of the linter: the command itself, or the one it runs elsewhere.
      *
      * @param  list<string>  $words
      * @return Option<int>
      */
-    private static function checkIn(array $words): Option
+    private static function linterIndexIn(array $words): Option
     {
-        $isCheck = static fn (string $word): bool => self::isCheckProgram(basename($word));
-
-        if ($isCheck($words[0])) {
+        if (self::isLinter($words[0])) {
             return Option::fromValue(0);
         }
 
@@ -122,28 +123,32 @@ final readonly class FileCheckReader
             return new None();
         }
 
-        return Option::fromValue(array_find_key($words, $isCheck));
+        return Option::fromValue(array_find_key($words, self::isLinter(...)));
     }
 
     /**
-     * Whether the program is one that can check single files.
+     * Whether the word, written with its folder or without it, is a command that can lint single files.
      */
-    private static function isCheckProgram(string $program): bool
+    private static function isLinter(string $word): bool
     {
-        return array_key_exists($program, self::SYNTAX_OPTIONS) || in_array($program, self::STYLE_CHECKS, true);
+        $command = basename($word);
+
+        return array_key_exists($command, self::SYNTAX_OPTIONS) || in_array($command, self::LINTERS, true);
     }
 
     /**
-     * Whether the program reads only the syntax of a file, or checks the style of files that are all named.
+     * Whether the linter reads only the syntax of a file, or lints files that are all named.
      *
-     * @param  string  $program
-     * @param  list<string>  $arguments
+     * @param  list<string>  $words  the linter and its arguments
      * @return bool
      */
-    private static function checksFiles(string $program, array $arguments): bool
+    private static function isLintOfFiles(array $words): bool
     {
-        if (array_key_exists($program, self::SYNTAX_OPTIONS)) {
-            return array_intersect(array_slice($arguments, 0, 1), self::SYNTAX_OPTIONS[$program]) !== [];
+        $command = basename($words[0]);
+        $arguments = array_slice($words, 1);
+
+        if (array_key_exists($command, self::SYNTAX_OPTIONS)) {
+            return array_intersect(array_slice($arguments, 0, 1), self::SYNTAX_OPTIONS[$command]) !== [];
         }
 
         $operands = array_filter(self::withoutOptionValues($arguments), self::isOperand(...));
@@ -161,13 +166,15 @@ final readonly class FileCheckReader
     {
         return array_filter(
             $arguments,
-            static fn (int $index): bool => ! in_array($arguments[$index - 1] ?? '', self::OPTIONS_WITH_VALUE, true),
+            static fn (int $index): bool => Option::fromArraysValue($arguments, $index - 1)
+                ->filter(in_array(?, self::OPTIONS_WITH_VALUE, true))
+                ->isEmpty(),
             ARRAY_FILTER_USE_KEY,
         );
     }
 
     /**
-     * Whether the argument is something to check: no option and no word that says what to do.
+     * Whether the argument is something to lint: no option and no subcommand.
      */
     private static function isOperand(string $argument): bool
     {

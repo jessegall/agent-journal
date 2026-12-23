@@ -281,9 +281,10 @@ final readonly class HookCall
      */
     public function isJournalToolWith(string $value): bool
     {
-        $input = (array) ($this->payload['tool_input'] ?? []);
-
-        return $this->toolType->is(ToolType::Journal) && in_array($value, $input, true);
+        return Option::fromArraysValue($this->payload, 'tool_input')
+            ->filter(fn (): bool => $this->toolType->is(ToolType::Journal))
+            ->filter(static fn (mixed $input): bool => is_array($input) && in_array($value, $input, true))
+            ->isDefined();
     }
 
     /**

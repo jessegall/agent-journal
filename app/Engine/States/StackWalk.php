@@ -45,6 +45,7 @@ final class StackWalk
         $this->walk->during(fn () => $this->callFrames($result, $states, $handler, $input));
 
         $result->refuseStopWithReminders();
+
         $result->settle();
 
         return $result;
@@ -85,7 +86,7 @@ final class StackWalk
     private function callFrames(WalkResult $result, array $states, string|HookType $handler, object $input): void
     {
         foreach ($states as $state) {
-            if (self::isAsked($state, $result)) {
+            if (self::isReceiver($state, $result)) {
                 $this->callFrame($result, $state, $handler, $input);
             }
 
@@ -99,7 +100,7 @@ final class StackWalk
      * Whether the state still gets the input: one that is not finished, and after a reminder for an agent that wants to
      * stop only one that reminds too.
      */
-    private static function isAsked(ActorState $state, WalkResult $result): bool
+    private static function isReceiver(ActorState $state, WalkResult $result): bool
     {
         return ! $state->isFinished() && (! $result->hasStopReminders() || $state instanceof RemindsAtStop);
     }

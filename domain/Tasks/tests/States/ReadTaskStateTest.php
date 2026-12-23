@@ -68,7 +68,7 @@ final class ReadTaskStateTest extends EngineTestCase
         );
     }
 
-    public function test_tools_that_end_side_by_side_tell_each_count_once(): void
+    public function test_tools_that_end_side_by_side_give_each_count_once(): void
     {
         $agent = $this->agentActor();
         $next = $this->nextTaskOf($agent);

@@ -154,11 +154,11 @@ final class SkillsRootStateTest extends EngineTestCase
      */
     private function beginSession(
         Actor $agent,
-        HookType $moment = HookType::SessionStarted,
+        HookType $hookType = HookType::SessionStarted,
         string $source = 'startup',
     ): HookResponse {
         $call = new HookCall(
-            $moment->value,
+            $hookType->value,
             ['source' => $source],
             ToolType::Other,
             shellCall: None::create(),
