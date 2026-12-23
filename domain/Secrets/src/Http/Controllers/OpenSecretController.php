@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Secrets\Http\Controllers;
 
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Shell\Contracts\SegmentOwnerReader;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\MessageFilters;
 use Domain\Secrets\Http\Requests\SecretOpenRequest;
 use Domain\Secrets\Models\Secret;
-use Domain\Secrets\Support\SharedSecretReader;
+use Domain\Secrets\Support\SecretAccess;
 use Illuminate\Http\Response;
 
 /**
@@ -27,10 +24,8 @@ final readonly class OpenSecretController
 
     public function __construct(
         private SecretStorage $secrets,
-        private InboxesApi $inboxes,
-        private ActorResolver $actors,
         private SegmentOwnerReader $segments,
-        private SharedSecretReader $shared,
+        private SecretAccess $access,
     ) {}
 
     /**
@@ -42,7 +37,7 @@ final readonly class OpenSecretController
         $agentId = $this->segments->ownerOf($segmentId, (string) $request->bearerToken());
         $secret = Secret::query()->findOrFail($secretId);
 
-        $isAllowed = $agentId->filter($this->wasGivenTo($secret, ?))->isDefined();
+        $isAllowed = $agentId->filter($this->access->isOpenTo($secret, ?))->isDefined();
 
         if (! $isAllowed) {
             return new Response(status: Response::HTTP_NOT_FOUND);
@@ -52,22 +47,5 @@ final readonly class OpenSecretController
             'Content-Type' => 'text/plain',
             'Cache-Control' => 'no-store',
         ]);
-    }
-
-    /**
-     * Whether the owner shared the secret with the agent, or put its token in a chat of the agent.
-     */
-    private function wasGivenTo(Secret $secret, string $agentId): bool
-    {
-        if (in_array($secret->id, $this->shared->idsFor($agentId), true)) {
-            return true;
-        }
-
-        $filters = MessageFilters::acrossInboxes()
-            ->forActor($this->actors->actorOf($agentId))
-            ->writtenWith($secret->actor_id, $secret->asResource()->token())
-            ->first(1);
-
-        return $this->inboxes->messageHeaders($filters)->isNotEmpty();
     }
 }

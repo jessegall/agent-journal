@@ -1017,6 +1017,17 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
+     * Limits the query to the agents the user owns, without those their agents started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ownedBy(Builder $query, string $ownerActorId): void
+    {
+        $query->where('owner_actor_id', $ownerActorId);
+    }
+
+    /**
      * Limits the query to the agents no other agent started.
      *
      * @param  Builder<self>  $query

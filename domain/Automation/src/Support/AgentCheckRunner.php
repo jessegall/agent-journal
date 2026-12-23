@@ -1,0 +1,293 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorDriverReader;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerLimit;
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Docker\Dto\EnvironmentVariableBag;
+use App\Engine\Docker\Dto\Mount;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\AgentImageResolver;
+use App\Engine\Drivers\Exceptions\StartNotReady;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
+use App\Http\Data\CreationOptionData;
+use Domain\Automation\Contracts\CheckAddresses;
+use Domain\Automation\Contracts\CheckRunner;
+use Domain\Automation\Contracts\CheckSecrets;
+use Domain\Automation\Data\CheckResultData;
+use Domain\Automation\Enums\CheckStatus;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Models\Agent;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Container\Attributes\Config;
+use Illuminate\Filesystem\Filesystem;
+use Illuminate\Http\Client\HttpClientException;
+use Illuminate\Support\Str;
+use Override;
+
+/**
+ * Runs a check as an agent would run it: in a container of its own on the image of the agent, with what its profile may
+ * reach and the secrets it can use. The container and its files are gone once the check ended.
+ */
+final readonly class AgentCheckRunner implements CheckRunner
+{
+    /**
+     * How long, in seconds, the command may run.
+     */
+    private const int SECONDS = 30;
+
+    /**
+     * The most agents offered to choose from.
+     */
+    private const int CHOICES_LIMIT = 50;
+
+    public function __construct(
+        private AgentsApi $agents,
+        private ActorResolver $actors,
+        private ActorDriverReader $drivers,
+        private AgentImageResolver $images,
+        private ShortLivedContainerRunner $containers,
+        private Filesystem $files,
+        private Journal $journal,
+        #[Config('journal.accounts.driver_stdio_root')]
+        private string $sharedRoot,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function serves(RecordReference $target): bool
+    {
+        return $target->isOf(Agent::class);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function allows(Actor $actor, RecordReference $target): bool
+    {
+        return $this->agentFor($actor, $target)->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return list<CreationOptionData>
+     */
+    #[Override]
+    public function choices(Actor $actor, RecordReference $home): array
+    {
+        $filters = AgentFilters::mainOf($this->ownerIdOf($actor))->undismissed()->limit(self::CHOICES_LIMIT);
+        $choices = [];
+
+        foreach ($this->agents->findMany($filters) as $agent) {
+            $target = RecordReference::to(Agent::class, $agent->id);
+
+            $choices[] = new CreationOptionData($target->toText(), $agent->name, new None());
+        }
+
+        return $choices;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function run(Actor $actor, RecordReference $target, string $command): CheckResultData
+    {
+        $agent = $this->agentFor($actor, $target)->getOrThrow(new AuthorizationException());
+        $runner = $this->actors->actorOf($agent->actorId);
+        $script = new CheckScript($command);
+        $values = $this->secretsFor($agent->actorId, $script->secretIds());
+
+        if (count($values) < count($script->secretIds())) {
+            return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.secret_missing'));
+        }
+
+        foreach ($this->drivers->providerOf($runner) as $provider) {
+            return $this->resultIn($runner, $provider, $script, $values);
+        }
+
+        return self::notStarted();
+    }
+
+    /**
+     * How the script ended in a container of the agent's image, with its files in a folder that is removed after it.
+     *
+     * @param  Actor  $agent
+     * @param  AccountProvider  $provider
+     * @param  CheckScript  $script
+     * @param  array<string, string>  $values
+     * @return CheckResultData
+     */
+    private function resultIn(Actor $agent, AccountProvider $provider, CheckScript $script, array $values): CheckResultData
+    {
+        $name = 'journal-check-'.Str::lower((string) Str::ulid());
+        $folder = "{$this->sharedRoot}/{$name}";
+
+        try {
+            $this->write($folder, $script, $values);
+
+            $image = $this->images->resolve($agent, $provider)->imageDigest;
+            $start = $this->startOf($agent, $image, $name, $folder);
+            $result = $this->containers->answerOfStart($start, self::SECONDS + 10);
+        } catch (StartNotReady) {
+            return new CheckResultData(CheckStatus::Waiting);
+        } catch (DomainRefusal $refusal) {
+            return new CheckResultData(CheckStatus::CouldNotRun, reason: $refusal->getMessage());
+        } catch (HttpClientException $failure) {
+            report($failure);
+
+            return self::notStarted();
+        } finally {
+            $this->files->deleteDirectory($folder);
+        }
+
+        $output = CheckScript::masked($result->output, $values);
+
+        return $result->exitCode
+            ->map(static fn (int $code): CheckResultData => self::endedWith($code, $output))
+            ->getOrCall(static fn (): CheckResultData => CheckResultData::timedOut($output));
+    }
+
+    /**
+     * The container of the check: only its own files, the web and the open addresses.
+     */
+    private function startOf(Actor $agent, string $image, string $name, string $folder): ContainerStart
+    {
+        $file = CheckScript::FOLDER.'/run.sh';
+        $words = 'exec timeout --kill-after=2s '.self::SECONDS."s sh {$file} 2>&1";
+
+        $start = new ContainerStart(
+            image: $image,
+            name: $name,
+            command: ['sh', '-c', $words],
+            environment: new EnvironmentVariableBag()->with('HOME', '/tmp'),
+            mounts: [Mount::readOnly($folder, CheckScript::FOLDER)],
+            workingFolder: new Some('/tmp'),
+            limit: new Some(ContainerLimit::of(1, 1)),
+        );
+
+        $addresses = $this->addressesFor($agent->actorId());
+
+        if ($addresses === []) {
+            return $start;
+        }
+
+        return $start->withAnnotation(ContainerStart::OPEN_ADDRESSES_ANNOTATION, implode(' ', $addresses));
+    }
+
+    /**
+     * Writes the script and the secrets it reads where only the journal and the container can read them.
+     *
+     * @param  string  $folder
+     * @param  CheckScript  $script
+     * @param  array<string, string>  $values
+     */
+    private function write(string $folder, CheckScript $script, array $values): void
+    {
+        $this->files->ensureDirectoryExists("{$folder}/secrets");
+        $this->files->put("{$folder}/run.sh", $script->source());
+
+        foreach ($values as $id => $value) {
+            $this->files->put("{$folder}/secrets/{$id}", $value);
+        }
+    }
+
+    /**
+     * The agent, when the actor may run a command as it: the user who owns it, or an agent of the same user.
+     *
+     * @param  Actor  $actor
+     * @param  RecordReference  $target
+     * @return Option<AgentContract>
+     */
+    private function agentFor(Actor $actor, RecordReference $target): Option
+    {
+        $owner = new Some($this->ownerIdOf($actor));
+
+        return Option::fromValue($this->agents->findMany(AgentFilters::all()->only($target->id))->first())
+            ->filter(static fn (AgentContract $agent): bool => $agent->ownerActorId->isSameAs($owner));
+    }
+
+    /**
+     * The user the actor works for: itself, or the owner of an agent.
+     */
+    private function ownerIdOf(Actor $actor): string
+    {
+        foreach ($this->agents->findMany(AgentFilters::forActors([$actor->actorId()])) as $agent) {
+            return $agent->ownerActorId->getOrElse('');
+        }
+
+        return $actor->actorId();
+    }
+
+    /**
+     * What the agent may reach besides the web.
+     *
+     * @param  string  $agentId
+     * @return list<string>
+     */
+    private function addressesFor(string $agentId): array
+    {
+        $addresses = [];
+
+        foreach ($this->journal->extensions()->implementing(CheckAddresses::class)->make() as $source) {
+            $addresses = [...$addresses, ...$source->addressesFor($agentId)];
+        }
+
+        return array_values(array_unique($addresses));
+    }
+
+    /**
+     * The values of the secrets the agent can use.
+     *
+     * @param  string  $agentId
+     * @param  list<string>  $secretIds
+     * @return array<string, string>
+     */
+    private function secretsFor(string $agentId, array $secretIds): array
+    {
+        $values = [];
+
+        if ($secretIds === []) {
+            return $values;
+        }
+
+        foreach ($this->journal->extensions()->implementing(CheckSecrets::class)->make() as $source) {
+            $values = [...$values, ...$source->valuesFor($agentId, $secretIds)];
+        }
+
+        return $values;
+    }
+
+    /**
+     * How the bounded shell ended.
+     */
+    private static function endedWith(int $code, string $output): CheckResultData
+    {
+        return $code === 124 ? CheckResultData::timedOut($output) : CheckResultData::exited($code, $output);
+    }
+
+    /**
+     * No container could be started.
+     */
+    private static function notStarted(): CheckResultData
+    {
+        return new CheckResultData(CheckStatus::CouldNotRun, reason: __('automation.check.reason.cannot_start'));
+    }
+}

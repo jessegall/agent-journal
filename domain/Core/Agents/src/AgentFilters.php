@@ -54,6 +54,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The agents a user owns that no other agent started, the newest first.
+     */
+    public static function mainOf(string $ownerActorId): self
+    {
+        return self::main()->where(static fn (ModelQuery $query): ModelQuery => $query->ownedBy($ownerActorId));
+    }
+
+    /**
      * The agents above that of the actor, at any depth; none for an agent no other started.
      */
     public static function above(string $actorId): self
