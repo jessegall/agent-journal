@@ -14,7 +14,8 @@ use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Models\Task;
 
 /**
- * Takes back what an agent was still to hear of a task that is no longer its own to do, or that it works on already.
+ * Takes back a notice that still waits for an agent about a task that is no longer its own to do, or that it works on
+ * already.
  */
 final readonly class WithdrawTaskNotice
 {

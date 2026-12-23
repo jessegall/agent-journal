@@ -40,11 +40,16 @@ final class TerminalChatCardData extends RecordCardData
             route('projects.show', $chat->project_id),
         );
 
-        return $isWaiting ? $card->withValue(RecordCardValueData::waitsForViewer()) : $card;
+        if ($isWaiting) {
+            return $card->withValue(RecordCardValueData::waitsForViewer());
+        }
+
+        return $card;
     }
 
     /**
-     * The machine and the code of the terminal that asked last, or what the card is about when none is known.
+     * The machine and the code of the terminal that requested to connect last, or what the card is about when there is
+     * none.
      */
     private static function titleOf(TerminalChat $chat): string
     {
@@ -58,6 +63,10 @@ final class TerminalChatCardData extends RecordCardData
             $words[] = __('terminals.continuation.code', ['code' => $code]);
         }
 
-        return $words === [] ? __('terminals.continuation.ended') : implode(' · ', $words);
+        if ($words === []) {
+            return __('terminals.continuation.ended');
+        }
+
+        return implode(' · ', $words);
     }
 }

@@ -7,7 +7,7 @@ namespace App\Engine\Actors\Exceptions;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 
 /**
- * A change to the users that is refused, in words for the user who asked for it.
+ * A change to the users that is refused, in words for the user who requested it.
  */
 final class UserRefused extends DomainRefusal
 {

@@ -74,13 +74,23 @@ trait EndsWhenReplied
     public function onMessageCreated(MessageCreated $event): array
     {
         $isOwedReply = $event->repliesToMessageId->filter($this->isAnsweredWith(...))->isDefined();
-        $isAgents = $event->writerId === $this->actorId && $event->inboxId === $this->inboxId;
 
-        if ($isAgents && $isOwedReply) {
+        if ($this->isWrittenByAgent($event) && $isOwedReply) {
             $this->isDone = true;
         }
 
         return [];
+    }
+
+    /**
+     * Whether the agent wrote the message, in the inbox of this state.
+     *
+     * @param  MessageCreated  $event
+     * @return bool
+     */
+    private function isWrittenByAgent(MessageCreated $event): bool
+    {
+        return $event->writerId === $this->actorId && $event->inboxId === $this->inboxId;
     }
 
     /**

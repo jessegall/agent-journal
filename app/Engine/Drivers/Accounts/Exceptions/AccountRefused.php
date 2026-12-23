@@ -21,7 +21,9 @@ final class AccountRefused extends DomainRefusal
      */
     public static function notAllowed(string $label): self
     {
-        return new self('account.not_allowed', __('core.engine.drivers.accounts.refused.not_allowed', ['label' => $label]));
+        return new self('account.not_allowed', __('core.engine.drivers.accounts.refused.not_allowed', [
+            'label' => $label,
+        ]));
     }
 
     /**

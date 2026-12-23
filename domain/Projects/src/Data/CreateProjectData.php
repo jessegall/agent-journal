@@ -80,8 +80,14 @@ final class CreateProjectData extends CommandData
      */
     public function makesVolume(): bool
     {
-        $isClone = is_string($this->remote) && $this->folder->isEmpty();
+        return $this->startsRepository || $this->isClone();
+    }
 
-        return $this->startsRepository || $isClone;
+    /**
+     * Whether the project starts as a clone of a remote repository, in no folder of its own.
+     */
+    private function isClone(): bool
+    {
+        return is_string($this->remote) && $this->folder->isEmpty();
     }
 }

@@ -22,7 +22,7 @@ final class CommentRefused extends DomainRefusal
     }
 
     /**
-     * The refusal of words that stand in the text more than once, so nobody can tell which of them are meant.
+     * The refusal of words that stand in the text more than once, so it is not clear which of them are meant.
      */
     public static function quotedMoreThanOnce(int $count): self
     {

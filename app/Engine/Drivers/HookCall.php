@@ -89,6 +89,16 @@ final readonly class HookCall
     private const string TOOL_USE_ID = 'tool_use_id';
 
     /**
+     * The journal's tool an agent sends a message with.
+     */
+    private const string MESSAGE_TOOL = 'messages_create';
+
+    /**
+     * The key in its input of who gets the message.
+     */
+    private const string RECIPIENT = 'to';
+
+    /**
      * The payload key of the subagent whose tool the call is about.
      */
     private const string SUBAGENT_ID = 'agent_id';
@@ -110,6 +120,7 @@ final readonly class HookCall
      * @param  array<string, mixed>  $payload
      * @param  ToolType  $toolType
      * @param  list<string>  $targetFiles  the files the call changes, from the root of the project; one outside it whole
+     * @param  bool  $isFailedTool  whether the call reports a tool that failed
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ShellCall>  $shellCall
      * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
@@ -119,6 +130,7 @@ final readonly class HookCall
         public array $payload,
         public ToolType $toolType,
         public array $targetFiles = [],
+        public bool $isFailedTool = false,
         public Option $toolName = new None(),
         public Option $shellCall = new None(),
         public Option $toolSummary = new None(),
@@ -189,9 +201,34 @@ final readonly class HookCall
      */
     public function isSubagentTool(): bool
     {
-        $isTool = $this->isOf(HookType::ToolRequested) || $this->isOf(HookType::ToolFinished);
+        return $this->isToolHook() && $this->isAboutSubagent();
+    }
 
-        return $isTool && $this->isAboutSubagent();
+    /**
+     * Whether the hook is about a tool, before or after it runs.
+     */
+    private function isToolHook(): bool
+    {
+        return $this->isOf(HookType::ToolRequested) || $this->isOf(HookType::ToolFinished);
+    }
+
+    /**
+     * Whether the call reports that the agent sent the recipient a message with the journal's tool; false for a tool that
+     * still runs or failed.
+     */
+    public function isMessageTo(string $recipientId): bool
+    {
+        $isMessage = $this->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...))
+            ->select(self::MESSAGE_TOOL)
+            ->isDefined();
+
+        $recipient = $this->payload['tool_input'][self::RECIPIENT] ?? null;
+
+        return $isMessage
+            && $this->isOf(HookType::ToolFinished)
+            && ! $this->isFailedTool
+            && is_string($recipient)
+            && str_contains($recipient, $recipientId);
     }
 
     /**
@@ -234,7 +271,7 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the agent asks its driver for a subagent with the call.
+     * Whether the agent requests a subagent from its driver with the call.
      */
     public function isSubagentRequest(): bool
     {
@@ -252,34 +289,35 @@ final readonly class HookCall
     }
 
     /**
-     * What the agent wrote so far in the answer the call belongs to, by the driver's id of each text; empty for a driver
-     * that does not tell.
+     * What the agent wrote so far in the answer the call belongs to, by the driver's id of each text; empty for a
+     * driver that does not report it.
      *
      * @return array<string, string>
      */
     public function writtenTexts(): array
     {
-        $reported = $this->payload[self::TEXTS] ?? [];
-
-        $texts = array_filter(
-            is_array($reported) ? $reported : [],
-            static fn (mixed $text): bool => is_string($text['id'] ?? null) && is_string($text['text'] ?? null),
-        );
+        $texts = array_filter($this->reportedTexts(), self::isWrittenText(...));
 
         return array_column($texts, 'text', 'id');
     }
 
     /**
-     * When the last of those texts was written, by the clock of the journal; none when the driver did not tell.
+     * When the last of those texts was written, by the clock of the journal; none when the driver did not report it.
      *
      * @return Option<CarbonInterface>
      */
     public function writtenAt(): Option
     {
-        $reported = $this->payload[self::TEXTS] ?? [];
-        $ages = array_filter(array_column(is_array($reported) ? $reported : [], 'secondsAgo'), is_int(...));
+        $reported = array_column($this->reportedTexts(), 'secondsAgo');
+        $ages = array_filter($reported, is_int(...));
 
-        return Option::when($ages !== [], static fn () => now()->subSeconds(max(0, min($ages))));
+        if ($ages === []) {
+            return new None();
+        }
+
+        $newestAge = max(0, min($ages));
+
+        return new Some(now()->subSeconds($newestAge));
     }
 
     /**
@@ -289,9 +327,15 @@ final readonly class HookCall
      */
     public function loadedSkill(): Option
     {
-        $isLoading = $this->isOf(HookType::ToolRequested) && $this->toolType->is(ToolType::Skill);
+        return $this->toolSummary->filter(fn (): bool => $this->isSkillRequest());
+    }
 
-        return $this->toolSummary->filter(static fn (): bool => $isLoading);
+    /**
+     * Whether the agent wants to load a skill.
+     */
+    private function isSkillRequest(): bool
+    {
+        return $this->isOf(HookType::ToolRequested) && $this->toolType->is(ToolType::Skill);
     }
 
     /**
@@ -335,7 +379,7 @@ final readonly class HookCall
     }
 
     /**
-     * The ends of shell commands in the background the driver tells the agent of with the prompt it sends.
+     * The ends of shell commands in the background that the prompt of the driver names.
      *
      * @return list<BackgroundEnd>
      */
@@ -343,7 +387,11 @@ final readonly class HookCall
     {
         $prompt = $this->promptText();
 
-        return is_string($prompt) ? BackgroundEnd::allIn($prompt) : [];
+        if (! is_string($prompt)) {
+            return [];
+        }
+
+        return BackgroundEnd::allIn($prompt);
     }
 
     /**
@@ -363,7 +411,7 @@ final readonly class HookCall
     }
 
     /**
-     * The name of the model the driver runs on; none when it does not tell.
+     * The name of the model the driver runs on; none when it does not report one.
      *
      * @return Option<string>
      */
@@ -480,6 +528,30 @@ final readonly class HookCall
     public function isAfterCompaction(): bool
     {
         return ($this->payload[self::SESSION_SOURCE] ?? null) === self::COMPACTION_SOURCE;
+    }
+
+    /**
+     * The texts the hook relay added to the call, as it sent them.
+     *
+     * @return array<array-key, mixed>
+     */
+    private function reportedTexts(): array
+    {
+        $reported = $this->payload[self::TEXTS] ?? [];
+
+        if (is_array($reported)) {
+            return $reported;
+        }
+
+        return [];
+    }
+
+    /**
+     * Whether the value is a text with its id.
+     */
+    private static function isWrittenText(mixed $text): bool
+    {
+        return is_string($text['id'] ?? null) && is_string($text['text'] ?? null);
     }
 
     /**

@@ -63,9 +63,8 @@ final readonly class TaskPlaceReaderExtension implements ReaderExtension
         foreach ($task->holder_actor_id as $holderId) {
             foreach ($this->agents->findMany(AgentFilters::forActors($holderId)) as $agent) {
                 $linked = $reader->withLinkedField($label, $agent->name, route('agents.show', $agent->id));
-                $isWaiting = $task->waitsToBegin() && $this->agents->isAway($holderId);
 
-                if ($isWaiting) {
+                if ($this->isWaitingFor($holderId, $task)) {
                     return $linked->withSubtitle(__('tasks.holder.waits_for_terminal'));
                 }
 
@@ -74,6 +73,14 @@ final readonly class TaskPlaceReaderExtension implements ReaderExtension
         }
 
         return $reader->withField($label, $task->holderName());
+    }
+
+    /**
+     * Whether the task waits to begin until the terminal of its holder opens.
+     */
+    private function isWaitingFor(string $holderId, Task $task): bool
+    {
+        return $task->waitsToBegin() && $this->agents->isAway($holderId);
     }
 
     /**

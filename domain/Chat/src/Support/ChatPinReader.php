@@ -40,6 +40,7 @@ final readonly class ChatPinReader
     /**
      * The records the chat's pins open, so a page reloads its pins only after changes of those records' types.
      *
+     * @param  string  $inboxId
      * @return list<RecordReference>
      */
     public function pinnedRecordsIn(string $inboxId): array

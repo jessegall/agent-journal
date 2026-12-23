@@ -15,14 +15,14 @@ use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Models\Task;
 
 /**
- * Hands an agent the next task given to it once the one it worked on ends, as it was not told while it was busy.
+ * Hands an agent the next task given to it once the one it worked on ends, as it was not notified while it was busy.
  */
 final readonly class TellHolderOfNextTask
 {
     public function __construct(private AgentsApi $agents, private ActorNameReader $names) {}
 
     /**
-     * Tells the agent of its first open task; nothing for a user, or for an agent that works on another task still.
+     * Notifies the agent of its first open task; nothing for a user, or for an agent that works on another task still.
      */
     public function handle(TaskEnded $ended): void
     {

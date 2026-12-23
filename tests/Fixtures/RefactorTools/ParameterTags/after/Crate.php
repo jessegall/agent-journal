@@ -52,4 +52,17 @@ final class Crate
      * Seals the crate.
      */
     public function seal(string $tape): void {}
+
+    // ----------[ Getters ]----------
+
+    /**
+     * The crate's weight with a load in it.
+     *
+     * @param  int  $load
+     * @return int
+     */
+    public function weightWith(int $load): int
+    {
+        return $load;
+    }
 }

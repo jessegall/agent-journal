@@ -237,10 +237,14 @@ final class PageActionData extends JournalData
     }
 
     /**
-     * The action, adding an item with the words to the list of the page with the key, shown there while it is asked.
+     * The action, adding an item with the words to the list of the page with the key, shown there while the action
+     * runs.
      */
     public function adding(string $list, string $text): self
     {
-        return clone ($this, ['adds' => new Some(AddedItemData::from(['list' => $list, 'text' => $text]))]);
+        return clone ($this, ['adds' => new Some(AddedItemData::from([
+            'list' => $list,
+            'text' => $text,
+        ]))]);
     }
 }

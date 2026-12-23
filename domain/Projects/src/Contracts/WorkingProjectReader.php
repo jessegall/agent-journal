@@ -10,14 +10,14 @@ use Domain\Projects;
 use Illuminate\Container\Attributes\Bind;
 
 /**
- * Says in which project an agent works now, the same for every part of the journal that asks.
+ * Finds the project an agent or a run works in now, and the checkout the agent has open.
  */
 #[Bind(Projects\Support\WorkingProjectReader::class)]
 interface WorkingProjectReader
 {
     /**
-     * The id of the project the agent works in: that of its terminal, of the folder its run has open, or of the folder on
-     * a user's computer it is connected to; none while it works in none of them.
+     * The id of the project the agent works in: that of its terminal, of the folder its run has open, or of the folder
+     * on the user's own machine it is connected to; none while it works in none of them.
      *
      * @param  string  $actorId
      * @return Option<string>

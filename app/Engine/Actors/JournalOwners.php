@@ -13,7 +13,7 @@ use App\Models\User;
 final readonly class JournalOwners
 {
     /**
-     * Whether the actor owns the journal.
+     * Whether the actor is an owner of the journal.
      */
     public function includes(Actor $actor): bool
     {

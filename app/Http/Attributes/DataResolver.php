@@ -174,7 +174,7 @@ final readonly class DataResolver implements InjectsPropertyValue
 
     /**
      * A prop reloaded whenever one of its event groups changes, received on the viewer's channel; one whose resolver is
-     * about one record hears of the groups placed in records only as they change in that record.
+     * about one record gets the groups placed in records only as they change in that record.
      */
     private function liveProperty(Closure $read): LiveProp
     {
@@ -234,7 +234,8 @@ final readonly class DataResolver implements InjectsPropertyValue
     }
 
     /**
-     * The name a page about the record hears an event group as, with the dot that makes Echo match it exactly.
+     * The name a page about the record listens for to get an event group, with the dot that makes Echo match it
+     * exactly.
      *
      * @param  class-string  $group
      * @param  RecordReference  $place

@@ -463,7 +463,7 @@ final class ProjectCheckout extends RootModel
     protected function mountedBy(Builder $query, DriverRun $run): void
     {
         $query->whereKey([...$run->folder_key->map(
-            static fn (string $key): string => Str::before($key, self::GENERATION_MARK),
+            Str::before(?, self::GENERATION_MARK),
         )]);
     }
 

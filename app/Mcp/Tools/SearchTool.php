@@ -114,6 +114,7 @@ final class SearchTool extends JournalTool
     private static function hitOf(SearchHit $hit, int $shown): array
     {
         $root = url('/');
+
         $fields = [
             'record' => $hit->record->toText(),
             'title' => $hit->title,

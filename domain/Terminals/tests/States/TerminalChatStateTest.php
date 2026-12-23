@@ -204,7 +204,7 @@ final class TerminalChatStateTest extends EngineTestCase
     }
 
     /**
-     * Tells the journal that the agent used the tool.
+     * Reports to the journal that the agent used the tool.
      *
      * @param  TerminalChat  $chat
      * @param  string  $toolName

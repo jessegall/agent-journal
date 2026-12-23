@@ -26,10 +26,9 @@ use Generator;
 use Override;
 
 /**
- * The answer an agent owes to one message, from its arrival until a reply covers it, the agent answers it on purpose or
- * reacts to it, or the message or the agent's place in its inbox is gone. A user's message that comes while the agent
- * works has to be answered within a few tool uses and before the agent stops; its tools and its stop are refused until
- * it is.
+ * The answer an agent owes to one message, until the agent answers it or reacts to it, or the message or the agent's
+ * place in its inbox is gone. A user's message that comes while the agent works has to be answered within a few tool
+ * uses and before the agent stops: until then its tools and its stop are refused.
  */
 #[State(Actor::class, 'agents.reply_to_message', uniqueBy: new Some(['inboxId', 'messageId']))]
 final class ReplyToMessageState extends ActorState implements ReplyOwingState, ToolUseCounter
@@ -45,7 +44,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     public const string TOOL_USES_BEFORE_REPLYING = 'agents.tool_uses_before_replying';
 
     /**
-     * From how few tool uses left the agent is told of them again.
+     * From how few tool uses left the agent is reminded of them.
      */
     private const int USES_LEFT_TOLD = 2;
 
@@ -75,13 +74,13 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     public bool $isUrgent = false;
 
     /**
-     * Whether the agent was told how to answer; after that it only sees the tool uses it has left.
+     * Whether the agent was shown how to answer; after that it only sees the tool uses it has left.
      */
     public bool $isAnnounced = false;
 
     /**
-     * Whether a later message came in the same inbox: an answer to that one covers this one too, so only that one is
-     * told of.
+     * Whether a later message came in the same inbox: an answer to that one covers this one too, so the agent is
+     * reminded of only that one.
      */
     public bool $isFollowed = false;
 

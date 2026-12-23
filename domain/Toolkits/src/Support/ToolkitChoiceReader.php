@@ -58,9 +58,7 @@ final readonly class ToolkitChoiceReader
      */
     public function usersOf(string $key, int $limit): array
     {
-        $images = ToolkitImage::query()->usingKey($key)->orderedByName()->take($limit);
-
-        return $images->pluck('name')->values()->all();
+        return ToolkitImage::query()->usingKey($key)->orderedByName()->take($limit)->pluck('name')->values()->all();
     }
 
     /**

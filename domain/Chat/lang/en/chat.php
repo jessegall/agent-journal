@@ -148,6 +148,7 @@ return [
     'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
     'frontend.dock.resize' => 'Resize',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
+    'frontend.exports.conversation.new_messages' => 'New messages',
     'frontend.exports.conversation.to_newest' => 'Newest message',
     'frontend.exports.conversation.too_large' => 'Files too large to send together',
     'frontend.exports.process_mark.exit' => 'Exit :code',

@@ -268,7 +268,8 @@ final class Account extends RootModel
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the actor may run agents on the account: it is for everyone, is theirs, or was shared with them.
+     * Whether the actor may run agents on the account: it is for everyone, belongs to the actor, or was shared with
+     * them.
      */
     public function isAllowedFor(string $actorId): bool
     {

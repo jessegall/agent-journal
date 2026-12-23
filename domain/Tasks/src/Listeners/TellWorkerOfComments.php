@@ -14,7 +14,7 @@ use Domain\Tasks\Events\TaskLogCreated;
 use Domain\Tasks\Models\Task;
 
 /**
- * Tells an agent that gets a task, or begins to work on it, of the comments that were on it already.
+ * Notifies an agent that gets a task, or starts to work on it, of the comments that were on it already.
  */
 #[RequiresOptionalDomain(CommentsDomain::class)]
 final readonly class TellWorkerOfComments

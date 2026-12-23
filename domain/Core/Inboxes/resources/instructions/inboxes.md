@@ -9,7 +9,7 @@
 - One answer to the newest message also covers those before it. Reading and the journal's own tools do not count as
   tool uses.
 - What you write between two tools shows in the chat by itself, but of a longer text in a terminal only a summary does.
-  Put an answer or a question to the user in `messages_create`.
+  Put an answer or a question to the user in `messages_create`: what you write right before it does not show.
 - Write to another agent with `messages_create` and its id. Set `requestsAnswer` when you need their answer to go on,
   even on a message that is itself a reply. Answer messages that request an answer in the same inbox. Pass the answer
   on to whoever asked for the work.

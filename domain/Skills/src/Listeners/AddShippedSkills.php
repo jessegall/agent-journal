@@ -14,6 +14,9 @@ final readonly class AddShippedSkills
 {
     public function __construct(private ShippedSkillWriter $writer) {}
 
+    /**
+     * Writes the skills the journal ships once a user was created.
+     */
     public function handle(UserCreated $event): void
     {
         $this->writer->write();

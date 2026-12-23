@@ -11,12 +11,12 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Models\IntegrationAccount;
 
-#[Handles(StopAllowingAllActionsInChatCommand::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
+#[Handles(StopAllowingAllActionsInChatCommand::class)]
 final readonly class StopAllowingAllActionsInChatHandler extends CommandHandler
 {
     /**
-     * Asks the owner again in the chat; only the account's owner may.
+     * Requests the owner's approval in the chat again; only the account's owner may.
      */
     public function handle(
         StopAllowingAllActionsInChatCommand $command,

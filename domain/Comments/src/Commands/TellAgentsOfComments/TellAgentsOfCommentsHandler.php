@@ -18,7 +18,8 @@ final readonly class TellAgentsOfCommentsHandler extends CommandHandler
     public function __construct(private CommentAudienceReader $audience, private ActorResolver $actors) {}
 
     /**
-     * Tells of the newest comment of each open talk, unless an agent wrote it or somebody was told of it already.
+     * Sends a notice of the newest comment of each open talk, unless an agent wrote it or somebody was notified of it
+     * already.
      */
     public function handle(TellAgentsOfCommentsCommand $command): void
     {

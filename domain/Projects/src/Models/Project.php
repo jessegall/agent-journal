@@ -261,6 +261,7 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $project = new self();
 
         $project->setActor($actor);
+
         $project->fillFromData($data);
 
         $project->short_name = $project->freeLetters();

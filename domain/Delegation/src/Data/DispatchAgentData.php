@@ -27,7 +27,16 @@ final class DispatchAgentData extends CommandData
     /**
      * The arguments the tool takes; any other is refused, so a caller never names a parent, project or folder.
      */
-    private const array ARGUMENTS = ['profile', 'role', 'work', 'model', 'effort', 'workspaceMode', 'requestKey', 'task'];
+    private const array ARGUMENTS = [
+        'profile',
+        'role',
+        'work',
+        'model',
+        'effort',
+        'workspaceMode',
+        'requestKey',
+        'task',
+    ];
 
     public function __construct(
         #[Trimmed]

@@ -198,11 +198,11 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Records that the actor is told of the comment, once.
+     * Records that the actor is notified of the comment, once.
      */
     public function tell(Actor $actor): void
     {
-        if ($this->receiptsOf($actor)->exists()) {
+        if ($this->hasReceiptsOf($actor)) {
             return;
         }
 
@@ -212,11 +212,11 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * Records that the actor read the comment it was told of.
+     * Records that the actor read the comment it was notified of.
      */
     public function markReadBy(Actor $actor): void
     {
-        foreach ($this->receiptsOf($actor)->option() as $receipt) {
+        foreach ($this->firstReceiptsOf($actor) as $receipt) {
             $receipt->markRead();
 
             $this->raise(new CommentRead($this->id, $this->number, $actor->actorId()));
@@ -259,7 +259,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * What came of the comment at each agent that was told of it, the first told first.
+     * What came of the comment at each agent that was notified of it, the first notified first.
      *
      * @return HasMany<CommentReceipt, $this>
      */
@@ -269,7 +269,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     }
 
     /**
-     * What came of the comment at this actor; nothing when it was not told.
+     * What came of the comment at this actor; nothing when it was not notified.
      *
      * @param  Actor  $actor
      * @return HasMany<CommentReceipt, $this>

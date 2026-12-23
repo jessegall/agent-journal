@@ -47,6 +47,7 @@ final class PlanProgressData extends JournalData
     public static function ofTasks(array $tasks): self
     {
         $done = count(array_filter($tasks, static fn (TaskContract $task): bool => $task->hasEnded()));
+
         $testing = array_filter(
             $tasks,
             static fn (TaskContract $task): bool => $task->status->is(TaskStatus::Testing),

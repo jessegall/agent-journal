@@ -10,7 +10,7 @@ namespace App\Engine\Records\Contracts;
 interface ActorChatMomentEvent extends MomentEvent
 {
     /**
-     * The actor told about the record.
+     * The actor that was notified of the record.
      */
     public string $actorId { get; }
 

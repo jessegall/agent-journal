@@ -32,7 +32,10 @@ final readonly class ShippedProfiles
                 $provider->strongModel()->key(),
                 __('profiles.listeners.shipped_creator.main_agent_brief'),
                 isMainAgent: true,
-                access: new ProfileAccessData(canDispatchSubagents: true, canDispatchNativeSubagents: true),
+                access: ProfileAccessData::from([
+                    'canDispatchSubagents' => true,
+                    'canDispatchNativeSubagents' => true,
+                ]),
             ),
             'reviewer' => CreateProfileData::new(
                 'Reviewer',

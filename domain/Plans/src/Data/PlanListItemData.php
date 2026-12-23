@@ -44,6 +44,7 @@ final class PlanListItemData extends ListPageItemData
         ]);
 
         $href = route('plans.show', $plan->id);
+
         $item = self::from([
             'key' => $plan->id,
             'label' => $label,

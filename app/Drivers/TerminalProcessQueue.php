@@ -74,7 +74,10 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     {
         // Most polls find nothing: they read one key and take no lock.
         if (! $this->hasWork($actorId)) {
-            return new TerminalProcessWorkData([], []);
+            return TerminalProcessWorkData::from([
+                'starts' => [],
+                'stops' => [],
+            ]);
         }
 
         return $this->cache->lock($this->workKey($actorId).':lock', self::LOCK_SECONDS_LIMIT)->block(
@@ -155,22 +158,24 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             fn (TerminalProcessStartData $start): bool => ! in_array($start->process, $arrived, true)
                 && $this->isStillSent($lent["start:{$start->process}"] ?? null),
         ));
+
         $stops = array_values(array_filter(
             $work->stops,
             fn (string $processId): bool => (! isset($lent["stop:{$processId}"]) || in_array($processId, $liveIds, true))
                 && $this->isStillSent($lent["stop:{$processId}"] ?? null),
         ));
 
-        $due = new TerminalProcessWorkData(
-            array_values(array_filter($starts, fn (TerminalProcessStartData $start): bool => $this->isDue($lent["start:{$start->process}"] ?? null))),
-            array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
-        );
+        $due = TerminalProcessWorkData::from([
+            'starts' => array_values(array_filter($starts, fn (TerminalProcessStartData $start): bool => $this->isDue($lent["start:{$start->process}"] ?? null))),
+            'stops' => array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
+        ]);
 
-        $this->keep(
-            $actorId,
-            new TerminalProcessWorkData($starts, $stops),
-            $this->lentAfter($lent, $starts, $stops, $due),
-        );
+        $kept = TerminalProcessWorkData::from([
+            'starts' => $starts,
+            'stops' => $stops,
+        ]);
+
+        $this->keep($actorId, $kept, $this->lentAfter($lent, $starts, $stops, $due));
 
         return $due;
     }
@@ -212,14 +217,19 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             ...array_map(static fn (TerminalProcessStartData $start): string => "start:{$start->process}", $starts),
             ...array_map(static fn (string $processId): string => "stop:{$processId}", $stops),
         ];
+
         $dueKeys = [
             ...array_map(static fn (TerminalProcessStartData $start): string => "start:{$start->process}", $due->starts),
             ...array_map(static fn (string $processId): string => "stop:{$processId}", $due->stops),
         ];
+
         $kept = array_intersect_key($lent, array_flip($keys));
 
         foreach ($dueKeys as $key) {
-            $kept[$key] = ['at' => Date::now()->getTimestamp(), 'times' => ($kept[$key]['times'] ?? 0) + 1];
+            $kept[$key] = [
+                'at' => Date::now()->getTimestamp(),
+                'times' => ($kept[$key]['times'] ?? 0) + 1,
+            ];
         }
 
         return $kept;

@@ -22,6 +22,7 @@ final readonly class ResetSettingHandler extends CommandHandler
     public function handle(ResetSettingCommand $command): Generator
     {
         SettingValue::reset($command->key);
+
         $this->stored->forget();
 
         yield new SettingUpdated($command->key);

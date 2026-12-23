@@ -22,12 +22,18 @@ use Override;
  */
 abstract class ImagesPageLayout extends ToolkitsPageLayout
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function query(): ListSource
     {
         return new ListQuery(ToolkitImage::query()->orderedByName());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function emptyNotice(): PageNoticeData
     {
@@ -38,24 +44,36 @@ abstract class ImagesPageLayout extends ToolkitsPageLayout
         ]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function listHref(): string
     {
         return route('toolkits.images.index');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function actions(): PageActionSetData
     {
         return PageActionSetData::withPrimary(self::newImageAction());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function tabLine(): string
     {
         return __('toolkits.images_page.tab_line');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function viewRoute(): string
     {

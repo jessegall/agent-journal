@@ -128,7 +128,7 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for deleting a project while nobody said where its unfinished tasks go.
+     * The refusal for deleting a project while nobody chose where its unfinished tasks go.
      */
     public static function projectInUse(int $count): self
     {
@@ -147,7 +147,7 @@ final class TaskRefused extends DomainRefusal
     }
 
     /**
-     * The refusal for taking a task nobody said the project of yet.
+     * The refusal for taking a task nobody chose the project of yet.
      */
     public static function projectUnknown(int $number): self
     {

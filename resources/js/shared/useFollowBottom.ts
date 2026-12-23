@@ -18,12 +18,14 @@ const GLIDE_LIMIT = 2;
 /**
  * Keeps a scrolling list at its bottom, from the moment it shows and as new content arrives, gliding down a short way and
  * jumping a long one, unless the reader scrolled up: scrolling up away from the bottom stops following, and scrolling back
- * down, or leaving the list with the pointer for thirty seconds, starts it again. What only grows, such as a text that is
- * laid out later, is followed at once, without a glide.
+ * down, or leaving the list with the pointer for thirty seconds, starts it again. A list that is read while the pointer
+ * is elsewhere, as beside a box to write in, leaves that last one out. What only grows, such as a text that is laid out
+ * later, is followed at once, without a glide.
  */
 export function useFollowBottom(
     list: Ref<HTMLElement | null>,
     content: () => unknown,
+    { followsWhenAway = true }: { followsWhenAway?: boolean } = {},
 ): { isFollowing: Ref<boolean>; followAgain: () => Promise<void>; standAt: (top: number) => void } {
     const isFollowing = ref(true);
     const observer = new ResizeObserver(followGrowth);
@@ -53,6 +55,8 @@ export function useFollowBottom(
     }
 
     function startAwayTimer(): void {
+        if (!followsWhenAway) return;
+
         window.clearTimeout(awayTimer);
         awayTimer = window.setTimeout(() => (isFollowing.value = true), AWAY_MILLISECONDS);
     }

@@ -168,6 +168,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     // ----------[ Constructors ]----------
+
     /**
      * A new open task with the next task number, for its holder or for anyone.
      *
@@ -184,8 +185,9 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $task->setActor($actor);
         $task->setHolder($holder);
 
-        $task->project_id = $projectId->getOrElse(null);
         $task->fillFromData($data);
+
+        $task->project_id = $projectId->getOrElse(null);
 
         $task->save();
 
@@ -220,7 +222,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function handTo(Option $holder): void
     {
-        if ($holder->isEmpty() && $this->status === TaskStatus::Blocked) {
+        if ($holder->isEmpty() && $this->status->is(TaskStatus::Blocked)) {
             throw TaskRefused::blocked($this->number);
         }
 
@@ -367,6 +369,16 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
+     * The lines of its log that are important.
+     *
+     * @return HasMany<TaskLog, $this>
+     */
+    public function importantLogs(): HasMany
+    {
+        return $this->logs()->important();
+    }
+
+    /**
      * The lines of the task's log a page shows, the newest first.
      *
      * @param  TaskLogView  $view
@@ -442,14 +454,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         return $this->status->isEnded();
     }
 
-    /**
-     * Whether any line of its log is important.
-     */
-    public function hasImportantLogs(): bool
-    {
-        return $this->logs()->where('is_important', true)->exists();
-    }
-
     // ----------[ Getters ]----------
 
     /**
@@ -522,7 +526,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     {
         $priority = TaskPriority::nearestTo($this->priority);
 
-        if ($priority === TaskPriority::Normal || $this->hasEnded()) {
+        if ($priority->is(TaskPriority::Normal) || $this->hasEnded()) {
             return $this->status->label();
         }
 
@@ -707,6 +711,19 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         return $this->status->isEnded() && $status->isNot(TaskStatus::Open);
     }
 
+    /**
+     * The number the words name a task by: 164, #164 or task 164.
+     *
+     * @param  string  $words
+     * @return Option<int>
+     */
+    private static function numberNamedBy(string $words): Option
+    {
+        $isNumber = preg_match('/^(?:task\s+)?#?(\d{1,9})$/i', trim($words), $found) === 1;
+
+        return Option::fromValue($isNumber ? (int) $found[1] : null);
+    }
+
     // ----------[ Scopes ]----------
 
     /**
@@ -766,7 +783,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     #[Scope]
     protected function needingHolder(Builder $query): void
     {
-        $query->where('needs_holder', true)->whereNotIn('status', TaskStatus::endedCases());
+        $query->notEnded()->where('needs_holder', true);
     }
 
     /**
@@ -856,7 +873,9 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function holdingWordsIn(Builder $query, array $attributes, string $words): void
     {
         $query->where(static function (Builder $matching) use ($attributes, $words): void {
-            $matching->where(static fn (Builder $holding) => $holding->scopes(['partsHoldingWords' => [$attributes, $words]]));
+            $matching->where(static fn (Builder $holding) => $holding->scopes([
+                'partsHoldingWords' => [$attributes, $words],
+            ]));
 
             foreach (self::numberNamedBy($words) as $number) {
                 $matching->orWhere('number', $number);
@@ -881,19 +900,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * The number the words name a task by: 164, #164 or task 164.
-     *
-     * @param  string  $words
-     * @return Option<int>
-     */
-    private static function numberNamedBy(string $words): Option
-    {
-        $isNumber = preg_match('/^(?:task\s+)?#?(\d{1,9})$/i', trim($words), $found) === 1;
-
-        return Option::fromValue($isNumber ? (int) $found[1] : null);
-    }
-
-    /**
      * Keeps the tasks put outside every project on purpose.
      *
      * @param  Builder<self>  $query
@@ -905,7 +911,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Keeps the tasks nobody said the project of yet.
+     * Keeps the tasks nobody chose the project of yet.
      *
      * @param  Builder<self>  $query
      */
@@ -934,7 +940,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     #[Scope]
     protected function free(Builder $query): void
     {
-        $query->whereNull('holder_actor_id')->where('needs_holder', false)->where('status', TaskStatus::Open);
+        $query->forAnyone()->where('status', TaskStatus::Open);
     }
 
     /**

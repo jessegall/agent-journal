@@ -25,7 +25,7 @@ final readonly class ProjectNoticeReader
 
     /**
      * Files that went missing first, then work that failed, a folder that waits for access or for its command, and a
-     * computer that is not connected.
+     * user's machine that is not connected.
      *
      * @param  Project  $project
      * @return list<ProjectNoticeData>
@@ -35,6 +35,7 @@ final readonly class ProjectNoticeReader
         $missing = $project->storages->filter(
             static fn (ProjectStorage $storage): bool => $storage->status->isReconnectable(),
         );
+
         $waiting = $project->storages->filter(static fn (ProjectStorage $storage): bool => $storage->awaitsAccess());
 
         return [
@@ -51,7 +52,7 @@ final readonly class ProjectNoticeReader
     }
 
     /**
-     * The project's link while agents may work on its computer and that is not connected.
+     * The project's link while agents may work on its machine and that is not connected.
      *
      * @param  Project  $project
      * @return Option<ProjectLink>
@@ -134,7 +135,7 @@ final readonly class ProjectNoticeReader
     }
 
     /**
-     * A computer that is not connected, and whether agents can go on without it.
+     * A user's machine that is not connected, and whether agents can go on without it.
      */
     private static function offlineNoticeOf(Project $project, ProjectLink $link): ProjectNoticeData
     {

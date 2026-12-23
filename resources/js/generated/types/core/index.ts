@@ -2746,6 +2746,16 @@ export type WaitingHereDocument = {
 readonly hereDocument: HereDocument,
 readonly redirectPosition: number,
 };
+export type WaitingTextsData = {
+readonly reported: Record<string, string>,
+readonly staying: string[],
+readonly stayingSince: string | null,
+readonly waiting: string[],
+readonly waitingSince: string | null,
+readonly workedAt: string | null,
+readonly workedBeforeReply: string | null,
+readonly repliedAt: string | null,
+};
 export type WayData = {
 readonly icon: Icon,
 readonly title: string,

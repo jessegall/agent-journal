@@ -16,7 +16,7 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 
 /**
- * Whether an actor may change a task, asked on the locked task by every command that changes one: its holder and the
+ * Whether an actor may change a task, checked on the locked task by every command that changes one: its holder and the
  * agents above the holder may, and so may every user.
  */
 final readonly class TaskAccess

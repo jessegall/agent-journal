@@ -109,7 +109,6 @@ final class InstallStepData extends JournalData implements EntryDefinition
         ];
 
         return self::from([
-            'requires' => [],
             'platforms' => self::LINES_PLATFORMS,
             'source' => StepSource::Lines,
             'recipeDigest' => ToolkitDigest::of($inputs),

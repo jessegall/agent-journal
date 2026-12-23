@@ -25,6 +25,9 @@ final class DeleteOldIntegrationChange implements BusMessage, ShouldQueue
      */
     private const int ROUND_LIMIT = 200;
 
+    /**
+     * Deletes one round of outdated changes, the oldest first.
+     */
     public function handle(CommandBus $commands): void
     {
         $ids = IntegrationChange::query()->outdated()->oldest('id')->limit(self::ROUND_LIMIT)->pluck('id');

@@ -88,11 +88,22 @@ final class StatementSpacer extends RefactorTool
             #[Override]
             public function fixtures(): array
             {
+                $shippedFolder = 'tests/Fixtures/RefactorTools/ShippedMigrations';
+
                 return [
                     new ToolFixtureCase(
                         'Statements that do not belong together get a blank line between them.',
                         new StatementSpacer(),
                         ['tests/Fixtures/RefactorTools/StatementSpacing/Workshop.php'],
+                    ),
+                    new ToolFixtureCase(
+                        'A migration that was shipped keeps its code, a new one gets its blank lines.',
+                        new StatementSpacer(),
+                        [
+                            "{$shippedFolder}/database/migrations/2026_01_01_000000_create_shelves.php",
+                            "{$shippedFolder}/database/migrations/2026_01_02_000000_create_benches.php",
+                            "{$shippedFolder}/tests/Architecture/shipped-migrations.txt",
+                        ],
                     ),
                 ];
             }

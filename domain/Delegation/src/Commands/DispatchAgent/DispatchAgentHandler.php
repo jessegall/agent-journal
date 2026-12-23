@@ -182,9 +182,11 @@ final readonly class DispatchAgentHandler extends CommandHandler
     {
         $gone = DelegationRefused::assignmentGone();
         $held = $this->projects->findMany(ProjectFilters::forAssignment($assignment->inboxId))->first();
+
         $checkout = Option::fromValue($held)->map(
             static fn (ProjectContract $project): ProjectCheckoutContract => $project->checkout(),
         );
+
         $found = $this->agents->findMany(AgentFilters::forActors($assignment->childActorId))->first();
         $child = Option::fromValue($found)->getOrThrow($gone);
 

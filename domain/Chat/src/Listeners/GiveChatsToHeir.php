@@ -16,6 +16,9 @@ final readonly class GiveChatsToHeir
 {
     public function __construct(private InboxesApi $inboxes) {}
 
+    /**
+     * Adds the heir to every chat of the actor that left.
+     */
     public function handle(ActorLeft $left): void
     {
         $chats = $this->inboxes->findMany(InboxFilters::ownedBy([$left->actorId]));

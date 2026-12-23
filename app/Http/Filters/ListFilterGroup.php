@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * One more thing a list is narrowed by beside its own filter, such as who has a task: a title and its choices, of which
- * one is on at a time.
+ * One more property a list is narrowed by beside its own filter, such as who has a task: a title and its choices, of
+ * which one is on at a time.
  */
 final readonly class ListFilterGroup
 {

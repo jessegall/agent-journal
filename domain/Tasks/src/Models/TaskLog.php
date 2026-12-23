@@ -116,6 +116,17 @@ final class TaskLog extends ChildModel
     }
 
     /**
+     * Keeps the lines that are important.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function important(Builder $query): void
+    {
+        $query->where('is_important', true);
+    }
+
+    /**
      * The log lines, the newest first, and only the important ones when the view shows those.
      *
      * @param  Builder<self>  $query
@@ -125,7 +136,7 @@ final class TaskLog extends ChildModel
     protected function shownIn(Builder $query, TaskLogView $view): void
     {
         if ($view->isImportantOnly) {
-            $query->where('is_important', true);
+            $query->important();
         }
 
         $query->orderByDesc('number')->limit($view->lineCount);

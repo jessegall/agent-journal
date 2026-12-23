@@ -47,7 +47,10 @@ final class PlanRefused extends DomainRefusal
      */
     public static function notDraft(int $number, string $status): self
     {
-        return new self('plan.not_draft', __('plans.refused.not_draft', ['number' => $number, 'status' => $status]));
+        return new self('plan.not_draft', __('plans.refused.not_draft', [
+            'number' => $number,
+            'status' => $status,
+        ]));
     }
 
     /**

@@ -6,7 +6,7 @@ namespace Domain\Integrations\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Models\Actor as ActorRecord;
+use App\Engine\Actors\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -118,7 +118,7 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     public static function create(IntegrationAccount $account, Actor $actor, CreateIntegrationChangeData $data): self
     {
         // Changes through two accounts at once wait for each other on the actor's row, so only one is left waiting.
-        ActorRecord::query()->whereKey($actor->actorId())->lockForUpdate()->value('id');
+        Models\Actor::query()->whereKey($actor->actorId())->lockForUpdate()->value('id');
 
         foreach (self::query()->forActor($actor)->waiting()->option() as $waiting) {
             $waiting->assertSameAs($data);
@@ -216,6 +216,16 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
         return $this->belongsTo(Inbox::class);
     }
 
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the change is older than the journal keeps changes.
+     */
+    public function isOutdated(): bool
+    {
+        return $this->updated_at->lt(now()->subHours(self::KEPT_HOURS));
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -243,14 +253,6 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     public function recordActions(): RecordActionsData
     {
         return IntegrationChangeActionsData::from($this);
-    }
-
-    /**
-     * Whether the change is older than the journal keeps changes.
-     */
-    public function isOutdated(): bool
-    {
-        return $this->updated_at->lt(now()->subHours(self::KEPT_HOURS));
     }
 
     // ----------[ Asserts ]----------
@@ -318,8 +320,8 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     }
 
     /**
-     * Limits the query to the changes allowed so recently that nobody was told yet their outcome is unknown; one older
-     * than that is never sent, so a user who asks again causes one effect.
+     * Limits the query to the changes allowed so recently that nobody was notified yet that their outcome is unknown;
+     * one older than that is never sent, so a user who requests it again causes one effect.
      *
      * @param  Builder<self>  $query
      */

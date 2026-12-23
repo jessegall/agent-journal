@@ -23,6 +23,8 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow, Shoul
     public const int ACTIVITIES_BYTES_LIMIT = 8_000;
 
     /**
+     * @param  string  $userId
+     * @param  string  $inboxId
      * @param  list<ChatAgentActivityData>  $activities
      */
     public function __construct(public string $userId, public string $inboxId, public array $activities) {}
@@ -55,8 +57,16 @@ final readonly class ChatAgentActivityShown implements ShouldBroadcastNow, Shoul
             static fn (ChatAgentActivityData $activity): array => $activity->toArray(),
             $this->activities,
         );
+
         $fits = strlen((string) json_encode($activities)) <= self::ACTIVITIES_BYTES_LIMIT;
 
-        return $fits ? ['inboxId' => $this->inboxId, 'activities' => $activities] : ['inboxId' => $this->inboxId];
+        if ($fits) {
+            return [
+                'inboxId' => $this->inboxId,
+                'activities' => $activities,
+            ];
+        }
+
+        return ['inboxId' => $this->inboxId];
     }
 }

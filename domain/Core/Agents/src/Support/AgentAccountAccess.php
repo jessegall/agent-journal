@@ -52,18 +52,26 @@ final readonly class AgentAccountAccess
     public function assertMayStart(Account $account): void
     {
         foreach ($this->current->acting() as $actor) {
-            $isAllowed = $account->isAllowedFor($actor->actorId())
-                || $this->accountsFor($actor->actorId(), $account->provider)->contains($account)
-                || $this->isLoginBeside($account, $actor->actorId());
-
-            if (! $isAllowed) {
+            if (! $this->isStartAllowedOn($account, $actor->actorId())) {
                 throw AccountRefused::notAllowed($account->label);
             }
         }
     }
 
     /**
-     * Whether the account is the login, on their own computer, of a user the actor works for as an agent on that computer.
+     * Whether the actor may start an agent on the account: it is allowed for them, one they may use, or a login beside
+     * them.
+     */
+    private function isStartAllowedOn(Account $account, string $actorId): bool
+    {
+        return $account->isAllowedFor($actorId)
+            || $this->accountsFor($actorId, $account->provider)->contains($account)
+            || $this->isLoginBeside($account, $actorId);
+    }
+
+    /**
+     * Whether the account is the login, on their own machine, of a user the actor works for as an agent on that
+     * machine.
      */
     private function isLoginBeside(Account $account, string $actorId): bool
     {
@@ -96,8 +104,8 @@ final readonly class AgentAccountAccess
     }
 
     /**
-     * The users the agent works for: its owner, or for a subagent the owner of the agent that started it; none when no
-     * user owns it.
+     * The users the agent works for: its owner, or for a subagent the owner of the agent that started it; none when it
+     * belongs to no user.
      *
      * @param  Agent  $agent
      * @return list<string>

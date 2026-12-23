@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
 final readonly class MessageLinkReader
 {
     /**
-     * Code between fences, code within a line and the lines of a quote.
+     * Code blocks, code within a line and the lines of a quote.
      */
     private const array NOT_GIVEN = ['/^ *(```|~~~).*?(?:^ *\1|\z)/ms', '/`[^`\n]*`/', '/^ *>.*$/m'];
 
@@ -42,6 +42,7 @@ final readonly class MessageLinkReader
     /**
      * The pins for the addresses of the message, each address once, in the order it gives them.
      *
+     * @param  string  $body
      * @return list<CreateChatPinData>
      */
     public function pinsOf(string $body): array

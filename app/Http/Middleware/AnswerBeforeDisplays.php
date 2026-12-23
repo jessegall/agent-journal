@@ -19,7 +19,9 @@ final readonly class AnswerBeforeDisplays
     /**
      * Holds the display-only listeners while the request is handled.
      *
+     * @param  Request  $request
      * @param  Closure(Request): Response  $next
+     * @return Response
      */
     public function handle(Request $request, Closure $next): Response
     {

@@ -17,6 +17,9 @@ use Override;
  */
 final readonly class StageDataMiddleware implements Contracts\CommandMiddleware
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function handle(CommandCall $call, Closure $next): mixed
     {
@@ -38,6 +41,7 @@ final readonly class StageDataMiddleware implements Contracts\CommandMiddleware
     /**
      * The data in the command that is staged before its locks.
      *
+     * @param  Command  $command
      * @return list<StagedBeforeLock>
      */
     private static function stagedIn(Command $command): array

@@ -87,7 +87,7 @@ final class MessagesState extends ActorState
      */
     public function onMessageUpdated(MessageUpdated $event): Generator
     {
-        if ($event->writerId !== $this->actorId && $this->owesReplyTo($event->inboxId, $event->messageId)) {
+        if ($event->writerId !== $this->actorId && $this->owesReplyTo($event)) {
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
         }
     }
@@ -212,10 +212,10 @@ final class MessagesState extends ActorState
     /**
      * Whether the agent answers the message: it is a member of the inbox, and the message is one that starts a reply.
      */
-    private function owesReplyTo(string $inboxId, string $messageId): bool
+    private function owesReplyTo(MessageUpdated $event): bool
     {
-        return $this->isMemberOf($inboxId)
-            && $this->triggers->isTrigger($messageId, $this->actors->actorOf($this->actorId));
+        return $this->isMemberOf($event->inboxId)
+            && $this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId));
     }
 
     /**

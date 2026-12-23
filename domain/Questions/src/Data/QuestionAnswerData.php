@@ -32,8 +32,8 @@ final class QuestionAnswerData extends JournalData
         public readonly string $answerUrl,
         public readonly bool $isOpen,
         #[DataCollectionOf(QuestionChoiceData::class)]
-        public readonly array $choices = [],
-        public readonly bool $takesSeveral = false,
+        public readonly array $choices,
+        public readonly bool $takesSeveral,
     ) {}
 
     /**

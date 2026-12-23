@@ -51,8 +51,6 @@ final class TaskOverviewTool extends JournalTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'task' => $schema->string()->description(__('tasks.mcp.tools.overview.task.description'))->required(),
-        ];
+        return ['task' => $schema->string()->description(__('tasks.mcp.tools.overview.task.description'))->required()];
     }
 }

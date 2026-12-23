@@ -86,6 +86,7 @@ final readonly class ServedRequestRecorder
         }
 
         $actor = $request->attributes->get(self::class.'.actor');
+
         $this->commands->dispatch(new RecordServedRequestCommand($data, $actor));
     }
 
@@ -104,6 +105,11 @@ final readonly class ServedRequestRecorder
     }
 
     /**
+     * What is recorded of the request and its response, with how long it took.
+     *
+     * @param  Request  $request
+     * @param  HttpFoundation\Response  $response
+     * @param  float  $startedAt
      * @return RecordServedRequestData
      */
     private static function dataOf(

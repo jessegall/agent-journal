@@ -19,6 +19,7 @@ Every rule in this guide is there to prevent one of those three.
 - **Everything has one home.** Each part of the Journal is a domain, and it decides about its own things. Inboxes decides who may write to an inbox. Chat decides how that looks on the screen. You always know where to look, and a change stays where you made it.
 - **A part asks, it does not reach in.** One domain asks another through a small front door, its Api. What happens behind that door can change without anyone noticing.
 - **The base stands on its own.** The engine works without any domain. It knows actors, because a person and an agent can both do something, and it does not need to know which of the two it was. When you doubt where something belongs, ask: what must still work when this part is switched off?
+- **States drive the agent.** An agent has no loose rules spread over the code. What it must do, wait for or may not do now is a state on its stack. Read its stack, and you know why it behaves as it does.
 - **Say what is missing.** Something that may not be there says so, with an `Option`. Then nobody forgets to think about it, and nothing breaks later in a place that has nothing to do with it.
 - **One job, one plain name.** A class does one thing, and its name says which. If you need a long name, it does too much.
 - **Only what is true today.** The code and its comments describe how it works now. What is no longer used goes. Git remembers the rest.
@@ -175,13 +176,64 @@ The agent keeps its identity and work when it changes drivers. Only name a drive
 
 For a new driver, look up the provider in `AccountProviderRegistry`. Define keys once for storage and transport. Let the user choose a supported wake method. For a container run, keep the agent’s container across turns. Replace it on image, account or folder changes and stop it when the agent goes offline.
 
-**Do all of these when changing behaviour across calls**
+### States drive an agent's behaviour
 
-1. Put startup facts in an `OverviewSection` in `extensions`, like `RuleOverviewSection`. The agent reads `overview_read` on start and after compaction.
-2. Only states steer the agent or push another state. Use one root per actor kind per domain. Give each separate obligation a child with its own progress. Two waits need two states. Keep progress off side tables and flags. The newest state answers first. A finished child leaves before its parent.
-3. Mark a state that can exist only once per subject with `uniqueBy`. Merge another push in `combine()`. Shared behaviours keep no progress.
-4. Use `StartWithHook` when the child must handle this same call, as in `ShellLineState`. Use `OnDelivery` for effects that require the answer to arrive, as in `ValidateChangesState`. Group writes that must succeed together in `AtomicCommandBatch`.
-5. Let `ProfileRootState` decide access from the current profile. Keep reading and answering messages available. A refusal tells the agent what it can do next. Preserve the stop limit and owner notice in `ValidateChangesState`. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of public lists.
+Everything the Journal makes an agent do, wait for or leave alone is a state. Each agent has a stack of them. At the bottom stands one root state per domain, which stays. On top come the states for what counts now: a message to answer, a skill to read, a check that must pass.
+
+Every hook of the agent and every event goes down the stack, the newest state first. A state can do four things with it: tell the agent something (`ContextLine`), allow or refuse (`StateResponse`), dispatch a command, or push another state. The first state that allows or refuses decides, and the ones below are not asked. A state that is finished leaves the stack by itself.
+
+`ReadSkillsState` is a complete example. `SkillsRootState` pushes it when a session starts. It holds its own progress, and leaves once everything is read:
+
+```php
+#[State(AgentActorType::class, 'skills.read', uniqueBy: new Some([]))]
+final class ReadSkillsState extends ActorState implements ToolUseCounter
+{
+    use CountsToolUses;
+
+    /**
+     * @var list<string>
+     */
+    public array $unreadIds = [];
+
+    public function behaviours(): array
+    {
+        return [new ToolUseCountdown($this, $this->limit(), $refusal)];
+    }
+
+    public function onSkillRead(SkillRead $event): array
+    {
+        if ($event->readerId === $this->actorId) {
+            $this->forget($event->skillId);
+        }
+
+        return [];
+    }
+
+    public function isFinished(): bool
+    {
+        return $this->unreadIds === [];
+    }
+}
+```
+
+**Choice: where does this behaviour go?**
+
+1. **Is it a fact the agent needs once, at its start?** Give an `OverviewSection` in `extensions`, like `RuleOverviewSection`. The agent reads `overview_read` on start and after compaction.
+2. **Does a state already hold this obligation?** Change that state.
+3. **Must the agent do, wait for or leave something until something else happens?** Write a state of its own. The root state of your domain pushes it.
+4. **Do several states need the same reaction, such as counting tool uses?** Write a `Behaviour`, like `ToolUseCountdown`. The state keeps the progress.
+5. **Is it work of your domain that does not steer the agent?** Then it is no state. Use a handler or a listener.
+
+**Do all of these when you write or change a state**
+
+1. Steer an agent only from a state. A listener, controller, job or hook handler never tells an agent what to do or refuses its tools by itself. Only a state pushes another state.
+2. Use one root per actor kind per domain. Give each separate obligation a child with its own progress. Two waits need two states. A finished child leaves before its parent.
+3. Keep progress in the public properties of the state. They are saved with it. Never keep it in a side table, a flag or a static property.
+4. Mark a state that can exist only once per subject with `uniqueBy`. Merge another push in `combine()`.
+5. Use `StartWithHook` when the child must handle this same call, as in `ShellLineState`. Use `OnDelivery` for effects that require the answer to arrive, as in `ValidateChangesState`. Group writes that must succeed together in `AtomicCommandBatch`.
+6. Let every refusal tell the agent what it can do next. Keep reading and answering messages available. Preserve the stop limit and owner notice in `ValidateChangesState`.
+7. Let `ProfileRootState` decide access from the current profile. Use `AddHiddenProfileAgentCommand` for internal agents and leave them out of public lists.
+8. Test the state on its own, in the owner's `tests/States`: what pushes it, what it answers, and what makes it leave.
 
 ## 10. Give each endpoint a request
 

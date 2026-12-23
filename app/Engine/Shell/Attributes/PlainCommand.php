@@ -67,7 +67,7 @@ final class PlainCommand extends CustomValidationAttribute implements Validation
      */
     private static function isPipedOrRedirected(CommandSegment $segment): bool
     {
-        return in_array($segment->join, [Join::Pipe, Join::PipeWithErrors], true)
+        return $segment->join->isOneOf(Join::Pipe, Join::PipeWithErrors)
             || $segment->redirects !== []
             || $segment->programName()->getOrElse('') === 'tee';
     }

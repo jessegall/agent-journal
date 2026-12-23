@@ -33,6 +33,7 @@ final readonly class ProjectMomentReader
     public function momentsOf(Project $project): array
     {
         $names = $this->names->namesOfOwners($project->recentCopies);
+
         $copyOf = static fn (ProjectCheckout $copy): ProjectMomentData => self::copyMomentOf(
             $copy,
             $names[$copy->actor_id],

@@ -165,7 +165,10 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      *
      * @var array<string, mixed>
      */
-    protected $attributes = ['compact_window' => 0, 'is_dismissed' => false];
+    protected $attributes = [
+        'compact_window' => 0,
+        'is_dismissed' => false,
+    ];
 
     /**
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
@@ -204,19 +207,12 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     // ----------[ Constructors ]----------
 
     /**
-     * Who an agent made by the actor works for: the actor's own owner when the actor is an agent, else the actor.
-     */
-    public static function ownerIdFor(Actor $actor): string
-    {
-        return self::query()->forActorId($actor->actorId())->option()
-            ->flatMap(static fn (self $agent): Option => Option::fromValue($agent->owner_actor_id))
-            ->getOrElse($actor->actorId());
-    }
-
-    /**
      * A new agent on the account, with the next agent number and an actor of its own.
      *
+     * @param  Account  $account
+     * @param  CreateAgentData  $data
      * @param  Option<string>  $owner  the person it works for; none for an agent nobody stands behind
+     * @return self
      */
     public static function create(Account $account, CreateAgentData $data, Option $owner = new None()): self
     {
@@ -225,6 +221,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         $agent->setAccount($account);
 
         $agent->fillFromData($data);
+
         $agent->owner_actor_id = $owner->getOrElse(null);
 
         $agent->save();
@@ -253,6 +250,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         }
 
         $this->is_dismissed = true;
+
         $this->save();
 
         $this->raise(new SubagentDismissed($this->id, $this->actor_id, $this->number, $this->name));
@@ -509,7 +507,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the agent works on the Git branch, as its driver last told it.
+     * Whether the agent works on the Git branch, as its driver last reported it.
      */
     public function isOnBranch(string $branch): bool
     {
@@ -552,6 +550,16 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     // ----------[ Getters ]----------
 
     /**
+     * Who an agent made by the actor works for: the actor's own owner when the actor is an agent, else the actor.
+     */
+    public static function ownerIdFor(Actor $actor): string
+    {
+        return self::query()->forActorId($actor->actorId())->option()
+            ->flatMap(static fn (self $agent): Option => Option::fromValue($agent->owner_actor_id))
+            ->getOrElse($actor->actorId());
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -578,7 +586,10 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public function familyLabel(): string
     {
         return $this->role
-            ->map(fn (string $role): string => __('agents.model.agent.family_label', ['name' => $this->name, 'role' => $role]))
+            ->map(fn (string $role): string => __('agents.model.agent.family_label', [
+                'name' => $this->name,
+                'role' => $role,
+            ]))
             ->getOrElse($this->name);
     }
 

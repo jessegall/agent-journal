@@ -40,6 +40,8 @@ interface ProjectsApi extends ResourceApi
      * Where the agents' Docker finds the files of the project's checkout, to read them only; none when the checkout is
      * not the project's own.
      *
+     * @param  string  $projectId
+     * @param  string  $checkoutId
      * @return Option<MountSource>
      */
     public function checkoutSourceOf(string $projectId, string $checkoutId): Option;

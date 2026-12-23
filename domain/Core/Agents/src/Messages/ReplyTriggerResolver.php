@@ -120,9 +120,11 @@ final readonly class ReplyTriggerResolver
         $addressedIds = $this->inboxes->messageHeaders($filters->addressedTo($reader))->keys()->all();
         $answerIds = $this->inboxes->messageHeaders($filters->replying())->keys()->all();
         $agentIds = $this->agentWriterIdsOf($messages);
+
         $followUpIds = $agentIds !== [] && $answerIds !== []
             ? $this->inboxes->messageHeaders($filters->followingUp())->keys()->all()
             : [];
+
         $triggers = [];
 
         foreach ($messages as $message) {

@@ -190,7 +190,10 @@ final class StackWalk
         foreach ($reflector->methods() as $method) {
             foreach ($method->findAttribute(Hook::class) as $hook) {
                 if ($hook->type === $type) {
-                    return ['method' => $method->name(), 'includesSubagents' => $hook->includesSubagents];
+                    return [
+                        'method' => $method->name(),
+                        'includesSubagents' => $hook->includesSubagents,
+                    ];
                 }
             }
         }

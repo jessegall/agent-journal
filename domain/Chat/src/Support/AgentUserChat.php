@@ -21,6 +21,7 @@ final readonly class AgentUserChat
     /**
      * The id of the agent's chat with its user; none for an agent that only writes with agents.
      *
+     * @param  Actor  $agent
      * @return Option<string>
      */
     public function of(Actor $agent): Option

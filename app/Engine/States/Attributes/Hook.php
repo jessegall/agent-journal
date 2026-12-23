@@ -8,7 +8,7 @@ use App\Engine\States\Enums\HookType;
 use Attribute;
 
 /**
- * Marks the method of a state or behavior that answers one type of hook call. One that speaks to the agent itself, or
+ * Marks the method of a state or behaviour that answers one type of hook call. One that addresses the agent itself, or
  * counts what it does, leaves out the tools of the subagents the agent's driver runs under it.
  */
 #[Attribute(Attribute::TARGET_METHOD)]
