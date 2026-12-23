@@ -13,7 +13,7 @@ const post = vi.fn((_href: string, _values: object, given: { onSuccess: () => vo
 const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { shell }, url: "/pages/1" }),
+    usePage: () => ({ props: { shell, cardContents: { guests: {} } }, url: "/pages/1" }),
     router: { on: () => () => undefined, reload, replaceProp, post, visit },
     http: { onRequest: () => () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },

@@ -1,5 +1,5 @@
-import { router } from "@inertiajs/vue3";
-import { onMounted, ref, watch, type Ref } from "vue";
+import { router, usePage } from "@inertiajs/vue3";
+import { onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 
 /** The prop that holds what each open card of a page shows, by the key of the card. */
 const CONTENTS = "cardContents";
@@ -18,10 +18,12 @@ export function useCardContent(
     isOpen: () => boolean,
     address: () => string,
 ): { hasFailed: Ref<boolean>; read: () => void } {
+    const page = usePage<{ cardContents?: Record<string, unknown> }>();
     const hasFailed = ref(false);
 
     watch(isOpen, (open) => (open ? read() : letGo()));
     watch(address, () => isOpen() && read());
+    onBeforeUnmount(letGo);
     onMounted(() => isOpen() && read());
 
     function read(): void {
@@ -42,7 +44,10 @@ export function useCardContent(
         return false;
     }
 
+    /** Leaves alone a page that holds nothing of the card, such as the one the viewer went to. */
     function letGo(): void {
+        if (page.props.cardContents?.[key] === undefined) return;
+
         router.replaceProp(cardValueName(key), () => undefined);
     }
 
