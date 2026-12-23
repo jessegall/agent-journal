@@ -562,6 +562,18 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * When the run last showed that its driver lives: a change of its own, or the newest hook call it reported.
+     */
+    public function lastActiveAt(): CarbonImmutable
+    {
+        $changedAt = CarbonImmutable::instance($this->updated_at);
+
+        return $this->firstNewestHookCall()
+            ->map(static fn (DriverRunHookCall $call): CarbonImmutable => $changedAt->max($call->created_at))
+            ->getOrElse($changedAt);
+    }
+
+    /**
      * Whether the run holds one turn of a subagent on the user's own machine, whose driver ends its session after each.
      */
     public function isTurnOnUserMachine(): bool

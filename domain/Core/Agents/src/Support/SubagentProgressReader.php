@@ -14,6 +14,7 @@ use App\Engine\Sessions\Contracts\NativeSubagentReader;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts\KnownFrameReader;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Contracts\SubagentWaitSource;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -142,9 +143,10 @@ final readonly class SubagentProgressReader
         );
         $waitingFor = $this->waitingFor($assignment, $child, $subject, $run);
         $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined());
-        $changedAt = $run->map(static fn (DriverRun $run) => $run->updated_at)->getOrElse($messageAt);
+        $changedAt = $run->map(static fn (DriverRun $run): CarbonImmutable => $run->lastActiveAt())
+            ->getOrElse($messageAt->toImmutable());
 
-        return SubagentProgress::ofJournal($assignment, $status, $changedAt->toImmutable(), $waitingFor);
+        return SubagentProgress::ofJournal($assignment, $status, $changedAt, $waitingFor);
     }
 
     /**
