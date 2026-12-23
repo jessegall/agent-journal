@@ -24,6 +24,16 @@ final readonly class ProcessQueue
      */
     public const int DEFAULT_LIMIT = 2;
 
+    /**
+     * The setting for the minutes the agents of one chat wait in line together before its main agent hears of it.
+     */
+    public const string WARN_AFTER_MINUTES = 'engine.process_line_warning_minutes';
+
+    /**
+     * The default of that setting.
+     */
+    public const int WARN_AFTER_MINUTES_DEFAULT = 15;
+
     public function __construct(private Settings $settings) {}
 
     /**

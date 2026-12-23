@@ -59,6 +59,7 @@ use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
@@ -215,6 +216,7 @@ final class CoreClassRegistry
         MoveProcessToBackgroundCommand::class,
         CreateBackgroundProcessCommand::class,
         CreateSubagentProcessCommand::class,
+        MeasureProcessLineCommand::class,
         StopProcessCommand::class,
         UpdateProcessCommand::class,
         RequestProcessReviewCommand::class,

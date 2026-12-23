@@ -16,6 +16,7 @@ use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
+use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
@@ -78,7 +79,8 @@ final readonly class ProcessSupervisor
     ) {}
 
     /**
-     * Follows every process that runs in the background and the commands of native children that run for long.
+     * Follows every process that runs in the background and the commands of native children that run for long, and
+     * measures the line of those that wait.
      */
     public function __invoke(): void
     {
@@ -89,6 +91,8 @@ final readonly class ProcessSupervisor
         foreach ($running as $process) {
             $this->supervise($process);
         }
+
+        $this->commands->dispatch(new MeasureProcessLineCommand());
     }
 
     /**

@@ -116,6 +116,15 @@ final class SettingDeclarationRegistry
                 default: ProcessQueue::DEFAULT_LIMIT,
             ),
             new SettingDeclaration(
+                ProcessQueue::WARN_AFTER_MINUTES,
+                __('core.engine.settings.declaration_registry.engine_settings.process_line_warning'),
+                __('core.engine.settings.declaration_registry.engine_settings.process_line_warning_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: ProcessQueue::WARN_AFTER_MINUTES_DEFAULT,
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.minutes')),
+            ),
+            new SettingDeclaration(
                 ProcessSupervisor::REVIEW_EVERY_MINUTES,
                 __('core.engine.settings.declaration_registry.engine_settings.background_command_ask'),
                 __('core.engine.settings.declaration_registry.engine_settings.background_command_ask_description'),
