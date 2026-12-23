@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Tools;
 
 use Illuminate\Support\Facades\Artisan;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tools\PageReloads\PageReloadTree;
 
 /**
  * The command that prints which events have each piece of a page read again.
  */
+#[Tests(PageReloadTree::class)]
 final class PageReloadTreeTest extends EngineTestCase
 {
     public function test_a_page_shows_the_events_of_its_attributes_and_of_its_code(): void
