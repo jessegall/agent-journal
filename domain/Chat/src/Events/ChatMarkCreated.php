@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Events;
 
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
+use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Events\Concerns\SeparatesSteps;
 
 /**
