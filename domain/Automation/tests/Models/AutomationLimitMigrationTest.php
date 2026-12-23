@@ -20,20 +20,25 @@ final class AutomationLimitMigrationTest extends EngineTestCase
     public function test_an_existing_automation_uses_its_last_admission_when_a_limit_is_added(): void
     {
         $this->actor();
+
         $automation = $this->automationAt('2027-02-01T10:30');
+
         $this->travelTo('2027-02-01T10:30:25+01:00');
+
         $this->app->call([new StartDueAutomations(), 'handle']);
 
         Schema::table('automation_runs', static function (Blueprint $table): void {
             $table->dropIndex(['automation_id', 'id']);
             $table->dropColumn(['cause', 'action_key']);
         });
+
         Schema::table('automations', static function (Blueprint $table): void {
             $table->dropColumn(['limit', 'last_run_at', 'edited_version', 'history_version']);
         });
 
         $path = base_path('domain/Automation/database/migrations/2027_01_08_100000_limit_automations.php');
         $migration = require $path;
+
         $migration->up();
 
         $upgraded = $this->stored($automation->id);

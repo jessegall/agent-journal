@@ -18,12 +18,16 @@ final class IndexAutomationsToolTest extends EngineTestCase
 
     public function test_the_index_only_pages_the_automations_in_the_current_chat(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
 
         $this->asActor($agent, static function () use ($automation): void {
-            JournalServer::tool(IndexAutomationsTool::class, ['number' => $automation->number, 'filter' => 'on'])
+            JournalServer::tool(IndexAutomationsTool::class, [
+                'number' => $automation->number,
+                'filter' => 'on',
+            ])
                 ->assertHasNoErrors()->assertSee(['"title":"Release check"', '"total":1']);
+
             JournalServer::tool(IndexAutomationsTool::class, ['place' => 'inbox:other'])
                 ->assertHasErrors([__('automation.refused.outside_home')]);
         });
@@ -31,9 +35,10 @@ final class IndexAutomationsToolTest extends EngineTestCase
 
     public function test_matching_a_number_does_not_bypass_the_current_chat(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
         $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$agent]);
+
         $this->workInRun($agent, $other->id);
 
         $this->asActor($agent, static function () use ($automation): void {

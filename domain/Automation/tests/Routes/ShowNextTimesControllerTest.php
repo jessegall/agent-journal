@@ -37,9 +37,18 @@ final class ShowNextTimesControllerTest extends EngineTestCase
         $response->assertSuccessful();
 
         $this->assertSame([
-            ['at' => '2027-03-27T01:30:00Z', 'isMoved' => false],
-            ['at' => '2027-03-28T01:30:00Z', 'isMoved' => true],
-            ['at' => '2027-03-29T00:30:00Z', 'isMoved' => false],
+            [
+                'at' => '2027-03-27T01:30:00Z',
+                'isMoved' => false,
+            ],
+            [
+                'at' => '2027-03-28T01:30:00Z',
+                'isMoved' => true,
+            ],
+            [
+                'at' => '2027-03-29T00:30:00Z',
+                'isMoved' => false,
+            ],
         ], $response->json('times'));
 
         $this->assertDatabaseCount('automations', 0);
@@ -53,7 +62,10 @@ final class ShowNextTimesControllerTest extends EngineTestCase
             $this->postJson('/automation-times', [
                 'localTime' => '2027-02-01T09:00',
                 'timezone' => 'Europe/Amsterdam',
-                'repeat' => ['type' => 'chosen_days', 'days' => []],
+                'repeat' => [
+                    'type' => 'chosen_days',
+                    'days' => [],
+                ],
             ]);
 
             $this->fail('The form was taken.');

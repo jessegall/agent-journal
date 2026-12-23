@@ -24,6 +24,7 @@ final readonly class AutomationPlacePages
     /**
      * The places the viewer may see, read together for each kind of place.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $places
      * @return array<string, string>
      */
@@ -33,6 +34,7 @@ final readonly class AutomationPlacePages
 
         foreach (array_unique($places) as $place) {
             $reference = RecordReference::fromText($place);
+
             $byType[$reference->type][] = $reference->id;
         }
 
@@ -50,6 +52,7 @@ final readonly class AutomationPlacePages
     /**
      * The page contribution, when the domain of a record type supplies one.
      *
+     * @param  string  $type
      * @return Option<AutomationPlacePage>
      */
     public function forType(string $type): Option

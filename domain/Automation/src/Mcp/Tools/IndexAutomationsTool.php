@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Mcp\Tools;
 
+use App\Engine\Options\Option;
 use App\Mcp\IndexTool;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Mcp\AutomationListFilter;
@@ -37,9 +38,10 @@ final class IndexAutomationsTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        $place = $this->access->readableHome($request->string('place')->toString());
+        $requestedHome = Option::fromValue($request->string('place')->toString());
+        $home = $this->access->readableHome($requestedHome);
 
-        return Automation::query()->in($place)->newestNumberFirst();
+        return Automation::query()->in($home)->newestNumberFirst();
     }
 
     #[Override]

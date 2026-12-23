@@ -24,7 +24,9 @@ abstract class AutomationCommandTool extends CommandTool
     protected function commandFor(Request $request): Command
     {
         AutomationToolFields::assertArguments($request, $this->schema(...));
+
         $request->validate(['version' => ['required', 'integer:strict', 'min:1']]);
+
         $home = $this->access->home();
         $command = parent::commandFor($request);
 

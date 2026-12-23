@@ -33,6 +33,7 @@ final readonly class AutomationListRows
     /**
      * The rows with the words of their triggers and actions.
      *
+     * @param  Actor  $viewer
      * @param  list<Automation>  $records
      * @return list<ListPageItemData>
      */
@@ -61,6 +62,7 @@ final readonly class AutomationListRows
     /**
      * A row with any restricted parts of the definition withheld.
      *
+     * @param  Automation  $record
      * @param  array<string, string>  $visible
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
@@ -87,6 +89,7 @@ final readonly class AutomationListRows
     /**
      * The definition of an automation whose places are readable.
      *
+     * @param  Automation  $record
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
      */
@@ -100,12 +103,19 @@ final readonly class AutomationListRows
 
         $label = $record->trigger->listLabel($names, $events);
         $action = $this->actions->available($record->action->key);
+
         $actionLabel = $action->map(static fn (Action $provider): string => $provider->describe()->label)
             ->getOrElse(__('automation.page.unavailable_action'));
+
         $text = $record->action->input['text'] ?? '';
+
         $line = is_string($text) && $text !== ''
-            ? __('automation.page.action_with_text', ['action' => $actionLabel, 'text' => $text])
+            ? __('automation.page.action_with_text', [
+                'action' => $actionLabel,
+                'text' => $text,
+            ])
             : $actionLabel;
+
         $href = route('automations.show', $record->id);
 
         return new ListPageItemData(

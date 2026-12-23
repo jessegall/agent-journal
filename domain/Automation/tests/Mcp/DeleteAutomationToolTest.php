@@ -18,7 +18,7 @@ final class DeleteAutomationToolTest extends EngineTestCase
 
     public function test_an_agent_removes_an_automation_it_can_use_in_its_chat(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
 
         $this->asActor($agent, static function () use ($automation): void {
@@ -33,9 +33,10 @@ final class DeleteAutomationToolTest extends EngineTestCase
 
     public function test_the_same_agent_cannot_delete_it_from_another_chat(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
         $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$agent]);
+
         $this->workInRun($agent, $other->id);
 
         $this->asActor($agent, static function () use ($automation): void {

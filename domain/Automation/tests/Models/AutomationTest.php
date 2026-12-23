@@ -50,6 +50,7 @@ final class AutomationTest extends EngineTestCase
         $this->assertTrue($this->admit($automation->id, $occurrence)->isEmpty());
 
         $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(true, 2)));
+
         $this->assertTrue($this->admit($automation->id, $occurrence)->isEmpty());
 
         $this->assertDatabaseCount('automation_runs', 0);

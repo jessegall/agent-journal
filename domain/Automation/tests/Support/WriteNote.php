@@ -35,7 +35,11 @@ final readonly class WriteNote implements Action, LinksReceipts
     #[Override]
     public function describe(): ActionDescriptionData
     {
-        return new ActionDescriptionData('Write a note', 'Written', needsText: true);
+        return ActionDescriptionData::from([
+            'label' => 'Write a note',
+            'doneLabel' => 'Written',
+            'needsText' => true,
+        ]);
     }
 
     /**

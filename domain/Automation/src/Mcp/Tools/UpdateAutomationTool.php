@@ -18,8 +18,8 @@ use Override;
 
 /** Changes the definition of an automation in the verified home. */
 #[Name('automations_update')]
-#[Description('automation.mcp.tools.update.description')]
 #[Policy(Automation::class, Authorize::Update)]
+#[Description('automation.mcp.tools.update.description')]
 final class UpdateAutomationTool extends AutomationCommandTool
 {
     protected string $command = UpdateAutomationCommand::class;

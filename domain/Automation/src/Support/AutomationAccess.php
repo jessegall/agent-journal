@@ -10,7 +10,7 @@ use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
-use Domain\Automation\Contracts\ActsInPlace;
+use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\ChecksActionReach;
 use Domain\Automation\Contracts\ChecksAutomationPermission;
 use Domain\Automation\Data\ActionData;
@@ -77,7 +77,7 @@ final readonly class AutomationAccess
             return $provider->leavesHome($action, $makerId);
         }
 
-        return ! $provider instanceof ActsInPlace;
+        return ! $provider instanceof ActsInHome;
     }
 
     /** Whether the definition needs a human decision before it may run. */
@@ -97,7 +97,7 @@ final readonly class AutomationAccess
         return $automation->awaitsDecision()
             && $this->users->includes($actor)
             && $this->isResponsible($actor, $automation)
-            && $this->places->mayWrite($actor, $automation->placeReference());
+            && $this->places->mayWrite($actor, $automation->homeReference());
     }
 
     /** Whether the responsible human and original actors currently have the necessary access. */
@@ -122,9 +122,13 @@ final readonly class AutomationAccess
         }
 
         $reach = $automation->reach();
+
         $ids = array_unique([
-            $automation->actor_id, ...$automation->editor_actor_id, ...$automation->approver_actor_id,
+            $automation->actor_id,
+            ...$automation->editor_actor_id,
+            ...$automation->approver_actor_id,
         ]);
+
         $action = $this->actions->available($automation->action->key);
 
         foreach ($action as $provider) {
@@ -184,6 +188,7 @@ final readonly class AutomationAccess
      * Whether an explicitly requested run still has its caller's access.
      *
      * @param  Option<string>  $caller
+     * @param  Automation  $automation
      */
     public function callerHasAccess(Option $caller, Automation $automation): bool
     {
@@ -201,6 +206,7 @@ final readonly class AutomationAccess
     /**
      * The user the agent works for.
      *
+     * @param  Actor  $agent
      * @return list<Actor>
      */
     private function usersOf(Actor $agent): array
@@ -242,6 +248,7 @@ final readonly class AutomationAccess
     /**
      * The agents responsible for the definition.
      *
+     * @param  Automation  $automation
      * @return list<string>
      */
     private function agentIds(Automation $automation): array

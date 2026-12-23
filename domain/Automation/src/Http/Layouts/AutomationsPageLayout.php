@@ -148,6 +148,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
 
         foreach ($records as $record) {
             $total = (int) $record->getAttribute('place_total');
+
             $groups[$record->place] ??= new ListSectionData($record->place, $places[$record->place], $total, false);
         }
 
@@ -177,6 +178,7 @@ abstract class AutomationsPageLayout extends ListPageLayout
     {
         if (! isset($this->visiblePlaces)) {
             $places = Automation::query()->distinct()->pluck('place')->map(strval(...))->values()->all();
+
             $this->visiblePlaces = $this->places->visiblePlaces($this->menuViewer->actor(), $places);
         }
 
@@ -192,8 +194,10 @@ abstract class AutomationsPageLayout extends ListPageLayout
     {
         $sources = $this->visibleQuery()->whereNotNull('said_place')->distinct()->toBase()
             ->pluck('said_place')->map(strval(...))->values()->all();
+
         $destinations = $this->visibleQuery()->whereNotNull('destination')->distinct()->toBase()
             ->pluck('destination')->map(strval(...))->values()->all();
+
         $visible = $this->places->visiblePlaces($this->menuViewer->actor(), [...$sources, ...$destinations]);
         $references = array_keys($visible);
 
@@ -207,7 +211,10 @@ abstract class AutomationsPageLayout extends ListPageLayout
     /**
      * A filter for one of the list's columns, with its all choice first.
      *
+     * @param  string  $name
+     * @param  string  $title
      * @param  array<string, string>  $choices
+     * @param  string  $column
      */
     private static function filterGroup(string $name, string $title, array $choices, string $column): ListFilterGroup
     {
@@ -216,7 +223,10 @@ abstract class AutomationsPageLayout extends ListPageLayout
         return new ListFilterGroup(
             $name,
             $title,
-            ['all' => __('automation.page.all'), ...$choices],
+            [
+                'all' => __('automation.page.all'),
+                ...$choices,
+            ],
             static function (Builder $query, string $value) use ($column): void {
                 if ($value !== 'all') {
                     $query->where($column, $value);

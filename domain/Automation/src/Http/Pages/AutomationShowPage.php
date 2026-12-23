@@ -28,8 +28,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * An automation beside the journal's list, with its controls and history.
  */
 #[TypeScript]
-#[Route('/automations/{automation}', 'automations.show')]
 #[Policy(Automation::class, Authorize::Read)]
+#[Route('/automations/{automation}', 'automations.show')]
 final class AutomationShowPage extends AutomationsPageLayout
 {
     #[Hidden, FromContainer(AutomationShowRequest::class)]
@@ -77,7 +77,7 @@ final class AutomationShowPage extends AutomationsPageLayout
     private function readerData(): array
     {
         $record = $this->request->record();
-        $data = $this->placePage()->readerData($record->placeReference(), $record->asResource());
+        $data = $this->placePage()->readerData($record->homeReference(), $record->asResource());
 
         return $data->toArray();
     }
@@ -87,7 +87,7 @@ final class AutomationShowPage extends AutomationsPageLayout
      */
     private function placePage(): AutomationPlacePage
     {
-        $type = $this->request->record()->placeReference()->type;
+        $type = $this->request->record()->homeReference()->type;
 
         return $this->places->forType($type)->getOrThrow(new NotFoundHttpException());
     }

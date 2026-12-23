@@ -17,12 +17,14 @@ trait UsesAutomationTools
     use SeedsAccounts;
 
     /** @return array{Actor, string, Actor} */
-    private function workingPlace(): array
+    private function workingHome(): array
     {
         $this->travelTo('2027-02-01T08:00:00Z');
+
         $user = $this->actor();
         $agent = $this->agentActor();
         $home = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+
         $this->workInRun($agent, $home->id);
 
         return [$agent, $home->id, $user];
@@ -33,8 +35,14 @@ trait UsesAutomationTools
     {
         return [
             'title' => 'Release check',
-            'trigger' => ['localTime' => '2027-02-01T09:00', 'timezone' => 'UTC'],
-            'action' => ['key' => 'chat.send_message', 'input' => ['text' => 'Check the release.']],
+            'trigger' => [
+                'localTime' => '2027-02-01T09:00',
+                'timezone' => 'UTC',
+            ],
+            'action' => [
+                'key' => 'chat.send_message',
+                'input' => ['text' => 'Check the release.'],
+            ],
             'limit' => 'hourly',
         ];
     }
@@ -42,7 +50,10 @@ trait UsesAutomationTools
     /** @return array<string, mixed> */
     private static function creation(): array
     {
-        return [...self::definition(), 'requestKey' => 'release-check'];
+        return [
+            ...self::definition(),
+            'requestKey' => 'release-check',
+        ];
     }
 
     /** The automation the agent made through the tool. */

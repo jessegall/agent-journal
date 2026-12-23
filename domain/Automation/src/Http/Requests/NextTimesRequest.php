@@ -20,6 +20,9 @@ final class NextTimesRequest extends FormRequest
      */
     public function trigger(): TimeTriggerData
     {
-        return TimeTriggerData::validateAndCreate([...$this->all(), 'type' => TriggerType::Time->value]);
+        return TimeTriggerData::validateAndCreate([
+            ...$this->all(),
+            'type' => TriggerType::Time->value,
+        ]);
     }
 }

@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace Domain\Automation\Mcp;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
-use Domain\Automation\Contracts\ActsInPlace;
+use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -35,23 +36,33 @@ final readonly class AutomationToolAccess
         private AutomationAccess $access,
     ) {}
 
-    /** The verified home, which a caller may also name explicitly. */
-    public function home(string $place = ''): RecordReference
+    /**
+     * The verified home, which a caller may also name explicitly.
+     *
+     * @param  Option<string>  $requestedHome
+     * @return RecordReference
+     */
+    public function home(Option $requestedHome = new None()): RecordReference
     {
         $inboxId = $this->inbox->id()->getOrThrow(AutomationRefused::withoutHome());
         $home = RecordReference::to(Inbox::class, $inboxId);
 
-        if ($place !== '' && $place !== $home->toText()) {
+        if ($requestedHome->reject($home->toText())->isDefined()) {
             throw AutomationRefused::outsideHome();
         }
 
         return $home;
     }
 
-    /** The verified home when the actor can read it. */
-    public function readableHome(string $place = ''): RecordReference
+    /**
+     * The verified home when the actor can read it.
+     *
+     * @param  Option<string>  $requestedHome
+     * @return RecordReference
+     */
+    public function readableHome(Option $requestedHome = new None()): RecordReference
     {
-        $home = $this->home($place);
+        $home = $this->home($requestedHome);
 
         if (! $this->places->mayRead($this->current->actor(), $home)) {
             throw AutomationRefused::outsideHome();
@@ -75,10 +86,12 @@ final readonly class AutomationToolAccess
     public function definitionInHome(array $arguments): array
     {
         $home = $this->home();
-        $given = $arguments['place'] ?? $home->toText();
-        $arguments['place'] = $home->toText();
+        $homeText = $home->toText();
+        $given = $arguments['place'] ?? $homeText;
+        $given = is_string($given) ? Option::fromValue($given)->getOrElse($homeText) : $given;
+        $arguments['place'] = $homeText;
 
-        if ($given === '' || $given === $home->toText() || $given === $home->id) {
+        if ($given === $homeText || $given === $home->id) {
             return $arguments;
         }
 
@@ -90,7 +103,7 @@ final readonly class AutomationToolAccess
             throw AutomationRefused::outsideHome();
         }
 
-        if (in_array($arguments['trigger']['type'] ?? '', ['said', 'event'], true)) {
+        if (in_array($arguments['trigger']['type'] ?? null, ['said', 'event'], true)) {
             $arguments['trigger']['source'] ??= $other->id;
         } else {
             $arguments['action']['input']['to'] ??= $other->id;
@@ -119,7 +132,11 @@ final readonly class AutomationToolAccess
             $reach = Reach::of($result->trigger, $result->action, $home);
 
             if (! $this->mayReadReach($reach)) {
-                return ['id' => $result->id, 'version' => $result->version, 'status' => $result->status->value];
+                return [
+                    'id' => $result->id,
+                    'version' => $result->version,
+                    'status' => $result->status->value,
+                ];
             }
         }
 
@@ -127,7 +144,10 @@ final readonly class AutomationToolAccess
             $readable = AutomationRun::findById($result->id)->filter($this->mayReadRun(...));
 
             if ($readable->isEmpty()) {
-                return ['id' => $result->id, 'status' => $result->status->value];
+                return [
+                    'id' => $result->id,
+                    'status' => $result->status->value,
+                ];
             }
         }
 
@@ -139,7 +159,7 @@ final readonly class AutomationToolAccess
     {
         $automation->assertDecisionAllowsWork();
 
-        if ($automation->decision === ReachDecision::None
+        if ($automation->decision->is(ReachDecision::None)
             && ($automation->reach()->leavesHome()
                 || $this->access->isOutsideHome($automation->action, $automation->actor_id))) {
             throw AutomationRefused::outsideHome();
@@ -150,7 +170,7 @@ final readonly class AutomationToolAccess
     public function actsInHome(string $key): bool
     {
         return Option::fromArraysValue($this->actions->all(), $key)
-            ->filter(static fn (Action $action): bool => $action instanceof ActsInPlace)
+            ->filter(static fn (Action $action): bool => $action instanceof ActsInHome)
             ->isDefined();
     }
 
@@ -163,7 +183,7 @@ final readonly class AutomationToolAccess
     {
         $choices = array_filter(
             $this->actions->all(),
-            static fn (Action $action): bool => $action instanceof ActsInPlace,
+            static fn (Action $action): bool => $action instanceof ActsInHome,
         );
 
         return array_map(static fn (Action $action): ActionDescriptionData => $action->describe(), $choices);

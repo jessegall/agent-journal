@@ -103,7 +103,7 @@ final class AutomationRefused extends DomainRefusal
      */
     public static function limitReached(CarbonImmutable $startsAgainAt): self
     {
-        $time = $startsAgainAt->isoFormat('D MMM HH:mm:ss');
+        $time = $startsAgainAt->isoFormat(__('automation.refused.limit_reached.iso_format'));
         $message = __('automation.refused.limit_reached', ['time' => $time]);
 
         return new self('automation.limit_reached', $message);

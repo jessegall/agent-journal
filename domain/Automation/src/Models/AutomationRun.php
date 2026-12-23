@@ -20,6 +20,7 @@ use Domain\Automation\Data\SkippedTimesData;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationEvent;
+use Domain\Automation\Events\AutomationRunStarted;
 use Domain\Automation\Models\Concerns\Api\AutomationRunRelationApi;
 use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\PlaceAccessRegistry;
@@ -164,7 +165,9 @@ final class AutomationRun extends RootModel
     public static function skipOccurrence(Automation $automation, OccurrenceData $occurrence): self
     {
         $run = self::create($automation, $occurrence);
+
         $run->reason = __('automation.run.word_limit');
+
         $run->endAs(RunStatus::Skipped);
 
         return $run;
@@ -192,7 +195,9 @@ final class AutomationRun extends RootModel
     private static function forAutomation(Automation $automation): self
     {
         $run = new self();
+
         $run->setAutomation($automation);
+
         $run->source_place = $automation->said_place;
         $run->destination_place = $automation->destination;
 
@@ -200,6 +205,12 @@ final class AutomationRun extends RootModel
     }
 
     // ----------[ Mutations ]----------
+
+    /** Publishes that the run is waiting to do its work. */
+    public function raiseStarted(Automation $automation): void
+    {
+        $this->raise(new AutomationRunStarted($automation->id, $automation->place, $this->id));
+    }
 
     /**
      * Ends the run with the receipt of its work.
@@ -292,10 +303,16 @@ final class AutomationRun extends RootModel
      */
     public function lateStart(): Option
     {
-        $isLate = $this->status->isNot(RunStatus::Skipped)
-            && $this->created_at->isAfter($this->scheduled_at->addMinute());
+        return Option::when($this->isLate(), $this->created_at);
+    }
 
-        return Option::when($isLate, $this->created_at);
+    /**
+     * Whether it is late.
+     */
+    private function isLate(): bool
+    {
+        return $this->status->isNot(RunStatus::Skipped)
+            && $this->created_at->isAfter($this->scheduled_at->addMinute());
     }
 
     /**

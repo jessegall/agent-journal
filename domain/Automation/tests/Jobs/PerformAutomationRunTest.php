@@ -37,6 +37,7 @@ final class PerformAutomationRunTest extends EngineTestCase
     public function test_refused_work_fails_its_run_with_the_reason_and_takes_back_what_it_did(): void
     {
         $this->actor();
+
         $this->work($this->jobFor('refuse'));
 
         $run = AutomationRun::query()->sole();
@@ -54,6 +55,7 @@ final class PerformAutomationRunTest extends EngineTestCase
         $job = $this->jobFor('What is missing?');
 
         $this->withoutDesks();
+
         $this->work($job);
 
         $run = AutomationRun::query()->sole();

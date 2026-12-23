@@ -56,6 +56,7 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
     public static function inTurn(string $runId, RunOrigin $origin, int $version): self
     {
         $job = new self($runId);
+
         $job->continuation = [
             'origin' => new Some($origin),
             'version' => new Some($version),
@@ -96,6 +97,7 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
                 }
 
                 report($failure);
+
                 self::fail($run, __('automation.run.failed'), $commands);
             }
         }

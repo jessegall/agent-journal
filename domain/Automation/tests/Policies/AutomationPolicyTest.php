@@ -56,6 +56,7 @@ final class AutomationPolicyTest extends EngineTestCase
         $writer = $this->actor();
         $reader = $this->newActor();
         $created = $this->automationAt('2027-02-01T10:30');
+
         $values = CreateAutomationData::new(
             title: 'Another',
             place: $this->deskOf($writer),

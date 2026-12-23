@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\Models\Inbox;
 final readonly class Reach
 {
     /**
+     * @param  RecordReference  $home
      * @param  Option<RecordReference>  $source
      * @param  Option<RecordReference>  $destination
      */
@@ -64,6 +65,7 @@ final readonly class Reach
      * The additional inbox, when the definition names one.
      *
      * @param  Option<string>  $id
+     * @param  RecordReference  $home
      * @return Option<RecordReference>
      */
     private static function outside(Option $id, RecordReference $home): Option

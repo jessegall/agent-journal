@@ -18,7 +18,7 @@ final class ReadAutomationToolTest extends EngineTestCase
 
     public function test_an_agent_reads_its_definition_by_id(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
 
         $this->asActor($agent, static function () use ($automation): void {
@@ -29,9 +29,10 @@ final class ReadAutomationToolTest extends EngineTestCase
 
     public function test_the_same_agent_cannot_read_the_automation_after_moving_to_another_chat(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
         $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$agent]);
+
         $this->workInRun($agent, $other->id);
 
         $this->asActor($agent, static function () use ($automation): void {

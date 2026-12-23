@@ -72,7 +72,7 @@ final readonly class PerformAutomationRunCommand extends AutomationCommand imple
         Option $origin = new None(),
         Option $version = new None(),
     ): self {
-        $home = $run->automation->placeReference();
+        $home = $run->automation->homeReference();
         $source = $run->source_place->map(self::inboxId(...));
         $destination = $run->destination_place->map(self::inboxId(...));
         $homeId = Option::when($home->isOf(Inbox::class), static fn (): string => $home->id);

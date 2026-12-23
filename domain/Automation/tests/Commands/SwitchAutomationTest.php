@@ -82,7 +82,12 @@ final class SwitchAutomationTest extends EngineTestCase
     {
         $this->actor();
 
-        $repeat = new RepeatData(RepeatType::Hours, hours: 2, missedTimes: CatchUp::EveryOne);
+        $repeat = RepeatData::from([
+            'type' => RepeatType::Hours,
+            'hours' => 2,
+            'missedTimes' => CatchUp::EveryOne,
+        ]);
+
         $automation = $this->automationAt('2027-02-01T10:00', repeat: $repeat);
 
         $this->switchTo(false, $automation->id, 1);
@@ -99,7 +104,12 @@ final class SwitchAutomationTest extends EngineTestCase
     {
         $this->actor();
 
-        $repeat = new RepeatData(RepeatType::Hours, hours: 2, missedTimes: CatchUp::EveryOne);
+        $repeat = RepeatData::from([
+            'type' => RepeatType::Hours,
+            'hours' => 2,
+            'missedTimes' => CatchUp::EveryOne,
+        ]);
+
         $automation = $this->automationAt('2027-02-01T10:00', repeat: $repeat);
 
         $this->travelTo('2027-02-01T17:00:00+01:00');

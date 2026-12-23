@@ -17,6 +17,7 @@ interface AutomationPlacePage
     /**
      * The places the viewer may read, keyed by their record reference.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $ids
      * @return array<string, string>
      */

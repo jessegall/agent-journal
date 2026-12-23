@@ -24,7 +24,8 @@ final readonly class FailAutomationRunHandler extends CommandHandler
     {
         if ($run->status->is(RunStatus::Waiting) && $command->version->reject($run->version)->isEmpty()) {
             $automation->fail($run, FailureData::because($command->reason));
-            $this->history->prune($automation);
+
+            $automation->keepNewestRuns($this->history->kept());
         }
 
         return $run;

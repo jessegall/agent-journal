@@ -58,6 +58,7 @@ final class ReadAutomationTool extends JournalTool
         $latest = $automation->runs()->latest('id')->option()
             ->filter($access->mayReadRun(...))
             ->map(self::outcomeOf(?, $access));
+
         $upcoming = $automation->trigger->time()->map(NextTimesData::ofTrigger(...))
             ->map(static fn (NextTimesData $times): array => $times->times)
             ->getOrElse([]);
@@ -82,6 +83,8 @@ final class ReadAutomationTool extends JournalTool
     /**
      * The current action, with inputs when the action stays in the chat.
      *
+     * @param  Automation  $automation
+     * @param  AutomationToolAccess  $access
      * @return array<string, mixed>
      */
     private static function actionOf(Automation $automation, AutomationToolAccess $access): array
@@ -89,7 +92,10 @@ final class ReadAutomationTool extends JournalTool
         $key = $automation->action->key;
 
         if ($access->actsInHome($key)) {
-            return ['key' => $key, 'input' => $automation->action->input];
+            return [
+                'key' => $key,
+                'input' => $automation->action->input,
+            ];
         }
 
         return ['key' => $key];

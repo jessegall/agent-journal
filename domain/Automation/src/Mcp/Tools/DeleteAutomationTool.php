@@ -17,8 +17,8 @@ use Override;
 
 /** Removes an automation from the verified home. */
 #[Name('automations_delete')]
-#[Description('automation.mcp.tools.delete.description')]
 #[Policy(Automation::class, Authorize::Delete)]
+#[Description('automation.mcp.tools.delete.description')]
 final class DeleteAutomationTool extends AutomationCommandTool
 {
     protected string $command = DeleteAutomationCommand::class;

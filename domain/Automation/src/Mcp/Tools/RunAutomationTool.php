@@ -19,8 +19,8 @@ use Override;
 /** Runs an automation in the verified home immediately. */
 #[Name('automations_run')]
 #[UseWords('automation.mcp.tools.run.done')]
-#[Description('automation.mcp.tools.run.description')]
 #[Policy(Automation::class, Authorize::Update)]
+#[Description('automation.mcp.tools.run.description')]
 final class RunAutomationTool extends AutomationCommandTool
 {
     protected string $command = RunAutomationNowCommand::class;

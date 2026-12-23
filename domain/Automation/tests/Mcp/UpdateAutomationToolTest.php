@@ -17,7 +17,7 @@ final class UpdateAutomationToolTest extends EngineTestCase
 
     public function test_an_agent_changes_the_definition_in_its_chat(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
 
         $this->asActor($agent, static function () use ($automation): void {

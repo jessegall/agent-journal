@@ -36,7 +36,7 @@ final class Execution extends JournalDto
      */
     public static function ofRun(Automation $automation, AutomationRun $run): self
     {
-        $place = $automation->placeReference();
+        $place = $automation->homeReference();
 
         return new self($run->id, $automation->title, $automation->actor_id, $place, $automation->action);
     }

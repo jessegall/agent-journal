@@ -18,6 +18,6 @@ final readonly class PruneAutomationHistoryHandler extends CommandHandler
     /** Removes excess settled runs. */
     public function handle(Automation $automation): void
     {
-        $this->history->prune($automation);
+        $automation->keepNewestRuns($this->history->kept());
     }
 }

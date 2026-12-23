@@ -21,8 +21,8 @@ use Override;
 
 /** Creates an automation in the verified home. */
 #[Name('automations_create')]
-#[Description('automation.mcp.tools.create.description')]
 #[Policy(Automation::class, Authorize::Create)]
+#[Description('automation.mcp.tools.create.description')]
 final class CreateAutomationTool extends CommandTool
 {
     protected string $command = CreateAutomationCommand::class;
@@ -46,6 +46,7 @@ final class CreateAutomationTool extends CommandTool
     protected function commandFor(Request $request): Command
     {
         AutomationToolFields::assertArguments($request, $this->schema(...));
+
         $data = CreateAutomationData::validateAndCreate($this->access->definitionInHome($request->all()));
 
         return new CreateAutomationCommand($data);

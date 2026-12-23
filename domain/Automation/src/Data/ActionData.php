@@ -48,6 +48,7 @@ final class ActionData extends JournalData
     {
         $input = $this->input;
         $otherInput = $other->input;
+
         ksort($input);
         ksort($otherInput);
 

@@ -31,6 +31,7 @@ final class DeleteAutomationTest extends EngineTestCase
 
         $this->assertDatabaseCount('automations', 0);
         $this->assertDatabaseCount('automation_runs', 0);
+
         $this->assertRaised(
             AutomationDeleted::class,
             static fn (AutomationDeleted $event): bool => $event->place === $automation->place,

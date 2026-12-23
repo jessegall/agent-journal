@@ -11,13 +11,14 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\AutomationRun;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One run in the history of an automation: when and why it went off, and what it did or why not.
  */
 #[TypeScript]
-final class AutomationRunRowData extends JournalData
+final class AutomationRunItemData extends JournalData
 {
     /**
      * @param  string  $id
@@ -32,6 +33,7 @@ final class AutomationRunRowData extends JournalData
      * @param  Option<PageActionData>  $tryAgain  none unless it failed and the viewer may change the automation
      */
     public function __construct(
+        #[Ulid]
         public readonly string $id,
         public readonly string $at,
         public readonly Option $until,
@@ -55,11 +57,14 @@ final class AutomationRunRowData extends JournalData
      */
     public static function ofRun(AutomationRun $run, string $outcome, Option $href, Option $tryAgain): self
     {
+        $until = $run->scheduled_until->map(self::timeText(...));
+        $startedAt = $run->lateStart()->map(self::timeText(...));
+
         return new self(
             id: $run->id,
             at: self::timeText($run->scheduled_at),
-            until: $run->scheduled_until->map(self::timeText(...)),
-            startedAt: $run->lateStart()->map(self::timeText(...)),
+            until: $until,
+            startedAt: $startedAt,
             cause: $run->cause->label(),
             outcome: $outcome,
             hasFailed: $run->status->is(RunStatus::Failed),

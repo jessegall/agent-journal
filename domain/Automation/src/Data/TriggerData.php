@@ -20,8 +20,8 @@ use Spatie\LaravelData\Contracts\PropertyMorphableData;
 abstract class TriggerData extends JournalData implements PropertyMorphableData
 {
     public function __construct(
-        #[PropertyForMorph]
         #[Sometimes]
+        #[PropertyForMorph]
         public readonly TriggerType $type = TriggerType::Time,
     ) {}
 
