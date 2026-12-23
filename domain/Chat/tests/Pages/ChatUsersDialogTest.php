@@ -35,7 +35,9 @@ final class ChatUsersDialogTest extends EngineTestCase
         $this->assertSame([false, false, true], $this->chosen($chatId));
 
         $this->choose($chatId, 0);
-        $this->assertNotContains($guest->actorId(), $inboxes->memberActorIds($chatId));
+        $inbox = $inboxes->findMany(InboxFilters::all()->withMembers()->only($chatId))[$chatId];
+
+        $this->assertNotContains($guest->actorId(), $inbox->memberActorIds());
     }
 
     public function test_someone_who_reads_along_opens_no_such_dialog(): void

@@ -10,6 +10,7 @@ use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
@@ -161,26 +162,17 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function accountsFor(string $actorId, AccountProvider $provider): Collection
-    {
-        return $this->access->usableAccounts($actorId, $provider)->get();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function startConversation(
         string $accountId,
         string $label,
         string $driver,
         string $model,
         string $effort,
-        string|Option|null $name = null,
-        string|Option|null $role = null,
+        Option $name = new None(),
+        Option $role = new None(),
     ): StartedConversationData {
-        $agentName = Option::ensure($name)->getOrElse(Optional::create());
-        $agentRole = Option::ensure($role)->getOrElse(Optional::create());
+        $agentName = $name->getOrElse(Optional::create());
+        $agentRole = $role->getOrElse(Optional::create());
         $agent = CreateAgentData::new($driver, $model, $effort, $agentName, $agentRole);
         $data = StartConversationData::new($label, $agent);
 

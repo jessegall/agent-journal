@@ -84,33 +84,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function exists(string $inboxId): bool
-    {
-        return $this->findById($inboxId)->isDefined();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function memberActorIds(string $inboxId): array
-    {
-        if (Option::fromValue(trim($inboxId))->isEmpty()) {
-            return [];
-        }
-
-        $filters = InboxFilters::all()->withMembers()->only($inboxId);
-        $inbox = $this->findMany($filters)->get($inboxId);
-
-        return Option::fromValue($inbox)
-            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
-            ->getOrElse([]);
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
     public function sharedBy(Actor $actor, Actor $other): string
     {
         return $this->shared->inboxIdBetween($actor, $other);
@@ -253,24 +226,23 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     public function send(
         string $recipient,
         string $body,
-        string|Option|null $repliesToMessageId = null,
-        RunOrigin|Option|null $origin = null,
+        Option $repliesToMessageId = new None(),
+        Option $origin = new None(),
         UploadedFile|array ...$files,
     ): MessageHeader {
         $data = CreateMessageData::new($body, files: ArgumentReader::itemsOf($files));
         $inboxId = $this->shared->inboxIdOf($recipient);
-        $repliesTo = Option::ensure($repliesToMessageId);
 
         $this->preparer->prepare($inboxId);
 
-        $command = Option::ensure($origin)
+        $command = $origin
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(
                 $inboxId,
                 $run->runId,
                 $data,
-                $repliesTo,
+                $repliesToMessageId,
             ))
-            ->getOrElse(new CreateMessageCommand($inboxId, $data, $repliesTo));
+            ->getOrElse(new CreateMessageCommand($inboxId, $data, $repliesToMessageId));
 
         return MessageHeaderData::from($this->commands->dispatch($command));
     }

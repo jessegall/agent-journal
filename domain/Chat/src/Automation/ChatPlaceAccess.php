@@ -11,7 +11,6 @@ use App\Engine\Records\Attributes\ForRecord;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\PlaceAccess;
 use Domain\Chat\Policies\ChatPolicy;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Override;
 
@@ -25,7 +24,6 @@ final readonly class ChatPlaceAccess implements PlaceAccess
     public function __construct(
         private ChatPolicy $policy,
         private CurrentActor $current,
-        private InboxesApi $inboxes,
     ) {}
 
     /**
@@ -34,8 +32,7 @@ final readonly class ChatPlaceAccess implements PlaceAccess
     #[Override]
     public function mayRead(Actor $actor, string $recordId): bool
     {
-        return $this->inboxes->exists($recordId)
-            && $this->current->actingAs($actor->actorId(), fn (): bool => $this->policy->view($recordId));
+        return $this->current->actingAs($actor->actorId(), fn (): bool => $this->policy->view($recordId));
     }
 
     /**

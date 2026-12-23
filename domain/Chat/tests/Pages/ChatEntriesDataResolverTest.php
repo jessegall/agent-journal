@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -201,7 +202,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE);
 
-        $this->domain(InboxesApi::class)->send($chatId, 'Answer', $first->id);
+        $this->domain(InboxesApi::class)->send($chatId, 'Answer', new Some($first->id));
 
         $items = $this->entriesOf($chatId)['items'];
 

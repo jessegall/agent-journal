@@ -7,6 +7,8 @@ namespace Domain\Scripts\Http\Controllers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
@@ -38,14 +40,18 @@ final readonly class StartScriptChatController
             $this->current->actor()->actorId(),
         )->newestFirst()->firstOrFail();
 
+        $subject = RecordReference::of($script);
+        $profile = new ScriptEditorProfile();
+        $message = Option::fromValue($request->body());
+
         $conversation = $this->chat->createChat(
             $account->id,
             $script->name,
             $account->everydayModel()->key(),
             $account->lowestEffort()->key(),
-            subject: RecordReference::of($script),
-            hiddenProfile: new ScriptEditorProfile(),
-            message: $request->body(),
+            subject: new Some($subject),
+            hiddenProfile: new Some($profile),
+            message: $message,
             files: $request->files(),
         );
 

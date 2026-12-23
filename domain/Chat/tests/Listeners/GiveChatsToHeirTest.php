@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Listeners;
 use App\Events\ActorLeft;
 use Domain\Chat\Listeners\GiveChatsToHeir;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -22,7 +23,10 @@ final class GiveChatsToHeirTest extends EngineTestCase
 
         $this->app->make(GiveChatsToHeir::class)->handle(new ActorLeft($leaving->actorId(), $heir->actorId()));
 
-        $this->assertContains($heir->actorId(), $inboxes->memberActorIds($owned->id));
-        $this->assertNotContains($heir->actorId(), $inboxes->memberActorIds($joined->id));
+        $filters = InboxFilters::all()->withMembers()->only([$owned->id, $joined->id]);
+        $chats = $inboxes->findMany($filters);
+
+        $this->assertContains($heir->actorId(), $chats[$owned->id]->memberActorIds());
+        $this->assertNotContains($heir->actorId(), $chats[$joined->id]->memberActorIds());
     }
 }

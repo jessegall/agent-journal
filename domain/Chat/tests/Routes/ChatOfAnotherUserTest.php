@@ -100,7 +100,9 @@ final class ChatOfAnotherUserTest extends EngineTestCase
 
         $this->post($entering)->assertNotFound();
         $this->post($renaming)->assertNotFound();
-        $this->assertNotContains($guest->actorId(), $inboxes->memberActorIds($chat->id));
+        $inbox = $inboxes->findMany(InboxFilters::all()->withMembers()->only($chat->id))[$chat->id];
+
+        $this->assertNotContains($guest->actorId(), $inbox->memberActorIds());
 
         $this->dispatch(new AddInboxMemberCommand($chat->id, $guest->actorId(), InboxAccess::Read));
 

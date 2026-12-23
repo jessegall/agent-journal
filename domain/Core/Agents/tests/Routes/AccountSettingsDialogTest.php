@@ -17,6 +17,7 @@ use App\Http\Requests\DialogRequest;
 use App\Models\User;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Http\Dialogs\AccountSettingsDialog;
+use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -136,12 +137,13 @@ final class AccountSettingsDialogTest extends EngineTestCase
     public function test_an_agent_starts_others_on_what_its_owner_may_use_whoever_else_joins_its_chat(): void
     {
         $chat = $this->startChatOf($this->ada);
-        $agents = $this->domain(AgentsApi::class);
+        $access = $this->app->make(AgentAccountAccess::class);
         $other = $this->codexAccount('Other');
 
         $this->dispatch(new ShareAccountCommand($other, isAllowed: false));
 
-        $usable = fn (): array => $agents->accountsFor($chat->agentActorId, new CodexAccountProvider())->modelKeys();
+        $usable = fn (): array => $access->usableAccounts($chat->agentActorId, new CodexAccountProvider())
+            ->get()->modelKeys();
 
         $this->assertEqualsCanonicalizing([$this->accountId, $other], $usable());
 

@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -57,7 +58,8 @@ final class MessageTextWriterTest extends EngineTestCase
         $inboxes->create(label: 'Talk', members: [$user, $asker]);
         $shared = $inboxes->create(label: 'Tests', members: [$asker, $other]);
         $question = $this->asActor($asker, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
-        $answer = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'All of them.', $question->id));
+        $questionId = new Some($question->id);
+        $answer = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'All of them.', $questionId));
         $line = __('agents.messages.text.for_your_user');
         $writer = $this->app->make(MessageTextWriter::class);
 
@@ -96,11 +98,11 @@ final class MessageTextWriterTest extends EngineTestCase
         $reply = $inboxes->send(
             $inbox->id,
             'The one in the file.',
-            $question->id,
+            new Some($question->id),
             files: UploadedFile::fake()->createWithContent('port.txt', 'It is 8080.'),
         );
 
-        $secondReply = $inboxes->send($inbox->id, 'Or the next one.', $reply->id);
+        $secondReply = $inboxes->send($inbox->id, 'Or the next one.', new Some($reply->id));
         $writer = $this->app->make(MessageTextWriter::class);
 
         DB::enableQueryLog();

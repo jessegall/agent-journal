@@ -77,7 +77,7 @@ final class ReserveImportDestinationTest extends EngineTestCase
         $project = $this->project();
         $fill = $this->dispatch(new ReserveImportDestinationCommand($project->id));
 
-        $this->domain(ProjectsApi::class)->failImport($project->id, $fill->id, self::REASON);
+        $this->domain(ProjectsApi::class)->failImport($project->id, $fill->id, new Some(self::REASON));
 
         $this->prepareVolumeOf($project, $fill);
 

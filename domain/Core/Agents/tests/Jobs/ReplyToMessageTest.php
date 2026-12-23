@@ -138,7 +138,8 @@ final class ReplyToMessageTest extends AgentContainerTestCase
         Queue::fake();
 
         $question = $this->asActor($this->agent, static fn () => $inboxes->send($sharedId, 'Which fruit?'));
-        $answer = $this->asActor($other, static fn () => $inboxes->send($sharedId, 'An apple.', $question->id));
+        $questionId = new Some($question->id);
+        $answer = $this->asActor($other, static fn () => $inboxes->send($sharedId, 'An apple.', $questionId));
         $job = Queue::pushed(ReplyToMessage::class)->last();
 
         Queue::swap($queue);

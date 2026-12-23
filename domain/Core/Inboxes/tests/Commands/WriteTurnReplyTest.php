@@ -98,7 +98,8 @@ final class WriteTurnReplyTest extends EngineTestCase
 
         $request = $this->messageOf($other->id, $requestIds[0]);
 
-        $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($other->id, 'Later.', $request->id));
+        $replyTo = new Some($request->id);
+        $this->asActor($agent, fn () => $this->domain(InboxesApi::class)->send($other->id, 'Later.', $replyTo));
 
         $this->travel(1)->minutes();
 

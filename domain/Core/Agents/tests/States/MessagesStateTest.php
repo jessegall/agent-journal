@@ -10,6 +10,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Options\None;
+use App\Engine\Options\Some;
 use App\Engine\States\Models\ActorFrame;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
@@ -139,12 +140,13 @@ final class MessagesStateTest extends EngineTestCase
 
         $fellowReplyId = $this->asActor(
             $fellow,
-            fn (): string => $this->inboxes()->send($inboxId, self::SECOND_TEXT, $questionId)->id,
+            fn (): string => $this->inboxes()->send($inboxId, self::SECOND_TEXT, new Some($questionId))->id,
         );
 
         $this->assertReplyQueued($this->agent, $fellowReplyId);
 
-        $this->asActor($this->agent, fn () => $this->inboxes()->send($inboxId, self::TEXT, $fellowReplyId));
+        $replyTo = new Some($fellowReplyId);
+        $this->asActor($this->agent, fn () => $this->inboxes()->send($inboxId, self::TEXT, $replyTo));
 
         Queue::assertPushed(ReplyToMessage::class, 2);
     }
@@ -159,7 +161,8 @@ final class MessagesStateTest extends EngineTestCase
 
         Queue::assertPushed(ReplyToMessage::class, 2);
 
-        $this->asActor($fellow, fn () => $this->inboxes()->send($this->inboxId, self::SECOND_TEXT, $questionId));
+        $replyTo = new Some($questionId);
+        $this->asActor($fellow, fn () => $this->inboxes()->send($this->inboxId, self::SECOND_TEXT, $replyTo));
 
         Queue::assertPushed(ReplyToMessage::class, 2);
     }
@@ -175,8 +178,10 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertReplyQueued($this->agent, $messageId);
         $this->assertReplyQueued($fellow, $messageId);
 
+        $replyTo = new Some($messageId);
+
         foreach ([$this->agent, $fellow] as $agent) {
-            $this->asActor($agent, fn () => $this->inboxes()->send($this->inboxId, self::SECOND_TEXT, $messageId));
+            $this->asActor($agent, fn () => $this->inboxes()->send($this->inboxId, self::SECOND_TEXT, $replyTo));
         }
 
         Queue::assertPushed(ReplyToMessage::class, 2);
@@ -240,7 +245,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $answerId = $this->asActor(
             $this->agent,
-            fn (): string => $this->inboxes()->send($inboxId, 'Navy.', $request->id)->id,
+            fn (): string => $this->inboxes()->send($inboxId, 'Navy.', new Some($request->id))->id,
         );
 
         $this->assertReplyQueued($fellow, $answerId);
@@ -626,7 +631,7 @@ final class MessagesStateTest extends EngineTestCase
 
         Queue::fake();
 
-        $question = $inboxes->send($inbox->id, self::QUESTION, $replied->id);
+        $question = $inboxes->send($inbox->id, self::QUESTION, new Some($replied->id));
         $prompt = self::presented($inbox->id, $question->id, $quoted);
 
         $this->app->instance(DriverLauncher::class, $this->driverShowing(self::REPLY_RECORDING, $recorded, $prompt));

@@ -13,6 +13,7 @@ use App\Engine\Actors\Exceptions\UserRefused;
 use App\Engine\Actors\Models\Actor;
 use App\Models\User;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Facades\Hash;
 use Override;
 use Tests\Support\Attributes\CommandTest;
@@ -99,7 +100,9 @@ final class AddUserCommandTest extends EngineTestCase
 
         $this->as($this->owner, new DeleteUserCommand($user->id));
 
-        $this->assertContains($this->owner->id, $inboxes->memberActorIds($own));
+        $inbox = $inboxes->findMany(InboxFilters::all()->withMembers()->only($own))[$own];
+
+        $this->assertContains($this->owner->id, $inbox->memberActorIds());
     }
 
     private function add(string $email): User

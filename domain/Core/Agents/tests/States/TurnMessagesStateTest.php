@@ -99,7 +99,8 @@ final class TurnMessagesStateTest extends EngineTestCase
 
         $first = $this->listen(HookType::StopRequested);
 
-        $this->asActor($this->agent, fn () => $this->inboxes()->send($this->inboxId, 'The blue one.', $messageId));
+        $replyTo = new Some($messageId);
+        $this->asActor($this->agent, fn () => $this->inboxes()->send($this->inboxId, 'The blue one.', $replyTo));
 
         $second = $this->listen(HookType::StopRequested);
 

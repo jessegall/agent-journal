@@ -17,6 +17,7 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -46,10 +47,12 @@ final class StartChatToolTest extends EngineTestCase
         $started = Agent::query()->where('actor_id', '!=', $agent->actorId())->sole();
         $inboxes = $this->domain(InboxesApi::class);
         $message = $inboxes->findMessages(MessageFilters::acrossInboxes()->last(5))->values()->firstOrFail();
+        $filters = InboxFilters::all()->withMembers()->only($message->inboxId);
+        $chat = $inboxes->findMany($filters)[$message->inboxId];
 
         $this->assertEqualsCanonicalizing(
             [$user->actorId(), $started->actor_id],
-            $inboxes->memberActorIds($message->inboxId),
+            $chat->memberActorIds(),
         );
         $this->assertSame(self::CHAT['message'], $message->body);
         $this->assertSame($agent->actorId(), $message->actorId);
