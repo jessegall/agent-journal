@@ -6,12 +6,15 @@ namespace Domain\TestExtension\Http\Pages;
 
 use App\Engine\Domains\Contracts\ListSource;
 use App\Engine\Domains\ListQuery;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationFormData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageActionSetData;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
 use App\Http\Screens\Attributes\Route;
@@ -21,7 +24,7 @@ use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Every note, the newest first. Our list page draws it, so it has no Vue file.
+ * Every note, the newest first. The list page of the journal draws it, with one small Vue file of the package above it.
  *
  * @extends ListPageLayout<Note>
  */
@@ -68,6 +71,12 @@ final class NotesIndexPage extends ListPageLayout
                 __('test_extension.create'),
             ),
         ];
+    }
+
+    #[Override]
+    protected function topComponent(): Option
+    {
+        return Some::create(PageComponentData::ofPage(self::class, 'components/NewestNote'));
     }
 
     #[Override]

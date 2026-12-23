@@ -31,11 +31,13 @@ final class NotesIndexPageTest extends EngineTestCase
             ->component('list/Index')
             ->where('frame.title', 'Notes')
             ->where('frame.forms.0.dialog.key', DialogReferenceData::to(CreateNoteCommand::class)->key)
+            ->where('frame.topComponent.owner', 'TestExtension')
+            ->where('frame.topComponent.path', 'components/NewestNote')
             ->has('results.items', 1)
             ->where('results.items.0.label', 'Buy milk'));
     }
 
-    public function test_the_words_of_the_package_stand_in_place_of_ours(): void
+    public function test_the_words_of_the_package_replace_those_of_the_journal(): void
     {
         $this->assertSame('Conversations', __('chat.navigation.label.chats'));
         $this->assertSame('Notes', __('test_extension.navigation.label'));

@@ -1,10 +1,12 @@
 import { defineAsyncComponent, type Component } from "vue";
 import type { PageComponentData } from "@/generated/types/core";
+import { domainOwnerOf } from "@shared/domainOwner";
 import { translate } from "@shared/translate";
 
 type ComponentModule = { default: Component };
 
-// The components a page object may name: core's under resources/js, a domain's under its own resources/js.
+// The components a page object may name: core's under resources/js, a domain's or a package's under
+// its own resources/js.
 const coreComponents = import.meta.glob<ComponentModule>([
     "../pages/**/*.vue",
     "../*/pages/**/*.vue",
@@ -17,7 +19,15 @@ const domainComponents = import.meta.glob<ComponentModule>([
     "../../../domain/Core/*/resources/js/pages/**/*.vue",
     "../../../domain/Core/*/resources/js/components/**/*.vue",
     "../../../domain/Core/*/resources/js/exports/**/*.vue",
+    "../../../vendor/*/*/resources/js/pages/**/*.vue",
+    "../../../vendor/*/*/resources/js/components/**/*.vue",
+    "../../../vendor/*/*/resources/js/exports/**/*.vue",
 ]);
+
+// Each component by its owner, none for core, and its path from the owner's resources/js folder.
+const components = new Map(
+    Object.entries({ ...coreComponents, ...domainComponents }).map(([file, load]) => [nameOf(file), load]),
+);
 
 // Each named component is made once, so a page that names the same one again after a reload keeps it mounted.
 const madeComponents = new Map<string, Component>();
@@ -31,14 +41,20 @@ export class MissingPageComponent extends Error {
 
 /** The component a page object names, by its owner and its path from the owner's resources/js folder. */
 export function pageComponent(named: PageComponentData): Component {
-    const path =
-        named.owner === null ? `../${named.path}.vue` : `../../../domain/${named.owner}/resources/js/${named.path}.vue`;
-    const load = (named.owner === null ? coreComponents : domainComponents)[path];
+    const name = `${named.owner ?? ""}/${named.path}`;
+    const load = components.get(name);
 
-    if (load === undefined) throw MissingPageComponent.at(path);
+    if (load === undefined) throw MissingPageComponent.at(name);
 
-    const made = madeComponents.get(path) ?? defineAsyncComponent(load);
-    madeComponents.set(path, made);
+    const made = madeComponents.get(name) ?? defineAsyncComponent(load);
+    madeComponents.set(name, made);
 
     return made;
+}
+
+/** The owner and the path of a component's file, as a page object names them. */
+function nameOf(file: string): string {
+    const path = file.replace(/^(?:.*\/resources\/js|\.\.)\//, "").replace(/\.vue$/, "");
+
+    return `${domainOwnerOf(file)}/${path}`;
 }
