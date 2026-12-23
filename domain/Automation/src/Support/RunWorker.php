@@ -53,7 +53,7 @@ final readonly class RunWorker
         $action = $this->actions->actionOf($automation->action->key);
         $execution = Execution::ofRun($automation, $run);
 
-        if (! $this->places->mayWrite($maker, $execution->place)) {
+        if (! $this->places->mayWrite($maker, $execution->home)) {
             throw AutomationRefused::makerMayNotWrite($maker->name());
         }
 
@@ -92,7 +92,7 @@ final readonly class RunWorker
         }
 
         $live = $origin->get();
-        $subject = $execution->place->toText();
+        $subject = $execution->home->toText();
         $actorId = $action->actorId($execution->action);
 
         if ($live->actorId !== $actorId || $live->subject !== $subject || $this->runs->active($live)->isEmpty()) {

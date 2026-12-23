@@ -47,10 +47,11 @@ final class PerformAutomationRunTest extends EngineTestCase
         $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
 
         $this->assertRaisedTimes(AutomationRunEnded::class, 1);
+
         $this->assertRaised(
             AutomationRunEnded::class,
             static fn (AutomationRunEnded $event): bool => $event->runId === $run->id
-                && $event->status === RunStatus::Succeeded,
+                && $event->status->is(RunStatus::Succeeded),
         );
     }
 

@@ -14,7 +14,11 @@ use Tests\Fixtures\DockCards\Bookmark;
 /**
  * A domain whose records automations can stand in.
  */
-#[Registers(models: ['bookmark' => Bookmark::class], extensions: [DeskAccess::class, WriteNote::class, DeskCalledSource::class])]
+#[Registers(models: ['bookmark' => Bookmark::class], extensions: [
+    DeskAccess::class,
+    WriteNote::class,
+    DeskCalledSource::class,
+])]
 final readonly class DesksDomain implements Domain
 {
     #[Override]

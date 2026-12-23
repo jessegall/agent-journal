@@ -19,8 +19,8 @@ use Override;
 /** Turns an automation in the verified home on or off. */
 #[Name('automations_switch')]
 #[UseWords('automation.mcp.tools.switch.done')]
-#[Description('automation.mcp.tools.switch.description')]
 #[Policy(Automation::class, Authorize::Update)]
+#[Description('automation.mcp.tools.switch.description')]
 final class SwitchAutomationTool extends AutomationCommandTool
 {
     protected string $command = SwitchAutomationCommand::class;

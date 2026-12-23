@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import TextLink from "@components/text/TextLink.vue";
-import type { AutomationRunRowData } from "@generated/types/automation";
+import type { AutomationRunItemData } from "@generated/types/automation";
 import { dayTime } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
@@ -15,7 +15,7 @@ import { useNow } from "@shared/useNow";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    run: AutomationRunRowData;
+    run: AutomationRunItemData;
 }>();
 
 // ----------[ Composables ]----------

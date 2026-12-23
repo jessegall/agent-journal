@@ -14,7 +14,7 @@ use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainComman
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\LinksReceipts;
 use Domain\Automation\Data\AutomationHistoryData;
-use Domain\Automation\Data\AutomationRunRowData;
+use Domain\Automation\Data\AutomationRunItemData;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
@@ -49,7 +49,7 @@ final readonly class AutomationHistoryReader
         }
 
         $actions = $this->actions->all();
-        $rows = [];
+        $items = [];
 
         foreach ($automation->runs()->latest('id')->get() as $run) {
             if (! $run->reachIsReadableBy($viewer, $this->places)) {
@@ -60,18 +60,15 @@ final readonly class AutomationHistoryReader
             $action = Option::fromArraysValue($actions, $actionKey);
             $isTriable = $canChange && $automation->canTryAgain($run);
 
-            $rows[] = AutomationRunRowData::ofRun(
-                $run,
-                self::outcomeOf($run, $action),
-                self::addressOf($automation, $run, $action),
-                Option::when($isTriable, static fn (): PageActionData => self::tryAgain($run)),
-            );
+            $outcome = self::outcomeOf($run, $action);
+            $address = self::addressOf($automation, $run, $action);
+            $tryAgain = Option::when($isTriable, static fn (): PageActionData => self::tryAgain($run));
+            $items[] = AutomationRunItemData::ofRun($run, $outcome, $address, $tryAgain);
         }
 
-        return new AutomationHistoryData(
-            $rows,
-            Option::when($canChange, static fn (): PageActionData => self::runNow($automation)),
-        );
+        $runNow = Option::when($canChange, static fn (): PageActionData => self::runNow($automation));
+
+        return AutomationHistoryData::from(['runs' => $items, 'runNow' => $runNow]);
     }
 
     /**
@@ -81,7 +78,7 @@ final readonly class AutomationHistoryReader
      * @param  Option<Action>  $action
      * @return string
      */
-    private static function outcomeOf(AutomationRun $run, Option $action): string
+    private static function outcomeOf(AutomationRun $run, Option $action = new None()): string
     {
         return match ($run->status) {
             RunStatus::Succeeded => $action
@@ -100,15 +97,15 @@ final readonly class AutomationHistoryReader
      * @param  Option<Action>  $action
      * @return Option<string>
      */
-    private static function addressOf(Automation $automation, AutomationRun $run, Option $action): Option
+    private static function addressOf(Automation $automation, AutomationRun $run, Option $action = new None()): Option
     {
-        $place = $automation->placeReference();
+        $home = $automation->homeReference();
 
         foreach ($action as $provider) {
             if ($provider instanceof LinksReceipts) {
                 return $run->receipt
                     ->map(RecordReference::fromText(...))
-                    ->flatMap($provider->receiptAddress(?, $place));
+                    ->flatMap($provider->receiptAddress(?, $home));
             }
         }
 

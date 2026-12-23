@@ -12,7 +12,7 @@ readonly namesRecipient: boolean,
 readonly assigneeField: string | null,
 };
 export type AutomationHistoryData = {
-readonly runs: AutomationRunRowData[],
+readonly runs: AutomationRunItemData[],
 readonly runNow: PageActionData | null,
 };
 export type AutomationListFilter = 'all' | 'on' | 'off' | 'done' | 'needs_you';
@@ -36,6 +36,18 @@ readonly editedVersion: number,
 readonly historyVersion: number,
 readonly runs: AutomationRunResource[] | null,
 };
+export type AutomationRunItemData = {
+readonly id: string,
+readonly at: string,
+readonly until: string | null,
+readonly startedAt: string | null,
+readonly cause: string,
+readonly outcome: string,
+readonly hasFailed: boolean,
+readonly reason: string | null,
+readonly href: string | null,
+readonly tryAgain: PageActionData | null,
+};
 export type AutomationRunResource = {
 readonly id: string,
 readonly automationId: string,
@@ -53,18 +65,6 @@ readonly scheduledUntil: string | null,
 readonly cause: RunCause,
 readonly actionKey: string | null,
 readonly automation: AutomationResource | null,
-};
-export type AutomationRunRowData = {
-readonly id: string,
-readonly at: string,
-readonly until: string | null,
-readonly startedAt: string | null,
-readonly cause: string,
-readonly outcome: string,
-readonly hasFailed: boolean,
-readonly reason: string | null,
-readonly href: string | null,
-readonly tryAgain: PageActionData | null,
 };
 export type AutomationShowPage = {
 automationReader: Record<string, any>,
@@ -127,7 +127,7 @@ export type Execution = {
 readonly runId: string,
 readonly title: string,
 readonly makerId: string,
-readonly place: undefined,
+readonly home: undefined,
 readonly action: ActionData,
 };
 export type FailureData = {

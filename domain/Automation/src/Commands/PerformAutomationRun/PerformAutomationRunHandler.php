@@ -56,19 +56,23 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
 
         if (! $automation->stillAsksFor($run) || ! $callerHasAccess || ! $this->reaches($automation, $run)) {
             $automation->cancel($run);
-            $this->history->prune($automation);
+
+            $automation->keepNewestRuns($this->history->kept());
 
             return $run;
         }
 
         $allowed = $this->isAllowed($automation);
-        $needsDecision = $automation->decision === ReachDecision::None && $this->access->needsDecision($automation);
+        $needsDecision = $this->needsDecision($automation);
 
         if (! $allowed || $needsDecision) {
             $failure = FailureData::because(__('automation.refused.unavailable_reach'));
+
             $automation->lostReach($needsDecision);
+
             $automation->fail($run, $failure);
-            $this->history->prune($automation);
+
+            $automation->keepNewestRuns($this->history->kept());
 
             return $run;
         }
@@ -83,10 +87,22 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
 
         foreach ($work as $outcome) {
             $automation->complete($run, $outcome);
-            $this->history->prune($automation);
+
+            $automation->keepNewestRuns($this->history->kept());
         }
 
         return $run;
+    }
+
+    /**
+     * Whether the current reach needs a decision the automation has never had.
+     *
+     * @param  Automation  $automation
+     * @return bool
+     */
+    private function needsDecision(Automation $automation): bool
+    {
+        return $automation->decision->is(ReachDecision::None) && $this->access->needsDecision($automation);
     }
 
     /** Whether the profile and any approval still let the automation do its work. */

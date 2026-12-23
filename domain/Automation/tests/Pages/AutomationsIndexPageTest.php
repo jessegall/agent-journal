@@ -34,13 +34,17 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $rule = $this->automationIn($first->id);
         $paused = $this->automationIn($second->id);
         $data = SwitchAutomationData::new(false, $paused->version);
+
         $this->dispatch(new SwitchAutomationCommand($paused->id, $data));
 
         $other = $this->newActor();
         $hidden = $inboxes->create('Private chat', $other);
+
         $this->asActor($other, fn (): AutomationResource => $this->automationIn($hidden->id));
+
         $this->asActor($other, function () use ($first, $inboxes, $other): void {
             $inboxes->addMember($first->id, $other->actorId());
+
             $this->automationIn($first->id);
         });
 
@@ -53,7 +57,12 @@ final class AutomationsIndexPageTest extends EngineTestCase
             ->has('filters.groups.0.choices', 3)
             ->has('filters.groups.2.choices', 3));
 
-        $query = http_build_query(['chat' => $rule->place, 'state' => 'on', 'maker' => $viewer->actorId()]);
+        $query = http_build_query([
+            'chat' => $rule->place,
+            'state' => 'on',
+            'maker' => $viewer->actorId(),
+        ]);
+
         $this->get("/automations?{$query}")->assertInertia(static fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.key', $rule->id)
@@ -71,16 +80,26 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $home = $inboxes->create('First home', $viewer);
         $destination = $inboxes->create('First destination', $viewer);
-        $completed = new EventTriggerData('tasks.completed');
-        $this->automationIn($home->id, ['text' => 'Summary', 'to' => $destination->id], $completed);
+        $completed = EventTriggerData::from(['key' => 'tasks.completed']);
+
+        $this->automationIn($home->id, [
+            'text' => 'Summary',
+            'to' => $destination->id,
+        ], $completed);
+
         $this->get('/automations')->assertOk();
+
         $one = $this->queriesForIndex(1);
 
         for ($number = 1; $number <= 9; $number++) {
             $more = $inboxes->create("Home {$number}", $viewer);
             $destination = $inboxes->create("Destination {$number}", $viewer);
-            $answered = new EventTriggerData('questions.answered');
-            $this->automationIn($more->id, ['text' => 'Summary', 'to' => $destination->id], $answered);
+            $answered = EventTriggerData::from(['key' => 'questions.answered']);
+
+            $this->automationIn($more->id, [
+                'text' => 'Summary',
+                'to' => $destination->id,
+            ], $answered);
         }
 
         $this->assertGreaterThan(0, $one);
@@ -99,8 +118,14 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $home = $inboxes->create('Release', [$maker, $viewer]);
         $destination = $inboxes->create('Private', $maker);
         $visible = $this->automationIn($home->id);
-        $private = $this->automationIn($home->id, ['text' => 'Private delivery', 'to' => $destination->id]);
+
+        $private = $this->automationIn($home->id, [
+            'text' => 'Private delivery',
+            'to' => $destination->id,
+        ]);
+
         $this->actingAs($viewer);
+
         $this->current()->actAs($viewer);
 
         $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
@@ -119,6 +144,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
     private function queriesForIndex(int $total): int
     {
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         try {
@@ -135,7 +161,9 @@ final class AutomationsIndexPageTest extends EngineTestCase
     /**
      * An automation made by the acting user.
      *
+     * @param  string  $chat
      * @param  array{text: string, to?: string}  $input
+     * @param  TriggerData  $trigger
      */
     private function automationIn(
         string $chat,
@@ -143,7 +171,12 @@ final class AutomationsIndexPageTest extends EngineTestCase
         TriggerData $trigger = new SaidTriggerData('Ready'),
     ): AutomationResource {
         $place = RecordReference::to(Inbox::class, $chat);
-        $action = new ChosenActionData('chat.send_message', $input);
+
+        $action = ChosenActionData::from([
+            'key' => 'chat.send_message',
+            'input' => $input,
+        ]);
+
         $data = CreateAutomationData::new('Release watch', $place->toText(), $trigger, $action);
 
         return $this->dispatch(new CreateAutomationCommand($data));

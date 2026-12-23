@@ -11,8 +11,8 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\Contracts\Action;
+use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\ConfiguresAction;
-use Domain\Automation\Contracts\ActsInPlace;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -33,13 +33,17 @@ final readonly class ActionRegistry
     {
         $action = $this->actionOf($choice->key);
 
-        if (array_key_exists('to', $choice->input) && ! $action instanceof ActsInPlace) {
+        if (array_key_exists('to', $choice->input) && ! $action instanceof ActsInHome) {
             throw AutomationRefused::unavailableReach();
         }
 
         if ($action instanceof ConfiguresAction) {
             $input = $action->choose($actor, $place, $choice->input);
-            $choice = new ChosenActionData($choice->key, $input);
+
+            $choice = ChosenActionData::from([
+                'key' => $choice->key,
+                'input' => $input,
+            ]);
         } else {
             $action->assertTakes($choice->input);
         }
@@ -58,6 +62,7 @@ final readonly class ActionRegistry
     /**
      * The action with the key, when its domain supplies it.
      *
+     * @param  string  $key
      * @return Option<Action>
      */
     public function available(string $key): Option

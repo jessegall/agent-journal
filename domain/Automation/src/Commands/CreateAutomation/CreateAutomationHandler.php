@@ -10,8 +10,8 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\TriggerRegistry;
 use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\TriggerRegistry;
 
 #[Handles(CreateAutomationCommand::class)]
 final readonly class CreateAutomationHandler extends CommandHandler
@@ -29,6 +29,7 @@ final readonly class CreateAutomationHandler extends CommandHandler
     {
         $data = $command->data;
         $place = RecordReference::fromText($data->place);
+
         $this->triggers->assertFits($data->trigger, $actor, $place);
 
         $action = $this->actions->chosenBy($actor, $data->action, $place);

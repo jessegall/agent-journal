@@ -9,8 +9,8 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
-use Domain\Automation\Support\TriggerRegistry;
 use Domain\Automation\Support\AutomationAccess;
+use Domain\Automation\Support\TriggerRegistry;
 
 #[Handles(UpdateAutomationCommand::class)]
 final readonly class UpdateAutomationHandler extends CommandHandler
@@ -27,7 +27,8 @@ final readonly class UpdateAutomationHandler extends CommandHandler
     public function handle(UpdateAutomationCommand $command, Automation $automation, Actor $actor): Automation
     {
         $data = $command->data;
-        $place = $automation->placeReference();
+        $place = $automation->homeReference();
+
         $this->triggers->assertFits($data->trigger, $actor, $place);
 
         $action = $this->actions->chosenBy($actor, $data->action, $place);

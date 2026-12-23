@@ -82,10 +82,7 @@ use Override;
         RunAutomationTool::class,
         DeleteAutomationTool::class,
     ],
-    pages: [
-        AutomationsIndexPage::class,
-        AutomationShowPage::class,
-    ],
+    pages: [AutomationsIndexPage::class, AutomationShowPage::class],
     extensions: [
         AutomationCommandGuard::class,
         LookForSaidWords::class,

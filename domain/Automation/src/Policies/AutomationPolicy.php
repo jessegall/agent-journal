@@ -32,7 +32,7 @@ final readonly class AutomationPolicy
      */
     public function view(Actor $actor, Automation $automation): bool
     {
-        return $this->places->mayRead($actor, $automation->placeReference());
+        return $this->places->mayRead($actor, $automation->homeReference());
     }
 
     /**
@@ -40,7 +40,7 @@ final readonly class AutomationPolicy
      */
     public function update(Actor $actor, Automation $automation): bool
     {
-        return $this->places->mayWrite($actor, $automation->placeReference());
+        return $this->places->mayWrite($actor, $automation->homeReference());
     }
 
     /**

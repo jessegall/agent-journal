@@ -243,15 +243,17 @@ final class ChatTasksPageTest extends EngineTestCase
         $this->assertSame([TaskStatus::Started->value => 0, TaskStatus::Open->value => 2], $first['olderCounts']);
 
         $renamed = array_last($openIds);
-        $this->dispatch(new UpdateTaskCommand($renamed, UpdateTaskData::new(title: 'Renamed')));
+        $change = UpdateTaskData::new(title: 'Renamed');
+        $this->dispatch(new UpdateTaskCommand($renamed, $change));
 
-        $read = $this->listRead($chatId, [TaskStatus::Open->value => 2]);
+        $pages = [TaskStatus::Open->value => 2];
+        $read = $this->listRead($chatId, $pages);
 
         $this->assertSame([$startedId, ...$openIds], array_column($read['items'], 'key'));
         $this->assertSame('Renamed', array_last($read['items'])['label']);
         $this->assertSame([TaskStatus::Started->value => 0, TaskStatus::Open->value => 0], $read['olderCounts']);
 
-        $older = $this->listRead($chatId, [TaskStatus::Open->value => 2], $first['items']);
+        $older = $this->listRead($chatId, $pages, $first['items']);
 
         $this->assertSame([$startedId, ...$openIds], $older['keys']);
         $this->assertSame(array_slice($openIds, 10), array_column($older['items'], 'key'));
@@ -359,10 +361,10 @@ final class ChatTasksPageTest extends EngineTestCase
         foreach (range(1, 2 * $count) as $offset) {
             $task = RecordReference::to(Task::class, (string) Str::ulid());
             $status = $offset % 2 === 0 ? TaskStatus::Open : TaskStatus::Completed;
-            $row = ['actor_id' => $actorId, 'created_at' => now(), 'updated_at' => now()];
+            $metadata = ['actor_id' => $actorId, 'created_at' => now(), 'updated_at' => now()];
 
             $tasks[] = [
-                ...$row,
+                ...$metadata,
                 'id' => $task->id,
                 'number' => $from + $offset,
                 'title' => 'Many',
@@ -370,7 +372,7 @@ final class ChatTasksPageTest extends EngineTestCase
             ];
 
             $links[] = [
-                ...$row,
+                ...$metadata,
                 'id' => (string) Str::ulid(),
                 'source_type' => $chat->type,
                 'source_id' => $chat->id,

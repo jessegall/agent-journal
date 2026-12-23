@@ -7,21 +7,23 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Domains\ChronologicalPosition;
 use Domain\Chat\Models\ChatMark;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The place of a docked card in the chat itself: the entry it is shown at, and where that stands among the others.
+ * The chat entry of a docked card and its position among the other entries.
  */
 #[TypeScript]
-final class DockItemPlaceData extends JournalData
+final class DockItemPositionData extends JournalData
 {
     public function __construct(
+        #[Ulid]
         public readonly string $entryId,
         public readonly string $position,
     ) {}
 
     /**
-     * The place the mark of the card's record has.
+     * The position of the card's record mark.
      */
     public static function ofMark(ChatMark $mark): self
     {

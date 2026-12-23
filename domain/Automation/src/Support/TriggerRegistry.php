@@ -16,8 +16,8 @@ use Domain\Automation\Attributes\TriggeredOn;
 use Domain\Automation\Contracts\Trigger;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Exceptions\RegistrationConflict;
-use Illuminate\Validation\ValidationException;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Validation\ValidationException;
 
 /** The event triggers supplied by enabled domains. */
 final readonly class TriggerRegistry
@@ -64,6 +64,7 @@ final readonly class TriggerRegistry
 
             foreach ($condition->subject as $text) {
                 $subject = RecordReference::findInText($text);
+
                 $reaches = $this->places->mayRead($actor, $place)
                     && $subject->filter(static fn (RecordReference $one): bool => $provider->reaches($place, $one))
                         ->isDefined();

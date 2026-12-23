@@ -8,6 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Carbon\CarbonImmutable;
+use Spatie\LaravelData\Attributes\MapOutputName;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -22,7 +23,7 @@ final class SubagentActivityData extends JournalData
      * @param  string  $words
      * @param  bool  $isRawCommand  whether the words are the command itself, as the agent wrote none for it
      * @param  list<string>  $names  the files of a line that stands for several
-     * @param  bool  $opensToCall  whether it opens to the whole command, or to what the tool was given and answered
+     * @param  bool  $canOpenCall  whether the full tool call can be opened
      * @param  Option<string>  $failure  the word for how it went wrong; none for what went well or still runs
      * @param  CarbonImmutable  $startedAt
      * @param  Option<string>  $finishedAt
@@ -33,7 +34,8 @@ final class SubagentActivityData extends JournalData
         public readonly string $words,
         public readonly bool $isRawCommand,
         public readonly array $names,
-        public readonly bool $opensToCall,
+        #[MapOutputName('opensToCall')]
+        public readonly bool $canOpenCall,
         public readonly Option $failure,
         public readonly CarbonImmutable $startedAt,
         public readonly Option $finishedAt,

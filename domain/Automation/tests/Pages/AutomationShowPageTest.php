@@ -35,6 +35,7 @@ final class AutomationShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create('Release', $viewer);
         $automation = $this->automationIn($chat->id);
         $url = route('automations.show', $automation->id);
+
         $page = $this->get($url)->assertInertia(static fn (AssertableInertia $page) => $page
             ->where('selectedKey', $automation->id)
             ->where('automationReader.automation.id', $automation->id)
@@ -42,11 +43,15 @@ final class AutomationShowPageTest extends EngineTestCase
             ->has('automationReader.choices.actions'));
 
         $history = $this->getJson(route('automations.history', $automation->id))->assertOk();
+
         $this->from($url)->post($history->json('runNow.href'))->assertRedirect($url);
+
         $this->getJson(route('automations.history', $automation->id))->assertJsonCount(1, 'runs');
 
         $delete = $page->inertiaProps('automationReader.automation.delete.href');
+
         $this->from($url)->post($delete)->assertRedirect(route('automations.index'));
+
         $this->assertDatabaseMissing('automations', ['id' => $automation->id]);
     }
 
@@ -55,6 +60,7 @@ final class AutomationShowPageTest extends EngineTestCase
         $maker = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create('Private', $maker);
         $automation = $this->automationIn($chat->id);
+
         $this->actor();
         $this->withExceptionHandling();
 
@@ -68,12 +74,17 @@ final class AutomationShowPageTest extends EngineTestCase
         $chat = $this->domain(InboxesApi::class)->create('Release', $viewer);
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
         $place = RecordReference::to(Inbox::class, $chat->id);
-        $trigger = new EventTriggerData('tasks.completed');
-        $action = new ChosenActionData('tasks.create', [
-            'title' => 'Check the release',
-            'holder' => $viewer->actorId(),
-            'project' => $project->id,
+        $trigger = EventTriggerData::from(['key' => 'tasks.completed']);
+
+        $action = ChosenActionData::from([
+            'key' => 'tasks.create',
+            'input' => [
+                'title' => 'Check the release',
+                'holder' => $viewer->actorId(),
+                'project' => $project->id,
+            ],
         ]);
+
         $data = CreateAutomationData::new('Release watch', $place->toText(), $trigger, $action);
         $rule = $this->dispatch(new CreateAutomationCommand($data));
 
@@ -90,14 +101,25 @@ final class AutomationShowPageTest extends EngineTestCase
         $viewer = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create('Release', $viewer);
         $rule = $this->automationIn($chat->id);
-        $url = route('automations.show', ['automation' => $rule->id, 'state' => 'on']);
+
+        $url = route('automations.show', [
+            'automation' => $rule->id,
+            'state' => 'on',
+        ]);
+
         $page = $this->get($url)->assertOk();
         $update = $page->inertiaProps('automationReader.automation.updateHref');
 
         $this->from($url)->post($update, [
             'title' => 'Shipping watch',
-            'trigger' => ['type' => 'said', 'phrase' => 'Ship'],
-            'action' => ['key' => 'chat.send_message', 'input' => ['text' => 'Shipped']],
+            'trigger' => [
+                'type' => 'said',
+                'phrase' => 'Ship',
+            ],
+            'action' => [
+                'key' => 'chat.send_message',
+                'input' => ['text' => 'Shipped'],
+            ],
             'version' => $rule->version,
         ])->assertRedirect($url)->assertSessionHasNoErrors();
 
@@ -114,21 +136,29 @@ final class AutomationShowPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $home = $inboxes->create('Release', [$viewer, $agent]);
         $destination = $inboxes->create('Office', [$viewer, $agent]);
+
         $this->workInRun($agent, $home->id);
 
-        foreach (['approve' => ReachDecision::Approved, 'decline' => ReachDecision::Declined] as $answer => $decision) {
+        foreach ([
+            'approve' => ReachDecision::Approved,
+            'decline' => ReachDecision::Declined,
+        ] as $answer => $decision) {
             $rule = $this->asActor(
                 $agent,
                 fn (): AutomationResource => $this->automationIn($home->id, $destination->id),
             );
+
             $url = route('automations.show', $rule->id);
+
             $pending = $this->get($url)->assertInertia(static fn (AssertableInertia $page) => $page
                 ->where('automationReader.automation.status', AutomationStatus::NeedsYou->label())
                 ->has('automationReader.automation.approve.href')
                 ->has('automationReader.automation.decline.href'));
 
             $address = $pending->inertiaProps("automationReader.automation.{$answer}.href");
+
             $this->from($url)->post($address)->assertRedirect($url);
+
             $this->assertSame($decision, Automation::query()->findOrFail($rule->id)->decision);
         }
     }
@@ -139,8 +169,17 @@ final class AutomationShowPageTest extends EngineTestCase
     private function automationIn(string $chat, string $destination = ''): AutomationResource
     {
         $place = RecordReference::to(Inbox::class, $chat);
-        $input = $destination === '' ? ['text' => 'Summary'] : ['text' => 'Summary', 'to' => $destination];
-        $action = new ChosenActionData('chat.send_message', $input);
+
+        $input = $destination === '' ? ['text' => 'Summary'] : [
+            'text' => 'Summary',
+            'to' => $destination,
+        ];
+
+        $action = ChosenActionData::from([
+            'key' => 'chat.send_message',
+            'input' => $input,
+        ]);
+
         $data = CreateAutomationData::new('Release watch', $place->toText(), SaidTriggerData::word('Ready'), $action);
 
         return $this->dispatch(new CreateAutomationCommand($data));

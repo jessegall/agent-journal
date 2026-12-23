@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
@@ -46,19 +47,19 @@ final readonly class SubagentActivityReader
      */
     public function linesOf(array $calls): array
     {
-        $rows = [];
+        $groups = [];
 
         foreach ($calls as $call) {
-            $last = array_key_last($rows);
+            $last = array_key_last($groups);
 
-            if ($last !== null && self::belongTogether($rows[$last][0], $call)) {
-                $rows[$last][] = $call;
+            if ($last !== null && self::canGroup($groups[$last][0], $call)) {
+                $groups[$last][] = $call;
             } else {
-                $rows[] = [$call];
+                $groups[] = [$call];
             }
         }
 
-        return array_map($this->lineOf(...), $rows);
+        return array_map($this->lineOf(...), $groups);
     }
 
     /**
@@ -80,10 +81,10 @@ final readonly class SubagentActivityReader
      * @param  Option<DriverRunToolCall>  $call
      * @return list<SubagentCallData>
      */
-    public function openedCallsOf(Option $call): array
+    public function openedCallsOf(Option $call = new None()): array
     {
         return $call
-            ->filterNot(self::isAboutFile(...))
+            ->filterNot(self::isFileCall(...))
             ->map(static fn (DriverRunToolCall $call): array => [self::openedCallOf($call)])
             ->getOrElse([]);
     }
@@ -95,12 +96,18 @@ final readonly class SubagentActivityReader
      * @param  Option<string>  $text  the last it wrote
      * @return SubagentNowData
      */
-    public function nowOf(DriverRunToolCall $newest, Option $text): SubagentNowData
+    public function nowOf(DriverRunToolCall $newest, Option $text = new None()): SubagentNowData
     {
         $status = SubagentStatus::Running;
-        $since = new Some($newest->request->createdAt->toIso8601String());
+        $runningSince = $newest->request->createdAt->toIso8601String();
 
-        return new SubagentNowData($status, $status->label(), new Some($this->pastWordsOf($newest)), $text, $since);
+        return SubagentNowData::from([
+            'status' => $status,
+            'label' => $status->label(),
+            'line' => $this->pastWordsOf($newest),
+            'text' => $text,
+            'runningSince' => $runningSince,
+        ]);
     }
 
     /**
@@ -113,23 +120,49 @@ final readonly class SubagentActivityReader
     {
         $newest = $calls[0];
         $request = $newest->request;
-        $names = self::isAboutFile($newest) ? array_values(array_unique(array_map(self::fileOf(...), $calls))) : [];
-        $words = $names === [] ? $this->wordsOfOne($newest) : self::wordsOfFiles($newest, $names);
+        $names = [];
+
+        if (self::isFileCall($newest)) {
+            $names = self::fileNamesOf($calls);
+        }
+
+        if ($names === []) {
+            $words = $this->wordsOfOne($newest);
+        } else {
+            $words = self::wordsOfFiles($newest, $names);
+        }
+
         $shortWords = Str::limit($words, self::WORDS_LIMIT, '…');
         $isCommand = self::isCommand($newest);
-        $opensToCall = $isCommand || ($names === [] && $newest->hasInput());
+        $canOpenCall = $isCommand || ($names === [] && $newest->hasInput());
+        $groupNames = count($names) > 1 ? $names : [];
+        $startedAt = CarbonImmutable::parse($request->createdAt);
+        $finishedAt = $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String());
 
-        return new SubagentActivityData(
-            array_last($calls)->request->id,
-            self::iconOf($newest),
-            $shortWords,
-            $isCommand && $newest->purpose->isEmpty(),
-            count($names) > 1 ? $names : [],
-            $opensToCall,
-            self::failureOf($newest),
-            CarbonImmutable::parse($request->createdAt),
-            $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()),
-        );
+        return SubagentActivityData::from([
+            'key' => array_last($calls)->request->id,
+            'icon' => self::iconOf($newest),
+            'words' => $shortWords,
+            'isRawCommand' => $isCommand && $newest->purpose->isEmpty(),
+            'names' => $groupNames,
+            'canOpenCall' => $canOpenCall,
+            'failure' => self::failureOf($newest),
+            'startedAt' => $startedAt,
+            'finishedAt' => $finishedAt,
+        ]);
+    }
+
+    /**
+     * The distinct file names in the order of the calls.
+     *
+     * @param  non-empty-list<DriverRunToolCall>  $calls
+     * @return list<string>
+     */
+    private static function fileNamesOf(array $calls): array
+    {
+        $names = array_map(self::fileOf(...), $calls);
+
+        return array_values(array_unique($names));
     }
 
     /**
@@ -167,7 +200,7 @@ final readonly class SubagentActivityReader
      */
     public function pastWordsOf(DriverRunToolCall $call): string
     {
-        if (self::isAboutFile($call)) {
+        if (self::isFileCall($call)) {
             return self::wordsOfFiles($call, [self::fileOf($call)]);
         }
 
@@ -215,9 +248,9 @@ final readonly class SubagentActivityReader
     /**
      * Whether the two are the same work on files, and neither went wrong.
      */
-    private static function belongTogether(DriverRunToolCall $newer, DriverRunToolCall $older): bool
+    private static function canGroup(DriverRunToolCall $newer, DriverRunToolCall $older): bool
     {
-        $areFiles = self::isAboutFile($newer) && self::isAboutFile($older);
+        $areFiles = self::isFileCall($newer) && self::isFileCall($older);
         $areWell = self::failureOf($newer)->isEmpty() && self::failureOf($older)->isEmpty();
 
         return $areFiles && $areWell && self::isChange($newer) === self::isChange($older);
@@ -226,7 +259,7 @@ final readonly class SubagentActivityReader
     /**
      * Whether the call reads or changes one file it names.
      */
-    private static function isAboutFile(DriverRunToolCall $call): bool
+    private static function isFileCall(DriverRunToolCall $call): bool
     {
         return $call->hasDetail() && ($call->isAboutFile || self::isChange($call));
     }

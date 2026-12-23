@@ -17,11 +17,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class AutomationHistoryData extends JournalData
 {
     /**
-     * @param  list<AutomationRunRowData>  $runs
+     * @param  list<AutomationRunItemData>  $runs
      * @param  Option<PageActionData>  $runNow  none for who may not change the automation
      */
     public function __construct(
-        #[DataCollectionOf(AutomationRunRowData::class)]
+        #[DataCollectionOf(AutomationRunItemData::class)]
         public readonly array $runs,
         public readonly Option $runNow,
     ) {}

@@ -14,7 +14,7 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\AutomationContract;
-use Domain\Automation\Contracts\AutomationPlacePage;
+use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Chat\Data\ChatAutomationReaderData;
 use Domain\Chat\Http\Resolvers\ChatAutomationReader;
 use Domain\Chat\Policies\ChatPolicy;
@@ -29,7 +29,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 #[ForRecord(Inbox::class)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class ChatAutomationPage implements AutomationPlacePage
+final readonly class ChatAutomationPage implements AutomationHomePage
 {
     public function __construct(
         private ChatPolicy $policy,

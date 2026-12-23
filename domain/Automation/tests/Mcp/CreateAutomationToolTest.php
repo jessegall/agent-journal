@@ -32,7 +32,8 @@ final class CreateAutomationToolTest extends EngineTestCase
 
     public function test_a_reminder_uses_its_verified_chat_and_wakes_the_agent(): void
     {
-        [$agent, $home] = $this->workingPlace();
+        [$agent, $home] = $this->workingHome();
+
         Queue::fake([ReplyToMessage::class]);
 
         $automation = $this->createdBy($agent);
@@ -44,39 +45,65 @@ final class CreateAutomationToolTest extends EngineTestCase
             JournalServer::tool(CreateAutomationTool::class, self::creation())
                 ->assertHasNoErrors()->assertSee($automation->id);
         });
+
         $this->assertDatabaseCount('automations', 1);
 
         $this->travel(61)->minutes();
+
         $this->app->call([new StartDueAutomations(), 'handle']);
 
-        $this->assertDatabaseHas('messages', ['inbox_id' => $home, 'body' => 'Check the release.']);
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $home,
+            'body' => 'Check the release.',
+        ]);
+
         Queue::assertPushed(ReplyToMessage::class, 1);
     }
 
     public function test_even_a_chat_the_agent_can_write_needs_approval_when_it_is_not_the_current_chat(): void
     {
-        [$agent, , $user] = $this->workingPlace();
+        [$agent, , $user] = $this->workingHome();
         $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$user, $agent]);
 
         $this->asActor($agent, static function () use ($other): void {
-            JournalServer::tool(CreateAutomationTool::class, [...self::creation(), 'place' => "inbox:{$other->id}"])
+            JournalServer::tool(CreateAutomationTool::class, [
+                ...self::creation(),
+                'place' => "inbox:{$other->id}",
+            ])
                 ->assertHasNoErrors();
         });
 
         $automation = Automation::query()->sole();
+
         $this->assertSame(AutomationStatus::NeedsYou, $automation->status);
         $this->assertSame($other->id, $automation->action->input['to']);
+
         $this->asActor($agent, static function () use ($automation): void {
-            $target = ['automation' => $automation->id, 'version' => $automation->version];
-            JournalServer::tool(SwitchAutomationTool::class, [...$target, 'isOn' => true])->assertHasErrors();
-            JournalServer::tool(RunAutomationTool::class, [...$target, 'requestKey' => 'now'])->assertHasErrors();
+            $target = [
+                'automation' => $automation->id,
+                'version' => $automation->version,
+            ];
+
+            JournalServer::tool(SwitchAutomationTool::class, [
+                ...$target,
+                'isOn' => true,
+            ])->assertHasErrors();
+
+            JournalServer::tool(RunAutomationTool::class, [
+                ...$target,
+                'requestKey' => 'now',
+            ])->assertHasErrors();
         });
+
         $approval = new DecideAutomationReachCommand($automation->id, $automation->version, true);
+
         $this->assertThrows(
             fn () => $this->asActor($agent, fn () => $this->dispatch($approval)),
             AuthorizationException::class,
         );
+
         $this->travel(61)->minutes();
+
         $this->app->call([new StartDueAutomations(), 'handle']);
 
         $this->assertDatabaseCount('automation_runs', 0);
@@ -85,11 +112,18 @@ final class CreateAutomationToolTest extends EngineTestCase
 
     public function test_a_change_of_frequency_asks_again_but_pausing_keeps_approval(): void
     {
-        [$agent, , $user] = $this->workingPlace();
+        [$agent, , $user] = $this->workingHome();
         $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$agent, $user]);
+
         $definition = [
             ...self::creation(),
-            'action' => ['key' => 'chat.send_message', 'input' => ['text' => 'Check the release.', 'to' => $other->id]],
+            'action' => [
+                'key' => 'chat.send_message',
+                'input' => [
+                    'text' => 'Check the release.',
+                    'to' => $other->id,
+                ],
+            ],
         ];
 
         $this->asActor($agent, static function () use ($definition): void {
@@ -97,10 +131,13 @@ final class CreateAutomationToolTest extends EngineTestCase
         });
 
         $automation = Automation::query()->sole();
+
         $this->dispatch(new DecideAutomationReachCommand($automation->id, $automation->version, true));
 
         $automation->refresh();
+
         $this->assertSame(ReachDecision::Approved, $automation->decision);
+
         $this->asActor($agent, static function () use ($automation): void {
             JournalServer::tool(SwitchAutomationTool::class, [
                 'automation' => $automation->id,
@@ -110,10 +147,12 @@ final class CreateAutomationToolTest extends EngineTestCase
         });
 
         $automation->refresh();
+
         $this->assertSame(ReachDecision::Approved, $automation->decision);
         $this->assertSame(AutomationStatus::Off, $automation->status);
 
         unset($definition['requestKey']);
+
         $this->asActor($agent, static function () use ($automation, $definition): void {
             JournalServer::tool(UpdateAutomationTool::class, [
                 ...$definition,
@@ -124,32 +163,47 @@ final class CreateAutomationToolTest extends EngineTestCase
         });
 
         $automation->refresh();
+
         $this->assertSame(ReachDecision::Pending, $automation->decision);
         $this->assertSame(AutomationStatus::NeedsYou, $automation->status);
     }
 
     public function test_a_word_automation_created_by_an_agent_cannot_trigger_itself(): void
     {
-        [$agent, $home] = $this->workingPlace();
+        [$agent, $home] = $this->workingHome();
+
         Queue::fake([ReplyToMessage::class]);
 
         $this->asActor($agent, static function (): void {
             JournalServer::tool(CreateAutomationTool::class, [
                 ...self::creation(),
-                'trigger' => ['type' => 'said', 'phrase' => 'blocked'],
-                'action' => ['key' => 'chat.send_message', 'input' => ['text' => 'Still blocked.']],
+                'trigger' => [
+                    'type' => 'said',
+                    'phrase' => 'blocked',
+                ],
+                'action' => [
+                    'key' => 'chat.send_message',
+                    'input' => ['text' => 'Still blocked.'],
+                ],
                 'limit' => 'none',
             ])->assertHasNoErrors();
         });
 
         $automation = Automation::query()->sole();
+
         $this->assertSame("inbox:{$home}", $automation->place);
 
         $this->domain(InboxesApi::class)->send($home, 'Blocked!');
 
         $this->assertDatabaseCount('messages', 2);
-        $this->assertDatabaseHas('messages', ['inbox_id' => $home, 'body' => 'Still blocked.']);
+
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $home,
+            'body' => 'Still blocked.',
+        ]);
+
         $runs = $automation->runs()->orderBy('id')->get();
+
         $this->assertSame([RunStatus::Succeeded, RunStatus::Stopped], $runs->pluck('status')->all());
         $this->assertSame([RunCause::Said, RunCause::Said], $runs->pluck('cause')->all());
     }
@@ -158,12 +212,15 @@ final class CreateAutomationToolTest extends EngineTestCase
     #[TestWith([false, true], 'the agent cannot use it')]
     public function test_a_chat_that_nobody_could_approve_is_refused(bool $hasAgent, bool $hasUser): void
     {
-        [$agent, , $user] = $this->workingPlace();
+        [$agent, , $user] = $this->workingHome();
         $members = [...($hasAgent ? [$agent] : []), ...($hasUser ? [$user] : [])];
         $other = $this->domain(InboxesApi::class)->create(label: 'Other', members: $members);
 
         $this->asActor($agent, static function () use ($other): void {
-            JournalServer::tool(CreateAutomationTool::class, [...self::creation(), 'place' => "inbox:{$other->id}"])
+            JournalServer::tool(CreateAutomationTool::class, [
+                ...self::creation(),
+                'place' => "inbox:{$other->id}",
+            ])
                 ->assertHasErrors([__('automation.refused.unavailable_to_agent')]);
         });
 
@@ -172,12 +229,15 @@ final class CreateAutomationToolTest extends EngineTestCase
 
     public function test_an_action_outside_the_chat_needs_approval(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
 
         $this->asActor($agent, static function (): void {
             JournalServer::tool(CreateAutomationTool::class, [
                 ...self::creation(),
-                'action' => ['key' => 'notifications.create', 'input' => ['text' => 'Check the release.']],
+                'action' => [
+                    'key' => 'notifications.create',
+                    'input' => ['text' => 'Check the release.'],
+                ],
             ])->assertHasNoErrors();
         });
 
@@ -186,7 +246,7 @@ final class CreateAutomationToolTest extends EngineTestCase
 
     public function test_an_agent_cannot_supply_its_own_actor_or_approval(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
 
         $this->asActor($agent, static function (): void {
             JournalServer::tool(CreateAutomationTool::class, [

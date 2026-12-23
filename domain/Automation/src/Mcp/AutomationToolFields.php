@@ -40,6 +40,7 @@ final class AutomationToolFields
         }
 
         $rules = JsonSchemaFactory::rules(JsonSchemaFactory::object($fields));
+
         $request->validate($rules);
     }
 
@@ -55,18 +56,21 @@ final class AutomationToolFields
             'missedTimes' => $schema->string()->enum(CatchUp::class),
             'until' => $schema->string()->description(__('automation.mcp.until')),
         ]);
+
         $time = $schema->object([
             'type' => $schema->string()->enum([TriggerType::Time->value]),
             'localTime' => $schema->string()->description(__('automation.mcp.local_time'))->required(),
             'timezone' => $schema->string()->description(__('automation.mcp.timezone'))->required(),
             'repeat' => $repeat,
         ])->withoutAdditionalProperties();
+
         $said = $schema->object([
             'type' => $schema->string()->enum([TriggerType::Said->value])->required(),
             'phrase' => $schema->string()->max(80)->description(__('automation.mcp.phrase'))->required(),
             'actorId' => $schema->string()->max(64)->nullable()->description(__('automation.mcp.speaker')),
             'source' => $schema->string()->max(26)->description(__('automation.mcp.source')),
         ])->withoutAdditionalProperties();
+
         $triggers = [$time, $said];
         $eventKeys = array_keys($this->triggers->labels());
 
@@ -101,6 +105,7 @@ final class AutomationToolFields
             ])
                 ->withoutAdditionalProperties()->required(),
         ])->withoutAdditionalProperties();
+
         $choices = [$text];
 
         foreach ($this->actions->all() as $key => $action) {
@@ -112,6 +117,7 @@ final class AutomationToolFields
 
             foreach ($action->inputFields() as $name => $required) {
                 $field = $schema->string();
+
                 $fields[$name] = $required ? $field->required() : $field;
             }
 

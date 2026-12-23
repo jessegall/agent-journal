@@ -13,4 +13,5 @@ use App\Engine\Attributes\Generated;
 trait AutomationRelationApi
 {
     use AutomationRunsApi;
+    use AutomationRunsWaitingApi;
 }

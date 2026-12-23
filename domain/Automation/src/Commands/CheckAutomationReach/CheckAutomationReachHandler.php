@@ -20,7 +20,7 @@ final readonly class CheckAutomationReachHandler extends CommandHandler
     public function handle(CheckAutomationReachCommand $command, Automation $automation): void
     {
         $canRun = $automation->decision->permitsWork()
-            && in_array($automation->status, [AutomationStatus::On, AutomationStatus::Off], true);
+            && $automation->status->isOneOf(AutomationStatus::On, AutomationStatus::Off);
 
         if ($canRun && ! $this->access->originalActorsHaveAccess($automation)) {
             $automation->lostReach();

@@ -44,7 +44,6 @@ use Domain\Automation\Events\AutomationDeleted;
 use Domain\Automation\Events\AutomationEvent;
 use Domain\Automation\Events\AutomationHistoryPruned;
 use Domain\Automation\Events\AutomationRunEnded;
-use Domain\Automation\Events\AutomationRunStarted;
 use Domain\Automation\Events\AutomationSwitched;
 use Domain\Automation\Events\AutomationUpdated;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -141,7 +140,12 @@ final class Automation extends RootModel implements ApiRecordProvider
 
     /** @var list<string> */
     protected $hidden = [
-        'request_key', 'decision', 'editor_actor_id', 'approver_actor_id', 'said_place', 'destination',
+        'request_key',
+        'decision',
+        'editor_actor_id',
+        'approver_actor_id',
+        'said_place',
+        'destination',
     ];
 
     /**
@@ -203,6 +207,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         foreach ($data->requestKey as $key) {
             $actorId = $actor->actorId();
             $lock = "automation-create:{$actorId}:{$data->place}:{$key}";
+
             TransactionLock::named(self::query()->getConnection(), $lock)->acquire();
 
             $stored = self::query()->forActorId($actorId)
@@ -223,8 +228,10 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $automation->action = $action;
 
-        $access->assertMayCreate($actor, $automation->placeReference());
+        $access->assertMayCreate($actor, $automation->homeReference());
+
         $automation->indexTrigger();
+
         $automation->keepReach($actor, $access);
 
         if ($automation->decision->permitsWork()) {
@@ -253,11 +260,13 @@ final class Automation extends RootModel implements ApiRecordProvider
     ): void {
         $this->assertVersion($data->version);
 
-        $action = $action->inPlaceOf($this->action);
+        $action = $action->replacing($this->action);
+
         $changed = $this->trigger->toArray() !== $data->trigger->toArray()
             || $this->limit !== $data->limit
             || ! $this->action->isSameAs($action)
             || ($this->title !== $data->title && $access->isOutsideHome($action, $this->actor_id));
+
         $keepsTime = $this->waitsForTimeOf($data->trigger);
 
         if (! $keepsTime) {
@@ -289,6 +298,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $this->edited_version = $this->version + 1;
+
         $this->saveNextVersion();
 
         $this->raise(new AutomationUpdated($this->id, $this->place));
@@ -306,6 +316,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         if ($data->isOn) {
             $this->assertDecisionAllowsWork();
+
             $this->turnOn();
         } elseif (! $this->awaitsDecision()) {
             $this->status = AutomationStatus::Off;
@@ -326,6 +337,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         if ($approved) {
             $this->approver_actor_id = $actor->actorId();
             $this->decision = ReachDecision::Approved;
+
             $this->turnOn();
         } else {
             $this->decision = ReachDecision::Declined;
@@ -333,18 +345,21 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $this->saveNextVersion();
+
         $this->raise(new AutomationUpdated($this->id, $this->place));
     }
 
     /** Removes the current permission when one of the places is lost. */
     public function lostReach(bool $needsDecision = false): void
     {
-        if ($this->decision === ReachDecision::Approved || $needsDecision) {
+        if ($this->decision->is(ReachDecision::Approved) || $needsDecision) {
             $this->decision = ReachDecision::Pending;
+
             $this->approver_actor_id->clear();
         }
 
         $this->status = AutomationStatus::NeedsYou;
+
         $this->clearTimes();
         $this->saveNextVersion();
         $this->raise(new AutomationUpdated($this->id, $this->place));
@@ -398,6 +413,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     public function runNow(string $requestKey, Option $version = new None(), Option $chain = new None()): AutomationRun
     {
         $this->assertDecisionAllowsWork();
+
         $occurrence = OccurrenceData::ofRequest($requestKey, $this->version, $chain);
 
         foreach ($this->runs()->forOccurrence($occurrence->key)->get() as $run) {
@@ -459,9 +475,10 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $run->waitAgain($this->version);
+
         $this->advanceHistory();
 
-        $this->raise(new AutomationRunStarted($this->id, $this->place, $run->id));
+        $run->raiseStarted($this);
     }
 
     /**
@@ -477,8 +494,11 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $this->runs()->whereKey($oldIds)->delete();
+
         $this->advanceHistory();
-        $removed = array_values($oldIds->all());
+
+        $removed = $oldIds->values()->all();
+
         $this->raise(new AutomationHistoryPruned($this->id, $this->place, $removed));
     }
 
@@ -549,6 +569,16 @@ final class Automation extends RootModel implements ApiRecordProvider
         return $this->hasMany(AutomationRun::class);
     }
 
+    /**
+     * The records of runs() that waiting() keeps.
+     *
+     * @return HasMany<AutomationRun, $this>
+     */
+    public function runsWaiting(): HasMany
+    {
+        return $this->runs()->waiting();
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -572,7 +602,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     /** Whether the responsible user can answer the request. */
     public function awaitsDecision(): bool
     {
-        return $this->decision === ReachDecision::Pending;
+        return $this->decision->is(ReachDecision::Pending);
     }
 
     /**
@@ -598,7 +628,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     /** Where the current definition reads and writes. */
     public function reach(): Reach
     {
-        return Reach::of($this->trigger, $this->action, $this->placeReference());
+        return Reach::of($this->trigger, $this->action, $this->homeReference());
     }
 
     /**
@@ -617,7 +647,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * The record the automation stands in.
      */
-    public function placeReference(): RecordReference
+    public function homeReference(): RecordReference
     {
         return RecordReference::fromText($this->place);
     }
@@ -674,7 +704,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function assertNothingRuns(): void
     {
-        if ($this->runs()->waiting()->exists()) {
+        if ($this->hasRunsWaiting()) {
             throw AutomationRefused::stillRunning();
         }
     }
@@ -701,11 +731,15 @@ final class Automation extends RootModel implements ApiRecordProvider
     private function keepReach(Actor $editor, AutomationAccess $access): void
     {
         $reach = $this->reach();
+
         $access->assertMaySet($editor, $reach);
+
         $this->editor_actor_id = $editor->actorId();
         $this->said_place = $reach->source->map(static fn (RecordReference $place): string => $place->toText());
         $this->destination = $reach->destination->map(static fn (RecordReference $place): string => $place->toText());
+
         $this->approver_actor_id->clear();
+
         $this->decision = ReachDecision::None;
 
         if ($access->needsDecision($this)) {
@@ -786,9 +820,10 @@ final class Automation extends RootModel implements ApiRecordProvider
     private function start(OccurrenceData $occurrence): AutomationRun
     {
         $run = AutomationRun::create($this, $occurrence);
+
         $this->advanceHistory();
 
-        $this->raise(new AutomationRunStarted($this->id, $this->place, $run->id));
+        $run->raiseStarted($this);
 
         return $run;
     }
@@ -808,6 +843,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     private function advanceAfter(CarbonImmutable $time, CarbonImmutable $nextStart): void
     {
         $this->skipTimesBefore($time);
+
         $this->clearTimes();
 
         if ($this->limit->isNot(Limit::Once)) {
@@ -848,6 +884,7 @@ final class Automation extends RootModel implements ApiRecordProvider
                 AutomationRefused::nothingToSay(),
             ),
         );
+
         $this->said_actor_id = $said->flatMap(static fn (SaidTriggerData $trigger): Option => $trigger->actorId);
         $this->event_key = $this->trigger->event()->map(static fn (EventTriggerData $trigger): string => $trigger->key);
     }
@@ -880,6 +917,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         $stopped = AutomationRun::stop($this, $end, $reason);
+
         $this->raiseEndOf($stopped);
 
         return $stopped;
@@ -904,6 +942,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         if ($times !== []) {
             AutomationRun::skip($this, SkippedTimesData::ofTimes($times));
+
             $this->advanceHistory();
         }
     }
@@ -962,6 +1001,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     private function raiseEndOf(AutomationRun $run): void
     {
         $this->advanceHistory();
+
         $event = new AutomationRunEnded(
             $this->id,
             $this->place,
@@ -970,6 +1010,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $run->version,
             $run->receipt,
         );
+
         $this->raise($event);
     }
 
@@ -979,6 +1020,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     private function advanceHistory(): void
     {
         $this->history_version++;
+
         $this->save();
     }
 
@@ -1058,12 +1100,14 @@ final class Automation extends RootModel implements ApiRecordProvider
      * Keeps automations whose name or watched phrase contains the search words.
      *
      * @param  Builder<self>  $query
+     * @param  string  $words
      */
     #[Scope]
     protected function containingDefinition(Builder $query, string $words): void
     {
         $escaped = addcslashes($words, '%_\\');
         $pattern = "%{$escaped}%";
+
         $query->where(static fn (Builder $matching) => $matching->whereLike('title', $pattern)
             ->orWhereLike('trigger->phrase', $pattern));
     }

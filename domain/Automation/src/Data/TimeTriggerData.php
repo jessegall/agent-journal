@@ -62,7 +62,7 @@ final class TimeTriggerData extends TriggerData
     public function listLabel(array $names, array $events = []): string
     {
         if (! $this->isRepeating()) {
-            return $this->moment()->setTimezone($this->timezone)->isoFormat('ll · LT');
+            return $this->moment()->setTimezone($this->timezone)->isoFormat(__('automation.time_trigger.list_label.iso_format'));
         }
 
         $frequency = $this->repeatLabel();
@@ -91,6 +91,7 @@ final class TimeTriggerData extends TriggerData
     private function chosenDaysLabel(): string
     {
         $monday = $this->moment()->startOfWeek(CarbonInterface::MONDAY);
+
         $days = array_map(
             static fn (int $day): string => $monday->addDays($day - 1)->isoFormat('ddd'),
             $this->repeat->days,

@@ -51,14 +51,15 @@ final class TaskSettings
     public static function priorityOnLineOf(Task $task): PanelItemSettingData
     {
         $current = TaskPriority::nearestTo($task->priority);
+        $menu = MenuReferenceData::to(TaskPriorityMenu::class, $task->id);
 
-        return new PanelItemSettingData(
-            title: __('tasks.reader.priority'),
-            mark: ReaderMark::Priority,
-            label: $current->label(),
-            level: $current->value,
-            menu: MenuReferenceData::to(TaskPriorityMenu::class, $task->id),
-        );
+        return PanelItemSettingData::from([
+            'title' => __('tasks.reader.priority'),
+            'mark' => ReaderMark::Priority,
+            'label' => $current->label(),
+            'level' => $current->value,
+            'menu' => $menu,
+        ]);
     }
 
     /**

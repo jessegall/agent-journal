@@ -7,7 +7,7 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\DockItemData;
-use Domain\Chat\Data\DockItemPlaceData;
+use Domain\Chat\Data\DockItemPositionData;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
@@ -44,7 +44,7 @@ final readonly class DockItemCardReader
         $references = array_map(self::referenceOf(...), $chatItems);
         $cards = $this->cards->cardsOf($references);
 
-        return self::withPlaces($chatItems, $this->shownItemsOf($chatItems, $chats, $cards));
+        return self::withPositions($chatItems, $this->shownItemsOf($chatItems, $chats, $cards));
     }
 
     /**
@@ -54,7 +54,7 @@ final readonly class DockItemCardReader
      * @param  list<DockItemData>  $shown
      * @return list<DockItemData>
      */
-    private static function withPlaces(array $items, array $shown): array
+    private static function withPositions(array $items, array $shown): array
     {
         $standing = array_filter($shown, static fn (DockItemData $item): bool => $item->card->standsInChat === true);
 
@@ -62,11 +62,11 @@ final readonly class DockItemCardReader
             return $shown;
         }
 
-        $places = self::placesOf(Arr::only(Arr::keyBy($items, 'id'), Arr::pluck($standing, 'key')));
+        $positions = self::positionsOf(Arr::only(Arr::keyBy($items, 'id'), Arr::pluck($standing, 'key')));
 
         return array_map(
-            static fn (DockItemData $item): DockItemData => Option::fromArraysValue($places, $item->key)
-                ->map($item->withPlace(...))
+            static fn (DockItemData $item): DockItemData => Option::fromArraysValue($positions, $item->key)
+                ->map($item->withPosition(...))
                 ->getOrElse($item),
             $shown,
         );
@@ -76,21 +76,21 @@ final readonly class DockItemCardReader
      * The place of each item whose record is marked in its chat, by the item's id.
      *
      * @param  array<string, DockItem>  $items
-     * @return array<string, DockItemPlaceData>
+     * @return array<string, DockItemPositionData>
      */
-    private static function placesOf(array $items): array
+    private static function positionsOf(array $items): array
     {
         $inboxIds = Arr::pluck($items, 'inbox_id');
         $marks = ChatMark::query()->forRecords(Arr::pluck($items, 'record'))->inInboxes($inboxIds)->summaries()->get();
-        $places = [];
+        $positions = [];
 
         foreach ($items as $id => $item) {
             foreach ($marks->where('inbox_id', $item->inbox_id)->where('subject', $item->record) as $mark) {
-                $places[$id] = DockItemPlaceData::ofMark($mark);
+                $positions[$id] = DockItemPositionData::ofMark($mark);
             }
         }
 
-        return $places;
+        return $positions;
     }
 
     /**

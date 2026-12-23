@@ -17,11 +17,11 @@ use App\Http\Data\CreationFieldData;
 use App\Http\Data\CreationOptionData;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Contracts\ChecksActionReach;
+use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Contracts\LinksReceipts;
-use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -40,7 +40,7 @@ use Override;
 /** Creates the saved task in the automation's chat and keeps a link to the run that created it. */
 #[ActionKey('tasks.create')]
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class MakeTask implements ConfiguresAction, ChecksActionReach, LinksReceipts
+final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, LinksReceipts
 {
     public function __construct(
         private CommandBus $commands,
@@ -137,7 +137,7 @@ final readonly class MakeTask implements ConfiguresAction, ChecksActionReach, Li
         $data = MakeTaskData::read($execution->action->input);
         $this->projects->named($data->project)->select($data->project)->getOrThrow(TaskRefused::projectGone());
         $taskData = CreateTaskData::new($data->title, $data->brief, holder: $data->holder, project: $data->project);
-        $home = new Some($execution->place->id);
+        $home = new Some($execution->home->id);
         $task = $this->commands->dispatch(new CreateTaskCommand($taskData, $home));
         $receipt = RecordReference::to(Task::class, $task->id);
         $this->commands->dispatch(new CreateLinkCommand($receipt->toText(), $run->toText()));

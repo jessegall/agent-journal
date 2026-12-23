@@ -23,10 +23,12 @@ use Domain\Automation\Tests\Support\DeskCalled;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[CoversClass(StartSaidAutomations::class)]
 #[CoversClass(SaidTriggerData::class)]
+#[CoversClass(StartSaidAutomations::class)]
+#[Tests(StartSaidAutomations::class)]
 final class StartSaidAutomationsTest extends EngineTestCase
 {
     use MakesAutomations;
@@ -50,6 +52,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
             ['call:1', 'call:2'],
             AutomationRun::query()->oldest('id')->pluck('occurrence')->all(),
         );
+
         $this->assertSame([RunStatus::Succeeded, RunStatus::Succeeded], $this->endings());
         $this->assertDatabaseCount('notifications', 2);
 
@@ -64,6 +67,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
         $sam = $this->actor();
 
         $this->automationOn(SaidTriggerData::word('blocked')->by($this->newActor()->actorId()), 'For somebody else');
+
         $forSam = $this->automationOn(SaidTriggerData::word('blocked')->by($sam->actorId()), 'For Sam');
 
         $this->say('Blocked');
@@ -125,6 +129,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
     public function test_a_word_uses_the_only_run_and_later_words_are_skipped_once_each(): void
     {
         $this->actor();
+
         $automation = $this->automationOn(SaidTriggerData::word('blocked'), limit: Limit::Once);
 
         $this->say('Blocked', '1');
@@ -140,6 +145,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
     public function test_a_word_inside_the_limit_is_skipped_and_the_exact_boundary_can_run(Limit $limit, int $minutes): void
     {
         $this->actor();
+
         $automation = $this->automationOn(SaidTriggerData::word('blocked'), limit: $limit);
 
         $this->say('Blocked', '1');
@@ -149,7 +155,9 @@ final class StartSaidAutomationsTest extends EngineTestCase
         $this->say('Blocked', '3');
 
         $this->assertSame([RunStatus::Succeeded, RunStatus::Skipped, RunStatus::Succeeded], $this->endings());
+
         $skipped = AutomationRun::query()->forOccurrence('call:2')->sole();
+
         $this->assertSame(RunCause::Said, $skipped->cause);
         $this->assertTrue($this->stored($automation->id)->next_at->isEmpty());
         $this->assertDatabaseCount('notifications', 2);

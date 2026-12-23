@@ -11,7 +11,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\ActsInPlace;
+use Domain\Automation\Contracts\ActsInHome;
 use Domain\Automation\Contracts\LinksReceipts;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ChosenActionData;
@@ -29,7 +29,7 @@ use Override;
  */
 #[ActionKey(self::KEY)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class SendMessage implements ActsInPlace, LinksReceipts
+final readonly class SendMessage implements ActsInHome, LinksReceipts
 {
     /**
      * The key an automation names it by.
@@ -47,7 +47,10 @@ final readonly class SendMessage implements ActsInPlace, LinksReceipts
      */
     public static function saying(string $text): ChosenActionData
     {
-        return new ChosenActionData(self::KEY, ['text' => $text]);
+        return ChosenActionData::from([
+            'key' => self::KEY,
+            'input' => ['text' => $text],
+        ]);
     }
 
     /**
@@ -56,7 +59,11 @@ final readonly class SendMessage implements ActsInPlace, LinksReceipts
     #[Override]
     public function describe(): ActionDescriptionData
     {
-        return new ActionDescriptionData(__('chat.automations.send_message.label'), __('chat.automations.send_message.done'), needsText: true);
+        return ActionDescriptionData::from([
+            'label' => __('chat.automations.send_message.label'),
+            'doneLabel' => __('chat.automations.send_message.done'),
+            'needsText' => true,
+        ]);
     }
 
     /**
@@ -74,17 +81,18 @@ final readonly class SendMessage implements ActsInPlace, LinksReceipts
     #[Override]
     public function perform(Execution $execution): OutcomeData
     {
-        $said = AutomatedMessageData::validateAndCreate($execution->action->input);
-        $to = $said->to->getOrElse($execution->place->id);
-        $message = $this->writer->write($to, $execution->runId, $said->text);
+        $input = AutomatedMessageData::validateAndCreate($execution->action->input);
+        $to = $input->to->getOrElse($execution->home->id);
+        $message = $this->writer->write($to, $execution->runId, $input->text);
 
         return OutcomeData::completed($message);
     }
 
+    /** The message address when the viewer can read its inbox. */
     #[Override]
-    public function receiptAddress(RecordReference $receipt, RecordReference $place): Option
+    public function receiptAddress(RecordReference $receipt, RecordReference $home): Option
     {
-        if (! $receipt->isOf(Message::class) || ! $place->isOf(Inbox::class)) {
+        if (! $receipt->isOf(Message::class) || ! $home->isOf(Inbox::class)) {
             return None::create();
         }
 
@@ -92,7 +100,10 @@ final readonly class SendMessage implements ActsInPlace, LinksReceipts
 
         foreach ($this->inboxes->messageHeaders($filters) as $message) {
             if ($this->policy->view($message->inboxId)) {
-                $address = route('chats.show', ['inbox' => $message->inboxId, 'message' => $receipt->id]);
+                $address = route('chats.show', [
+                    'inbox' => $message->inboxId,
+                    'message' => $receipt->id,
+                ]);
 
                 return new Some($address);
             }

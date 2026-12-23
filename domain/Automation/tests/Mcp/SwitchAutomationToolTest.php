@@ -17,7 +17,7 @@ final class SwitchAutomationToolTest extends EngineTestCase
 
     public function test_an_agent_switches_off_an_automation_in_its_chat(): void
     {
-        [$agent] = $this->workingPlace();
+        [$agent] = $this->workingHome();
         $automation = $this->createdBy($agent);
 
         $this->asActor($agent, static function () use ($automation): void {
@@ -28,6 +28,9 @@ final class SwitchAutomationToolTest extends EngineTestCase
             ])->assertHasNoErrors();
         });
 
-        $this->assertDatabaseHas('automations', ['id' => $automation->id, 'status' => 'off']);
+        $this->assertDatabaseHas('automations', [
+            'id' => $automation->id,
+            'status' => 'off',
+        ]);
     }
 }

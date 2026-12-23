@@ -23,9 +23,11 @@ use Domain\Automation\Tests\Support\PicksOccurrences;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(StartDueAutomations::class)]
+#[Tests(StartDueAutomations::class)]
 final class StartDueAutomationsTest extends EngineTestCase
 {
     use MakesAutomations;
@@ -241,7 +243,7 @@ final class StartDueAutomationsTest extends EngineTestCase
     {
         $this->actor();
 
-        $repeat = new RepeatData(RepeatType::EveryDay);
+        $repeat = RepeatData::from(['type' => RepeatType::EveryDay]);
 
         $this->travelTo('2027-03-27T08:00:00+01:00');
         $this->automationAt('2027-03-27T09:00', repeat: $repeat, limit: Limit::Daily);
@@ -280,7 +282,12 @@ final class StartDueAutomationsTest extends EngineTestCase
         string $text = 'What is missing?',
         Limit $limit = Limit::None,
     ): AutomationResource {
-        $repeat = new RepeatData(RepeatType::Hours, 2, missedTimes: $missedTimes, until: new Some('2027-02-01'));
+        $repeat = RepeatData::from([
+            'type' => RepeatType::Hours,
+            'hours' => 2,
+            'missedTimes' => $missedTimes,
+            'until' => new Some('2027-02-01'),
+        ]);
 
         return $this->automationAt('2027-02-01T14:00', $text, $repeat, $limit);
     }

@@ -31,6 +31,7 @@ interface AutomationsApi extends ResourceApi
     /**
      * The runs whose home and reach the viewer may read, by their id.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $runIds
      * @return array<string, AutomationRunContract>
      */
@@ -60,6 +61,7 @@ interface AutomationsApi extends ResourceApi
     /**
      * The decisions available for the blocked automations visible to the viewer, by automation id.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $ids
      * @return array<string, ReachReview>
      */

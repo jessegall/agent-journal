@@ -26,7 +26,7 @@ use Spatie\TypeScriptTransformer\TypeScriptNodes\TypeScriptProperty;
 
 /**
  * Transforms a Data class to its TypeScript type, leaving out properties marked #[Hidden], such as an injected request
- * or store. A property is optional only when its value may be missing on the first load of the page.
+ * or store. An optional property can be absent on the first page load.
  */
 final class HiddenAwareDataTransformer extends DataClassTransformer
 {
@@ -43,8 +43,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     ];
 
     /**
-     * The types whose value is not sent on the first load: one sent only when asked for, one sent after the page shows,
-     * and one left out of the data. They win over any other type of the property, as they do in DataResolver.
+     * The prop types that omit the initial value, even in a union with other types.
      */
     private const array MISSING_TYPES = [OptionalProp::class, DeferProp::class, Optional::class];
 
@@ -68,8 +67,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     }
 
     /**
-     * Whether the value may be missing: by the type the property is declared with, also when a comment or an attribute
-     * says its TypeScript type, or by the transformer's own attribute.
+     * Whether the declaration or a transformer attribute makes the initial value optional.
      */
     #[Override]
     protected function isPropertyOptional(
@@ -80,12 +78,11 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     ): bool {
         $isMarkedOptional = parent::isPropertyOptional($phpPropertyNode, $phpClassNode, $type, $context);
 
-        return $isMarkedOptional || self::mayBeMissing($phpPropertyNode);
+        return $isMarkedOptional || self::isInitiallyOptional($phpPropertyNode);
     }
 
     /**
-     * Takes the prop types out of the property's type. Spatie makes every property it takes one out of optional; the
-     * property keeps what its declared type said.
+     * Keeps the property's original optional flag when Spatie unwraps an Inertia prop.
      */
     #[Override]
     protected function runClassPropertyProcessors(
@@ -94,21 +91,26 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
         TypeScriptProperty $property,
     ): TypeScriptProperty|null {
         $isOptional = $property->isOptional;
-        $processed = parent::runClassPropertyProcessors($phpPropertyNode, $annotation, $property);
+        $result = parent::runClassPropertyProcessors($phpPropertyNode, $annotation, $property);
 
-        if ($processed !== null) {
-            $processed->isOptional = $isOptional;
+        if ($result !== null) {
+            $result->isOptional = $isOptional;
         }
 
-        return $processed;
+        return $result;
     }
 
     /**
      * Whether the declared type of the property names a type whose value is not sent on the first load.
      */
-    private static function mayBeMissing(PhpPropertyNode $property): bool
+    private static function isInitiallyOptional(PhpPropertyNode $property): bool
     {
         $type = $property->getType();
+
+        if ($type === null) {
+            return false;
+        }
+
         $members = $type instanceof PhpUnionTypeNode ? $type->getTypes() : [$type];
 
         return array_any($members, self::isMissingType(...));
@@ -117,7 +119,7 @@ final class HiddenAwareDataTransformer extends DataClassTransformer
     /**
      * Whether the type is one whose value is not sent on the first load.
      */
-    private static function isMissingType(PhpTypeNode|null $type): bool
+    private static function isMissingType(PhpTypeNode $type): bool
     {
         return $type instanceof PhpNamedTypeNode && in_array($type->getName(), self::MISSING_TYPES, true);
     }

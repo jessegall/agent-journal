@@ -62,19 +62,23 @@ final class CreateAutomationTest extends EngineTestCase
     {
         $this->actor();
 
-        $automation = $this->automationAt('2027-01-04T08:00', repeat: new RepeatData(RepeatType::EveryDay));
+        $automation = $this->automationAt('2027-01-04T08:00', repeat: RepeatData::from([
+            'type' => RepeatType::EveryDay,
+        ]));
 
         $this->assertSame(RepeatType::EveryDay, $automation->trigger->repeat->type);
         $this->assertTrue(self::moment($automation->nextAt->get())->equalTo('2027-02-02T08:00:00+01:00'));
     }
 
+    /** @param  array<string, mixed>  $repeat */
     #[DataProvider('repeatsWithoutATime')]
-    public function test_a_repeat_without_a_time_ahead_is_refused(RepeatData $repeat): void
+    public function test_a_repeat_without_a_time_ahead_is_refused(array $repeat): void
     {
         $this->actor();
+        $repeatData = RepeatData::from($repeat);
 
         $this->assertThrows(
-            fn () => $this->automationAt('2027-01-04T08:00', repeat: $repeat),
+            fn () => $this->automationAt('2027-01-04T08:00', repeat: $repeatData),
             AutomationRefused::class,
         );
 
@@ -84,13 +88,16 @@ final class CreateAutomationTest extends EngineTestCase
     /**
      * The repeats that never come again after the first of February.
      *
-     * @return array<string, array{RepeatData}>
+     * @return array<string, array{array<string, mixed>}>
      */
     public static function repeatsWithoutATime(): array
     {
         return [
-            'its last day is over' => [new RepeatData(RepeatType::EveryDay, until: new Some('2027-01-31'))],
-            'no day is chosen' => [new RepeatData(RepeatType::ChosenDays)],
+            'its last day is over' => [[
+                'type' => RepeatType::EveryDay,
+                'until' => new Some('2027-01-31'),
+            ]],
+            'no day is chosen' => [['type' => RepeatType::ChosenDays]],
         ];
     }
 
@@ -124,11 +131,12 @@ final class CreateAutomationTest extends EngineTestCase
     }
 
     /**
-     * @param  array<string, mixed>  $changed
+     * @param  array<string, mixed>  $changes
      */
     #[DataProvider('incompleteValues')]
-    public function test_values_that_make_no_automation_are_refused(array $changed): void
+    public function test_values_that_make_no_automation_are_refused(array $changes): void
     {
+        $changed = array_map(static fn (mixed $value): mixed => value($value), $changes);
         $values = [
             'title' => 'Release watch',
             'place' => $this->deskOf($this->actor()),
@@ -172,7 +180,7 @@ final class CreateAutomationTest extends EngineTestCase
             title: 'Release watch',
             place: $this->deskOf($this->actor()),
             trigger: self::timeIn('2027-02-01T10:30'),
-            action: new ChosenActionData('nowhere.nothing'),
+            action: ChosenActionData::from(['key' => 'nowhere.nothing']),
         );
 
         $this->assertThrows(fn () => $this->dispatch(new CreateAutomationCommand($values)), AutomationRefused::class);
@@ -189,22 +197,37 @@ final class CreateAutomationTest extends EngineTestCase
         return [
             'no name' => [['title' => '  ']],
             'no record to stand in' => [['place' => 'nowhere']],
-            'no time' => [['trigger' => new TimeTriggerData('tomorrow', 'Europe/Amsterdam')]],
-            'no words' => [['trigger' => SaidTriggerData::word('  ')]],
-            'no time zone' => [['trigger' => new TimeTriggerData('2027-02-01T10:30', 'Mars')]],
+            'no time' => [['trigger' => static fn () => TimeTriggerData::from([
+                'localTime' => 'tomorrow',
+                'timezone' => 'Europe/Amsterdam',
+            ])]],
+            'no words' => [['trigger' => static fn () => SaidTriggerData::word('  ')]],
+            'no time zone' => [['trigger' => static fn () => TimeTriggerData::from([
+                'localTime' => '2027-02-01T10:30',
+                'timezone' => 'Mars',
+            ])]],
             'no day of the week' => [[
-                'trigger' => self::timeIn('2027-02-01T10:30', new RepeatData(RepeatType::ChosenDays, days: [8])),
+                'trigger' => static fn () => self::timeIn('2027-02-01T10:30', RepeatData::from([
+                    'type' => RepeatType::ChosenDays,
+                    'days' => [8],
+                ])),
             ]],
             'no hours between' => [[
-                'trigger' => self::timeIn('2027-02-01T10:30', new RepeatData(RepeatType::Hours, hours: 0)),
+                'trigger' => static fn () => self::timeIn('2027-02-01T10:30', RepeatData::from([
+                    'type' => RepeatType::Hours,
+                    'hours' => 0,
+                ])),
             ]],
             'no last day' => [[
-                'trigger' => self::timeIn(
+                'trigger' => static fn () => self::timeIn(
                     '2027-02-01T10:30',
-                    new RepeatData(RepeatType::EveryDay, until: new Some('one day')),
+                    RepeatData::from([
+                        'type' => RepeatType::EveryDay,
+                        'until' => new Some('one day'),
+                    ]),
                 ),
             ]],
-            'no action' => [['action' => new ChosenActionData('')]],
+            'no action' => [['action' => static fn () => ChosenActionData::from(['key' => ''])]],
         ];
     }
 }

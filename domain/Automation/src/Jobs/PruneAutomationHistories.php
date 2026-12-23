@@ -16,6 +16,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 #[RunEvery(5)]
 final class PruneAutomationHistories implements BusMessage, ShouldQueue
 {
+    /**
+     * The batch size.
+     */
     private const int BATCH_SIZE = 50;
 
     /** Prunes a batch of histories over their count. */

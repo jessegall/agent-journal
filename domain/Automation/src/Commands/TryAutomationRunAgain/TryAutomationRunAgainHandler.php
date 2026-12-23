@@ -29,7 +29,9 @@ final readonly class TryAutomationRunAgainHandler extends CommandHandler
     public function handle(TryAutomationRunAgainCommand $command, Automation $automation): Generator
     {
         $caller = $this->current->actor();
+
         $this->access->assertMayRun($caller, $automation);
+
         $run = $automation->getRun($command->runId);
 
         $automation->tryAgain($run);

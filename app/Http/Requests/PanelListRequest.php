@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Illuminate\Container\Attributes\Scoped;
@@ -39,11 +40,13 @@ final class PanelListRequest extends FormRequest
      * @param  Option<CarbonImmutable>  $holdsUntil
      * @return string
      */
-    public static function versionOf(string $digest, Option $holdsUntil): string
+    public static function versionOf(string $digest, Option $holdsUntil = new None()): string
     {
-        $end = $holdsUntil->map(static fn (CarbonImmutable $moment): string => (string) $moment->getTimestamp());
+        $prefix = $digest.self::VERSION_SEPARATOR;
 
-        return $digest.self::VERSION_SEPARATOR.$end->getOrElse('');
+        return $holdsUntil
+            ->map(static fn (CarbonImmutable $expiry): string => $prefix.$expiry->getTimestamp())
+            ->getOrElse($prefix);
     }
 
     /**
@@ -52,10 +55,14 @@ final class PanelListRequest extends FormRequest
     public function holds(string $key, string $digest): bool
     {
         $version = (string) $this->jsonHeader(self::HELD_VERSIONS)->get($key);
-        [$heldDigest, $end] = [...explode(self::VERSION_SEPARATOR, $version, 2), ''];
-        $isOutdated = $end !== '' && CarbonImmutable::now()->getTimestamp() >= (int) $end;
+        $versionFields = explode(self::VERSION_SEPARATOR, $version, 2);
+        $expiry = Option::fromArraysValue($versionFields, 1);
 
-        return $heldDigest === $digest && ! $isOutdated;
+        $isOutdated = $expiry
+            ->filter(static fn (string $end): bool => CarbonImmutable::now()->getTimestamp() >= (int) $end)
+            ->isDefined();
+
+        return $versionFields[0] === $digest && ! $isOutdated;
     }
 
     /**

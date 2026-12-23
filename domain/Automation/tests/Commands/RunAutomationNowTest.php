@@ -118,10 +118,11 @@ final class RunAutomationNowTest extends EngineTestCase
     {
         $this->actor();
 
-        $repeat = new RepeatData(RepeatType::EveryDay);
+        $repeat = RepeatData::from(['type' => RepeatType::EveryDay]);
         $automation = $this->automationAt('2027-02-01T10:30', repeat: $repeat, limit: Limit::Hourly);
 
         $this->travelTo('2027-02-01T10:00:00+01:00');
+
         $this->runNow($automation->id, 'first');
 
         $kept = $this->stored($automation->id);
@@ -134,7 +135,7 @@ final class RunAutomationNowTest extends EngineTestCase
     {
         $this->actor();
 
-        $repeat = new RepeatData(RepeatType::EveryDay);
+        $repeat = RepeatData::from(['type' => RepeatType::EveryDay]);
         $automation = $this->automationAt('2027-02-01T10:30', repeat: $repeat, limit: Limit::Once);
 
         $this->runNow($automation->id, 'first');
@@ -146,6 +147,7 @@ final class RunAutomationNowTest extends EngineTestCase
         $this->assertRefused('automation.used_once', $automation->id, 'second');
 
         $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(false, $done->version)));
+
         $this->assertRefused('automation.used_once', $automation->id, 'second');
 
         $this->assertDatabaseCount('notifications', 1);
@@ -154,6 +156,7 @@ final class RunAutomationNowTest extends EngineTestCase
     public function test_the_history_keeps_the_newest_runs_of_each_automation(): void
     {
         $this->actor();
+
         $this->dispatch(new UpdateSettingCommand(HistoryPruner::KEPT, 2));
 
         $first = $this->automationAt('2027-02-01T10:30');

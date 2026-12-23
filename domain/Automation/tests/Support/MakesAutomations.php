@@ -120,7 +120,10 @@ trait MakesAutomations
      */
     private static function action(string $text = 'What is missing?'): ChosenActionData
     {
-        return new ChosenActionData('desks.note', ['text' => $text]);
+        return ChosenActionData::from([
+            'key' => 'desks.note',
+            'input' => ['text' => $text],
+        ]);
     }
 
     /**
@@ -128,7 +131,11 @@ trait MakesAutomations
      */
     private static function timeIn(string $localTime, RepeatData $repeat = new RepeatData()): TimeTriggerData
     {
-        return new TimeTriggerData($localTime, 'Europe/Amsterdam', $repeat);
+        return TimeTriggerData::from([
+            'localTime' => $localTime,
+            'timezone' => 'Europe/Amsterdam',
+            'repeat' => $repeat,
+        ]);
     }
 
     /**

@@ -62,7 +62,7 @@ final readonly class AutomationsApi implements Contracts\AutomationsApi, DomainA
     public function runIsWaiting(string $runId, int $version): bool
     {
         return AutomationRun::findById($runId)->filter(
-            static fn (AutomationRun $run): bool => $run->status === RunStatus::Waiting && $run->version === $version,
+            static fn (AutomationRun $run): bool => $run->status->is(RunStatus::Waiting) && $run->version === $version,
         )->isDefined();
     }
 
@@ -130,6 +130,7 @@ final readonly class AutomationsApi implements Contracts\AutomationsApi, DomainA
 
         $blocked = $this->records()->whereKey($ids)
             ->whereIn('decision', [ReachDecision::Pending, ReachDecision::Declined]);
+
         $reviews = [];
 
         foreach ($blocked->get() as $automation) {

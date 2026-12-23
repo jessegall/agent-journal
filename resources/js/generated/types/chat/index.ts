@@ -1130,12 +1130,12 @@ readonly isFinished: boolean,
 readonly pin: PageActionData,
 readonly close: PageActionData,
 readonly fromLabel: string,
-readonly place?: DockItemPlaceData,
+readonly place?: DockItemPositionData,
 };
 export type DockItemPinData = {
 readonly isPinned: boolean,
 };
-export type DockItemPlaceData = {
+export type DockItemPositionData = {
 readonly entryId: string,
 readonly position: string,
 };

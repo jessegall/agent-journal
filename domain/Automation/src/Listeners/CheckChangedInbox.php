@@ -25,6 +25,7 @@ final readonly class CheckChangedInbox
     public function handle(InboxDeleted|InboxMemberRemoved|InboxMemberUpdated $event): void
     {
         $place = RecordReference::to(Inbox::class, $event->inboxId)->toText();
+
         $affected = Automation::query()->whereIn('status', [AutomationStatus::On, AutomationStatus::Off])
             ->where(static fn (Builder $query) => $query->where('destination', $place)->orWhere('said_place', $place)
                 ->orWhere(static fn (Builder $home) => $home->where('place', $place)->where(
