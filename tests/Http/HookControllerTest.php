@@ -31,6 +31,8 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Testing\TestResponse;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -119,6 +121,29 @@ final class HookControllerTest extends EngineTestCase
             ->assertOk();
 
         $this->assertSame(2, DriverRun::query()->sole()->hookCalls()->count());
+    }
+
+    public function test_a_refusal_survives_a_lost_cache_and_its_name_takes_no_other_call(): void
+    {
+        $this->withExceptionHandling();
+        $this->dispatch(new CreateDriverRunCommand(
+            $this->actor()->actorId(),
+            '01JAAAAAAAAAAAAAAAAAAAAAAA',
+            DriverRun::hashOf(self::TOKEN),
+            driver: StreamJsonDriver::class,
+        ));
+
+        $send = fn (string $source): TestResponse => $this->withToken(self::TOKEN)
+            ->withHeaders([HookController::KEY_HEADER => 'tmp.start'])
+            ->postJson('/hooks/claude', ['hook_event_name' => 'SessionStart', 'source' => $source]);
+
+        $first = $send('startup')->assertOk()->json();
+
+        Cache::clear();
+
+        $this->assertSame($first, $send('startup')->assertOk()->json());
+        $this->assertFalse($send('resume')->isSuccessful());
+        $this->assertSame(1, DriverRun::query()->sole()->hookCalls()->count());
     }
 
     public function test_a_subagent_that_starts_again_after_its_compaction_is_no_start_of_the_agent(): void

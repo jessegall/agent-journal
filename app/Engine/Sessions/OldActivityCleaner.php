@@ -59,7 +59,7 @@ final readonly class OldActivityCleaner
      */
     private const int RUNS_LIMIT = 200;
 
-    public function __construct(private Settings $settings) {}
+    public function __construct(private Settings $settings, private HookReceiptLog $receipts) {}
 
     /**
      * Deletes the outdated rows of each table.
@@ -90,6 +90,7 @@ final readonly class OldActivityCleaner
             ->whereIn('run_id', DriverRun::query()->where('is_ended', true)->select('id')));
 
         $this->deleteHookCallsBeyondKept();
+        $this->receipts->deleteOld();
     }
 
     /**

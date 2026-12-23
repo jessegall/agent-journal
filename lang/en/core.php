@@ -254,6 +254,7 @@ return [
     'engine.sessions.driver_image_refused.missing' => 'Image :tag is not ready for this. Reserve and build it first.',
     'engine.sessions.driver_image_refused.not_owner' => 'Image :tag is reserved by another build.',
     'engine.sessions.driver_image_refused.stale' => 'Image :tag was reserved again since. Build it again.',
+    'engine.sessions.driver_run_refused.hook_name_in_use' => 'Another hook call of this turn already has the name :key.',
     'engine.sessions.driver_run_refused.ended' => 'Nothing to stop. Turn :run_id has already ended.',
     'engine.settings.data.reset_label' => 'Reset to :default',
     'engine.settings.declaration.off' => 'off',

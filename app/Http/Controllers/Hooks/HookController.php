@@ -14,6 +14,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
+use App\Engine\Sessions\Dto\HookRequest;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
@@ -22,8 +23,6 @@ use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
 use App\Mcp\ToolUseReader;
-use Closure;
-use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -43,16 +42,6 @@ final readonly class HookController
      */
     public const string KEY_HEADER = 'Journal-Hook-Key';
 
-    /**
-     * How long a call sent again waits for the first to be answered, as long as the driver waits for a hook.
-     */
-    private const int REPLY_WAIT_SECONDS = 600;
-
-    /**
-     * How long the reply of a named call is kept for a call sent again.
-     */
-    private const int REPLY_KEPT_SECONDS = 900;
-
     public function __construct(
         private AccountProviderRegistry $providers,
         private CommandBus $commands,
@@ -61,7 +50,6 @@ final readonly class HookController
         private Dispatcher $events,
         private ToolUseReader $toolUses,
         private Settings $settings,
-        private CacheManager $cache,
     ) {}
 
     /**
@@ -69,44 +57,11 @@ final readonly class HookController
      */
     public function __invoke(Request $request, string $provider): JsonResponse
     {
-        $run = ActAsDriverRun::runOf($request);
-
-        foreach (Option::fromValue($request->header(self::KEY_HEADER)) as $key) {
-            return $this->onceFor($run, (string) $key, fn (): array => $this->replyTo($request, $provider, $run));
-        }
-
-        return new JsonResponse($this->replyTo($request, $provider, $run));
+        return new JsonResponse($this->replyTo($request, $provider, ActAsDriverRun::runOf($request)));
     }
 
     /**
-     * The reply to a call the hook script named with a key: the call is answered once, and a call sent again with the
-     * same key, as after a lost reply, gets that first reply without being answered again.
-     *
-     * @param  DriverRun  $run
-     * @param  string  $key
-     * @param  Closure(): array<string, mixed>  $answer
-     * @return JsonResponse
-     */
-    private function onceFor(DriverRun $run, string $key, Closure $answer): JsonResponse
-    {
-        $replyKey = "hook-reply:{$run->id}:{$key}";
-        $lock = $this->cache->lock("{$replyKey}:lock", self::REPLY_WAIT_SECONDS);
-
-        return $lock->block(self::REPLY_WAIT_SECONDS, function () use ($replyKey, $answer): JsonResponse {
-            $reply = $this->cache->get($replyKey);
-
-            if (! is_array($reply)) {
-                $reply = $answer();
-
-                $this->cache->put($replyKey, $reply, self::REPLY_KEPT_SECONDS);
-            }
-
-            return new JsonResponse($reply);
-        });
-    }
-
-    /**
-     * Answers a hook call of the run that makes it.
+     * The reply to the hook call; one the hook script sent again, as after a lost reply, gets the reply it got.
      *
      * @param  Request  $request
      * @param  string  $provider
@@ -125,10 +80,10 @@ final readonly class HookController
         }
 
         if ($call->isOf(HookType::SessionStarted)) {
-            return $this->replyToStart($hooks, $run, $call, $hookId);
+            return $this->replyToStart($request, $hooks, $run, $call, $hookId);
         }
 
-        $response = $this->responseTo($run, $call);
+        $response = $this->responseTo($request, $run, $call);
 
         return $this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response));
     }
@@ -136,19 +91,25 @@ final readonly class HookController
     /**
      * The reply to a session start, which is admitted first and kept with the text it was sent.
      *
+     * @param  Request  $request
      * @param  ProviderHookProtocol  $hooks
      * @param  DriverRun  $run
      * @param  HookCall  $call
      * @param  string  $hookId
      * @return array{stdout?: string, stderr?: string, exitCode: int}
      */
-    private function replyToStart(ProviderHookProtocol $hooks, DriverRun $run, HookCall $call, string $hookId): array
-    {
+    private function replyToStart(
+        Request $request,
+        ProviderHookProtocol $hooks,
+        DriverRun $run,
+        HookCall $call,
+        string $hookId,
+    ): array {
         $origin = $run->origin();
 
         $this->starts->admit($origin, $hookId);
 
-        $response = $this->responseTo($run, $call);
+        $response = $this->responseTo($request, $run, $call);
         $reply = $hooks->replyOf($call, $response);
         $stdout = Option::fromValue($reply['stdout'] ?? null);
 
@@ -187,14 +148,17 @@ final readonly class HookController
     /**
      * What the states answer the call, recorded with the call in one go.
      */
-    private function responseTo(DriverRun $run, HookCall $call): HookResponse
+    private function responseTo(Request $request, DriverRun $run, HookCall $call): HookResponse
     {
-        return $this->commands->dispatch(new ReceiveHookCallCommand($run->id, $call));
+        $sending = Option::fromValue($request->header(self::KEY_HEADER))
+            ->map(static fn (string $key): HookRequest => HookRequest::of($key, $request->getContent()));
+
+        return $this->commands->dispatch(new ReceiveHookCallCommand($run->id, $call, $sending));
     }
 
     /**
-     * Keeps an allowed start with the exact text it was sent and says it was prepared; a refused start keeps nothing,
-     * and a failure here never changes the reply.
+     * Keeps an allowed start with the exact text it was sent and says it was prepared; a refused start and
+     * one sent again keep nothing, and a failure here never changes the reply.
      *
      * @param  RunOrigin  $origin
      * @param  string  $hookId
@@ -210,7 +174,7 @@ final readonly class HookController
         HookResponse $response,
         Option $stdout = new None(),
     ): void {
-        if ($response->decision->isRefusal()) {
+        if ($response->isRepeated || $response->decision->isRefusal()) {
             $this->starts->forget($hookId);
 
             return;

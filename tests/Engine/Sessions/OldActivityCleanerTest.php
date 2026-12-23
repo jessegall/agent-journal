@@ -110,7 +110,7 @@ final class OldActivityCleanerTest extends EngineTestCase
     {
         $runId = $this->dispatch(new CreateDriverRunCommand(
             $this->current()->actor()->actorId(),
-            'chat',
+            "chat-{$token}",
             DriverRun::hashOf($token),
             StreamJsonDriver::class,
             DriverRunType::Turn,
