@@ -9,7 +9,7 @@ use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
-use App\Http\Attributes\OfOpenPage;
+use App\Http\Attributes\DiffersPerPage;
 use App\Http\Attributes\Scoped;
 use App\Http\Dialogs\OpenDialogReader;
 use App\Http\Screens\Dto\PageAddress;
@@ -115,7 +115,7 @@ final readonly class ChildPageReader
         PageAddress $shown,
         PageAddress $destination,
     ): bool {
-        return ! $property->isMarkedWith(OfOpenPage::class)
+        return ! $property->isMarkedWith(DiffersPerPage::class)
             && $this->isTyped($property, self::KEPT_TYPES)
             && $this->isDeclaredFor($shown->page, $property)
             && $this->isDeclaredFor($destination->page, $property)
