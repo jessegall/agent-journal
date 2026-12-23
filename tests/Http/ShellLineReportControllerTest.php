@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Events\ShellSegmentStopped;
@@ -55,6 +56,26 @@ final class ShellLineReportControllerTest extends EngineTestCase
         $this->report('line-token', self::SEGMENT_ID, 'never-kept')->assertUnauthorized();
 
         $this->assertNotRaised(ShellSegmentStopped::class);
+    }
+
+    public function test_the_report_of_a_run_records_the_line_of_a_subagent_its_driver_started(): void
+    {
+        $child = $this->newActor();
+
+        $this->runWithSegment($this->actor(), self::SEGMENT_ID, 'line-token');
+        $this->runWithSegment($child, self::OUTSIDE_SEGMENT_ID, 'own-token');
+
+        $host = DriverRun::query()->issuedToken('line-token')->sole();
+
+        $this->dispatch(new OpenObservedRunCommand($child->actorId(), $host->id, 'chat', 'child-key'));
+        $this->recordEvents();
+
+        $this->report('line-token', self::SEGMENT_ID, self::OUTSIDE_SEGMENT_ID)->assertNoContent();
+
+        $this->assertRaised(
+            ShellSegmentStopped::class,
+            static fn (ShellSegmentStopped $event): bool => $event->segmentId === self::OUTSIDE_SEGMENT_ID,
+        );
     }
 
     /**

@@ -91,6 +91,23 @@ final class SnapshotScriptTest extends EngineTestCase
         $this->assertContains("file\t".hash('sha256', 'two')."\t3\tedited.php", $lines);
     }
 
+    public function test_the_projects_own_settings_go_along_though_git_ignores_them_also_from_a_worktree(): void
+    {
+        $line = "config\t".base64_encode('{"paths":["app"]}');
+
+        $this->assertNotContains($line, $this->capture([]));
+
+        File::ensureDirectoryExists("{$this->root}/checkout/.commandments");
+        File::put("{$this->root}/checkout/.commandments/config.json", '{"paths":["app"]}');
+        File::put("{$this->root}/checkout/.git/info/exclude", ".commandments\n");
+
+        $this->assertContains($line, $this->capture([]));
+
+        $this->git(['worktree', 'add', '-q', "{$this->root}/worktree"]);
+
+        $this->assertContains($line, $this->capture(['FOLDER' => "{$this->root}/worktree"]));
+    }
+
     public function test_a_file_edited_while_it_is_copied_empties_the_copy_and_reports_changing(): void
     {
         $shims = "{$this->root}/shims";

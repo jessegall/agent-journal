@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http;
 
+use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainFolder;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -79,25 +80,16 @@ final class TypeScriptServiceProvider extends TypeScriptTransformerApplicationSe
     }
 
     /**
-     * The source folder of every domain the journal runs, read from its class's namespace.
+     * The source folder of every listed domain, on or off, beside the class that names it: under domain/, or in vendor/ for
+     * the domain of a package.
      *
      * @return list<string>
      */
     private function domainSources(): array
     {
-        $domains = $this->app->make(DomainRegistry::class)->classes();
+        $domains = $this->app->make(DomainRegistry::class)->listed();
 
-        return array_map(self::sourceOf(...), $domains);
-    }
-
-    /**
-     * The source folder of a domain class: domain/<folder>/src for the folder its namespace names.
-     */
-    private static function sourceOf(string $domain): string
-    {
-        $folder = DomainFolder::of($domain);
-
-        return base_path("domain/{$folder}/src");
+        return array_map(static fn (Domain $domain): string => DomainFolder::pathOf($domain).'/src', $domains);
     }
 
     /**

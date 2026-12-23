@@ -47,6 +47,7 @@ readonly label: string,
 export type AgentMessagesData = {
 readonly reader: RecordReaderData,
 readonly entries: ChatEntryListData,
+readonly ownActorIds: string[],
 };
 export type AgentMessagesPage = {
 agentMessages: AgentMessagesData,
@@ -215,6 +216,12 @@ readonly line: string,
 export type ChatAgentMenuData = {
 label: string,
 readonly agent: ChatAgentData,
+readonly profile: ChatAgentProfileData,
+};
+export type ChatAgentProfileData = {
+readonly name: string,
+readonly line: string | null,
+readonly href: string | null,
 };
 export type ChatAgentStatus = 'working' | 'idle' | 'offline';
 export type ChatAgentTextData = {

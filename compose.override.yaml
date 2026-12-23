@@ -22,7 +22,6 @@ services:
                 ".docker/app/serve.sh",
             ]
         environment:
-            WATCH_RELATION_API: 1
             JOURNAL_SOURCE_FOLDER: ${JOURNAL_SOURCE_FOLDER:-}
             REDIS_SCAN_CACHE_HOST: test-redis
         volumes:
@@ -43,6 +42,8 @@ services:
             context: .
             dockerfile: .docker/app/Dockerfile
             target: development
+            secrets:
+                - github_key
         # Installs the packages again whenever an update brings a new package-lock.json, then serves.
         command: ["sh", ".docker/dev/vite.sh"]
         environment:

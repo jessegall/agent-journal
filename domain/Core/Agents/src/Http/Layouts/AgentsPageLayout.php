@@ -19,7 +19,7 @@ use Domain\Core\Agents\Models\Agent;
 use Override;
 
 /**
- * Every agent, newest number first: the list every agent page shows.
+ * Every agent but those the journal uses for itself, newest number first: the list every agent page shows.
  *
  * @extends ListPageLayout<Agent>
  */
@@ -41,7 +41,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Agent::query()->newestNumberFirst());
+        return new ListQuery(Agent::query()->listed()->newestNumberFirst());
     }
 
     /**
@@ -74,7 +74,7 @@ abstract class AgentsPageLayout extends ListPageLayout
     #[Override]
     final protected function landingLine(): Option
     {
-        $agentCount = $this->scoped(Agent::query())->count();
+        $agentCount = $this->scoped(Agent::query()->listed())->count();
 
         return new Some(trans_choice('agents.landing.agent_count', $agentCount, ['count' => $agentCount]));
     }

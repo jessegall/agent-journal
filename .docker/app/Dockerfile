@@ -35,7 +35,7 @@ FROM dunglas/frankenphp:1-php8.6 AS php
 
 RUN install-php-extensions pcntl pdo_pgsql intl zip bcmath opcache mbstring
 
-# git for the tests that build temporary repositories, jq for the tests of the scripts that read JSON
+# git for the tests that build temporary repositories, jq for the scripts that read or write JSON
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     rm -f /etc/apt/apt.conf.d/docker-clean && apt-get update && apt-get install -y --no-install-recommends git jq
 
@@ -61,15 +61,17 @@ WORKDIR /app
 # anything.
 FROM php AS vendor
 
-COPY composer.json composer.lock ./
-RUN --mount=type=cache,target=/root/.cache/composer COMPOSER_CACHE_DIR=/root/.cache/composer \
-    composer install --no-interaction --prefer-dist --no-scripts --no-dev
+COPY composer.json composer.lock .docker/app/install-packages.sh ./
+RUN --mount=type=secret,id=github_key --mount=type=cache,target=/root/.cache/composer \
+    COMPOSER_CACHE_DIR=/root/.cache/composer \
+    sh install-packages.sh /run/secrets/github_key --no-interaction --prefer-dist --no-scripts --no-dev
 
 # The same packages with those for tests and tools, which only the development image holds.
 FROM vendor AS development-vendor
 
-RUN --mount=type=cache,target=/root/.cache/composer COMPOSER_CACHE_DIR=/root/.cache/composer \
-    composer install --no-interaction --prefer-dist --no-scripts
+RUN --mount=type=secret,id=github_key --mount=type=cache,target=/root/.cache/composer \
+    COMPOSER_CACHE_DIR=/root/.cache/composer \
+    sh install-packages.sh /run/secrets/github_key --no-interaction --prefer-dist --no-scripts
 
 # The npm packages, from package.json and package-lock.json alone.
 FROM node AS node-modules
@@ -86,6 +88,8 @@ COPY --parents package.json package-lock.json vite*.ts tsconfig*.json \
     resources/js resources/css resources/views domain/*/resources/js domain/Core/*/resources/js /frontend/
 COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
     /frontend/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
+# The screens and colours of the packages the journal is extended with, where composer.json requires any.
+COPY --from=vendor --parents /app/./vendor/*/*/resources /app/./vendor/*/*/replaces /frontend/
 
 # The frontend build, in Node alone: the routes and types are committed, so the Wayfinder plugin does not call PHP.
 FROM node-modules AS frontend

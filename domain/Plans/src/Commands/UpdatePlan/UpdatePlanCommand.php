@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\UpdatePlan;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Plans\Commands\PlanCommand;
 use Domain\Plans\Data\UpdatePlanData;
@@ -15,6 +16,7 @@ use Domain\Plans\Resources\PlanResource;
  *
  * @extends PlanCommand<PlanResource>
  */
+#[Atomic]
 final readonly class UpdatePlanCommand extends PlanCommand
 {
     public function __construct(

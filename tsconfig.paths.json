@@ -6,6 +6,7 @@
             "@layouts/*": ["./resources/js/layouts/*"],
             "@shared/*": ["./resources/js/shared/*"],
             "@domain/agents/*": ["./domain/Core/Agents/resources/js/*"],
+            "@domain/chat/*": ["./domain/Chat/resources/js/*"],
             "@domain/automation/*": ["./domain/Automation/resources/js/*"],
             "@domain/profiles/*": ["./domain/Profiles/resources/js/*"],
             "@domain/toolkits/*": ["./domain/Toolkits/resources/js/*"],

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Requests;
 
+use App\Engine\Options\Option;
+use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -19,6 +21,13 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[Scoped]
 final class AgentMessagesRequest extends RecordRequest
 {
+    use ParsesOptionalInput;
+
+    /**
+     * The query parameter that names the message the panel opens at; `message` names one of the chat beside it.
+     */
+    public const string OPENED_MESSAGE = 'at';
+
     /**
      * The inbox the agents write in; not found when the chat shows no box of it.
      */
@@ -45,6 +54,16 @@ final class AgentMessagesRequest extends RecordRequest
         return $this->makeApi(InboxesApi::class)
             ->findMany(InboxFilters::all()->withMembers()->only([$this->recordId()]))
             ->sole();
+    }
+
+    /**
+     * The message the panel opens at; none when the address names none.
+     *
+     * @return Option<string>
+     */
+    public function openedMessageId(): Option
+    {
+        return $this->optionalString(self::OPENED_MESSAGE);
     }
 
     /**

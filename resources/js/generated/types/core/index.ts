@@ -2860,7 +2860,7 @@ readonly Subpath: string,
 readonly NoCopy: boolean,
 readonly DriverConfig?: VolumeDriverData,
 };
-export type VolumePurpose = 'scratch' | 'disk-probe';
+export type VolumePurpose = 'scratch' | 'temporary' | 'disk-probe';
 export type VolumeRemoval = {
 readonly volume: VolumeInspectionData,
 };

@@ -68,7 +68,8 @@ final readonly class DockerClient
 
     /**
      * Builds the image from its Dockerfile with the Dockerfile's folder as the context before the deadline, and gives
-     * each line of Docker's answer, which is written to a scratch file rather than held in memory.
+     * each line of Docker's answer, which is written to a scratch file rather than held in memory. A build that fails
+     * leaves no container of its steps behind.
      *
      * @param  DockerImage  $image
      * @param  CarbonImmutable  $deadline
@@ -107,6 +108,7 @@ final readonly class DockerClient
         $query = [
             't' => $image->name(),
             'dockerfile' => $image->dockerfileName(),
+            'forcerm' => 'true',
         ];
 
         $seconds = max(1, (int) ceil(CarbonImmutable::now()->diffInSeconds($deadline)));

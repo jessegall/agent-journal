@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Link } from "@inertiajs/vue3";
+import { Link, usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import Icon from "@components/icon/Icon.vue";
 import { clockTime } from "@shared/format";
@@ -9,7 +9,7 @@ import ChatAvatar from "../display/ChatAvatar.vue";
 
 /**
  * What agents write to each other, as one box: who wrote to whom, the newest message, the one before it in a line above,
- * and what one of them does now. The whole box opens the messages beside the chat.
+ * and what one of them does now. The whole box opens the messages beside the chat, and is marked while they stand there.
  */
 
 // ----------[ Setup ]----------
@@ -20,8 +20,15 @@ const props = defineProps<{
     compact?: boolean;
 }>();
 
+const page = usePage();
+
 // ----------[ Computed ]----------
 
+const isOpen = computed(() => {
+    const { pathname, search } = new URL(props.entry.href!, window.location.origin);
+
+    return page.url === `${pathname}${search}`;
+});
 const box = computed(() => props.entry.agentMessage!);
 const recipients = computed(() => andMore(box.value.recipients.map((recipient) => recipient.name)));
 const files = computed(() => andMore(box.value.fileNames));
@@ -48,6 +55,8 @@ function andMore(names: string[]): string {
         preserve-scroll
         preserve-state
         class="relative flex flex-col px-3 py-[9px] text-text-3 first:rounded-t-field last:rounded-b-field hover:bg-hover focus-visible:z-1 focus-visible:outline-2 focus-visible:outline-focus not-first:border-t not-first:border-line"
+        :class="{ 'bg-sel': isOpen }"
+        :aria-current="isOpen || undefined"
         data-agent-message-box
     >
         <span class="flex h-4.5 min-w-0 items-center gap-1.5 text-badge">

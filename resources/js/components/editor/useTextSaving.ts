@@ -1,6 +1,7 @@
 import { router, useHttp } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 import type { EditorTextData } from "@generated/types/core";
+import { reloadProps } from "@shared/partialReloads";
 
 export type SavingState = "saved" | "unsaved" | "failed" | "changed";
 
@@ -138,7 +139,7 @@ export function useTextSaving(text: () => EditorTextData) {
     function loadSaved(): void {
         const typed = typedText();
 
-        router.reload({
+        reloadProps({
             only: ["text"],
             onSuccess: () => saveAsVersions([typed, { title: text().title, body: text().body }]),
         });

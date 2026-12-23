@@ -43,7 +43,7 @@ describe("ProjectReader", () => {
 
         await shown.setProps({ isMachineOnline: false });
 
-        expect(reload).toHaveBeenCalledExactlyOnceWith({ only: ["sections"] });
+        expect(reload).toHaveBeenCalledExactlyOnceWith({ preserveErrors: true, only: ["sections"] });
     });
 
     it("asks nothing for a project on no computer", () => {

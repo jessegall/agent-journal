@@ -1,0 +1,49 @@
+# Developing extensions
+
+An extension adds something of your own to the journal: a page, a record, a tool for agents. It can also change what is
+there: other words, other colours, another chat page, or a part that is switched off.
+
+An extension is a normal Composer package with one domain in it, the same thing the journal itself is made of. You need
+to know Laravel, and Vue only when you want to draw something yourself. You do not have to know the journal.
+
+> **Version 6 of the journal is still in development, so what stands here may change.** An extension fits one commit of
+> the journal: [Which journal your extension fits](journal-version.md) says how you write that commit down, stay on it
+> and move to a newer one.
+>
+> Is something missing here, or wrong? [Tell us](https://github.com/jessegall/agent-journal/issues): say what you wanted
+> to make, and where you got stuck.
+
+## Start here
+
+1. [How it fits together](how-it-fits.md): what a domain is, and how your code gets into a journal.
+2. [Your first extension](first-extension.md): from an empty folder to a page that works, with a test.
+3. [What an extension can do](what-is-possible.md): what you want, what you write, and a real example of each.
+4. [Testing](testing.md): test a command and a page, and check the style and the types.
+5. [Which journal your extension fits](journal-version.md): the commit it is made on, and the way to a newer one.
+
+## Words you meet
+
+| Word | What it means |
+|---|---|
+| Domain | everything about one subject, such as Tasks, in one folder |
+| Extension | a domain in a Composer package of its own |
+| Your copy | the fork or copy of the journal that requires your package |
+| Record | one row the journal keeps, such as one task |
+| Command | one change somebody asks for, such as "create a label" |
+| Event | what is said after a change, so that others can react |
+| Actor | who does something: a user or an agent |
+| Tool | what an agent calls to read or change something |
+| Overview | what an agent reads when it starts |
+
+## More to read
+
+- [Developing the Journal](../../.ai/guidelines/developing-the-journal.md): how the journal's own code is written.
+- [A small extension](../../tests/Fixtures/Packages/test-extension) that the journal's own tests use. It has a page, a
+  tool, words, colours and a replaced Vue file.
+- [The licence](../../LICENSE.md): you may use, change and pass on the journal for any purpose, except offering the
+  journal, or a version of it, to others as a commercial product or hosted service.
+
+## Not proven yet
+
+Two ways to run an extension are built, but were never tried with a real one: a **private repository**, for your
+extension or for your copy of the journal, and a journal that runs in a **Kubernetes cluster**.

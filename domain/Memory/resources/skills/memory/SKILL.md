@@ -18,6 +18,10 @@ after a compaction, and go down the ladder below for it. When you must, make the
 `memories_create` with one or two plain sentences and a weight. Write what to do and when, not what happened. Always name
 where it came from: the message, task or report number, such as "user message 2417".
 
+When the user asks you to remember something ("remember this", "don't forget", "keep this"), make it a permanent memory at
+once: `memories_create` with `permanent`. Do not ask yourself whether it is worth it, as the user already decided. Only
+when they say how long it matters, such as "until tomorrow", give it a weight. A key or a password never goes in a memory.
+
 A standing wish of the user ("no more", "always", "from now on") is always a memory, also when you follow it right away.
 
 When you promise something you cannot do yet, make the memory at once, weighed 9, naming who asked and what it waits on.
@@ -47,9 +51,11 @@ or removed when it is no longer true. `memories_update` corrects one that is mos
 ## Permanent memories
 
 A permanent memory never fades and is never weighed. It is in front of you for as long as you live, so it is for very
-rare cases: most agents never need one, and more than three is a sign that they are not.
+rare cases: what the user asked you to remember, and otherwise hardly anything. More than three you chose yourself is a
+sign that they are not.
 
-Make a memory permanent only when the answer to every question is yes.
+**Did the user ask you to remember it?** Then it is permanent, and you skip the questions. For what you decide to keep
+yourself, make it permanent only when the answer to every question is yes.
 
 1. Must you know it in every piece of work you will ever do here, not only in this task?
 2. Are you certain, or as good as certain, that it will not change?
@@ -59,11 +65,12 @@ Make a memory permanent only when the answer to every question is yes.
 | Permanent | Not permanent: give it a weight |
 |---|---|
 | "The user never wants files in this folder deleted without being asked: it holds the only copy." | "Task 12 waits for the user's answer." |
+| "The server of this project is 203.0.113.7, said the user: please remember this (user message 252)." | "The server is slow this afternoon." |
 | "The user is colour-blind: never tell states apart by colour alone." | "The tests of the login page fail since this morning." |
 | "Never publish from here: another team does that." | "The user likes short answers today." |
 
-- **Promote** a memory you have with `memories_update` and the status `permanent`. This is the usual way: give a new one a
-  weight, and promote it once it proved to stay true.
-- **At once** only when every answer is yes from the start, such as a rule the user gave for good: `memories_create` with
-  `permanent`.
+- **Promote** a memory you have with `memories_update` and the status `permanent`. This is the usual way for one you
+  chose yourself: give a new one a weight, and promote it once it proved to stay true.
+- **At once** when the user asked you to remember it, or when every answer is yes from the start, such as a rule the user
+  gave for good: `memories_create` with `permanent`.
 - **Not true any more?** Change or delete it at once. Set the status `active` to let it fade again.

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Domains;
 
+use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\CircularDomainRequirement;
@@ -36,6 +37,13 @@ final class DomainRegistry
      * @var list<Domain>
      */
     private array $listed;
+
+    /**
+     * The classes the running domains disable, worked out with those domains.
+     *
+     * @var list<class-string>
+     */
+    private array $disabled = [];
 
     /**
      * Whether each class requested can be used, by its name.
@@ -85,13 +93,13 @@ final class DomainRegistry
     }
 
     /**
-     * Every listed domain in the order of their titles.
+     * Every listed domain a user can switch, in the order of their titles.
      *
      * @return list<Domain>
      */
-    public function listedByTitle(): array
+    public function switchableByTitle(): array
     {
-        $domains = $this->listed();
+        $domains = array_values(array_filter($this->listed(), $this->isSwitchable(...)));
 
         usort($domains, static fn (Domain $first, Domain $second): int => $first->title() <=> $second->title());
 
@@ -106,14 +114,7 @@ final class DomainRegistry
      */
     public function installable(): array
     {
-        $domains = $this->listed();
-
-        do {
-            $before = count($domains);
-            $domains = self::withRequirementsMet($domains);
-        } while (count($domains) < $before);
-
-        return $domains;
+        return self::withEveryRequirementMet($this->listed());
     }
 
     /**
@@ -127,6 +128,16 @@ final class DomainRegistry
         $domain = array_find($this->listed(), static fn (Domain $listed): bool => self::keyOf($listed) === $key);
 
         return Option::fromValue($domain);
+    }
+
+    /**
+     * Whether a user can switch the domain: not while another domain disables it or one it requires.
+     */
+    public function isSwitchable(Domain $domain): bool
+    {
+        $needed = [$domain::class, ...$this->requiredClassesOf($domain, [])];
+
+        return ! array_any($needed, $this->isDisabled(...));
     }
 
     /**
@@ -179,8 +190,9 @@ final class DomainRegistry
     }
 
     /**
-     * Whether every domain the class needs beside those its own domain requires runs. A class that does not load counts
-     * as used, so the fault shows where it is used, unless the type it misses is of an optional domain that is deleted.
+     * Whether the class can be used: no running domain disables it, and every domain it needs beside those its own domain
+     * requires runs. A class that does not load counts as used, so the fault shows where it is used, unless the type it
+     * misses is of an optional domain that is deleted.
      *
      * @param  class-string  $class
      * @return bool
@@ -208,6 +220,10 @@ final class DomainRegistry
      */
     private function canLoad(string $class): bool
     {
+        if ($this->isDisabled($class)) {
+            return false;
+        }
+
         foreach (Reflector::missingTypeOf($class) as $missing) {
             return ! $this->missesDeletedDomainOfOwner($class, $missing);
         }
@@ -271,7 +287,17 @@ final class DomainRegistry
     }
 
     /**
-     * The listed domains that are not switched off and whose requirements are met.
+     * Whether a running domain disables the class.
+     */
+    private function isDisabled(string $class): bool
+    {
+        $this->domains();
+
+        return in_array($class, $this->disabled, true);
+    }
+
+    /**
+     * The listed domains that are not switched off, that no running domain disables, and whose requirements are met.
      *
      * @return list<Domain>
      */
@@ -286,12 +312,61 @@ final class DomainRegistry
             }
         }
 
-        do {
-            $before = count($domains);
-            $domains = self::withRequirementsMet($domains);
-        } while (count($domains) < $before);
+        $running = self::withEveryRequirementMet($domains);
 
-        return $domains;
+        // The generated routes and types are of the whole journal, whatever a package disables in it.
+        if ($this->switches->skipsDatabase) {
+            return $running;
+        }
+
+        foreach ($running as $domain) {
+            $running = $this->withoutDisabledBy($domain, $running);
+        }
+
+        return $running;
+    }
+
+    /**
+     * The running domains without those the domain disables and those that require them. A domain that no longer runs
+     * itself, or that would take itself along, disables nothing.
+     *
+     * @param  Domain  $domain
+     * @param  list<Domain>  $running
+     * @return list<Domain>
+     */
+    private function withoutDisabledBy(Domain $domain, array $running): array
+    {
+        $disabled = $this->disabledBy($domain);
+
+        $enabled = collect($running)
+            ->reject(static fn (Domain $other): bool => in_array($other::class, $disabled, true));
+
+        $left = self::withEveryRequirementMet($enabled->values()->all());
+
+        if ($disabled === [] || ! in_array($domain, $left, true)) {
+            return $running;
+        }
+
+        $this->disabled = [...$this->disabled, ...$disabled];
+
+        return $left;
+    }
+
+    /**
+     * The classes the domain says it disables.
+     *
+     * @param  Domain  $domain
+     * @return list<class-string>
+     */
+    private function disabledBy(Domain $domain): array
+    {
+        $disabled = [];
+
+        foreach ($this->reflectors->make($domain::class)->attributes(Registers::class) as $registers) {
+            $disabled = [...$disabled, ...$registers->disables];
+        }
+
+        return $disabled;
     }
 
     /**
@@ -385,6 +460,22 @@ final class DomainRegistry
         return array_values(
             array_map(static fn (string $name): string => "Domain\\Core\\{$name}\\{$name}Domain", $names),
         );
+    }
+
+    /**
+     * The domains whose required domains are all among them, also after those without are left out.
+     *
+     * @param  list<Domain>  $domains
+     * @return list<Domain>
+     */
+    private static function withEveryRequirementMet(array $domains): array
+    {
+        do {
+            $before = count($domains);
+            $domains = self::withRequirementsMet($domains);
+        } while (count($domains) < $before);
+
+        return $domains;
     }
 
     /**

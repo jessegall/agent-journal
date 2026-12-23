@@ -20,6 +20,7 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Bus;
 use Psr\Log\NullLogger;
 use Tests\Engine\Fixtures\BookendsDomain;
+use Tests\Engine\Fixtures\BookendTool;
 use Tests\Engine\Fixtures\BoxLabelsDomain;
 use Tests\Engine\Fixtures\CircleFirstDomain;
 use Tests\Engine\Fixtures\CircleSecondDomain;
@@ -28,6 +29,7 @@ use Tests\Engine\Fixtures\OptionalCircleFirstDomain;
 use Tests\Engine\Fixtures\OptionalCircleSecondDomain;
 use Tests\Engine\Fixtures\Orphaned\CollectionTool;
 use Tests\Engine\Fixtures\Orphaned\OrphanedDomain;
+use Tests\Engine\Fixtures\QuietDomain;
 use Tests\Engine\Fixtures\SelfOptionalDomain;
 use Tests\Engine\Fixtures\SelfRequiringDomain;
 use Tests\Engine\Fixtures\TestDomain;
@@ -202,6 +204,40 @@ final class DomainRegistryTest extends EngineTestCase
         $registry = $this->registryOf(BoxLabelsDomain::class);
 
         $this->assertSame([], $registry->installable());
+    }
+
+    public function test_a_disabled_domain_is_gone_with_every_domain_that_requires_it(): void
+    {
+        $domains = [TestDomain::class, BoxLabelsDomain::class, BookendsDomain::class, QuietDomain::class];
+        $registry = $this->registryOf(...$domains);
+
+        $this->assertSame([BookendsDomain::class, QuietDomain::class], $this->classesOf($registry));
+        $this->assertSame([$registry->listed()[2], $registry->listed()[3]], $registry->switchableByTitle());
+        $this->assertFalse($registry->loads(BookendTool::class));
+        $this->assertCount(4, $registry->installable());
+    }
+
+    public function test_a_domain_that_does_not_run_disables_nothing(): void
+    {
+        $registry = $this->registryOf(TestDomain::class, QuietDomain::class);
+
+        $this->assertSame([TestDomain::class], $this->classesOf($registry));
+        $this->assertTrue($registry->loads(BookendTool::class));
+    }
+
+    public function test_nothing_is_disabled_while_the_routes_and_types_are_written(): void
+    {
+        $domains = [TestDomain::class, BookendsDomain::class, QuietDomain::class];
+        $registry = new DomainRegistry(
+            $domains,
+            new Filesystem(),
+            self::NO_CORE_DOMAINS,
+            $this->app->make(ReflectorFactory::class),
+            new SwitchedOffDomainReader(skipsDatabase: true),
+            new NullLogger(),
+        );
+
+        $this->assertSame($domains, $this->classesOf($registry));
     }
 
     public function test_every_core_domain_runs_without_being_listed(): void

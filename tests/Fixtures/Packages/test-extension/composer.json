@@ -1,0 +1,14 @@
+{
+    "name": "journal/test-extension",
+    "description": "Journal Test Extension: a small domain that shows how a package extends the journal.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Domain\\TestExtension\\": "src/"
+        }
+    }
+}

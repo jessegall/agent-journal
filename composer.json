@@ -103,6 +103,7 @@
             "Domain\\Tasks\\Tests\\": "domain/Tasks/tests/",
             "Domain\\Core\\Agents\\Tests\\": "domain/Core/Agents/tests/",
             "Domain\\Core\\Inboxes\\Tests\\": "domain/Core/Inboxes/tests/",
+            "Domain\\TestExtension\\": "tests/Fixtures/Packages/test-extension/src/",
             "Tests\\Fixtures\\Modules\\DispatchFixture\\": "tests/Fixtures/Modules/DispatchFixture/src/",
             "Tests\\Fixtures\\Modules\\NumberAllocation\\": "tests/Fixtures/Modules/NumberAllocation/src/",
             "Tests\\Fixtures\\Modules\\Notes\\": "tests/Fixtures/Modules/Notes/src/",

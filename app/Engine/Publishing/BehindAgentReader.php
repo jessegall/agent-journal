@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Publishing;
 
-use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Publishing\Contracts\InternalAgentSource;
 use App\Engine\Publishing\Dto\BehindAgent;
 use App\Engine\Publishing\Models\AgentPublication;
 
@@ -17,9 +15,7 @@ use App\Engine\Publishing\Models\AgentPublication;
  */
 final readonly class BehindAgentReader
 {
-    public function __construct(
-        private Journal $journal,
-    ) {}
+    public function __construct(private InternalAgentReader $internalAgents) {}
 
     /**
      * The agents that are behind, or whose last delivery failed.
@@ -29,7 +25,7 @@ final readonly class BehindAgentReader
      */
     public function agents(Option $among = new None()): array
     {
-        $internalIds = $this->internalActorIds();
+        $internalIds = $this->internalAgents->actorIds();
         $publications = AgentPublication::query()->behind()->amongActors($among)->get();
 
         return $publications->map(static function (AgentPublication $publication) use ($internalIds): BehindAgent {
@@ -37,17 +33,5 @@ final readonly class BehindAgentReader
 
             return BehindAgent::of($publication, $isInternal);
         })->values()->all();
-    }
-
-    /**
-     * The ids of the agents the journal uses for itself.
-     *
-     * @return list<string>
-     */
-    private function internalActorIds(): array
-    {
-        return $this->journal->extensions()
-            ->implementing(InternalAgentSource::class)
-            ->gather(static fn (InternalAgentSource $source): array => $source->internalActorIds());
     }
 }

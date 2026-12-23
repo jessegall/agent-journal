@@ -30,6 +30,7 @@ use Domain\Core\Agents\Dto\SubagentWords;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -98,6 +99,11 @@ final class ShowSubagentMessageTest extends EngineTestCase
             ->where('entries.items.1.subagentMessage.state', null)
             ->where('entries.items.0.href', route('chats.subagents.show', [$this->chatId, $this->child->id]))
             ->where('entries.items.1.subagentMessage.isBySubagent', false)
+            ->where('entries.items.1.href', fn (string $href): bool => $href === route('chats.subagents.chat', [
+                $this->chatId,
+                $this->child->id,
+                'at' => $page->toArray()['props']['entries']['items'][1]['id'],
+            ]))
             ->where('entries.items.2.subagentMessage.type', 'report')
             ->where('entries.items.2.author.name', $this->child->name)
             ->where('entries.items.2.html', static fn (string $html): bool => str_contains($html, '<strong>five</strong>'))
@@ -150,99 +156,175 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->get("/chats/{$this->chatId}")->assertInertia(fn (AssertableInertia $page) => $page->has('entries.items', 1));
     }
 
-    public function test_all_three_views_show_who_the_subagent_is_waiting_for(): void
+    public function test_the_chat_shows_who_the_subagent_is_waiting_for(): void
     {
-        $user = $this->current()->actor();
-        $uri = route('chats.show', $this->chatId);
-        $liveProps = $this->get($uri)->viewData('page')['liveProps'];
+        $this->sendChildQuestion();
+
+        $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagentStates.0.status', SubagentStatus::Waiting->value)
+            ->where('subagentStates.0.label', $this->waitLabel())
+            ->where('cardBadges.subagents.count', 1)
+            ->where('cardBadges.subagents.needsViewer', true));
+    }
+
+    public function test_the_chat_reads_the_state_again_once_the_subagent_waits(): void
+    {
+        $page = $this->get(route('chats.show', $this->chatId))->viewData('page');
+
         Event::fake([RecordsChanged::class]);
-        $token = DriverRun::hashOf('asking-child');
-        $run = $this->dispatch(
-            new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, AppServerDriver::class),
-        );
-        $this->app->make(CurrentRun::class)->enter($run);
-        $question = CreateQuestionData::new('Which language comes first?', 'We can start with German or Dutch.');
-        $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($question)));
-        Event::fake([RecordsChanged::class]);
-        $this->dispatch(new EndDriverRunCommand($run->id));
-        $label = __('agents.subagent_status.wait.agent', ['name' => $user->name()]);
-        $subject = InboxSubject::of($this->chatId);
-        $signal = "SubagentWorkEvent@{$subject}";
+
+        $this->sendChildQuestion();
+
+        $signal = 'SubagentWorkEvent@'.InboxSubject::of($this->chatId);
+        $viewerId = $this->current()->actor()->actorId();
 
         foreach (['subagentStates', 'cardBadges'] as $name) {
-            $this->assertContains('.'.$signal, $liveProps[$name]['listeners'][0]['events']);
+            $this->assertContains('.'.$signal, $page['liveProps'][$name]['listeners'][0]['events']);
         }
 
-        $viewerId = $user->actorId();
         Event::assertDispatched(
             RecordsChanged::class,
             static fn (RecordsChanged $change): bool => $change->group === $signal && in_array($viewerId, $change->userIds, true),
         );
-        $this->get($uri)->assertInertia(static fn (AssertableInertia $page) => $page->reloadOnly(
-            ['subagentStates', 'cardBadges'],
-            static fn (AssertableInertia $updated) => $updated
-                ->where('subagentStates.0.status', SubagentStatus::Waiting->value)
-                ->where('subagentStates.0.label', $label)
-                ->where('cardBadges.subagents.count', 1)
-                ->where('cardBadges.subagents.needsViewer', true),
-        ));
+    }
+
+    public function test_the_card_shows_that_the_subagent_is_waiting_for_its_viewer(): void
+    {
+        $this->sendChildQuestion();
 
         $item = $this->cardIn($this->chatId, SubagentsCard::class)['items']['items'][0];
+
         $this->assertSame(__('chat.pages.subagents.needs_you'), $item['line']);
         $this->assertSame(IconStatus::Waiting->value, $item['iconStatus']);
+    }
+
+    public function test_the_view_of_the_subagent_shows_who_it_is_waiting_for(): void
+    {
+        $this->sendChildQuestion();
+
         $this->get(route('chats.subagents.show', [$this->chatId, $this->child->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('subagent.reader.state.label', $label)
+                ->where('subagent.reader.state.label', $this->waitLabel())
                 ->where('subagent.reader.state.tone', StateTone::Warn->value));
     }
 
-    public function test_dismissal_hides_the_subagent_in_the_lists_and_keeps_its_view_and_messages(): void
+    public function test_the_view_of_a_subagent_dismisses_it_from_the_lists(): void
     {
-        $this->write($this->child, 'All five are ready.');
         $detail = route('chats.subagents.show', [$this->chatId, $this->child->id]);
         $action = ReaderActionAddress::of(DismissSubagentCommand::class, $this->child->id, [
             'notice' => __('agents.subagent_menu.dismissed', ['name' => $this->child->name]),
         ]);
+
+        $this->write($this->child, 'All five are ready.');
 
         $this->get($detail)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagent.reader.menu.groups.0.items.1.action.page.href', $action));
 
         $this->from($detail)->post($action)->assertRedirect($detail);
 
+        $this->assertTrue(Agent::query()->findOrFail($this->child->id)->is_dismissed);
+    }
+
+    public function test_a_dismissed_subagent_is_not_on_the_card(): void
+    {
+        $this->dismissChild();
+
         $this->assertSame([], $this->cardIn($this->chatId, SubagentsCard::class)['items']['items']);
+    }
+
+    public function test_a_dismissed_subagent_keeps_its_messages_in_the_chat(): void
+    {
+        $this->dismissChild();
 
         $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentStates.0.isDismissed', true)
             ->where('entries.items.1.subagentMessage.type', 'report'));
+    }
+
+    public function test_a_dismissed_subagent_keeps_its_view(): void
+    {
+        $this->dismissChild();
 
         $this->get(route('chats.subagents.overview', [$this->chatId, $this->child->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('subagentOverview.reportHtml', SafeMarkdown::htmlOf('All five are ready.')));
     }
 
-    public function test_a_subagent_of_a_subagent_shows_on_the_card_of_the_chat_and_nowhere_in_it(): void
+    public function test_a_subagent_of_a_subagent_is_on_the_card_of_the_chat_and_not_in_its_messages(): void
     {
-        $lonely = $this->agentOn($this->codexAccount('Other'));
         $marks = ChatMark::query()->count();
-        $assign = new AssignSubagentCommand(
-            $this->child->id,
-            $lonely->id,
-            $this->domain(InboxesApi::class)->create(label: 'Deep', members: [$this->child, $lonely])->id,
-            'Read.',
-            AssignmentReceiptData::new(InboxSubject::of($this->workId), hash('sha256', 'c'), hash('sha256', 'd')),
-        );
-
-        $this->asActor($this->child, fn (): mixed => $this->dispatch($assign));
+        $grandchild = $this->subagentOfChild();
 
         $this->assertSame($marks, ChatMark::query()->count());
 
         $listed = $this->cardIn($this->chatId, SubagentsCard::class)['items']['items'];
 
-        $this->assertEqualsCanonicalizing([$this->child->id, $lonely->id], array_column($listed, 'key'));
-        $this->assertSame(2, $this->badgeIn($this->chatId, SubagentsCard::class)['count']);
+        $this->assertEqualsCanonicalizing([$this->child->id, $grandchild->id], array_column($listed, 'key'));
+    }
 
-        $this->get(route('chats.subagents.show', [$this->chatId, $lonely->id]))
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('subagent.key', $lonely->id));
+    public function test_a_subagent_of_a_subagent_counts_on_the_card_of_the_chat(): void
+    {
+        $this->subagentOfChild();
+
+        $this->assertSame(2, $this->badgeIn($this->chatId, SubagentsCard::class)['count']);
+    }
+
+    public function test_a_subagent_of_a_subagent_opens_beside_the_chat(): void
+    {
+        $grandchild = $this->subagentOfChild();
+
+        $this->get(route('chats.subagents.show', [$this->chatId, $grandchild->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('subagent.key', $grandchild->id));
+    }
+
+    /**
+     * Sends a question of the subagent to the user and ends its turn.
+     */
+    private function sendChildQuestion(): void
+    {
+        $token = DriverRun::hashOf('asking-child');
+        $open = new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, AppServerDriver::class);
+        $run = $this->dispatch($open);
+
+        $this->app->make(CurrentRun::class)->enter($run);
+
+        $question = CreateQuestionData::new('Which language comes first?', 'We can start with German or Dutch.');
+
+        $this->asActor($this->child, fn () => $this->dispatch(new CreateQuestionCommand($question)));
+        $this->dispatch(new EndDriverRunCommand($run->id));
+    }
+
+    /**
+     * How a subagent that waits for the user is named.
+     */
+    private function waitLabel(): string
+    {
+        return __('agents.subagent_status.wait.agent', ['name' => $this->current()->actor()->name()]);
+    }
+
+    /**
+     * Has the subagent write its report, and dismisses it.
+     */
+    private function dismissChild(): void
+    {
+        $this->write($this->child, 'All five are ready.');
+
+        $this->dispatch(new DismissSubagentCommand($this->child->id));
+    }
+
+    /**
+     * A new agent the subagent started for a part of its own work.
+     */
+    private function subagentOfChild(): AgentResource
+    {
+        $grandchild = $this->agentOn($this->codexAccount('Other'));
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Deep', members: [$this->child, $grandchild]);
+        $data = AssignmentReceiptData::new(InboxSubject::of($this->workId), hash('sha256', 'c'), hash('sha256', 'd'));
+        $assign = new AssignSubagentCommand($this->child->id, $grandchild->id, $inbox->id, 'Read.', $data);
+
+        $this->asActor($this->child, fn (): mixed => $this->dispatch($assign));
+
+        return $grandchild;
     }
 
     /**
