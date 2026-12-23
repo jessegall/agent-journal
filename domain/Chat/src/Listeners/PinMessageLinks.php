@@ -53,7 +53,7 @@ final readonly class PinMessageLinks
         }
 
         foreach ($this->inboxes->findMessageById($created->messageId) as $message) {
-            $isNew = fn (CreateChatPinData $pin): bool => $this->isNew($pin, $created->inboxId, $message);
+            $isNew = $this->isNew(?, $created->inboxId, $message);
             $pins = array_slice(array_filter($this->links->pinsOf($message->body), $isNew), 0, self::MESSAGE_LINK_LIMIT);
 
             // The pin made last stands first, so the first link of the message is pinned last.

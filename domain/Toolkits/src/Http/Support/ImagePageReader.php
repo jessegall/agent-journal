@@ -82,7 +82,7 @@ final readonly class ImagePageReader
             'testToolHref' => ReaderActionAddress::of(TestCustomToolCommand::class, $image->id),
             'failure' => $failed->map(self::problemTextOf(...)),
             'retryHref' => $failed->map(
-                static fn (ToolkitBuild $build): string => self::retryHrefOf($build, $image, $pins),
+                self::retryHrefOf(?, $image, $pins),
             ),
             'failedTool' => self::failedToolOf($failed, $image, $entries->all(), $tree),
             'test' => self::testOf($image),
@@ -338,7 +338,7 @@ final readonly class ImagePageReader
         $build = $image->test_digest->flatMap(self::newestBuildOf(...));
 
         return $image->test_toolkit->map(
-            static fn (string $toolkit): ImageTestData => self::testDataOf($toolkit, $build),
+            self::testDataOf(?, $build),
         );
     }
 

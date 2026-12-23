@@ -695,7 +695,7 @@ final class IntegrationAccount extends RootModel implements
     public function offer(ActionReference $reference, bool $needsApproval): Option
     {
         return $this->describedDefinition()->find($reference->key, $reference->version)->map(
-            fn (IntegrationActionData $action): OfferedAction => $this->offerOf($action, $needsApproval),
+            $this->offerOf(?, $needsApproval),
         );
     }
 

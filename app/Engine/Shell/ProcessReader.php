@@ -87,7 +87,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $process = Process::query()->inBackgroundOf($subject)->whereKey($processId)->option();
 
-        return $process->map(fn (Process $found): ProcessResource => $this->withOutput($found));
+        return $process->map($this->withOutput(?));
     }
 
     /**
@@ -122,7 +122,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             ->newestFirst()
             ->limit(self::PROCESSES_LIMIT)
             ->get()
-            ->map(fn (Process $process): ProcessResource => $this->withOutputEnd($process))
+            ->map($this->withOutputEnd(?))
             ->map(fn (ProcessResource $process): ProcessResource => $process->withLastLines(self::LINES_LIMIT))
             ->values()
             ->all();

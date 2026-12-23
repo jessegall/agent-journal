@@ -318,7 +318,7 @@ final class StateTypeRegistry
         foreach (Reflector::of($class)->methods() as $method) {
             $handled = array_filter(
                 self::eventOf($method),
-                static fn (string $type): bool => Reflector::matchesType($event, $type),
+                Reflector::matchesType($event, ?),
             );
 
             if ($handled === []) {

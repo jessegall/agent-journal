@@ -927,7 +927,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function noneHereNotice(array $groups): Option
     {
-        $filters = array_merge(...array_map(static fn (array $choices): array => array_slice($choices, 1), $groups));
+        $filters = array_merge(...array_map(array_slice(?, 1), $groups));
         $chosen = array_filter($filters, static fn (PageLinkData $choice): bool => $choice->isCurrent);
 
         return Option::fromValue(implode(' · ', array_column($chosen, 'label')))->map(

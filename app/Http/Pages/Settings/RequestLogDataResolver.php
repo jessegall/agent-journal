@@ -69,7 +69,7 @@ final readonly class RequestLogDataResolver implements PageResolver
      */
     private function itemOf(RequestLogEntryResource $entry, array $names): RequestLogItemData
     {
-        $actorName = $entry->actorId->flatMap(static fn (string $id): Option => Option::fromArraysValue($names, $id));
+        $actorName = $entry->actorId->flatMap(Option::fromArraysValue($names, ?));
 
         return RequestLogItemData::from([
             'entry' => $entry,

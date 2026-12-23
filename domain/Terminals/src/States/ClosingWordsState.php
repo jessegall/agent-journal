@@ -212,7 +212,7 @@ final class ClosingWordsState extends ActorState
             ->map(static fn (MessageContract $message): string => $message->body)
             ->all();
 
-        $isKnown = array_any([...$bodies, ...$texts], static fn (string $text): bool => str_contains($text, $refused));
+        $isKnown = array_any([...$bodies, ...$texts], str_contains(?, $refused));
 
         if ($isKnown) {
             return '';
