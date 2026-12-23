@@ -47,9 +47,6 @@ use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
-use Domain\Core\Agents\Events\NativeOccurrenceChanged;
-use Domain\Core\Agents\Events\SubagentAssigned;
-use Domain\Core\Agents\Events\SubagentMessageCreated;
 use Domain\Core\Agents\Http\AgentRequestActor;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\SubagentMenu;
@@ -75,9 +72,7 @@ use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
 use Domain\Core\Agents\Listeners\RecordNativeSubagentMessage;
-use Domain\Core\Agents\Listeners\RecordNativeSubagentTurn;
 use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
-use Domain\Core\Agents\Listeners\RecordSubagentJob;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
 use Domain\Core\Agents\Listeners\ReplyAfterPreparation;
@@ -254,11 +249,8 @@ final readonly class AgentsDomain implements Domain
                 FinishAbandonedStart::class,
                 CloseFinishedWork::class,
             ],
-            NativeOccurrenceChanged::class => [RecordNativeSubagentTurn::class],
-            SubagentAssigned::class => [RecordSubagentJob::class],
             MessageRead::class => [RecordReceivedInstruction::class],
             MessageCreated::class => [RecordAssignmentMessage::class],
-            SubagentMessageCreated::class => [CloseFinishedWork::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
         ];
     }

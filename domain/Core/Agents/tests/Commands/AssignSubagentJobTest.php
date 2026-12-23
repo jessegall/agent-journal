@@ -2,22 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Tests\Listeners;
+namespace Domain\Core\Agents\Tests\Commands;
 
+use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Listeners\RecordSubagentJob;
 use Domain\Core\Agents\Models\SubagentMessage;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Illuminate\Support\Facades\Queue;
 use Override;
-use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
-#[ListenerTest(RecordSubagentJob::class)]
-final class RecordSubagentJobTest extends EngineTestCase
+#[CommandTest(AssignSubagentCommand::class)]
+final class AssignSubagentJobTest extends EngineTestCase
 {
     use SeedsAssignments;
 
