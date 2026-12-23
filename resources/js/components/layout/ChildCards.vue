@@ -5,7 +5,8 @@ import { useChildCards } from "@shared/useChildCards";
 
 /**
  * The buttons of the floating cards of a page, for the right end of its bar. The domains register the cards; one with
- * nothing to show yet has no button, unless it was opened by its address.
+ * nothing to show yet has no button, unless it was opened by its address. What the cards hold
+ * is missing until the first one opens.
  */
 
 // ----------[ Setup ]----------
@@ -13,7 +14,7 @@ import { useChildCards } from "@shared/useChildCards";
 const props = defineProps<{
     cards: ChildCardData[];
     badges: Record<string, ChildCardBadgeData>;
-    contents: Record<string, Record<string, unknown> | undefined>;
+    contents?: Record<string, Record<string, unknown> | undefined>;
     pageHref: string;
 }>();
 
@@ -42,7 +43,7 @@ function setOpen(card: ChildCardData, isOpen: boolean): void {
             <ChildCardButton
                 :card="card"
                 :badge="badges[card.key]"
-                :content="contents[card.key]"
+                :content="contents?.[card.key]"
                 :open="openKey === card.key"
                 @update:open="setOpen(card, $event)"
             />
