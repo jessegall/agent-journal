@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Actors;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use App\Models\User;
 
 /**
@@ -18,5 +19,15 @@ final readonly class JournalOwners
     public function includes(Actor $actor): bool
     {
         return User::ownsJournal($actor->actorId());
+    }
+
+    /**
+     * The owner the journal has longest; none before it has a user.
+     *
+     * @return Option<Actor>
+     */
+    public function first(): Option
+    {
+        return Option::fromValue(User::query()->firstOwner()->first());
     }
 }

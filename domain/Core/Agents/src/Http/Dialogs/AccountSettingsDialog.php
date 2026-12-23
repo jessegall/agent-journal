@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Dialogs;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Commands\UpdateAccount\UpdateAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
@@ -16,7 +18,6 @@ use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
-use App\Models\User;
 use Domain\Core\Agents\Data\AccountSettingsData;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
@@ -29,7 +30,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[DialogComponent('components/dialog/AccountSettingsDialog')]
 final readonly class AccountSettingsDialog implements PageDialog
 {
-    public function __construct(private DialogRequest $request, private CurrentActor $current) {}
+    public function __construct(
+        private DialogRequest $request,
+        private CurrentActor $current,
+        private UserReader $users,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -51,7 +56,7 @@ final readonly class AccountSettingsDialog implements PageDialog
             'renameUrl' => ReaderActionAddress::of(UpdateAccountCommand::class, $account->id),
             'everyone' => Option::when(! $account->isLocal(), static fn (): ReaderSettingData => self::everyoneOf($account)),
             'isForEveryone' => $account->is_for_everyone,
-            'users' => $account->isLocal() ? [] : self::usersOf($account),
+            'users' => $account->isLocal() ? [] : $this->usersOf($account),
             'actions' => $account->isLocal() ? [$removal] : [$signIn, $removal],
         ]);
     }
@@ -77,18 +82,21 @@ final readonly class AccountSettingsDialog implements PageDialog
      * @param  Account  $account
      * @return list<ReaderSettingData>
      */
-    private static function usersOf(Account $account): array
+    private function usersOf(Account $account): array
     {
-        return User::query()->whereKeyNot($account->owner_actor_id)->orderBy('name')->get()->map(
-            static fn (User $user): ReaderSettingData => self::settingOf(
+        $others = array_filter($this->users->all(), static fn (Actor $user): bool => ! $account->isOwnedBy($user));
+
+        return array_values(array_map(
+            static fn (Actor $user): ReaderSettingData => self::settingOf(
                 $account,
-                $user->name,
+                $user->name(),
                 __('agents.account.users.allowed'),
                 __('agents.account.users.not_allowed'),
-                $account->isAllowedFor($user->id),
-                ['user' => $user->id],
+                $account->isAllowedFor($user->actorId()),
+                ['user' => $user->actorId()],
             ),
-        )->values()->all();
+            $others,
+        ));
     }
 
     /**

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Http\Pages\Contracts\PageResolver;
-use App\Models\User;
 use Domain\Core\Agents\Data\AccountAgentsData;
 use Domain\Core\Agents\Data\AccountCardData;
 use Domain\Core\Agents\Models\Agent;
@@ -23,7 +24,11 @@ use Override;
  */
 final readonly class AccountCardsResolver implements PageResolver
 {
-    public function __construct(private DriverRegistry $drivers, private CurrentActor $current) {}
+    public function __construct(
+        private DriverRegistry $drivers,
+        private CurrentActor $current,
+        private UserReader $users,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -38,7 +43,9 @@ final readonly class AccountCardsResolver implements PageResolver
         $cards = [];
 
         $viewer = $this->current->actor();
-        $userNames = User::query()->pluck('name', 'id')->all();
+        $userNames = new Collection($this->users->all())
+            ->mapWithKeys(static fn (Actor $user): array => [$user->actorId() => $user->name()])
+            ->all();
         $accounts = Account::query()->allowedFor($viewer->actorId())->newestFirst()->get();
 
         foreach ($accounts->reverse() as $account) {

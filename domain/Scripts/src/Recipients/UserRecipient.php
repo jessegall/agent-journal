@@ -6,8 +6,8 @@ namespace Domain\Scripts\Recipients;
 
 use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use App\Models\User;
 use Domain\Notifications\Contracts\NotificationsApi;
 use Domain\Notifications\NotificationsDomain;
 use Domain\Scripts\Contracts\ScriptRecipient;
@@ -21,12 +21,12 @@ use Override;
 #[RequiresOptionalDomain(NotificationsDomain::class)]
 final readonly class UserRecipient implements ScriptRecipient
 {
-    public function __construct(private NotificationsApi $notifications) {}
+    public function __construct(private NotificationsApi $notifications, private UserReader $users) {}
 
     #[Override]
     public function includes(Actor $actor): bool
     {
-        return User::query()->whereKey($actor->actorId())->exists();
+        return $this->users->among([$actor->actorId()]) !== [];
     }
 
     #[Override]

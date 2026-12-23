@@ -110,14 +110,6 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the inboxes with a user among their members.
-     */
-    public function withAUser(): self
-    {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withUserMember());
-    }
-
-    /**
      * Keeps the inboxes the filter shows: the active ones or those in the archive.
      */
     public function matching(ArchiveFilter $filter): self

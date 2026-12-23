@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Plugins\Support;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Models\User;
+use App\Engine\Actors\JournalOwners;
 use Domain\Plugins\Exceptions\PluginRefused;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -18,14 +18,14 @@ use Domain\Projects\Contracts\ProjectsApi;
  */
 final readonly class PluginUpdateAccess
 {
-    public function __construct(private ProjectsApi $projects) {}
+    public function __construct(private ProjectsApi $projects, private JournalOwners $owners) {}
 
     /**
      * Whether the actor may read the project's comparisons and change its settings.
      */
     public function mayManage(Actor $actor, ProjectPlugin $choice): bool
     {
-        return User::ownsJournal($actor->actorId()) || $this->isAllowedManager($actor, $choice);
+        return $this->owners->includes($actor) || $this->isAllowedManager($actor, $choice);
     }
 
     /**
@@ -44,7 +44,7 @@ final readonly class PluginUpdateAccess
      */
     public function assertMayApply(Actor $actor, ProjectPlugin $choice, PluginRelease $release): void
     {
-        if (User::ownsJournal($actor->actorId())) {
+        if ($this->owners->includes($actor)) {
             return;
         }
 

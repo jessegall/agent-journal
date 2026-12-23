@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Dialogs;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\CurrentActor;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Data\PageActionData;
@@ -11,7 +13,6 @@ use App\Http\Data\ReaderChoiceData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
-use App\Models\User;
 use Domain\Chat\Data\ChatUsersData;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
@@ -35,6 +36,7 @@ final readonly class ChatUsersDialog implements PageDialog
         private InboxesApi $inboxes,
         private ChatPolicy $policy,
         private CurrentActor $current,
+        private UserReader $users,
     ) {}
 
     /**
@@ -49,17 +51,17 @@ final readonly class ChatUsersDialog implements PageDialog
             throw new NotFoundHttpException();
         }
 
-        $others = User::query()->orderBy('name')->get()
-            ->filter(fn (User $user): bool => $user->actorId() !== $this->current->actor()->actorId())
-            ->map($this->settingOf($chatId, ?));
+        $viewerId = $this->current->actor()->actorId();
+        $others = array_filter($this->users->all(), static fn (Actor $user): bool => $user->actorId() !== $viewerId);
+        $settings = array_map($this->settingOf($chatId, ?), $others);
 
-        return ChatUsersData::from(['users' => $others->values()->all()]);
+        return ChatUsersData::from(['users' => array_values($settings)]);
     }
 
     /**
      * The user with what they may do in the chat now, and the other choices.
      */
-    private function settingOf(string $chatId, User $user): ReaderSettingData
+    private function settingOf(string $chatId, Actor $user): ReaderSettingData
     {
         $userId = $user->actorId();
         $isMember = in_array($userId, $this->inboxes->memberActorIds($chatId), true);
@@ -87,7 +89,7 @@ final readonly class ChatUsersDialog implements PageDialog
         }
 
         return ReaderSettingData::from([
-            'title' => $user->name,
+            'title' => $user->name(),
             'choices' => $choices,
         ]);
     }

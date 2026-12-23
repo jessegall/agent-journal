@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Support;
 
-use App\Models\User;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\JournalOwners;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -17,14 +18,20 @@ use Domain\Plugins\Models\ProjectPlugin;
  */
 final readonly class ResultRecipients
 {
-    public function __construct(private WorkingFolderReader $workingFolders) {}
+    public function __construct(
+        private WorkingFolderReader $workingFolders,
+        private ActorResolver $actors,
+        private JournalOwners $owners,
+    ) {}
 
     /**
      * Whether the actor may read the run and its findings now.
      */
     public function mayRead(string $actorId, PluginCheckRun $run): bool
     {
-        return User::ownsJournal($actorId) || $this->isStarterWithAccess($actorId, $run);
+        $isOwner = $this->actors->findActor($actorId)->filter($this->owners->includes(...))->isDefined();
+
+        return $isOwner || $this->isStarterWithAccess($actorId, $run);
     }
 
     /**

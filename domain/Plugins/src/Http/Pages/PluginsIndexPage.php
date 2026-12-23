@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Http\Pages;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
-use App\Models\User;
 use Domain\Plugins\Data\PluginGroupData;
 use Domain\Plugins\Data\PluginOfferData;
 use Domain\Plugins\Events\PluginEvent;
@@ -61,7 +60,7 @@ final class PluginsIndexPage extends PluginsPageLayout
      */
     #[Computed]
     public ClosureLazy|Option $ownerName {
-        get => DataResolver::lazyReadOf(self::nameOfOwner(...));
+        get => DataResolver::lazyReadOf($this->nameOfOwner(...));
     }
 
     /**
@@ -126,13 +125,9 @@ final class PluginsIndexPage extends PluginsPageLayout
      *
      * @return Option<string>
      */
-    private static function nameOfOwner(): Option
+    private function nameOfOwner(): Option
     {
-        foreach (User::query()->firstOwner()->get() as $owner) {
-            return new Some($owner->name);
-        }
-
-        return new None();
+        return $this->owners->first()->map(static fn (Actor $owner): string => $owner->name());
     }
 
     /**
