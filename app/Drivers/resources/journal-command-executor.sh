@@ -30,6 +30,7 @@ main() {
     segment=$1
     SEGMENT_ID=$1
     shift
+    leave_file
     add_programs
     [ "$is_literal" = yes ] || secrets="$secrets $(tokens_in "$@")"
     if [ -n "$(printf '%s' "$secrets" | tr -d ' ')" ]; then
@@ -60,10 +61,15 @@ main() {
     exit "${code:-130}"
 }
 
+# Leaves the file of the command. One that may not write there, such as in the sandbox of its driver, runs all the same;
+# a colon in the place of the true would end this script then.
+leave_file() {
+    [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] || true 2> /dev/null > "$JOURNAL_COMMANDS_FOLDER/$SEGMENT_ID" || return 0
+}
+
 # Puts the journal's docker before the machine's own on the path; where there is none, a script has to see that.
 add_programs() {
     local folder="${JOURNAL_BUNDLE:-/usr/local/share/journal}/programs"
-    [ ! -d "${JOURNAL_COMMANDS_FOLDER:-}" ] || : > "$JOURNAL_COMMANDS_FOLDER/$SEGMENT_ID"
     [ -x "$folder/docker" ] && command -v docker > /dev/null 2>&1 || return 0
     case ":$PATH:" in *":$folder:"*) ;; *) PATH=$folder:$PATH ;; esac
 }

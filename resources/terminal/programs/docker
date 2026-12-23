@@ -181,7 +181,8 @@ keep_record() {
     )
     name=$(printf '%s' "$text" | cksum)
     file="$JOURNAL_COMMANDS_FOLDER/$JOURNAL_SEGMENT.${name%% *}"
-    [ -f "$file" ] || (umask 077 && printf '%s\n' "$text" > "$file.$$" && mv "$file.$$" "$file")
+    [ ! -f "$file" ] || return 0
+    (umask 077 && printf '%s\n' "$text" > "$file.$$" && mv "$file.$$" "$file") 2> /dev/null || return 0
 }
 
 main "$@"

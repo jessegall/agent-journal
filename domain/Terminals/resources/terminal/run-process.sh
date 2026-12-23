@@ -125,7 +125,16 @@ post_output_while_running() {
         if [ "${size:-0}" != "$sent" ]; then
             post_output "$1" "$2" "$3" "$5" && sent=${size:-0}
         fi
-        sleep 2
+        wait_two_seconds "$4"
+    done
+}
+
+# Waits until the next look at the output, but no longer than the command runs.
+wait_two_seconds() {
+    local tries=0
+    while [ "$tries" -lt 4 ] && kill -0 "$1" 2> /dev/null; do
+        sleep 0.5
+        tries=$((tries + 1))
     done
 }
 
