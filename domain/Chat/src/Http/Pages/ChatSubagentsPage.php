@@ -23,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[PanelComponent('components/panel/ChatSubagentsPanel')]
-#[ChildScreen('subagents', 'chats.subagents', 'chat.pages.subagents.label', Icon::Agents, 40)]
+#[ChildScreen('subagents', 'chats.subagents', 'chat.pages.subagents.label', Icon::Agents, 100)]
 #[EmptyNotice('chat.pages.subagents.empty_notice.title', 'chat.pages.subagents.empty_notice.text')]
 final class ChatSubagentsPage extends ChatPanelPageLayout
 {

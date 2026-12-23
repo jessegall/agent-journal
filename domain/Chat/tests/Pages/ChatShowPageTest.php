@@ -929,16 +929,22 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
-        $fileEditsHref = route('chats.file-edits', ['inbox' => $chat->id]);
         $chatHref = route('chats.show', ['inbox' => $chat->id]);
 
         $this->get($chatHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('openPanel', null)
             ->where('panel.closeHref', $chatHref)
             ->has('panel.tabs', $this->panelTabCount())
-            ->where('panel.tabs.0.key', ChildScreen::of(ChatFileEditsPage::class)->key)
-            ->where('panel.tabs.0.href', $fileEditsHref)
-            ->where('panel.tabs.1.key', ChildScreen::of(ChatSubagentsPage::class)->key)
+            ->where('panel.tabs.0.href', route('chats.documents', ['inbox' => $chat->id]))
+            ->where('panel.tabs', fn ($tabs): bool => collect($tabs)->pluck('key')->all() === [
+                'documents',
+                'tasks',
+                'plans',
+                'questions',
+                'file-edits',
+                'integrations',
+                'subagents',
+            ])
             ->missing('items'));
     }
 
@@ -975,7 +981,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->get(route('chats.show', $chat->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->missing('panel.openKey')
-            ->where('panel.tabs.0.href', route('chats.file-edits', ['inbox' => $chat->id])));
+            ->where('panel.tabs.0.href', route('chats.documents', ['inbox' => $chat->id])));
     }
 
     public function test_a_chat_with_an_agent_offers_its_panels_as_tabs_and_in_the_page_menu(): void
@@ -999,8 +1005,8 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('menuReply.menu.key', PageMenu::KEY)
                 ->where('menuReply.menu.groups.0.key', 'panels')
                 ->has('menuReply.menu.groups.0.items', $this->panelTabCount())
-                ->where('menuReply.menu.groups.0.items.0.label', ChildScreen::of(ChatFileEditsPage::class)->label())
-                ->where('menuReply.menu.groups.0.items.1.label', ChildScreen::of(ChatSubagentsPage::class)->label())));
+                ->where('menuReply.menu.groups.0.items.4.label', ChildScreen::of(ChatFileEditsPage::class)->label())
+                ->where('menuReply.menu.groups.0.items.6.label', ChildScreen::of(ChatSubagentsPage::class)->label())));
 
         $this->get($activityHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatActivityPage::class)->key)
