@@ -356,7 +356,7 @@ final class MessagesStateTest extends EngineTestCase
         $inbox = $inboxes->create(label: 'Talk', members: [$this->actor(), $agent]);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $this->asActor($agent, fn () => $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($agent)));
+        $this->asActor($agent, fn () => $inboxes->read([$inbox->id], [$message->id => $message->version]));
 
         $this->app->call([new ReplyToMessage($agent->actorId(), $inbox->id, $message->id), 'handle']);
 

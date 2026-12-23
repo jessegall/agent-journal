@@ -9,6 +9,7 @@ readonly label: string,
 readonly doneLabel: string,
 readonly needsText: boolean,
 readonly namesRecipient: boolean,
+readonly assigneeField: string | null,
 };
 export type AutomationHistoryData = {
 readonly runs: AutomationRunRowData[],
@@ -116,6 +117,12 @@ readonly action: ChosenActionData,
 readonly limit: Limit,
 readonly requestKey: string | null,
 };
+export type EventTriggerData = {
+readonly key: string,
+readonly subject: string | null,
+readonly source: string | null,
+readonly type: TriggerType,
+};
 export type Execution = {
 readonly runId: string,
 readonly title: string,
@@ -140,6 +147,7 @@ readonly scheduledAt: string,
 readonly version: number,
 readonly cause: RunCause,
 readonly chain: ChainData | null,
+readonly subject: string | null,
 };
 export type OutcomeData = {
 readonly receipt: string,
@@ -153,7 +161,7 @@ readonly missedTimes: CatchUp,
 readonly until: string | null,
 };
 export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
-export type RunCause = 'time' | 'run_now' | 'said';
+export type RunCause = 'time' | 'run_now' | 'said' | 'event';
 export type RunNowData = {
 readonly requestKey: string,
 };
@@ -182,7 +190,7 @@ readonly type: TriggerType,
 export type TriggerData = {
 readonly type: TriggerType,
 };
-export type TriggerType = 'time' | 'said';
+export type TriggerType = 'time' | 'said' | 'event';
 export type UpdateAutomationData = {
 readonly title: string,
 readonly trigger: TriggerData,

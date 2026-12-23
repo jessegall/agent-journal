@@ -159,6 +159,7 @@ use Laravel\Mcp\Server\Tool;
  * Names the classes the journal has itself, whichever domains run.
  */
 #[Registers(
+    models: ['process' => Process::class],
     commands: self::COMMANDS,
     tools: self::TOOLS,
     pages: self::PAGES,

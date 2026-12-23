@@ -43,7 +43,7 @@ final class AwaitProcessTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'process' => $schema->string()
+            'process' => $schema->anyOf([$schema->integer()->min(1), $schema->string()])
                 ->description(__('agents.mcp.tools.await_process.process.description'))
                 ->required(),
         ];

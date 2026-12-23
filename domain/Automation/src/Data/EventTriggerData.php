@@ -1,0 +1,57 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Data;
+
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Domain\Automation\Enums\TriggerType;
+use Override;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Rule;
+
+/** An event in the automation's place, optionally for one record. */
+final class EventTriggerData extends TriggerData
+{
+    /**
+     * @param  string  $key
+     * @param  Option<string>  $subject
+     * @param  Option<string>  $source
+     */
+    public function __construct(
+        #[Max(80)]
+        public readonly string $key,
+        #[Max(100)]
+        public readonly Option $subject = new None(),
+        #[Rule('ulid')]
+        public readonly Option $source = new None(),
+    ) {
+        parent::__construct(TriggerType::Event);
+    }
+
+    #[Override]
+    public function event(): Option
+    {
+        return new Some($this);
+    }
+
+    #[Override]
+    public function sourceInbox(): Option
+    {
+        return $this->source;
+    }
+
+    #[Override]
+    public function listLabel(array $names, array $events = []): string
+    {
+        return $events[$this->key] ?? __('automation.page.event');
+    }
+
+    /** Whether the saved condition accepts this subject. */
+    public function accepts(string $subject): bool
+    {
+        return $this->subject->getOrElse($subject) === $subject;
+    }
+}

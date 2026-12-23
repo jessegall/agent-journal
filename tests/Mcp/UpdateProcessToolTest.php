@@ -20,8 +20,10 @@ final class UpdateProcessToolTest extends AgentContainerTestCase
 
         $process = $this->startProcess();
 
-        JournalServer::tool(UpdateProcessTool::class, ['process' => $process->id, 'type' => 'server'])
-            ->assertHasNoErrors();
+        JournalServer::tool(UpdateProcessTool::class, [
+            'process' => "process:{$process->number->get()}",
+            'type' => 'server',
+        ])->assertHasNoErrors();
 
         $this->assertSame(ProcessType::Server, Process::query()->findOrFail($process->id)->type);
     }

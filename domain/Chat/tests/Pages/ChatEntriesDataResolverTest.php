@@ -138,16 +138,17 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $this->asActor($writer, fn () => $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
 
+        $inboxes = $this->domain(InboxesApi::class);
+        $filters = MessageFilters::inInbox($chatId)->unreadBy($viewer);
+        $this->assertCount(ChatEntryPager::PAGE_SIZE + 10, $inboxes->messageHeaders($filters));
+
         $first = $this->entriesOf($chatId);
         $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE + 10, 'New');
-        $stillUnread = $this->domain(InboxesApi::class)->findMessages(
-            MessageFilters::inInbox($chatId)->unreadBy($viewer),
-        );
 
         $this->assertTrue($first['isAtEnd']);
         $this->assertSame(end($lastUnread), end($first['items'])['text']);
         $this->assertNull($first['firstUnreadKey']);
-        $this->assertCount(0, $stillUnread);
+        $this->assertCount(0, $inboxes->messageHeaders($filters));
     }
 
     public function test_a_chat_opens_around_a_message_named_in_its_address_and_not_around_one_of_another_chat(): void

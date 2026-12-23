@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Questions\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\SourceOf;
+use App\Engine\Bus\Contracts\EventValues;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use Domain\Questions\Dto\QuestionCreatedPayload;
@@ -22,8 +24,9 @@ use Override;
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
 #[TriggeredBy(QuestionCreated::class, 'Agent', 'User')]
+#[SourceOf(QuestionCreated::class, hasWords: false)]
 #[WordOf(QuestionsDomain::class, 'QuestionCreated', QuestionCreatedPayload::class)]
-final readonly class QuestionCreatedTrigger implements ScriptTrigger
+final readonly class QuestionCreatedTrigger implements EventValues, ScriptTrigger
 {
     /**
      * {@inheritDoc}

@@ -73,7 +73,6 @@ use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -448,9 +447,7 @@ final class ChatShowPageTest extends EngineTestCase
             ->where('agentBar.restingLabel', __('chat.agent_bar.starting'))
             ->where('agentBar.isOffline', false));
 
-        $this->asActor($participant, fn () => $inboxes->findMessages(MessageFilters::inInbox($chat->id)->only([
-            $message->id,
-        ])));
+        $this->asActor($participant, fn () => $inboxes->read([$chat->id], [$message->id => $message->version]));
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentBar.restingLabel', __('chat.agent_bar.offline'))
@@ -468,7 +465,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->asActor(
             $different,
-            fn () => $inboxes->findMessages(MessageFilters::inInbox($chat->id)->unreadBy($different)),
+            fn () => $inboxes->read([$chat->id], [$message->id => $message->version]),
         );
 
         $unread->assertInertia(

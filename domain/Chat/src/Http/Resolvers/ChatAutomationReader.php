@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
@@ -12,7 +13,10 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
+use App\Http\Enums\CreationFieldType;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
@@ -31,6 +35,7 @@ use Domain\Automation\Enums\TriggerType;
 use Domain\Chat\Data\ChatAutomationActionData;
 use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatAutomationData;
+use Domain\Chat\Data\ChatAutomationEventData;
 use Domain\Chat\Data\ChatAutomationPlaceData;
 use Domain\Chat\Data\ChatAutomationsData;
 use Domain\Chat\Data\ChatAutomationSpeakerData;
@@ -64,6 +69,8 @@ final readonly class ChatAutomationReader
     public function dataFor(RecordReference $place, Collection $automations): ChatAutomationsData
     {
         $actions = $this->automations->actions();
+        $fields = $this->automations->actionFields();
+        $events = $this->automations->eventTriggers();
         $memberIds = $this->inboxes->memberActorIds($place->id);
         $viewer = $this->current->actor();
         $canChange = $this->policy->write($place->id);
@@ -71,25 +78,34 @@ final readonly class ChatAutomationReader
         $sources = $canChange ? $this->placeChoices(InboxFilters::forActor($viewer), $place->id) : [];
         $ids = array_values($automations->keys()->all());
         $reviews = $this->automations->reviewsFor($viewer, $ids);
-        $names = $this->names->namesOf([...$memberIds, ...self::speakersIn($automations)]);
+        $places = $this->visiblePlacesOf($viewer, $automations);
+        $actionActors = self::actionActors($automations, $actions);
+        $names = $this->names->namesOf([...$memberIds, ...self::speakersIn($automations), ...$actionActors]);
         $items = [];
+        $eventChoices = [];
+
+        foreach ($events as $key => $label) {
+            $eventChoices[] = new ChatAutomationEventData($key, $label);
+        }
 
         foreach ($automations as $automation) {
             $action = Option::fromArraysValue($actions, $automation->action->key);
 
+            $details = self::detailsOf($automation, $fields[$automation->action->key]['fields'] ?? [], $names);
             $review = Option::fromArraysValue($reviews, $automation->id);
-            $items[] = $this->itemOf($automation, $names, $action, $review);
+            $items[] = $this->itemOf($automation, $names, $events, $details, $places, $action, $review);
         }
 
         return new ChatAutomationsData(
             $items,
-            self::choicesOf($actions),
+            self::choicesOf($actions, $fields),
             self::speakersOf($memberIds, $names),
             $canChange,
             $place->toText(),
             ReaderActionAddress::withoutRecord(CreateAutomationCommand::class),
             $destinations,
             $sources,
+            $eventChoices,
         );
     }
 
@@ -116,17 +132,92 @@ final readonly class ChatAutomationReader
      * What the form lets someone choose from.
      *
      * @param  array<string, ActionDescriptionData>  $actions
+     * @param  array<string, array{fields: list<CreationFieldData>, required: list<string>}>  $fields
      * @return list<ChatAutomationActionData>
      */
-    private static function choicesOf(array $actions): array
+    private static function choicesOf(array $actions, array $fields): array
     {
         $choices = [];
 
         foreach ($actions as $key => $action) {
-            $choices[] = new ChatAutomationActionData($key, $action->label, $action->needsText);
+            $choices[] = new ChatAutomationActionData(
+                $key,
+                $action->label,
+                $action->needsText,
+                $fields[$key]['fields'] ?? [],
+                $fields[$key]['required'] ?? [],
+            );
         }
 
         return $choices;
+    }
+
+    /**
+     * What the saved action will do, in the labels the form uses.
+     *
+     * @param  AutomationContract  $automation
+     * @param  list<CreationFieldData>  $fields
+     * @param  array<string, string>  $names
+     * @return array<string, string>
+     */
+    private static function detailsOf(AutomationContract $automation, array $fields, array $names): array
+    {
+        $details = [];
+
+        foreach ($fields as $field) {
+            $value = $automation->action->input[$field->name] ?? '';
+
+            if ($value !== '') {
+                $details[$field->label] = self::displayedValue($field, $value, $names);
+            }
+        }
+
+        return $details;
+    }
+
+    /**
+     * The text of a field or the label of its saved choice.
+     *
+     * @param  CreationFieldData  $field
+     * @param  string  $value
+     * @param  array<string, string>  $names
+     * @return string
+     */
+    private static function displayedValue(CreationFieldData $field, string $value, array $names): string
+    {
+        if ($field->type !== CreationFieldType::Choice) {
+            return $value;
+        }
+
+        $option = array_find($field->options, static fn (CreationOptionData $one): bool => $one->value === $value);
+
+        return $option->label ?? $names[$value] ?? __('chat.automations.choice_gone');
+    }
+
+    /**
+     * The saved recipients and assignees to show with the action.
+     *
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @param  array<string, ActionDescriptionData>  $actions
+     * @return list<string>
+     */
+    private static function actionActors(Collection $automations, array $actions): array
+    {
+        $ids = [];
+
+        foreach ($automations as $automation) {
+            foreach (Option::fromArraysValue($actions, $automation->action->key) as $description) {
+                if ($description->namesRecipient) {
+                    $ids[] = $automation->action->recipientId;
+                }
+
+                foreach ($description->assigneeField as $field) {
+                    array_push($ids, ...Option::fromArraysValue($automation->action->input, $field));
+                }
+            }
+        }
+
+        return $ids;
     }
 
     /**
@@ -146,14 +237,25 @@ final readonly class ChatAutomationReader
     }
 
     /**
-     * An additional chat only when the viewer may see it.
+     * The additional chats named by the definitions that the viewer can read.
      *
-     * @param  Option<string>  $id
-     * @return Option<ChatAutomationPlaceData>
+     * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return array<string, ChatAutomationPlaceData>
      */
-    private function visiblePlace(Option $id): Option
+    private function visiblePlacesOf(Actor $viewer, Collection $automations): array
     {
-        return $id->filter($this->policy->view(...))->flatMap($this->inboxes->findById(...))->map(self::placeOf(...));
+        $ids = [];
+
+        foreach ($automations as $automation) {
+            $destination = Option::fromArraysValue($automation->action->input, 'to');
+            array_push($ids, ...$automation->trigger->sourceInbox(), ...$destination);
+        }
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->policy->visibleInboxes($viewer, $ids)->map(self::placeOf(...))->all();
     }
 
     /**
@@ -195,18 +297,23 @@ final readonly class ChatAutomationReader
      *
      * @param  AutomationContract  $automation
      * @param  array<string, string>  $names
+     * @param  array<string, string>  $events
      * @return ChatAutomationTriggerData
      */
-    private static function triggerOf(AutomationContract $automation, array $names): ChatAutomationTriggerData
-    {
+    private static function triggerOf(
+        AutomationContract $automation,
+        array $names,
+        array $events,
+    ): ChatAutomationTriggerData {
+        foreach ($automation->trigger->event() as $event) {
+            $label = $events[$event->key] ?? __('chat.automations.trigger_gone');
+
+            return ChatAutomationTriggerData::ofEvent($event, $label);
+        }
+
         return $automation->trigger->said()
             ->map(ChatAutomationTriggerData::ofWords(?, $names))
-            ->getOrCall(static function () use ($automation, $names): ChatAutomationTriggerData {
-                $time = $automation->trigger->time()->map(ChatAutomationTriggerData::ofTime(...));
-                $label = new Some($automation->trigger->listLabel($names));
-
-                return $time->getOrElse(new ChatAutomationTriggerData($automation->trigger->type, line: $label));
-            });
+            ->getOrCall(static fn () => ChatAutomationTriggerData::ofTime($automation->trigger->time()->get()));
     }
 
     /**
@@ -214,6 +321,9 @@ final readonly class ChatAutomationReader
      *
      * @param  AutomationContract  $automation
      * @param  array<string, string>  $names  the name of each actor by its id
+     * @param  array<string, string>  $events  event labels by key
+     * @param  array<string, string>  $details  saved values by their field labels
+     * @param  array<string, ChatAutomationPlaceData>  $places  additional chats the viewer may read
      * @param  Option<ActionDescriptionData>  $action  none while its domain is off
      * @param  Option<ReachReview>  $review
      * @return ChatAutomationData
@@ -221,20 +331,23 @@ final readonly class ChatAutomationReader
     private function itemOf(
         AutomationContract $automation,
         array $names,
+        array $events,
+        array $details,
+        array $places,
         Option $action,
         Option $review,
     ): ChatAutomationData {
         $isOn = $automation->status->is(AutomationStatus::On);
-        $sourceId = $automation->trigger->said()->flatMap(static fn (SaidTriggerData $said): Option => $said->source);
+        $sourceId = $automation->trigger->sourceInbox();
         $destinationId = Option::fromArraysValue($automation->action->input, 'to');
-        $source = $this->visiblePlace($sourceId);
-        $destination = $this->visiblePlace($destinationId);
+        $source = $sourceId->flatMap(Option::fromArraysValue($places, ?));
+        $destination = $destinationId->flatMap(Option::fromArraysValue($places, ?));
         $restricted = ($sourceId->isDefined() && $source->isEmpty())
             || ($destinationId->isDefined() && $destination->isEmpty());
         $title = $restricted ? __('automation.restricted') : $automation->title;
         $trigger = $restricted
             ? new ChatAutomationTriggerData(TriggerType::Time)
-            : self::triggerOf($automation, $names);
+            : self::triggerOf($automation, $names, $events);
         $label = $action->map(static fn (ActionDescriptionData $one): string => $one->label)
             ->getOrElse(__('chat.automations.action_gone'));
         $text = $restricted ? new None() : Option::fromArraysValue($automation->action->input, 'text');
@@ -276,6 +389,8 @@ final readonly class ChatAutomationReader
                 __('chat.automations.delete_question', ['title' => $title]),
                 __('chat.automations.deleted'),
             ),
+            actionInput: $restricted ? [] : $automation->action->input,
+            actionDetails: $restricted ? [] : $details,
             restricted: $restricted,
             hasReview: $review->isDefined(),
             source: $restricted ? new None() : $source,

@@ -238,7 +238,9 @@ final class EngineServiceProvider extends ServiceProvider
             $this->bootDomain($domain, $events);
         }
 
-        Relation::enforceMorphMap(self::recordTypesOf($journal));
+        $types = self::recordTypesOf($journal);
+
+        Relation::enforceMorphMap([...$types, 'command' => $types['process']]);
     }
 
     /**

@@ -105,7 +105,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
     #[TestWith([TerminalDriver::class, 'opus'])]
     #[TestWith([StreamJsonDriver::class, 'haiku'])]
-    public function test_only_an_agent_in_a_terminal_takes_over_the_model_its_driver_tells_of(
+    public function test_only_an_agent_in_a_terminal_adopts_the_model_its_driver_reports(
         string $driver,
         string $model,
     ): void {
@@ -128,7 +128,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame($model, Agent::query()->forActorIds([$agent->actorId()])->sole()->model->key());
     }
 
-    public function test_the_git_branch_an_agent_works_on_is_kept_as_its_driver_tells_it(): void
+    public function test_the_git_branch_an_agent_works_on_is_saved_when_its_driver_reports_it(): void
     {
         $actor = $this->agentActor();
 
@@ -176,12 +176,17 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->dispatch(new FinishProcessCommand($tests->id, FinishProcessData::new(exitCode: 3)));
         $this->dispatch(new StopProcessCommand($server->id));
 
+        $ended = __('agents.prompts.process_ended', [
+            'name' => 'the tests',
+            'code' => 3,
+            'process' => $tests->number->get(),
+        ]);
         Queue::assertPushed(ReplyToNotice::class, static fn (ReplyToNotice $job): bool => $job->actorId === $agent->actorId()
             && $job->inboxId === '01JBBBBBBBBBBBBBBBBBBBBBBB'
-            && $job->notice === __('agents.prompts.process_ended', ['name' => 'the tests', 'code' => 3, 'process' => $tests->id]));
+            && $job->notice === $ended);
 
-        Queue::assertPushed(ReplyToNotice::class, static fn (ReplyToNotice $job): bool => $job->notice
-            === __('agents.prompts.process_stopped', ['name' => 'the server', 'process' => $server->id]));
+        $stopped = __('agents.prompts.process_stopped', ['name' => 'the server', 'process' => $server->number->get()]);
+        Queue::assertPushed(ReplyToNotice::class, static fn (ReplyToNotice $job): bool => $job->notice === $stopped);
     }
 
     public function test_an_agent_is_asked_about_a_command_that_runs_for_long_and_told_of_a_failed_stop(): void
@@ -194,7 +199,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $run = $this->workInRun($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB');
         $moved = $this->moveCommandToBackground($run->id, 'make all');
-        $values = ['name' => 'make all', 'process' => $moved->id];
+        $values = ['name' => 'make all', 'process' => $moved->number->get()];
 
         $this->dispatch(new RequestProcessReviewCommand($moved->id));
         $this->dispatch(new RecordFailedStopCommand($moved->id));
@@ -247,13 +252,13 @@ final class AgentsRootStateTest extends EngineTestCase
             $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(exitCode: 0)));
         }
 
-        $told = [];
+        $notices = [];
 
         foreach (Queue::pushed(ReplyToNotice::class) as $job) {
-            $told[$job->actorId] = str_contains($job->notice, '"own"') ? 'own' : 'of the child';
+            $notices[$job->actorId] = str_contains($job->notice, '"own"') ? 'own' : 'of the child';
         }
 
-        $this->assertSame([$host->actorId => 'own', $child->actorId => 'of the child'], $told);
+        $this->assertSame([$host->actorId => 'own', $child->actorId => 'of the child'], $notices);
     }
 
     public function test_an_answer_with_the_reply_command_to_a_message_already_replied_to_is_noticed_at_the_next_tool(): void

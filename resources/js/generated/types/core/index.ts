@@ -873,6 +873,7 @@ readonly actorId: string,
 readonly happenedAt: string,
 readonly text: string,
 readonly chain: ChainData | null,
+readonly subject: string | null,
 };
 export type ExecConfigData = {
 readonly Cmd: string[],
@@ -1745,6 +1746,7 @@ readonly workingFolder: string | null,
 readonly driver: string,
 readonly startedAt: string | null,
 readonly type: ProcessType,
+readonly number: number | null,
 };
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
 export type ProcessType = 'test' | 'build' | 'server' | 'command';
@@ -2123,6 +2125,7 @@ readonly actorId: string,
 readonly name: string,
 readonly activity: ProcessActivityData,
 readonly lastLine: string | null,
+readonly number: number | null,
 };
 export type ScanSetupPage = {
 keyLine: string,

@@ -71,9 +71,15 @@ final class ChatProcessPageTest extends EngineTestCase
         );
 
         $stop = PageActionData::ofCommand(__('chat.command_card.stop'), StopProcessCommand::class, $process->id);
+        $label = __('chat.command_card.numbered_label', [
+            'type' => __('chat.command_card.label'),
+            'number' => $process->number->get(),
+        ]);
 
         $this->get(CommandCard::addressOf($chatId, $process->id))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('process.reader.title', 'server')
+            ->where('process.reader.meta', $label)
+            ->where('process.card.label', $label)
             ->where('process.card.command', 'npm start')
             ->where('process.card.output', 'listening')
             ->where('process.card.isRunning', true)
@@ -84,8 +90,8 @@ final class ChatProcessPageTest extends EngineTestCase
     {
         $chatId = $this->workingChat();
         $viewer = $this->current()->actor();
-        $otherChat = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$viewer]);
-        $elsewhere = $this->commandOf($otherChat->id);
+        $secondChat = $this->domain(InboxesApi::class)->create(label: 'Other', members: [$viewer]);
+        $elsewhere = $this->commandOf($secondChat->id);
 
         foreach ([(string) Str::ulid(), $elsewhere->id] as $processId) {
             $this->get(CommandCard::addressOf($chatId, $processId))->assertInertia(fn (AssertableInertia $page) => $page

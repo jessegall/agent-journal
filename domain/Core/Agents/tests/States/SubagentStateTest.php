@@ -72,7 +72,7 @@ final class SubagentStateTest extends EngineTestCase
         [, $child, $inboxId, $briefId] = $this->assignedFamily();
 
         $this->openRun($child, $inboxId);
-        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->findMessageById($briefId));
+        $this->readBrief($child, $inboxId, $briefId);
 
         $stop = $this->stopOf($child, '');
 
@@ -87,7 +87,7 @@ final class SubagentStateTest extends EngineTestCase
         [, $child, $inboxId, $briefId] = $this->assignedFamily();
 
         $this->openRun($child, $inboxId);
-        $this->asActor($child, fn () => $this->domain(InboxesApi::class)->findMessageById($briefId));
+        $this->readBrief($child, $inboxId, $briefId);
 
         $report = __('agents.prompts.report_before_stop', ['inbox' => $inboxId, 'message' => $briefId]);
 
@@ -244,6 +244,16 @@ final class SubagentStateTest extends EngineTestCase
             'type' => 'agents.subagent_results',
             'actor_id' => $parent->actorId(),
         ]);
+    }
+
+    /**
+     * Records the delivery of the assignment brief to the child.
+     */
+    private function readBrief(Actor $child, string $inboxId, string $briefId): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $brief = $inboxes->findMessageById($briefId)->get();
+        $this->asActor($child, fn () => $inboxes->read([$inboxId], [$briefId => $brief->version]));
     }
 
     /**

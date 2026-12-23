@@ -16,6 +16,7 @@ use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\TriggerRegistry;
 
 /**
  * The automation rows of one page, with additional chats checked together before showing the definitions.
@@ -26,6 +27,7 @@ final readonly class AutomationListRows
         private AutomationPlacePages $places,
         private ActorNameReader $names,
         private ActionRegistry $actions,
+        private TriggerRegistry $triggers,
     ) {}
 
     /**
@@ -51,8 +53,9 @@ final readonly class AutomationListRows
 
         $visible = $this->places->visiblePlaces($viewer, $references);
         $names = $this->names->namesOf($speakers);
+        $events = $this->triggers->labels();
 
-        return array_map($this->itemOf(?, $visible, $names), $records);
+        return array_map($this->itemOf(?, $visible, $names, $events), $records);
     }
 
     /**
@@ -60,8 +63,9 @@ final readonly class AutomationListRows
      *
      * @param  array<string, string>  $visible
      * @param  array<string, string>  $names
+     * @param  array<string, string>  $events
      */
-    private function itemOf(Automation $record, array $visible, array $names): ListPageItemData
+    private function itemOf(Automation $record, array $visible, array $names, array $events): ListPageItemData
     {
         $reach = $record->reach();
         $restricted = false;
@@ -70,7 +74,7 @@ final readonly class AutomationListRows
             $restricted = $restricted || ! isset($visible[$place->toText()]);
         }
 
-        $item = $restricted ? $this->restrictedItem($record) : $this->definitionItem($record, $names);
+        $item = $restricted ? $this->restrictedItem($record) : $this->definitionItem($record, $names, $events);
 
         return match ($record->status) {
             AutomationStatus::On => $item,
@@ -84,16 +88,17 @@ final readonly class AutomationListRows
      * The definition of an automation whose places are readable.
      *
      * @param  array<string, string>  $names
+     * @param  array<string, string>  $events
      */
-    private function definitionItem(Automation $record, array $names): ListPageItemData
+    private function definitionItem(Automation $record, array $names, array $events): ListPageItemData
     {
         $icon = match ($record->trigger->type) {
             TriggerType::Time => Icon::Clock,
             TriggerType::Said => Icon::Speech,
-            default => Icon::Effort,
+            TriggerType::Event => Icon::Effort,
         };
 
-        $label = $record->trigger->listLabel($names);
+        $label = $record->trigger->listLabel($names, $events);
         $action = $this->actions->available($record->action->key);
         $actionLabel = $action->map(static fn (Action $provider): string => $provider->describe()->label)
             ->getOrElse(__('automation.page.unavailable_action'));

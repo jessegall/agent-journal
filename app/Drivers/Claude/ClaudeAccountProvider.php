@@ -137,6 +137,15 @@ final readonly class ClaudeAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function homeCacheFolders(): array
+    {
+        return ['.claude'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function sharedTerminalFiles(): array
     {
         return [

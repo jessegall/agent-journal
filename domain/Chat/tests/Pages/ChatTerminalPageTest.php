@@ -104,6 +104,8 @@ final class ChatTerminalPageTest extends EngineTestCase
         $this->get(route('chats.terminal', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items', 3)
             ->where('items.1.key', $process->id)
+            ->where('items.0.processLabel', null)
+            ->where('items.1.processLabel', __('core.process.number', ['number' => $process->number->get()]))
             ->where('items.1.text', $process->command)
             ->where('items.1.output', 'ready'));
     }

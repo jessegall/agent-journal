@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Events;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Data\ProcessActivityData;
 
 /**
@@ -19,6 +21,7 @@ final readonly class ProcessReviewRequested implements ProcessEvent
      * @param  ProcessActivityData  $activity
      * @param  int  $stopsAfterMinutes  without a reply
      * @param  bool  $isOfSubagent  whether a native child of the agent runs it
+     * @param  Option<int>  $number
      */
     public function __construct(
         public string $processId,
@@ -28,5 +31,6 @@ final readonly class ProcessReviewRequested implements ProcessEvent
         public ProcessActivityData $activity,
         public int $stopsAfterMinutes,
         public bool $isOfSubagent,
+        public Option $number = new None(),
     ) {}
 }

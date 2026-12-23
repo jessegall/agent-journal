@@ -27,6 +27,8 @@ final readonly class ReadMessageDispatch implements ScriptCommand
     #[Override]
     public function run(object $values): void
     {
-        $this->inboxes->findMessageById($values->messageId);
+        foreach ($this->inboxes->findMessageById($values->messageId) as $message) {
+            $this->inboxes->read([$message->inboxId], [$message->id => $message->version]);
+        }
     }
 }

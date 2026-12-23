@@ -27,6 +27,7 @@ const listed: ChatTerminalLineData = {
     refusal: null,
     contextMenu: { mark: "chat.command/i1:t1" },
     isOutputLeftOut: false,
+    processLabel: "Process 12",
 };
 const refused: ChatTerminalLineData = {
     key: "t2",
@@ -36,6 +37,7 @@ const refused: ChatTerminalLineData = {
     refusal: "Not now.",
     contextMenu: { mark: "chat.command/i1:t2" },
     isOutputLeftOut: false,
+    processLabel: null,
 };
 
 function terminal(items: ChatTerminalLineData[] | undefined) {

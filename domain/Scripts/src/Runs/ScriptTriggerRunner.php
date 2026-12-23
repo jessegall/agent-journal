@@ -204,7 +204,7 @@ final readonly class ScriptTriggerRunner
         $storeValues = $changes->valuesOf($kept, $cached->scriptId, $actor);
         $storeStarts = array_map(static fn (KeptValue $value): mixed => $value->store->startValue(), $kept);
 
-        foreach ($trigger->trigger->valuesFor($occurrence, $actor) as $values) {
+        foreach ($this->valuesFor($trigger, $occurrence, $actor) as $values) {
             $objects = [
                 ...$storeValues,
                 $cached->block->valuesName => $values,
@@ -227,6 +227,22 @@ final readonly class ScriptTriggerRunner
                 yield $line => $given;
             }
         }
+    }
+
+    /**
+     * The owner supplied values of an event or the values of an older script trigger.
+     *
+     * @return Option<object>
+     */
+    private function valuesFor(RegisteredTrigger $trigger, object $occurrence, Contracts\Actor $actor): Option
+    {
+        if ($occurrence instanceof BusMessage) {
+            foreach ($this->sources->valuesOf($occurrence) as $source) {
+                return $source->valuesFor($occurrence, $actor);
+            }
+        }
+
+        return $trigger->trigger->valuesFor($occurrence, $actor);
     }
 
     /**

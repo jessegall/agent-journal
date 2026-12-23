@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Models\Process;
 use App\Http\Pages\Contracts\AddressedRecord;
 use Domain\Core\Inboxes\Models\Inbox;
 
@@ -84,7 +85,8 @@ final readonly class RecordNumberWriter
      */
     private static function nameFor(array $written, array $names): string
     {
-        $reference = strtolower(trim($written[0], '`'));
+        $text = strtolower(trim($written[0], '`'));
+        $reference = RecordReference::fromText($text)->toText();
 
         return $names[$reference] ?? $written[0];
     }
@@ -130,12 +132,18 @@ final readonly class RecordNumberWriter
             return None::create();
         }
 
-        $name = "{$reference->type} {$record->getAttribute('number')}";
+        $number = Option::ensure($record->getAttribute('number'));
 
-        if ($record instanceof AddressedRecord) {
-            $name = "[{$name}]({$record->address()})";
-        }
+        return $number->map(static function (int $number) use ($reference, $record): string {
+            $name = $record instanceof Process
+                ? __('core.process.number', ['number' => $number])
+                : "{$reference->type} {$number}";
 
-        return new Some($name);
+            if ($record instanceof AddressedRecord) {
+                return "[{$name}]({$record->address()})";
+            }
+
+            return $name;
+        });
     }
 }

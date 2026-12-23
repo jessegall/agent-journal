@@ -15,7 +15,7 @@ use Spatie\LaravelData\Attributes\Validation\Sometimes;
 use Spatie\LaravelData\Contracts\PropertyMorphableData;
 
 /**
- * When an automation runs: at a time, or when someone says something.
+ * When an automation runs: at a time, on words or on a registered event.
  */
 abstract class TriggerData extends JournalData implements PropertyMorphableData
 {
@@ -37,6 +37,7 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
         return match ($properties['type']) {
             TriggerType::Time => TimeTriggerData::class,
             TriggerType::Said => SaidTriggerData::class,
+            TriggerType::Event => EventTriggerData::class,
             default => throw ValidationException::withMessages([
                 'trigger.type' => __('automation.refused.trigger_type'),
             ]),
@@ -64,12 +65,30 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
     }
 
     /**
+     * The event it waits for, if any.
+     *
+     * @return Option<EventTriggerData>
+     */
+    public function event(): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * The inbox the trigger listens in when one was selected.
+     *
+     * @return Option<string>
+     */
+    public function sourceInbox(): Option
+    {
+        return None::create();
+    }
+
+    /**
      * The trigger as a short label in the automation list.
      *
      * @param  array<string, string>  $names  the names of the speakers by actor id
+     * @param  array<string, string>  $events  the installed labels by event key
      */
-    public function listLabel(array $names): string
-    {
-        return __('automation.page.event');
-    }
+    abstract public function listLabel(array $names, array $events = []): string;
 }

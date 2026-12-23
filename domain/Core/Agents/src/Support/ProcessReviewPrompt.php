@@ -20,7 +20,7 @@ final readonly class ProcessReviewPrompt
 
         $request = __($prompt, [
             'name' => $event->name,
-            'process' => $event->processId,
+            'process' => $event->number->getOrElse($event->processId),
             'minutes' => $event->activity->minutesRunning,
             'output' => ProcessActivityPrompt::outputPromptOf($event->activity),
             'processor' => ProcessActivityPrompt::processorPromptOf($event->activity->processorUse),

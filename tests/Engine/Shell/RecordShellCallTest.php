@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
+use App\Drivers\Claude\HookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -34,6 +35,29 @@ final class RecordShellCallTest extends EngineTestCase
      */
     private const string OUTPUT = "hello\n";
 
+    public function test_the_upgrade_numbers_only_existing_background_processes_in_age_order(): void
+    {
+        $run = $this->workInRun($this->actor(), 'work');
+        $shortId = $this->request($run->id, ['tool_use_id' => 'short']);
+        $this->finish($run->id, ['tool_use_id' => 'short']);
+        $first = $this->moveCommandToBackground($run->id, 'make first', 'first');
+        $this->travel(1)->minute();
+        $second = $this->moveCommandToBackground($run->id, 'make second', 'second');
+
+        $path = base_path('app/Engine/Shell/migrations/2027_01_08_160000_number_background_processes.php');
+        $migration = require $path;
+        $migration->down();
+        $migration->up();
+
+        $this->assertTrue($this->processOf($run->id, $shortId)->number->isEmpty());
+        $this->assertSame(1, $first->refresh()->number->get());
+        $this->assertSame(2, $second->refresh()->number->get());
+
+        $next = $this->moveCommandToBackground($run->id, 'make next', 'next');
+
+        $this->assertSame(3, $next->number->get());
+    }
+
     public function test_a_shell_call_that_was_requested_is_running_until_its_tool_finishes(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;
@@ -49,6 +73,7 @@ final class RecordShellCallTest extends EngineTestCase
         $this->assertSame(ProcessStatus::Finished, $process->status);
         $this->assertSame(self::OUTPUT, $process->output->get());
         $this->assertTrue($process->exit_code->isEmpty());
+        $this->assertTrue($process->number->isEmpty());
     }
 
     public function test_a_shell_call_whose_end_was_never_reported_is_finished_when_the_turn_stops(): void
@@ -86,10 +111,11 @@ final class RecordShellCallTest extends EngineTestCase
 
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertSame(self::COMMAND, $process->name->get());
+        $this->assertGreaterThan(0, $process->number->get());
         $this->assertLessThanOrEqual(Process::NAME_CHARACTERS_LIMIT, mb_strlen($process->name->get()));
     }
 
-    public function test_a_command_in_the_background_ends_when_its_driver_tells_of_its_end(): void
+    public function test_a_command_in_the_background_ends_when_its_driver_reports_its_end(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;
         $requestId = $this->request($runId, ['tool_use_id' => 'call-1']);
@@ -98,7 +124,7 @@ final class RecordShellCallTest extends EngineTestCase
         $notice = "<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>call-1</tool-use-id>\n"
             ."<status>failed</status>\n<summary>Background command \"x\" failed (exit code 2)</summary>\n"
             .'</task-notification>';
-        $prompt = new HookCall('UserPromptSubmit', ['prompt' => $notice], ToolType::Other, shellCall: None::create());
+        $prompt = new HookProtocol()->callOf(['hook_event_name' => 'UserPromptSubmit', 'prompt' => $notice]);
 
         $recorded = $prompt->withHookId((string) Str::ulid());
 
@@ -135,6 +161,7 @@ final class RecordShellCallTest extends EngineTestCase
 
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertSame('node shot.cjs', $process->name->get());
+        $this->assertGreaterThan(0, $process->number->get());
         $this->assertTrue($process->isOfSubagent());
         $this->assertTrue($process->isMovedByDriver());
         $this->assertSame(2, $process->minutesRunning());
@@ -227,8 +254,13 @@ final class RecordShellCallTest extends EngineTestCase
      */
     private function finish(string $runId, array $payload): void
     {
-        $shell = new ShellCall(self::COMMAND, new Some(self::OUTPUT));
-        $call = new HookCall('PostToolUse', $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_name' => 'Bash',
+            'tool_input' => ['command' => self::COMMAND],
+            'tool_response' => ['stdout' => self::OUTPUT],
+            ...$payload,
+        ]);
         $hookId = (string) Str::ulid();
 
         $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));

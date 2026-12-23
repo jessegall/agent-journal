@@ -40,7 +40,7 @@ final readonly class RecordTurnDeliveryHandler extends CommandHandler
                 $waiting->retainWaiting($observation);
             }
 
-            $this->inboxes->read($command->inboxId, $command->versions);
+            $this->inboxes->read([$command->inboxId], $command->versions);
         }
 
         return $delivery;

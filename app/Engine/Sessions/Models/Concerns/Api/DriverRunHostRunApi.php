@@ -37,21 +37,21 @@ trait DriverRunHostRunApi
     /**
      * Links the record's host run, without saving.
      *
-     * @param  DriverRun  $driverRun
+     * @param  DriverRun|Option<DriverRun>  $driverRun
      * @return void
      */
-    protected function setHostRun(DriverRun $driverRun): void
+    protected function setHostRun(DriverRun|Option $driverRun): void
     {
-        $this->hostRun()->associate($driverRun);
+        $this->hostRun()->associate(Option::ensure($driverRun)->getOrElse(null));
     }
 
     /**
      * Links the record's host run and saves the record.
      *
-     * @param  DriverRun  $driverRun
+     * @param  DriverRun|Option<DriverRun>  $driverRun
      * @return void
      */
-    public function assignHostRun(DriverRun $driverRun): void
+    public function assignHostRun(DriverRun|Option $driverRun): void
     {
         $this->setHostRun($driverRun);
 

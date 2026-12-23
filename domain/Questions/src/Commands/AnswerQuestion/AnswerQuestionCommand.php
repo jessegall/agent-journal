@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Questions\Commands\AnswerQuestion;
 
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Questions\Commands\QuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Models\Question;
@@ -15,8 +17,10 @@ use Domain\Questions\Resources\QuestionResource;
  *
  * @extends QuestionCommand<QuestionResource>
  */
-final readonly class AnswerQuestionCommand extends QuestionCommand
+final readonly class AnswerQuestionCommand extends QuestionCommand implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
         #[Target(Question::class)]
         public string $questionId,

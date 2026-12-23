@@ -25,7 +25,7 @@ final readonly class LookForSaidWords implements EventJobSource
     public function jobFor(BusMessage $event): Option
     {
         return Option::when(
-            $this->sources->knows($event),
+            $this->sources->carriesWords($event),
             static fn (): StartSaidAutomations => new StartSaidAutomations($event),
         );
     }

@@ -24,6 +24,7 @@ final class ChatAutomationsData extends JournalData
      * @param  bool  $canChange  whether the viewer may make, change and delete them
      * @param  string  $place  the chat, as a new one names it
      * @param  string  $createHref
+     * @param  list<ChatAutomationEventData>  $events
      * @param  list<ChatAutomationPlaceData>  $destinations
      * @param  list<ChatAutomationPlaceData>  $sources
      */
@@ -41,5 +42,7 @@ final class ChatAutomationsData extends JournalData
         public readonly array $destinations,
         #[DataCollectionOf(ChatAutomationPlaceData::class)]
         public readonly array $sources,
+        #[DataCollectionOf(ChatAutomationEventData::class)]
+        public readonly array $events = [],
     ) {}
 }

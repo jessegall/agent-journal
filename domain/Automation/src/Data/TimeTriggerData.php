@@ -59,7 +59,7 @@ final class TimeTriggerData extends TriggerData
     }
 
     #[Override]
-    public function listLabel(array $names): string
+    public function listLabel(array $names, array $events = []): string
     {
         if (! $this->isRepeating()) {
             return $this->moment()->setTimezone($this->timezone)->isoFormat('ll · LT');

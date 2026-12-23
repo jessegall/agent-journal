@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
@@ -32,6 +33,13 @@ use Illuminate\Support\Collection;
 #[Bind(Inboxes\InboxesApi::class)]
 interface InboxesApi extends ResourceApi
 {
+    /**
+     * The cause inherited from the acting writer's turn and any work already underway.
+     *
+     * @param  Actor  $writer
+     * @return Option<ChainData>
+     */
+    public function causeOf(Actor $writer): Option;
 
     // ----------[ Inboxes ]----------
 
@@ -125,7 +133,7 @@ interface InboxesApi extends ResourceApi
     public function findMessageById(string $id): Option;
 
     /**
-     * The messages with what they say, in the format given; those given back count as read by the acting actor.
+     * The messages with what they say, in the format given.
      *
      * @param  MessageFilters  $filters
      * @param  ResultFormat  $format
@@ -139,10 +147,10 @@ interface InboxesApi extends ResourceApi
     /**
      * Records the acting actor as a reader of the messages it was shown before; one that changed since stays unread.
      *
-     * @param  string  $inboxId
+     * @param  string|list<string>  $inboxIds
      * @param  array<string, int>  $versions  the version of each message that was shown, by the message's id
      */
-    public function read(string $inboxId, array $versions): void;
+    public function read(string|array $inboxIds, array $versions): void;
 
     /**
      * Writes a message of the acting actor under the key its browser gave it: once, however often it is sent, and with

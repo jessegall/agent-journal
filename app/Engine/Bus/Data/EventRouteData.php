@@ -21,6 +21,7 @@ final class EventRouteData extends JournalData
      * @param  CarbonImmutable  $happenedAt
      * @param  string  $text
      * @param  Option<ChainData>  $chain  none when a person started it
+     * @param  Option<string>  $subject  the record that changed, when the place is a different record
      */
     public function __construct(
         public readonly string $key,
@@ -29,5 +30,6 @@ final class EventRouteData extends JournalData
         public readonly CarbonImmutable $happenedAt,
         public readonly string $text,
         public readonly Option $chain = new None(),
+        public readonly Option $subject = new None(),
     ) {}
 }

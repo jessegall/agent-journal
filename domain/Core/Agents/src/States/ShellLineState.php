@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
@@ -62,6 +63,7 @@ final class ShellLineState extends ActorState
         private readonly ActorDriverReader $drivers,
         private readonly ActorResolver $actors,
         private readonly DriverRunStore $runs,
+        private readonly AccountProviderRegistry $providers,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -79,11 +81,7 @@ final class ShellLineState extends ActorState
     {
         foreach ($call->shellCall as $shell) {
             $line = $this->reader->read($shell->command, ShellDialect::Bash);
-            $classification = $this->classifier->classify($line);
-
-            $refusal = $call->isSubagentTool()
-                ? ShellLineRefusal::processReasonFor($classification)
-                : ShellLineRefusal::reasonFor($line, $classification);
+            $refusal = $this->refusalOf($call, $line);
 
             foreach ($refusal as $reason) {
                 yield StateResponse::deny($reason);
@@ -132,6 +130,24 @@ final class ShellLineState extends ActorState
     // ----------[ Internals ]----------
 
     /**
+     * Why a shell line must be refused, if it cannot be run as requested.
+     *
+     * @param  HookCall  $call
+     * @param  ShellLine  $line
+     * @return Option<string>
+     */
+    private function refusalOf(HookCall $call, ShellLine $line): Option
+    {
+        $classification = $this->classifier->classify($line);
+
+        if ($call->isSubagentTool()) {
+            return ShellLineRefusal::processReasonFor($classification);
+        }
+
+        return ShellLineRefusal::reasonFor($line, $classification);
+    }
+
+    /**
      * What the shell lines of a local subagent may reach, and those of a native child its driver started; none for any
      * other agent.
      *
@@ -147,7 +163,18 @@ final class ShellLineState extends ActorState
         return Agent::query()->forActorId($machineActorId)->option()
             ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
             ->flatMap(static fn (): Option => $call->workingFolder())
-            ->map(fn (string $folder): FolderReach => FolderReach::from($folder, $this->startFolder()));
+            ->map($this->folderReach(...));
+    }
+
+    /**
+     * The folders a local subagent may use from its working folder.
+     */
+    private function folderReach(string $folder): FolderReach
+    {
+        $startFolder = $this->startFolder();
+        $caches = $this->providers->homeCacheFolders();
+
+        return FolderReach::from($folder, $caches, $startFolder);
     }
 
     /**

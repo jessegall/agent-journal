@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Tests\Fixtures\ToolCommands;
 
 use App\Engine\Bus\Command;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Mcp\Attributes\ToolUse;
 use App\Mcp\CommandTool;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Models\Task;
 use Laravel\Mcp\Request;
 
+#[ToolUse(ToolType::Write)]
 final class CloseTaskTool extends CommandTool
 {
     protected string $name = 'tasks_close';

@@ -127,6 +127,15 @@ final readonly class CodexAccountProvider extends AccountProvider
      * {@inheritDoc}
      */
     #[Override]
+    public function homeCacheFolders(): array
+    {
+        return ['.codex'];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function sharedTerminalFiles(): array
     {
         return [

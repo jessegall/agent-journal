@@ -5,7 +5,7 @@ import Field from "@components/form/Field.vue";
 import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import type { TriggerType } from "@generated/types/automation";
-import type { ChatAutomationPlaceData, ChatAutomationSpeakerData } from "@generated/types/chat";
+import type { ChatAutomationEventData, ChatAutomationPlaceData, ChatAutomationSpeakerData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
 import { zoneChoices } from "../../timeZones";
 import type { TriggerValues } from "./triggerValues";
@@ -18,6 +18,7 @@ import type { TriggerValues } from "./triggerValues";
 
 const props = defineProps<{
     speakers: ChatAutomationSpeakerData[];
+    events: ChatAutomationEventData[];
     sources: ChatAutomationPlaceData[];
     errors: Record<string, string | undefined>;
 }>();
@@ -56,10 +57,15 @@ const speaker = computed({
 function change(values: Partial<TriggerValues>): void {
     trigger.value = { ...trigger.value, ...values };
 }
+
+function chooseEvent(eventKey: string): void {
+    const subject = trigger.value.eventKey === eventKey ? trigger.value.subject : null;
+    change({ type: "event", eventKey, subject });
+}
 </script>
 
 <template>
-    <Field v-slot="{ id }" :label="translate('chat.frontend.automations.when')">
+    <Field v-slot="{ id }" :label="translate('chat.frontend.automations.when')" :error="errors['trigger.key']">
         <div :id="id" role="group" class="flex flex-wrap gap-1.5">
             <ChipButton
                 v-for="type in TYPES"
@@ -71,6 +77,17 @@ function change(values: Partial<TriggerValues>): void {
                 @click="change({ type: type.value })"
             >
                 {{ type.label }}
+            </ChipButton>
+            <ChipButton
+                v-for="event in events"
+                :key="event.value"
+                size="lg"
+                class="pointer-coarse:h-11"
+                :pressed="trigger.type === 'event' && trigger.eventKey === event.value"
+                :data-automation-trigger="event.value"
+                @click="chooseEvent(event.value)"
+            >
+                {{ event.label }}
             </ChipButton>
         </div>
     </Field>
@@ -105,7 +122,7 @@ function change(values: Partial<TriggerValues>): void {
             />
         </Field>
     </template>
-    <template v-else>
+    <template v-if="trigger.type !== 'time'">
         <Field
             v-slot="{ id, invalid }"
             :label="translate('chat.frontend.automations.in')"
@@ -121,6 +138,8 @@ function change(values: Partial<TriggerValues>): void {
                 @update:model-value="change({ source: String($event), actorId: null })"
             />
         </Field>
+    </template>
+    <template v-if="trigger.type === 'said'">
         <Field
             :model-value="trigger.phrase"
             :label="translate('chat.frontend.automations.phrase')"

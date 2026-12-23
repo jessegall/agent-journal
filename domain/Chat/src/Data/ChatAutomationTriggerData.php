@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Automation\AutomationDomain;
+use Domain\Automation\Data\EventTriggerData;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\TimeTriggerData;
@@ -31,6 +32,8 @@ final class ChatAutomationTriggerData extends JournalData
      * @param  Option<string>  $actorId  the one who has to say them; none for anyone
      * @param  Option<string>  $line  the words as a row says them; none for a time, which the row shows itself
      * @param  Option<RepeatData>  $repeat  the schedule of a time trigger
+     * @param  Option<string>  $eventKey
+     * @param  Option<string>  $subject
      */
     public function __construct(
         public readonly TriggerType $type,
@@ -40,6 +43,8 @@ final class ChatAutomationTriggerData extends JournalData
         public readonly Option $actorId = new None(),
         public readonly Option $line = new None(),
         public readonly Option $repeat = new None(),
+        public readonly Option $eventKey = new None(),
+        public readonly Option $subject = new None(),
     ) {}
 
     /**
@@ -67,5 +72,11 @@ final class ChatAutomationTriggerData extends JournalData
             ->getOrCall(static fn (): string => __('chat.automations.said', ['phrase' => $said->phrase]));
 
         return new self($said->type, phrase: new Some($said->phrase), actorId: $said->actorId, line: new Some($line));
+    }
+
+    /** The event it waits for and its saved condition. */
+    public static function ofEvent(EventTriggerData $event, string $label): self
+    {
+        return new self($event->type, line: new Some($label), eventKey: new Some($event->key), subject: $event->subject);
     }
 }

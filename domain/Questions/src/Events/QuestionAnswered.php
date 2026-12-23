@@ -4,14 +4,37 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Events;
 
+use App\Engine\Bus\Data\EventOrigin;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+
 /**
  * A question got its answer.
  */
 final readonly class QuestionAnswered implements QuestionEvent
 {
+    /** @param Option<string> $inboxId */
     public function __construct(
         public string $questionId,
         public int $number,
-        public string $answer,
+        public Option $inboxId,
+        public EventOrigin $origin,
     ) {}
+
+    /**
+     * Restores queued answers, including earlier events that had answer text and no routing information.
+     *
+     * @param  array{questionId: string, number: int, inboxId?: Option<string>, origin?: EventOrigin}  $values
+     * @return void
+     */
+    public function __unserialize(array $values): void
+    {
+        $this->questionId = $values['questionId'];
+        $this->number = $values['number'];
+        $this->inboxId = $values['inboxId'] ?? new None();
+
+        if (array_key_exists('origin', $values)) {
+            $this->origin = $values['origin'];
+        }
+    }
 }

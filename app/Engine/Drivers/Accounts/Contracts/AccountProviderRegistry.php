@@ -41,6 +41,13 @@ interface AccountProviderRegistry
     public function privateFiles(): array;
 
     /**
+     * The home folders the registered drivers' tools use while working in local copies.
+     *
+     * @return list<string>
+     */
+    public function homeCacheFolders(): array;
+
+    /**
      * The drivers of every provider.
      *
      * @return list<class-string<Driver>>

@@ -18,6 +18,7 @@ use Domain\Integrations\Actions\ActionApprovalGrant;
 use Domain\Integrations\Actions\ReadActionsGrant;
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
+use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
 use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
@@ -97,6 +98,7 @@ use Override;
         UpdateDescribedAccountCommand::class,
         RenewSignInCommand::class,
         CreateIntegrationChangeCommand::class,
+        CallIntegrationActionCommand::class,
         AllowIntegrationChangeCommand::class,
         RefuseIntegrationChangeCommand::class,
         FinishIntegrationChangeCommand::class,

@@ -1,0 +1,4 @@
+copy CLAUDE.md
+copy CLAUDE.local.md
+children .claude worktrees settings.local.json *.lock
+skills .claude/skills

@@ -12,13 +12,13 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait InboxRelationApi
 {
+    use InboxReactionsApi;
     use InboxMembersApi;
     use InboxMembershipsOfApi;
+    use InboxWritingMembershipsOfApi;
     use InboxMessagesApi;
-    use InboxMessagesUnreadByApi;
     use InboxNewestMessagesApi;
-    use InboxReactionsApi;
+    use InboxMessagesUnreadByApi;
     use InboxUnreadMessagesApi;
     use InboxUploadsApi;
-    use InboxWritingMembershipsOfApi;
 }

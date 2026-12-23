@@ -152,15 +152,13 @@ return [
 
     'landing.agent_count' => '{0} No agents|{1} 1 agent|[2,*] :count agents',
 
-    // ----------[ List ]----------
-
     // ----------[ Mcp ]----------
 
     'mcp.tools.await_process.answer' => 'You are waiting for this process. End your turn when you have nothing else to do: you are told when it ends.',
     'mcp.tools.await_process.description' => 'Says you wait for a process you started with processes_start, so you may end your turn while you hold a started task. The journal wakes you when the process ends.',
     'mcp.tools.await_process.done' => 'Waits for a process',
     'mcp.tools.await_process.ended' => 'This process has ended already. Read what it printed with processes_read.',
-    'mcp.tools.await_process.process.description' => 'The id processes_start gave the process.',
+    'mcp.tools.await_process.process.description' => 'The process number or id.',
     'mcp.tools.create.account.description' => 'The id of the account the agent runs on.',
     'mcp.tools.create.description' => 'Makes an existing actor an agent, with a name and the next agent number.',
     'mcp.tools.create.driver.description' => 'The driver the agent runs on.',

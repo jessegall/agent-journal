@@ -3,7 +3,13 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { reactive } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
 import Select from "@components/form/Select.vue";
-import type { ChatAutomationData, ChatAutomationsData, ChatAutomationTriggerData, ChatPanelData } from "@generated/types/chat";
+import type { CreationFieldData, CreationOptionData } from "@generated/types/core";
+import type {
+    ChatAutomationData,
+    ChatAutomationsData,
+    ChatAutomationTriggerData,
+    ChatPanelData,
+} from "@generated/types/chat";
 
 const choose = vi.fn();
 const post = vi.fn();
@@ -59,6 +65,8 @@ const TIME: ChatAutomationTriggerData = {
     phrase: null,
     actorId: null,
     line: null,
+    eventKey: null,
+    subject: null,
 };
 
 const SWITCH = { label: "Turn off", disabledReason: null };
@@ -74,6 +82,8 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
         trigger: { ...TIME, localTime: "2027-02-01T10:30", timezone: "Europe/Amsterdam" },
         actionKey: "chat.send_message",
         actionLabel: "Send a message",
+        actionInput: {},
+        actionDetails: {},
         text: "What is missing?",
         version: 3,
         limit: "none",
@@ -96,10 +106,11 @@ function draw(items: ChatAutomationData[], canChange = true) {
     const automations: ChatAutomationsData = {
         items,
         actions: [
-            { value: "chat.send_message", label: "Send a message", needsText: true },
-            { value: "notifications.create", label: "Notify me", needsText: false },
+            { value: "chat.send_message", label: "Send a message", needsText: true, fields: [], required: [] },
+            { value: "notifications.create", label: "Notify me", needsText: false, fields: [], required: [] },
         ],
         speakers: [{ value: "u1", label: "Sam" }],
+        events: [],
         canChange,
         place: "inbox:c1",
         createHref: "/actions/CreateAutomationCommand",
@@ -190,6 +201,81 @@ it("makes one that waits for a word, and sends nothing of the time that was type
     );
 });
 
+it("saves the task fields chosen for an event rule", async () => {
+    const shown = draw([]);
+    const form = shown.props("automations");
+    const option = (value: string, label: string): CreationOptionData => ({
+        value,
+        label,
+        parentValue: null,
+        note: null,
+        isUnavailable: false,
+        icon: null,
+        dialog: null,
+    });
+    const field = (
+        name: string,
+        type: CreationFieldData["type"],
+        options: CreationOptionData[] = [],
+    ): CreationFieldData => ({
+        name,
+        label: name,
+        type,
+        options,
+        chosen: [],
+        placeholder: null,
+        value: null,
+        hint: null,
+        parentName: null,
+        component: null,
+    });
+    await shown.setProps({
+        automations: {
+            ...form,
+            events: [{ value: "tasks.completed", label: "Task completed" }],
+            actions: [
+                ...form.actions,
+                {
+                    value: "tasks.create",
+                    label: "Make task",
+                    needsText: false,
+                    required: ["title", "holder", "project"],
+                    fields: [
+                        field("title", "text"),
+                        field("brief", "multiline"),
+                        field("holder", "choice", [option("u1", "Sam")]),
+                        field("project", "choice", [option("p1", "Website")]),
+                    ],
+                },
+            ],
+        },
+    });
+
+    await shown.get("[data-automation-new]").trigger("click");
+    await shown.get('[data-automation-trigger="tasks.completed"]').trigger("click");
+    const source = shown.getComponent(Select);
+    source.vm.$emit("update:modelValue", "c2");
+    await shown.get('[data-automation-action="tasks.create"]').trigger("click");
+    await shown.get("[data-automation-name] input").setValue("Release watch");
+    await shown.get('[data-creation-field="title"] input').setValue("Check the release");
+    await shown.get('[data-creation-field="brief"] textarea').setValue("Record the result.");
+    expect(shown.get("[data-automation-save]").attributes("disabled")).toBeDefined();
+    shown.get('[data-creation-field="holder"]').getComponent(Select).vm.$emit("update:modelValue", "u1");
+    shown.get('[data-creation-field="project"]').getComponent(Select).vm.$emit("update:modelValue", "p1");
+    await shown.get("form").trigger("submit");
+
+    expect(post).toHaveBeenCalledWith(
+        "/actions/CreateAutomationCommand",
+        expect.objectContaining({
+            trigger: { type: "event", key: "tasks.completed", subject: null, source: "c2" },
+            action: {
+                key: "tasks.create",
+                input: { title: "Check the release", brief: "Record the result.", holder: "u1", project: "p1" },
+            },
+        }),
+    );
+});
+
 it("says in its row what an automation waits for", () => {
     const line = "When Sam says “blocked”";
     const trigger = { ...TIME, type: "said" as const, phrase: "blocked", actorId: "u1", line };
@@ -261,7 +347,8 @@ it("keeps what was typed when the automation changed meanwhile", async () => {
 });
 
 it("switches one off at once, and asks for another time when its time is over", async () => {
-    const shown = draw([automationOf(), automationOf({ id: "a2", isOn: false, nextAt: null, status: "Done", switch: null })]);
+    const finished = automationOf({ id: "a2", isOn: false, nextAt: null, status: "Done", switch: null });
+    const shown = draw([automationOf(), finished]);
     const switches = shown.findAll("[data-automation-switch]");
 
     await switches[0].trigger("click");

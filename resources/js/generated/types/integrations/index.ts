@@ -47,6 +47,10 @@ label: string,
 searchLabel: string,
 readonly branches: RepositoryBranchData[],
 };
+export type CallIntegrationActionData = {
+readonly action: string,
+readonly arguments: Record<string | number, any>,
+};
 export type ChatIntegrationData = {
 readonly key: string,
 readonly name: string,

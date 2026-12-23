@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\SourceOf;
+use App\Engine\Bus\Contracts\EventValues;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use Domain\Scripts\Attributes\TriggeredBy;
@@ -22,8 +24,9 @@ use Override;
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
 #[TriggeredBy(TaskCreated::class, 'Agent', 'User')]
+#[SourceOf(TaskCreated::class, hasWords: false)]
 #[WordOf(TasksDomain::class, 'TaskCreated', TaskCreatedPayload::class)]
-final readonly class TaskCreatedTrigger implements ScriptTrigger
+final readonly class TaskCreatedTrigger implements EventValues, ScriptTrigger
 {
     /**
      * {@inheritDoc}

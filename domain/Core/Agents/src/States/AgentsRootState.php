@@ -286,7 +286,7 @@ final class AgentsRootState extends ActorState
 
         $values = [
             'name' => $event->name,
-            'process' => $event->processId,
+            'process' => $event->number->getOrElse($event->processId),
         ];
 
         $unfinished = $event->isEndUnknown
@@ -334,7 +334,7 @@ final class AgentsRootState extends ActorState
 
         yield from $this->noticesIn($event->subject, __('agents.prompts.process_stop_failed', [
             'name' => $event->name,
-            'process' => $event->processId,
+            'process' => $event->number->getOrElse($event->processId),
         ]));
     }
 

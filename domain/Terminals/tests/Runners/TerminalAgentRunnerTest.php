@@ -242,9 +242,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $agent = $this->app->make(ActorResolver::class)->actorOf($run->actorId);
 
-        $this->asActor($agent, fn () => $inboxes->findMessages(MessageFilters::inInbox($chat->inbox_id)->only([
-            $message->id,
-        ])));
+        $this->asActor($agent, fn () => $inboxes->read([$chat->inbox_id], [$message->id => $message->version]));
 
         $call = new HookCall(
             'UserPromptSubmit',

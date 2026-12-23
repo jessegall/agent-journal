@@ -9,8 +9,10 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\EventTriggerData;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\SwitchAutomationData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Http\Pages\AutomationsIndexPage;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -69,18 +71,24 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $home = $inboxes->create('First home', $viewer);
         $destination = $inboxes->create('First destination', $viewer);
-        $this->automationIn($home->id, ['text' => 'Summary', 'to' => $destination->id]);
+        $completed = new EventTriggerData('tasks.completed');
+        $this->automationIn($home->id, ['text' => 'Summary', 'to' => $destination->id], $completed);
         $this->get('/automations')->assertOk();
         $one = $this->queriesForIndex(1);
 
         for ($number = 1; $number <= 9; $number++) {
             $more = $inboxes->create("Home {$number}", $viewer);
             $destination = $inboxes->create("Destination {$number}", $viewer);
-            $this->automationIn($more->id, ['text' => 'Summary', 'to' => $destination->id]);
+            $answered = new EventTriggerData('questions.answered');
+            $this->automationIn($more->id, ['text' => 'Summary', 'to' => $destination->id], $answered);
         }
 
         $this->assertGreaterThan(0, $one);
         $this->assertSame($one, $this->queriesForIndex(10));
+
+        $this->get('/automations')->assertInertia(static fn (AssertableInertia $page) => $page
+            ->where('results.items.0.label', __('tasks.automation.completed'))
+            ->where('results.items.1.label', __('questions.automation.answered')));
     }
 
     public function test_search_matches_visible_definitions_and_does_not_reveal_a_private_definition(): void
@@ -125,15 +133,18 @@ final class AutomationsIndexPageTest extends EngineTestCase
     }
 
     /**
-     * A words automation made by the acting user.
+     * An automation made by the acting user.
      *
      * @param  array{text: string, to?: string}  $input
      */
-    private function automationIn(string $chat, array $input = ['text' => 'Summary']): AutomationResource
-    {
+    private function automationIn(
+        string $chat,
+        array $input = ['text' => 'Summary'],
+        TriggerData $trigger = new SaidTriggerData('Ready'),
+    ): AutomationResource {
         $place = RecordReference::to(Inbox::class, $chat);
         $action = new ChosenActionData('chat.send_message', $input);
-        $data = CreateAutomationData::new('Release watch', $place->toText(), SaidTriggerData::word('Ready'), $action);
+        $data = CreateAutomationData::new('Release watch', $place->toText(), $trigger, $action);
 
         return $this->dispatch(new CreateAutomationCommand($data));
     }

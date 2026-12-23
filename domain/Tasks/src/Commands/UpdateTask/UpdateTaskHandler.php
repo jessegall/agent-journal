@@ -7,7 +7,12 @@ namespace Domain\Tasks\Commands\UpdateTask;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Data\EventOrigin;
 use App\Engine\Options\Some;
+use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\RecordReference;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Jobs\TaskMentionLinker;
@@ -19,7 +24,12 @@ use Generator;
 #[Handles(UpdateTaskCommand::class)]
 final readonly class UpdateTaskHandler extends CommandHandler
 {
-    public function __construct(private TaskAccess $access, private TaskStartHolds $holds) {}
+    public function __construct(
+        private TaskAccess $access,
+        private TaskStartHolds $holds,
+        private LinkReader $links,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * Updates the task with the given changes, and links what it names now; starting a task nobody has takes it first.
@@ -44,7 +54,13 @@ final readonly class UpdateTaskHandler extends CommandHandler
             $this->holds->assertMayStart($task);
         }
 
-        $task->updateWith($data);
+        if ($task->updateWith($data)) {
+            $subject = RecordReference::of($task);
+            $inboxIds = $this->links->idsLinkedTo($subject, Inbox::class);
+            $chain = $this->inboxes->causeOf($actor);
+            $origin = EventOrigin::capture($actor, $chain);
+            $task->recordEnd($origin, $inboxIds);
+        }
 
         yield new TaskMentionLinker($command->taskId);
 

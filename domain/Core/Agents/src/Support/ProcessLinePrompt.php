@@ -78,7 +78,7 @@ final readonly class ProcessLinePrompt
     {
         $values = [
             'name' => $process->name,
-            'process' => $process->processId,
+            'process' => $process->number->getOrElse($process->processId),
             'agent' => $this->names->nameOf($process->actorId),
             'minutes' => $process->activity->minutesRunning,
             'processor' => ProcessActivityPrompt::processorPromptOf($process->activity->processorUse),

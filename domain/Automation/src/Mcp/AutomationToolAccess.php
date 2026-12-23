@@ -17,6 +17,7 @@ use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\Reach;
 use Domain\Core\Agents\Contracts\CurrentInbox;
@@ -31,6 +32,7 @@ final readonly class AutomationToolAccess
         private CurrentInbox $inbox,
         private PlaceAccessRegistry $places,
         private ActionRegistry $actions,
+        private AutomationAccess $access,
     ) {}
 
     /** The verified home, which a caller may also name explicitly. */
@@ -88,7 +90,7 @@ final readonly class AutomationToolAccess
             throw AutomationRefused::outsideHome();
         }
 
-        if (($arguments['trigger']['type'] ?? '') === 'said') {
+        if (in_array($arguments['trigger']['type'] ?? '', ['said', 'event'], true)) {
             $arguments['trigger']['source'] ??= $other->id;
         } else {
             $arguments['action']['input']['to'] ??= $other->id;
@@ -138,7 +140,8 @@ final readonly class AutomationToolAccess
         $automation->assertDecisionAllowsWork();
 
         if ($automation->decision === ReachDecision::None
-            && ($automation->reach()->leavesHome() || ! $this->actsInHome($automation->action->key))) {
+            && ($automation->reach()->leavesHome()
+                || $this->access->isOutsideHome($automation->action, $automation->actor_id))) {
             throw AutomationRefused::outsideHome();
         }
     }

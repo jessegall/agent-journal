@@ -7,14 +7,19 @@ namespace Domain\Automation\Commands\PerformAutomationRun;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Records\RecordReference;
+use Domain\Automation\Contracts\Trigger;
 use Domain\Automation\Data\FailureData;
 use Domain\Automation\Dto\Execution;
+use Domain\Automation\Enums\ReachDecision;
+use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\RunWorker;
+use Domain\Automation\Support\TriggerRegistry;
 
 #[Handles(PerformAutomationRunCommand::class)]
 final readonly class PerformAutomationRunHandler extends CommandHandler
@@ -23,6 +28,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         private RunWorker $worker,
         private HistoryPruner $history,
         private AutomationAccess $access,
+        private TriggerRegistry $triggers,
     ) {}
 
     /**
@@ -41,7 +47,7 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
 
         $callerHasAccess = $this->access->callerHasAccess($command->callerActorId, $automation);
 
-        if (! $automation->stillAsksFor($run) || ! $callerHasAccess) {
+        if (! $automation->stillAsksFor($run) || ! $callerHasAccess || ! $this->reaches($automation, $run)) {
             $automation->cancel($run);
             $this->history->prune($automation);
 
@@ -52,8 +58,10 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
             ? $this->access->originalActorsHaveAccess($automation)
             : $this->access->profileAllowsWork($automation);
 
-        if (! $allowed) {
-            $automation->lostReach();
+        $needsDecision = $automation->decision === ReachDecision::None && $this->access->needsDecision($automation);
+
+        if (! $allowed || $needsDecision) {
+            $automation->lostReach($needsDecision);
             $automation->fail($run, FailureData::because(__('automation.refused.unavailable_reach')));
             $this->history->prune($automation);
 
@@ -67,5 +75,25 @@ final readonly class PerformAutomationRunHandler extends CommandHandler
         $this->history->prune($automation);
 
         return $run;
+    }
+
+    /** Whether the event subject still belongs to the rule's place. */
+    private function reaches(Automation $automation, AutomationRun $run): bool
+    {
+        if ($run->cause->isNot(RunCause::Event)) {
+            return true;
+        }
+
+        $place = $automation->reach()->listeningPlace();
+
+        foreach ($run->event_subject->map(RecordReference::fromText(...)) as $subject) {
+            foreach ($automation->event_key as $key) {
+                return $this->triggers->find($key)
+                    ->filter(static fn (Trigger $trigger): bool => $trigger->reaches($place, $subject))
+                    ->isDefined();
+            }
+        }
+
+        return false;
     }
 }

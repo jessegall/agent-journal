@@ -50,7 +50,9 @@ final class ReadProcessTool extends JournalTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'process' => $schema->string()->description(__('core.mcp.tools.read_process.process.description'))->required(),
+            'process' => $schema->anyOf([$schema->integer()->min(1), $schema->string()])
+                ->description(__('core.mcp.tools.read_process.process.description'))
+                ->required(),
             'lines' => $schema->integer()->description(__('core.mcp.tools.read_process.lines.description')),
         ];
     }

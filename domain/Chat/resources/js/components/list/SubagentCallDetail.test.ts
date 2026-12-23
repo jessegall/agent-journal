@@ -37,6 +37,7 @@ const COMMAND: ChatTerminalLineData = {
     refusal: null,
     contextMenu: null,
     isOutputLeftOut: false,
+    processLabel: null,
 };
 
 async function opened(calls: SubagentCallData[]) {

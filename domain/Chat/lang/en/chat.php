@@ -68,6 +68,8 @@ return [
     // ----------[ Automations ]----------
 
     'automations.action_gone' => 'Not available now',
+    'automations.trigger_gone' => 'Trigger unavailable',
+    'automations.choice_gone' => 'Unavailable',
     'automations.approve' => 'Approve',
     'automations.decline' => 'Decline',
     'automations.delete_question' => 'Delete :title? Its runs go too.',
@@ -344,6 +346,7 @@ return [
     'command_card.failed' => 'Failed · Exit :code · :time',
     'command_card.finished' => 'Finished · :time',
     'command_card.label' => 'Command',
+    'command_card.numbered_label' => ':type · #:number',
     'command_card.nothing_printed' => 'No output',
     'command_card.output_when_ended' => 'Output available when finished',
     'command_card.passed' => 'Passed · :time',

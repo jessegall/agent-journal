@@ -18,10 +18,14 @@ use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCom
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Contracts\ProcessReader;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
@@ -82,7 +86,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->assertSame($askingRun->id, Process::query()->findOrFail($started->id)->run_id);
     }
 
-    public function test_one_shared_slot_runs_three_actors_processes_in_order(): void
+    public function test_one_shared_slot_preserves_waiting_order_after_the_queue_sequence_is_added(): void
     {
         Queue::fake([ReplyToNotice::class]);
 
@@ -91,6 +95,12 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $first = $this->startProcess();
         $second = $this->startTerminalProcess('second');
+
+        $path = base_path('app/Engine/Shell/migrations/2027_01_08_160300_create_process_queue_order_sequence.php');
+        $migration = require $path;
+        $migration->down();
+        $migration->up();
+
         $third = $this->startTerminalProcess('third');
 
         $read = $this->domain(ProcessReader::class);
@@ -148,6 +158,37 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->notifyMovedCommandEnded($runId, 0);
 
         $this->assertSame(ProcessStatus::Finished, $moved->refresh()->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
+    }
+
+    public function test_a_server_starts_with_a_full_line_and_leaves_its_places_to_the_others(): void
+    {
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $data = CreateBackgroundProcessData::new('preview', 'npm run dev', ProcessType::Server);
+
+        $early = $this->dispatch(new CreateBackgroundProcessCommand($data));
+        $test = $this->startProcess();
+        $late = $this->dispatch(new CreateBackgroundProcessCommand($data));
+
+        foreach ([$early, $test, $late] as $process) {
+            $this->assertSame(ProcessStatus::Running, $process->status);
+        }
+    }
+
+    public function test_a_process_that_becomes_a_server_gives_its_place_to_the_next_one(): void
+    {
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $first = $this->startProcess();
+        $waiting = $this->startProcess();
+
+        $this->assertSame(ProcessStatus::Queued, $waiting->status);
+
+        $this->dispatch(new UpdateProcessCommand($first->id, UpdateProcessData::new(ProcessType::Server)));
+
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
     }
 

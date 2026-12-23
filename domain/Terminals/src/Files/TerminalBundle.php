@@ -31,6 +31,7 @@ final readonly class TerminalBundle
         'journal-hook.sh' => 'app/Drivers/resources/journal-hook.sh',
         'bin/journal-command-executor' => 'app/Drivers/resources/journal-command-executor.sh',
         'host/file-list.sh' => 'domain/Projects/resources/file-list/list.sh',
+        'lib/agent-guides.sh' => 'domain/Projects/resources/checkout/lib/agent-guides.sh',
     ];
 
     public function __construct(private Filesystem $files, private AccountProviderRegistry $providers) {}

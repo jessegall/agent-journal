@@ -21,7 +21,7 @@ final class EventSourceRegistryTest extends EngineTestCase
         $called = new DeskCalled('1', $actor->actorId(), 'Hello');
         $sources = $this->app->make(EventSourceRegistry::class);
 
-        $this->assertTrue($sources->knows($called));
+        $this->assertTrue($sources->carriesWords($called));
         $this->assertSame('Hello', $sources->routesOf($called)[0]->text);
         $this->assertCount(1, $sources->routesFor($called, $actor));
         $this->assertSame([], $sources->routesFor($called, $this->newActor()));
@@ -33,7 +33,7 @@ final class EventSourceRegistryTest extends EngineTestCase
         $sources = $this->app->make(EventSourceRegistry::class);
         $unknown = new UnreadEvent();
 
-        $this->assertFalse($sources->knows($unknown));
+        $this->assertFalse($sources->carriesWords($unknown));
         $this->assertSame([], $sources->routesOf($unknown));
         $this->assertSame([], $sources->routesFor($unknown, $this->actor()));
         $this->assertTrue($sources->chainOf($unknown)->isEmpty());

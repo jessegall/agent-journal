@@ -15,6 +15,8 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
+use Illuminate\Support\Arr;
+use LogicException;
 use Override;
 
 /**
@@ -57,6 +59,16 @@ final readonly class HookProtocol extends JsonHookProtocol
      * The tool that runs a command.
      */
     private const string SHELL_TOOL = 'Bash';
+
+    /**
+     * The names Claude has used for the tool that stops a background command.
+     */
+    private const array STOP_TOOLS = ['TaskStop', 'KillShell', 'KillBash'];
+
+    /**
+     * The inputs that name the background command to stop.
+     */
+    private const array STOPPED_ID_FIELDS = ['task_id', 'shell_id'];
 
     /**
      * The input of the shell tool that says what the command does.
@@ -122,6 +134,61 @@ final readonly class HookProtocol extends JsonHookProtocol
     ];
 
     /**
+     * The call with Claude's reports of background commands.
+     */
+    #[Override]
+    public function callOf(array $payload, Option $projectFolder = new None()): HookCall
+    {
+        $call = parent::callOf($payload, $projectFolder);
+        $prompt = $call->promptText();
+        $ends = [];
+
+        if (is_string($prompt)) {
+            $ends = BackgroundNotice::endsIn($prompt);
+        }
+
+        $isMoved = $this->isMovedToBackground($call);
+        $stoppedId = $this->stoppedBackgroundId($call);
+
+        return $call->withBackgroundWork($isMoved, $ends, $stoppedId);
+    }
+
+    /**
+     * Whether Claude reports a background command id in its structured or plain answer.
+     */
+    private function isMovedToBackground(HookCall $call): bool
+    {
+        $commandId = Option::fromArraysValue($call->payload, 'tool_response')
+            ->filter(is_array(...))
+            ->flatMap(Option::fromArraysValue(?, 'backgroundTaskId'))
+            ->filter(is_string(...));
+
+        return $commandId->isDefined() || $call->responseText()->filter(BackgroundedResponse::isIn(...))->isDefined();
+    }
+
+    /**
+     * The id of the background command Claude stopped successfully, if any.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function stoppedBackgroundId(HookCall $call): Option
+    {
+        $isStopTool = $call->toolName->filter(in_array(?, self::STOP_TOOLS, true))->isDefined();
+        $hasFinished = ! $call->isFailedTool && $call->isOf(HookType::ToolFinished);
+
+        if (! $isStopTool || ! $hasFinished) {
+            return new None();
+        }
+
+        $input = Arr::only((array) ($call->payload['tool_input'] ?? []), self::STOPPED_ID_FIELDS);
+        $stoppedId = array_first($input);
+
+        return Option::fromValue($stoppedId)
+            ->filter(static fn (mixed $id): bool => is_string($id) && ctype_alnum($id));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -153,7 +220,10 @@ final readonly class HookProtocol extends JsonHookProtocol
             default => [],
         };
 
-        return array_values(array_map(trim(...), array_filter($prompts, is_string(...))));
+        $texts = array_filter($prompts, is_string(...));
+        $trimmed = array_map(trim(...), $texts);
+
+        return array_values($trimmed);
     }
 
     /**
@@ -235,12 +305,17 @@ final readonly class HookProtocol extends JsonHookProtocol
         foreach ($response->context as $context) {
             $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
 
-            $output = $isToolHook ? json_decode($reply['stdout'], true, flags: JSON_THROW_ON_ERROR) : [
-                'hookSpecificOutput' => [
-                    'hookEventName' => $call->event,
-                    'additionalContext' => $context,
-                ],
-            ];
+            if ($isToolHook) {
+                $printed = $reply['stdout'] ?? throw new LogicException('A tool hook with context must have output.');
+                $output = json_decode($printed, true, flags: JSON_THROW_ON_ERROR);
+            } else {
+                $output = [
+                    'hookSpecificOutput' => [
+                        'hookEventName' => $call->event,
+                        'additionalContext' => $context,
+                    ],
+                ];
+            }
 
             $reply['stdout'] = json_encode([
                 ...$output,

@@ -25,6 +25,7 @@ final class MessageHeaderData extends JournalData implements MessageHeader
         public readonly string $actorId,
         public readonly int $number,
         public readonly Carbon $createdAt,
+        public readonly int $version,
     ) {}
 
     /**
@@ -32,7 +33,14 @@ final class MessageHeaderData extends JournalData implements MessageHeader
      */
     public static function fromMessage(Message $message): self
     {
-        return new self($message->id, $message->inbox_id, $message->actor_id, $message->number, $message->created_at);
+        return new self(
+            $message->id,
+            $message->inbox_id,
+            $message->actor_id,
+            $message->number,
+            $message->created_at,
+            $message->version,
+        );
     }
 
     /**
@@ -40,6 +48,13 @@ final class MessageHeaderData extends JournalData implements MessageHeader
      */
     public static function fromMessageResource(MessageResource $message): self
     {
-        return new self($message->id, $message->inboxId, $message->actorId, $message->number, $message->createdAt);
+        return new self(
+            $message->id,
+            $message->inboxId,
+            $message->actorId,
+            $message->number,
+            $message->createdAt,
+            $message->version,
+        );
     }
 }

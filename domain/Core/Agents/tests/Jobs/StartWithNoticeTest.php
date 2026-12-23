@@ -5,8 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Jobs;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\DriverLauncher;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -33,6 +38,26 @@ final class StartWithNoticeTest extends EngineTestCase
      * The words the recorded driver was given.
      */
     private const string RECORDED_PROMPT = 'Reply with exactly the word: apple';
+
+    public function test_an_agent_that_was_stopped_starts_no_turn_for_it(): void
+    {
+        [$agent, $inboxId] = $this->agentInChat();
+
+        $run = $this->dispatch(new CreateDriverRunCommand(
+            $agent->actorId(),
+            $inboxId,
+            DriverRun::hashOf('token'),
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+        ));
+
+        $this->mock(DriverLauncher::class)->shouldIgnoreMissing()->shouldNotReceive('stepsOf');
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $this->app->call([$this->jobFor($agent, $inboxId), 'handle']);
+
+        $this->assertCount(0, $this->messagesIn($inboxId));
+    }
 
     public function test_an_idle_agent_starts_a_turn_for_the_work_held_for_it(): void
     {
@@ -85,7 +110,9 @@ final class StartWithNoticeTest extends EngineTestCase
     {
         Queue::fake([StartWithNotice::class]);
 
-        $this->domain(AgentsApi::class)->startWith(TextNotice::of($agent->actorId(), $inboxId, 'Your work got a remark.'));
+        $notice = TextNotice::of($agent->actorId(), $inboxId, 'Your work got a remark.');
+
+        $this->domain(AgentsApi::class)->startWith($notice);
 
         return Queue::pushed(StartWithNotice::class)->sole();
     }

@@ -52,7 +52,7 @@ final class JournalTest extends EngineTestCase
         $journal = $this->journalOf(BoxLabelsDomain::class);
 
         $this->assertSame([JournalClass::ENGINE], self::ownersOf($journal->classes()));
-        $this->assertTrue($journal->models()->first()->isEmpty());
+        $this->assertSame([JournalClass::ENGINE], self::ownersOf($journal->models()));
     }
 
     public function test_a_class_that_needs_an_optional_domain_is_left_out_while_that_domain_is_off(): void

@@ -10,12 +10,10 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\BackgroundedAnswer;
 use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\States\Enums\HookType;
 use App\Mcp\Attributes\ToolUse;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Arr;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -110,16 +108,6 @@ final readonly class HookCall
     private const string SUBAGENT_ID = 'agent_id';
 
     /**
-     * The tools a driver stops a command in the background with, by the names it has had for them.
-     */
-    private const array STOP_TOOLS = ['TaskStop', 'KillShell', 'KillBash'];
-
-    /**
-     * The keys in their input of the driver's id of that command.
-     */
-    private const array STOPPED_ID_FIELDS = ['task_id', 'shell_id'];
-
-    /**
      * The payload key and the value of a driver that runs every tool without the user's permission.
      */
     private const string PERMISSION_MODE = 'permission_mode';
@@ -135,34 +123,20 @@ final readonly class HookCall
     private const string TOOL_RESPONSE = 'tool_response';
 
     /**
-     * The id the journal gave the call where it came in; none for a call that did not come through a hook request.
-     *
-     * @var Option<string>
-     */
-    public Option $hookId;
-
-    /**
-     * The driver run the call came from; none for a call that did not come through a hook request.
-     *
-     * @var Option<string>
-     */
-    public Option $runId;
-
-    /**
-     * Whether the run the call came from is that of the subagent the call is about, so the states that hear it are its
-     * own.
-     */
-    public bool $isOfOwnRun;
-
-    /**
      * @param  string  $event
      * @param  array<string, mixed>  $payload
      * @param  ToolType  $toolType
      * @param  list<string>  $targetFiles  the files the call changes, from the root of the project; one outside it whole
      * @param  bool  $isFailedTool  whether the call reports a tool that failed
+     * @param  bool  $isMovedToBackground  whether the driver moved the shell command to the background
+     * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background commands the driver reported
+     * @param  bool  $isOfOwnRun  whether the run belongs to the subagent the call is about
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ShellCall>  $shellCall
      * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
+     * @param  Option<string>  $stoppedBackgroundId  the driver's id of the background command just stopped
+     * @param  Option<string>  $hookId  the journal's id for the hook request, if it has one
+     * @param  Option<string>  $runId  the driver run the call came from, if known
      */
     public function __construct(
         public string $event,
@@ -170,14 +144,16 @@ final readonly class HookCall
         public ToolType $toolType,
         public array $targetFiles = [],
         public bool $isFailedTool = false,
+        public bool $isMovedToBackground = false,
+        public array $backgroundEnds = [],
+        public bool $isOfOwnRun = false,
         public Option $toolName = new None(),
         public Option $shellCall = new None(),
         public Option $toolSummary = new None(),
-    ) {
-        $this->hookId = None::create();
-        $this->runId = None::create();
-        $this->isOfOwnRun = false;
-    }
+        public Option $stoppedBackgroundId = new None(),
+        public Option $hookId = new None(),
+        public Option $runId = new None(),
+    ) {}
 
     /**
      * A call of the hook type about no tool, the way a driver sends a session start.
@@ -203,12 +179,34 @@ final readonly class HookCall
      */
     public function fromRun(string $runId, bool $isOfOwnRun = false): self
     {
-        return clone ($this, ['runId' => new Some($runId), 'isOfOwnRun' => $isOfOwnRun]);
+        return clone ($this, [
+            'runId' => new Some($runId),
+            'isOfOwnRun' => $isOfOwnRun,
+        ]);
     }
 
     /**
-     * Whether the call is about a tool of another agent than the one whose states hear it: a subagent without a run of
-     * its own.
+     * The call with the background work reported by its driver.
+     *
+     * @param  bool  $isMovedToBackground
+     * @param  list<BackgroundEnd>  $backgroundEnds
+     * @param  Option<string>  $stoppedBackgroundId
+     * @return self
+     */
+    public function withBackgroundWork(
+        bool $isMovedToBackground,
+        array $backgroundEnds,
+        Option $stoppedBackgroundId = new None(),
+    ): self {
+        return clone ($this, [
+            'isMovedToBackground' => $isMovedToBackground,
+            'backgroundEnds' => $backgroundEnds,
+            'stoppedBackgroundId' => $stoppedBackgroundId,
+        ]);
+    }
+
+    /**
+     * Whether a subagent without a run of its own used the tool.
      */
     public function isToolOfAnother(): bool
     {
@@ -333,46 +331,6 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the driver answered that it moved the tool's command to the background: a background task id in a
-     * structured answer, or the words of a plain one.
-     */
-    public function isMovedToBackground(): bool
-    {
-        $response = $this->payload[self::TOOL_RESPONSE] ?? null;
-        $taskId = is_array($response) ? ($response['backgroundTaskId'] ?? null) : null;
-
-        return (is_string($taskId) && $taskId !== '') || BackgroundedAnswer::isIn($this->responseText()->getOrElse(''));
-    }
-
-    /**
-     * The driver's id of the background work its agent just stopped; none for any other call.
-     *
-     * @return Option<string>
-     */
-    public function stoppedBackgroundId(): Option
-    {
-        if (! $this->isFinishedStop()) {
-            return new None();
-        }
-
-        $input = Arr::only((array) ($this->payload['tool_input'] ?? []), self::STOPPED_ID_FIELDS);
-        $stoppedId = array_first($input);
-
-        return Option::fromValue($stoppedId)
-            ->filter(static fn (mixed $id): bool => is_string($id) && ctype_alnum($id));
-    }
-
-    /**
-     * Whether the agent stopped background work with the tool, and the tool did it.
-     */
-    private function isFinishedStop(): bool
-    {
-        $isStopTool = $this->toolName->filter(in_array(?, self::STOP_TOOLS, true))->isDefined();
-
-        return $isStopTool && ! $this->isFailedTool && $this->isOf(HookType::ToolFinished);
-    }
-
-    /**
      * Whether the agent requests a subagent from its driver with the call.
      */
     public function isSubagentRequest(): bool
@@ -478,22 +436,6 @@ final readonly class HookCall
         $scheduled = $this->payload[self::SCHEDULED_PROMPTS] ?? [];
 
         return is_array($scheduled) && in_array($this->payload['prompt_id'] ?? null, $scheduled, true);
-    }
-
-    /**
-     * The ends of shell commands in the background that the prompt of the driver names.
-     *
-     * @return list<BackgroundEnd>
-     */
-    public function backgroundEnds(): array
-    {
-        $prompt = $this->promptText();
-
-        if (! is_string($prompt)) {
-            return [];
-        }
-
-        return BackgroundEnd::allIn($prompt);
     }
 
     /**

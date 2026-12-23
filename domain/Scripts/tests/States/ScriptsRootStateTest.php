@@ -15,6 +15,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Notifications\Tests\Support\ResolvesNotifications;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
@@ -135,6 +136,35 @@ final class ScriptsRootStateTest extends EngineTestCase
 
         $this->assertSame([self::SAMPLE_SEEN], $this->bodiesWrittenBy($inbox->id, $reader->actorId()));
         $this->assertNotContains(self::SAMPLE_SEEN, $this->bodiesWrittenBy($inbox->id, $writer->actorId()));
+    }
+
+    public function test_a_script_can_mark_a_message_read_for_its_actor(): void
+    {
+        Bus::fake([ReplyToMessage::class]);
+
+        $writer = $this->actor();
+        $reader = $this->agentActor();
+        $source = <<<'SCRIPT'
+            USE Journal.Inboxes.Commands
+            USE Journal.Inboxes.Events
+
+            GLOBAL SCOPE Journal.Actors.Scope.Agent
+
+            ON MessageCreated AS event
+              DISPATCH ReadMessage(messageId: event.messageId)
+            END
+            SCRIPT;
+
+        $this->dispatch(
+            new CreateScriptCommand(new None(), CreateScriptData::new(name: 'Read each message', source: $source)),
+        );
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(label: 'Handover', members: [$writer, $reader]);
+        $message = $inboxes->send($inbox->id, self::SAMPLE_TASK);
+        $filters = MessageFilters::inInbox($inbox->id)->only($message->id)->seenBy($reader);
+
+        $this->assertSame([$message->id], $inboxes->messageHeaders($filters)->keys()->all());
     }
 
     public function test_a_send_on_a_message_reaches_the_agent_once_at_its_next_tool_call(): void

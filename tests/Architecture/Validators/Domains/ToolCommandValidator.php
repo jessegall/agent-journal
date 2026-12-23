@@ -5,10 +5,16 @@ declare(strict_types=1);
 namespace Tests\Architecture\Validators\Domains;
 
 use App\Engine\Bus\CommandBuilder;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Reflection\ReflectedParameter;
+use App\Mcp\Attributes\ToolUse;
+use App\Mcp\CommandTool;
+use App\Mcp\JournalTool;
 use Override;
+use PhpParser\Node\Attribute;
 use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\Assign;
+use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\FuncCall;
 use PhpParser\Node\Expr\MethodCall;
 use PhpParser\Node\Expr\New_;
@@ -31,8 +37,8 @@ use Tools\Refactoring\PHP\Support\RefactorTool;
 use Tools\Refactoring\PHP\Tools\Domains\ToolCommandWriter;
 
 /**
- * An MCP tool with a commandFor() that fills its command just as CommandTool does: every value comes from the argument
- * of its name, and a Data from the request. Each fault is "place<TAB>class".
+ * Journal tools that write must run a command and use the standard command builder where it fits.
+ * Each fault is "place<TAB>class".
  *
  * @extends CodeValidator<string>
  */
@@ -56,7 +62,7 @@ final readonly class ToolCommandValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'tool-command:1';
+        return 'tool-command:2';
     }
 
     /**
@@ -68,6 +74,10 @@ final readonly class ToolCommandValidator extends CodeValidator
         $faults = [];
 
         foreach (NodeIndex::findInstanceOf($file->statements, Class_::class) as $class) {
+            if (self::writesWithoutCommand($class)) {
+                $faults[] = "{$file->path}:{$class->getStartLine()}\t{$class->name}";
+            }
+
             $method = self::isCommandTool($class) ? $class->getMethod(self::METHOD) : null;
 
             if ($method !== null && self::isNeedless($method)) {
@@ -94,7 +104,39 @@ final readonly class ToolCommandValidator extends CodeValidator
     #[Override]
     public function message(): string
     {
-        return 'Name the command in $command and leave commandFor() to CommandTool: php tools/refactor tool-commands --apply.';
+        return 'A journal tool marked Write must extend CommandTool. Name its command in $command. '
+            .'Use php tools/refactor tool-commands --apply to remove a commandFor() that repeats the standard builder.';
+    }
+
+    /**
+     * Whether a concrete journal tool declares a write and has no command tool base.
+     */
+    private static function writesWithoutCommand(Class_ $class): bool
+    {
+        if ($class->isAbstract() || $class->extends === null) {
+            return false;
+        }
+
+        $parent = CodebaseTree::resolvedNameOf($class->extends);
+
+        return array_any(NodeIndex::findInstanceOf($class->attrGroups, Attribute::class), self::marksWrite(...))
+            && ParsedFile::matchesType($parent, JournalTool::class)
+            && ! ParsedFile::matchesType($parent, CommandTool::class);
+    }
+
+    /**
+     * Whether the attribute declares that the tool writes.
+     */
+    private static function marksWrite(Attribute $attribute): bool
+    {
+        $value = $attribute->args[0]->value ?? null;
+
+        return CodebaseTree::resolvedNameOf($attribute->name) === ToolUse::class
+            && $value instanceof ClassConstFetch
+            && $value->class instanceof Name
+            && CodebaseTree::resolvedNameOf($value->class) === ToolType::class
+            && $value->name instanceof Identifier
+            && $value->name->toString() === ToolType::Write->name;
     }
 
     /**
@@ -244,7 +286,7 @@ final readonly class ToolCommandValidator extends CodeValidator
     // ----------[ Tests ]----------
 
     /**
-     * A commandFor() that repeats the base is found; one that looks something up, or fills a value otherwise, is not.
+     * A write outside CommandTool and a commandFor() that repeats the base are found.
      */
     #[Override]
     public function tests(): CodeValidatorTestCase
@@ -265,9 +307,14 @@ final readonly class ToolCommandValidator extends CodeValidator
                 return [
                     new FixtureCase(
                         'a commandFor that repeats the base is found, one that does more is not',
-                        [self::FOLDER],
+                        [self::FOLDER.'/ChangeTaskTool.php', self::FOLDER.'/CloseTaskTool.php'],
                         [self::FOLDER."/ChangeTaskTool.php:20\tChangeTaskTool"],
                         leftAfterTool: [],
+                    ),
+                    new FixtureCase(
+                        'a tool marked Write needs a command tool base',
+                        [self::FOLDER.'/CloseTaskTool.php', self::FOLDER.'/WriteNoteTool.php'],
+                        [self::FOLDER."/WriteNoteTool.php:11\tWriteNoteTool"],
                     ),
                 ];
             }

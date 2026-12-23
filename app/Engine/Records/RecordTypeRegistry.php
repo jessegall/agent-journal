@@ -9,6 +9,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\Contracts\NumberedReference;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Engine\Records\Exceptions\RecordTypeUnknown;
 use App\Engine\Reflection\Reflector;
@@ -145,6 +146,10 @@ final readonly class RecordTypeRegistry implements Contracts\RecordTypeRegistry
     #[Override]
     public function idOf(string $class, string|int $given): string
     {
+        if (is_a($class, NumberedReference::class, true)) {
+            return $class::idNamedBy((string) $given);
+        }
+
         $type = array_search($class, Relation::morphMap(), strict: true) ?: Str::snake(class_basename($class));
         $id = Str::chopStart((string) $given, "{$type}:");
 

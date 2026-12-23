@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Drivers\AgentContainer;
+use App\Drivers\Claude\HookProtocol;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Drivers\Enums\ToolType;
@@ -117,7 +118,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(50)->minutes();
         $this->superviseAll();
-        $this->useJournalTool($runId, 'processes_read', ['process' => $moved->id]);
+        $this->useJournalTool($runId, 'processes_read', ['process' => (string) $moved->number->get()]);
         $this->superviseAll();
 
         $this->travel(59)->minutes();
@@ -546,12 +547,12 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
      */
     private function stopTask(string $runId, string $taskId): void
     {
-        $call = new HookCall(
-            'PostToolUse',
-            ['tool_use_id' => (string) Str::ulid(), 'tool_input' => ['task_id' => $taskId]],
-            ToolType::Other,
-            toolName: new Some('TaskStop'),
-        );
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_use_id' => (string) Str::ulid(),
+            'tool_name' => 'TaskStop',
+            'tool_input' => ['task_id' => $taskId],
+        ]);
 
         $this->dispatch(new RecordHookCallCommand(
             $runId,

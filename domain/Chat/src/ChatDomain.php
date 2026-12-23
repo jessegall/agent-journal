@@ -20,7 +20,6 @@ use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ShellSegmentStarted;
-use App\Engine\Shell\Models\Process;
 use App\Enums\Icon;
 use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
@@ -151,7 +150,6 @@ use Override;
  */
 #[Registers(
     models: [
-        'command' => Process::class,
         'chat_preference' => ChatPreference::class,
         'chat_card_placement' => ChatCardPlacement::class,
     ],
@@ -219,6 +217,7 @@ use Override;
         AgentCompactionSetting::class,
         ChatAgentCommandGuard::class,
         CommandCard::class,
+        Http\ChatProcessAddress::class,
         ChatMenu::class,
         MessageMenu::class,
         MarkMenu::class,

@@ -22,6 +22,23 @@ final class HookProtocolTest extends EngineTestCase
      */
     private const string SAMPLE_CLASSIFY_IT = 'Classify the command';
 
+    public function test_claude_notices_and_answers_are_not_background_work_in_codex(): void
+    {
+        $hooks = new HookProtocol();
+        $notice = $hooks->callOf([
+            'hook_event_name' => 'UserPromptSubmit',
+            'prompt' => '<task-notification><tool-use-id>abc</tool-use-id><summary>Done</summary></task-notification>',
+        ]);
+        $response = $hooks->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_name' => 'Bash',
+            'tool_response' => 'Command running in background with ID: abc.',
+        ]);
+
+        $this->assertSame([], $notice->backgroundEnds);
+        $this->assertFalse($response->isMovedToBackground);
+    }
+
     public function test_a_resumed_session_is_read_as_a_resume_and_every_other_start_as_a_start(): void
     {
         $hooks = new HookProtocol();

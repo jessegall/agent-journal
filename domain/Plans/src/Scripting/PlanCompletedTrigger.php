@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Plans\Scripting;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\SourceOf;
+use App\Engine\Bus\Contracts\EventValues;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use Domain\Plans\Dto\PlanCompletedPayload;
@@ -22,8 +24,9 @@ use Override;
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
 #[TriggeredBy(PlanCompleted::class, 'Agent', 'User')]
+#[SourceOf(PlanCompleted::class, hasWords: false)]
 #[WordOf(PlansDomain::class, 'PlanCompleted', PlanCompletedPayload::class)]
-final readonly class PlanCompletedTrigger implements ScriptTrigger
+final readonly class PlanCompletedTrigger implements EventValues, ScriptTrigger
 {
     /**
      * {@inheritDoc}

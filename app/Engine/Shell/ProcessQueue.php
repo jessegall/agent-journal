@@ -8,6 +8,7 @@ use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use Generator;
+use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Gives running slots to waiting processes in the order they were added.
@@ -37,21 +38,35 @@ final readonly class ProcessQueue
     public function __construct(private Settings $settings) {}
 
     /**
-     * Fills free slots inside a transaction serialized by Process.
+     * Starts every server that waits, as one needs no slot, and fills the free slots with the others, inside a
+     * transaction serialized by Process.
      *
      * @return Generator<int, StartProcess>
      */
     public function fill(): Generator
     {
+        yield from $this->startAll(Process::query()->queuedInBackground()->servers()->get());
+
         $limit = max(1, $this->settings->numberOf(self::LIMIT));
-        $free = $limit - Process::query()->holdingPlace()->count();
+        $free = $limit - Process::query()->usingQueueSlot()->count();
 
         if ($free < 1) {
             return;
         }
 
-        $waiting = Process::query()->queuedInBackground()->oldest('queue_order')->limit($free)->get();
+        yield from $this->startAll(
+            Process::query()->queuedInBackground()->oldest('queue_order')->limit($free)->get(),
+        );
+    }
 
+    /**
+     * Starts the processes, each reserved first.
+     *
+     * @param  Collection<int, Process>  $waiting
+     * @return Generator<int, StartProcess>
+     */
+    private function startAll(Collection $waiting): Generator
+    {
         foreach ($waiting as $process) {
             $process->reserve();
 

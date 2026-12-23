@@ -9,6 +9,8 @@ export type TriggerValues = {
     timezone: string;
     phrase: string;
     actorId: string | null;
+    eventKey: string;
+    subject: string | null;
     source: string;
 };
 
@@ -20,18 +22,35 @@ export function triggerValues(trigger?: ChatAutomationTriggerData): TriggerValue
         timezone: trigger?.timezone ?? viewerZone(),
         phrase: trigger?.phrase ?? "",
         actorId: trigger?.actorId ?? null,
+        eventKey: trigger?.eventKey ?? "",
+        subject: trigger?.subject ?? null,
         source: "",
     };
 }
 
 /** Whether everything its type needs was chosen. */
-export function isWholeTrigger({ type, localTime, phrase }: TriggerValues): boolean {
-    return type === "time" ? localTime !== "" : phrase.trim() !== "";
+export function isWholeTrigger({ type, localTime, phrase, eventKey }: TriggerValues): boolean {
+    switch (type) {
+        case "time":
+            return localTime !== "";
+        case "said":
+            return phrase.trim() !== "";
+        case "event":
+            return eventKey !== "";
+    }
 }
 
 /** The trigger as it is saved, with the values of its own type only. */
-export function sentTrigger({ type, localTime, timezone, phrase, actorId, source }: TriggerValues, repeat: RepeatData) {
-    return type === "time"
-        ? { type, localTime, timezone, repeat }
-        : { type, phrase, actorId, ...(source ? { source } : {}) };
+export function sentTrigger(values: TriggerValues, repeat: RepeatData) {
+    const { type, localTime, timezone, phrase, actorId, eventKey, subject, source } = values;
+    const listening = source ? { source } : {};
+
+    switch (type) {
+        case "time":
+            return { type, localTime, timezone, repeat };
+        case "said":
+            return { type, phrase, actorId, ...listening };
+        case "event":
+            return { type, key: eventKey, subject, ...listening };
+    }
 }
