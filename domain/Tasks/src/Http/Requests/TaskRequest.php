@@ -14,7 +14,7 @@ use Override;
  * The request of a page about one task.
  */
 #[Scoped]
-final class TaskRequest extends RecordRequest
+class TaskRequest extends RecordRequest
 {
     /**
      * The value that holds how many lines of the log the page shows.

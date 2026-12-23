@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one comment.
  */
 #[Scoped]
-final class CommentRequest extends RecordRequest
+class CommentRequest extends RecordRequest
 {
     /**
      * The comment the address names; not found when it does not exist.

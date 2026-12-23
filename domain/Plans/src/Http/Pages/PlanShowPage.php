@@ -10,11 +10,13 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plans\Data\PlanPhasesData;
 use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Http\Layouts\PlansPageLayout;
 use Domain\Plans\Http\Requests\PlanRequest;
+use Domain\Plans\Http\Requests\PlanShowRequest;
 use Domain\Plans\Http\Resolvers\PlanPhasesResolver;
 use Domain\Tasks\Events\TaskEvent;
 use Inertia\LiveProp;
@@ -29,6 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/plans/{plan}', 'plans.show')]
+#[PageRequest(PlanShowRequest::class)]
 final class PlanShowPage extends PlansPageLayout
 {
     use HasRecordReader;

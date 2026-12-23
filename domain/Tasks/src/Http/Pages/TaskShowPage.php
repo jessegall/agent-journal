@@ -11,11 +11,13 @@ use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Tasks\Data\TimelineData;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Layouts\TasksPageLayout;
 use Domain\Tasks\Http\Requests\TaskRequest;
+use Domain\Tasks\Http\Requests\TaskShowRequest;
 use Domain\Tasks\Http\Resolvers\TaskMessagesResolver;
 use Domain\Tasks\Http\Resolvers\TaskTimelineResolver;
 use Inertia\LiveProp;
@@ -30,6 +32,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/tasks/{task}', 'tasks.show')]
+#[PageRequest(TaskShowRequest::class)]
 final class TaskShowPage extends TasksPageLayout
 {
     use HasRecordReader;

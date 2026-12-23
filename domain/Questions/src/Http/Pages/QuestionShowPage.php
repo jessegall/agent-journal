@@ -10,11 +10,13 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Questions\Data\QuestionAnswerData;
 use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Http\Layouts\QuestionsPageLayout;
 use Domain\Questions\Http\Requests\QuestionRequest;
+use Domain\Questions\Http\Requests\QuestionShowRequest;
 use Domain\Questions\Http\Resolvers\QuestionAnswerResolver;
 use Inertia\LiveProp;
 use Override;
@@ -27,6 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/questions/{question}', 'questions.show')]
+#[PageRequest(QuestionShowRequest::class)]
 final class QuestionShowPage extends QuestionsPageLayout
 {
     use HasRecordReader;

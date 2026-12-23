@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one plan.
  */
 #[Scoped]
-final class PlanRequest extends RecordRequest
+class PlanRequest extends RecordRequest
 {
     /**
      * The plan the address names; not found when it does not exist.

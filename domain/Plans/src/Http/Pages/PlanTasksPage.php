@@ -7,8 +7,10 @@ namespace Domain\Plans\Http\Pages;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\Scoped;
 use App\Http\Scopes\RecordValue;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plans\Http\Requests\PlanRequest;
+use Domain\Plans\Http\Requests\PlanTasksRequest;
 use Domain\Tasks\Http\Layouts\TasksPageLayout;
 use Domain\Tasks\Models\Task;
 use Override;
@@ -22,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Route('/plans/{plan}/tasks', 'plans.tasks')]
 #[Scoped(Task::class, 'whereKey', new RecordValue(PlanRequest::class, 'taskIds'))]
+#[PageRequest(PlanTasksRequest::class)]
 final class PlanTasksPage extends TasksPageLayout
 {
     #[Hidden, FromContainer(PlanRequest::class)]
