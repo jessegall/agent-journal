@@ -227,6 +227,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $this->cache->put(self::toldKeyOf($origin), $reported, self::KEPT_SECONDS_LIMIT);
 
         $this->keepWaiting($origin, $waiting->afterWrite($texts));
+
         $this->forgetShown($origin);
     }
 
