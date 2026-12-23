@@ -42,12 +42,11 @@ final readonly class RequestProcessReviewHandler extends CommandHandler
     private function activityOf(Process $process): ProcessActivityData
     {
         $segments = $this->segments->segmentsOfCall($process->tool_call_id);
-        $programIds = [$process->id, ...$segments->ids()];
 
         return ProcessActivityData::from([
             'minutesRunning' => $process->minutesRunning(),
             'isOutputKnown' => ! $process->isMovedByDriver(),
-            'processorUse' => $this->times->useOf($process->actor_id, $programIds),
+            'processorUse' => $this->times->useOf($process->actor_id, $segments->ids()),
             'minutesSilent' => $this->minutesSilentOf($process),
         ]);
     }

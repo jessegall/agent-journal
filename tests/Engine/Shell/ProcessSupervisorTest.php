@@ -232,16 +232,16 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
     {
         $runId = $this->containerRun();
         $silent = $this->runningProcess();
-        $answered = $this->runningProcess();
+        $replied = $this->runningProcess();
 
         $this->travel(50)->minutes();
         $this->superviseAll();
-        $this->useJournalTool($runId, 'processes_await', ['process' => $answered->id]);
+        $this->useJournalTool($runId, 'processes_await', ['process' => $replied->id]);
         $this->travel(10)->minutes();
         $this->superviseAll();
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($silent->id)->status);
-        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($answered->id)->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($replied->id)->status);
     }
 
     public function test_a_server_is_never_stopped_whoever_put_it_in_the_background(): void
@@ -272,18 +272,18 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $process = $this->runningProcess();
 
         $this->travel(4)->minutes();
-        $this->assertSame([], $this->askedInRound());
+        $this->assertSame([], $this->requestedInRound());
 
         $this->travel(80)->seconds();
-        $this->assertSame([$process->id], $this->askedInRound());
-        $this->assertSame([], $this->askedInRound());
+        $this->assertSame([$process->id], $this->requestedInRound());
+        $this->assertSame([], $this->requestedInRound());
 
         $this->travel(4)->minutes();
-        $this->assertSame([], $this->askedInRound());
+        $this->assertSame([], $this->requestedInRound());
 
         // Ten minutes after its start, not five after the last question, which came some seconds late.
         $this->travel(40)->seconds();
-        $this->assertSame([$process->id], $this->askedInRound());
+        $this->assertSame([$process->id], $this->requestedInRound());
     }
 
     public function test_a_command_the_driver_moved_to_the_background_is_asked_about_as_well(): void
@@ -293,7 +293,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $moved = $this->moveCommandToBackground(DriverRun::query()->sole()->id);
 
         $this->travel(5)->minutes();
-        $this->assertSame([$moved->id], $this->askedInRound());
+        $this->assertSame([$moved->id], $this->requestedInRound());
     }
 
     public function test_the_time_a_process_waits_in_line_does_not_count(): void
@@ -305,15 +305,15 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $second = $this->startProcess();
 
         $this->travel(30)->minutes();
-        $this->assertSame([$first->id], $this->askedInRound());
+        $this->assertSame([$first->id], $this->requestedInRound());
 
         $this->dispatch(new FinishProcessCommand($first->id, FinishProcessData::new(0)));
-        $this->reportStart($second->id);
+        $this->recordStart($second->id);
         $this->travel(4)->minutes();
-        $this->assertSame([], $this->askedInRound());
+        $this->assertSame([], $this->requestedInRound());
 
         $this->travel(1)->minutes();
-        $this->assertSame([$second->id], $this->askedInRound());
+        $this->assertSame([$second->id], $this->requestedInRound());
     }
 
     public function test_nothing_is_asked_about_a_process_that_ended_or_one_that_is_a_server(): void
@@ -324,12 +324,12 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $server = $this->runningProcess();
 
         $this->travel(5)->minutes();
-        $this->assertSame([$ended->id, $server->id], $this->askedInRound());
+        $this->assertSame([$ended->id, $server->id], $this->requestedInRound());
 
         $this->dispatch(new FinishProcessCommand($ended->id, FinishProcessData::new(0)));
         $this->dispatch(new UpdateProcessCommand($server->id, UpdateProcessData::new(ProcessType::Server)));
         $this->travel(5)->hours();
-        $this->assertSame([], $this->askedInRound());
+        $this->assertSame([], $this->requestedInRound());
     }
 
     public function test_the_setting_changes_the_time(): void
@@ -340,10 +340,10 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $process = $this->runningProcess();
 
         $this->travel(11)->minutes();
-        $this->assertSame([], $this->askedInRound());
+        $this->assertSame([], $this->requestedInRound());
 
         $this->travel(1)->minutes();
-        $this->assertSame([$process->id], $this->askedInRound());
+        $this->assertSame([$process->id], $this->requestedInRound());
     }
 
     /**
@@ -431,7 +431,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
     {
         $process = $this->startProcess();
 
-        $this->reportStart($process->id);
+        $this->recordStart($process->id);
 
         return $process;
     }
@@ -439,7 +439,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
     /**
      * Records that the program of the process started now.
      */
-    private function reportStart(string $processId): void
+    private function recordStart(string $processId): void
     {
         $start = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
 
@@ -455,13 +455,13 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
      *
      * @return list<string>
      */
-    private function askedInRound(): array
+    private function requestedInRound(): array
     {
-        $before = $this->askTimes();
+        $before = $this->requestTimes();
 
         $this->app->make(ProcessSupervisor::class)();
 
-        return array_keys(array_diff_assoc($this->askTimes(), $before));
+        return array_keys(array_diff_assoc($this->requestTimes(), $before));
     }
 
     /**
@@ -469,7 +469,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
      *
      * @return array<string, string>
      */
-    private function askTimes(): array
+    private function requestTimes(): array
     {
         return Process::query()->whereNotNull('asked_at')->oldest('id')->get()
             ->mapWithKeys(static fn (Process $process): array => [$process->id => $process->asked_at->get()])

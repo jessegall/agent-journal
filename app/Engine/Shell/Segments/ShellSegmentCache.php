@@ -179,7 +179,10 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
                 unset($record['stoppedAt'], $record['exitCode']);
             }
 
-            return [...$record, 'startedAt' => $at];
+            return [
+                ...$record,
+                'startedAt' => $at,
+            ];
         });
     }
 

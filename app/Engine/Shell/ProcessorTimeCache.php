@@ -37,11 +37,13 @@ final readonly class ProcessorTimeCache
 
         foreach ($seconds as $id => $used) {
             $key = $this->keyOf($actorId, $id);
+
             $first = [
                 'seconds' => $used,
                 'firstReadAt' => $now,
                 'risenAt' => 0,
             ];
+
             $reading = $this->cache->get($key, $first);
             $isRisen = $used > $reading['seconds'];
 

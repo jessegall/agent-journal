@@ -14,7 +14,7 @@ use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Str;
 
 /**
- * Runs a shell command as an agent's driver does, and moves it to the background as the driver tells the journal.
+ * Runs a shell command as an agent's driver does, and moves it to the background as the hook of the driver says.
  */
 trait MovesCommandsToBackground
 {
@@ -42,9 +42,9 @@ trait MovesCommandsToBackground
     }
 
     /**
-     * Records the driver telling the agent that the moved command ended with the code.
+     * Records the notice of the driver to the agent that the moved command ended with the code.
      */
-    protected function reportMovedCommandEnded(string $runId, int $exitCode): void
+    protected function notifyMovedCommandEnded(string $runId, int $exitCode): void
     {
         $notice = '<task-notification><tool-use-id>'.self::MOVED_CALL.'</tool-use-id>'
             ."<summary>Background command ended (exit code {$exitCode})</summary></task-notification>";

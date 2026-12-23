@@ -61,7 +61,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
- * @method static \App\Engine\Domains\ModelQuery<static> requestedSince(\Illuminate\Support\Carbon $moment)
+ * @method static \App\Engine\Domains\ModelQuery<static> requestedSince(\Illuminate\Support\Carbon $time)
  * @method static \App\Engine\Domains\ModelQuery<static> subagentStartsAndStopsNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolFinishesNewestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> toolRequestsAndFinishes()
@@ -438,15 +438,15 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
-     * Limits the query to the requests to use a tool that came at the moment or after it.
+     * Limits the query to the requests to use a tool that came at the time or after it.
      *
      * @param  Builder<self>  $query
-     * @param  Carbon  $moment
+     * @param  Carbon  $time
      */
     #[Scope]
-    protected function requestedSince(Builder $query, Carbon $moment): void
+    protected function requestedSince(Builder $query, Carbon $time): void
     {
-        $query->where('event', HookType::ToolRequested->value)->where('created_at', '>=', $moment);
+        $query->where('event', HookType::ToolRequested->value)->where('created_at', '>=', $time);
     }
 
     /**

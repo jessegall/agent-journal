@@ -24,7 +24,7 @@ final class RequestProcessReviewTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;
 
-    public function test_the_question_tells_what_is_known_of_a_process(): void
+    public function test_the_request_holds_what_is_known_of_a_process(): void
     {
         $actorId = $this->workingAgent();
         $process = $this->startProcess();

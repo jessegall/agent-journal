@@ -139,7 +139,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->assertTrue($moved->name->isDefined());
         $this->assertSame(ProcessStatus::Queued, $waiting->status);
 
-        $this->reportMovedCommandEnded($runId, 0);
+        $this->notifyMovedCommandEnded($runId, 0);
 
         $this->assertSame(ProcessStatus::Finished, $moved->refresh()->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);

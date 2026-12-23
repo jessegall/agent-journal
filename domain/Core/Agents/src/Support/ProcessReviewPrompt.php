@@ -25,6 +25,7 @@ final readonly class ProcessReviewPrompt
             'output' => self::outputPromptOf($event->activity),
             'processor' => self::processorPromptOf($event->activity->processorUse),
         ]);
+
         $choices = __('agents.prompts.process_check.choices', ['minutes' => $event->stopsAfterMinutes]);
 
         return "{$request}\n{$choices}";

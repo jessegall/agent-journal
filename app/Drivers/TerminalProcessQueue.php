@@ -74,7 +74,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      */
     public function addSegmentStops(string $actorId, array $segmentIds): void
     {
-        $this->add($actorId, new TerminalProcessWorkData([], [], $segmentIds));
+        $this->add($actorId, TerminalProcessWorkData::ofSegmentStops($segmentIds));
     }
 
     /**

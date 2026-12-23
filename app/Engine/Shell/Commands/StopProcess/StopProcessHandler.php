@@ -66,7 +66,7 @@ final readonly class StopProcessHandler extends CommandHandler
 
             $isContainerGone = $process->worksInAgentContainer() && ! $isReachable;
             $isEndUnknown = ! $isContainerGone && ! $segments->hasEnded();
-            $data = StopProcessData::from(['output' => new None()]);
+            $data = new StopProcessData(new None());
 
             $process->stop($data, $isEndUnknown);
 

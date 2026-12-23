@@ -41,6 +41,16 @@ final class TerminalProcessWorkData extends JournalData
     }
 
     /**
+     * The work of ending the segments of a shell line.
+     *
+     * @param  list<string>  $segmentIds
+     */
+    public static function ofSegmentStops(array $segmentIds): self
+    {
+        return new self([], [], $segmentIds);
+    }
+
+    /**
      * This work followed by the other's.
      */
     public function followedBy(self $other): self

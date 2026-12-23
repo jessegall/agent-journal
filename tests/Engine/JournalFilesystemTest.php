@@ -32,7 +32,7 @@ final class JournalFilesystemTest extends EngineTestCase
         $this->assertTrue($this->app->make(JournalFilesystem::class)->textEndIn('/nowhere', 'at-all.log', 4)->isEmpty());
     }
 
-    public function test_a_file_tells_when_it_was_written_unless_it_is_empty_or_gone(): void
+    public function test_the_time_a_file_was_written_is_known_unless_it_is_empty_or_gone(): void
     {
         $folder = $this->folder();
         $files = $this->app->make(JournalFilesystem::class);

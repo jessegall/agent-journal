@@ -27,9 +27,8 @@ use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use Spatie\LaravelData\Optional;
 
 /**
- * Follows every process that runs in the background, whether its agent started it there or its driver moved it. It
- * requests a review after every few minutes, stops a process whose agent does not reply for long, and finishes one that
- * ended without a report. A server is meant to stay on, so it is neither reviewed nor stopped.
+ * Follows every process that runs in the background: requests a review after every few minutes, stops one whose agent
+ * does not reply for long, and finishes one that ended without a report. A server is neither reviewed nor stopped.
  */
 final readonly class ProcessSupervisor
 {

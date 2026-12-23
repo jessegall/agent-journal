@@ -113,7 +113,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
         $report = "{$folder}/report.jsonl";
-        $part = (string) Str::ulid();
+        $segmentId = (string) Str::ulid();
 
         File::ensureDirectoryExists("{$folder}/chat");
         File::ensureDirectoryExists("{$folder}/bin");
@@ -121,11 +121,11 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::chmod("{$folder}/bin/journal-command-executor", 0755);
 
         $running = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/no-origin"])
-            ->start(['sh', '-c', "{$folder}/bin/journal-command-executor {$part} sleep 60; touch {$folder}/after"]);
+            ->start(['sh', '-c', "{$folder}/bin/journal-command-executor {$segmentId} sleep 60; touch {$folder}/after"]);
         $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
             'REPORT_FILE' => $report,
             'PROCESS_COMMAND' => 'true',
-            'STOPPED_PART' => $part,
+            'STOPPED_PART' => $segmentId,
         ]);
 
         File::put("{$folder}/origin", $journal->address()."\n");
@@ -139,7 +139,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $journal->stop();
 
-        $end = $this->requestsTo($report, "/shell-segments/{$part}")->sole();
+        $end = $this->requestsTo($report, "/shell-segments/{$segmentId}")->sole();
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertFalse($running->running());

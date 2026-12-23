@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Enums\ProcessorUse;
 
@@ -24,6 +23,6 @@ final class ProcessActivityData extends JournalData
         public readonly int $minutesRunning,
         public readonly bool $isOutputKnown,
         public readonly ProcessorUse $processorUse,
-        public readonly Option $minutesSilent = new None(),
+        public readonly Option $minutesSilent,
     ) {}
 }

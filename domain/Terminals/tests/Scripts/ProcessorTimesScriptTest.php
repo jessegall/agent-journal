@@ -17,33 +17,33 @@ use Tests\Support\EngineTestCase;
 final class ProcessorTimesScriptTest extends EngineTestCase
 {
     /**
-     * The id of a part of a shell line of the agent.
+     * The id of a segment of a shell line of the agent.
      */
-    private const string PART = '01JAAAAAAAAAAAAAAAAAAAAAAA';
+    private const string SEGMENT = '01JAAAAAAAAAAAAAAAAAAAAAAA';
 
     /**
-     * The id of a part of a shell line of another agent.
+     * The id of a segment of a shell line of another agent.
      */
-    private const string OTHER_PART = '01JCCCCCCCCCCCCCCCCCCCCCCC';
+    private const string OUTSIDE_SEGMENT = '01JCCCCCCCCCCCCCCCCCCCCCCC';
 
     /**
      * The id of a process the journal started.
      */
     private const string PROCESS = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
-    public function test_a_process_and_a_running_part_have_the_time_of_all_they_started(): void
+    public function test_a_process_and_a_running_segment_have_the_time_of_all_they_started(): void
     {
-        $this->assertSame([self::PART => 3725.5, self::PROCESS => 86402.25], $this->timesIn([
+        $this->assertSame([self::SEGMENT => 3725.5, self::PROCESS => 86402.25], $this->timesIn([
             '1 0 99:00.00 init',
             '100 1 50:00.00 claude',
-            '110 100 0:00.50 sh /home/me/bin/journal-command-executor '.self::PART.' npm test',
+            '110 100 0:00.50 sh /home/me/bin/journal-command-executor '.self::SEGMENT.' npm test',
             '111 110 1:02:05.00 node npm test',
             '120 100 0:01.00 sh wait-for-work.sh',
             '130 120 0:00.25 sh -c make',
             '131 130 1-00:00:02 make',
             '200 1 0:09.00 claude',
-            '210 200 0:09.00 sh /home/me/bin/journal-command-executor '.self::OTHER_PART.' npm test',
-            '300 100 0:07.00 tail -f journal-command-executor.log '.self::OTHER_PART,
+            '210 200 0:09.00 sh /home/me/bin/journal-command-executor '.self::OUTSIDE_SEGMENT.' npm test',
+            '300 100 0:07.00 tail -f journal-command-executor.log '.self::OUTSIDE_SEGMENT,
         ]));
     }
 

@@ -35,13 +35,13 @@ final class ShellCallProgress extends JournalDto
     }
 
     /**
-     * Whether the call has run and its last segment stopped before the moment.
+     * Whether the call has run and its last segment stopped before the time.
      */
-    public function hasStoppedBefore(CarbonInterface $moment): bool
+    public function hasStoppedBefore(CarbonInterface $time): bool
     {
         return ! $this->isRunning() && $this->lastStopped()
             ->flatMap(static fn (ShellSegmentTime $segment): Option => $segment->stoppedAt)
-            ->filter(static fn (float $at): bool => $at <= $moment->getTimestamp())
+            ->filter(static fn (float $at): bool => $at <= $time->getTimestamp())
             ->isDefined();
     }
 

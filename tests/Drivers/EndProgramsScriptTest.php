@@ -32,7 +32,7 @@ final class EndProgramsScriptTest extends EngineTestCase
     /**
      * The id of the part each test ends.
      */
-    private string $part;
+    private string $segmentId;
 
     /**
      * {@inheritDoc}
@@ -43,7 +43,7 @@ final class EndProgramsScriptTest extends EngineTestCase
         parent::setUp();
 
         $this->folder = $this->scriptFolder();
-        $this->part = (string) Str::ulid();
+        $this->segmentId = (string) Str::ulid();
 
         File::ensureDirectoryExists("{$this->folder}/lib");
         File::copy(base_path('resources/terminal/lib/end-programs.sh'), "{$this->folder}/lib/end-programs.sh");
@@ -51,17 +51,17 @@ final class EndProgramsScriptTest extends EngineTestCase
 
     public function test_a_part_ends_with_what_it_started_and_the_rest_of_its_line_but_nothing_above_the_line(): void
     {
-        $line = "journal-command-executor {$this->part} sh -c 'sleep 61 & sleep 61'; touch {$this->folder}/after";
+        $line = "journal-command-executor {$this->segmentId} sh -c 'sleep 61 & sleep 61'; touch {$this->folder}/after";
 
         File::put("{$this->folder}/driver.sh", "sh -c \"\$1\"\ntouch {$this->folder}/line-ended\nexec sleep 60\n");
 
         $driver = $this->start(['sh', "{$this->folder}/driver.sh", $line]);
         $children = $this->programsUnder($driver->id(), 3);
 
-        $this->assertTrue($this->stopPart($this->part)->successful());
+        $this->assertTrue($this->stopSegment($this->segmentId)->successful());
         $this->waitForFile('line-ended');
 
-        $this->assertSame("143\n", File::get("{$this->folder}/processes/{$this->part}.code"));
+        $this->assertSame("143\n", File::get("{$this->folder}/processes/{$this->segmentId}.code"));
         $this->assertSame([], array_filter($children, self::runs(...)));
         $this->assertTrue($driver->running());
         $this->assertFileDoesNotExist("{$this->folder}/after");
@@ -71,18 +71,18 @@ final class EndProgramsScriptTest extends EngineTestCase
 
     public function test_programs_that_only_mention_the_part_survive(): void
     {
-        $part = $this->start(['journal-command-executor', $this->part, 'sleep', '60']);
+        $segmentId = $this->start(['journal-command-executor', $this->segmentId, 'sleep', '60']);
         $decoys = [
-            $this->start(['sh', '-c', "sleep 60; : {$this->part}"]),
-            $this->start(['sh', '-c', "sleep 60; : journal-command-executor {$this->part}"]),
-            $this->start(['tail', '-f', '/dev/null', "{$this->folder}/bin/journal-command-executor", $this->part]),
-            $this->start(['journal-command-executor', (string) Str::ulid(), 'sh', '-c', "sleep 60; : {$this->part}"]),
+            $this->start(['sh', '-c', "sleep 60; : {$this->segmentId}"]),
+            $this->start(['sh', '-c', "sleep 60; : journal-command-executor {$this->segmentId}"]),
+            $this->start(['tail', '-f', '/dev/null', "{$this->folder}/bin/journal-command-executor", $this->segmentId]),
+            $this->start(['journal-command-executor', (string) Str::ulid(), 'sh', '-c', "sleep 60; : {$this->segmentId}"]),
         ];
 
-        $this->programsUnder($part->id(), 1);
+        $this->programsUnder($segmentId->id(), 1);
 
-        $this->assertTrue($this->stopPart($this->part)->successful());
-        $this->assertFalse($part->running());
+        $this->assertTrue($this->stopSegment($this->segmentId)->successful());
+        $this->assertFalse($segmentId->running());
 
         foreach ($decoys as $decoy) {
             $this->assertTrue($decoy->running(), $decoy->command());
@@ -93,40 +93,40 @@ final class EndProgramsScriptTest extends EngineTestCase
 
     public function test_a_list_of_programs_that_was_cut_off_never_says_the_part_ended(): void
     {
-        $part = $this->start(['journal-command-executor', $this->part, 'sleep', '60']);
+        $segmentId = $this->start(['journal-command-executor', $this->segmentId, 'sleep', '60']);
 
         File::append("{$this->folder}/lib/end-programs.sh", "list_processes() {\n    echo '1 0 init'\n}\n");
 
-        $this->assertTrue($this->stopPart($this->part)->failed());
-        $this->assertTrue($part->running());
-        $this->assertFileDoesNotExist("{$this->folder}/processes/{$this->part}.code");
+        $this->assertTrue($this->stopSegment($this->segmentId)->failed());
+        $this->assertTrue($segmentId->running());
+        $this->assertFileDoesNotExist("{$this->folder}/processes/{$this->segmentId}.code");
 
-        $part->signal(SIGKILL);
+        $segmentId->signal(SIGKILL);
     }
 
     public function test_a_line_that_holds_the_stop_script_itself_is_left_alone_and_not_reported_as_ended(): void
     {
         $script = base_path(self::SCRIPTS.'/journal-process-stop.sh');
-        $stop = "sh {$script} --part {$this->part} {$this->folder}/processes";
+        $stop = "sh {$script} --part {$this->segmentId} {$this->folder}/processes";
 
-        $line = "journal-command-executor {$this->part} {$stop}; echo went on";
+        $line = "journal-command-executor {$this->segmentId} {$stop}; echo went on";
         $result = $this->environment()->run(['sh', '-c', $line]);
 
         $this->assertSame("went on\n", $result->output());
-        $this->assertFileDoesNotExist("{$this->folder}/processes/{$this->part}.code");
+        $this->assertFileDoesNotExist("{$this->folder}/processes/{$this->segmentId}.code");
     }
 
     public function test_an_id_that_is_no_whole_ulid_ends_nothing(): void
     {
-        $part = $this->start(['journal-command-executor', $this->part, 'sleep', '60']);
+        $segmentId = $this->start(['journal-command-executor', $this->segmentId, 'sleep', '60']);
 
-        foreach (['', substr($this->part, 0, 25), substr($this->part, 0, 25).'.', "{$this->part}|x", '.*'] as $id) {
-            $this->assertTrue($this->stopPart($id)->failed(), $id);
+        foreach (['', substr($this->segmentId, 0, 25), substr($this->segmentId, 0, 25).'.', "{$this->segmentId}|x", '.*'] as $id) {
+            $this->assertTrue($this->stopSegment($id)->failed(), $id);
         }
 
-        $this->assertTrue($part->running());
+        $this->assertTrue($segmentId->running());
 
-        $part->signal(SIGKILL);
+        $segmentId->signal(SIGKILL);
     }
 
     public function test_a_part_of_another_user_is_left_alone(): void
@@ -136,13 +136,13 @@ final class EndProgramsScriptTest extends EngineTestCase
             '--reuid=65534',
             '--clear-groups',
             'journal-command-executor',
-            $this->part,
+            $this->segmentId,
             'sleep',
             '60',
         ]);
 
         $this->programsUnder($other->id(), 1);
-        $this->stopPart($this->part);
+        $this->stopSegment($this->segmentId);
 
         $this->assertTrue($other->running());
 
@@ -151,18 +151,18 @@ final class EndProgramsScriptTest extends EngineTestCase
 
     public function test_a_part_that_ended_already_is_reported_as_ended(): void
     {
-        $this->assertTrue($this->stopPart($this->part)->successful());
-        $this->assertFileExists("{$this->folder}/processes/{$this->part}.code");
+        $this->assertTrue($this->stopSegment($this->segmentId)->successful());
+        $this->assertFileExists("{$this->folder}/processes/{$this->segmentId}.code");
     }
 
     /**
      * Runs the stop script of the image for the part.
      */
-    private function stopPart(string $part): ProcessResult
+    private function stopSegment(string $segmentId): ProcessResult
     {
         $script = base_path(self::SCRIPTS.'/journal-process-stop.sh');
 
-        return $this->environment()->run(['sh', $script, '--part', $part, "{$this->folder}/processes"]);
+        return $this->environment()->run(['sh', $script, '--part', $segmentId, "{$this->folder}/processes"]);
     }
 
     /**

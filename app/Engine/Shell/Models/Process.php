@@ -428,6 +428,7 @@ final class Process extends RootModel
     public function isDueForReview(int $minutes): bool
     {
         $round = intdiv($this->minutesRunning(), $minutes);
+
         $reviewedRound = $this->asked_at
             ->map(fn (string $at): int => intdiv($this->minutesRunningAt(Carbon::parse($at)), $minutes))
             ->getOrElse(0);

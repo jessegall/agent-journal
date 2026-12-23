@@ -84,7 +84,7 @@ class JournalFilesystem extends Filesystem implements Contracts\JournalFilesyste
 
             fclose($file);
 
-            return $facts['size'] > 0 ? new Some($facts['mtime']) : None::create();
+            return new Some($facts['mtime'])->filter(static fn (): bool => $facts['size'] > 0);
         }
 
         return None::create();
