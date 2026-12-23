@@ -107,7 +107,7 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
      */
     final protected function liveOfSubagent(Closure $read, array $furtherSignals = []): LiveProp
     {
-        return DataResolver::liveReadOf($read, [...$this->subagentSignals->all(), ...$furtherSignals]);
+        return DataResolver::liveReadOf($read, [...$this->subagentSignals->ofSteps(), ...$furtherSignals]);
     }
 
     /** {@inheritDoc} */

@@ -138,6 +138,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             $run->subject,
             $call->event,
             toolName: $call->toolName,
+            toolType: $call->toolName->map(static fn (): ToolType => $hookCall->tool_type),
             shell: $call->shellCall,
             detail: $observed->keptDetail(),
             toolUseId: $call->toolUseId(),

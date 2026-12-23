@@ -9,6 +9,7 @@ use App\Engine\Drivers\Accounts\Data\RecordUsageLimitsData;
 use App\Engine\Drivers\Data\NativeSubagentData;
 use App\Engine\Drivers\Data\NativeSubagentMessageData;
 use App\Engine\Drivers\Enums\HookDecision;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -33,6 +34,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  bool  $wasStopped  whether someone had asked the run to stop when the call came
      * @param  bool  $isAfterCompaction  whether the call starts a session again right after a compaction
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
+     * @param  Option<ToolType>  $toolType  the sort of that tool
      * @param  Option<ShellCall>  $shell
      * @param  Option<string>  $detail  the few words of the tool's input that say what the call does
      * @param  Option<string>  $toolUseId  the id the driver gave the tool call, for any tool; it may be reused
@@ -60,6 +62,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public bool $wasStopped,
         public bool $isAfterCompaction,
         public Option $toolName = new None(),
+        public Option $toolType = new None(),
         public Option $shell = new None(),
         public Option $detail = new None(),
         public Option $toolUseId = new None(),
