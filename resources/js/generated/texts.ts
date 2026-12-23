@@ -809,6 +809,7 @@ export const texts = {
     "toolkits.frontend.image_editor.edit_tool": "Edit tool",
     "toolkits.frontend.image_editor.failed": "Build failed",
     "toolkits.frontend.image_editor.keeps": "Profiles keep the last good build.",
+    "toolkits.frontend.image_editor.kind": "Image",
     "toolkits.frontend.image_editor.name": "Image name",
     "toolkits.frontend.image_editor.new_tool": "New tool",
     "toolkits.frontend.image_editor.no_match": "No match. Make it a new tool.",
