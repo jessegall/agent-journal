@@ -42,13 +42,26 @@ final class ActorTasksPageTest extends EngineTestCase
     {
         $this->actor();
         [$parent, $child] = $this->assignedFamily();
-        $own = $this->taskOf($parent);
-        $held = $this->taskOf($child);
+        $parentTask = $this->taskOf($parent);
+        $childTask = $this->taskOf($child);
 
         $this->get("/tasks/actors/{$parent->actorId()}")->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 2)
-            ->where('results.items.0.key', $held->id)
-            ->where('results.items.1.key', $own->id));
+            ->where('results.items.0.key', $childTask->id)
+            ->where('results.items.1.key', $parentTask->id));
+    }
+
+    public function test_the_filters_count_only_the_tasks_of_the_agent_and_its_subagents(): void
+    {
+        $this->actor();
+        [$parent, $child] = $this->assignedFamily();
+        $this->taskOf($parent);
+        $this->taskOf($child);
+        $this->taskOf($this->actor());
+
+        $page = $this->get("/tasks/actors/{$parent->actorId()}")->inertiaProps();
+
+        $this->assertSame(2, max(array_column($page['filters']['choices'], 'count')));
     }
 
     public function test_the_tasks_of_an_agent_lead_back_to_the_agent(): void

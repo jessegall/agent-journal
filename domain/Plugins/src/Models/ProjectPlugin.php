@@ -80,7 +80,7 @@ final class ProjectPlugin extends ChildModel
         'previous_settings' => '{}',
         'previous_permissions' => '[]',
         'eligible_paths' => '[]',
-        'check_runs' => CheckRuns::AfterEdits,
+        'check_runs' => CheckRuns::Manual,
     ];
 
     /**

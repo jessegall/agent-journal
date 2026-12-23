@@ -9,6 +9,7 @@ use App\Mcp\JournalServer;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Enums\CheckoutScope;
+use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Mcp\Tools\ReadPluginCheckTool;
 use Domain\Plugins\Resources\PluginReleaseResource;
@@ -56,7 +57,8 @@ final class PluginCheckAttributionTest extends EngineTestCase
         $this->release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], [
             'checks' => [['id' => 'style', 'paths' => ['src/**/*.php']]],
         ]);
-        $this->choice = $this->switchedOn($this->owner, $this->release, self::PROJECT);
+        $choice = $this->switchedOn($this->owner, $this->release, self::PROJECT);
+        $this->choice = $this->choiceWithSettings($this->owner, $choice, [], CheckRuns::AfterEdits);
 
         $this->workIn(self::PROJECT, $this->choice->checkoutId);
     }

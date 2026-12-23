@@ -59,6 +59,8 @@ export function useSendQueue({ chatKey, entries, changeEntry, editingKey, hasRep
     const pending = ref<PendingMessage | null>(null);
     const refused = shallowRef<RefusedMessage[]>([]);
     const waiting = shallowRef<SentMessage[]>([]);
+    const pendingHere = computed(() => (pending.value?.chat === chatKey() ? pending.value : null));
+    const refusedHere = computed(() => refused.value.filter(({ sent }) => sent.chat === chatKey()));
     const waitingHere = computed(() => waiting.value.filter((message) => message.chat === chatKey()));
     const isProcessing = computed(() => form.processing);
     const newestViewerMessageId = computed(() => entries().findLast((entry) => entry.isByViewer)?.id);
@@ -68,7 +70,12 @@ export function useSendQueue({ chatKey, entries, changeEntry, editingKey, hasRep
     let isAwaited = false;
     let retryTimer: number | null = null;
 
-    watch(newestViewerMessageId, forgetPending);
+    watch([chatKey, newestViewerMessageId], ([chat], [chatBefore]) => {
+        if (pendingHere.value === null) return;
+
+        // A message that went on its way before another chat was opened may stand in this one by now.
+        if (chat === chatBefore || shownIdOf({ ...pendingHere.value, isKept: true }) !== null) forgetPending();
+    });
     onBeforeUnmount(() => {
         if (retryTimer !== null) window.clearTimeout(retryTimer);
     });
@@ -96,7 +103,7 @@ export function useSendQueue({ chatKey, entries, changeEntry, editingKey, hasRep
     }
 
     function lastUnsent(): SentMessage | undefined {
-        return waitingHere.value.at(-1) ?? messageOnItsWay() ?? refused.value.at(-1)?.sent;
+        return waitingHere.value.at(-1) ?? messageOnItsWay() ?? refusedHere.value.at(-1)?.sent;
     }
 
     function refusedMessage(key: string): SentMessage | undefined {
@@ -222,6 +229,7 @@ export function useSendQueue({ chatKey, entries, changeEntry, editingKey, hasRep
 
                 if (hasArrived && last.body !== sent.body) return sendChanged(last);
                 if (hasArrived) forgetUnsent(sent);
+                if (hasArrived && sent.chat !== chatKey()) pending.value = null;
                 if (!isSettled) refuse(last, null);
 
                 sendNext();
@@ -259,7 +267,9 @@ export function useSendQueue({ chatKey, entries, changeEntry, editingKey, hasRep
         return sending?.key === sent.key ? sending : sent;
     }
 
-    function shownIdOf({ isKept, body }: SentMessage): string | null {
+    function shownIdOf({ chat, isKept, body }: Pick<SentMessage, "chat" | "isKept" | "body">): string | null {
+        if (chat !== chatKey()) return null;
+
         const last = entries().findLast(isViewerMessage);
 
         return isKept === true && last?.text.trim() === body.trim() ? last.id : null;
@@ -302,8 +312,8 @@ export function useSendQueue({ chatKey, entries, changeEntry, editingKey, hasRep
     return {
         body,
         files,
-        pending,
-        refused,
+        pendingHere,
+        refusedHere,
         waitingHere,
         isProcessing,
         send,

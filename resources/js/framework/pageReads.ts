@@ -42,6 +42,9 @@ export class PageReadsMiddleware implements RouterMiddleware {
     /** The props whose read was cancelled or held since the last page showed. */
     private readonly unread = new Set<string>();
 
+    /** For each visit under way that brings the whole page shown, the props read after it left. */
+    private readonly overtaking = new Map<symbol, Set<string>>();
+
     /** The visit that opens another page, while it is under way. */
     private opening: symbol | undefined;
 
@@ -50,7 +53,7 @@ export class PageReadsMiddleware implements RouterMiddleware {
     visit(call: RouterCall, next: NextVisit): void {
         const { method, only, except, reset } = partsOf(call.options);
 
-        if (method !== "get") return next(call);
+        if (method !== "get") return this.refresh(call, next);
 
         if (opensPage({ method, only, except, reset })) return this.open(call, next);
 
@@ -71,7 +74,8 @@ export class PageReadsMiddleware implements RouterMiddleware {
     private open(call: RouterCall, next: NextVisit): void {
         const { href, options } = call;
 
-        if (options.async || addressOfCall(call) === shownAddress()) return next(call);
+        if (options.async) return next(call);
+        if (addressOfCall(call) === shownAddress()) return this.refresh(call, next);
 
         const opening = Symbol(addressOfCall(call));
 
@@ -96,6 +100,35 @@ export class PageReadsMiddleware implements RouterMiddleware {
         });
     }
 
+    /**
+     * Sends a visit that answers with the page shown, as one that saves does. That answer may hold less than a live
+     * update that left later and came back sooner, so what was read in the meantime is read once more after it.
+     */
+    private refresh(call: RouterCall, next: NextVisit): void {
+        const { href, options } = call;
+        const refresh = Symbol(addressOfCall(call));
+        const address = shownAddress();
+
+        this.overtaking.set(refresh, new Set());
+
+        next({
+            href,
+            options: {
+                ...options,
+                onFinish: (visit) => {
+                    const names = [...(this.overtaking.get(refresh) ?? [])];
+
+                    this.overtaking.delete(refresh);
+                    options.onFinish?.(visit);
+
+                    if (visit.completed && names.length > 0 && address === shownAddress()) {
+                        reloadAutomatically({ only: names });
+                    }
+                },
+            },
+        });
+    }
+
     private read(call: RouterCall, next: NextVisit): void {
         const { href, options } = call;
         const { only } = partsOf(options);
@@ -106,6 +139,8 @@ export class PageReadsMiddleware implements RouterMiddleware {
 
             return endUnsent(call);
         }
+
+        if (isAutomatic) this.overtaking.forEach((names) => only.forEach((name) => names.add(name)));
 
         const key = keyOf(call);
 

@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, mount } from "@vue/test-utils";
-import { defineComponent, reactive } from "vue";
+import { defineComponent, nextTick, reactive, ref } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 type Submission = {
@@ -33,10 +33,13 @@ enableAutoUnmount(afterEach);
 
 beforeEach(() => {
     submissions.length = 0;
+    openChat.value = chat;
     window.localStorage.clear();
 });
 
 afterEach(() => vi.useRealTimers());
+
+const openChat = ref(chat);
 
 function openQueue(): ReturnType<typeof useSendQueue> {
     let queue!: ReturnType<typeof useSendQueue>;
@@ -44,7 +47,7 @@ function openQueue(): ReturnType<typeof useSendQueue> {
     mount(
         defineComponent(() => {
             queue = useSendQueue({
-                chatKey: () => chat,
+                chatKey: () => openChat.value,
                 entries: () => [],
                 changeEntry: vi.fn(),
                 editingKey: () => null,
@@ -68,7 +71,7 @@ it("retries an unanswered send with the same values and refuses it only after th
     for (const delay of [1000, 3000, 8000]) {
         const requestCount = submissions.length;
         submissions.at(-1)?.options.onFinish();
-        expect(queue.refused.value).toHaveLength(0);
+        expect(queue.refusedHere.value).toHaveLength(0);
 
         vi.advanceTimersByTime(delay - 1);
         expect(submissions).toHaveLength(requestCount);
@@ -80,7 +83,7 @@ it("retries an unanswered send with the same values and refuses it only after th
     expect(submissions.map(({ values }) => values)).toEqual(Array(4).fill(submissions[0].values));
     submissions[3].options.onFinish();
 
-    expect(queue.refused.value).toMatchObject([{ sent: { body: "Hello" }, reason: null }]);
+    expect(queue.refusedHere.value).toMatchObject([{ sent: { body: "Hello" }, reason: null }]);
     expect(window.localStorage.getItem(storageKey)).toBeNull();
 });
 
@@ -99,4 +102,41 @@ it("recovers a kept message only once per queue and clears it after success", ()
     submissions[0].options.onFinish();
 
     expect(window.localStorage.getItem(storageKey)).toBeNull();
+});
+
+it("shows a message on its way only in the chat it was written in", async () => {
+    const queue = openQueue();
+    queue.body.value = "For the first chat";
+    queue.send(null, (send) => send());
+
+    expect(queue.pendingHere.value?.body).toBe("For the first chat");
+
+    openChat.value = "01JBBBBBBBBBBBBBBBBBBBBBBB";
+    await nextTick();
+
+    expect(queue.pendingHere.value).toBeNull();
+
+    openChat.value = chat;
+    await nextTick();
+
+    expect(queue.pendingHere.value?.body).toBe("For the first chat");
+});
+
+it("shows a refused message only in the chat it was written in", async () => {
+    vi.useFakeTimers();
+    const queue = openQueue();
+    queue.body.value = "Never arrives";
+    queue.send(null, (send) => send());
+
+    for (const delay of [1000, 3000, 8000, 0]) {
+        submissions.at(-1)?.options.onFinish();
+        vi.advanceTimersByTime(delay);
+    }
+
+    expect(queue.refusedHere.value).toHaveLength(1);
+
+    openChat.value = "01JBBBBBBBBBBBBBBBBBBBBBBB";
+    await nextTick();
+
+    expect(queue.refusedHere.value).toHaveLength(0);
 });

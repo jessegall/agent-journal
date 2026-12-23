@@ -42,7 +42,7 @@ trait DrivesEditingAgent
      *
      * @var array<string, Option<string>>
      */
-    private array $changedPaths = [];
+    private array $choiceWithSettings = [];
 
     /**
      * The project the agent works in now.
@@ -113,7 +113,7 @@ trait DrivesEditingAgent
      */
     private function record(string $path, Option $nativeSubagentKey): void
     {
-        $this->changedPaths[$path] = $nativeSubagentKey;
+        $this->choiceWithSettings[$path] = $nativeSubagentKey;
 
         $event = new FileChangesRecorded('run', $this->agent->actorId(), 'inbox:chat', $this->agent->actorId());
 
@@ -190,9 +190,9 @@ trait DrivesEditingAgent
      */
     private function recordedChanges(): array
     {
-        $paths = array_map(strval(...), array_keys($this->changedPaths));
+        $paths = array_map(strval(...), array_keys($this->choiceWithSettings));
 
-        return array_values(array_map(self::changeOf(...), $paths, $this->changedPaths));
+        return array_values(array_map(self::changeOf(...), $paths, $this->choiceWithSettings));
     }
 
     /**

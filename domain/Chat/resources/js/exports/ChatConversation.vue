@@ -120,8 +120,8 @@ const queue = useSendQueue({
 const {
     body: draftBody,
     files: draftFiles,
-    pending,
-    refused,
+    pendingHere: pending,
+    refusedHere: refused,
     waitingHere,
     isProcessing,
     send,

@@ -178,7 +178,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertSame([], $tables);
     }
 
-    public function test_with_200_idle_agents_a_message_and_a_reaction_reach_only_the_agent_they_are_for(): void
+    public function test_with_200_idle_agents_a_message_its_reading_and_a_reaction_reach_only_their_own_agent(): void
     {
         $this->seedIdleAgents(200);
 
@@ -190,8 +190,13 @@ final class MessagesStateTest extends EngineTestCase
             fn (): mixed => $this->inboxes()->addReaction($this->inboxId, $messageId, Reaction::ThumbsUp),
         );
 
+        $reachedByUserReading = $this->stacksReachedBy(
+            fn (): mixed => $this->inboxes()->read([$this->inboxId], [$messageId => 1]),
+        );
+
         $this->assertSame([$agentId], $reachedByMessage);
         $this->assertSame([$agentId], $reachedByReaction);
+        $this->assertSame([], $reachedByUserReading);
     }
 
     public function test_an_agent_that_stopped_still_gets_the_message_that_starts_it_again(): void

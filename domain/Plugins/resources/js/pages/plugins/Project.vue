@@ -32,8 +32,8 @@ import { provideProjectSaves } from "../../composables/projectSaves";
 const props = defineProps<PluginProjectPage>();
 
 const RUNS: readonly { value: CheckRuns; label: string }[] = [
-    { value: "after_edits", label: translate("plugins.frontend.project.after_edits") },
     { value: "manual", label: translate("plugins.frontend.project.by_hand") },
+    { value: "after_edits", label: translate("plugins.frontend.project.after_edits") },
 ];
 
 // ----------[ State ]----------

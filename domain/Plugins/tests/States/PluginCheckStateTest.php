@@ -11,8 +11,6 @@ use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
-use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
-use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Resources\PluginReleaseResource;
@@ -39,6 +37,8 @@ final class PluginCheckStateTest extends EngineTestCase
 
     private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
 
+    private const string OTHER_PROJECT = '01JPROJECTBBBBBBBBBBBBBBBB';
+
     private User $owner;
 
     private PluginReleaseResource $release;
@@ -64,6 +64,7 @@ final class PluginCheckStateTest extends EngineTestCase
         ]);
 
         $this->choice = $this->switchedOn($this->owner, $this->release, self::PROJECT);
+        $this->changeSettings([], CheckRuns::AfterEdits);
 
         $this->workIn(self::PROJECT, $this->choice->checkoutId);
     }
@@ -97,7 +98,12 @@ final class PluginCheckStateTest extends EngineTestCase
     public function test_an_edit_in_the_linked_folder_schedules_a_run_there_and_an_edit_in_a_checkout_does_not(): void
     {
         $this->asActor($this->owner, fn () => $this->dispatch(
-            new SwitchPluginOnCommand($this->release->pluginId, $this->release->id, self::PROJECT, 1),
+            new SwitchPluginOnCommand(
+                $this->release->pluginId,
+                $this->release->id,
+                self::PROJECT,
+                $this->choice->grantRevision,
+            ),
         ));
 
         $this->edit('src/One.php');
@@ -192,7 +198,7 @@ final class PluginCheckStateTest extends EngineTestCase
 
     public function test_the_project_narrows_the_files_that_start_a_check_or_lets_checks_run_by_hand_only(): void
     {
-        $this->changeSettings(['src/Models/**'], CheckRuns::AfterEdits, $this->choice->grantRevision);
+        $this->changeSettings(['src/Models/**'], CheckRuns::AfterEdits);
         $this->edit('src/Http/Page.php');
 
         $this->assertCount(0, $this->scheduledRuns($this->release->pluginId));
@@ -201,15 +207,22 @@ final class PluginCheckStateTest extends EngineTestCase
 
         $this->assertCount(1, $this->scheduledRuns($this->release->pluginId));
 
-        $this->changeSettings([], CheckRuns::Manual, $this->choice->grantRevision + 1);
+        $this->changeSettings([], CheckRuns::Manual);
         $this->edit('src/Models/Project.php');
 
         $this->assertCount(1, $this->scheduledRuns($this->release->pluginId));
     }
 
+    public function test_a_plugin_just_switched_on_checks_by_hand_only(): void
+    {
+        $other = $this->switchedOn($this->owner, $this->release, self::OTHER_PROJECT);
+
+        $this->assertSame(CheckRuns::Manual, $other->checkRuns);
+    }
+
     public function test_an_edit_reads_no_changes_while_no_plugin_checks_after_edits(): void
     {
-        $this->changeSettings([], CheckRuns::Manual, $this->choice->grantRevision);
+        $this->changeSettings([], CheckRuns::Manual);
 
         $runs = $this->createMock(DriverRunStore::class);
         $runs->expects($this->never())->method('fileChangesOfRun');
@@ -220,16 +233,12 @@ final class PluginCheckStateTest extends EngineTestCase
     }
 
     /**
-     * The owner narrows the checks to the patterns and sets when they run, on the revision.
+     * The owner narrows the checks to the patterns and sets when they run.
      *
      * @param  list<string>  $patterns
      */
-    private function changeSettings(array $patterns, CheckRuns $runs, int $revision): void
+    private function changeSettings(array $patterns, CheckRuns $runs): void
     {
-        $data = UpdateProjectPluginSettingsData::new([], $patterns, $runs, $revision);
-
-        $this->asActor($this->owner, fn () => $this->dispatch(
-            new UpdateProjectPluginSettingsCommand($this->choice->pluginId, $this->choice->id, $data),
-        ));
+        $this->choice = $this->choiceWithSettings($this->owner, $this->choice, $patterns, $runs);
     }
 }

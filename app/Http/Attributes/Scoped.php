@@ -26,19 +26,32 @@ final readonly class Scoped
     public function __construct(public string $model, public string $scope, public ScopeValue $value) {}
 
     /**
-     * Applies the scope to the query when the query reads the scoped model.
+     * Whether the query reads the scoped model.
      *
      * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
-     * @param  Request  $request
+     * @return bool
      */
-    public function applyTo(Builder $query, Request $request): void
+    public function narrows(Builder $query): bool
     {
-        if (! Reflector::of($this->model)->isInstance($query->getModel())) {
-            return;
-        }
+        return Reflector::of($this->model)->isInstance($query->getModel());
+    }
 
-        $value = $this->value->of($request, Container::getInstance());
+    /**
+     * The value the scope is given, which may take a read of its own.
+     */
+    public function valueIn(Request $request): mixed
+    {
+        return $this->value->of($request, Container::getInstance());
+    }
 
+    /**
+     * Narrows the query through the scope with the value.
+     *
+     * @param  Builder<covariant \Illuminate\Database\Eloquent\Model>  $query
+     * @param  mixed  $value
+     */
+    public function applyTo(Builder $query, mixed $value): void
+    {
         $query->{$this->scope}($value);
     }
 }

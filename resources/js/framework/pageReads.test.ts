@@ -208,6 +208,26 @@ describe("opening another page", () => {
     });
 });
 
+describe("saving something on the page shown", () => {
+    const save = (): Promise<Asked> => start(() => router.post("/shelves/1/books", { title: "New" }));
+
+    test("reads once more what a live update brought before the answer to the save", async () => {
+        const saved = await save();
+        const live = await start(() => reloadAutomatically({ only: ["live"] }));
+
+        await live.answer(shelf({ live: "newer" }));
+        await saved.answer(shelf({ live: "older" }));
+
+        expect(askedFor().slice(2)).toEqual(["/shelves/1 live"]);
+    });
+
+    test("reads nothing more when no live update came in between", async () => {
+        await (await save()).answer(shelf());
+
+        expect(asked).toHaveLength(1);
+    });
+});
+
 describe("the same read", () => {
     test("waits for the one under way when the journal starts it, and then runs once", async () => {
         const read = await start(() => reloadAutomatically({ only: ["live", "books"] }));

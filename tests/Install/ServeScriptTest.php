@@ -20,7 +20,7 @@ final class ServeScriptTest extends EngineTestCase
     use RunsAgentScripts;
 
     #[DataProvider('machines')]
-    public function test_it_starts_two_workers_for_each_processor_and_four_at_most(
+    public function test_it_starts_two_workers_for_each_processor_and_eight_at_most(
         int $processors,
         int $workers,
     ): void {
@@ -46,6 +46,6 @@ final class ServeScriptTest extends EngineTestCase
      */
     public static function machines(): array
     {
-        return ['a server with one processor' => [1, 2], 'a server with many processors' => [32, 4]];
+        return ['a server with one processor' => [1, 2], 'a server with many processors' => [32, 8]];
     }
 }

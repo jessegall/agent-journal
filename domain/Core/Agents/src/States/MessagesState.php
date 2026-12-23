@@ -102,6 +102,7 @@ final class MessagesState extends ActorState
      * @param  MessageRead  $event
      * @return Generator<mixed, RecordAgentStartCommand>
      */
+    #[ForActor('readerId')]
     public function onMessageRead(MessageRead $event): Generator
     {
         if ($event->readerId === $this->actorId && $this->starts->isToCome($this->actorId, $event->inboxId)) {

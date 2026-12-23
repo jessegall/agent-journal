@@ -52,19 +52,19 @@ ingress:
   annotations: {}
   # The annotations of a second Ingress for plain HTTP, for a controller that serves the first over HTTPS alone.
   plainAnnotations: {}
-# What each container asks the cluster to set aside: only what it needs to start and idle, so the journal takes free
-# room while it works and gives it back after. No limits by default; a cluster that needs a ceiling sets one here, such
+# What each container asks the cluster to set aside: enough for its pages to stay quick beside other work, such as
+# builds, on the same machine, and for the rest only what it needs to start and idle. No limits by default; a cluster that needs a ceiling sets one here, such
 # as resources.agents.limits.
 resources:
-  app: {requests: {cpu: 100m, memory: 256Mi}}
+  app: {requests: {cpu: 500m, memory: 512Mi}}
   worker: {requests: {cpu: 20m, memory: 128Mi}}
   agents: {requests: {cpu: 100m, memory: 256Mi}}
   credentials: {requests: {cpu: 10m, memory: 64Mi}}
-  web: {requests: {cpu: 10m, memory: 32Mi}}
+  web: {requests: {cpu: 50m, memory: 32Mi}}
   signals: {requests: {cpu: 5m, memory: 16Mi}}
-  reverb: {requests: {cpu: 20m, memory: 96Mi}}
-  postgres: {requests: {cpu: 50m, memory: 128Mi}}
-  redis: {requests: {cpu: 20m, memory: 32Mi}}
+  reverb: {requests: {cpu: 50m, memory: 96Mi}}
+  postgres: {requests: {cpu: 250m, memory: 256Mi}}
+  redis: {requests: {cpu: 50m, memory: 32Mi}}
 storage:
   postgres: 10Gi
   redis: 1Gi

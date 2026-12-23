@@ -126,6 +126,27 @@ abstract class ListPageLayout extends PageObject implements Screen
     private array $fetchedFilterGroups;
 
     /**
+     * A link per filter of the page, as first counted; none before.
+     *
+     * @var list<PageLinkData>
+     */
+    private array $fetchedFilterChoices;
+
+    /**
+     * The scopes the page declares, as first read; none before.
+     *
+     * @var list<Scoped>
+     */
+    private array $fetchedScopes;
+
+    /**
+     * The value of each scope that narrowed a read, by the position of the scope, so it is worked out once.
+     *
+     * @var array<int, mixed>
+     */
+    private array $scopeValues = [];
+
+    /**
      * One page of the list's items, with its pager, read again after each event that changes the records.
      */
     #[Computed]
@@ -684,8 +705,10 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     final protected function scoped(Builder $query): Builder
     {
-        foreach ($this->scopes() as $scope) {
-            $scope->applyTo($query, $this->address->request);
+        foreach ($this->fetchedScopes ??= $this->scopes() as $position => $scope) {
+            if ($scope->narrows($query)) {
+                $scope->applyTo($query, $this->scopeValues[$position] ??= $scope->valueIn($this->address->request));
+            }
         }
 
         return $query;
@@ -718,7 +741,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function menuGroupsOf(PageActionSetData $actions): array
     {
-        $filters = array_map(self::actionOf(...), $this->filterChoices());
+        $filters = array_map(self::actionOf(...), $this->readFilterChoices());
 
         return [
             ...$this->layoutMenuGroups(),
@@ -835,7 +858,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $listState = $this->listState();
         $listHref = rtrim("{$this->listHref()}?{$listState}", '?');
-        $choices = $this->filterChoices();
+        $choices = $this->readFilterChoices();
         $groups = array_map($this->groupDataOf(...), $this->readFilterGroups());
         $search = $this->listSearch();
         $noneHere = $this->noneHereNotice([$choices, ...array_column($groups, 'choices')]);
@@ -965,6 +988,16 @@ abstract class ListPageLayout extends PageObject implements Screen
     }
 
     /**
+     * The link per filter of the page, each counted once.
+     *
+     * @return list<PageLinkData>
+     */
+    private function readFilterChoices(): array
+    {
+        return $this->fetchedFilterChoices ??= $this->filterChoices();
+    }
+
+    /**
      * One link per filter of the page, the chosen one marked current; none for a page without filters.
      *
      * @return list<PageLinkData>
@@ -1011,7 +1044,11 @@ abstract class ListPageLayout extends PageObject implements Screen
 
         $choice = PageLinkData::of($filter->label(), $href, $isCurrent);
 
-        return $this->listQuery()->count($filter->filter(...))->map($choice->withCount(...))->getOrElse($choice);
+        $counted = $this->listQuery()->count(function (Builder $query) use ($filter): void {
+            $filter->filter($this->scoped($query));
+        });
+
+        return $counted->map($choice->withCount(...))->getOrElse($choice);
     }
 
     /**

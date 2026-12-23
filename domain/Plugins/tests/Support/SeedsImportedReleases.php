@@ -10,7 +10,10 @@ use App\Models\User;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Commands\SwitchPluginOn\SwitchPluginOnCommand;
+use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
 use Domain\Plugins\Data\StagePluginReleaseData;
+use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
+use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\PluginSourceType;
 use Domain\Plugins\Resources\PluginReleaseResource;
 use Domain\Plugins\Resources\ProjectPluginResource;
@@ -159,6 +162,27 @@ trait SeedsImportedReleases
         Option $checkoutId,
     ): ProjectPluginResource {
         $command = new SwitchPluginOnCommand($release->pluginId, $release->id, $projectId, 0, $checkoutId);
+
+        return $this->asActor($owner, fn (): ProjectPluginResource => $this->dispatch($command));
+    }
+
+    /**
+     * The choice after the owner narrowed its checks to the patterns and set when they run.
+     *
+     * @param  User  $owner
+     * @param  ProjectPluginResource  $choice
+     * @param  list<string>  $patterns
+     * @param  CheckRuns  $runs
+     * @return ProjectPluginResource
+     */
+    protected function choiceWithSettings(
+        User $owner,
+        ProjectPluginResource $choice,
+        array $patterns,
+        CheckRuns $runs,
+    ): ProjectPluginResource {
+        $data = UpdateProjectPluginSettingsData::new([], $patterns, $runs, $choice->grantRevision);
+        $command = new UpdateProjectPluginSettingsCommand($choice->pluginId, $choice->id, $data);
 
         return $this->asActor($owner, fn (): ProjectPluginResource => $this->dispatch($command));
     }
