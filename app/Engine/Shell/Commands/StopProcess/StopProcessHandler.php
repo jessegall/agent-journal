@@ -35,7 +35,8 @@ final readonly class StopProcessHandler extends CommandHandler
 
     /**
      * Stops the process, keeps what it printed, and reports its end, as a stopped program reports none itself. A
-     * command its driver moved to the background is asked to end while a segment of it runs, and stops once none does.
+     * command its driver moved to the background is asked to end while a segment of it runs, and stops once none does;
+     * what it left running after its own end is ended too.
      *
      * @param  StopProcessCommand  $command
      * @param  Process  $process
@@ -59,10 +60,13 @@ final readonly class StopProcessHandler extends CommandHandler
 
             if ($isReachable && $segments->isRunning()) {
                 $process->requestStop();
-
                 $launcher->stopSegments($process->actor_id, $segments->ids());
 
                 return $process;
+            }
+
+            if ($isReachable && ! $process->isStopRequested()) {
+                $launcher->stopSegments($process->actor_id, $segments->ids());
             }
 
             $isContainerGone = $process->worksInAgentContainer() && ! $isReachable;

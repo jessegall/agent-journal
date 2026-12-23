@@ -155,6 +155,72 @@ final class EndProgramsScriptTest extends EngineTestCase
         $this->assertFileExists("{$this->folder}/processes/{$this->segmentId}.code");
     }
 
+    public function test_what_an_ended_command_left_in_a_session_of_its_own_ends_only_with_a_stop(): void
+    {
+        $left = $this->leaveRunning('sleep 63');
+        $newerId = (string) Str::ulid();
+        $newer = $this->leaveRunning("journal-command-executor {$newerId} sleep 63");
+        $mention = $this->start(['sh', '-c', "sleep 60; : JOURNAL_SEGMENT={$this->segmentId}"]);
+        $newerProgram = array_last($this->programsUnder($newer, 1));
+
+        $this->assertTrue(self::runs($left));
+        $this->assertTrue($this->stopSegment($this->segmentId)->successful());
+
+        $this->assertFalse(self::runs($left));
+        $this->assertTrue(self::runs($newerProgram));
+        $this->assertTrue($mention->running());
+
+        $mention->signal(SIGKILL);
+        $this->assertTrue($this->stopSegment($newerId)->successful());
+        $this->assertFalse(self::runs($newerProgram));
+    }
+
+    public function test_nothing_a_command_left_ends_while_an_agent_it_started_works(): void
+    {
+        File::put("{$this->folder}/bin/claude", "#!/bin/sh\nsleep 63\nexit\n");
+        chmod("{$this->folder}/bin/claude", 0755);
+
+        $left = $this->leaveRunning('sleep 63');
+        $agent = $this->leaveRunning('claude');
+
+        $this->assertNothingEnds([$left, $agent, ...$this->programsUnder($agent, 1)]);
+    }
+
+    public function test_nothing_a_command_left_ends_while_a_terminal_it_started_is_open(): void
+    {
+        $left = $this->leaveRunning('sleep 63');
+        $terminal = $this->leaveRunning("script -qc 'sleep 63' /dev/null");
+
+        $this->assertNothingEnds([$left, $terminal, ...$this->programsUnder($terminal, 1)]);
+    }
+
+    /**
+     * Stops the part, which has to leave the programs running, and ends them after.
+     *
+     * @param  list<int>  $programs
+     */
+    private function assertNothingEnds(array $programs): void
+    {
+        $this->assertTrue($this->stopSegment($this->segmentId)->successful());
+        $this->assertSame($programs, array_values(array_filter($programs, self::runs(...))));
+
+        foreach ($programs as $program) {
+            posix_kill($program, SIGKILL);
+        }
+    }
+
+    /**
+     * Runs a command as the part that ends at once and leaves the line running in a session of its own, and gives the
+     * program it left.
+     */
+    private function leaveRunning(string $line): int
+    {
+        $script = "setsid {$line} < /dev/null > /dev/null 2>&1 & echo \$!";
+        $result = $this->environment()->run(['journal-command-executor', $this->segmentId, 'sh', '-c', $script]);
+
+        return (int) $result->output();
+    }
+
     /**
      * Runs the stop script of the image for the part.
      */
