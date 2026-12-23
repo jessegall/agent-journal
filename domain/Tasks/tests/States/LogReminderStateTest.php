@@ -10,11 +10,13 @@ use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\Some;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Data\CreateTaskLogData;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\States\LogReminderState;
+use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Tests\Support\CallsHooksWithTasks;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
@@ -97,13 +99,14 @@ final class LogReminderStateTest extends EngineTestCase
     public function test_a_subagent_that_never_started_its_task_is_asked_for_a_log_line_too(): void
     {
         $this->actor();
+        $this->dispatch(new UpdateSettingCommand(TasksRootState::EDITS_BEFORE_LOG, 3));
 
         [$parent, $child] = $this->assignedFamily();
 
         $this->taskOf($parent, 'Write the docs');
         $task = $this->taskOf($child, 'Fix the socket');
 
-        for ($edit = 1; $edit < 20; $edit++) {
+        for ($edit = 1; $edit < 3; $edit++) {
             $this->assertSame('', $this->linesAfter($child, ToolType::Write));
             $this->linesAfter($parent, ToolType::Write);
         }

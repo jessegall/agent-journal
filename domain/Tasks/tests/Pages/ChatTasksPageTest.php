@@ -268,20 +268,24 @@ final class ChatTasksPageTest extends EngineTestCase
 
         [$first, $second, $third] = array_map(fn (): string => $this->taskWith(TaskStatus::Open), range(1, 3));
 
-        $held = $this->listRead($chatId)['items'];
+        $address = route('chats.tasks', ['inbox' => $chatId]);
+        $page = $this->openWhole($address);
+        $read = fn (array $held): array => $this->readListOf($page, $address, 'items', $held, []);
 
-        $this->assertSame([], $this->listRead($chatId, held: $held)['items']);
+        $held = $read([])['items'];
+
+        $this->assertSame([], $read($held)['items']);
 
         $this->dispatch(new UpdateTaskCommand($second, UpdateTaskData::new(title: 'Renamed')));
 
-        $renamed = $this->listRead($chatId, held: $held);
+        $renamed = $read($held);
 
         $this->assertSame(['Renamed'], array_column($renamed['items'], 'label'));
         $this->assertSame([$first, $second, $third], $renamed['keys']);
 
         $this->dispatch(new UpdateTaskCommand($third, UpdateTaskData::new(status: TaskStatus::Started)));
 
-        $moved = $this->listRead($chatId, held: [...$held, ...$renamed['items']]);
+        $moved = $read([...$held, ...$renamed['items']]);
 
         $this->assertSame([$third], array_column($moved['items'], 'key'));
         $this->assertSame(TaskStatus::Started->value, $moved['items'][0]['group']['key']);
@@ -289,7 +293,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->dispatch(new DeleteTaskCommand($first));
 
-        $left = $this->listRead($chatId, held: [...$held, ...$renamed['items'], ...$moved['items']]);
+        $left = $read([...$held, ...$renamed['items'], ...$moved['items']]);
 
         $this->assertSame([], $left['items']);
         $this->assertSame([$third, $second], $left['keys']);
