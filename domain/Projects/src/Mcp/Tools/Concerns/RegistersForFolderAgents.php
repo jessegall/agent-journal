@@ -6,21 +6,17 @@ namespace Domain\Projects\Mcp\Tools\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
-use Domain\Projects\Models\Project;
-use Domain\Projects\Models\ProjectFolderAgent;
+use App\Engine\Options\Option;
+use Domain\Projects\Support\FolderAgentReader;
 
 /** Offers a machine's folder tools to agents with a folder there. */
 trait RegistersForFolderAgents
 {
     /** Whether the current agent works in a folder on a machine. */
-    public function shouldRegister(CurrentActor $current): bool
+    public function shouldRegister(CurrentActor $current, FolderAgentReader $folderAgents): bool
     {
-        return $current->acting()->filter(self::isFolderAgent(...))->isDefined();
-    }
-
-    /** Whether the actor is an agent in a folder on a machine. */
-    private static function isFolderAgent(Actor $actor): bool
-    {
-        return ProjectFolderAgent::queryUnder(Project::query())->forActor($actor)->exists();
+        return $current->acting()
+            ->flatMap(static fn (Actor $actor): Option => $folderAgents->findOfActor($actor->actorId()))
+            ->isDefined();
     }
 }
