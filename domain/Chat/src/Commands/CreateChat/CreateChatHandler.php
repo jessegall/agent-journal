@@ -18,6 +18,7 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Contracts\ProfilesApi;
+use Domain\Toolkits\Contracts\ToolkitsApi;
 use Generator;
 
 #[Handles(CreateChatCommand::class)]
@@ -27,11 +28,13 @@ final readonly class CreateChatHandler extends CommandHandler
         private AgentsApi $agents,
         private ProfilesApi $profiles,
         private InboxesApi $inboxes,
+        private ToolkitsApi $toolkits,
         private CommandBus $commands,
     ) {}
 
     /**
-     * Creates the chat's agent and its inbox in one transaction, puts the agent on the chosen or hidden profile, writes the first message, and
+     * Creates the chat's agent and its inbox in one transaction, puts the agent on the chosen or hidden
+     * profile and on the chosen image, writes the first message, and
      * gives back both.
      *
      * @param  CreateChatCommand  $command
@@ -43,6 +46,10 @@ final readonly class CreateChatHandler extends CommandHandler
         $conversation = $this->startConversation($command, $account);
 
         $this->addToProfile($conversation->agentActorId, $command, $account);
+
+        foreach ($command->imageId as $imageId) {
+            $this->toolkits->chooseImageFor($conversation->agentActorId, $imageId);
+        }
 
         yield from $this->linkChat($conversation, $command);
 

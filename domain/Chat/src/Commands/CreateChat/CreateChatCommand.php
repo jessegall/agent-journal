@@ -33,6 +33,7 @@ final readonly class CreateChatCommand extends ChatCommand
      * @param  Option<RecordReference>  $subject  the record the chat is about, which its agent is told; none for any other chat
      * @param  Option<HiddenProfile>  $hiddenProfile  the hidden profile the agent works by, made or refreshed first; none for a chat without one
      * @param  Option<FirstMessageData>  $message  the first message in the chat; none for a chat that starts empty
+     * @param  Option<string>  $imageId  the image the agent starts on; none for its profile's
      */
     public function __construct(
         #[Target(Account::class)]
@@ -43,5 +44,6 @@ final readonly class CreateChatCommand extends ChatCommand
         public Option $subject = new None(),
         public Option $hiddenProfile = new None(),
         public Option $message = new None(),
+        public Option $imageId = new None(),
     ) {}
 }

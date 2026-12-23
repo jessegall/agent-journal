@@ -22,6 +22,7 @@ use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
+use App\Engine\Shell\Events\ProcessLineMeasured;
 use App\Enums\Icon;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
@@ -30,6 +31,7 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
+use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
@@ -62,6 +64,7 @@ use Domain\Core\Agents\Listeners\FinishStartAtFirstTool;
 use Domain\Core\Agents\Listeners\ForgetStoppedText;
 use Domain\Core\Agents\Listeners\KeepStoppedText;
 use Domain\Core\Agents\Listeners\MoveAgentsWithoutAccount;
+use Domain\Core\Agents\Listeners\NoticeProcessLine;
 use Domain\Core\Agents\Listeners\ObserveNativeSubagent;
 use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
@@ -79,11 +82,13 @@ use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\States\MessagesState;
+use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\States\ReadOverviewState;
 use Domain\Core\Agents\States\ReplyToMessageState;
@@ -123,6 +128,7 @@ use Override;
         ResumeTurnDeliveryCommand::class,
         WriteShownTextCommand::class,
         AwaitProcessCommand::class,
+        NoticeProcessLineCommand::class,
     ],
     tools: [
         IndexAgentsTool::class,
@@ -146,6 +152,7 @@ use Override;
         ShellLineState::class,
         ClassifyCommandsState::class,
         WaitingState::class,
+        ProcessLineState::class,
     ],
     pages: [
         AgentsIndexPage::class,
@@ -156,6 +163,7 @@ use Override;
         AccountsSetupPage::class,
     ],
     extensions: [
+        TurnDelivery::class,
         NoticeSilentSubagents::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
@@ -209,6 +217,7 @@ final readonly class AgentsDomain implements Domain
         return [
             AccountEvent::class => [MoveAgentsWithoutAccount::class],
             ProcessFinished::class => [ReplyAfterCommandsEnded::class],
+            ProcessLineMeasured::class => [NoticeProcessLine::class],
             AgentContainerStarted::class => [ReachStartOfDriver::class],
             StartPreparationEvent::class => [ReplyAfterPreparation::class],
             DriverImageBuildFailed::class => [FailStartsOfUnbuiltImage::class],
@@ -251,6 +260,13 @@ final readonly class AgentsDomain implements Domain
     public function settings(): array
     {
         return [
+            SettingDeclaration::number(
+                TurnDelivery::KEPT,
+                __('agents.settings.deliveries_kept.label'),
+                __('agents.settings.deliveries_kept.description'),
+                TurnDelivery::KEPT_DEFAULT,
+                __('agents.settings.deliveries_kept.unit'),
+            ),
             SettingDeclaration::number(
                 SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
                 __('agents.settings.offline_after.label'),

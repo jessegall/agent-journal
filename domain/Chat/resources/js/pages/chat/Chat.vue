@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
+import CardPlaceButtons from "@components/layout/CardPlaceButtons.vue";
+import ChildCardContent from "@components/layout/ChildCardContent.vue";
 import ChildCards from "@components/layout/ChildCards.vue";
 import ChatPins from "../../components/pin/ChatPins.vue";
 import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
 import { useArrivalPanel } from "../../composables/useArrivalPanel";
 import { pageComponent } from "@layouts/pageComponents";
+import { moveCard } from "@shared/useCardPlace";
 import type { ChatShowPage } from "@generated/types/chat";
 
 /**
@@ -56,6 +59,11 @@ const { openArrival, allowOpening } = useArrivalPanel(
     () => props.panel,
 );
 
+// ----------[ Computed ]----------
+
+/** The card the viewer moved to the tabs, while it is the open one. */
+const tabCard = computed(() => props.cards.find(({ key, place }) => place === "tabs" && key === props.panel.openKey));
+
 // ----------[ Methods ]----------
 
 function followStartShow(isAlone: boolean): void {
@@ -71,6 +79,7 @@ function followStartShow(isAlone: boolean): void {
                 :badges="cardBadges"
                 :contents="cardContents"
                 :page-href="panel.closeHref ?? ''"
+                :open-tab="tabCard?.key"
             />
         </template>
         <template #pins>
@@ -93,7 +102,13 @@ function followStartShow(isAlone: boolean): void {
             @send="allowOpening"
             @start-show="followStartShow"
         />
-        <template v-if="panel.component" #panel>
+        <template v-if="tabCard" #panelActions>
+            <CardPlaceButtons :card="tabCard" @move="moveCard(tabCard, $event)" />
+        </template>
+        <template v-if="tabCard" #panel>
+            <ChildCardContent :key="tabCard.key" :card="tabCard" :content="cardContents?.[tabCard.key]" is-open />
+        </template>
+        <template v-else-if="panel.component" #panel>
             <component
                 :is="pageComponent(panel.component)"
                 :key="openPanel?.key"

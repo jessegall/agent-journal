@@ -46,7 +46,7 @@ final class SubagentsCard extends ChatCard
      */
     #[Computed]
     public LiveProp|PanelListData $items {
-        get => DataResolver::liveReadOf($this->subagentItems->resolve(...), $this->subagentSignals->all());
+        get => DataResolver::liveReadOf($this->subagentItems->resolve(...), $this->subagentSignals->ofStatus());
     }
 
     /**
@@ -64,6 +64,6 @@ final class SubagentsCard extends ChatCard
     #[Override]
     public function badgeSignals(): array
     {
-        return $this->subagentSignals->all();
+        return $this->subagentSignals->ofStatus();
     }
 }

@@ -39,6 +39,7 @@ use App\Engine\Publishing\Commands\UpdateAgentPublication\UpdateAgentPublication
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
+use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
@@ -50,14 +51,18 @@ use App\Engine\Sessions\Commands\RecordToolRefusal\RecordToolRefusalCommand;
 use App\Engine\Sessions\Commands\ReuseRunToken\ReuseRunTokenCommand;
 use App\Engine\Sessions\Commands\StartFreshSession\StartFreshSessionCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRunFileChange;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
+use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
@@ -65,10 +70,12 @@ use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalC
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
+use App\Engine\Shell\Models\Process;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
+use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Texts\TextFilesMount;
 use App\Engine\Updates\Commands\NotifyUpdateChange\NotifyUpdateChangeCommand;
 use App\Engine\Updates\Commands\RequestFactoryReset\RequestFactoryResetCommand;
@@ -160,10 +167,22 @@ use Laravel\Mcp\Server\Tool;
         InstructionFileSource::class,
         JournalToolsPlaceholder::class,
         TextFilesMount::class,
+        ...self::PRUNABLE,
     ],
 )]
 final class CoreClassRegistry
 {
+    /**
+     * The models of the engine of which only the newest rows are kept.
+     */
+    private const array PRUNABLE = [
+        DriverRunHookCall::class,
+        DriverRunFileChange::class,
+        Process::class,
+        RequestLogEntry::class,
+        SystemLogEntry::class,
+    ];
+
     /**
      * The commands of the engine's own parts.
      *
@@ -213,6 +232,8 @@ final class CoreClassRegistry
         FinishProcessCommand::class,
         MoveProcessToBackgroundCommand::class,
         CreateBackgroundProcessCommand::class,
+        CreateSubagentProcessCommand::class,
+        MeasureProcessLineCommand::class,
         StopProcessCommand::class,
         UpdateProcessCommand::class,
         RequestProcessReviewCommand::class,

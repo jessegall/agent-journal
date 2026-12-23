@@ -15,4 +15,10 @@ use Illuminate\Container\Attributes\Bind;
  * @extends ResourceApi<ToolkitImageContract, ImageFilters>
  */
 #[Bind(Toolkits\ToolkitsApi::class)]
-interface ToolkitsApi extends ResourceApi {}
+interface ToolkitsApi extends ResourceApi
+{
+    /**
+     * Has the agent start on the image, whatever its profile picks; refused while the image has no good build.
+     */
+    public function chooseImageFor(string $agentActorId, string $imageId): void;
+}

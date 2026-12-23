@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderStateData;
+use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Toolkits\Data\Builders\ImagePageDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -37,6 +38,7 @@ final class ImagePageData extends JournalData
      * @param  string  $buildHref
      * @param  string  $saveToolHref
      * @param  string  $testToolHref
+     * @param  MenuReferenceData  $contextMenu
      * @param  Option<string>  $failure
      * @param  Option<string>  $retryHref
      * @param  Option<CustomToolData>  $failedTool  the custom tool to edit after the failed build
@@ -59,6 +61,7 @@ final class ImagePageData extends JournalData
         public readonly string $buildHref,
         public readonly string $saveToolHref,
         public readonly string $testToolHref,
+        public readonly MenuReferenceData $contextMenu,
         public readonly Option $failure,
         public readonly Option $retryHref,
         public readonly Option $failedTool,

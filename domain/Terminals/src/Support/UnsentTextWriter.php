@@ -36,7 +36,7 @@ final readonly class UnsentTextWriter implements MessagePreparation
     #[Override]
     public function prepare(string $inboxId): void
     {
-        $origins = TerminalChat::query()->with('driverRun')->named($inboxId)->option()
+        $origins = TerminalChat::query()->with('driverRun')->inInbox($inboxId)->option()
             ->flatMap(static fn (TerminalChat $chat): Option => Option::fromValue($chat->driverRun))
             ->map(static fn (DriverRun $run): RunOrigin => $run->origin())
             ->filterNot(fn (RunOrigin $origin): bool => $origin->actorId === $this->current->actor()->actorId());

@@ -289,7 +289,8 @@ final readonly class HookProtocol extends JsonHookProtocol
     }
 
     /**
-     * The part of the reply that has Claude run the rewritten shell line; nothing when the line was not rewritten.
+     * The part of the reply that has Claude run the rewritten shell line; nothing when the line was not rewritten. A
+     * native child keeps the time limit it gave its command.
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response
@@ -304,8 +305,11 @@ final readonly class HookProtocol extends JsonHookProtocol
         $input = [
             ...$call->payload['tool_input'],
             'command' => $response->shellCommand->get(),
-            'timeout' => self::FOREGROUND_MILLISECONDS,
         ];
+
+        if (! $call->isSubagentTool()) {
+            $input['timeout'] = self::FOREGROUND_MILLISECONDS;
+        }
 
         return [
             'permissionDecision' => 'allow',

@@ -42,12 +42,22 @@ return [
     // ----------[ Process Check ]----------
 
     'process_check' => 'Check your command ":name" (:process). It has run for :minutes min; last output: :output; processor: :processor. Is it still doing useful work that will end, or is it stuck or in an endless loop? Look with processes_read.',
-    'process_check.choices' => 'Stuck: stop it with processes_stop. Fine: wait on with processes_await; without an answer it is stopped once it has run for :minutes min. A server that has to stay on: set its type to server with processes_update and you are not asked again.',
+    'process_check.choices' => 'Stuck: processes_stop. Fine: processes_await; without an answer it is stopped after :minutes min. A server that has to stay on: give it the type server with processes_update, and you are not asked again.',
     'process_check.idle' => 'not in use',
     'process_check.minutes_ago' => ':minutes min ago',
     'process_check.nothing' => 'none yet',
+    'process_check.subagent' => 'Check the command ":name" (:process) of a subagent of yours. It has run for :minutes min; last output: :output; processor: :processor. Is it still doing useful work that will end, or is it stuck? Look with processes_read.',
     'process_check.unknown' => 'unknown',
     'process_check.working' => 'in use',
+
+    // ----------[ Process Line ]----------
+
+    'process_line' => 'Your agents have waited :minutes min together for a place to run a process: :agents. These processes hold the places:',
+    'process_line.agent' => ':name (:minutes min)',
+    'process_line.choices' => 'Is one of them stuck? Look with processes_read, and stop it with processes_stop to let the next one start. You hear of this line again once the wait has doubled.',
+    'process_line.holder' => '- ":name" (:process) of :agent: runs for :minutes min; processor: :processor; last output: :output.',
+    'process_line.holder_elsewhere' => '- ":name" (:process) of :agent in another chat: runs for :minutes min; processor: :processor.',
+    'process_line.last' => ' Last line: :line',
 
     // ----------[ Process Ended ]----------
 

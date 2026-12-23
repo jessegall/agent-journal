@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\SegmentOwnerReader;
+use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Override;
 use SensitiveParameter;
 
@@ -36,7 +37,9 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
             return new None();
         }
 
-        return $this->segments->actorOf($segmentId);
+        return $this->segments->segment($segmentId)
+            ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfSubagent)
+            ->flatMap(fn (): Option => $this->segments->actorOf($segmentId));
     }
 
     /**

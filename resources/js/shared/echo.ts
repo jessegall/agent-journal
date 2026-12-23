@@ -49,7 +49,7 @@ function newEcho(): Echo<"reverb"> {
             },
         }),
     });
-    reconnectEverySecond(echo);
+    reconnectEverySecond(echo, reloadLiveProps);
 
     return echo;
 }
@@ -64,19 +64,26 @@ export interface ReconnectingConnection {
 
 /**
  * Asks a lost connection to open again every second until it holds, instead of waiting out Pusher's longer pauses, so
- * the page is live again as soon as the server is back.
+ * the page is live again as soon as the server is back, and says so then: what was sent meanwhile is lost.
  */
-export function reconnectEverySecond(echo: ReconnectingConnection): void {
+export function reconnectEverySecond(echo: ReconnectingConnection, onBack: () => void): void {
     let retry: ReturnType<typeof setInterval> | null = null;
+    let wasLost = false;
 
     echo.connector.onConnectionChange((status) => {
         if (status === "connected" || status === "connecting") {
             if (retry !== null) clearInterval(retry);
             retry = null;
 
+            if (status === "connected" && wasLost) {
+                wasLost = false;
+                onBack();
+            }
+
             return;
         }
 
+        wasLost = true;
         retry ??= setInterval(() => echo.connect(), 1000);
     });
 }

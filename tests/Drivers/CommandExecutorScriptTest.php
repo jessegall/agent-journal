@@ -48,6 +48,19 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $this->assertSame(3, $result->exitCode());
     }
 
+    public function test_a_command_gets_the_id_of_its_newest_segment_as_its_mark(): void
+    {
+        $result = Process::env($this->environmentIn($this->scriptFolder()))->run([
+            'journal-command-executor',
+            'segment-1',
+            'sh',
+            '-c',
+            'echo "$JOURNAL_SEGMENT"; journal-command-executor segment-2 sh -c \'echo "$JOURNAL_SEGMENT"\'',
+        ]);
+
+        $this->assertSame("segment-1\nsegment-2\n", $result->output());
+    }
+
     public function test_both_signals_go_to_the_signals_redis_on_one_connection(): void
     {
         $folder = $this->scriptFolder();
@@ -211,6 +224,29 @@ final class CommandExecutorScriptTest extends EngineTestCase
         ]);
 
         $this->assertSame($token, trim($plain->output()));
+    }
+
+    public function test_a_literal_segment_keeps_the_token_and_never_requests_its_value(): void
+    {
+        $folder = $this->folderWithSecret('the-value');
+
+        File::append("{$folder}/bin/curl", "echo \"\$*\" >> \"{$folder}/requests\"\n");
+        File::put("{$folder}/requests", '');
+
+        $environment = [...$this->environmentIn($folder), 'JOURNAL_LINE_LITERAL' => 'yes'];
+
+        $result = Process::env($environment)->run([
+            'journal-command-executor',
+            'segment-1',
+            'sh',
+            '-c',
+            'printf "%s %s" "$1" "${JOURNAL_LINE_LITERAL:-unset}"',
+            'sh',
+            self::TOKEN,
+        ]);
+
+        $this->assertSame(self::TOKEN.' unset', $result->output());
+        $this->assertStringNotContainsString('secret-values', File::get("{$folder}/requests"));
     }
 
     public function test_a_command_with_a_secret_the_agent_may_not_use_does_not_run(): void

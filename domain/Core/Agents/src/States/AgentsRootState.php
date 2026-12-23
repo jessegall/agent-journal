@@ -19,15 +19,18 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
+use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
@@ -53,6 +56,7 @@ final class AgentsRootState extends ActorState
         private readonly AgentOverview $overview,
         private readonly ActorResolver $actors,
         private readonly ShownTextWriter $shownTexts,
+        private readonly KnownFrameReader $frames,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -295,6 +299,24 @@ final class AgentsRootState extends ActorState
             'name' => $event->name,
             'process' => $event->processId,
         ]));
+    }
+
+    /**
+     * Pushes the state that follows the line its agents wait in from its next measure, unless it follows one already.
+     *
+     * @param  AgentsWaitedInLine  $event
+     * @return Generator<mixed, ActorState>
+     */
+    #[ForActor('actorId')]
+    public function onAgentsWaitedInLine(AgentsWaitedInLine $event): Generator
+    {
+        $isFollowed = $this->frames->holdersOf(ProcessLineState::class, [$this->actorId]) !== [];
+
+        if ($event->actorId === $this->actorId && ! $isFollowed) {
+            $values = ['measuredAt' => CarbonImmutable::now()->toIso8601String()];
+
+            yield $this->states->build(ProcessLineState::class, $values, $this->actorId);
+        }
     }
 
     // ----------[ Internals ]----------

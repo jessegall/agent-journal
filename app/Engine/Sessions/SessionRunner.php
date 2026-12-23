@@ -81,7 +81,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     {
         $provider = $this->providers->ofDriver($settings->driver);
         $session = AgentSession::query()->forActor($agent)->onDriver($settings->driver)->option();
-        $start = $this->driverStartFor($agent, $settings);
+        $start = $this->driverStartFor($agent, $settings, $session);
 
         foreach ($this->resolver->sourceImageFor($agent, $provider, $session) as $receipt) {
             $start = $start->withDriverImage($receipt);
@@ -135,8 +135,8 @@ final readonly class SessionRunner implements Contracts\SessionRunner
      */
     private function imagedStartOf(Actor $agent, SessionSettings $settings): DriverStartOptions
     {
-        $start = $this->driverStartFor($agent, $settings);
         $session = AgentSession::query()->forActor($agent)->onDriver($settings->driver)->option();
+        $start = $this->driverStartFor($agent, $settings, $session);
 
         $provider = $this->providers->ofDriver($settings->driver);
 
@@ -167,10 +167,18 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
     /**
      * How the driver starts the agent's turn: its account, model and folder, resuming its last session on the driver.
+     *
+     * @param  Actor  $agent
+     * @param  SessionSettings  $settings
+     * @param  Option<AgentSession>  $session
+     * @return DriverStartOptions
      */
-    private function driverStartFor(Actor $agent, SessionSettings $settings): DriverStartOptions
-    {
-        $resumedSessionId = $this->providerSessionIdOf($agent, $settings->driver);
+    private function driverStartFor(
+        Actor $agent,
+        SessionSettings $settings,
+        Option $session = new None(),
+    ): DriverStartOptions {
+        $resumedSessionId = $session->map(static fn (AgentSession $kept): string => $kept->provider_session_id);
         $newSessionId = (string) Str::uuid();
 
         return new DriverStartOptions(
@@ -353,19 +361,5 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $data = RecordUsageLimitsData::new($collector->usageLimits, $subscription);
 
         $this->commands->dispatch(new RecordUsageLimitsCommand($settings->accountId, $data));
-    }
-
-    /**
-     * The session id the provider gave the agent on the driver, none when it has none.
-     *
-     * @param  Actor  $agent
-     * @param  class-string<Driver>  $driver
-     * @return Option<string>
-     */
-    private function providerSessionIdOf(Actor $agent, string $driver): Option
-    {
-        $session = AgentSession::query()->forActor($agent)->onDriver($driver)->option();
-
-        return $session->map(static fn (AgentSession $kept): string => $kept->provider_session_id);
     }
 }

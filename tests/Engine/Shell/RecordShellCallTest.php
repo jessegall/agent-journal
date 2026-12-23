@@ -15,12 +15,15 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Listeners\RecordShellCall;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Str;
-use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
+use Tests\Support\MovesCommandsToBackground;
 
 #[ListenerTest(RecordShellCall::class)]
-final class RecordShellCallTest extends TestDomainTestCase
+final class RecordShellCallTest extends EngineTestCase
 {
+    use MovesCommandsToBackground;
+
     /**
      * The command.
      */
@@ -105,6 +108,36 @@ final class RecordShellCallTest extends TestDomainTestCase
 
         $this->assertSame(ProcessStatus::Finished, $process->status);
         $this->assertSame(2, $process->exit_code->get());
+    }
+
+    public function test_a_quick_command_of_a_native_subagent_gets_no_process(): void
+    {
+        $runId = $this->workInRun($this->actor(), 'x')->id;
+
+        $this->requestShellOfSubagent($runId);
+        $this->finishShellOfSubagent($runId, 'done');
+
+        $this->assertSame(0, Process::query()->count());
+    }
+
+    public function test_a_command_of_a_native_subagent_gets_its_process_once_it_moves_to_the_background(): void
+    {
+        $runId = $this->workInRun($this->actor(), 'x')->id;
+        $requestId = $this->requestShellOfSubagent($runId);
+
+        $this->travel(2)->minutes();
+        $this->finishShellOfSubagent(
+            $runId,
+            'Command did not complete in time and was moved to the background (ID: b1).',
+        );
+
+        $process = $this->processOf($runId, $requestId);
+
+        $this->assertSame(ProcessStatus::Running, $process->status);
+        $this->assertSame('node shot.cjs', $process->name->get());
+        $this->assertTrue($process->isOfSubagent());
+        $this->assertTrue($process->isMovedByDriver());
+        $this->assertSame(2, $process->minutesRunning());
     }
 
     public function test_an_id_the_driver_repeats_in_a_run_gives_two_commands_and_its_finish_changes_neither(): void

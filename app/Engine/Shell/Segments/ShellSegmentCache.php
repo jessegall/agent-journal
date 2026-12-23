@@ -47,8 +47,9 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      * @param  string  $actorId
      * @param  string  $toolCallId  the id the journal saved the request under, or the background process's id
      * @param  list<WrappedSegmentData>  $segments
+     * @param  bool  $isOfSubagent  whether a native child of the actor runs them
      */
-    public function register(string $actorId, string $toolCallId, array $segments): void
+    public function register(string $actorId, string $toolCallId, array $segments, bool $isOfSubagent = false): void
     {
         $ids = array_map(self::idOf(...), $segments);
 
@@ -57,6 +58,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
                 'actorId' => $actorId,
                 'callId' => $toolCallId,
                 'text' => $segment->text,
+                'isOfSubagent' => $isOfSubagent,
             ];
 
             $this->cache->put($this->segmentKey($segment->id), $record, self::KEPT_SECONDS_LIMIT);
@@ -201,7 +203,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      * Writes values into a kept segment's record; a segment no longer kept stays unknown.
      *
      * @param  string  $segmentId
-     * @param  array<string, float|int|string>  $values
+     * @param  array<string, float|int|string|bool>  $values
      */
     private function change(string $segmentId, array $values): void
     {
@@ -213,7 +215,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      * unknown.
      *
      * @param  string  $segmentId
-     * @param  Closure(array<string, float|int|string>): array<string, float|int|string>  $change
+     * @param  Closure(array<string, float|int|string|bool>): array<string, float|int|string|bool>  $change
      */
     private function changeRecord(string $segmentId, Closure $change): void
     {
@@ -252,6 +254,7 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
             $startedAt,
             $stoppedAt,
             $exitCode,
+            $record['isOfSubagent'] ?? false,
         ));
     }
 

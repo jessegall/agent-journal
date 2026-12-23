@@ -1,4 +1,4 @@
-import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageComponentData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartsData, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 export type AgentAccountChoiceData = {
 readonly id: string,
@@ -170,6 +170,12 @@ readonly isPerson: boolean,
 };
 export type ChatCard = {
 panel: ChatPanelData,
+};
+export type ChatCardPlacementResource = {
+readonly id: string,
+readonly actorId: string,
+readonly cardKey: string,
+readonly place: CardPlace,
 };
 export type ChatChoiceGroupData = {
 readonly label: string,
@@ -1137,6 +1143,7 @@ readonly name: string | null,
 readonly projects: ProjectChoiceData[],
 readonly accounts: AgentAccountChoiceData[],
 readonly profiles: NewChatProfileData[],
+readonly images: NewChatImageData[],
 readonly start: NewChatStartData,
 readonly localStarts: LocalProjectStartData[],
 readonly isConnecting: boolean,
@@ -1144,6 +1151,10 @@ readonly connectingHref: string,
 readonly startedChatHref: string | null,
 readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
+};
+export type NewChatImageData = {
+readonly value: string,
+readonly label: string,
 };
 export type NewChatProfileData = {
 readonly value: string,

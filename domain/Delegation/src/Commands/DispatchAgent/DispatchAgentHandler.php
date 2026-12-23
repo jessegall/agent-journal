@@ -37,6 +37,7 @@ use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\ProjectFilters;
+use Domain\Toolkits\Contracts\ToolkitsApi;
 
 #[Handles(DispatchAgentCommand::class)]
 final readonly class DispatchAgentHandler extends CommandHandler
@@ -46,6 +47,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         private AgentsApi $agents,
         private ProfilesApi $profiles,
         private ProjectsApi $projects,
+        private ToolkitsApi $toolkits,
         private DriverRunStore $runs,
         private SubagentRunnerResolver $runners,
         private Journal $journal,
@@ -94,7 +96,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
         $taskId = $data->taskName()->map(fn (string $name): string => $this->tasks()->idGivenBy($name, $parent));
         $choice = AgentChoice::of($data, $profile, $this->providers);
         $mode = $data->modeFor($profile->writesFiles() && $this->worksInProject($origin));
-        $runner = $this->runners->runnerForSubagentsOf($parent->actorId);
+        $runner = $this->runnerFor($data, $parent);
 
         $conversation = $runner
             ->map(static fn (SubagentRunner $runner): StartedConversationData => $runner->startSubagent(
@@ -110,6 +112,10 @@ final readonly class DispatchAgentHandler extends CommandHandler
             ->getOrCall(fn (): StartedConversationData => $this->startSubagent($choice, $data, $parent));
 
         $this->profiles->addAgent($profile->id, $conversation->agentActorId);
+
+        foreach ($data->imageChoice() as $imageId) {
+            $this->toolkits->chooseImageFor($conversation->agentActorId, $imageId);
+        }
 
         $child = $this->agents->findMany(AgentFilters::forActors($conversation->agentActorId))->sole();
 
@@ -129,6 +135,22 @@ final readonly class DispatchAgentHandler extends CommandHandler
         );
 
         return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inbox->id);
+    }
+
+    /**
+     * What runs the subagent outside the journal's containers; none for one with an image, which only a container has.
+     *
+     * @param  DispatchAgentData  $data
+     * @param  AgentContract  $parent
+     * @return Option<SubagentRunner>
+     */
+    private function runnerFor(DispatchAgentData $data, AgentContract $parent): Option
+    {
+        if ($data->imageChoice()->isDefined()) {
+            return new None();
+        }
+
+        return $this->runners->runnerForSubagentsOf($parent->actorId);
     }
 
     /**

@@ -15,6 +15,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
+use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
@@ -40,6 +41,7 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
 use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
+use Domain\Chat\Commands\PlaceChatCard\PlaceChatCardCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
@@ -107,6 +109,7 @@ use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
 use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
+use Domain\Chat\Listeners\ShowSubagentStep;
 use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
@@ -116,7 +119,10 @@ use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatPinTool;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
+use Domain\Chat\Models\ChatCardPlacement;
+use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\ChatPreference;
+use Domain\Chat\Models\DockItem;
 use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatBelongings;
@@ -127,6 +133,7 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Toolkits\ToolkitsDomain;
 use Override;
 
 /**
@@ -136,6 +143,7 @@ use Override;
     models: [
         'command' => Process::class,
         'chat_preference' => ChatPreference::class,
+        'chat_card_placement' => ChatCardPlacement::class,
     ],
     commands: [
         CreateChatCommand::class,
@@ -162,6 +170,7 @@ use Override;
         CreateChatPinCommand::class,
         DeleteChatPinCommand::class,
         OpenChatPinCommand::class,
+        PlaceChatCardCommand::class,
     ],
     tools: [
         StartChatTool::class,
@@ -193,6 +202,8 @@ use Override;
         ChatFileEditsPage::class,
     ],
     extensions: [
+        ChatMark::class,
+        DockItem::class,
         AgentCompactionSetting::class,
         ChatAgentCommandGuard::class,
         CommandCard::class,
@@ -246,7 +257,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [InboxesDomain::class, AgentsDomain::class, ProfilesDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class, ProfilesDomain::class, ToolkitsDomain::class],
             optional: [AutomationDomain::class],
         );
     }
@@ -259,7 +270,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     {
         return [
             ActorLeft::class => [GiveChatsToHeir::class],
-            HookCalled::class => [MarkToolUse::class, LogAgentToolCall::class, MarkPanic::class],
+            HookCalled::class => [MarkToolUse::class, LogAgentToolCall::class, MarkPanic::class, ShowSubagentStep::class],
             DriverRunStarted::class => [ClearAgentActivity::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
             AgentWaitEvent::class => [],
@@ -300,7 +311,22 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            SettingDeclaration::number(
+                ChatMark::KEPT,
+                __('chat.settings.steps_kept.label'),
+                __('chat.settings.steps_kept.description'),
+                ChatMark::KEPT_DEFAULT,
+                __('chat.settings.steps_kept.unit'),
+            ),
+            SettingDeclaration::number(
+                DockItem::KEPT,
+                __('chat.settings.closed_command_cards_kept.label'),
+                __('chat.settings.closed_command_cards_kept.description'),
+                DockItem::KEPT_DEFAULT,
+                __('chat.settings.closed_command_cards_kept.unit'),
+            ),
+        ];
     }
 
     /**

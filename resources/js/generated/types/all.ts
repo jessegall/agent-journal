@@ -1,5 +1,6 @@
 export * from "./agents";
 export * from "./autofill";
+export * from "./automation";
 export * from "./chat";
 export * from "./comments";
 export * from "./core";

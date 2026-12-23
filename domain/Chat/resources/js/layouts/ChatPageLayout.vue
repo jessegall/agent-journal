@@ -106,6 +106,7 @@ function openSwitcherFromKeyboard(): void {
                     <slot />
                 </div>
             </template>
+            <template #panelActions><slot name="panelActions" /></template>
             <template #panel><slot v-if="!isAlone" name="panel" /></template>
         </PagePanelLayout>
         <ChatSwitcher v-model:open="isSwitcherOpen" :anchor="switcherAnchor" :current-key="layout.currentKey" />

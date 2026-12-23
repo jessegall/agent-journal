@@ -96,6 +96,54 @@ retry.post = (args: { plugin: string | number, run: string | number } | [plugin:
 })
 
 /**
+* @see \Domain\Plugins\Http\Controllers\ReceiveFolderFilesController::__invoke
+* @route '/plugins/{plugin}/checks/{run}/files'
+*/
+export const files = (args: { plugin: string | number, run: string | number } | [plugin: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: files.url(args, options),
+    method: 'post',
+})
+
+files.definition = {
+    methods: ["post"],
+    url: '/plugins/{plugin}/checks/{run}/files',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Plugins\Http\Controllers\ReceiveFolderFilesController::__invoke
+* @route '/plugins/{plugin}/checks/{run}/files'
+*/
+files.url = (args: { plugin: string | number, run: string | number } | [plugin: string | number, run: string | number ], options?: RouteQueryOptions) => {
+    if (Array.isArray(args)) {
+        args = {
+            plugin: args[0],
+            run: args[1],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        plugin: args.plugin,
+        run: args.run,
+    }
+
+    return files.definition.url
+            .replace('{plugin}', parsedArgs.plugin.toString())
+            .replace('{run}', parsedArgs.run.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Plugins\Http\Controllers\ReceiveFolderFilesController::__invoke
+* @route '/plugins/{plugin}/checks/{run}/files'
+*/
+files.post = (args: { plugin: string | number, run: string | number } | [plugin: string | number, run: string | number ], options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: files.url(args, options),
+    method: 'post',
+})
+
+/**
 * @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/plugins/{plugin}/checks/{run}'
 */
@@ -155,6 +203,7 @@ show.head = (args: { plugin: string | number, run: string | number } | [plugin: 
 const checks = {
     store: Object.assign(store, store),
     retry: Object.assign(retry, retry),
+    files: Object.assign(files, files),
     show: Object.assign(show, show),
 }
 

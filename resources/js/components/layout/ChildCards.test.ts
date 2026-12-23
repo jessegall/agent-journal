@@ -9,10 +9,12 @@ type Read = { only: string[]; onHttpException: () => unknown };
 
 const reload = vi.fn((_read: Read) => undefined);
 const replaceProp = vi.fn();
+const post = vi.fn((_href: string, _values: object, given: { onSuccess: () => void }) => given.onSuccess());
+const visit = vi.fn();
 
 vi.mock("@inertiajs/vue3", () => ({
-    usePage: () => ({ props: { shell }, url: "/pages/1" }),
-    router: { on: () => () => undefined, reload, replaceProp },
+    usePage: () => ({ props: { shell, cardContents: { guests: {} } }, url: "/pages/1" }),
+    router: { on: () => () => undefined, reload, replaceProp, post, visit },
     http: { onRequest: () => () => undefined },
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
 }));
@@ -32,6 +34,8 @@ function cardOf(key: string, given: Partial<ChildCardData> = {}): ChildCardData 
         component: { owner: null, path: "" },
         staysOnPhone: true,
         opensWithPage: false,
+        place: "button",
+        placeHref: `/cards/${key}/place`,
         ...given,
     };
 }
@@ -47,6 +51,9 @@ function draw(cards: ChildCardData[], badges: Record<string, ChildCardBadgeData>
 beforeEach(() => {
     reload.mockClear();
     replaceProp.mockClear();
+    post.mockClear();
+    visit.mockClear();
+    sessionStorage.clear();
 });
 
 afterEach(() => (document.body.innerHTML = ""));
@@ -109,4 +116,37 @@ it("says that a card could not be read, and reads it again when asked", async ()
     again?.click();
 
     expect(reload).toHaveBeenCalledTimes(2);
+});
+
+it("becomes a window that stays, once Undock moved it there", async () => {
+    const shown = draw([cardOf("guests")], { guests: badgeOf() });
+
+    await shown.get("[data-child-card-button]").trigger("click");
+    document.querySelector<HTMLElement>("[data-card-move='window']")?.click();
+    await shown.setProps({ cards: [cardOf("guests", { place: "window" })] });
+
+    expect(post.mock.lastCall?.slice(0, 2)).toEqual(["/cards/guests/place", { place: "window" }]);
+    expect(document.querySelector("[data-child-card-window]")).not.toBeNull();
+
+    document.querySelector<HTMLElement>("[data-child-card-close]")?.click();
+    await nextTick();
+
+    expect(document.querySelector("[data-child-card-window]")).toBeNull();
+});
+
+it("opens as a tab once Move to tabs moved it there, and its button closes the panel again", async () => {
+    const shown = draw([cardOf("guests")], { guests: badgeOf() });
+
+    await shown.get("[data-child-card-button]").trigger("click");
+    document.querySelector<HTMLElement>("[data-card-move='tabs']")?.click();
+
+    expect(visit).toHaveBeenLastCalledWith("/pages/1/guests");
+
+    await shown.setProps({ cards: [cardOf("guests", { place: "tabs" })], openTab: "guests" });
+
+    expect(document.querySelector("[data-child-card-content]")).toBeNull();
+
+    await shown.get("[data-child-card-button]").trigger("click");
+
+    expect(visit).toHaveBeenLastCalledWith("/pages/1");
 });

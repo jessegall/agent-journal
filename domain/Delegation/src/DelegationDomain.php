@@ -17,6 +17,7 @@ use Domain\Delegation\Marks\StartedSubagentMark;
 use Domain\Delegation\Mcp\Tools\DispatchAgentTool;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
+use Domain\Toolkits\ToolkitsDomain;
 use Override;
 
 /**
@@ -45,7 +46,13 @@ final readonly class DelegationDomain implements Domain
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [AgentsDomain::class, InboxesDomain::class, ProfilesDomain::class, ProjectsDomain::class],
+            required: [
+                AgentsDomain::class,
+                InboxesDomain::class,
+                ProfilesDomain::class,
+                ProjectsDomain::class,
+                ToolkitsDomain::class,
+            ],
             optional: [ChatDomain::class],
         );
     }

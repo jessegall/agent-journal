@@ -5,8 +5,11 @@ declare(strict_types=1);
 namespace App\Engine\SystemLog\Models;
 
 use App\Engine\Domains\Concerns\MatchesWords;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\SystemLog\Data\LoggedExceptionData;
 use App\Engine\SystemLog\Data\RecordSystemLogEntryData;
 use App\Engine\SystemLog\Enums\LogSeverity;
@@ -32,7 +35,6 @@ use Override;
  * @property Carbon $last_logged_at
  * @property Carbon $created_at
  *
- * @method static \App\Engine\Domains\ModelQuery<static> beyondNewest(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -46,9 +48,20 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('system_log_entries')]
-final class SystemLogEntry extends RootModel
+#[KeepsNewest(self::KEPT)]
+final class SystemLogEntry extends RootModel implements Prunable
 {
     use MatchesWords;
+
+    /**
+     * The key of the setting that holds how many log entries are kept.
+     */
+    public const string KEPT = 'engine.system_log_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 1000;
 
     /**
      * The column a search looks in.
@@ -103,17 +116,18 @@ final class SystemLogEntry extends RootModel
         return $entry;
     }
 
-    // ----------[ Mutations ]----------
+    // ----------[ Getters ]----------
 
     /**
-     * Deletes every entry but the newest ones, as many as the limit.
+     * Every entry.
+     *
+     * @return ModelQuery<self>
      */
-    public static function deleteBeyondNewest(int $limit): void
+    #[Override]
+    public function prunable(): ModelQuery
     {
-        self::query()->beyondNewest($limit)->delete();
+        return self::query()->newestFirst();
     }
-
-    // ----------[ Getters ]----------
 
     /**
      * {@inheritDoc}
@@ -125,18 +139,6 @@ final class SystemLogEntry extends RootModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * The entries that are not among the newest ones, as many as the limit.
-     *
-     * @param  Builder<self>  $query
-     * @param  int  $limit
-     */
-    #[Scope]
-    protected function beyondNewest(Builder $query, int $limit): void
-    {
-        $query->whereNotIn('id', self::query()->newestFirst()->limit($limit)->select('id'));
-    }
 
     /**
      * The entries, the one logged last first.

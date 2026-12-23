@@ -6,8 +6,11 @@ namespace Domain\Core\Agents\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use Domain\Core\Agents\Data\DeliveryVersionData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
@@ -25,6 +28,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -60,10 +64,21 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('turn_deliveries')]
-final class TurnDelivery extends RootModel
+#[KeepsNewest(self::KEPT)]
+final class TurnDelivery extends RootModel implements Prunable
 {
     use BelongsToOneActor;
     use TurnDeliveryRelationApi;
+
+    /**
+     * The key of the setting that holds how many deliveries of messages are kept.
+     */
+    public const string KEPT = 'agents.deliveries_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 1000;
 
     /**
      * @var array<string, int>
@@ -207,6 +222,17 @@ final class TurnDelivery extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The deliveries a driver took, but the newest of each agent in each inbox: that one says the agent has read there.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::query()->accepted()->replaced()->newestFirst();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -232,6 +258,34 @@ final class TurnDelivery extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the deliveries to those before the last one the driver took for the same agent in the same inbox.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function replaced(Builder $query): void
+    {
+        $query->whereExists(
+            static fn (Query\Builder $later) => $later->from('turn_deliveries as later')
+                ->whereColumn('later.actor_id', 'turn_deliveries.actor_id')
+                ->whereColumn('later.inbox_id', 'turn_deliveries.inbox_id')
+                ->where('later.status', TurnDeliveryStatus::Accepted)
+                ->whereColumn('later.id', '>', 'turn_deliveries.id'),
+        );
+    }
+
+    /**
+     * Orders the deliveries newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
+    }
 
     /**
      * Limits the deliveries to the one of the batch.

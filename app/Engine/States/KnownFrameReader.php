@@ -38,13 +38,18 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     }
 
     /**
-     * The actor's known frames, bottom first, with how many frames came from each, read in one query.
+     * The actor's known frames, with how many frames came from each and the depth above the top one, read in one query.
      */
     public function stackOf(Actor $actor): KnownStack
     {
         $frames = ActorFrame::query()->forActor($actor->actorId())->topFirst()->get()->reverse()->values();
 
-        return new KnownStack($this->knownAmong($frames->all()), self::childCountsAmong($frames->all()));
+        $top = Option::fromValue($frames->last())->map(static fn (ActorFrame $frame): int => $frame->depth);
+
+        $known = $this->knownAmong($frames->all());
+        $childCounts = self::childCountsAmong($frames->all());
+
+        return new KnownStack($known, $childCounts, FramePosition::above($top));
     }
 
     /**
@@ -57,16 +62,6 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     public function childCountsOf(Actor $actor): array
     {
         return self::childCountsAmong(ActorFrame::query()->forActor($actor->actorId())->get()->all());
-    }
-
-    /**
-     * The depth above the top frame of the actor's stack, whichever domain it came from; 0 for an empty stack.
-     */
-    public function positionOnTop(Actor $actor): FramePosition
-    {
-        $top = ActorFrame::query()->forActor($actor->actorId())->max('depth');
-
-        return FramePosition::above(Option::fromValue($top)->filter(is_int(...)));
     }
 
     /**

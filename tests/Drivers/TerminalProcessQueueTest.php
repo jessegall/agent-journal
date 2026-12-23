@@ -107,6 +107,15 @@ final class TerminalProcessQueueTest extends EngineTestCase
         $this->assertSame(now()->getTimestamp(), $queue->lastPrintedAt('process-1')->get());
     }
 
+    public function test_the_output_comes_without_the_codes_of_its_colours(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+
+        $queue->keepOutput('process-1', "\e[37;41mERRORS!\e[0m\n\e[32mdone\e[0m");
+
+        $this->assertSame("ERRORS!\ndone", $queue->outputOf('process-1')->get());
+    }
+
     /**
      * The processes the work starts.
      *

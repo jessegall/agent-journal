@@ -123,6 +123,20 @@ final class RecordDriverImageTest extends EngineTestCase
         $this->assertSame(0, $released->countUses());
     }
 
+    public function test_a_hold_that_ran_out_is_deleted_with_the_next_hold(): void
+    {
+        $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
+        $this->record(ImageOperation::Publish, 'journal-image-1', 'owner-1');
+        $this->record(ImageOperation::Hold, 'journal-image-1', 'owner-1', useKey: 'run-1');
+
+        $this->travel(2)->hours();
+
+        $this->record(ImageOperation::Hold, 'journal-image-1', 'owner-1', useKey: 'run-2');
+        $image = $this->record(ImageOperation::Hold, 'journal-image-1', 'owner-1', useKey: 'run-3');
+
+        $this->assertSame(['run-2', 'run-3'], $image->uses()->orderBy('id')->pluck('reservation_key')->all());
+    }
+
     public function test_a_removed_image_is_stamped(): void
     {
         $this->record(ImageOperation::Reserve, 'journal-image-1', 'owner-1');
