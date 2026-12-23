@@ -72,33 +72,41 @@ final readonly class MarkToolUse
             return;
         }
 
-        if (! $call->isToolRequest()) {
+        $isRefused = $call->decision->is(HookDecision::Deny);
+        $getsLine = $call->isToolRequest() && ($isRefused || $this->isShownAtRequest($call, $toolName));
+
+        // Most calls get no line, so the chat is read only for one that does.
+        if (! $getsLine) {
             return;
         }
 
         $inboxId = InboxSubject::inboxIdOf($call->subject);
 
         foreach ($inboxId->flatMap($this->inboxes->findById(...)) as $inbox) {
-            if ($call->decision->is(HookDecision::Deny)) {
+            if ($isRefused) {
                 $this->markRefusal($inbox->id, $call, $toolName);
-            } elseif ($call->loadedSkill->isEmpty() && ! $call->isSubagentRequest && $this->isShownAtRequest(
-                $call,
-                $toolName,
-            )) {
+            } else {
                 $this->markRequest($inbox->id, $call, $toolName);
             }
         }
     }
 
     /**
-     * Whether the tool's line shows at its request: a call that is no shell call, of a tool whose action is a request,
-     * or of a tool the journal does not know, which shows as a plain request.
+     * Whether the tool's line shows at its request: a call that runs no shell line, loads no skill and starts no
+     * subagent, of a tool whose action is a request, or of a tool the journal does not know, which shows as a plain
+     * request.
      */
     private function isShownAtRequest(HookCalled $call, string $toolName): bool
     {
+        $showsElsewhere = $call->shell->isDefined() || $call->loadedSkill->isDefined() || $call->isSubagentRequest;
+
+        if ($showsElsewhere) {
+            return false;
+        }
+
         $step = $this->toolMarks->markOf($toolName)->map(self::stepOf(...))->getOrElse(MarkStep::Request);
 
-        return $call->shell->isEmpty() && $step->is(MarkStep::Request);
+        return $step->is(MarkStep::Request);
     }
 
     /**

@@ -49,7 +49,7 @@ final readonly class ScriptTriggerRunner
     ) {}
 
     /**
-     * Whether a block of a saved script waits for the hook or the event, so the state does nothing for one none waits for.
+     * Whether a block of a saved script waits for the hook, the event or the command.
      */
     public function isWaitedFor(string|HookType $source): bool
     {
@@ -66,7 +66,7 @@ final readonly class ScriptTriggerRunner
 
     /**
      * Runs the blocks of the saved scripts that wait for the source, for this actor when it is in the block's scope; a
-     * script that does not wait for it reads nothing.
+     * source no block waits for reads nothing, not even the actor.
      *
      * @param  string  $actorId
      * @param  string|HookType  $source
@@ -80,6 +80,10 @@ final readonly class ScriptTriggerRunner
         object $occurrence,
         ScriptDeliveryData $delivery,
     ): Generator {
+        if (! $this->isWaitedFor($source)) {
+            return;
+        }
+
         if ($occurrence instanceof BusMessage) {
             $this->chain->followChain($this->sources->chainOf($occurrence));
         }
@@ -90,6 +94,24 @@ final readonly class ScriptTriggerRunner
             return;
         }
 
+        yield from $this->runAndStore($actorId, $source, $occurrence, $delivery);
+    }
+
+    /**
+     * Runs the blocks that wait for the source, then writes what they changed in their stores in one step.
+     *
+     * @param  string  $actorId
+     * @param  string|HookType  $source
+     * @param  object  $occurrence
+     * @param  ScriptDeliveryData  $delivery
+     * @return Generator<mixed, mixed>
+     */
+    private function runAndStore(
+        string $actorId,
+        string|HookType $source,
+        object $occurrence,
+        ScriptDeliveryData $delivery,
+    ): Generator {
         $changes = new StoreChangeRecorder();
 
         yield from $this->runBlocks($actorId, $source, $occurrence, $delivery, $changes);

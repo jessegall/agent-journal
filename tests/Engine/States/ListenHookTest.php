@@ -16,10 +16,13 @@ use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Engine\TestDomainTestCase;
 use Tests\Support\Attributes\CommandTest;
+use Tests\Support\CountsDatabaseQueries;
 
 #[CommandTest(ListenHookCommand::class)]
 final class ListenHookTest extends TestDomainTestCase
 {
+    use CountsDatabaseQueries;
+
     public function test_the_first_hook_of_an_actor_puts_its_root_state_on_its_stack(): void
     {
         $actorId = $this->actor()->actorId();
@@ -43,6 +46,20 @@ final class ListenHookTest extends TestDomainTestCase
 
         $this->assertSame(HookDecision::Deny, $response->decision);
         $this->assertSame(BoxValidationState::refusalOf('Rm'), $response->reason->get());
+    }
+
+    public function test_a_hook_no_state_yields_anything_for_reads_the_stack_once(): void
+    {
+        $actorId = $this->actor()->actorId();
+
+        $this->listen($actorId, 'SessionStart');
+        $this->dispatch(new StockBoxCommand('First'));
+        $this->dispatch(new StockBoxCommand('Second'));
+
+        $queries = $this->queriesOn('actor_frames', fn (): HookResponse => $this->listen($actorId, 'SubagentStop'));
+
+        $this->assertCount(1, $queries);
+        $this->assertStringStartsWith('select', $queries[0]);
     }
 
     public function test_a_hook_the_journal_does_not_know_gets_a_neutral_response(): void

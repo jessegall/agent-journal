@@ -138,6 +138,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInRuns(list<string> $runIds)
  * @method static \App\Engine\Domains\ModelQuery<static> startedBy(Agent $parent)
+ * @method static \App\Engine\Domains\ModelQuery<static> subagents()
  * @method static \App\Engine\Domains\ModelQuery<static> underSubject(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> undismissed()
  * @method static \App\Engine\Domains\ModelQuery<static> withNativeKey(string $nativeKey)
@@ -1024,6 +1025,17 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     protected function main(Builder $query): void
     {
         $query->whereNull('parent_id');
+    }
+
+    /**
+     * Limits the query to the agents another agent started.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function subagents(Builder $query): void
+    {
+        $query->whereNotNull('parent_id');
     }
 
     /**
