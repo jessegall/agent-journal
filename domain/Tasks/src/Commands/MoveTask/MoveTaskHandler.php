@@ -10,6 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Tasks\Data\MoveTaskData;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Jobs\NotifyTaskChange;
+use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskProjects;
@@ -27,7 +28,7 @@ final readonly class MoveTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  MoveTaskData  $data
-     * @return Generator<int, NotifyTaskChange, mixed, Task>
+     * @return Generator<int, NotifyTaskChange|WithdrawTaskNotice, mixed, Task>
      */
     public function handle(MoveTaskCommand $command, Task $task, Actor $actor, MoveTaskData $data): Generator
     {
@@ -35,7 +36,11 @@ final readonly class MoveTaskHandler extends CommandHandler
 
         $wasInHand = $task->status->isWorkedOn();
 
-        $task->moveTo($this->projects->named($data->project));
+        $projectId = $this->projects->named($data->project);
+
+        if ($task->moveTo($projectId)) {
+            yield from WithdrawTaskNotice::whenStarted($task);
+        }
 
         if (! $wasInHand || $task->status->isWorkedOn()) {
             return $task;

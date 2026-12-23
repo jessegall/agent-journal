@@ -44,11 +44,6 @@ use Domain\Tasks\Commands\ReturnTasks\ReturnTasksCommand;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Commands\UndoTaskProjects\UndoTaskProjectsCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
-use Domain\Tasks\Events\TaskDeleted;
-use Domain\Tasks\Events\TaskEnded;
-use Domain\Tasks\Events\TaskHolderChanged;
-use Domain\Tasks\Events\TaskLogCreated;
-use Domain\Tasks\Events\TaskUpdated;
 use Domain\Tasks\Http\ChatTaskSource;
 use Domain\Tasks\Http\Extensions\ProjectTasksPart;
 use Domain\Tasks\Http\Extensions\TaskPlaceReaderExtension;
@@ -69,8 +64,6 @@ use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedSubagent;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
-use Domain\Tasks\Listeners\TellWorkerOfComments;
-use Domain\Tasks\Listeners\WithdrawTaskNotice;
 use Domain\Tasks\Marks\CreatedTaskMark;
 use Domain\Tasks\Mcp\Tools\AssignTaskTool;
 use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
@@ -210,11 +203,6 @@ final readonly class TasksDomain implements Domain
             InboxDeleted::class => [ReturnTasksOfEndedWork::class],
             InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class],
             ProjectFolderLinked::class => [JoinTasksOfLinkedProject::class],
-            TaskDeleted::class => [WithdrawTaskNotice::class],
-            TaskEnded::class => [WithdrawTaskNotice::class],
-            TaskHolderChanged::class => [WithdrawTaskNotice::class, TellWorkerOfComments::class],
-            TaskLogCreated::class => [TellWorkerOfComments::class],
-            TaskUpdated::class => [WithdrawTaskNotice::class],
             ActorLeft::class => [ReleaseTasksOfDeletedHolder::class],
         ];
     }
