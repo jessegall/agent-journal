@@ -14,13 +14,15 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Data\AgentStartsData;
+use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Dto\SubagentStanding;
+use Domain\Core\Agents\Dto\TurnDeliveryAddress;
+use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Support\Collection;
@@ -39,13 +41,21 @@ interface AgentsApi extends ResourceApi
     public function statusIn(string $actorId, string $inboxId): AgentStatus;
 
     /**
-     * The agents that get ready for the first time in the inbox or could not start, as a page shows them; none when there
-     * is nothing to show.
+     * The starts that fit the selection, in the order they started.
+     *
+     * @param  AgentStartFilters  $filters
+     * @return list<AgentStartResource>
+     */
+    public function findAgentStarts(AgentStartFilters $filters): array;
+
+    /**
+     * The latest waiting delivery per actor in the inbox. Actors with nothing waiting are omitted.
      *
      * @param  string  $inboxId
-     * @return Option<AgentStartsData>
+     * @param  list<string>  $actorIds
+     * @return Collection<string, TurnDeliveryAddress>
      */
-    public function startsIn(string $inboxId): Option;
+    public function findWaitingTurnDeliveries(string $inboxId, array $actorIds): Collection;
 
     /**
      * The accounts of the provider the actor may start an agent on, the newest first: for an agent its own account and

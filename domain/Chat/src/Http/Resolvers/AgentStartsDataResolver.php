@@ -4,11 +4,32 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Drivers\Enums\StartStep;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\AgentStartFilters;
+use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
+use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Data\AddAccountDialogData;
+use Domain\Core\Agents\Data\AgentStartData;
+use Domain\Core\Agents\Data\AgentStartFailureData;
 use Domain\Core\Agents\Data\AgentStartsData;
+use Domain\Core\Agents\Data\AgentStartStepData;
+use Domain\Core\Agents\Data\StartFailureData;
+use Domain\Core\Agents\Data\StartProgressData;
+use Domain\Core\Agents\Dto\TurnDeliveryAddress;
+use Domain\Core\Agents\Enums\AgentStartStatus;
+use Domain\Core\Agents\Enums\StartCause;
+use Domain\Core\Agents\Enums\StartStepStatus;
+use Domain\Core\Agents\Resources\AgentStartResource;
+use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -18,7 +39,11 @@ use Override;
  */
 final readonly class AgentStartsDataResolver implements PageResolver
 {
-    public function __construct(private ChatRequest $request, private AgentsApi $agents) {}
+    public function __construct(
+        private ChatRequest $request,
+        private AgentsApi $agents,
+        private DriverRegistry $drivers,
+    ) {}
 
     /**
      * @return Option<AgentStartsData>
@@ -26,6 +51,173 @@ final readonly class AgentStartsDataResolver implements PageResolver
     #[Override]
     public function resolve(): Option
     {
-        return $this->agents->startsIn($this->request->recordId());
+        $inboxId = $this->request->recordId();
+        $filters = AgentStartFilters::inInbox($inboxId)
+            ->exceptCauseUnlessStatus(StartCause::Again, AgentStartStatus::Failed)
+            ->overlappingStatuses(AgentStartStatus::Running, AgentStartStatus::Failed);
+        $starts = new Collection($this->agents->findAgentStarts($filters));
+
+        if ($starts->isEmpty()) {
+            return new None();
+        }
+
+        $actors = $starts->pluck('actorId')->all();
+        $agentFilters = AgentFilters::forActors($actors);
+        $agents = $this->agents->findMany($agentFilters)->keyBy('actorId');
+        $known = $starts->filter(static fn (AgentStartResource $start): bool => $agents->has($start->actorId));
+
+        if ($known->isEmpty()) {
+            return new None();
+        }
+
+        $failed = $known->filter(static fn (AgentStartResource $start): bool => $start->failure->isDefined());
+        $waiting = $this->agents->findWaitingTurnDeliveries($inboxId, $failed->pluck('actorId')->values()->all());
+        $isAlone = $known->count() === 1;
+        $data = $known->map(fn (AgentStartResource $start): AgentStartData => $this->dataOf(
+            $start,
+            $agents[$start->actorId],
+            Option::fromValue($waiting->get($start->actorId)),
+            $isAlone,
+        ));
+
+        $first = $known->firstOrFail();
+        $name = $data->firstOrFail()->name;
+        $title = self::titleOf($first, $name, $known->count(), $failed->count());
+        $description = self::descriptionOf($known, $name);
+
+        return new Some(new AgentStartsData($title, $description, $data->values()->all()));
+    }
+
+    /**
+     * The start with its steps and the actions available after a failure.
+     *
+     * @param  AgentStartResource  $start
+     * @param  AgentContract  $agent
+     * @param  Option<TurnDeliveryAddress>  $waiting
+     * @param  bool  $isAlone
+     * @return AgentStartData
+     */
+    private function dataOf(
+        AgentStartResource $start,
+        AgentContract $agent,
+        Option $waiting,
+        bool $isAlone,
+    ): AgentStartData {
+        $steps = array_map(AgentStartStepData::fromProgress(?, $agent->name), $start->steps);
+        $failure = $start->failure->map(self::failureOf(?, $agent, $waiting, $isAlone));
+
+        return AgentStartData::from([
+            'id' => $start->id,
+            'name' => $agent->name,
+            'mark' => $this->drivers->markOf($agent->driver),
+            'status' => $start->status,
+            'secondsRunning' => (int) $start->createdAt->diffInSeconds(),
+            'line' => AgentStartStepData::lineOf($start->status, $start->steps),
+            'steps' => $steps,
+            'failure' => $failure,
+        ]);
+    }
+
+    /**
+     * The failure with sign-in and retry actions when they are available.
+     *
+     * @param  StartFailureData  $failure
+     * @param  AgentContract  $agent
+     * @param  Option<TurnDeliveryAddress>  $waiting
+     * @param  bool  $isAlone
+     * @return AgentStartFailureData
+     */
+    private static function failureOf(
+        StartFailureData $failure,
+        AgentContract $agent,
+        Option $waiting,
+        bool $isAlone,
+    ): AgentStartFailureData {
+        $label = $isAlone
+            ? __('agents.starts.try_again')
+            : __('agents.starts.try_again_with', ['name' => $agent->name]);
+
+        $tryAgain = $waiting->map(static fn (TurnDeliveryAddress $delivery): PageActionData => PageActionData::ofCommand(
+            $label,
+            ResumeTurnDeliveryCommand::class,
+            $delivery->id,
+            ['version' => $delivery->version],
+        ));
+
+        $signIn = Option::when(
+            $failure->isSignInNeeded,
+            static fn (): PageActionData => AddAccountDialogData::signInAgainAction($agent->accountId),
+        );
+
+        return AgentStartFailureData::from([
+            'reason' => $failure->reason,
+            'output' => $failure->output,
+            'actions' => [...$signIn, ...$tryAgain],
+        ]);
+    }
+
+    /**
+     * The heading above the starts.
+     */
+    private static function titleOf(AgentStartResource $first, string $name, int $total, int $failed): string
+    {
+        if ($total > 1) {
+            if ($failed === 0) {
+                return __('agents.starts.title.several');
+            }
+
+            return trans_choice('agents.starts.title.several_failed', $failed, ['total' => $total]);
+        }
+
+        $readsPrompt = array_any($first->steps, self::readsPrompt(...));
+        $key = match (true) {
+            $failed > 0 => 'failed',
+            $readsPrompt => 'ready',
+            default => 'preparing',
+        };
+
+        return __("agents.starts.title.{$key}", ['name' => $name]);
+    }
+
+    /**
+     * Whether the prompt is being read.
+     */
+    private static function readsPrompt(StartProgressData $progress): bool
+    {
+        return $progress->step->is(StartStep::ReadPrompt) && $progress->status->is(StartStepStatus::Running);
+    }
+
+    /**
+     * What the viewer is waiting for, or why one or more starts failed.
+     *
+     * @param  Collection<int, AgentStartResource>  $starts
+     * @param  string  $name
+     * @return Option<string>
+     */
+    private static function descriptionOf(Collection $starts, string $name): Option
+    {
+        $failures = $starts->flatMap(static fn (AgentStartResource $start): array => [...$start->failure]);
+
+        if ($starts->count() > 1 && $failures->isNotEmpty()) {
+            $reasons = $failures->pluck('reason')->unique()->values()->all();
+            $isAnyLeft = $failures->count() < $starts->count();
+
+            return new Some(implode(' ', [
+                ...$reasons,
+                ...$isAnyLeft ? [__('agents.starts.description.others_go_on')] : [],
+            ]));
+        }
+
+        $isUpdate = $starts->every(static fn (AgentStartResource $start): bool => $start->cause->is(StartCause::Update));
+
+        if ($starts->count() > 1) {
+            $key = $isUpdate ? 'agents.starts.description.several_updated' : 'agents.starts.description.several';
+
+            return new Some(__($key));
+        }
+
+        $key = $isUpdate ? 'agents.starts.description.update' : 'agents.starts.description.first';
+
+        return Option::when($failures->isEmpty(), static fn (): string => __($key, ['name' => $name]));
     }
 }

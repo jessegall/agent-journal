@@ -36,11 +36,15 @@ use Domain\Core\Agents\Data\SwitchAgentAccountData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Dto\AgentStatus;
 use Domain\Core\Agents\Dto\SubagentActivity;
+use Domain\Core\Agents\Dto\TurnDeliveryAddress;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\Models\AgentStart;
+use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Resources\AgentStartResource;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentAccountAccess;
@@ -115,9 +119,35 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function startsIn(string $inboxId): Option
+    public function findAgentStarts(AgentStartFilters $filters): array
     {
-        return $this->starts->startsIn($inboxId);
+        return $filters->recordsOf(AgentStart::query())
+            ->map(static fn (AgentStart $start): AgentStartResource => $start->asResource())
+            ->values()
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function findWaitingTurnDeliveries(string $inboxId, array $actorIds): Collection
+    {
+        if ($actorIds === []) {
+            return new Collection();
+        }
+
+        return TurnDelivery::query()
+            ->inInbox($inboxId)
+            ->whereIn('actor_id', $actorIds)
+            ->waiting()
+            ->distinct('actor_id')
+            ->orderBy('actor_id')
+            ->latest('id')
+            ->get()
+            ->mapWithKeys(static fn (TurnDelivery $delivery): array => [
+                $delivery->actor_id => new TurnDeliveryAddress($delivery->id, $delivery->version),
+            ]);
     }
 
     /**

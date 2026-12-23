@@ -7,10 +7,11 @@ namespace Domain\Projects\Tests\Exceptions;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Sessions\Jobs\PrepareProviderImage;
+use Domain\Core\Agents\AgentStartFilters;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Data\AgentStartStepData;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -126,8 +127,10 @@ final class FolderPreparingTest extends EngineTestCase
 
         $this->app->call([new ReplyToMessage($agentActor->actorId(), $inbox->id, $message->id), 'handle']);
 
-        $steps = $this->domain(AgentsApi::class)->startsIn($inbox->id)->get()->starts[0]->steps;
-        $statuses = array_map(static fn (AgentStartStepData $step): StartStepStatus => $step->status, $steps);
+        $filters = AgentStartFilters::inInbox($inbox->id);
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts($filters);
+        $this->assertCount(1, $starts);
+        $statuses = array_map(static fn (StartProgressData $step): StartStepStatus => $step->status, $starts[0]->steps);
 
         $this->assertSame(
             [StartStepStatus::Running, StartStepStatus::Running, ...array_fill(0, 3, StartStepStatus::Waiting)],
@@ -159,7 +162,10 @@ final class FolderPreparingTest extends EngineTestCase
 
         $inboxes->send($inbox->id, 'Run the tests');
 
-        $start = $this->domain(AgentsApi::class)->startsIn($inbox->id)->get()->starts[0];
+        $filters = AgentStartFilters::inInbox($inbox->id);
+        $starts = $this->domain(AgentsApi::class)->findAgentStarts($filters);
+        $this->assertCount(1, $starts);
+        $start = $starts[0];
 
         $this->assertSame(ProjectRefused::emptyRepository()->getMessage(), $start->failure->get()->reason);
         $this->assertSame([], $this->bodiesWrittenBy($inbox->id, $agentActor->actorId()));

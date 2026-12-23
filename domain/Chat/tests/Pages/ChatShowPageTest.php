@@ -34,6 +34,7 @@ use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\UsageData;
 use App\Http\Menus\PageMenu;
@@ -63,9 +64,14 @@ use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Data\StartFailureData;
+use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Dto\StartObservation;
+use Domain\Core\Agents\Enums\StartCause;
+use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -243,9 +249,46 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->startFor($agent, $chatId, StartObservation::failed($failure, [StartStep::MakeContainer]));
 
+        $older = new DeliveryObservation('earlier', ['message-1'], TurnDeliveryStatus::Waiting);
+        $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $chatId, $older));
+
+        $this->travel(1)->second();
+        $newer = new DeliveryObservation('later', ['message-2'], TurnDeliveryStatus::Waiting);
+        $delivery = $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $chatId, $newer));
+        $retryUrl = ReaderActionAddress::of(ResumeTurnDeliveryCommand::class, $delivery->id, [
+            'version' => $delivery->version,
+        ]);
+
         $this->get("/chats/{$chatId}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('agentStarts.starts.0.failure.reason', 'No room.')
+            ->where('agentStarts.starts.0.failure.actions.0.href', $retryUrl)
             ->where('agentBar.restingLabel', RestingStatus::Waiting->label()));
+    }
+
+    public function test_the_banner_keeps_finished_starts_only_if_they_overlap_an_open_start(): void
+    {
+        $viewer = $this->actor();
+        $old = $this->agentActor();
+        $open = $this->agentActor();
+        $recent = $this->agentActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $chat = $inboxes->create(label: 'Talk', members: [$viewer, $old, $open, $recent]);
+        $starting = StartObservation::running([StartStep::StartDriver], StartCause::First);
+
+        $this->startFor($old, $chat->id, $starting);
+        $this->startFor($old, $chat->id, StartObservation::finished());
+        $this->travel(2)->seconds();
+        $this->startFor($open, $chat->id, $starting);
+        $this->startFor($recent, $chat->id, $starting);
+        $this->startFor($recent, $chat->id, StartObservation::finished());
+
+        $openId = $this->startOf($open)->id;
+        $recentId = $this->startOf($recent)->id;
+
+        $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('agentStarts.starts', 2)
+            ->where('agentStarts.starts.0.id', $openId)
+            ->where('agentStarts.starts.1.id', $recentId));
     }
 
     public function test_the_bar_says_that_a_stop_was_requested(): void
