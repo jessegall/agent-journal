@@ -8,7 +8,7 @@ import StateBadge from "@components/feedback/StateBadge.vue";
 import QuietField from "@components/form/QuietField.vue";
 import SearchField from "@components/form/SearchField.vue";
 import Icon from "@components/icon/Icon.vue";
-import ItemMenuButton from "@components/list/ItemMenuButton.vue";
+import RecordHeader from "@components/reader/RecordHeader.vue";
 import { translate } from "@shared/translate";
 import type { CustomToolData, ImageShowPage, ImageToolkitData } from "@generated/types/toolkits";
 import { useImageChange } from "../../composables/imageChanges";
@@ -17,8 +17,8 @@ import CustomToolForm from "./CustomToolForm.vue";
 import ImageToolkitBlock from "./ImageToolkitBlock.vue";
 
 /**
- * An image beside its list, edited where it stands: its name, state and the profiles that use it on top, its toolkits
- * as blocks, and the catalogue beside them to drag or add from. A change saves at once and shows in a bar with Undo
+ * An image beside its list, edited where it stands under a record's header: its name, state and the profiles that use it,
+ * its toolkits as blocks, and the catalogue beside them to drag or add from. A change saves at once and shows with Undo
  * and Build; nothing builds by itself. A failed build shows why, with Edit tool for a custom tool and Retry, while
  * profiles keep its last good build. Without room beside it, Add toolkit opens the catalogue in place of the image.
  */
@@ -117,6 +117,15 @@ function editFailedTool(): void {
 
 <template>
     <div class="flex min-h-0 flex-1 flex-col @container" data-image-editor>
+        <div :class="{ 'hidden @3xl:block': isCataloguing }">
+            <RecordHeader
+                :title="image.name"
+                :meta="translate('toolkits.frontend.image_editor.kind')"
+                icon="layers"
+                :context-menu="image.contextMenu"
+                title-on-page="seen"
+            />
+        </div>
         <div class="flex min-h-0 flex-1 flex-col @3xl:flex-row">
             <section class="min-w-0 flex-1 flex-col gap-4 overflow-y-auto px-6 py-5" :class="imageClass">
                 <header class="flex flex-col gap-2">
@@ -129,7 +138,6 @@ function editFailedTool(): void {
                             />
                         </div>
                         <StateBadge :label="image.state.label" :tone="image.state.tone" />
-                        <ItemMenuButton :mark="image.contextMenu.mark" :subject="image.name" />
                     </div>
                     <p class="text-small text-text-3">{{ image.facts }}</p>
                     <p class="text-small text-text-2" data-image-used-by>

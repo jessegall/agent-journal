@@ -17,7 +17,7 @@ use Domain\Core\Agents\Enums\StartStepStatus;
 use Spatie\LaravelData\Attributes\Validation\Present;
 
 /**
- * What was seen of an agent's start: the steps that run now, or that it finished or failed.
+ * What was seen of an agent's start: that it is to come, the steps that run now, or that it finished or failed.
  */
 final class StartObservation extends JournalDto
 {
@@ -34,6 +34,14 @@ final class StartObservation extends JournalDto
         public readonly StartCause $cause = StartCause::Again,
         public readonly Option $failure = new None(),
     ) {}
+
+    /**
+     * The first start is to come: none of its steps runs yet.
+     */
+    public static function expected(): self
+    {
+        return new self(AgentStartStatus::Running, [], StartCause::First);
+    }
 
     /**
      * The start is at these steps now.
@@ -127,10 +135,14 @@ final class StartObservation extends JournalDto
     }
 
     /**
-     * Whether every step that runs now comes after the step.
+     * Whether every step that runs now comes after the step. Without one that runs, only a finished start is past it.
      */
     private function isPast(StartStep $step): bool
     {
+        if ($this->steps === []) {
+            return $this->status->is(AgentStartStatus::Finished);
+        }
+
         return array_all($this->steps, static fn (StartStep $current): bool => $current->comesAfter($step));
     }
 

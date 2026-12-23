@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Support;
 
+use App\Drivers\Claude\HookProtocol;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Enums\DriverTextType;
@@ -176,6 +177,29 @@ final class ShownTextWriterTest extends EngineTestCase
             ['text-1' => 21, 'text-2' => 12],
             $this->app->make(RunTextLog::class)->lengthsInMessagesOf($origin),
         );
+    }
+
+    /**
+     * @param  string  $tool
+     * @param  list<string>  $written
+     */
+    #[TestWith(['ToolSearch', []])]
+    #[TestWith(['Read', [self::SAMPLE_LINE]])]
+    public function test_a_line_before_a_reply_is_not_written_also_when_the_agent_first_loads_the_tool_it_replies_with(
+        string $tool,
+        array $written,
+    ): void {
+        $agent = $this->agentActor();
+        $origin = $this->runIn($agent, $this->actor());
+        $call = new HookProtocol()->callOf(['hook_event_name' => 'PreToolUse', 'tool_name' => $tool], None::create());
+
+        $this->show($origin, 1, self::SAMPLE_LINE);
+        $this->useJournalTool($agent, 'tasks_update');
+        $this->asActor($agent, fn () => $this->dispatch(new ListenHookCommand($agent->actorId(), $call)));
+        $this->replyIn($agent, $origin);
+        $this->toolRequestOf($agent);
+
+        $this->assertSame($written, $this->bodies());
     }
 
     public function test_a_line_that_waited_for_a_reply_stands_where_it_was_written_once_the_agent_works_on(): void

@@ -12,15 +12,22 @@ use App\Drivers\Codex\Model;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\DriverStartOptions;
 use App\Engine\Drivers\Enums\DriverOutputType;
+use App\Engine\Drivers\Enums\DriverTextType;
 use App\Engine\Drivers\PromptDelivery;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\TurnTextReceiver;
+use App\Engine\Sessions\Dto\RunOrigin;
+use App\Engine\Sessions\Dto\TurnTextPiece;
+use App\Engine\Sessions\TurnCollector;
 use Closure;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\File;
+use Override;
 use Tests\Drivers\CountedDelivery;
 use Tests\Drivers\EventRecorder;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Dto\RecordedLine;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
 
@@ -230,6 +237,106 @@ final class AppServerDriverTest extends EngineTestCase
         $this->assertSame(self::THREAD, $request['params']['threadId']);
         $this->assertSame('/projects/current', $request['params']['cwd']);
         $this->assertSame(Model::Luna->key(), $request['params']['model']);
+    }
+
+    public function test_a_thought_that_comes_in_one_burst_is_passed_on_whole_before_the_reply_starts(): void
+    {
+        $this->freezeTime();
+
+        $burst = [
+            ['method' => 'item/reasoning/summaryPartAdded', 'params' => ['summaryIndex' => 0]],
+            ['method' => 'item/reasoning/summaryTextDelta', 'params' => ['delta' => '**Plan']],
+            ['method' => 'item/reasoning/summaryTextDelta', 'params' => ['delta' => 'ning the count']],
+        ];
+
+        $this->assertSame("\n\n**Planning the count", $this->thoughtPassedOnFrom($burst, []));
+    }
+
+    public function test_a_thought_whose_words_come_only_with_its_end_is_passed_on_and_an_empty_one_is_not(): void
+    {
+        $this->freezeTime();
+
+        $this->assertSame("One.\n\nTwo.", $this->thoughtPassedOnFrom([], ['One.', 'Two.']));
+        $this->assertSame('', $this->thoughtPassedOnFrom([], []));
+    }
+
+    /**
+     * The words of the thought a chat gets when the recorded turn that reasons sends these messages while it does, and
+     * this summary at its end.
+     *
+     * @param  list<array<string, mixed>>  $messages
+     * @param  list<string>  $summary
+     * @return string
+     */
+    private function thoughtPassedOnFrom(array $messages, array $summary): string
+    {
+        $receiver = new class implements TurnTextReceiver
+        {
+            public string $thought = '';
+
+            #[Override]
+            public function receive(RunOrigin $origin, TurnTextPiece $piece): void
+            {
+                if ($piece->type->is(DriverTextType::Thinking)) {
+                    $this->thought .= $piece->words;
+                }
+            }
+
+            #[Override]
+            public function forget(RunOrigin $origin): void {}
+
+            #[Override]
+            public function withdraw(RunOrigin $origin): void {}
+        };
+        $collector = new TurnCollector();
+        $prompts = [
+            'Reply with exactly the word: apple',
+            'Reply with exactly the word: banana',
+            'Count slowly from 1 to 200, one number per line, with no other words.',
+        ];
+
+        $collector->openRun(new RunOrigin('run', 'actor', 'inbox:chat'), [$receiver]);
+
+        $launcher = new RecordedDriver(self::reasoningWith($messages, $summary));
+        $start = new DriverStartOptions('01JACTORAAAAAAAAAAAAAAAAAA', Model::Luna, 'fake-cwd', 'unused');
+        $run = new AppServerDriver($launcher)->start($start, $collector);
+
+        foreach ($prompts as $prompt) {
+            $run->send($prompt, PromptDelivery::unfollowed());
+        }
+
+        return $receiver->thought;
+    }
+
+    /**
+     * The recording, whose turn that reasons gets these messages while it does, and this summary at its end.
+     *
+     * @param  list<array<string, mixed>>  $messages
+     * @param  list<string>  $summary
+     * @return list<RecordedLine>
+     */
+    private static function reasoningWith(array $messages, array $summary): array
+    {
+        $lines = [];
+
+        foreach (File::lines(base_path('tests/Recordings/Drivers/codex-app-server.jsonl'))->filter() as $text) {
+            $entry = json_decode($text, true);
+            $message = json_decode($entry['line'], true);
+
+            if (data_get($message, 'method') === 'item/completed' && data_get($message, 'params.item.type') === 'reasoning') {
+                $message['params']['item']['summary'] = $summary;
+
+                foreach ([...$messages, $message] as $line) {
+                    $lines[] = RecordedLine::ofJson(json_encode([...$entry, 'line' => json_encode($line)]));
+                }
+
+                continue;
+            }
+
+            $lines[] = RecordedLine::ofJson($text);
+        }
+
+        return $lines;
     }
 
     private function recordedCodex(): RecordedDriver

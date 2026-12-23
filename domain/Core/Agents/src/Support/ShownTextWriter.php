@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Bus\AtomicCommandBatch;
-use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -39,17 +38,15 @@ final readonly class ShownTextWriter
 
     /**
      * The write of what the current run wrote before the tool the call requests and stands in no message yet. Before a tool
-     * of the journal the newest text waits, as the reply that may follow says the same.
+     * of the journal, or one that finds it, the newest text waits, as the reply that may follow says the same.
      *
      * @param  HookCall  $call
      * @return list<AtomicCommandBatch>
      */
     public function batchesBefore(HookCall $call): array
     {
-        $isWork = $call->toolType->isNot(ToolType::Journal);
-
         foreach ($this->run->origin() as $origin) {
-            $this->texts->noteTool($origin, $call->writtenTexts(), $isWork, $call->writtenAt());
+            $this->texts->noteTool($origin, $call->writtenTexts(), $call->isWork(), $call->writtenAt());
 
             return [...$this->batchOf($origin)];
         }

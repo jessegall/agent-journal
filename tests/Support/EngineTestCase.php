@@ -53,6 +53,8 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\ReloadRequest;
 use Override;
+use Tests\Support\TimeLimits\TestAlarm;
+use Throwable;
 
 /**
  * The base of every test of the engine and of a domain built on it: a fresh database of the engine's domains, actors to
@@ -106,6 +108,28 @@ abstract class EngineTestCase extends TestCase
         $app->make(Kernel::class)->bootstrap();
 
         return $app;
+    }
+
+    /**
+     * Runs the test. One that ran out of time fails as the timeout, also when the code it tests caught the timeout and
+     * the test then failed on something else.
+     *
+     * @param  string  $methodName
+     * @param  array<array-key, mixed>  $testArguments
+     * @return mixed
+     */
+    #[Override]
+    protected function invokeTestMethod(string $methodName, array $testArguments): mixed
+    {
+        try {
+            return parent::invokeTestMethod($methodName, $testArguments);
+        } catch (Throwable $failure) {
+            if (TestAlarm::hasRung()) {
+                TestAlarm::throwTimeout();
+            }
+
+            throw $failure;
+        }
     }
 
     /**

@@ -103,6 +103,11 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string TOOL_CALL_META = 'claudecode/toolUseId';
 
     /**
+     * The tool Claude finds and loads other tools with, such as those of the journal before it answers there.
+     */
+    private const string SEARCH_TOOL = 'ToolSearch';
+
+    /**
      * Claude's tools by what they do; Bash may read or write.
      */
     protected const array TOOL_TYPES = [
@@ -156,10 +161,17 @@ final readonly class HookProtocol extends JsonHookProtocol
         $ends = BackgroundNotice::endsIn(implode(PHP_EOL, array_filter($notices, is_string(...))));
         $isMoved = $this->isMovedToBackground($call);
         $stoppedId = $this->stoppedBackgroundId($call);
-
         $refusedIds = array_filter((array) ($payload[self::REFUSED_CALLS] ?? []), is_string(...));
 
-        return $call->withBackgroundWork($isMoved, $ends, $stoppedId)->withRefusedCalls(array_values($refusedIds));
+        $reported = $call
+            ->withBackgroundWork($isMoved, $ends, $stoppedId)
+            ->withRefusedCalls(array_values($refusedIds));
+
+        if ($call->toolName->select(self::SEARCH_TOOL)->isDefined()) {
+            return $reported->asToolSearch();
+        }
+
+        return $reported;
     }
 
     /**

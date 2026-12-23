@@ -128,6 +128,7 @@ final readonly class HookCall
      * @param  Option<string>  $stoppedBackgroundId  the driver's id of the background command just stopped
      * @param  Option<string>  $hookId  the journal's id for the hook request, if it has one
      * @param  Option<string>  $runId  the driver run the call came from, if known
+     * @param  bool  $isToolSearch  whether the tool only finds other tools for the driver, so nothing is done with it yet
      */
     public function __construct(
         public string $event,
@@ -145,6 +146,7 @@ final readonly class HookCall
         public Option $stoppedBackgroundId = new None(),
         public Option $hookId = new None(),
         public Option $runId = new None(),
+        public bool $isToolSearch = false,
     ) {}
 
     /**
@@ -206,6 +208,23 @@ final readonly class HookCall
     public function withRefusedCalls(array $driverCallIds): self
     {
         return clone ($this, ['refusedCallIds' => $driverCallIds]);
+    }
+
+    /**
+     * The call as one whose tool only finds other tools for the driver.
+     */
+    public function asToolSearch(): self
+    {
+        return clone ($this, ['isToolSearch' => true]);
+    }
+
+    /**
+     * Whether the agent goes on with work of its own, beside its answers in the journal: with any tool but one of the
+     * journal, or one that only finds those.
+     */
+    public function isWork(): bool
+    {
+        return $this->toolType->isNot(ToolType::Journal) && ! $this->isToolSearch;
     }
 
     /**

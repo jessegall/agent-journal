@@ -263,6 +263,7 @@ readonly acceptsNumericOptions: boolean,
 readonly tools: string[],
 readonly acceptsUnlistedOptions: boolean,
 readonly runsUnseenSource: boolean,
+readonly onlyReads: ReadOnlyProof,
 };
 export type ClassificationRuleSet = {
 readonly programs: Record<string, ProgramRuleSet>,
@@ -1820,6 +1821,7 @@ readonly nativeSubagentKey: string | null,
 readonly subject: string,
 readonly minutesWaiting: number,
 };
+export type ReadOnlyProof = 'always' | 'with_listed_options' | 'unproven';
 export type ReaderChoiceData = {
 readonly label: string,
 readonly action: PageActionData,
@@ -1879,6 +1881,10 @@ readonly count: number,
 readonly textComponent: PageComponentData,
 readonly listComponent: PageComponentData,
 readonly actionKey: string,
+};
+export type ReceivedReport = {
+readonly token: string,
+readonly report: string,
 };
 export type ReceivedSignal = {
 readonly segment: string,
@@ -1960,6 +1966,9 @@ readonly responseBody: string | null,
 export type RecordSetupProgressData = {
 readonly change: SetupRunChange,
 readonly stage: number,
+};
+export type RecordShellSegmentRunsData = {
+readonly runs: ShellSegmentRunData[],
 };
 export type RecordShellSegmentSignalData = {
 readonly signal: ShellSegmentSignal,
@@ -2207,6 +2216,7 @@ readonly program: string | null,
 readonly actions: Action[],
 readonly unresolved: UnresolvedReason[],
 readonly tools: string[],
+readonly onlyReads: ReadOnlyProof,
 };
 export type ServiceLogData = {
 readonly container: string,
@@ -2500,6 +2510,12 @@ readonly empty: string,
 readonly unavailable: string,
 readonly failed: string,
 readonly back: string,
+};
+export type ShellSegmentRunData = {
+readonly segment: string,
+readonly startedAt: number,
+readonly stoppedAt: number | null,
+readonly exitCode: number,
 };
 export type ShellSegmentSignal = 'started' | 'stopped';
 export type ShellSegmentTime = {
@@ -2891,4 +2907,5 @@ readonly takesAssignments: boolean,
 readonly leadingOperands: number,
 readonly runsEchoWithoutCommand: boolean,
 readonly subcommands: string[],
+readonly onlyReads: ReadOnlyProof,
 };

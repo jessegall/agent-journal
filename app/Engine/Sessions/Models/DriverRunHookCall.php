@@ -56,6 +56,7 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> after(int $number)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSubagent()
+ * @method static \App\Engine\Domains\ModelQuery<static> beyondReplyIn(string $subject, list<\App\Engine\Drivers\Enums\ToolType> $workTypes)
  * @method static \App\Engine\Domains\ModelQuery<static> byAnySubagent()
  * @method static \App\Engine\Domains\ModelQuery<static> bySubagents(list<string> $keys)
  * @method static \App\Engine\Domains\ModelQuery<static> dispatchingSubagents(list<string> $keys)
@@ -324,6 +325,17 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
+     * Narrows the calls to the requests and finishes of a tool of one of the types.
+     *
+     * @param  Builder<self>  $calls
+     * @param  list<ToolType>  $types
+     */
+    private static function isOfTool(Builder $calls, array $types): void
+    {
+        $calls->toolRequestsAndFinishes()->forToolTypes($types);
+    }
+
+    /**
      * Limits the turns to that of the newest call in the run of the call the query is about.
      */
     private static function newestTurnOfRun(Query\Builder $newest): void
@@ -471,6 +483,22 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     protected function forToolTypes(Builder $query, array $types): void
     {
         $query->whereIn('tool_type', $types);
+    }
+
+    /**
+     * Limits the query to the calls that are no part of an answer in the subject: a tool of one of the types, a prompt, or
+     * a message delivered elsewhere.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     * @param  list<ToolType>  $workTypes
+     */
+    #[Scope]
+    protected function beyondReplyIn(Builder $query, string $subject, array $workTypes): void
+    {
+        $query->where(static fn (Builder $call): Builder => $call->where('event', HookType::PromptSubmitted->value)
+            ->orWhere('delivery_subject', '<>', $subject)
+            ->orWhere(self::isOfTool(?, $workTypes)));
     }
 
     /**

@@ -59,6 +59,12 @@ interface RunTextLog
     public function noteReply(RunOrigin $origin, array $reported): void;
 
     /**
+     * Counts a text that reads as these closing words as written, as they only close an answer sent with a tool. One the
+     * driver shows later counts too, until the turn closes with other words.
+     */
+    public function letGo(RunOrigin $origin, string $closingWords): void;
+
+    /**
      * What stands in no message yet and stays to be written, whatever the agent does next.
      *
      * @param  RunOrigin  $origin
