@@ -139,15 +139,15 @@ final class MessagesStateTest extends EngineTestCase
         $this->seedIdleAgents(200);
 
         $agentId = $this->agent->actorId();
-        $askedForMessage = $this->stacksAskedBy(fn (): string => $this->write($this->inboxId));
+        $reachedByMessage = $this->stacksReachedBy(fn (): string => $this->write($this->inboxId));
         $messageId = $this->asActor($this->agent, fn (): string => $this->write($this->inboxId));
 
-        $askedForReaction = $this->stacksAskedBy(
+        $reachedByReaction = $this->stacksReachedBy(
             fn (): mixed => $this->inboxes()->addReaction($this->inboxId, $messageId, Reaction::ThumbsUp),
         );
 
-        $this->assertSame([$agentId], $askedForMessage);
-        $this->assertSame([$agentId], $askedForReaction);
+        $this->assertSame([$agentId], $reachedByMessage);
+        $this->assertSame([$agentId], $reachedByReaction);
     }
 
     public function test_an_agent_that_stopped_still_gets_the_message_that_starts_it_again(): void
@@ -634,7 +634,7 @@ final class MessagesStateTest extends EngineTestCase
      * @param  Closure(): mixed  $work
      * @return list<string>
      */
-    private function stacksAskedBy(Closure $work): array
+    private function stacksReachedBy(Closure $work): array
     {
         $actorIds = [];
 

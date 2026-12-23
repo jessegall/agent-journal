@@ -31,10 +31,9 @@ use Generator;
 use Override;
 
 /**
- * The answer an agent owes to one message, until the agent answers it or reacts to it, or the message or the agent's
- * place in its inbox is gone. A user's message that comes while the agent works has to be answered within a few tool
- * uses and before the agent stops: until then its tools and its stop are refused. Any other is owed until the end of the
- * turn in which the agent took the message, such as the report of a subagent that needs no answer.
+ * The answer an agent owes to one message, until it answers or reacts, or the message or its place in the inbox is gone.
+ * One to a user's message that comes while it works refuses its tools after a few uses, and its stop; any other ends
+ * with the turn in which the agent took the message.
  */
 #[State(Actor::class, 'agents.reply_to_message', uniqueBy: new Some(['inboxId', 'messageId']))]
 final class ReplyToMessageState extends ActorState implements ReplyOwingState, ToolUseCounter
@@ -306,9 +305,9 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
         }
 
         $reader = $this->actors->actorOf($this->actorId);
-        $unread = MessageFilters::inInbox($this->inboxId)->unreadBy($reader)->only($this->messageId);
+        $filters = MessageFilters::inInbox($this->inboxId)->unreadBy($reader)->only($this->messageId);
 
-        return $this->inboxes->messageHeaders($unread)->isEmpty();
+        return $this->inboxes->messageHeaders($filters)->isEmpty();
     }
 
     /**

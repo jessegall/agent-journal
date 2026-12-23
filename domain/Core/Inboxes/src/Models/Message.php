@@ -188,17 +188,15 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         $writerId = $actor->actorId();
         $repliesToMessageId = $repliesTo->map(self::idOf(...));
-        $memberActorIds = $inbox->memberActorIds();
-        $originalBody = new Some($message->body);
 
         $message->raise(new MessageCreated(
             $inbox->id,
             $message->id,
             $message->number,
             $writerId,
-            $memberActorIds,
+            $inbox->memberActorIds(),
             $repliesToMessageId,
-            $originalBody,
+            new Some($message->body),
         ));
 
         return $message;
@@ -645,17 +643,15 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Limits the messages to answers to the actor that request an answer themselves.
+     * Keeps the replies to the actor that request one back.
      *
-     * @param  Builder<self>  $message
+     * @param  Builder<self>  $replies
      * @param  Actor  $actor
      * @return Builder<self>
      */
-    private static function requestingAnswerOf(Builder $message, Actor $actor): Builder
+    private static function repliesRequestedFrom(Builder $replies, Actor $actor): Builder
     {
-        return $message
-            ->where('requests_answer', true)
-            ->whereHas('repliesToMessage', self::writtenBy(?, $actor));
+        return $replies->requestingReplyFrom($actor);
     }
 
     /**
@@ -802,7 +798,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function addressedTo(Builder $query, Actor $actor): void
     {
         $targets = self::replyTargetsOf(?, $actor);
-        $requesting = self::requestingAnswerOf(?, $actor);
+        $requesting = self::repliesRequestedFrom(?, $actor);
 
         $query->where(
             static fn (Builder $message): Builder => $message
@@ -810,6 +806,18 @@ final class Message extends ChildModel implements ApiRecordProvider
                 ->orWhereHas('repliesToMessage', $targets)
                 ->orWhere($requesting),
         );
+    }
+
+    /**
+     * Limits the messages to the replies to the actor that request one back.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function requestingReplyFrom(Builder $query, Actor $actor): void
+    {
+        $query->where('requests_answer', true)->whereHas('repliesToMessage', self::writtenBy(?, $actor));
     }
 
     /**

@@ -265,7 +265,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      * @param  Option<SubagentProgress>  $progress
      * @return void
      */
-    public function dismiss(Option $progress): void
+    public function dismiss(Option $progress = new None()): void
     {
         if ($this->is_dismissed) {
             return;
@@ -419,7 +419,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     public function delete(): bool
     {
         $parentActorId = $this->findParent()->map(static fn (Agent $parent): string => $parent->actor_id);
-        $childActorIds = $this->children()->pluck('actor_id')->values()->all();
+        $childActorIds = $this->allChildren()->pluck('actor_id')->values()->all();
 
         $deleted = (bool) parent::delete();
 
@@ -778,7 +778,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
      *
      * @param  Option<SubagentProgress>  $progress
      */
-    private static function assertWorkIsOver(Option $progress): void
+    private static function assertWorkIsOver(Option $progress = new None()): void
     {
         if ($progress->filter(static fn (SubagentProgress $value): bool => $value->status->isOver())->isEmpty()) {
             throw AgentRefused::cannotDismiss();
