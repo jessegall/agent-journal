@@ -45,7 +45,6 @@ use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Support\AgentStartsReader;
-use Domain\Core\Agents\Support\MainAgentReader;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
@@ -80,7 +79,6 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private Dispatcher $jobs,
         private AgentStartsReader $starts,
         private SubagentMessageReader $subagentMessages,
-        private MainAgentReader $mainAgents,
     ) {}
 
     // ----------[ Agents ]----------

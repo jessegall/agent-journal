@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use LogicException;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -62,6 +63,18 @@ final class EngineServiceProviderTest extends EngineTestCase
         $event->run($this->app);
 
         Queue::assertPushed(ReadFolderAccess::class);
+    }
+
+    #[TestWith(['delete-old-hook-receipts'])]
+    #[TestWith(['delete-old-usage-receipts'])]
+    #[TestWith(['delete-old-disposable-attempts'])]
+    public function test_the_scheduler_can_run_the_clean_up_of_what_the_engine_no_longer_needs(string $name): void
+    {
+        $event = $this->scheduledEventNamed($name);
+
+        $event->run($this->app);
+
+        $this->assertSame(0, $event->exitCode);
     }
 
     /**

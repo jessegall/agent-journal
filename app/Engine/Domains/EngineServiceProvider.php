@@ -334,9 +334,9 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
-        $schedule->call([HookReceiptLog::class, 'deleteOld'])->hourly()->name('delete-old-hook-receipts');
-        $schedule->call([UsageReceiptLog::class, 'deleteOld'])->daily()->name('delete-old-usage-receipts');
-        $schedule->call([DisposableAttemptLog::class, 'deleteOld'])->daily()->name('delete-old-disposable-attempts');
+        $schedule->call(HookReceiptLog::class.'@deleteOld')->hourly()->name('delete-old-hook-receipts');
+        $schedule->call(UsageReceiptLog::class.'@deleteOld')->daily()->name('delete-old-usage-receipts');
+        $schedule->call(DisposableAttemptLog::class.'@deleteOld')->daily()->name('delete-old-disposable-attempts');
         $schedule->call(DisposableUsageRecorder::class)
             ->everyFiveMinutes()
             ->name('count-disposable-usage')
