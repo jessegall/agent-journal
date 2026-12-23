@@ -25,6 +25,8 @@ export const texts = {
     "chat.frontend.agent_menu.context_and_usage": "Context and usage",
     "chat.frontend.agent_menu.effort": "Effort",
     "chat.frontend.agent_menu.find": "Find a model",
+    "chat.frontend.agent_menu.image": "Image",
+    "chat.frontend.agent_menu.image_of_profile": "From the profile",
     "chat.frontend.agent_menu.label": "Agent",
     "chat.frontend.agent_menu.no_account": "No account",
     "chat.frontend.agent_menu.no_profile": "No profile",

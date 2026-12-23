@@ -10,6 +10,9 @@ return [
     'actions.create' => 'New toolkit',
     'actions.edit' => 'Edit',
     'actions.new_tool' => 'New tool',
+    'actions.remove' => 'Remove',
+    'actions.remove_question' => 'Remove :name?',
+    'actions.removed' => 'Toolkit removed',
 
     // ----------[ And ]----------
 
@@ -192,6 +195,8 @@ return [
 
     'images_page.added' => '+ :name',
     'images_page.built' => 'Built :when',
+    'images_page.delete_question' => 'Delete :name?',
+    'images_page.deleted' => 'Image deleted',
     'images_page.empty_text' => 'An image is a set of toolkits agents start on. Make one with New image.',
     'images_page.empty_title' => 'No images yet',
     'images_page.from_archive' => 'From a release archive',
@@ -203,6 +208,7 @@ return [
     'images_page.not_built' => 'Not built',
     'images_page.removed' => '− :name',
     'images_page.tab_line' => 'Images of toolkits that profiles pick',
+    'images_page.way_line' => 'Combine toolkits for a profile',
 
     // ----------[ Landing ]----------
 
@@ -235,6 +241,8 @@ return [
     'mcp.tools.images_create.description' => 'Makes an image of toolkits that a profile can pick. It is built only when you build it.',
     'mcp.tools.images_create.name' => 'What a user calls it, such as Web tools.',
     'mcp.tools.images_create.toolkits' => 'The toolkits in it, each by its key from toolkits_index.',
+    'mcp.tools.images_delete.description' => 'Deletes an image. It is refused while a profile picks it; agents that run on it go on.',
+    'mcp.tools.images_delete.image' => 'The id of the image, as toolkit_images_index gives it.',
     'mcp.tools.images_index.description' => 'Lists the images agents start on, with their toolkits, the profiles that use them and why a build failed.',
     'mcp.tools.images_update.description' => 'Renames an image or changes its toolkits. Agents keep its last good build until you build it again.',
     'mcp.tools.images_update.image' => 'The id of the image, as toolkit_images_index gives it.',
@@ -291,6 +299,8 @@ return [
     'refused.definition_keys' => 'This definition holds keys its type does not have, or misses some.',
     'refused.empty_image' => 'Add a toolkit before you build this image.',
     'refused.exports' => 'Give every program of the tool a new name, and only those.',
+    'refused.image_in_use' => '{1} The profile :names starts on this image. Pick another image there first.|[2,*] The profiles :names start on this image. Pick another image there first.',
+    'refused.image_not_built' => 'The image :name has no good build yet. Build it with toolkit_images_build, or choose another image.',
     'refused.in_use' => '{1} :names still uses this entry. Remove it there first.|[2,*] :count kits and tools still use this entry, such as :names. Remove it there first.',
     'refused.key_taken' => 'The key :key is taken. Choose another key.',
     'refused.missing' => ':path is not in the catalogue. Pick a version that exists.',

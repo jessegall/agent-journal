@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Attributes\Publishes;
+use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
@@ -101,7 +102,7 @@ use Override;
         PluginUpdatePage::class,
         PluginRunPage::class,
     ],
-    extensions: [PluginSkillSource::class, RecoverPluginCheckRuns::class],
+    extensions: [PluginCheckRun::class, PluginSkillSource::class, RecoverPluginCheckRuns::class],
     states: [PluginRootState::class, PluginCheckState::class],
     tools: [
         IndexPluginsTool::class,
@@ -159,7 +160,15 @@ final readonly class PluginsDomain implements Domain
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            SettingDeclaration::number(
+                PluginCheckRun::KEPT,
+                __('plugins.settings.check_runs_kept.label'),
+                __('plugins.settings.check_runs_kept.description'),
+                PluginCheckRun::KEPT_DEFAULT,
+                __('plugins.settings.check_runs_kept.unit'),
+            ),
+        ];
     }
 
     #[Override]

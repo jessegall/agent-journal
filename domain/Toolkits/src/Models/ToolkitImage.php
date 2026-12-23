@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -12,21 +13,27 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
+use App\Http\Data\RecordActionsData;
+use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Toolkits\Data\CreateToolkitImageData;
+use Domain\Toolkits\Data\ToolkitImageActionsData;
 use Domain\Toolkits\Data\ToolkitManifestData;
 use Domain\Toolkits\Data\UpdateToolkitImageData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
 use Domain\Toolkits\Events\ToolkitImageCreated;
+use Domain\Toolkits\Events\ToolkitImageDeleted;
 use Domain\Toolkits\Events\ToolkitImageEvent;
 use Domain\Toolkits\Events\ToolkitImageUpdated;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Models\Concerns\Api\ToolkitImageRelationApi;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -66,8 +73,10 @@ use Override;
  */
 #[Table('toolkit_images')]
 #[ReloadSignal(ToolkitImageEvent::class, ToolkitBuildEvent::class)]
-final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedRecord
+final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord
 {
+    use ToolkitImageRelationApi;
+
     /**
      * @var array<string, int|string>
      */
@@ -207,6 +216,51 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function delete(): bool
+    {
+        $deleted = (bool) parent::delete();
+
+        $this->raise(new ToolkitImageDeleted($this->id));
+
+        return $deleted;
+    }
+
+    /**
+     * Has the agent start on the image; refused while the image has no good build.
+     *
+     * @throws ToolkitRefused
+     */
+    public function chooseFor(Actor $agent): void
+    {
+        $this->assertLive();
+
+        $this->createChoice($agent);
+    }
+
+    /**
+     * Lets the agent start on its profile's image again.
+     */
+    public function forgetChoiceOf(Actor $agent): void
+    {
+        $this->choices()->forActor($agent)->delete();
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The agents started on the image in place of their profile's.
+     *
+     * @return HasMany<ToolkitImageChoice, $this>
+     */
+    public function choices(): HasMany
+    {
+        return $this->hasMany(ToolkitImageChoice::class);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -286,6 +340,15 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
      * {@inheritDoc}
      */
     #[Override]
+    public function recordActions(): RecordActionsData
+    {
+        return ToolkitImageActionsData::from($this);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function asResource(): ToolkitImageResource
     {
         return ToolkitImageResource::from($this);
@@ -302,6 +365,18 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
     {
         if ($this->toolkits === []) {
             throw ToolkitRefused::emptyImage();
+        }
+    }
+
+    /**
+     * Refuses an image no build of which was good yet.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertLive(): void
+    {
+        if (! $this->isLive()) {
+            throw ToolkitRefused::imageNotBuilt($this->name);
         }
     }
 
@@ -374,6 +449,18 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
                 $users->orWhereJsonContains('toolkits', $key)->orWhereJsonContains('live_keys', $key);
             }
         });
+    }
+
+    /**
+     * Limits the images to the one the agent was started on in place of its profile's.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentActorId
+     */
+    #[Scope]
+    protected function chosenFor(Builder $query, string $agentActorId): void
+    {
+        $query->whereHas('choices', static fn (Builder $choices): Builder => $choices->where('actor_id', $agentActorId));
     }
 
     /**

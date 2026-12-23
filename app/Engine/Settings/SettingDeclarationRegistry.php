@@ -9,11 +9,15 @@ use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\OldActivityCleaner;
+use App\Engine\RequestLog\Models\RequestLogEntry;
+use App\Engine\Sessions\Models\DriverRunFileChange;
+use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\Enums\SettingType;
+use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
+use App\Engine\SystemLog\Models\SystemLogEntry;
 use App\Engine\Updates\UpdateFolder;
 use Illuminate\Container\Attributes\Config;
 
@@ -90,22 +94,44 @@ final class SettingDeclarationRegistry
                 SettingGroup::System,
             ),
             new SettingDeclaration(
-                OldActivityCleaner::KEPT_DAYS,
-                __('core.engine.settings.declaration_registry.engine_settings.activity_kept'),
-                __('core.engine.settings.declaration_registry.engine_settings.activity_kept_description'),
-                SettingGroup::System,
-                SettingType::Number,
-                default: OldActivityCleaner::KEPT_DAYS_DEFAULT,
-                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.days')),
-            ),
-            new SettingDeclaration(
-                OldActivityCleaner::KEPT_HOOK_CALLS,
+                DriverRunHookCall::KEPT,
                 __('core.engine.settings.declaration_registry.engine_settings.hook_calls_kept'),
                 __('core.engine.settings.declaration_registry.engine_settings.hook_calls_kept_description'),
                 SettingGroup::System,
                 SettingType::Number,
-                default: OldActivityCleaner::KEPT_HOOK_CALLS_DEFAULT,
-                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.steps')),
+                default: DriverRunHookCall::KEPT_DEFAULT,
+            ),
+            new SettingDeclaration(
+                DriverRunFileChange::KEPT,
+                __('core.engine.settings.declaration_registry.engine_settings.file_changes_kept'),
+                __('core.engine.settings.declaration_registry.engine_settings.file_changes_kept_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: DriverRunFileChange::KEPT_DEFAULT,
+            ),
+            new SettingDeclaration(
+                Process::KEPT,
+                __('core.engine.settings.declaration_registry.engine_settings.processes_kept'),
+                __('core.engine.settings.declaration_registry.engine_settings.processes_kept_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: Process::KEPT_DEFAULT,
+            ),
+            new SettingDeclaration(
+                RequestLogEntry::KEPT,
+                __('core.engine.settings.declaration_registry.engine_settings.request_log_kept'),
+                __('core.engine.settings.declaration_registry.engine_settings.request_log_kept_description'),
+                SettingGroup::RequestLog,
+                SettingType::Number,
+                default: RequestLogEntry::KEPT_DEFAULT,
+            ),
+            new SettingDeclaration(
+                SystemLogEntry::KEPT,
+                __('core.engine.settings.declaration_registry.engine_settings.system_log_kept'),
+                __('core.engine.settings.declaration_registry.engine_settings.system_log_kept_description'),
+                SettingGroup::SystemLog,
+                SettingType::Number,
+                default: SystemLogEntry::KEPT_DEFAULT,
             ),
             new SettingDeclaration(
                 ProcessQueue::LIMIT,

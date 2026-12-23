@@ -22,4 +22,12 @@ final readonly class ImageFilters extends ResourceFilters
     {
         return new self()->inOrder(static fn (ModelQuery $query): ModelQuery => $query->orderedByName());
     }
+
+    /**
+     * The images with a good build, which an agent can start on.
+     */
+    public static function live(): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->live());
+    }
 }

@@ -36,6 +36,7 @@ function chatOn(account: string, model: string, effort: string) {
         accounts: [claude, codex],
         projects: [projectOf("garden")],
         profiles: [profile],
+        images: [],
         start: { account, model, effort, profile: null, project: null },
         sendHref: "/chats",
     } as unknown as NewChatFormData);

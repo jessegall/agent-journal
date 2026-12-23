@@ -71,32 +71,38 @@ return [
         ],
 
         'search' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/search.log'),
+            'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'info'),
-            'max_files' => env('LOG_DAILY_DAYS', 14),
+            'handler' => SizedLogFileHandler::class,
+            'handler_with' => [
+                'path' => storage_path('logs/search.log'),
+                'totalSizeLimit' => 10 * 1024 * 1024,
+            ],
+            'processors' => [PsrLogMessageProcessor::class],
         ],
 
-        // A file for each day; one that is full starts over.
+        // A file for each day, all together under one size.
         'daily' => [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'info'),
             'handler' => SizedLogFileHandler::class,
             'handler_with' => [
-                'filename' => storage_path('logs/laravel.log'),
-                'maxFiles' => 7,
-                'sizeLimit' => 5 * 1024 * 1024,
+                'path' => storage_path('logs/laravel.log'),
+                'totalSizeLimit' => 20 * 1024 * 1024,
             ],
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
         // Every call the journal makes to the agent Docker daemon, with how long it took.
         'docker' => [
-            'driver' => 'daily',
-            'path' => storage_path('logs/docker.log'),
+            'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'info'),
-            'max_files' => 7,
-            'replace_placeholders' => true,
+            'handler' => SizedLogFileHandler::class,
+            'handler_with' => [
+                'path' => storage_path('logs/docker.log'),
+                'totalSizeLimit' => 20 * 1024 * 1024,
+            ],
+            'processors' => [PsrLogMessageProcessor::class],
         ],
 
         'slack' => [

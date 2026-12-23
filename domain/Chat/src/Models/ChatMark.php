@@ -9,12 +9,15 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
@@ -109,13 +112,24 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('chat_marks')]
-final class ChatMark extends RootModel
+#[KeepsNewest(self::KEPT)]
+final class ChatMark extends RootModel implements Prunable
 {
     use BelongsToOneActor;
     use ChatMarkRelationApi {
         assignReplyMessage as private __assignReplyMessage;
     }
     use HasChronologicalOrder;
+
+    /**
+     * The key of the setting that holds how many steps in chats are kept.
+     */
+    public const string KEPT = 'chat.steps_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 10_000;
 
     /**
      * {@inheritDoc}
@@ -446,6 +460,17 @@ final class ChatMark extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The steps of agents. Records, refusals and what agents wrote to each other are kept.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::query()->steps()->newestFirst();
+    }
+
+    /**
      * The search kept on the mark, if it has finished.
      *
      * @return Option<ChatSearchData>
@@ -703,6 +728,28 @@ final class ChatMark extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the marks to the steps of agents.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function steps(Builder $query): void
+    {
+        $query->whereIn('type', ChatMarkType::steps());
+    }
+
+    /**
+     * Orders the marks newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
+    }
 
     /**
      * The marks that give the record its place in a chat.

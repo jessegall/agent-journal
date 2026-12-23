@@ -293,6 +293,9 @@ return [
     'settings.reply_within.label' => 'Answer your message within',
     'settings.reply_within.unit' => 'steps',
     'settings.unit' => 'steps',
+    'settings.deliveries_kept.label' => 'Deliveries kept',
+    'settings.deliveries_kept.description' => 'The journal keeps for each message when an agent got it. Only the newest are kept; the messages always stay.',
+    'settings.deliveries_kept.unit' => 'deliveries',
 
     // ----------[ Subagent Menu ]----------
 

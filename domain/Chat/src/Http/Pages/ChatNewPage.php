@@ -43,6 +43,8 @@ use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfileFilters;
+use Domain\Toolkits\Contracts\ToolkitsApi;
+use Domain\Toolkits\ImageFilters;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Override;
@@ -65,8 +67,16 @@ final class ChatNewPage extends PageObject implements Screen
      */
     private const int PROFILE_LIMIT = 100;
 
+    /**
+     * The most images to choose from.
+     */
+    private const int IMAGE_LIMIT = 100;
+
     #[Hidden, FromContainer(ProfilesApi::class)]
     public ProfilesApi $profiles;
+
+    #[Hidden, FromContainer(ToolkitsApi::class)]
+    public ToolkitsApi $toolkits;
 
     #[Hidden, FromContainer(ProjectChoiceReader::class)]
     public ProjectChoiceReader $projectChoices;
@@ -251,6 +261,7 @@ final class ChatNewPage extends PageObject implements Screen
     private function formOf(): NewChatFormData
     {
         $profiles = $this->profiles->findMany(ProfileFilters::all()->limit(self::PROFILE_LIMIT))->values();
+        $images = $this->toolkits->findMany(ImageFilters::live()->limit(self::IMAGE_LIMIT))->values();
         $projects = $this->projectOptions();
         $accounts = Account::query()->held()->allowedFor($this->current->actor()->actorId())->newestFirst()->get();
         $localStarts = $this->projectChoices->localStarts($this->request->session());
@@ -260,6 +271,7 @@ final class ChatNewPage extends PageObject implements Screen
             ->projects($projects)
             ->accounts($accounts->values()->all())
             ->profiles($profiles->all())
+            ->images($images->all())
             ->start($this->startOf($projects, $accounts, $profiles))
             ->localStarts($localStarts)
             ->isConnecting($this->request->isConnecting())

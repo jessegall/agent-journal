@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
+use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
 use Inertia\Testing\AssertableInertia;
@@ -23,7 +24,8 @@ final class RequestLogSettingsPageTest extends EngineTestCase
         $this->get(route('settings.request-log'))->assertInertia(fn (AssertableInertia $page) => $page
             ->component('settings/Index')
             ->where('section.key', SettingGroup::RequestLog->value)
-            ->where('section.settings', [])
+            ->has('section.settings', 1)
+            ->where('section.settings.0.key', RequestLogEntry::KEPT)
             ->where('sectionComponent.path', 'pages/settings/partials/RequestLog')
             ->has('requestLog.items', 2)
             ->where('requestLog.items.0.entry.path', '/settings/domains/memory')

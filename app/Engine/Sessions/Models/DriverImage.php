@@ -202,7 +202,8 @@ final class DriverImage extends RootModel
     }
 
     /**
-     * Holds the published image for the use until the change's time, renewing a hold the use had.
+     * Holds the published image for the use until the change's time, renewing a hold the use had. Holds of other uses
+     * that ran out are deleted.
      *
      * @param  ImageChange  $change
      * @return self
@@ -216,6 +217,8 @@ final class DriverImage extends RootModel
         $useKey = $change->useKey->getOrThrow(DriverImageRefused::missing($change->tag->get()));
 
         $held = $this->firstUseOfKey($useKey);
+
+        $this->uses()->whereNot('reservation_key', $useKey)->where('expires_at', '<', now())->delete();
 
         foreach ($held as $use) {
             $use->renew($change);

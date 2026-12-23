@@ -12,7 +12,7 @@ use Domain\Chat\Data\Builders\NewChatFormDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 
 /**
- * What a new chat can start with: the projects, accounts and profiles to choose from, and what is chosen at first.
+ * What a new chat can start with: the projects, accounts, profiles and images to choose from, and what is chosen at first.
  */
 #[Buildable]
 final class NewChatFormData extends JournalData
@@ -24,6 +24,7 @@ final class NewChatFormData extends JournalData
      * @param  list<ProjectChoiceData>  $projects
      * @param  list<AgentAccountChoiceData>  $accounts
      * @param  list<NewChatProfileData>  $profiles
+     * @param  list<NewChatImageData>  $images  those with a good build
      * @param  NewChatStartData  $start  what is chosen at first
      * @param  list<LocalProjectStartData>  $localStarts  the items that start a chat for a folder on the user's machine
      * @param  bool  $isConnecting  whether the page waits on the chat a local start opens from a terminal
@@ -41,6 +42,8 @@ final class NewChatFormData extends JournalData
         public readonly array $accounts,
         #[DataCollectionOf(NewChatProfileData::class)]
         public readonly array $profiles,
+        #[DataCollectionOf(NewChatImageData::class)]
+        public readonly array $images,
         public readonly NewChatStartData $start,
         #[DataCollectionOf(LocalProjectStartData::class)]
         public readonly array $localStarts,
