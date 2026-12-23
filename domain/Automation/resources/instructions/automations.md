@@ -8,3 +8,7 @@ changes. Use `automations_run` to do the work immediately within the limit. Reus
 
 To run when someone says a word or phrase in this chat, give the trigger type `said` and the `phrase`. Give the
 speaker's `actorId` when only that speaker should set it off. A run cannot set off its own rule.
+
+To send to another chat, give its inbox id under `action.input.to`. To wait for words in another chat, give its inbox
+id under `trigger.source`. The automation stays in this chat. Work beyond this chat shows Needs you until the user
+who owns the agent approves the current definition. A change to what it does, where, or how often asks again.

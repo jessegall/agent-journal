@@ -10,6 +10,7 @@ use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\Contracts\Action;
+use Domain\Automation\Contracts\ActsInPlace;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -28,7 +29,13 @@ final readonly class ActionRegistry
      */
     public function chosenBy(Actor $actor, ChosenActionData $choice): ActionData
     {
-        $this->actionOf($choice->key)->assertTakes($choice->input);
+        $action = $this->actionOf($choice->key);
+
+        if (array_key_exists('to', $choice->input) && ! $action instanceof ActsInPlace) {
+            throw AutomationRefused::unavailableReach();
+        }
+
+        $action->assertTakes($choice->input);
 
         return ActionData::chosenFor($actor->actorId(), $choice);
     }
@@ -38,9 +45,18 @@ final readonly class ActionRegistry
      */
     public function actionOf(string $key): Action
     {
+        return $this->available($key)->getOrThrow(AutomationRefused::actionUnavailable());
+    }
+
+    /**
+     * The action with the key, when its domain supplies it.
+     *
+     * @return Option<Action>
+     */
+    public function available(string $key): Option
+    {
         return Option::fromArraysValue($this->classes(), $key)
-            ->getOrThrow(AutomationRefused::actionUnavailable())
-            ->make();
+            ->map(static fn (JournalClass $class): Action => $class->make());
     }
 
     /**

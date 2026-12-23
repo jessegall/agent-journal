@@ -16,7 +16,7 @@ trait UsesAutomationTools
 {
     use SeedsAccounts;
 
-    /** @return array{Actor, string} */
+    /** @return array{Actor, string, Actor} */
     private function workingPlace(): array
     {
         $this->travelTo('2027-02-01T08:00:00Z');
@@ -25,7 +25,7 @@ trait UsesAutomationTools
         $home = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
         $this->workInRun($agent, $home->id);
 
-        return [$agent, $home->id];
+        return [$agent, $home->id, $user];
     }
 
     /** @return array<string, mixed> */

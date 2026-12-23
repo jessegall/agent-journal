@@ -21,6 +21,7 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\PlaceAccessRegistry;
 
 /**
  * Reads the runs of an automation as its history shows them to the viewer.
@@ -31,6 +32,7 @@ final readonly class AutomationHistoryReader
         private ActionRegistry $actions,
         private AutomationPolicy $policy,
         private CurrentActor $current,
+        private PlaceAccessRegistry $places,
     ) {}
 
     /**
@@ -38,11 +40,22 @@ final readonly class AutomationHistoryReader
      */
     public function historyOf(Automation $automation): AutomationHistoryData
     {
-        $canChange = $this->policy->update($this->current->actor(), $automation);
+        $viewer = $this->current->actor();
+        $reach = $automation->reach();
+        $canChange = $automation->decision->permitsWork() && $this->policy->update($viewer, $automation);
+
+        if ($reach->leavesHome()) {
+            $canChange = $canChange && $reach->isAllowedFor($viewer, $this->places);
+        }
+
         $actions = $this->actions->all();
         $rows = [];
 
         foreach ($automation->runs()->latest('id')->get() as $run) {
+            if (! $run->reachIsReadableBy($viewer, $this->places)) {
+                continue;
+            }
+
             $actionKey = $run->action_key->getOrElse($automation->action->key);
             $action = Option::fromArraysValue($actions, $actionKey);
             $isTriable = $canChange && $automation->canTryAgain($run);

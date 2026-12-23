@@ -1,0 +1,223 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Support;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Actors\UserActorType;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
+use Domain\Automation\Contracts\ActsInPlace;
+use Domain\Automation\Contracts\ChecksAutomationPermission;
+use Domain\Automation\Data\ActionData;
+use Domain\Automation\Exceptions\AutomationRefused;
+use Domain\Automation\Models\Automation;
+use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\CurrentInbox;
+use Domain\Core\Inboxes\Models\Inbox;
+
+/** Checks the people and places involved in a definition before it can do any work. */
+final readonly class AutomationAccess
+{
+    public function __construct(
+        private ActorResolver $actors,
+        private AgentsApi $agents,
+        private AgentActorType $agentActors,
+        private UserActorType $users,
+        private PlaceAccessRegistry $places,
+        private ActionRegistry $actions,
+        private Journal $journal,
+        private CurrentInbox $currentInbox,
+    ) {}
+
+    /** Checks whether the editor can set the reach directly or must ask their user. */
+    public function assertMaySet(Actor $editor, Reach $reach): void
+    {
+        if ($reach->leavesHome()
+            && ! $this->agentActors->includes($editor)
+            && ! $reach->isAllowedFor($editor, $this->places)) {
+            throw AutomationRefused::unavailableReach();
+        }
+    }
+
+    /** Ensures an agent creates the rule in the verified inbox of its turn. */
+    public function assertMayCreate(Actor $actor, RecordReference $home): void
+    {
+        if (! $this->agentActors->includes($actor)) {
+            return;
+        }
+
+        $inbox = $this->currentInbox->id()->getOrThrow(AutomationRefused::withoutHome());
+        $verified = RecordReference::to(Inbox::class, $inbox);
+
+        if (! $verified->equals($home) || ! $this->places->mayWrite($actor, $home)) {
+            throw AutomationRefused::outsideHome();
+        }
+    }
+
+    /** Whether the action extends beyond what its provider declares local. */
+    public function isOutsideHome(ActionData $action): bool
+    {
+        return ! $this->actions->actionOf($action->key) instanceof ActsInPlace;
+    }
+
+    /** Whether the definition needs a human decision before it may run. */
+    public function needsDecision(Automation $automation): bool
+    {
+        if ($this->agentIds($automation) === []) {
+            return false;
+        }
+
+        return $automation->reach()->leavesHome()
+            || $this->isOutsideHome($automation->action);
+    }
+
+    /** Whether the viewer owns the agent and can decline its pending request. */
+    public function mayDecline(Actor $actor, Automation $automation): bool
+    {
+        return $automation->awaitsDecision()
+            && $this->users->includes($actor)
+            && $this->isResponsible($actor, $automation)
+            && $this->places->mayWrite($actor, $automation->placeReference());
+    }
+
+    /** Whether the responsible human and original actors currently have the necessary access. */
+    public function mayApprove(Actor $actor, Automation $automation): bool
+    {
+        return $this->mayDecline($actor, $automation)
+            && $automation->reach()->isAllowedFor($actor, $this->places)
+            && $this->originalActorsHaveAccess($automation);
+    }
+
+    /** Whether the responsible user can give the requested answer. */
+    public function mayDecide(Actor $actor, Automation $automation, bool $approved): bool
+    {
+        return $approved ? $this->mayApprove($actor, $automation) : $this->mayDecline($actor, $automation);
+    }
+
+    /** Whether the original actors and any approver can still do the work. */
+    public function originalActorsHaveAccess(Automation $automation): bool
+    {
+        if (! $this->profileAllowsWork($automation)) {
+            return false;
+        }
+
+        $reach = $automation->reach();
+        $ids = array_unique([
+            $automation->actor_id, ...$automation->editor_actor_id, ...$automation->approver_actor_id,
+        ]);
+        $action = $this->actions->available($automation->action->key);
+
+        foreach ($action as $provider) {
+            if ($provider->describe()->namesRecipient) {
+                $ids[] = $automation->action->recipientId;
+            }
+        }
+
+        foreach ($ids as $id) {
+            $allowed = $this->actors->findActor($id)->filter($reach->isAllowedFor(?, $this->places));
+
+            if ($allowed->isEmpty()) {
+                return false;
+            }
+        }
+
+        foreach ($automation->approver_actor_id as $id) {
+            return $this->isResponsible($this->actors->actorOf($id), $automation);
+        }
+
+        return true;
+    }
+
+    /** Whether each agent still has the tool permission under which it supplied the definition. */
+    public function profileAllowsWork(Automation $automation): bool
+    {
+        $checks = $this->journal->extensions()->implementing(ChecksAutomationPermission::class)->make();
+
+        foreach ($checks as $check) {
+            if (! $check->allows($automation->actor_id, 'automations_create')) {
+                return false;
+            }
+
+            if ($automation->edited_version > 1) {
+                foreach ($automation->editor_actor_id as $editor) {
+                    if (! $check->allows($editor, 'automations_update')) {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return true;
+    }
+
+    /** Refuses manual work whose caller cannot reach the inputs and destination. */
+    public function assertMayRun(Actor $caller, Automation $automation): void
+    {
+        $automation->assertDecisionAllowsWork();
+
+        if ($automation->reach()->leavesHome() && ! $automation->reach()->isAllowedFor($caller, $this->places)) {
+            throw AutomationRefused::unavailableReach();
+        }
+    }
+
+    /**
+     * Whether an explicitly requested run still has its caller's access.
+     *
+     * @param  Option<string>  $caller
+     */
+    public function callerHasAccess(Option $caller, Automation $automation): bool
+    {
+        $reach = $automation->reach();
+
+        foreach ($caller as $id) {
+            if ($reach->leavesHome()) {
+                return $this->actors->findActor($id)->filter($reach->isAllowedFor(?, $this->places))->isDefined();
+            }
+        }
+
+        return true;
+    }
+
+    /** Whether this user owns each agent responsible for the definition. */
+    private function isResponsible(Actor $actor, Automation $automation): bool
+    {
+        $ids = $this->agentIds($automation);
+
+        if ($ids === []) {
+            return false;
+        }
+
+        $filters = AgentFilters::forActors($ids)->undismissed();
+        $records = $this->agents->findMany($filters);
+
+        if ($records->count() !== count($ids)) {
+            return false;
+        }
+
+        foreach ($records as $record) {
+            if ($record->ownerActorId->filter(static fn (string $id): bool => $id === $actor->actorId())->isEmpty()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The agents responsible for the definition.
+     *
+     * @return list<string>
+     */
+    private function agentIds(Automation $automation): array
+    {
+        $makers = array_unique([$automation->actor_id, ...$automation->editor_actor_id]);
+
+        return array_values(array_filter($makers, $this->agentActors->includesId(...)));
+    }
+}

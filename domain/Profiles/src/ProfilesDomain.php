@@ -13,6 +13,7 @@ use App\Engine\Domains\NavigationSection;
 use App\Engine\Publishing\Attributes\Publishes;
 use App\Enums\Icon;
 use App\Events\UserCreated;
+use Domain\Automation\AutomationDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -50,6 +51,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\States\ValidateChangesState;
+use Domain\Profiles\Support\AutomationPermission;
 use Domain\Profiles\Support\ProfileDockerAccess;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Toolkits\ToolkitsDomain;
@@ -83,6 +85,7 @@ use Override;
     states: [ProfileRootState::class, ValidateChangesState::class],
     pages: [ProfilesIndexPage::class, ProfileNewPage::class, ProfileShowPage::class, ProfileAgentsPage::class],
     extensions: [
+        AutomationPermission::class,
         WriteShippedProfiles::class,
         ProfileBriefSource::class,
         ProfileDockerAccess::class,
@@ -122,7 +125,7 @@ final readonly class ProfilesDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, ToolkitsDomain::class, AgentsDomain::class, NotificationsDomain::class],
-            optional: [CommentsDomain::class, InstructionsDomain::class],
+            optional: [AutomationDomain::class, CommentsDomain::class, InstructionsDomain::class],
         );
     }
 

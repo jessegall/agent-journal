@@ -34,7 +34,7 @@ final class CreateAutomationTool extends CommandTool
     {
         return [
             ...AutomationToolFields::definition($schema),
-            'place' => $schema->string()->description(__('automation.mcp.place')),
+            'place' => $schema->string()->description(__('automation.mcp.create_place')),
             'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
         ];
     }
@@ -43,10 +43,14 @@ final class CreateAutomationTool extends CommandTool
     protected function commandFor(Request $request): Command
     {
         AutomationToolFields::assertArguments($request, $this->schema(...));
-        $home = $this->access->home($request->string('place')->toString());
-        $data = CreateAutomationData::validateAndCreate([...$request->all(), 'place' => $home->toText()]);
-        $this->access->assertActsInHome($data->action->key);
+        $data = CreateAutomationData::validateAndCreate($this->access->definitionInHome($request->all()));
 
         return new CreateAutomationCommand($data);
+    }
+
+    #[Override]
+    protected function outputOf(mixed $result): mixed
+    {
+        return $this->access->safeResult($result);
     }
 }

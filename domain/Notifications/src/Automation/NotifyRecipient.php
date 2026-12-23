@@ -47,7 +47,12 @@ final readonly class NotifyRecipient implements Action
     #[Override]
     public function describe(): ActionDescriptionData
     {
-        return new ActionDescriptionData(__('notifications.automation.label'), __('notifications.automation.done'), needsText: false);
+        return new ActionDescriptionData(
+            __('notifications.automation.label'),
+            __('notifications.automation.done'),
+            needsText: false,
+            namesRecipient: true,
+        );
     }
 
     /**

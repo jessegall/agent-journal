@@ -10,8 +10,10 @@ use App\Engine\Records\RecordReference;
 use App\Http\Contracts\PageCommandGuard;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Policies\AutomationPolicy;
+use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Override;
 
@@ -20,7 +22,11 @@ use Override;
  */
 final readonly class AutomationCommandGuard implements PageCommandGuard
 {
-    public function __construct(private AutomationPolicy $policy, private PlaceAccessRegistry $places) {}
+    public function __construct(
+        private AutomationPolicy $policy,
+        private PlaceAccessRegistry $places,
+        private AutomationAccess $access,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -36,6 +42,12 @@ final readonly class AutomationCommandGuard implements PageCommandGuard
 
         if (! $command instanceof AutomationCommand) {
             return true;
+        }
+
+        if ($command instanceof DecideAutomationReachCommand) {
+            return Automation::findById($command->automationId)
+                ->filter($this->access->mayDecide($user, ?, $command->approved))
+                ->isDefined();
         }
 
         if (! property_exists($command, 'automationId') || ! is_string($command->automationId)) {

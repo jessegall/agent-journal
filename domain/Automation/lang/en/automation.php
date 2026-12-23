@@ -43,11 +43,13 @@ return [
     'frontend.repeat.no_next' => 'No time is left.',
     'frontend.repeat.until' => 'Ends after',
     'frontend.repeat.until_hint' => 'Leave empty to go on.',
+    'restricted' => 'Restricted automation',
 
     // ----------[ Refused ]----------
 
     'refused.action_unavailable' => 'What it does is switched off in the journal. Choose something else.',
     'refused.changed_meanwhile' => ':title changed since you opened it. Open it again to see how it is now.',
+    'refused.decision_required' => 'This automation needs approval.',
     'refused.limit_reached' => 'Its limit lets it run again at :time.',
     'refused.maker_may_not_write' => ':maker made this and may no longer write here. Make a new one.',
     'refused.nothing_to_say' => 'Choose at least one word.',
@@ -55,6 +57,7 @@ return [
     'refused.still_running' => 'It is still running. Try again in a moment.',
     'refused.time_passed' => 'Choose a time that is still ahead.',
     'refused.time_skipped' => 'The clock in :timezone skips this time. Choose another.',
+    'refused.unavailable_reach' => 'Chat unavailable',
     'refused.used_once' => 'It ran the one time its limit allows. Change the limit to run it again.',
     'refused.outside_home' => 'This needs approval outside your current chat. Choose an action in this chat.',
     'refused.without_home' => 'Open a chat before using its automations.',
@@ -72,6 +75,7 @@ return [
     'mcp.tools.run.description' => 'Runs an automation now, within its limit.',
     'mcp.tools.delete.description' => 'Deletes an automation in your chat.',
     'mcp.place' => 'The current chat reference. Leave empty to use your current chat.',
+    'mcp.create_place' => 'The inbox to listen in for words or send to at a time. Omit for this chat.',
     'mcp.target' => 'The automation ID returned by automations_index.',
     'mcp.version' => 'The version returned by the automation tools.',
     'mcp.request_key' => 'A unique key for this request. Reuse it if the answer is lost.',
@@ -79,9 +83,11 @@ return [
     'mcp.timezone' => 'Time zone, such as Europe/Amsterdam.',
     'mcp.phrase' => 'The whole word or phrase to match.',
     'mcp.speaker' => 'The actor who must say the words. Omit for anyone in this chat.',
+    'mcp.source' => 'The inbox ID where the words must be said. Omit for this chat.',
     'mcp.days' => 'Days of the week, from 1 for Monday to 7 for Sunday.',
     'mcp.until' => 'Last local date as YYYY-MM-DD.',
-    'mcp.action_key' => 'Use chat.send_message to send text in this chat.',
+    'mcp.action_key' => 'Use chat.send_message to send a message.',
+    'mcp.destination' => 'The inbox ID to send to. Omit for this chat.',
     'mcp.switch_on' => 'Whether the automation should be on.',
     'mcp.all' => 'All',
 

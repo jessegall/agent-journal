@@ -13,6 +13,7 @@ use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Support\SpokenWords;
 use Override;
 use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Rule;
 
 /**
  * A word or a few that someone writes: as whole words, whatever their capitals.
@@ -22,6 +23,7 @@ final class SaidTriggerData extends TriggerData
     /**
      * @param  string  $phrase
      * @param  Option<string>  $actorId  the one who has to write it; none for anyone
+     * @param  Option<string>  $source  the inbox where the words must be said; none for the home
      */
     public function __construct(
         #[Trimmed]
@@ -29,6 +31,8 @@ final class SaidTriggerData extends TriggerData
         public readonly string $phrase,
         #[Max(64)]
         public readonly Option $actorId = new None(),
+        #[Rule('ulid')]
+        public readonly Option $source = new None(),
     ) {
         parent::__construct(TriggerType::Said);
     }
@@ -46,7 +50,7 @@ final class SaidTriggerData extends TriggerData
      */
     public function by(string $actorId): self
     {
-        return new self($this->phrase, new Some($actorId));
+        return new self($this->phrase, new Some($actorId), $this->source);
     }
 
     /**
