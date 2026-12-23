@@ -139,6 +139,29 @@ final class InspectInstallationStorageTest extends EngineTestCase
         $this->assertCount(1, $docker->volumes);
     }
 
+    public function test_the_temporary_folder_of_an_agent_can_go_once_the_agent_is_deleted(): void
+    {
+        $this->actor();
+
+        $this->agentsDocker();
+
+        $actor = $this->agentActor();
+        $name = $this->app->make(ScratchVolumeResolver::class)->temporaryVolumeOf($actor->actorId());
+        $agent = $this->domain(AgentsApi::class)->findMany(AgentFilters::forActors($actor->actorId()))->sole();
+
+        $this->inspection();
+        $this->assertDatabaseCount('unused_volumes', 0);
+
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
+
+        $this->inspection();
+
+        $volume = UnusedVolume::query()->sole();
+
+        $this->assertSame($name, $volume->name);
+        $this->assertSame(VolumeFault::LeftAfterWork, $volume->fault);
+    }
+
     private function inspection(): void
     {
         $this->app->make(Dispatcher::class)->dispatchSync(new InspectInstallationStorage());

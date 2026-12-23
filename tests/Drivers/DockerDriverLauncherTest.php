@@ -418,7 +418,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $this->assertSame('EXEC:/usr/local/bin/journal-provider,pty,setsid,ctty,stderr', end($command));
     }
 
-    public function test_the_scratch_folder_is_a_lasting_volume_of_the_actor_kept_across_containers(): void
+    public function test_the_scratch_and_temporary_folders_are_lasting_volumes_of_the_actor_kept_across_containers(): void
     {
         $docker = $this->dockerMock();
         $launcher = $this->app->make(DockerDriverLauncher::class);
@@ -437,23 +437,27 @@ final class DockerDriverLauncherTest extends EngineTestCase
             new DriverProcessOptions($this->actorId, 'claude', ['--print'], '/projects/site', accountId: None::create()),
         );
 
-        $first = $this->scratchMountOf($docker->startedContainers[0]);
-        $second = $this->scratchMountOf($docker->startedContainers[1]);
+        foreach (['/projects/scratch', '/tmp'] as $folder) {
+            $first = $this->mountAt($folder, $docker->startedContainers[0]);
+            $second = $this->mountAt($folder, $docker->startedContainers[1]);
 
-        $this->assertSame(MountType::Volume, $first->type);
-        $this->assertSame($first->source->get(), $second->source->get());
-        $this->assertCount(1, $docker->volumes);
+            $this->assertSame(MountType::Volume, $first->type);
+            $this->assertFalse($first->isReadOnly);
+            $this->assertSame($first->source->get(), $second->source->get());
+        }
+
+        $this->assertCount(2, $docker->volumes);
     }
 
     /**
-     * The mount of the container's scratch folder.
+     * The mount of the container at the path.
      */
-    private function scratchMountOf(ContainerStart $container): Mount
+    private function mountAt(string $target, ContainerStart $container): Mount
     {
         return array_find(
             $container->mounts,
-            static fn (Mount $mount): bool => $mount->target === '/projects/scratch',
-        ) ?? throw new LogicException('No scratch mount.');
+            static fn (Mount $mount): bool => $mount->target === $target,
+        ) ?? throw new LogicException('No mount there.');
     }
 
     /**

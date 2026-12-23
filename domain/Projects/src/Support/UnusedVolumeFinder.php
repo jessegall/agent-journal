@@ -52,13 +52,15 @@ final readonly class UnusedVolumeFinder
 
         $unused = $this->filesOfDeletedAgents($volumes, $scratchVolumes);
 
+        array_push($unused, ...$this->temporaryFilesOfDeletedAgents($volumes));
+
         array_push($unused, ...$this->unusedProjectVolumes($volumes, $scratchVolumes));
 
         return $unused;
     }
 
     /**
-     * The volumes no project uses, without the own folders of agents and the one that measures the disk.
+     * The volumes no project uses, without the own and temporary folders of agents and the one that measures the disk.
      *
      * @param  list<VolumeInspection>  $volumes
      * @param  array<string, ScratchVolume>  $scratchVolumes
@@ -71,6 +73,7 @@ final readonly class UnusedVolumeFinder
 
         foreach ($volumes as $volume) {
             $isForProject = ! isset($scratchVolumes[$volume->name])
+                && ! $volume->hasPurpose(VolumePurpose::Temporary->value)
                 && ! $volume->hasPurpose(VolumePurpose::DiskProbe->value);
 
             if (! $isForProject) {
@@ -125,6 +128,44 @@ final readonly class UnusedVolumeFinder
         }
 
         return $files;
+    }
+
+    /**
+     * The temporary folders of the agents that are deleted, which nobody needs any more.
+     *
+     * @param  list<VolumeInspection>  $volumes
+     * @return list<UnusedVolumeData>
+     */
+    private function temporaryFilesOfDeletedAgents(array $volumes): array
+    {
+        $temporary = new Collection($volumes)->filter(self::isTemporary(...));
+        $actorIds = $temporary->map(self::storageIdOf(...))->values()->all();
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))->pluck('actorId')->all();
+        $files = [];
+
+        foreach ($temporary as $volume) {
+            if (! in_array($volume->storageId(), $agentIds, true)) {
+                $files[] = UnusedVolumeData::of($volume, VolumeFault::LeftAfterWork, None::create());
+            }
+        }
+
+        return $files;
+    }
+
+    /**
+     * Whether the volume is the temporary folder of an agent.
+     */
+    private static function isTemporary(VolumeInspection $volume): bool
+    {
+        return $volume->hasPurpose(VolumePurpose::Temporary->value);
+    }
+
+    /**
+     * The id the volume's owner gave it.
+     */
+    private static function storageIdOf(VolumeInspection $volume): string
+    {
+        return $volume->storageId();
     }
 
     /**

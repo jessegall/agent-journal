@@ -42,6 +42,14 @@ final class VolumeInspection extends JournalDto
     }
 
     /**
+     * The id its owner gave the volume, by its label; blank for a volume without one.
+     */
+    public function storageId(): string
+    {
+        return $this->labels[VolumeLabel::Storage->value] ?? '';
+    }
+
+    /**
      * Whether the volume was made for the purpose, by its label.
      */
     public function hasPurpose(string $purpose): bool
