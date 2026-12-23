@@ -7,17 +7,14 @@ import PageScroll from "@components/list/PageScroll.vue";
 import QuietLine from "@components/list/QuietLine.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import IconText from "@components/text/IconText.vue";
-import { useFollowBottom } from "@shared/useFollowBottom";
 import { useFileDrop } from "@shared/useFileDrop";
-import { useKeptPlace } from "@shared/useKeptPlace";
-import { useGlidingTurns } from "../composables/useGlidingTurns";
+import { useChatScroll } from "../composables/useChatScroll";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
 import { standsInChat, turnToJoin } from "../components/conversation/turnEntries";
 import { useChatMarks } from "../composables/useChatMarks";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
-import { useShownMessage } from "../composables/useShownMessage";
 import { useShownStarts } from "../composables/useShownStarts";
 import { useStartShow } from "../composables/useStartShow";
 import { useSendQueue } from "../composables/useSendQueue";
@@ -94,7 +91,6 @@ const REPLY_TEXT_LENGTH = 140;
 // ----------[ State ]----------
 
 const replyingTo = ref<ChatReplyData | null>(null);
-const hasNews = ref(false);
 let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
 const composer = useTemplateRef<InstanceType<typeof ChatComposer>>("composer");
@@ -157,11 +153,6 @@ const {
     isAlone: isStartAlone,
     isFading: isStartFading,
 } = useStartShow(startsToShow, () => props.conversation.key);
-const { isFollowing, followAgain, standAt } = useFollowBottom(messageLog, shownTextOf, {
-    followsWhenAway: false,
-});
-const { positionBefore } = useGlidingTurns(messageLog, shownTextOf);
-const { litId, showMessage, showNamed, forgetNamed } = useShownMessage(() => props.conversation.key, scrollToMessage);
 const { isFileAbove, dropEvents } = useFileDrop(addFiles);
 
 const {
@@ -175,6 +166,25 @@ const {
     openMark,
     readAgain,
 } = useChatMarks({ props, entries: () => shownEntries.value, isAtEnd, messageLog, entriesBox });
+const {
+    isFollowing,
+    followAgain,
+    standAtNewest,
+    goToNewest,
+    forgetNamed,
+    followReplyLine,
+    litId,
+    toNewestLabel,
+    fadeWhereItStands,
+} = useChatScroll({
+    chatKey: () => props.conversation.key,
+    entryWindow: () => props.entries,
+    entries: () => shownEntries.value,
+    isAtEnd,
+    messageLog,
+    shownText: shownTextOf,
+    joinedIds,
+});
 
 provide(automationFromMessage, openSaidDraft);
 
@@ -237,11 +247,6 @@ const newestSubagentIds = computed(() => {
     return new Set(new Map(newest).values());
 });
 
-const toNewestLabel = computed(() =>
-    hasNews.value
-        ? translate("chat.frontend.exports.conversation.new_messages")
-        : translate("chat.frontend.exports.conversation.to_newest"),
-);
 const pendingTimeLine = computed(() => {
     if (pending.value === null) return null;
 
@@ -263,20 +268,11 @@ watch(
     () => composer.value?.focus(),
 );
 
-watch(() => shownEntries.value.at(-1)?.id, noteNews);
-watch(isFollowing, forgetNews);
 watch(cardGroups, joinDone, { immediate: true });
 watch([arrivedIds, isProcessing], tellOfArrivals);
 watch(isStartAlone, tellOfStartShow, { immediate: true });
 
 // ----------[ Lifecycle ]----------
-
-useKeptPlace(messageLog, {
-    rows: "[data-turn]",
-    content: () => [shownEntries.value, joinedIds.value],
-    firstKey: () => shownEntries.value[0]?.id,
-    isFollowing,
-});
 
 useDraft(() => props.conversation.key, draftBody);
 onMounted(openChat);
@@ -455,15 +451,6 @@ function landsAnew({ id, subagentMessage }: ChatEntryData): boolean {
     return arrivedIds.value.has(id) && !writtenIds.value.has(id) && subagentMessage?.type !== "job";
 }
 
-function fadeWhereItStands(line: Element): void {
-    if (!(line instanceof HTMLElement)) return;
-
-    const isWrittenOut = line.querySelector("[data-chat-reply]") !== null;
-
-    line.hidden = isWrittenOut;
-    line.style.top = `${positionBefore(line)}px`;
-}
-
 function spaceBelow(index: number): string {
     const next = index + 1;
 
@@ -483,65 +470,6 @@ async function openAtNewest(): Promise<void> {
     await nextTick();
     standAtNewest();
     startLooking();
-}
-
-function standAtNewest(): void {
-    if (showNamed()) return;
-
-    const firstUnreadKey = props.entries.firstUnreadKey;
-    const firstUnread = firstUnreadKey === null ? null : document.getElementById(`message-${firstUnreadKey}`);
-
-    standAt(
-        firstUnread === null || props.entries.isAtEnd ? (messageLog.value?.scrollHeight ?? 0) : firstUnread.offsetTop,
-    );
-}
-
-function followReplyLine(event: MouseEvent): void {
-    const line = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-chat-reply-to]");
-
-    if (line === null) return;
-
-    const id = line.hash.slice("#message-".length);
-
-    event.preventDefault();
-
-    showMessage(id);
-}
-
-/** Keeps that something came in below while the reader stands higher up; a newest entry that went is no news. */
-function noteNews(_: string | undefined, before: string | undefined): void {
-    const isAdded = shownEntries.value.some(({ id }) => id === before);
-
-    hasNews.value ||= isAdded && !isFollowing.value;
-}
-
-function forgetNews(): void {
-    hasNews.value = false;
-}
-
-function goToNewest(): void {
-    forgetNamed(() => {
-        if (isAtEnd.value) return void followAgain();
-
-        router.reload({
-            only: ["entries"],
-            reset: ["entries"],
-            preserveUrl: true,
-            onSuccess: () => void followAgain(),
-        });
-    });
-}
-
-function scrollToMessage(id: string): boolean {
-    const message = document.getElementById(`message-${id}`);
-
-    if (message === null) return false;
-
-    message.scrollIntoView({ block: "center" });
-    standAt(messageLog.value?.scrollTop ?? 0);
-    message.focus({ preventScroll: true });
-
-    return true;
 }
 
 function isLit(turn: Turn): boolean {
@@ -573,7 +501,8 @@ defineExpose({
     >
         <template v-if="isFileAbove">
             <div
-                class="pointer-events-none absolute inset-2 z-(--z-strip) flex items-center justify-center rounded-field border-2 border-dashed border-border-2 bg-bg/85"
+                class="pointer-events-none absolute inset-2 z-(--z-strip) flex items-center
+                    justify-center rounded-field border-2 border-dashed border-border-2 bg-bg/85"
                 data-file-drop
             >
                 <IconText icon="file" :text="translate('chat.frontend.exports.conversation.drop_files')" />
@@ -706,7 +635,8 @@ defineExpose({
         </div>
         <template v-if="startShown">
             <div
-                class="absolute inset-0 flex items-center justify-center px-[clamp(12px,4%,24px)] transition-opacity duration-[600ms]"
+                class="absolute inset-0 flex items-center justify-center px-[clamp(12px,4%,24px)]
+                    transition-opacity duration-[600ms]"
                 :class="isStartFading ? 'pointer-events-none opacity-0' : 'opacity-100'"
                 data-chat-start-show
             >
