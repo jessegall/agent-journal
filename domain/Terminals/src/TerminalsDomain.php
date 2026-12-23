@@ -27,8 +27,6 @@ use Domain\Terminals\Commands\RequestTerminalChatContinuation\RequestTerminalCha
 use Domain\Terminals\Commands\StartLocalSubagent\StartLocalSubagentCommand;
 use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
 use Domain\Terminals\Commands\StartTerminalSession\StartTerminalSessionCommand;
-use Domain\Terminals\Events\TerminalChatContinuationAllowed;
-use Domain\Terminals\Events\TerminalChatContinuationRequested;
 use Domain\Terminals\Files\ClientFilesFile;
 use Domain\Terminals\Files\LoginFilesFile;
 use Domain\Terminals\Files\SkipFlagsFile;
@@ -41,8 +39,6 @@ use Domain\Terminals\Http\Extensions\TerminalWorkingProject;
 use Domain\Terminals\Http\TerminalChatCard;
 use Domain\Terminals\Jobs\EndQuietTerminalRun;
 use Domain\Terminals\Listeners\DisconnectChatOfEndedRun;
-use Domain\Terminals\Listeners\DockWaitingTerminal;
-use Domain\Terminals\Listeners\UndockAllowedTerminal;
 use Domain\Terminals\Menus\ConnectionMenu;
 use Domain\Terminals\Menus\DisconnectedMenu;
 use Domain\Terminals\Menus\DriverSessionsMenu;
@@ -143,8 +139,6 @@ final readonly class TerminalsDomain implements Domain
     {
         return [
             DriverRunEnded::class => [DisconnectChatOfEndedRun::class],
-            TerminalChatContinuationRequested::class => [DockWaitingTerminal::class],
-            TerminalChatContinuationAllowed::class => [UndockAllowedTerminal::class],
         ];
     }
 
