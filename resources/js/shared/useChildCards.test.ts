@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
-import { defineComponent, h, nextTick, reactive, type Ref } from "vue";
-import type { ChildCardData } from "@/generated/types/core";
+import { defineComponent, h, nextTick, reactive } from "vue";
+import type { CardPlace, ChildCardData } from "@/generated/types/core";
 
 type Asked = { detail: { visit: object }; preventDefault: () => void };
 
@@ -22,7 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({ usePage: () => page, router }));
 
 const { useChildCards } = await import("./useChildCards");
 
-function cardOf(key: string, opensWithPage = false): ChildCardData {
+function cardOf(key: string, opensWithPage = false, place: CardPlace = "button"): ChildCardData {
     return {
         key,
         label: key,
@@ -31,26 +31,28 @@ function cardOf(key: string, opensWithPage = false): ChildCardData {
         component: { owner: null, path: "" },
         staysOnPhone: true,
         opensWithPage,
+        place,
     };
 }
 
-function openKeyOf(cards: ChildCardData[]): Ref<string | null> {
-    let openKey!: Ref<string | null>;
+/** The cards of a page as the page draws them: the keys of the open ones, and what opens and closes one. */
+function cardsOf(cards: ChildCardData[]) {
+    let opened!: ReturnType<typeof useChildCards>;
 
     mount(
         defineComponent({
             setup() {
-                ({ openKey } = useChildCards(
+                opened = useChildCards(
                     () => cards,
                     () => "/pages/1",
-                ));
+                );
 
                 return () => h("div");
             },
         }),
     );
 
-    return openKey;
+    return { ...opened, openKeys: () => cards.filter(opened.isOpen).map(({ key }) => key) };
 }
 
 function ask(path: string, given: object = {}): boolean {
@@ -64,46 +66,71 @@ function ask(path: string, given: object = {}): boolean {
 }
 
 beforeEach(() => {
+    sessionStorage.clear();
     page.url = "/pages/1";
     router.visit.mockClear();
     router.replace.mockClear();
 });
 
 it("opens a card over the page for a visit to its address, one at a time, and closes it for any other visit", () => {
-    const openKey = openKeyOf([cardOf("agents"), cardOf("guests")]);
+    const shown = cardsOf([cardOf("agents"), cardOf("guests")]);
 
     expect(ask("/pages/1/agents")).toBe(true);
-    expect(openKey.value).toBe("agents");
+    expect(shown.openKeys()).toEqual(["agents"]);
 
     expect(ask("/pages/1/guests")).toBe(true);
-    expect(openKey.value).toBe("guests");
+    expect(shown.openKeys()).toEqual(["guests"]);
     expect(router.visit).not.toHaveBeenCalled();
 
     expect(ask("/pages/1/guests", { only: ["items"] })).toBe(false);
-    expect(openKey.value).toBe("guests");
+    expect(shown.openKeys()).toEqual(["guests"]);
 
     expect(ask("/pages/1/guests/7")).toBe(false);
-    expect(openKey.value).toBeNull();
+    expect(shown.openKeys()).toEqual([]);
 });
 
 it("closes the panel beside the page before the card opens", () => {
     page.url = "/pages/1/guests/7";
-    const openKey = openKeyOf([cardOf("guests")]);
+    const shown = cardsOf([cardOf("guests")]);
 
     ask("/pages/1/guests");
 
     expect(router.visit).toHaveBeenCalledExactlyOnceWith("/pages/1", expect.anything());
-    expect(openKey.value).toBe("guests");
+    expect(shown.openKeys()).toEqual(["guests"]);
 });
 
 it("opens the card the address names, and takes it out of the address once it closes", async () => {
     page.url = "/pages/1?card=guests";
-    const openKey = openKeyOf([cardOf("agents"), cardOf("guests", true)]);
+    const shown = cardsOf([cardOf("agents"), cardOf("guests", true)]);
 
-    expect(openKey.value).toBe("guests");
+    expect(shown.openKeys()).toEqual(["guests"]);
 
-    openKey.value = null;
+    shown.setOpen(cardOf("guests"), false);
     await nextTick();
 
     expect(router.replace).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ url: "/pages/1" }));
+});
+
+it("keeps a card that is a window open for any other visit, and beside a card under its button", () => {
+    const shown = cardsOf([cardOf("agents", false, "window"), cardOf("guests")]);
+
+    expect(ask("/pages/1/agents")).toBe(true);
+    ask("/pages/1/guests");
+
+    expect(shown.openKeys()).toEqual(["agents", "guests"]);
+
+    ask("/pages/2");
+
+    expect(shown.openKeys()).toEqual(["agents"]);
+
+    shown.setOpen(cardOf("agents", false, "window"), false);
+
+    expect(shown.openKeys()).toEqual([]);
+});
+
+it("leaves the address of a card that is a tab to the panel, also when the page opens with it", () => {
+    const shown = cardsOf([cardOf("agents", true, "tabs")]);
+
+    expect(ask("/pages/1/agents")).toBe(false);
+    expect(shown.openKeys()).toEqual([]);
 });

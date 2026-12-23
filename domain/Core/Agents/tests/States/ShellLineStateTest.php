@@ -97,11 +97,35 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertNotSame(HookDecision::Deny, $reply->decision);
     }
 
-    public function test_a_shell_line_of_a_subagent_is_left_as_requested(): void
+    public function test_a_shell_line_of_a_subagent_runs_inside_the_wrapper_without_the_secrets(): void
     {
         $actorId = $this->claudeAgentId();
+        $command = "deploy '[[secret:01jbbbbbbbbbbbbbbbbbbbbbbb]]'";
 
-        $reply = $this->shellRequestOf($actorId, 'toolu_1', 'npm start', ['agent_id' => 'a63b']);
+        $reply = $this->shellRequestOf($actorId, 'toolu_1', $command, [
+            'agent_id' => 'a63b',
+            'permission_mode' => 'bypassPermissions',
+        ]);
+
+        $this->assertMatchesRegularExpression(
+            '/^JOURNAL_LINE_LITERAL=yes journal-command-executor \w+ '.preg_quote($command, '/').'$/',
+            $reply->shellCommand->get(),
+        );
+
+        $this->startSegmentsOf($reply);
+
+        $this->assertTrue($this->runningSegmentOf($actorId, $command)->get()->isOfSubagent);
+    }
+
+    #[TestWith(['default'])]
+    #[TestWith(['acceptEdits'])]
+    #[TestWith(['plan'])]
+    public function test_a_line_of_a_subagent_the_user_may_refuse_is_left_as_requested(string $permissionMode): void
+    {
+        $reply = $this->shellRequestOf($this->claudeAgentId(), 'toolu_1', 'npm start', [
+            'agent_id' => 'a63b',
+            'permission_mode' => $permissionMode,
+        ]);
 
         $this->assertTrue($reply->shellCommand->isEmpty());
     }

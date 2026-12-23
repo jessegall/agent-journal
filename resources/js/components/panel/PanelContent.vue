@@ -64,6 +64,7 @@ function isOpenTab(tab: ChildScreenTabData): boolean {
             <template v-if="hasOpenTab" #tabs>
                 <PanelTabs :tabs="panel.tabs" :open-key="panel.openKey" :label="panel.label" />
             </template>
+            <slot v-if="!isLoading" name="actions" />
             <template v-if="VIEW_OPTIONS.length > 0 && !isLoading" #menu>
                 <template v-if="hasControls">
                     <ViewPopover :options="VIEW_OPTIONS" />

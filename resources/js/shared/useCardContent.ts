@@ -1,5 +1,5 @@
-import { router } from "@inertiajs/vue3";
-import { onMounted, ref, watch, type Ref } from "vue";
+import { router, usePage } from "@inertiajs/vue3";
+import { onBeforeUnmount, onMounted, ref, watch, type Ref } from "vue";
 
 /** The prop that holds what each open card of a page shows, by the key of the card. */
 const CONTENTS = "cardContents";
@@ -11,12 +11,23 @@ export function cardValueName(key: string, value?: string): string {
 
 /**
  * Reads what a floating card shows when it opens and lets go of it when it closes, so nothing keeps it up to date while
- * nobody sees it.
+ * nobody sees it. One that stays open while its page changes is read again for the new page.
  */
-export function useCardContent(key: string, isOpen: () => boolean): { hasFailed: Ref<boolean>; read: () => void } {
+export function useCardContent(
+    key: string,
+    isOpen: () => boolean,
+    address: () => string,
+): { hasFailed: Ref<boolean>; read: () => void } {
+    const page = usePage<{ cardContents?: Record<string, unknown> }>();
     const hasFailed = ref(false);
+    let hasLeft = false;
 
     watch(isOpen, (open) => (open ? read() : letGo()));
+    watch(address, () => isOpen() && read());
+    onBeforeUnmount(() => {
+        hasLeft = true;
+        letGo();
+    });
     onMounted(() => isOpen() && read());
 
     function read(): void {
@@ -25,7 +36,7 @@ export function useCardContent(key: string, isOpen: () => boolean): { hasFailed:
         router.reload({
             only: [cardValueName(key)],
             preserveErrors: true,
-            onSuccess: () => (isOpen() ? undefined : letGo()),
+            onSuccess: () => (isOpen() && !hasLeft ? undefined : letGo()),
             onHttpException: fail,
             onNetworkError: fail,
         });
@@ -37,7 +48,10 @@ export function useCardContent(key: string, isOpen: () => boolean): { hasFailed:
         return false;
     }
 
+    /** Leaves alone a page that holds nothing of the card, such as the one the viewer went to. */
     function letGo(): void {
+        if (page.props.cardContents?.[key] === undefined) return;
+
         router.replaceProp(cardValueName(key), () => undefined);
     }
 

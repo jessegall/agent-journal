@@ -1,0 +1,81 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Support;
+
+use App\Engine\Options\Option;
+use App\Engine\Sessions\Contracts\DriverRunStore;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Shell\Data\QueuedAgentData;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Models\Agent;
+
+/**
+ * Finds the main agent of a chat from any agent that works under it: the one no other agent started.
+ */
+final readonly class MainAgentReader
+{
+    public function __construct(private DriverRunStore $runs) {}
+
+    /**
+     * The actor of the main agent above the actor, or itself when nobody started it; none when it is no agent.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function mainActorIdOf(string $actorId): Option
+    {
+        $itself = Agent::query()->forActorId($actorId)->main()->option();
+
+        return $itself->orElse(Agent::query()->above($actorId)->main()->option())
+            ->map(static fn (Agent $agent): string => $agent->actor_id);
+    }
+
+    /**
+     * The inbox in which the main agent gave out the work the agent waits for: that of its own run, that of its
+     * subagent above the agent, or else that of its newest run.
+     *
+     * @param  string  $mainActorId
+     * @param  QueuedAgentData  $waiting
+     * @return Option<string>
+     */
+    public function inboxFor(string $mainActorId, QueuedAgentData $waiting): Option
+    {
+        if ($waiting->actorId === $mainActorId) {
+            return InboxSubject::inboxIdOf($waiting->subject);
+        }
+
+        return $this->branchOf($mainActorId, $waiting->actorId)
+            ->flatMap(static fn (Agent $agent): Option => $agent->origin_subject)
+            ->flatMap(InboxSubject::inboxIdOf(...))
+            ->orElse($this->newestInboxOf($mainActorId));
+    }
+
+    /**
+     * The subagent of the main agent that is the actor, or stands above it.
+     *
+     * @param  string  $mainActorId
+     * @param  string  $actorId
+     * @return Option<Agent>
+     */
+    private function branchOf(string $mainActorId, string $actorId): Option
+    {
+        $main = Agent::query()->forActorId($mainActorId)->firstOrFail();
+        $itself = Agent::query()->forActorId($actorId)->startedBy($main)->option();
+
+        return $itself->orElse(Agent::query()->above($actorId)->startedBy($main)->option());
+    }
+
+    /**
+     * The inbox of the main agent's newest run.
+     *
+     * @param  string  $mainActorId
+     * @return Option<string>
+     */
+    private function newestInboxOf(string $mainActorId): Option
+    {
+        return $this->runs->newestRunOf($mainActorId)
+            ->flatMap(static fn (DriverRun $run): Option => InboxSubject::inboxIdOf($run->subject));
+    }
+}

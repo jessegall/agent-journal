@@ -107,7 +107,7 @@ final class ValidateChangesState extends ActorState
     // ----------[ Events ]----------
 
     /**
-     * Keeps a command of the agent that ended well, and ends the checks once every requirement passed.
+     * Keeps a command the agent itself ran that ended well, and ends the checks once every requirement passed.
      *
      * @param  ShellSegmentStopped  $event
      * @return iterable<never>
@@ -118,7 +118,9 @@ final class ValidateChangesState extends ActorState
         $hasPassed = $isOfActor && $event->exitCode === 0;
 
         if ($hasPassed) {
-            $this->segments->segment($event->segmentId)->forAll($this->keepPassed(...));
+            $this->segments->segment($event->segmentId)
+                ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfSubagent)
+                ->forAll($this->keepPassed(...));
         }
 
         return [];

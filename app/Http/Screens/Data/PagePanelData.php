@@ -90,6 +90,30 @@ final class PagePanelData extends JournalData
     }
 
     /**
+     * The same panel with the cards that open as its tabs after its own, and the one the address names open.
+     *
+     * @param  list<ChildCardData>  $cards
+     * @return self
+     */
+    public function withCards(array $cards): self
+    {
+        $tabs = array_map(static fn (ChildCardData $card): ChildScreenTabData => $card->asTab(), $cards);
+        $panel = clone ($this, ['tabs' => [...$this->tabs, ...$tabs]]);
+
+        foreach ($cards as $card) {
+            if ($card->opensWithPage) {
+                return clone ($panel, [
+                    'openKey' => $card->key,
+                    'component' => $card->component,
+                    'heading' => $card->label,
+                ]);
+            }
+        }
+
+        return $panel;
+    }
+
+    /**
      * The panel's menu with Close panel; none for a panel that cannot be closed.
      *
      * @return Option<MenuData>

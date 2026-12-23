@@ -747,6 +747,18 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * The request for a shell command a native child made under the id; none for a request of the agent itself.
+     *
+     * @param  string  $requestId
+     * @return Option<DriverRunHookCall>
+     */
+    public function shellRequestOfSubagent(string $requestId): Option
+    {
+        return $this->hookCalls()->whereKey($requestId)->byAnySubagent()->option()
+            ->filter(static fn (DriverRunHookCall $request): bool => $request->shellCommand()->isDefined());
+    }
+
+    /**
      * The tool of each request a native child made, as toolCallsOf() gives them, with a file named by its path from the
      * child's own worktree or the run's working folder.
      *
