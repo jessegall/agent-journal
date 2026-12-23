@@ -208,6 +208,7 @@ ID?: string,
 readonly id: string | null,
 };
 export type CardObject = object;
+export type CardPlace = 'button' | 'window' | 'tabs';
 export type CheckoutFileOutput = {
 readonly status: CheckoutFileStatus,
 readonly body: string,
@@ -226,6 +227,8 @@ readonly href: string,
 readonly component: PageComponentData,
 readonly staysOnPhone: boolean,
 readonly opensWithPage: boolean,
+readonly place: CardPlace,
+readonly placeHref?: string,
 };
 export type ChildPageData = {
 readonly from: string,

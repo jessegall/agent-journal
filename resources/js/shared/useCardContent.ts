@@ -11,12 +11,17 @@ export function cardValueName(key: string, value?: string): string {
 
 /**
  * Reads what a floating card shows when it opens and lets go of it when it closes, so nothing keeps it up to date while
- * nobody sees it.
+ * nobody sees it. One that stays open while its page changes is read again for the new page.
  */
-export function useCardContent(key: string, isOpen: () => boolean): { hasFailed: Ref<boolean>; read: () => void } {
+export function useCardContent(
+    key: string,
+    isOpen: () => boolean,
+    address: () => string,
+): { hasFailed: Ref<boolean>; read: () => void } {
     const hasFailed = ref(false);
 
     watch(isOpen, (open) => (open ? read() : letGo()));
+    watch(address, () => isOpen() && read());
     onMounted(() => isOpen() && read());
 
     function read(): void {

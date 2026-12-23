@@ -66,6 +66,7 @@ final readonly class GrowingTableValidator extends CodeValidator
         'a choice of a user, or what they set up' => [
             'Account',
             'AgentProfile',
+            'ChatCardPlacement',
             'ChatPin',
             'ChatPinOpening',
             'ChatPreference',

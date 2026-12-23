@@ -38,6 +38,7 @@ use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
 use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
+use Domain\Chat\Commands\PlaceChatCard\PlaceChatCardCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
@@ -114,6 +115,7 @@ use Domain\Chat\Mcp\Tools\DeleteChatMarkTool;
 use Domain\Chat\Mcp\Tools\DeleteChatPinTool;
 use Domain\Chat\Mcp\Tools\StartChatTool;
 use Domain\Chat\Mcp\Tools\UndockItemTool;
+use Domain\Chat\Models\ChatCardPlacement;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\Models\DockItem;
@@ -137,6 +139,7 @@ use Override;
     models: [
         'command' => Process::class,
         'chat_preference' => ChatPreference::class,
+        'chat_card_placement' => ChatCardPlacement::class,
     ],
     commands: [
         CreateChatCommand::class,
@@ -163,6 +166,7 @@ use Override;
         CreateChatPinCommand::class,
         DeleteChatPinCommand::class,
         OpenChatPinCommand::class,
+        PlaceChatCardCommand::class,
     ],
     tools: [
         StartChatTool::class,

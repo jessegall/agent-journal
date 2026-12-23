@@ -134,9 +134,10 @@ export function usePanelVisit(
         const { openKey, closeHref, backHref, tabs } = panel();
         const ownPath = closeHref === undefined ? undefined : pathOf(closeHref);
 
-        if (path === pathOf(page.url)) return null;
+        // A card that is a tab is open at the page's own path, so that path closes it too.
         if (path === ownPath)
             return openKey === undefined ? null : { id, href: url.href, isClosing: true, isWithinRecord: false };
+        if (path === pathOf(page.url)) return null;
 
         const named = [...tabs, ...namedPages()].find(({ href }) => isAtOrBelow(path, pathOf(href)));
         const isBelowPage = ownPath !== undefined && path.startsWith(`${ownPath}/`);
