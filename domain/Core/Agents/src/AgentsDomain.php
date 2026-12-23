@@ -36,6 +36,7 @@ use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
 use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
+use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
@@ -126,6 +127,7 @@ use Override;
         RecordSubagentMessageCommand::class,
         RecordTurnDeliveryCommand::class,
         ReceiveInstructionCommand::class,
+        ReportStoppedWorkCommand::class,
         ResumeTurnDeliveryCommand::class,
         WriteShownTextCommand::class,
         AwaitProcessCommand::class,

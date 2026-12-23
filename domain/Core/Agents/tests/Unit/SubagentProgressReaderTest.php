@@ -17,7 +17,9 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunResource;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -26,6 +28,7 @@ use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -100,25 +103,53 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->assertSame(SubagentStatus::Stopped, $this->progressOf($child)->status);
     }
 
-    public function test_a_child_on_the_users_machine_stays_at_work_between_two_turns(): void
+    public function test_a_child_on_the_users_machine_goes_from_waiting_straight_to_work(): void
     {
         Queue::fake();
 
-        [, $child, $inboxId] = $this->assignedFamily();
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $childId = $child->actorId();
+        $run = $this->startTurnOnUserMachine($child, $inboxId);
 
-        $first = $this->startTurnOnUserMachine($child, $inboxId);
-        $this->dispatch(new RecordHookCallCommand($first->id, HookCall::ofHookType(HookType::PromptSubmitted), HookResponse::neutral()));
-        $this->dispatch(new RecordHookCallCommand($first->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
+        $hears = function (HookType $hook) use ($run, $childId): void {
+            $call = HookCall::ofHookType($hook);
 
-        $this->assertSame(SubagentStatus::Running, $this->progressOf($child)->status);
+            $this->dispatch(new ListenHookCommand($childId, $call));
+            $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
+        };
 
-        $second = $this->startTurnOnUserMachine($child, $inboxId);
+        $statuses = [$this->progressOf($child)->status];
 
-        $this->assertSame(SubagentStatus::Running, $this->progressOf($child)->status);
+        $hears(HookType::PromptSubmitted);
+        $statuses[] = $this->progressOf($child)->status;
 
-        $this->dispatch(new EndDriverRunCommand($second->id));
+        $wait = new AgentWaitStarted($childId, 'process', 'Tests', new Some($inboxId));
+        $this->dispatch(new ListenEventCommand($childId, $wait));
+        $hears(HookType::SessionEnded);
+        $statuses[] = $this->progressOf($child)->status;
 
-        $this->assertSame(SubagentStatus::Stopped, $this->progressOf($child)->status);
+        $ended = new BackgroundProcessEnded('process', $childId, $inboxId, 'Tests', false, new Some(0));
+        $this->dispatch(new ListenEventCommand($childId, $ended));
+        $statuses[] = $this->progressOf($child)->status;
+
+        $hears(HookType::PromptSubmitted);
+        $statuses[] = $this->progressOf($child)->status;
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+        $statuses[] = $this->progressOf($child)->status;
+
+        $this->assertSame([
+            SubagentStatus::Starting,
+            SubagentStatus::Running,
+            SubagentStatus::Waiting,
+            SubagentStatus::Waiting,
+            SubagentStatus::Running,
+            SubagentStatus::Stopped,
+        ], $statuses);
+
+        $isForParent = static fn (ReplyToNotice $job): bool => $job->actorId === $parent->actorId();
+
+        Queue::assertNotPushed(ReplyToNotice::class, $isForParent);
     }
 
     /**

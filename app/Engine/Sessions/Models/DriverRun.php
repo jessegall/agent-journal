@@ -95,7 +95,6 @@ use Override;
  * @property-read int|null $refused_stops_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> active()
- * @method static \App\Engine\Domains\ModelQuery<static> before(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
@@ -601,34 +600,11 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Whether the run holds one turn of a subagent on the user's own machine, whose driver ends its session after each.
+     * Whether the run lasts as long as its work, as its driver says, so nothing of the work follows once it ended.
      */
-    public function isTurnOnUserMachine(): bool
+    public function spansItsWork(): bool
     {
-        return $this->type->is(DriverRunType::Terminal) && $this->driver::lifetime()->is(RunLifetime::Work);
-    }
-
-    /**
-     * Whether the actor had a run before this one in the same period of work.
-     */
-    public function hasEarlierRun(): bool
-    {
-        return $this->work_scope_id
-            ->filter(fn (string $scopeId): bool => self::query()->inWorkScope($scopeId)->before($this)->exists())
-            ->isDefined();
-    }
-
-    /**
-     * Whether the subagent's turn ended and its next one follows, such as when what it waits for is done; one that was
-     * stopped or broke off does not go on.
-     */
-    public function isBetweenTurns(): bool
-    {
-        return ! $this->is_stop_requested
-            && $this->isTurnOnUserMachine()
-            && $this->firstNewestHookCall()->filter(
-                static fn (DriverRunHookCall $call): bool => $call->event === HookType::SessionEnded->value,
-            )->isDefined();
+        return $this->driver::lifetime()->is(RunLifetime::Work);
     }
 
     /**
@@ -1474,18 +1450,6 @@ final class DriverRun extends RootModel
     protected function inWorkScope(Builder $query, string $workScopeId): void
     {
         $query->where('work_scope_id', $workScopeId);
-    }
-
-    /**
-     * Limits the runs to those started before the run.
-     *
-     * @param  Builder<self>  $query
-     * @param  DriverRun  $run
-     */
-    #[Scope]
-    protected function before(Builder $query, DriverRun $run): void
-    {
-        $query->where('id', '<', $run->id);
     }
 
     /**

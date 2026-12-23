@@ -64,11 +64,6 @@ final class CreateDriverRunTest extends EngineTestCase
 
         $this->assertSame($scopeId, $second->work_scope_id->get());
         $this->assertNotSame($scopeId, $elsewhere->work_scope_id->get());
-        $this->assertSame([false, true, false], [
-            $first->hasEarlierRun(),
-            $second->hasEarlierRun(),
-            $elsewhere->hasEarlierRun(),
-        ]);
 
         $this->recordEvents();
         $this->dispatch(new CloseWorkScopeCommand($scopeId));
@@ -78,7 +73,6 @@ final class CreateDriverRunTest extends EngineTestCase
 
         $this->assertRaised(WorkScopeClosed::class);
         $this->assertNotSame($scopeId, $next->work_scope_id->get());
-        $this->assertFalse($next->hasEarlierRun());
         $this->assertSame($scopeId, $second->refresh()->work_scope_id->get());
     }
 

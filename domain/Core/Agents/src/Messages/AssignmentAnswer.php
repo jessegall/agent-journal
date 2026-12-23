@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageSource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
@@ -34,10 +35,24 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
     /**
      * The id of the message the work is done for: the last the subagent received, or the brief when that one is gone.
      */
-    private function instructionIdOf(AgentAssignment $work): string
+    public function instructionIdOf(AgentAssignment $work): string
     {
         $received = $this->inboxes->messageHeaders(MessageFilters::inInbox($work->inbox_id)->only($work->instructionId()));
 
         return $received->isEmpty() ? $work->message_id : $work->instructionId();
+    }
+
+    /**
+     * Whether the subagent answered the last message it received.
+     */
+    public function isAnswered(AgentAssignment $work): bool
+    {
+        $answers = $this->inboxes->messageHeaders(
+            MessageFilters::inInbox($work->inbox_id)->answering($this->instructionIdOf($work)),
+        );
+
+        return $answers->contains(
+            static fn (MessageHeader $answer): bool => $answer->actorId === $work->child_actor_id,
+        );
     }
 }

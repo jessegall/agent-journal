@@ -20,6 +20,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
@@ -228,6 +229,45 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             ->assertNoContent();
 
         $this->assertStringContainsString('Not signed in.', $this->bodiesWrittenBy($receipt->inboxId, Agent::query()->findOrFail($receipt->agentId)->actor_id)[0]);
+    }
+
+    public function test_why_a_subagent_stopped_answers_its_brief_once(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $start = $this->startsOf($parent)[0];
+        $run = DriverRun::query()->withToken($start->token)->sole();
+        $work = AgentAssignment::query()->where('inbox_id', $receipt->inboxId)->sole();
+        $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+        $report = new ReportStoppedWorkCommand($work->id, $run->id, 'I had to stop.', isInTurn: true);
+
+        $this->dispatch($report);
+        $this->dispatch($report);
+
+        $this->assertSame(['I had to stop.'], $this->bodiesWrittenBy($receipt->inboxId, $child));
+
+        $answers = $this->domain(InboxesApi::class)->messageHeaders(
+            MessageFilters::inInbox($receipt->inboxId)->answering($work->message_id),
+        );
+
+        $this->assertCount(1, $answers);
+    }
+
+    public function test_a_subagent_that_reported_does_not_say_afterwards_that_it_stopped(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $start = $this->startsOf($parent)[0];
+        $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+        $ended = new HookCall('Stop', ['last_assistant_message' => 'The plan is fine.'], ToolType::Other);
+
+        $this->dispatch(new ListenHookCommand($child, $ended));
+
+        $this->withToken($start->token)
+            ->post('/terminal/sessions/end', ['failure' => 'Lost the connection.'])
+            ->assertNoContent();
+
+        $this->assertSame(['The plan is fine.'], $this->bodiesWrittenBy($receipt->inboxId, $child));
     }
 
     public function test_the_closing_words_of_a_subagent_answer_the_message_it_received_last(): void

@@ -183,6 +183,51 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertCount(0, $this->requestsTo("{$folder}/report.jsonl", '/hooks/journal/processes'));
     }
 
+    public function test_a_queued_process_runs_once_in_the_same_folder_after_the_waiter_was_started_again(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/copy");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'PROCESS_COMMAND' => "touch {$folder}/started; sleep 1; echo first >> {$folder}/ran",
+            'QUEUED_COMMAND' => "pwd -P >> {$folder}/ran",
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $waiter = 'sh "$0" codex "$1" "$2" &';
+        $untilStarted = "while [ ! -e {$folder}/started ]; do sleep 0.1; done; kill -9 \$!;";
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])
+            ->timeout(30)
+            ->run([
+                'sh',
+                '-c',
+                "{$waiter} {$untilStarted} {$waiter} sleep ".self::DRIVER_SECONDS,
+                $this->waiterIn($folder, 'codex'),
+                "{$folder}/chat",
+                "{$folder}/copy",
+            ]);
+
+        $journal->stop();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+
+        $endsOf = fn (string $process): int => $this->requestsTo($report, "/shell-segments/{$process}")
+            ->filter(static fn (array $request): bool => str_contains((string) $request['body'], 'exitCode'))
+            ->count();
+
+        $this->assertSame("first\n".realpath("{$folder}/copy")."\n", File::get("{$folder}/ran"));
+        $this->assertSame([1, 1], [$endsOf('process-1'), $endsOf('process-2')]);
+    }
+
     public function test_an_end_the_journal_never_took_is_reported_and_no_line_replaces_the_one_that_waits(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);

@@ -48,7 +48,7 @@ final readonly class StopProcessesOfEndedRun
     }
 
     /**
-     * The background work that ends with the run, of a subagent on the user's own machine also what its earlier runs in the
+     * The background work that ends with the run; of a run that lasts as long as its work also what earlier runs in the
      * same period of work left.
      *
      * @return Collection<int, Process>
@@ -59,7 +59,7 @@ final readonly class StopProcessesOfEndedRun
 
         $pending = Process::query()->pendingInBackground()->oldest('status');
 
-        foreach ($run->work_scope_id->filter($run->isTurnOnUserMachine(...)) as $workScopeId) {
+        foreach ($run->work_scope_id->filter($run->spansItsWork(...)) as $workScopeId) {
             return $pending->inWorkScope($workScopeId)->get();
         }
 

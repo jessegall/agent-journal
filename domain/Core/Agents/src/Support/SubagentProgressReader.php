@@ -268,7 +268,7 @@ final readonly class SubagentProgressReader
         }
 
         foreach ($run->filter(self::isInTurn(...)) as $turn) {
-            if ($turn->hasNewestHookCalls() || $turn->hasEarlierRun()) {
+            if ($turn->hasNewestHookCalls()) {
                 return SubagentStatus::Running;
             }
 
@@ -280,8 +280,8 @@ final readonly class SubagentProgressReader
         }
 
         if ($run->isDefined()) {
-            // Between two turns, as when what it waited for just ended, it is at work: its next turn is on its way.
-            if ($run->get()->isBetweenTurns()) {
+            // An open run between two turns has something still to come, so its next turn is on its way.
+            if ($run->get()->isActive()) {
                 return SubagentStatus::Running;
             }
 
@@ -325,7 +325,7 @@ final readonly class SubagentProgressReader
     {
         // Nobody starts a subagent of a closed terminal for the news.
         $isClosed = $run
-            ->filter(static fn (DriverRun $last): bool => $last->is_ended && $last->isTurnOnUserMachine())
+            ->filter(static fn (DriverRun $last): bool => $last->is_ended && $last->spansItsWork())
             ->isDefined();
 
         foreach ($this->frames->statesOf($child) as $state) {
