@@ -13,10 +13,17 @@ use App\Engine\Options\Option;
  */
 final readonly class QuestionAnswered implements QuestionEvent
 {
-    /** @param Option<string> $inboxId */
+    /**
+     * @param  string  $questionId
+     * @param  int  $number
+     * @param  string  $actorId  the actor that asked it; empty for an event queued before events held it
+     * @param  Option<string>  $inboxId
+     * @param  EventOrigin  $origin
+     */
     public function __construct(
         public string $questionId,
         public int $number,
+        public string $actorId,
         public Option $inboxId,
         public EventOrigin $origin,
     ) {}
@@ -24,13 +31,14 @@ final readonly class QuestionAnswered implements QuestionEvent
     /**
      * Restores queued answers, including earlier events that had answer text and no routing information.
      *
-     * @param  array{questionId: string, number: int, inboxId?: Option<string>, origin?: EventOrigin}  $values
+     * @param  array{questionId: string, number: int, actorId?: string, inboxId?: Option<string>, origin?: EventOrigin}  $values
      * @return void
      */
     public function __unserialize(array $values): void
     {
         $this->questionId = $values['questionId'];
         $this->number = $values['number'];
+        $this->actorId = $values['actorId'] ?? '';
         $this->inboxId = $values['inboxId'] ?? new None();
 
         if (array_key_exists('origin', $values)) {

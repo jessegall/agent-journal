@@ -217,7 +217,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
 
         $this->save();
 
-        $this->raise(new InboxUnarchived($this->id));
+        $this->raise(new InboxUnarchived($this->id, $this->memberActorIds()));
     }
 
     /**

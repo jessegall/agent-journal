@@ -153,7 +153,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
 
         $question->save();
 
-        $question->raise(new QuestionCreated($question->id, $question->number, $origin->runSubject));
+        $question->raise(new QuestionCreated($question->id, $question->number, $actor->actorId(), $origin->runSubject));
 
         return $question;
     }
@@ -169,7 +169,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
 
         $this->fillFromData($data, $this->assertCanSet(...));
         $this->save();
-        $this->raise(new QuestionUpdated($this->id, $this->number, $this->status));
+        $this->raise(new QuestionUpdated($this->id, $this->number, $this->actor_id, $this->status));
 
         return ! $wasAnswered && $this->status->is(QuestionStatus::Answered);
     }
@@ -194,7 +194,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     {
         $inboxId = $this->answeredInboxId();
 
-        $this->raise(new QuestionAnswered($this->id, $this->number, $inboxId, $origin));
+        $this->raise(new QuestionAnswered($this->id, $this->number, $this->actor_id, $inboxId, $origin));
     }
 
     /**
@@ -205,7 +205,7 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new QuestionDeleted($this->id, $this->number));
+        $this->raise(new QuestionDeleted($this->id, $this->number, $this->actor_id));
 
         return $deleted;
     }

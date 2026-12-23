@@ -9,5 +9,10 @@ namespace Domain\Documents\Events;
  */
 final readonly class DocumentPublished implements DocumentEvent
 {
-    public function __construct(public string $documentId, public int $number) {}
+    /**
+     * @param  string  $documentId
+     * @param  int  $number
+     * @param  string  $actorId  the actor who wrote it
+     */
+    public function __construct(public string $documentId, public int $number, public string $actorId) {}
 }

@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Automation\Events;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Records\Attributes\PlacedIn;
 
 /**
  * Something happened to an automation or to one of its runs.
  */
+#[PlacedIn(property: 'place')]
 interface AutomationEvent extends BusMessage
 {
     /**

@@ -7,4 +7,14 @@ namespace Domain\Core\Inboxes\Events;
 /**
  * An inbox was taken out of the archive.
  */
-final readonly class InboxUnarchived extends InboxUpdated {}
+final readonly class InboxUnarchived extends InboxUpdated
+{
+    /**
+     * @param  string  $inboxId
+     * @param  list<string>  $memberIds  the actors in the inbox, who see it among theirs again
+     */
+    public function __construct(string $inboxId, public array $memberIds = [])
+    {
+        parent::__construct($inboxId);
+    }
+}

@@ -154,7 +154,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $comment->save();
 
-        $comment->raise(new CommentCreated($comment->id, $comment->number, $repliesTo->isDefined()));
+        $comment->raise(new CommentCreated($comment->id, $comment->number, $comment->parent_comment_id));
 
         return $comment;
     }
@@ -170,7 +170,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $this->save();
         $this->moveRepliesToRecord();
-        $this->raise(new CommentUpdated($this->id, $this->number));
+        $this->raise(new CommentUpdated($this->id, $this->number, $this->parent_comment_id));
     }
 
     /**
@@ -233,7 +233,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new CommentDeleted($this->id, $this->number));
+        $this->raise(new CommentDeleted($this->id, $this->number, $this->parent_comment_id));
 
         return $deleted;
     }
@@ -419,7 +419,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
             $reply->record = $this->record;
 
             $reply->save();
-            $reply->raise(new CommentRepliesMoved($reply->id, $reply->number));
+            $reply->raise(new CommentRepliesMoved($reply->id, $reply->number, $reply->parent_comment_id));
             $reply->moveRepliesToRecord();
         }
     }

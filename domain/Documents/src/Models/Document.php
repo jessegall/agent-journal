@@ -162,7 +162,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
 
         $document->save();
         $document->createRevision($actor);
-        $document->raise(new DocumentCreated($document->id, $document->number));
+        $document->raise(new DocumentCreated($document->id, $document->number, $actor->actorId()));
 
         return $document;
     }
@@ -202,7 +202,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
 
         $this->save();
 
-        $this->raise(new DocumentPublished($this->id, $this->number));
+        $this->raise(new DocumentPublished($this->id, $this->number, $this->actor_id));
     }
 
     /**
@@ -214,7 +214,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
         $this->assertNewestText($data->textVersion);
         $this->fillFromData($data, $this->assertChange(...));
         $this->saveText($actor, $isNewRevision);
-        $this->raise(new DocumentUpdated($this->id, $this->number));
+        $this->raise(new DocumentUpdated($this->id, $this->number, $actor->actorId()));
     }
 
     /**
@@ -224,7 +224,7 @@ final class Document extends RootModel implements ActionableRecord, AddressedRec
     {
         $this->setTextOf($revision);
         $this->saveText($actor, isNewRevision: true);
-        $this->raise(new DocumentRestored($this->id, $this->number));
+        $this->raise(new DocumentRestored($this->id, $this->number, $actor->actorId()));
     }
 
     /**
