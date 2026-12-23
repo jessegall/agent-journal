@@ -8,7 +8,7 @@ use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\SerializedBy;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandMiddleware;
-use App\Engine\Bus\Contracts\RecoverableJob;
+use App\Engine\Bus\Contracts\RecoverableMessage;
 use App\Engine\Bus\Exceptions\NestedCommandRefused;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\DomainRegistry;
@@ -110,7 +110,7 @@ final class CommandBus implements Contracts\CommandBus
 
     /**
      * Sends every message the command collected, and then the event that they are sent. A failure stops none of the
-     * others. Jobs marked for recovery stay in the outbox when their handoff fails.
+     * others. A message marked for recovery stays in the outbox when it fails.
      *
      * @param  array<int, string>  $keptIds  the id each kept message has in the outbox, by its place
      */
@@ -123,7 +123,7 @@ final class CommandBus implements Contracts\CommandBus
             try {
                 $this->displays->attempt($message::class, fn () => $this->sendLoaded($message));
             } catch (Throwable $thrown) {
-                if ($message instanceof RecoverableJob && isset($keptIds[$position])) {
+                if ($message instanceof RecoverableMessage && isset($keptIds[$position])) {
                     unset($keptIds[$position]);
 
                     report($thrown);

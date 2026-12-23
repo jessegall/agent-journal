@@ -220,6 +220,14 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the journal received the call after the other one; false when the other has no id yet.
+     */
+    public function isNewerThan(HookCall $call): bool
+    {
+        return $call->hookId->filter(fn (string $id): bool => strcmp($id, $this->id) < 0)->isDefined();
+    }
+
+    /**
      * Whether the call requested a tool and the journal let it; false for a call saved before its decision was kept.
      */
     public function isAllowedRequest(): bool

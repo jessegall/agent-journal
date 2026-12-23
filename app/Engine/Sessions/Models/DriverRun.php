@@ -311,25 +311,29 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Records one hook call of the run, after the ones it has, and keeps the context fill it reports; a terminal's next
-     * prompt lets go of a stop of the turn before. A call that shows which tool call started a native child links the two.
+     * Records one hook call of the run, after the ones it has, and links the native child it shows to the tool call that
+     * started it. It keeps the context fill the call reports, and lets a terminal's next prompt undo a stop of the turn
+     * before, unless a newer call was recorded first.
      */
     public function listen(ObservedHookCall $observed): DriverRunHookCall
     {
         $call = $observed->call;
-        $turnId = $this->turnIdFor($call);
+        $isLate = $this->isBeforeNewest($call);
+        $turnId = $this->turnIdFor($call, $isLate);
         $nativeSubagentKey = $this->hooks()->callingSubagentOf($call->payload)->map($this->nativeSubagentKeyOf(...));
 
-        $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
-        $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
+        if (! $isLate) {
+            $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
+            $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
 
-        // What a native child reports is about its own context, never about that of the agent.
-        if ($nativeSubagentKey->isEmpty()) {
-            $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
-            $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
+            // What a native child reports is about its own context, never about that of the agent.
+            if ($nativeSubagentKey->isEmpty()) {
+                $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
+                $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
+            }
+
+            $this->save();
         }
-
-        $this->save();
 
         $hookCall = $this->createHookCall(
             $observed,
@@ -795,7 +799,7 @@ final class DriverRun extends RootModel
      * no compaction, a resumed session or a call between turns, and the turn in hand for every other call. The end of a
      * session belongs to the turn before it, also when that is over.
      */
-    public function turnIdFor(HookCall $call): string
+    public function turnIdFor(HookCall $call, bool $isLate = false): string
     {
         if ($this->type->isNot(DriverRunType::Terminal)) {
             return $this->id;
@@ -808,10 +812,7 @@ final class DriverRun extends RootModel
             return (string) Str::ulid();
         }
 
-        $isEnd = $call->isOf(HookType::SessionEnded);
-        $turnId = $isEnd ? $this->current_turn_id->orElse($this->lastTurnId()) : $this->current_turn_id;
-
-        return $turnId->getOrCall(static fn (): string => (string) Str::ulid());
+        return $this->startedTurnOf($call, $isLate)->getOrCall(static fn (): string => (string) Str::ulid());
     }
 
     /**
@@ -1253,6 +1254,33 @@ final class DriverRun extends RootModel
     private function callsInTurnAfter(DriverRunHookCall $call): ModelQuery
     {
         return $this->ownCallsInTurn($this->hookCallsAfter($call->number));
+    }
+
+    /**
+     * Whether the journal received the call before the newest one it recorded, as after a request that was cut off.
+     */
+    private function isBeforeNewest(HookCall $call): bool
+    {
+        return $this->firstNewestHookCall()
+            ->filter(static fn (DriverRunHookCall $newest): bool => $newest->isNewerThan($call))
+            ->isDefined();
+    }
+
+    /**
+     * The turn that was started before the call: the one in hand, or the last one for a late call or the end of a
+     * session; none between two turns.
+     *
+     * @param  HookCall  $call
+     * @param  bool  $isLate
+     * @return Option<string>
+     */
+    private function startedTurnOf(HookCall $call, bool $isLate): Option
+    {
+        if ($isLate || $call->isOf(HookType::SessionEnded)) {
+            return $this->current_turn_id->orElse($this->lastTurnId());
+        }
+
+        return $this->current_turn_id;
     }
 
     /**

@@ -5,13 +5,14 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CompletingCommand;
 use App\Engine\Bus\Contracts\EventJobSource;
 use App\Engine\Bus\Exceptions\EventRaiseRefused;
 use App\Engine\Domains\Contracts\Journal;
 
 /**
  * The messages a running command produced, its models' events and its handler's yields, in order, until the bus sends
- * them after the commit.
+ * them after the commit; a command that completes the running one goes before the others.
  */
 final class MessageCollector
 {
@@ -19,6 +20,11 @@ final class MessageCollector
      * @var list<BusMessage>
      */
     private array $messages = [];
+
+    /**
+     * @var list<BusMessage&CompletingCommand>
+     */
+    private array $completing = [];
 
     /**
      * Whether a command runs that sends what is collected.
@@ -44,8 +50,22 @@ final class MessageCollector
             throw EventRaiseRefused::for($message::class);
         }
 
+        if ($message instanceof CompletingCommand) {
+            $this->completing[] = $message;
+
+            return;
+        }
+
         $this->messages[] = $message;
 
+        $this->collectJobsOf($message);
+    }
+
+    /**
+     * Adds the jobs the domains start for the message.
+     */
+    private function collectJobsOf(BusMessage $message): void
+    {
         $sources = $this->journal->extensions()->implementing(EventJobSource::class);
 
         foreach ($sources->make() as $source) {
@@ -65,7 +85,7 @@ final class MessageCollector
      */
     public function pending(): array
     {
-        return $this->messages;
+        return [...$this->completing, ...$this->messages];
     }
 
     /**
@@ -75,7 +95,7 @@ final class MessageCollector
      */
     public function pullAll(): array
     {
-        $messages = $this->messages;
+        $messages = $this->pending();
 
         $this->clear();
 
@@ -88,6 +108,7 @@ final class MessageCollector
     public function clear(): void
     {
         $this->messages = [];
+        $this->completing = [];
         $this->isOpen = false;
     }
 }
