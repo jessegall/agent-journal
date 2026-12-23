@@ -568,11 +568,22 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
             ->post(route('terminals.processes'))
             ->assertNoContent();
 
-        $frames = $this->queriesOn('actor_frames', $poll);
-        $runs = $this->queriesOn('driver_runs', $poll);
-        $calls = $this->queriesOn('driver_run_hook_calls', $poll);
+        $poll();
 
-        $this->assertCount(1, $frames);
+        $runs = [];
+        $calls = [];
+
+        $countCalls = function () use ($poll, &$calls): void {
+            $calls = $this->queriesOn('driver_run_hook_calls', $poll);
+        };
+
+        $countRuns = function () use ($countCalls, &$runs): void {
+            $runs = $this->queriesOn('driver_runs', $countCalls);
+        };
+
+        $frames = $this->queriesOn('actor_frames', $countRuns);
+
+        $this->assertCount(1, $frames, implode("\n", $frames));
         $this->assertSame([], array_filter($runs, static fn (string $sql): bool => str_contains($sql, 'for update')));
         $this->assertNotSame([], $calls);
         $this->assertSame([], array_filter($calls, static fn (string $sql): bool => str_contains($sql, 'select *')));

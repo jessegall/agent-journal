@@ -415,7 +415,9 @@ final class StateTypeRegistry
      */
     private static function isMarkedFor(ReflectedMethod $method, HookType $hook): bool
     {
-        return array_any($method->findAttribute(Hook::class), static fn (Hook $marked): bool => $marked->type === $hook);
+        return $method->findAttribute(Hook::class)
+            ->filter(static fn (Hook $marked): bool => $marked->type === $hook)
+            ->isDefined();
     }
 
     /**
