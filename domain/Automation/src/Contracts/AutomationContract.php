@@ -7,7 +7,7 @@ namespace Domain\Automation\Contracts;
 use App\Engine\Domains\Contracts\ApiRecord;
 use App\Engine\Options\Option;
 use Domain\Automation\Data\ActionData;
-use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Enums\AutomationStatus;
 
 /**
@@ -28,7 +28,7 @@ interface AutomationContract extends ApiRecord
     /**
      * When it runs.
      */
-    public TimeTriggerData $trigger { get; }
+    public TriggerData $trigger { get; }
 
     /**
      * What it does.

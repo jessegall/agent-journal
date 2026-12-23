@@ -14,11 +14,14 @@ use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Support\MessageCauseReader;
 use Generator;
 
 #[Handles(CreateMessageCommand::class)]
 final readonly class CreateMessageHandler extends CommandHandler
 {
+    public function __construct(private MessageCauseReader $causes) {}
+
     /**
      * Creates the actor's message in the inbox with the next number, and looks for the records it names afterwards.
      *
@@ -47,6 +50,12 @@ final readonly class CreateMessageHandler extends CommandHandler
         }
 
         $message = $inbox->addMessage($actor, $repliesToMessage, $data, $command->writtenAt);
+
+        $answered = $repliesToMessage->flatMap(static fn (Message $given): Option => $given->cause);
+
+        foreach ($this->causes->causeOf($actor, [...$answered]) as $cause) {
+            $message->keepCause($cause);
+        }
 
         foreach ($command->sendKey as $key) {
             $message->keepSendKey($key, $command->sendRevision);

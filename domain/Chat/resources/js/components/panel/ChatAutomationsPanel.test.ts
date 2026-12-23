@@ -2,7 +2,7 @@
 import { mount } from "@vue/test-utils";
 import { reactive } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { ChatAutomationData, ChatAutomationsData, ChatPanelData } from "@generated/types/chat";
+import type { ChatAutomationData, ChatAutomationsData, ChatAutomationTriggerData, ChatPanelData } from "@generated/types/chat";
 
 const choose = vi.fn();
 const post = vi.fn();
@@ -44,6 +44,15 @@ const PANEL = {
     endedNotice: null,
 } as unknown as ChatPanelData;
 
+const TIME: ChatAutomationTriggerData = {
+    type: "time",
+    localTime: null,
+    timezone: null,
+    phrase: null,
+    actorId: null,
+    line: null,
+};
+
 const SWITCH = { label: "Turn off", disabledReason: null };
 
 function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationData {
@@ -54,8 +63,7 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
         isOn: true,
         needsSomeone: false,
         nextAt: "2027-02-01T09:30:00+00:00",
-        localTime: "2027-02-01T10:30",
-        timezone: "Europe/Amsterdam",
+        trigger: { ...TIME, localTime: "2027-02-01T10:30", timezone: "Europe/Amsterdam" },
         actionKey: "chat.send_message",
         actionLabel: "Send a message",
         text: "What is missing?",
@@ -75,6 +83,7 @@ function draw(items: ChatAutomationData[], canChange = true) {
             { value: "chat.send_message", label: "Send a message", needsText: true },
             { value: "notifications.create", label: "Notify me", needsText: false },
         ],
+        speakers: [{ value: "u1", label: "Sam" }],
         canChange,
         place: "inbox:c1",
         createHref: "/actions/CreateAutomationCommand",
@@ -111,6 +120,37 @@ it("makes a new automation from the time, the action and the name", async () => 
         }),
     );
     expect(shown.find("form").exists()).toBe(false);
+});
+
+it("makes one that waits for a word, and sends nothing of the time that was typed before", async () => {
+    const shown = draw([]);
+
+    await shown.get("[data-automation-new]").trigger("click");
+    await shown.get("input[data-automation-time]").setValue("2027-02-01T10:30");
+    await shown.get('[data-automation-trigger="said"]').trigger("click");
+    await shown.get("[data-automation-text] textarea").setValue("What is missing?");
+    await shown.get("[data-automation-name] input").setValue("Release watch");
+    expect(shown.find("input[data-automation-time]").exists()).toBe(false);
+    expect(shown.get("[data-automation-save]").attributes("disabled")).toBeDefined();
+    await shown.get("[data-automation-phrase] input").setValue("blocked");
+    await shown.get("form").trigger("submit");
+
+    expect(post).toHaveBeenCalledWith(
+        "/actions/CreateAutomationCommand",
+        expect.objectContaining({ trigger: { type: "said", phrase: "blocked", actorId: null } }),
+    );
+});
+
+it("says in its row what an automation waits for", () => {
+    const line = "When Sam says “blocked”";
+    const trigger = { ...TIME, type: "said" as const, phrase: "blocked", actorId: "u1", line };
+    const shown = draw([
+        automationOf({ trigger, nextAt: null }),
+        automationOf({ id: "a2", trigger, nextAt: null, isOn: false, status: "Off" }),
+    ]);
+    const lines = shown.findAll("[data-automation-line]").map((row) => row.text());
+
+    expect(lines).toEqual([`${line} · Send a message`, `Off · ${line} · Send a message`]);
 });
 
 it("opens a row in place and changes it in the same form, from the version it was opened on", async () => {

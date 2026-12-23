@@ -103,6 +103,11 @@ interface DriverRunStore
     public function startOf(string $runId): CarbonInterface;
 
     /**
+     * When the newest turn of the run began, in whole seconds as the records of the journal keep their time.
+     */
+    public function startOfTurn(string $runId): CarbonInterface;
+
+    /**
      * Whether the actor has a run in the subject that has not ended, also one whose turn was stopped.
      */
     public function hasActiveRunIn(string $actorId, string $subject): bool;

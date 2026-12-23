@@ -19,7 +19,7 @@ final class UpdateAutomationData extends CommandData
         #[Trimmed]
         #[Max(120)]
         public readonly string $title,
-        public readonly TimeTriggerData $trigger,
+        public readonly TriggerData $trigger,
         #[ChildValue]
         public readonly ChosenActionData $action,
         #[Min(1)]
@@ -29,7 +29,7 @@ final class UpdateAutomationData extends CommandData
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $title, TimeTriggerData $trigger, ChosenActionData $action, int $version): static
+    public static function new(string $title, TriggerData $trigger, ChosenActionData $action, int $version): static
     {
         return self::validateAndCreate(get_defined_vars());
     }

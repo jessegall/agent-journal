@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Models;
 
+use App\Engine\Bus\Data\CauseData;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\RecordReference;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Data\FailureData;
@@ -24,7 +26,8 @@ use Illuminate\Support\Carbon;
 use Override;
 
 /**
- * One time an automation ran, or is about to: the occurrence it ran for, how it ended and what proves it.
+ * One time an automation ran, or is about to: the occurrence it ran for, what led to it, how it ended and what proves
+ * it.
  *
  * @property string $id
  * @property string $automation_id
@@ -37,6 +40,7 @@ use Override;
  * @property ClearableOption<string> $finished_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<CauseData> $cause
  * @property-read Automation $automation
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forOccurrence(string $key)
@@ -66,6 +70,7 @@ final class AutomationRun extends RootModel
      * @column receipt \App\Engine\Options\ClearableOption<string>
      * @column reason \App\Engine\Options\ClearableOption<string>
      * @column finished_at \App\Engine\Options\ClearableOption<string>
+     * @column cause \App\Engine\Options\ClearableOption<\App\Engine\Bus\Data\CauseData>
      *
      * @return array<string, string>
      */
@@ -79,6 +84,7 @@ final class AutomationRun extends RootModel
             'receipt' => ClearableOption::class,
             'reason' => ClearableOption::class,
             'finished_at' => ClearableOption::class,
+            'cause' => ClearableOption::asCast(CauseData::class),
         ];
     }
 
@@ -96,8 +102,23 @@ final class AutomationRun extends RootModel
         $run->occurrence = $occurrence->key;
         $run->scheduled_at = $occurrence->scheduledAt;
         $run->version = $occurrence->version;
+        $run->cause = $occurrence->cause;
 
         $run->save();
+
+        return $run;
+    }
+
+    /**
+     * Made only by its automation, for a chain that ended before its work, with the reason.
+     */
+    public static function stop(Automation $automation, OccurrenceData $end, FailureData $reason): self
+    {
+        $run = self::create($automation, $end);
+
+        $run->fillFromData($reason);
+
+        $run->endAs(RunStatus::Stopped);
 
         return $run;
     }
@@ -145,6 +166,18 @@ final class AutomationRun extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * What the work of the run follows from: the chain that led to it with its automation, or a new one.
+     */
+    public function causeOfWork(): CauseData
+    {
+        $step = RecordReference::to(Automation::class, $this->automation_id)->toText();
+
+        return $this->cause
+            ->map(static fn (CauseData $cause): CauseData => $cause->followedBy($step))
+            ->getOrCall(fn (): CauseData => CauseData::startedBy($this->id, $step));
+    }
 
     /**
      * {@inheritDoc}

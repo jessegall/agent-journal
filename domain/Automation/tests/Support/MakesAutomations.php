@@ -12,6 +12,7 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Resources\AutomationResource;
 use Override;
@@ -47,10 +48,18 @@ trait MakesAutomations
      */
     private function automationAt(string $localTime, string $text = 'What is missing?'): AutomationResource
     {
+        return $this->automationOn(self::timeIn($localTime), $text);
+    }
+
+    /**
+     * A new automation at the desk of the actor that writes the note when the trigger says so.
+     */
+    private function automationOn(TriggerData $trigger, string $text = 'What is missing?'): AutomationResource
+    {
         $data = CreateAutomationData::new(
             title: 'Release watch',
             place: $this->deskOf($this->current()->actor()),
-            trigger: self::timeIn($localTime),
+            trigger: $trigger,
             action: self::action($text),
         );
 

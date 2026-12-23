@@ -1,3 +1,4 @@
+import { CauseData } from '../core';
 export type ActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
@@ -15,7 +16,7 @@ readonly number: number,
 readonly title: string,
 readonly place: string,
 readonly status: AutomationStatus,
-readonly trigger: TimeTriggerData,
+readonly trigger: TriggerData,
 readonly action: ActionData,
 readonly nextAt: string | null,
 readonly version: number,
@@ -43,7 +44,7 @@ readonly input: Record<string, string>,
 export type CreateAutomationData = {
 readonly title: string,
 readonly place: string,
-readonly trigger: TimeTriggerData,
+readonly trigger: TriggerData,
 readonly action: ChosenActionData,
 };
 export type Execution = {
@@ -60,11 +61,17 @@ export type OccurrenceData = {
 readonly key: string,
 readonly scheduledAt: string,
 readonly version: number,
+readonly cause: CauseData | null,
 };
 export type OutcomeData = {
 readonly receipt: string,
 };
-export type RunStatus = 'waiting' | 'succeeded' | 'failed' | 'cancelled';
+export type RunStatus = 'waiting' | 'succeeded' | 'failed' | 'cancelled' | 'stopped';
+export type SaidTriggerData = {
+readonly phrase: string,
+readonly actorId: string | null,
+readonly type: TriggerType,
+};
 export type SwitchAutomationData = {
 readonly isOn: boolean,
 readonly version: number,
@@ -72,10 +79,15 @@ readonly version: number,
 export type TimeTriggerData = {
 readonly localTime: string,
 readonly timezone: string,
+readonly type: TriggerType,
 };
+export type TriggerData = {
+readonly type: TriggerType,
+};
+export type TriggerType = 'time' | 'said';
 export type UpdateAutomationData = {
 readonly title: string,
-readonly trigger: TimeTriggerData,
+readonly trigger: TriggerData,
 readonly action: ChosenActionData,
 readonly version: number,
 };

@@ -1,5 +1,6 @@
 import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageComponentData, PageActionData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartsData, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
+import { TriggerType } from '../automation';
 export type AgentAccountChoiceData = {
 readonly id: string,
 readonly label: string,
@@ -194,8 +195,7 @@ readonly status: string,
 readonly isOn: boolean,
 readonly needsSomeone: boolean,
 readonly nextAt: string | null,
-readonly localTime: string,
-readonly timezone: string,
+readonly trigger: ChatAutomationTriggerData,
 readonly actionKey: string,
 readonly actionLabel: string,
 readonly text: string | null,
@@ -212,9 +212,22 @@ readonly outcome: string,
 readonly hasFailed: boolean,
 readonly reason: string | null,
 };
+export type ChatAutomationSpeakerData = {
+readonly value: string,
+readonly label: string,
+};
+export type ChatAutomationTriggerData = {
+readonly type: TriggerType,
+readonly localTime: string | null,
+readonly timezone: string | null,
+readonly phrase: string | null,
+readonly actorId: string | null,
+readonly line: string | null,
+};
 export type ChatAutomationsData = {
 readonly items: ChatAutomationData[],
 readonly actions: ChatAutomationActionData[],
+readonly speakers: ChatAutomationSpeakerData[],
 readonly canChange: boolean,
 readonly place: string,
 readonly createHref: string,

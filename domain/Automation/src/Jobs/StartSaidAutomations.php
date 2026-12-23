@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Jobs;
+
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Bus\Contracts\Job;
+use App\Engine\Bus\Data\EventRouteData;
+use App\Engine\Bus\EventSourceRegistry;
+use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
+use Domain\Automation\Data\OccurrenceData;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\SpokenWords;
+use Illuminate\Contracts\Queue\ShouldQueue;
+
+/**
+ * Runs every automation that waits for the words of an event, in the record it happened in.
+ */
+final readonly class StartSaidAutomations implements Job, ShouldQueue
+{
+    /**
+     * How many words of a long text one query looks for.
+     */
+    private const int WORDS_AT_ONCE = 1000;
+
+    public function __construct(public BusMessage $event) {}
+
+    /**
+     * Finds the automations by the words of the text. One that cannot start holds up none of the others.
+     */
+    public function handle(EventSourceRegistry $sources, CommandBus $commands): void
+    {
+        foreach ($sources->routesOf($this->event) as $route) {
+            foreach (array_chunk(SpokenWords::of($route->text)->distinct(), self::WORDS_AT_ONCE) as $words) {
+                self::startThoseWaitingFor($words, $route, $commands);
+            }
+        }
+    }
+
+    /**
+     * Runs the automations that wait for one of the words, as far as the text holds all they wait for.
+     *
+     * @param  list<string>  $words
+     * @param  EventRouteData  $route
+     * @param  CommandBus  $commands
+     */
+    private static function startThoseWaitingFor(array $words, EventRouteData $route, CommandBus $commands): void
+    {
+        foreach (Automation::query()->waitingForWords($route->place, $words)->oldest('number')->get() as $automation) {
+            if ($automation->hears($route)) {
+                $occurrence = OccurrenceData::ofEvent($route, $automation->version);
+
+                rescue(static fn () => $commands->dispatch(new RunAutomationCommand($automation->id, $occurrence)));
+            }
+        }
+    }
+}

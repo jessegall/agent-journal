@@ -21,7 +21,7 @@ final class CreateAutomationData extends CommandData
         public readonly string $title,
         #[RecordReferenceText]
         public readonly string $place,
-        public readonly TimeTriggerData $trigger,
+        public readonly TriggerData $trigger,
         #[ChildValue]
         public readonly ChosenActionData $action,
     ) {}
@@ -29,7 +29,7 @@ final class CreateAutomationData extends CommandData
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $title, string $place, TimeTriggerData $trigger, ChosenActionData $action): static
+    public static function new(string $title, string $place, TriggerData $trigger, ChosenActionData $action): static
     {
         return self::validateAndCreate(get_defined_vars());
     }

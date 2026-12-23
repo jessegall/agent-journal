@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation;
 
+use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
@@ -17,12 +18,14 @@ use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Http\AutomationCommandGuard;
 use Domain\Automation\Jobs\StartDueAutomations;
+use Domain\Automation\Listeners\LookForSaidWords;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Override;
 
 /**
- * The Automation domain: what the journal does by itself, at a time, in a record of any domain.
+ * The Automation domain: what the journal does by itself, at a time or when someone says something, in a record of any
+ * domain.
  */
 #[Registers(
     models: [
@@ -63,7 +66,7 @@ final readonly class AutomationDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [BusMessage::class => [LookForSaidWords::class]];
     }
 
     #[Override]

@@ -6,12 +6,11 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
-import Input from "@components/form/Input.vue";
-import Select from "@components/form/Select.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
 import type { ChatAutomationData, ChatAutomationsData } from "@generated/types/chat";
 import { translate } from "@shared/translate";
-import { viewerZone, zoneChoices } from "../../timeZones";
+import TriggerFields from "./TriggerFields.vue";
+import { isWholeTrigger, sentTrigger, triggerValues } from "./triggerValues";
 
 /**
  * The one form a new automation is made with and an old one is changed with: when it runs, what it does and what it is
@@ -29,15 +28,12 @@ const emit = defineEmits<{
     done: [];
 }>();
 
-const FIRST_ZONE = props.automation?.timezone ?? viewerZone();
-const ZONES = zoneChoices(FIRST_ZONE);
 const VERSION = props.automation?.version;
 
 // ----------[ State ]----------
 
 const form = useForm({
-    localTime: props.automation?.localTime ?? "",
-    timezone: FIRST_ZONE,
+    trigger: triggerValues(props.automation?.trigger),
     actionKey: props.automation?.actionKey ?? props.automations.actions[0]?.value ?? "",
     text: props.automation?.text ?? "",
     title: props.automation?.title ?? "",
@@ -47,11 +43,10 @@ const form = useForm({
 
 const errors = computed<Record<string, string | undefined>>(() => form.errors);
 const action = computed(() => props.automations.actions.find(({ value }) => value === form.actionKey));
-const timeError = computed(() => errors.value.trigger ?? errors.value["trigger.localTime"]);
 
 const isWhole = computed(
     () =>
-        form.localTime !== "" &&
+        isWholeTrigger(form.trigger) &&
         form.title.trim() !== "" &&
         action.value !== undefined &&
         (form.text.trim() !== "" || !action.value.needsText),
@@ -71,7 +66,7 @@ function save(): void {
     form.transform((values) => ({
         title: values.title,
         place: props.automations.place,
-        trigger: { localTime: values.localTime, timezone: values.timezone },
+        trigger: sentTrigger(values.trigger),
         action: { key: values.actionKey, input: { text: values.text } },
         version: VERSION,
     })).post(props.automation?.updateHref ?? props.automations.createHref, {
@@ -84,33 +79,7 @@ function save(): void {
 
 <template>
     <form class="flex flex-col gap-4 p-4" data-automation-form @submit.prevent="save">
-        <Field
-            v-slot="{ id, describedBy, invalid }"
-            :label="translate('chat.frontend.automations.when')"
-            :error="timeError"
-        >
-            <Input
-                :id="id"
-                v-model="form.localTime"
-                type="datetime-local"
-                :invalid="invalid"
-                :aria-describedby="describedBy"
-                data-automation-time
-            />
-        </Field>
-        <Field
-            v-slot="{ id, invalid }"
-            :label="translate('chat.frontend.automations.zone')"
-            :error="errors['trigger.timezone']"
-        >
-            <Select
-                :id="id"
-                v-model="form.timezone"
-                :options="ZONES"
-                :search-label="translate('chat.frontend.automations.find_zone')"
-                :invalid="invalid"
-            />
-        </Field>
+        <TriggerFields v-model="form.trigger" :speakers="automations.speakers" :errors="errors" />
         <Field v-slot="{ id }" :label="translate('chat.frontend.automations.do')" :error="errors['action.key']">
             <div :id="id" role="group" class="flex flex-wrap gap-1.5">
                 <ChipButton

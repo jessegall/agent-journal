@@ -20,6 +20,7 @@ final class ChatAutomationsData extends JournalData
     /**
      * @param  list<ChatAutomationData>  $items
      * @param  list<ChatAutomationActionData>  $actions
+     * @param  list<ChatAutomationSpeakerData>  $speakers  whose words one can wait for
      * @param  bool  $canChange  whether the viewer may make, change and delete them
      * @param  string  $place  the chat, as a new one names it
      * @param  string  $createHref
@@ -29,6 +30,8 @@ final class ChatAutomationsData extends JournalData
         public readonly array $items,
         #[DataCollectionOf(ChatAutomationActionData::class)]
         public readonly array $actions,
+        #[DataCollectionOf(ChatAutomationSpeakerData::class)]
+        public readonly array $speakers,
         public readonly bool $canChange,
         public readonly string $place,
         public readonly string $createHref,

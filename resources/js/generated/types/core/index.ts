@@ -209,6 +209,11 @@ readonly id: string | null,
 };
 export type CardObject = object;
 export type CardPlace = 'button' | 'window' | 'tabs';
+export type CauseData = {
+readonly root: string,
+readonly steps: string[],
+readonly depth: number,
+};
 export type CheckoutFileOutput = {
 readonly status: CheckoutFileStatus,
 readonly body: string,
@@ -676,6 +681,7 @@ readonly machine: string,
 readonly platform: string,
 readonly contentKey: string,
 readonly privateTag: string,
+readonly name: string | null,
 readonly generation: number,
 readonly ownerHash: string | null,
 readonly expiresAt: undefined | null,
@@ -852,6 +858,14 @@ readonly cpu: string | null,
 readonly memory: string | null,
 };
 export type EnvironmentVariableBag = object;
+export type EventRouteData = {
+readonly key: string,
+readonly place: string,
+readonly actorId: string,
+readonly happenedAt: string,
+readonly text: string,
+readonly cause: CauseData | null,
+};
 export type ExecConfigData = {
 readonly Cmd: string[],
 readonly AttachStdout: boolean,
@@ -985,9 +999,11 @@ readonly imageDigest: string | null,
 readonly useKey: string | null,
 readonly ownerHash: string | null,
 readonly tag: string | null,
+readonly name: string | null,
 };
 export type ImageDefinition = {
 readonly key: string,
+readonly name: string,
 readonly folder: string,
 readonly sources: SourceImage[],
 readonly recipe: undefined,
@@ -1001,6 +1017,7 @@ readonly rootFs: {
 Type?: string,
 Layers?: string[],
 },
+readonly repoTags: string[],
 };
 export type ImageMachine = {
 readonly id: string,
@@ -1008,6 +1025,10 @@ readonly os: string,
 readonly architecture: string,
 };
 export type ImageOperation = 'reserve' | 'publish' | 'hold' | 'release' | 'retire' | 'stamp_removal';
+export type ImageSummary = {
+readonly id: string,
+readonly repoTags: string[],
+};
 export type InstallationData = {
 readonly name: string,
 readonly version: string,

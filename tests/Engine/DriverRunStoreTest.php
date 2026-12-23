@@ -113,6 +113,21 @@ final class DriverRunStoreTest extends EngineTestCase
         $this->assertTrue($this->runs()->active(new RunOrigin($runId, $actorId, 'inbox:other'))->isEmpty());
     }
 
+    public function test_a_turn_begins_with_its_run_and_the_next_one_with_the_session_that_resumed(): void
+    {
+        $runId = $this->startRun('chat', 'token');
+        $begun = now()->startOfSecond();
+
+        $this->travel(5)->minutes();
+
+        $this->assertTrue($this->runs()->startOfTurn($runId)->equalTo($begun));
+
+        $this->recordUnknown($runId, 'UserPromptSubmit', ['prompt' => 'apple']);
+        $this->travel(5)->minutes();
+
+        $this->assertTrue($this->runs()->startOfTurn($runId)->lessThanOrEqualTo(now()->subMinutes(5)));
+    }
+
     public function test_a_run_reads_its_hook_calls_after_a_number_in_their_order(): void
     {
         $runId = $this->startRun('chat', 'token');
