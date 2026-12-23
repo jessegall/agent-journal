@@ -45,4 +45,9 @@ final readonly class ShelfLock
     {
         return self::SHELF_TYPE;
     }
+
+    public function tokenOf(string $shelfId): string
+    {
+        return "[[shelf:{$shelfId}]]";
+    }
 }
