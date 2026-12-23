@@ -68,7 +68,7 @@ final readonly class PerformAutomationRunCommand extends AutomationCommand imple
      */
     public static function forRun(
         AutomationRun $run,
-        Option $caller,
+        Option $caller = new None(),
         Option $origin = new None(),
         Option $version = new None(),
     ): self {
@@ -90,8 +90,8 @@ final readonly class PerformAutomationRunCommand extends AutomationCommand imple
     }
 
     /** The inbox id in a stored reach address. */
-    private static function inboxId(string $place): string
+    private static function inboxId(string $reference): string
     {
-        return RecordReference::fromText($place)->id;
+        return RecordReference::fromText($reference)->id;
     }
 }

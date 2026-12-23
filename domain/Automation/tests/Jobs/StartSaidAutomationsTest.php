@@ -23,10 +23,12 @@ use Domain\Automation\Tests\Support\DeskCalled;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(SaidTriggerData::class)]
 #[CoversClass(StartSaidAutomations::class)]
+#[Tests(StartSaidAutomations::class)]
 final class StartSaidAutomationsTest extends EngineTestCase
 {
     use MakesAutomations;

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Data\ActionData;
@@ -21,8 +22,8 @@ final readonly class Reach
      */
     private function __construct(
         public RecordReference $home,
-        public Option $source,
-        public Option $destination,
+        public Option $source = new None(),
+        public Option $destination = new None(),
     ) {}
 
     /** The additional records named by the definition. */
@@ -31,7 +32,10 @@ final readonly class Reach
         $source = $trigger->sourceInbox();
         $destination = Option::fromArraysValue($action->input, 'to');
 
-        return new self($home, self::outside($source, $home), self::outside($destination, $home));
+        $source = self::outside($home, $source);
+        $destination = self::outside($home, $destination);
+
+        return new self($home, $source, $destination);
     }
 
     /** Whether the definition names any additional record. */
@@ -64,11 +68,11 @@ final readonly class Reach
     /**
      * The additional inbox, when the definition names one.
      *
-     * @param  Option<string>  $id
      * @param  RecordReference  $home
+     * @param  Option<string>  $id
      * @return Option<RecordReference>
      */
-    private static function outside(Option $id, RecordReference $home): Option
+    private static function outside(RecordReference $home, Option $id = new None()): Option
     {
         return $id->map(RecordReference::to(Inbox::class, ?))->filterNot($home->equals(...));
     }

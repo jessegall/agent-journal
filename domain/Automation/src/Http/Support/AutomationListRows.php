@@ -24,7 +24,7 @@ use Domain\Automation\Support\TriggerRegistry;
 final readonly class AutomationListRows
 {
     public function __construct(
-        private AutomationPlacePages $places,
+        private AutomationHomePages $places,
         private ActorNameReader $names,
         private ActionRegistry $actions,
         private TriggerRegistry $triggers,

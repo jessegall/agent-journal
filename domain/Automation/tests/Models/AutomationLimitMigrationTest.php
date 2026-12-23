@@ -7,12 +7,15 @@ namespace Domain\Automation\Tests\Models;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Jobs\StartDueAutomations;
+use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
+#[Tests(Automation::class)]
 final class AutomationLimitMigrationTest extends EngineTestCase
 {
     use MakesAutomations;

@@ -23,9 +23,11 @@ use Domain\Automation\Tests\Support\PicksOccurrences;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(StartDueAutomations::class)]
+#[Tests(StartDueAutomations::class)]
 final class StartDueAutomationsTest extends EngineTestCase
 {
     use MakesAutomations;

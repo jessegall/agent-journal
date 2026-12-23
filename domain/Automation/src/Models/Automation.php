@@ -260,7 +260,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     ): void {
         $this->assertVersion($data->version);
 
-        $action = $action->inPlaceOf($this->action);
+        $action = $action->replacing($this->action);
 
         $changed = $this->trigger->toArray() !== $data->trigger->toArray()
             || $this->limit !== $data->limit

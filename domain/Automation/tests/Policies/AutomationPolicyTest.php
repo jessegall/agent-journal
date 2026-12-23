@@ -15,11 +15,13 @@ use Domain\Automation\Policies\AutomationPolicy;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(AutomationPolicy::class)]
 #[CoversClass(PlaceAccessRegistry::class)]
 #[CoversClass(AutomationCommandGuard::class)]
+#[Tests(AutomationPolicy::class)]
 final class AutomationPolicyTest extends EngineTestCase
 {
     use MakesAutomations;

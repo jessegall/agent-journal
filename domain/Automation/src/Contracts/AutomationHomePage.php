@@ -12,7 +12,7 @@ use App\Http\Data\PageComponentData;
 /**
  * Presents the homes of automations and their reader on the automations page.
  */
-interface AutomationPlacePage
+interface AutomationHomePage
 {
     /**
      * The places the viewer may read, keyed by their record reference.

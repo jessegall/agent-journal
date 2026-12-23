@@ -20,14 +20,14 @@ final class Execution extends JournalDto
      * @param  string  $runId
      * @param  string  $title  what the automation is called
      * @param  string  $makerId
-     * @param  RecordReference  $place
+     * @param  RecordReference  $home
      * @param  ActionData  $action  with its values and the person it is for
      */
     public function __construct(
         public readonly string $runId,
         public readonly string $title,
         public readonly string $makerId,
-        public readonly RecordReference $place,
+        public readonly RecordReference $home,
         public readonly ActionData $action,
     ) {}
 
@@ -36,9 +36,9 @@ final class Execution extends JournalDto
      */
     public static function ofRun(Automation $automation, AutomationRun $run): self
     {
-        $place = $automation->homeReference();
+        $home = $automation->homeReference();
 
-        return new self($run->id, $automation->title, $automation->actor_id, $place, $automation->action);
+        return new self($run->id, $automation->title, $automation->actor_id, $home, $automation->action);
     }
 
     /** The record that identifies this run across attempts. */

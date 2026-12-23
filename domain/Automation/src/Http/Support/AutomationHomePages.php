@@ -11,13 +11,13 @@ use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use Domain\Automation\Contracts\AutomationPlacePage;
+use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Exceptions\RegistrationConflict;
 
 /**
  * The page contributions of the domains that host automations.
  */
-final readonly class AutomationPlacePages
+final readonly class AutomationHomePages
 {
     public function __construct(private Journal $journal, private RecordTypeRegistry $types) {}
 
@@ -53,16 +53,16 @@ final readonly class AutomationPlacePages
      * The page contribution, when the domain of a record type supplies one.
      *
      * @param  string  $type
-     * @return Option<AutomationPlacePage>
+     * @return Option<AutomationHomePage>
      */
     public function forType(string $type): Option
     {
         $pages = $this->journal->extensions()
-            ->implementing(AutomationPlacePage::class)
+            ->implementing(AutomationHomePage::class)
             ->keyedBy(ForRecord::class, 'model', RegistrationConflict::twoClasses(...));
 
         return $this->types->findClassOf($type)
             ->flatMap(Option::fromArraysValue($pages, ?))
-            ->map(static fn (JournalClass $class): AutomationPlacePage => $class->make());
+            ->map(static fn (JournalClass $class): AutomationHomePage => $class->make());
     }
 }

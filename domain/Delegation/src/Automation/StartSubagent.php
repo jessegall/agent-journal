@@ -142,7 +142,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
 
         return new RequestChildStart(
             $data->parent,
-            $execution->place->id,
+            $execution->home->id,
             $execution->runId,
             $version,
         );
@@ -165,7 +165,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         $data = StartSubagentData::read($execution->action->input);
         $maker = $this->actors->actorOf($execution->makerId);
 
-        $this->assertAvailable($data, $execution->place, $maker);
+        $this->assertAvailable($data, $execution->home, $maker);
 
         return $data;
     }

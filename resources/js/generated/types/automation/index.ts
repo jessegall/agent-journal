@@ -127,7 +127,7 @@ export type Execution = {
 readonly runId: string,
 readonly title: string,
 readonly makerId: string,
-readonly place: undefined,
+readonly home: undefined,
 readonly action: ActionData,
 };
 export type FailureData = {

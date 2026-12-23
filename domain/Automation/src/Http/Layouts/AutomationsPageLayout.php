@@ -17,8 +17,8 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Filters\ListFilterGroup;
 use App\Http\Layouts\ListPageLayout;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Http\Support\AutomationHomePages;
 use Domain\Automation\Http\Support\AutomationListRows;
-use Domain\Automation\Http\Support\AutomationPlacePages;
 use Domain\Automation\Models\Automation;
 use Illuminate\Database\Eloquent\Builder;
 use Override;
@@ -32,8 +32,8 @@ use Spatie\LaravelData\Attributes\Hidden;
  */
 abstract class AutomationsPageLayout extends ListPageLayout
 {
-    #[Hidden, FromContainer(AutomationPlacePages::class)]
-    public AutomationPlacePages $places;
+    #[Hidden, FromContainer(AutomationHomePages::class)]
+    public AutomationHomePages $places;
 
     #[Hidden, FromContainer(AutomationListRows::class)]
     public AutomationListRows $rows;

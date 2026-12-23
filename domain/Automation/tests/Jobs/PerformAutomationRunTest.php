@@ -13,9 +13,11 @@ use Domain\Automation\Tests\Support\MakesAutomations;
 use Domain\Automation\Tests\Support\PicksOccurrences;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(PerformAutomationRun::class)]
+#[Tests(PerformAutomationRun::class)]
 final class PerformAutomationRunTest extends EngineTestCase
 {
     use MakesAutomations;

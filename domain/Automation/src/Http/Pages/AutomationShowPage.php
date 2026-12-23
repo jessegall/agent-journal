@@ -11,7 +11,7 @@ use App\Engine\Options\Some;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\Route;
-use Domain\Automation\Contracts\AutomationPlacePage;
+use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Events\AutomationEvent;
 use Domain\Automation\Http\Layouts\AutomationsPageLayout;
 use Domain\Automation\Http\Requests\AutomationShowRequest;
@@ -54,7 +54,7 @@ final class AutomationShowPage extends AutomationsPageLayout
     #[Override]
     protected function slotComponent(): Option
     {
-        return new Some($this->placePage()->readerComponent());
+        return new Some($this->homePage()->readerComponent());
     }
 
     #[Override]
@@ -77,7 +77,7 @@ final class AutomationShowPage extends AutomationsPageLayout
     private function readerData(): array
     {
         $record = $this->request->record();
-        $data = $this->placePage()->readerData($record->homeReference(), $record->asResource());
+        $data = $this->homePage()->readerData($record->homeReference(), $record->asResource());
 
         return $data->toArray();
     }
@@ -85,7 +85,7 @@ final class AutomationShowPage extends AutomationsPageLayout
     /**
      * The page provided by the domain of this automation's home.
      */
-    private function placePage(): AutomationPlacePage
+    private function homePage(): AutomationHomePage
     {
         $type = $this->request->record()->homeReference()->type;
 

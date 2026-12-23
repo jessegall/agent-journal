@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
- * What an automation does, as it is kept: the key of the action, the values it does it with, and the person it is for,
- * fixed when it was chosen.
+ * The stored action key, input values and recipient selected for an automation.
  */
 final class ActionData extends JournalData
 {
@@ -20,11 +20,12 @@ final class ActionData extends JournalData
     public function __construct(
         public readonly string $key,
         public readonly array $input,
+        #[Ulid]
         public readonly string $recipientId,
     ) {}
 
     /**
-     * The choice, for the person given.
+     * The action selected for the given recipient.
      */
     public static function chosenFor(string $recipientId, ChosenActionData $choice): self
     {
@@ -32,9 +33,9 @@ final class ActionData extends JournalData
     }
 
     /**
-     * This action in the place of the one before: the same action stays for the person it was for.
+     * Preserves the previous recipient when the action key matches.
      */
-    public function inPlaceOf(self $before): self
+    public function replacing(self $before): self
     {
         if ($before->key !== $this->key) {
             return $this;
