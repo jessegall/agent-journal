@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Mcp\CommandTool;
 use Domain\Plugins\Commands\StagePluginRelease\StagePluginReleaseCommand;
 use Domain\Plugins\Data\PluginReleasePreviewData;
 use Domain\Plugins\Enums\PluginSourceType;
+use Domain\Plugins\Models\Plugin;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
@@ -15,6 +18,7 @@ use Override;
 
 #[Name('plugin_releases_create')]
 #[Description('plugins.mcp.tools.stage_release.description')]
+#[Policy(Plugin::class, Authorize::Create)]
 final class StagePluginReleaseTool extends CommandTool
 {
     protected string $command = StagePluginReleaseCommand::class;

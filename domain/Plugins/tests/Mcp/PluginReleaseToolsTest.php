@@ -147,6 +147,23 @@ final class PluginReleaseToolsTest extends EngineTestCase
         $this->assertSame(0, Plugin::query()->count());
     }
 
+    public function test_a_user_who_does_not_own_the_journal_can_neither_read_nor_approve_a_release(): void
+    {
+        $this->owner();
+
+        $release = $this->stageShipped();
+        $named = ['plugin' => $release->pluginId, 'release' => $release->id];
+
+        $this->asActor($this->newActor(), static function () use ($named, $release): void {
+            JournalServer::tool(ReadPluginReleaseTool::class, $named)
+                ->assertHasErrors([__('plugins.mcp.tools.read_release.missing')]);
+            JournalServer::tool(ApprovePluginReleaseTool::class, [...$named, 'reviewedDigest' => $release->digest])
+                ->assertHasErrors([__('core.policy.unavailable')]);
+        });
+
+        JournalServer::tool(ReadPluginReleaseTool::class, $named)->assertHasNoErrors();
+    }
+
     /**
      * Signs in a user who owns the journal.
      */

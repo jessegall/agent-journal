@@ -5,13 +5,16 @@ declare(strict_types=1);
 namespace Domain\Projects\Policies;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Models\Project;
+use Illuminate\Support\Collection;
 
 /**
- * Who may change a project's settings: the person it belongs to, or an agent working for that person.
+ * Who may change a project's settings: the person it belongs to, or an agent working for that person, also when another
+ * agent of that person made it.
  */
 final readonly class ProjectPolicy
 {
@@ -22,10 +25,30 @@ final readonly class ProjectPolicy
      */
     public function update(Actor $actor, Project $project): bool
     {
-        $ownerIds = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))
-            ->flatMap(static fn (AgentContract $agent): array => $agent->ownerActorId->getIterator()->getArrayCopy())
-            ->all();
+        $agents = $this->agents->findMany(AgentFilters::forActors([$actor->actorId(), $project->actor_id]));
 
-        return in_array($project->actor_id, [$actor->actorId(), ...$ownerIds], true);
+        return self::ownerIdAmong($agents, $actor->actorId()) === self::ownerIdAmong($agents, $project->actor_id);
+    }
+
+    /**
+     * Whether the actor may delete the project.
+     */
+    public function delete(Actor $actor, Project $project): bool
+    {
+        return $this->update($actor, $project);
+    }
+
+    /**
+     * The person an actor works for: the owner of the agent it is, or the actor itself.
+     *
+     * @param  Collection<int, covariant AgentContract>  $agents
+     * @param  string  $actorId
+     * @return string
+     */
+    private static function ownerIdAmong(Collection $agents, string $actorId): string
+    {
+        return Option::fromValue($agents->firstWhere('actorId', $actorId))
+            ->flatMap(static fn (AgentContract $agent): Option => $agent->ownerActorId)
+            ->getOrElse($actorId);
     }
 }

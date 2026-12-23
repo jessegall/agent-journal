@@ -43,6 +43,17 @@ final class DeleteProjectToolTest extends EngineTestCase
             ->assertHasErrors([ProjectRefused::lossNeedsUser()->getMessage()]);
     }
 
+    public function test_someone_the_project_does_not_belong_to_cannot_delete_it(): void
+    {
+        $project = $this->project();
+
+        $this->asActor($this->newActor(), static function () use ($project): void {
+            JournalServer::tool(DeleteProjectTool::class, ['project' => $project->id])->assertHasErrors();
+        });
+
+        $this->assertDatabaseHas('projects', ['id' => $project->id]);
+    }
+
     private function project(): ProjectResource
     {
         $this->actor();

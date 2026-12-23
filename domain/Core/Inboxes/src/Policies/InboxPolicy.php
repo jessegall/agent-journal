@@ -24,4 +24,12 @@ final class InboxPolicy
 
         return $inbox->mayWrite($actor->actorId());
     }
+
+    /**
+     * Whether the actor may delete the chat.
+     */
+    public function delete(Actor $actor, Inbox $inbox): bool
+    {
+        return $this->update($actor, $inbox);
+    }
 }
