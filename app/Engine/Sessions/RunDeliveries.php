@@ -94,6 +94,16 @@ final readonly class RunDeliveries
     }
 
     /**
+     * Whether the agent wrote these words at a refused stop right after its newest answer, so they only close that one.
+     */
+    public function isClosingReply(RunOrigin $origin, string $words): bool
+    {
+        $closing = array_map(trim(...), $this->wordsClosingReply($origin));
+
+        return in_array(trim($words), $closing, true);
+    }
+
+    /**
      * The run that owns the request, while it can still receive tool calls.
      *
      * @param  RunOrigin  $origin

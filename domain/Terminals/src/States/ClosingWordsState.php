@@ -183,9 +183,7 @@ final class ClosingWordsState extends ActorState
      */
     private function isClosingReply(string $words): bool
     {
-        $closing = $this->run->origin()->map($this->deliveries->wordsClosingReply(...))->getOrElse([]);
-
-        return in_array($words, array_map(trim(...), $closing), true);
+        return $this->run->origin()->filter($this->deliveries->isClosingReply(?, $words))->isDefined();
     }
 
     /**

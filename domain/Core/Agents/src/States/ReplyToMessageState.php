@@ -13,6 +13,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\RunDeliveries;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -127,6 +128,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
         private readonly ReplyTriggerResolver $triggers,
         private readonly TaggedReply $replies,
         private readonly TurnQuestionReader $questions,
+        private readonly RunDeliveries $deliveries,
     ) {}
 
     /**
@@ -367,7 +369,8 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
 
     /**
      * Whether the closing words of the running turn go to this message as its answer, as those of a turn in a terminal
-     * do to the message that started it. A stop without words closes with those of the stop refused before it.
+     * do to the message that started it. A stop without words closes with those of the stop refused before it; words that
+     * only close an answer the agent sent in its own chat go nowhere.
      */
     private function isRepliedToWith(HookCall $call): bool
     {
@@ -394,12 +397,14 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
     }
 
     /**
-     * Whether the agent closes its turn with words, those of a stop refused just before included.
+     * Whether the agent closes its turn with words that are written, those of a stop refused just before included.
      */
     private function hasWords(HookCall $call, DriverRun $run): bool
     {
         return Option::fromValue(trim((string) $call->closingWords()))
             ->orElse($this->runs->wordsOfRefusedStop($run->origin()))
+            ->filter(fn (): bool => ! $this->deliveries->hasJustAnswered($run->subject))
+            ->filter(fn (string $words): bool => ! $this->deliveries->isClosingReply($run->origin(), $words))
             ->isDefined();
     }
 
