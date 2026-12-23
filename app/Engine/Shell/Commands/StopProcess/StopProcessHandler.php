@@ -14,6 +14,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\ExitCodeReader;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
@@ -22,11 +23,6 @@ use Generator;
 #[Handles(StopProcessCommand::class)]
 final readonly class StopProcessHandler extends CommandHandler
 {
-    /**
-     * The exit code of a program that was stopped.
-     */
-    private const int STOPPED_EXIT_CODE = 143;
-
     public function __construct(
         private DriverRegistry $drivers,
         private ProcessQueue $queue,
@@ -107,7 +103,7 @@ final readonly class StopProcessHandler extends CommandHandler
 
         yield new RecordShellSegmentSignalCommand(
             $command->processId,
-            RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), self::STOPPED_EXIT_CODE),
+            RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), ExitCodeReader::STOPPED),
         );
 
         yield from $this->queue->fill();

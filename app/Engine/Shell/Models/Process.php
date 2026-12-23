@@ -134,6 +134,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> servers()
  * @method static \App\Engine\Domains\ModelQuery<static> startedByTool()
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
+ * @method static \App\Engine\Domains\ModelQuery<static> stoppingOrStoppedInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> textNamedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> unchangedSince(\Illuminate\Support\Carbon $since)
  * @method static \App\Engine\Domains\ModelQuery<static> usingQueueSlot()
@@ -959,7 +960,8 @@ final class Process extends RootModel implements
         }
 
         foreach ($this->name as $name) {
-            $exitCode = Option::fromValue($this->exit_code->getOrElse(null));
+            $exitCode = Option::fromValue($this->exit_code->getOrElse(null))
+                ->filterNot(static fn (): bool => $status->is(ProcessStatus::Stopped));
 
             $event = new BackgroundProcessEnded(
                 $this->id,
@@ -1214,6 +1216,21 @@ final class Process extends RootModel implements
     #[Scope]
     protected function runningInBackground(Builder $query): void
     {
+    /**
+     * Limits the processes to the one of the tool call that was stopped, or whose end is requested.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $toolCallId
+     */
+    #[Scope]
+    protected function stoppingOrStoppedInCall(Builder $query, string $toolCallId): void
+    {
+        $query->where('tool_call_id', $toolCallId)->where(
+            static fn (Builder $stopped): Builder => $stopped->whereNotNull('stop_requested_at')
+                ->orWhere('status', ProcessStatus::Stopped),
+        );
+    }
+
         $query->whereNotNull('name')->where('status', ProcessStatus::Running);
     }
 

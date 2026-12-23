@@ -21,12 +21,16 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Data\ShellSegmentRunData;
 use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
@@ -200,7 +204,26 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
 
         $this->signal($unheard, ShellSegmentSignal::Stopped, 143);
 
+        // Nothing on the row says that its end is unknown.
         $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
+        $this->assertTrue($moved->output->isEmpty());
+    }
+
+    public function test_a_stopped_command_whose_late_report_says_it_went_well_ends_as_stopped(): void
+    {
+        [$moved, $segment] = $this->movedCommandWithSegments($this->terminalRun(), 1);
+        $at = (float) now()->getTimestamp();
+
+        $this->signal($segment, ShellSegmentSignal::Started);
+        $this->dispatch(new StopProcessCommand($moved->id));
+
+        $run = new ShellSegmentRunData($segment, $at, new Some($at + 1), 0);
+        $this->dispatch(new RecordShellSegmentRunsCommand(RecordShellSegmentRunsData::new([$run])));
+
+        $exitCode = $this->domain(ShellSegmentReader::class)->segment($segment)->get()->exitCode->get();
+
+        $this->assertSame([ProcessStatus::Stopped, 143], [$moved->refresh()->status, $exitCode]);
+        $this->assertTrue($moved->output->isEmpty());
     }
 
     public function test_what_is_left_of_a_command_the_driver_stopped_ends_too(): void

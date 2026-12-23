@@ -10,6 +10,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\ExitCodeReader;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Generator;
@@ -17,7 +18,7 @@ use Generator;
 #[Handles(RecordShellSegmentSignalCommand::class)]
 final readonly class RecordShellSegmentSignalHandler extends CommandHandler
 {
-    public function __construct(private ShellSegmentCache $segments) {}
+    public function __construct(private ShellSegmentCache $segments, private ExitCodeReader $exitCodes) {}
 
     /**
      * Records the segment's start, or its stop and exit code, and raises the matching event.
@@ -41,10 +42,12 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
             return;
         }
 
-        $this->segments->stop($command->segmentId, $data->at, $data->exitCode);
+        $exitCode = $this->exitCodes->codeOf($command->segmentId, $data->exitCode);
+
+        $this->segments->stop($command->segmentId, $data->at, $exitCode);
 
         $actorId = $this->segments->actorOf($command->segmentId);
 
-        yield new ShellSegmentStopped($command->segmentId, $data->exitCode, $actorId);
+        yield new ShellSegmentStopped($command->segmentId, $exitCode, $actorId);
     }
 }

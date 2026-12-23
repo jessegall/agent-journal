@@ -10,6 +10,7 @@ use App\Engine\Shell\Data\RecordShellSegmentRunsData;
 use App\Engine\Shell\Data\ShellSegmentRunData;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Engine\Shell\Events\ShellSegmentStopped;
+use App\Engine\Shell\ExitCodeReader;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Generator;
@@ -17,7 +18,7 @@ use Generator;
 #[Handles(RecordShellSegmentRunsCommand::class)]
 final readonly class RecordShellSegmentRunsHandler extends CommandHandler
 {
-    public function __construct(private ShellSegmentCache $segments) {}
+    public function __construct(private ShellSegmentCache $segments, private ExitCodeReader $exitCodes) {}
 
     /**
      * Records what the report says that was not known yet, as a later report repeats an earlier one: the start of each
@@ -54,11 +55,13 @@ final readonly class RecordShellSegmentRunsHandler extends CommandHandler
         }
 
         foreach ($run->stoppedAt->filterNot($known->isStoppedSince(...)) as $stoppedAt) {
-            $this->segments->stop($run->segment, $stoppedAt, $run->exitCode);
+            $exitCode = $this->exitCodes->codeOf($run->segment, $run->exitCode);
+
+            $this->segments->stop($run->segment, $stoppedAt, $exitCode);
 
             $actorId = $this->segments->actorOf($run->segment);
 
-            yield new ShellSegmentStopped($run->segment, $run->exitCode, $actorId);
+            yield new ShellSegmentStopped($run->segment, $exitCode, $actorId);
         }
     }
 }

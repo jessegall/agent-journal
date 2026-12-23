@@ -16,7 +16,10 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Resources\ProcessResource;
 use Illuminate\Support\Facades\File;
 use Override;
@@ -69,6 +72,16 @@ abstract class AgentContainerTestCase extends EngineTestCase
 
         $this->app->make(CurrentRun::class)->enter(DriverRun::query()->whereKey($runId)->sole()->asResource());
 
+        $this->startContainerOf($actorId);
+
+        return $actorId;
+    }
+
+    /**
+     * Starts a turn of the agent's driver, which makes its container when it has none.
+     */
+    protected function startContainerOf(string $actorId): void
+    {
         $start = new DriverProcessOptions(
             $actorId,
             'claude',
@@ -78,8 +91,6 @@ abstract class AgentContainerTestCase extends EngineTestCase
         );
 
         $this->app->make(DriverLauncher::class)->start($start);
-
-        return $actorId;
     }
 
     /**
@@ -103,6 +114,29 @@ abstract class AgentContainerTestCase extends EngineTestCase
         File::ensureDirectoryExists($folder);
 
         File::put("{$folder}/{$process->id}.log", $text);
+    }
+
+    /**
+     * Writes the file the script of a process in the container starts with.
+     */
+    protected function markBegun(ProcessResource $process): void
+    {
+        $root = config()->string('journal.accounts.driver_stdio_root');
+        $folder = new AgentContainer($process->actorId)->processesFolderIn($root);
+
+        File::ensureDirectoryExists($folder);
+
+        File::put("{$folder}/{$process->id}.group", "1\n");
+    }
+
+    /**
+     * Records the end of the process, as its container does once nothing of it runs.
+     */
+    protected function recordEnd(ProcessResource $process, int $exitCode = 143): void
+    {
+        $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, now()->getTimestamp(), $exitCode);
+
+        $this->dispatch(new RecordShellSegmentSignalCommand($process->id, $data));
     }
 
     /**
