@@ -173,7 +173,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             backgroundEnds: $call->backgroundEnds,
             refusedCallIds: $call->refusedCallIds,
             stoppedBackgroundId: $call->stoppedBackgroundId,
-            changesWhatShows: self::changesWhatShows($call),
+            changesWhatShows: self::changesWhatShows($run, $call),
         );
 
         $hookCall->raise($event);
@@ -372,16 +372,15 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Whether the call changes what shows of the agent: anything but using a tool, or a tool use that reports usage,
-     * starts or requests a subagent, or moves work to the background.
+     * Whether the call changes what shows of the agent: anything but using a tool, or a tool use that begins a turn by
+     * itself, requests a subagent, or moves work to the background.
      */
-    private static function changesWhatShows(HookCall $call): bool
+    private static function changesWhatShows(DriverRun $run, HookCall $call): bool
     {
         $isToolUse = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
 
         return ! $isToolUse
-            || $call->usageReport()->isDefined()
-            || $call->isSubagentTool()
+            || $run->wasChanged('current_turn_id')
             || $call->isSubagentRequest()
             || $call->isMovedToBackground;
     }

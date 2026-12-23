@@ -75,9 +75,15 @@ final class RecordHookCallTest extends EngineTestCase
         );
     }
 
-    public function test_a_plain_tool_use_does_not_change_what_shows_of_the_agent(): void
+    public function test_a_tool_use_changes_what_shows_of_the_agent_only_when_it_begins_a_turn(): void
     {
         $runId = $this->startRun();
+
+        $this->recordEvents();
+
+        $this->record($runId, 'PostToolUse');
+
+        $this->assertRaised(HookCalled::class, static fn (HookCalled $called): bool => $called->changesWhatShows);
 
         $this->recordEvents();
 

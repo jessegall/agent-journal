@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records\Contracts;
 
+use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\RecordReference;
 
@@ -23,7 +24,7 @@ interface LinkReader
     /**
      * What each of the records of the class is about, by its id; a record that is about nothing is left out.
      *
-     * @param  class-string<RootModel>  $class
+     * @param  class-string<DomainModel>  $class
      * @param  list<string>  $ids
      * @return array<string, list<RecordReference>>
      */
