@@ -67,6 +67,25 @@ final readonly class ToolkitImageSource implements AgentImageSource
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function forgottenImages(array $names): array
+    {
+        $idByName = [];
+
+        foreach ($names as $name) {
+            foreach (ToolkitImage::idInBuildName($name) as $id) {
+                $idByName[$name] = $id;
+            }
+        }
+
+        $presentIds = ToolkitImage::query()->whereKey(array_values($idByName))->pluck('id')->all();
+
+        return array_keys(array_diff($idByName, $presentIds));
+    }
+
+    /**
      * Whether an attempt of a build here made the image; never for an image with no proof of checks.
      */
     private static function isMadeHere(DriverImageData $receipt): bool

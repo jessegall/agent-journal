@@ -43,7 +43,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> onDriver(class-string<\App\Engine\Drivers\Contracts\Driver> $driver)
  * @method static \App\Engine\Domains\ModelQuery<static> onExtendedImage()
- * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
  * @mixin \Eloquent
@@ -207,17 +206,5 @@ final class AgentSession extends RootModel
     protected function onExtendedImage(Builder $query): void
     {
         $query->whereNotNull('driver_image')->whereNotNull('driver_image->selectionDigest');
-    }
-
-    /**
-     * Limits the sessions to those whose image has this digest.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $digest
-     */
-    #[Scope]
-    protected function onImage(Builder $query, string $digest): void
-    {
-        $query->where('driver_image->imageDigest', $digest);
     }
 }

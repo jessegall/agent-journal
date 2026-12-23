@@ -153,6 +153,17 @@ final class ImageChangeBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the name set.
+     *
+     * @param  Option<string>|string  $name
+     * @return self
+     */
+    public function name(mixed $name): self
+    {
+        return $this->with('name', $name);
+    }
+
+    /**
      * The ImageChange of the values set; refused while a required value is missing.
      *
      * @return ImageChange

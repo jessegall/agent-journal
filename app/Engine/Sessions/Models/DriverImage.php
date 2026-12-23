@@ -19,7 +19,6 @@ use App\Engine\Sessions\Exceptions\DriverImageRefused;
 use App\Engine\Sessions\Models\Concerns\Api\DriverImageRelationApi;
 use App\Engine\Sessions\Resources\DriverImageResource;
 use Carbon\CarbonImmutable;
-use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -47,16 +46,20 @@ use Override;
  * @property ClearableOption<string> $removed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $name
  * @property-read Collection<int, DriverImageUse> $uses
  * @property-read int|null $uses_count
  *
- * @method static \App\Engine\Domains\ModelQuery<static> idleSince(\Carbon\CarbonInterface $time)
- * @method static \App\Engine\Domains\ModelQuery<static> neverUsedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> lastUsedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notHeld()
+ * @method static \App\Engine\Domains\ModelQuery<static> notRemoved()
+ * @method static \App\Engine\Domains\ModelQuery<static> published()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> winnerFor(\App\Engine\Sessions\Dto\ImageChange $change)
  * @method static \App\Engine\Domains\ModelQuery<static> withTag(string $tag)
+ * @method static \App\Engine\Domains\ModelQuery<static> withTags(list<string> $tags)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutKeys(list<string> $keys)
  *
  * @mixin \Eloquent
@@ -67,9 +70,20 @@ final class DriverImage extends RootModel
     use DriverImageRelationApi;
 
     /**
+     * The key of the setting that holds how many builds of each image are kept.
+     */
+    public const string KEPT = 'engine.image_builds_kept';
+
+    /**
+     * How many are kept unless a user says otherwise: the last good build and the one before it.
+     */
+    public const int KEPT_DEFAULT = 2;
+
+    /**
      * @column status \App\Engine\Sessions\Enums\DriverImageStatus
      * @column image_digest \App\Engine\Options\ClearableOption<string>
      * @column owner_hash \App\Engine\Options\ClearableOption<string>
+     * @column name \App\Engine\Options\ClearableOption<string>
      * @column last_used_at \App\Engine\Options\ClearableOption<string>
      * @column removed_at \App\Engine\Options\ClearableOption<string>
      *
@@ -84,6 +98,7 @@ final class DriverImage extends RootModel
             'expires_at' => 'immutable_datetime',
             'owner_hash' => ClearableOption::class,
             'image_digest' => ClearableOption::class,
+            'name' => ClearableOption::class,
             'last_used_at' => ClearableOption::class,
             'removed_at' => ClearableOption::class,
         ];
@@ -134,6 +149,7 @@ final class DriverImage extends RootModel
 
         $image->status = DriverImageStatus::Reserved;
         $image->private_tag = $change->tag->get();
+        $image->name = $change->name;
 
         $image->save();
 
@@ -202,8 +218,8 @@ final class DriverImage extends RootModel
     }
 
     /**
-     * Holds the published image for the use until the change's time, renewing a hold the use had. Holds of other uses
-     * that ran out are deleted.
+     * Holds the published image for the use until the change's time, as a build of the change's name, renewing a
+     * hold the use had. Holds of other uses that ran out are deleted.
      *
      * @param  ImageChange  $change
      * @return self
@@ -225,6 +241,10 @@ final class DriverImage extends RootModel
         }
 
         if ($held->isEmpty()) {
+            foreach ($change->name as $name) {
+                $this->name = $name;
+            }
+
             $this->createUse($change);
 
             $this->last_used_at = now();
@@ -383,6 +403,18 @@ final class DriverImage extends RootModel
     }
 
     /**
+     * Limits the images to those of the private tags.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $tags
+     */
+    #[Scope]
+    protected function withTags(Builder $query, array $tags): void
+    {
+        $query->whereIn('private_tag', $tags);
+    }
+
+    /**
      * Limits the images to the one published for the change's key on its installation, machine and platform.
      *
      * @param  Builder<self>  $query
@@ -399,35 +431,54 @@ final class DriverImage extends RootModel
     }
 
     /**
-     * Limits the images to those made before the time and never used.
+     * Limits the images to those whose tag Docker may still hold.
      *
      * @param  Builder<self>  $query
-     * @param  CarbonInterface  $time
      */
     #[Scope]
-    protected function neverUsedSince(Builder $query, CarbonInterface $time): void
+    protected function notRemoved(Builder $query): void
     {
-        $query->whereNull('last_used_at')->where('created_at', '<', $time);
+        $query->where('status', '!=', DriverImageStatus::Removed);
     }
 
     /**
-     * Limits the images to those Docker may still hold that nothing used or held since the time; one that was never used
-     * counts from when it was reserved.
+     * Limits the images to those starts may take.
      *
      * @param  Builder<self>  $query
-     * @param  CarbonInterface  $time
      */
     #[Scope]
-    protected function idleSince(Builder $query, CarbonInterface $time): void
+    protected function published(Builder $query): void
+    {
+        $query->where('status', DriverImageStatus::Published);
+    }
+
+    /**
+     * Limits the images to those no start holds and no worker still builds.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function notHeld(Builder $query): void
     {
         $now = CarbonImmutable::now();
 
-        $query->where('status', '!=', DriverImageStatus::Removed)
-            ->where(static fn (Builder $idle): Builder => $idle->where('last_used_at', '<', $time)->orWhere->neverUsedSince($time))
+        $query
             ->where(
-                static fn (Builder $reserved): Builder => $reserved->whereNull('expires_at')->orWhere('expires_at', '<', $now),
+                static fn (Builder $built): Builder => $built->whereNull('expires_at')->orWhere('expires_at', '<', $now),
             )
             ->whereDoesntHave('uses', static fn (Builder $uses): Builder => $uses->where('expires_at', '>', $now));
+    }
+
+    /**
+     * Orders the images by when they were last used, the newest first; one that was never used counts from when it was
+     * reserved.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function lastUsedFirst(Builder $query): void
+    {
+        $query->orderByRaw('coalesce(last_used_at, created_at) desc')->orderByDesc('id');
     }
 
     /**

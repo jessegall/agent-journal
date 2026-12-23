@@ -10,6 +10,7 @@ use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\RequestLog\Models\RequestLogEntry;
+use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Enums\SettingGroup;
@@ -116,6 +117,14 @@ final class SettingDeclarationRegistry
                 SettingGroup::System,
                 SettingType::Number,
                 default: Process::KEPT_DEFAULT,
+            ),
+            new SettingDeclaration(
+                DriverImage::KEPT,
+                __('core.engine.settings.declaration_registry.engine_settings.image_builds_kept'),
+                __('core.engine.settings.declaration_registry.engine_settings.image_builds_kept_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: DriverImage::KEPT_DEFAULT,
             ),
             new SettingDeclaration(
                 RequestLogEntry::KEPT,

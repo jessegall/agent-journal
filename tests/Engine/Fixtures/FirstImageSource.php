@@ -42,4 +42,10 @@ final class FirstImageSource implements AgentImageSource
     {
         return [];
     }
+
+    #[Override]
+    public function forgottenImages(array $names): array
+    {
+        return [];
+    }
 }

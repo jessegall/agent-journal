@@ -27,6 +27,8 @@ use Tests\Support\EngineTestCase;
 #[EngineTest(AgentImageResolver::class)]
 final class AgentImageResolverTest extends EngineTestCase
 {
+    private SeenDocker $docker;
+
     public function test_with_no_source_offering_a_new_start_runs_on_the_provider_image(): void
     {
         $receipt = $this->resolve();
@@ -55,6 +57,24 @@ final class AgentImageResolverTest extends EngineTestCase
         $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($this->selected('selection-1')));
 
         $this->assertThrows(fn () => $this->resolve(AgentSession::query()->option()), DriverStartRefused::class);
+    }
+
+    public function test_a_session_whose_image_docker_lost_gets_the_image_of_a_fresh_start(): void
+    {
+        $lost = $this->selected('selection-old');
+
+        $this->docker->heldImages = [];
+
+        $this->recordSession($this->actor(), StreamJsonDriver::class, 'session-1', new Some($lost));
+
+        $this->assertTrue($this->resolve(AgentSession::query()->option())->selectionDigest->isEmpty());
+
+        FirstImageSource::$keepsPins = true;
+        FirstImageSource::$offer = $this->selected('selection-new');
+
+        $this->docker->heldImages = [];
+
+        $this->assertSame('selection-new', $this->resolve(AgentSession::query()->option())->selectionDigest->get());
     }
 
     public function test_a_session_with_no_pin_runs_on_the_provider_image_whatever_a_source_offers(): void
@@ -98,7 +118,9 @@ final class AgentImageResolverTest extends EngineTestCase
         FirstImageSource::$keepsPins = false;
         SecondImageSource::$offer = null;
 
-        $this->app->instance(DockerService::class, new SeenDocker());
+        $this->docker = new SeenDocker();
+
+        $this->app->instance(DockerService::class, $this->docker);
         $this->app->instance(LockedFileSource::class, new SeenFileSource());
     }
 
@@ -116,15 +138,19 @@ final class AgentImageResolverTest extends EngineTestCase
     }
 
     /**
-     * A checked image of a selection of drivers.
+     * A checked image of a selection of drivers, which Docker holds.
      */
     private function selected(string $selection): DriverImageData
     {
+        $machine = $this->docker->imageMachine();
+
+        $this->docker->heldImages[$selection] = "sha256:{$selection}";
+
         return DriverImageData::from([
             'selectionDigest' => $selection,
             'providerDigest' => 'provider-1',
-            'machine' => '00000000-0000-4000-8000-000000000001',
-            'platform' => 'linux/arm64',
+            'machine' => $machine->id,
+            'platform' => $machine->platform(),
             'imageDigest' => "sha256:{$selection}",
             'proofDigest' => 'proof',
             'commands' => ['rg'],

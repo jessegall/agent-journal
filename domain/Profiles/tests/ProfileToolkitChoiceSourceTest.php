@@ -11,7 +11,9 @@ use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\IdleImageCleaner;
+use App\Engine\Sessions\Enums\DriverImageStatus;
+use App\Engine\Sessions\Models\DriverImage;
+use App\Engine\Sessions\OldImageCleaner;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -159,17 +161,37 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->assertCount(2, $this->buildsOfImage($image)->sole()->attempts);
     }
 
-    public function test_the_image_of_a_profile_stays_however_long_no_agent_starts(): void
+    public function test_the_build_agents_start_on_stays_when_other_builds_of_the_image_are_newer(): void
     {
-        $this->pickBuiltImage($this->profile, ['demo-kit']);
-
+        $image = $this->pickBuiltImage($this->profile, ['demo-kit']);
         $started = $this->imageFor()->get();
+        $build = DriverImage::query()->where('image_digest', $started->imageDigest)->sole();
 
-        $this->travel(30)->days();
+        $this->assertSame($this->storedImage($image)->buildNameOn('claude'), $build->name->get());
 
-        $this->app->call(IdleImageCleaner::class);
+        $this->addNewerBuildsOf($build);
+        $this->travel(1)->days();
+
+        $this->app->call(OldImageCleaner::class);
 
         $this->assertContains($started->imageDigest, $this->docker()->heldImages);
+    }
+
+    public function test_the_builds_of_a_deleted_image_go(): void
+    {
+        $image = $this->createImage('Web tools', ['demo-kit']);
+
+        $this->buildImage($image);
+
+        $name = $this->storedImage($image)->buildNameOn('claude');
+        $build = DriverImage::query()->where('name', $name)->sole();
+
+        $this->dispatch(new DeleteToolkitImageCommand($image->id));
+        $this->travel(1)->days();
+
+        $this->app->call(OldImageCleaner::class);
+
+        $this->assertTrue($build->refresh()->status->is(DriverImageStatus::Removed));
     }
 
     public function test_a_failed_build_leaves_agents_on_the_last_good_build(): void
@@ -363,5 +385,21 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.1.lines.0.text', 'Writer')
             ->where('reader.sections.1.lines.0.href', route('toolkits.images.show', $image->id)));
+    }
+
+    /**
+     * Adds as many newer builds of the same image as are kept.
+     */
+    private function addNewerBuildsOf(DriverImage $build): void
+    {
+        foreach (range(1, DriverImage::KEPT_DEFAULT) as $number) {
+            $newer = $build->replicate();
+
+            $newer->content_key = hash('sha256', "newer {$number}");
+            $newer->private_tag = "newer-{$number}";
+            $newer->last_used_at = now()->addMinutes($number);
+
+            $newer->save();
+        }
     }
 }

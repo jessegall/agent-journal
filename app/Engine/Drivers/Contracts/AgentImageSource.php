@@ -34,4 +34,12 @@ interface AgentImageSource
      * @return list<string>
      */
     public function protectedImages(array $digests): array;
+
+    /**
+     * Of the names of built images, those of images this source once made and does not have any more.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    public function forgottenImages(array $names): array;
 }

@@ -67,7 +67,6 @@ use Override;
  * @property string $actor_id
  * @property string $subject
  * @property string $token_hash
- * @property ClearableOption<string> $reused_token_hash
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property bool $is_ended
@@ -79,6 +78,9 @@ use Override;
  * @property ClearableOption<string> $current_turn_id
  * @property ClearableOption<int> $context_percent
  * @property ClearableOption<string> $folder_key
+ * @property ClearableOption<string> $reused_token_hash
+ * @property-read Collection<int, DriverRunHookCall> $awaitingSubagentRequests
+ * @property-read int|null $awaiting_subagent_requests_count
  * @property-read Collection<int, DriverRunFileChange> $fileChanges
  * @property-read int|null $file_changes_count
  * @property-read Collection<int, DriverRunFileChange> $fileChangesInOrder
@@ -97,15 +99,17 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forOrigin(string $actorId, string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingContext()
  * @method static \App\Engine\Domains\ModelQuery<static> inTerminalSince(\Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> inTurn()
  * @method static \App\Engine\Domains\ModelQuery<static> issuedToken(string $token)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestOfActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
  * @method static \App\Engine\Domains\ModelQuery<static> notStopRequested()
- * @method static \App\Engine\Domains\ModelQuery<static> onImage(string $digest)
+ * @method static \App\Engine\Domains\ModelQuery<static> onImages(list<string> $digests)
  * @method static \App\Engine\Domains\ModelQuery<static> openInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> openOfActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> openTurnsStartedBefore(\Carbon\CarbonInterface $started)
@@ -1676,14 +1680,14 @@ final class DriverRun extends RootModel
     }
 
     /**
-     * Limits the runs to those whose image has this digest.
+     * Limits the runs to those whose image has one of the digests.
      *
      * @param  Builder<self>  $query
-     * @param  string  $digest
+     * @param  list<string>  $digests
      */
     #[Scope]
-    protected function onImage(Builder $query, string $digest): void
+    protected function onImages(Builder $query, array $digests): void
     {
-        $query->where('driver_image->imageDigest', $digest);
+        $query->whereIn('driver_image->imageDigest', $digests);
     }
 }
