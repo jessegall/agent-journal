@@ -71,6 +71,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfSubagents(list<string> $keys, \App\Engine\States\Enums\HookType $event)
  * @method static \App\Engine\Domains\ModelQuery<static> newestToolRequestOfRuns(list<string> $runIds)
+ * @method static \App\Engine\Domains\ModelQuery<static> overBy(\Illuminate\Support\Carbon $time)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> refusedStops()
  * @method static \App\Engine\Domains\ModelQuery<static> requestedSince(\Illuminate\Support\Carbon $time)
@@ -375,6 +376,28 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
+     * Limits the stops to those after the call, of the native child that made it.
+     */
+    private static function laterStopOfSameSubagent(Query\Builder $stops): void
+    {
+        $stops->from('driver_run_hook_calls as stops')
+            ->whereColumn('stops.driver_run_id', 'driver_run_hook_calls.driver_run_id')
+            ->whereColumn('stops.native_subagent_key', 'driver_run_hook_calls.native_subagent_key')
+            ->whereColumn('stops.number', '>', 'driver_run_hook_calls.number')
+            ->where('stops.event', HookType::SubagentStopped->value);
+    }
+
+    /**
+     * Limits the runs to the ended one that holds the call.
+     */
+    private static function endedRunOfCall(Query\Builder $runs): void
+    {
+        $runs->from('driver_runs')
+            ->whereColumn('driver_runs.id', 'driver_run_hook_calls.driver_run_id')
+            ->where('driver_runs.is_ended', true);
+    }
+
+    /**
      * Limits the requests to the newest one the agent of the run itself made for a tool, without those of its native
      * children; in the run of a native child every request is its own.
      */
@@ -436,11 +459,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     #[Scope]
     protected function forEndedRuns(Builder $query): void
     {
-        $query->whereExists(
-            static fn (Query\Builder $runs) => $runs->from('driver_runs')
-                ->whereColumn('driver_runs.id', 'driver_run_hook_calls.driver_run_id')
-                ->where('driver_runs.is_ended', true),
-        );
+        $query->whereExists(self::endedRunOfCall(...));
     }
 
     /**
@@ -704,6 +723,37 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     protected function stillRunning(Builder $query): void
     {
         $query->unrefused()->whereNotExists(self::finishOfSameCall(...));
+    }
+
+    /**
+     * Limits the query to the requests that were over by the time: their tool finished, the native child that made them
+     * stopped later, or their run ended.
+     *
+     * @param  Builder<self>  $query
+     * @param  Carbon  $time
+     */
+    #[Scope]
+    protected function overBy(Builder $query, Carbon $time): void
+    {
+        $finishes = static function (Query\Builder $calls) use ($time): void {
+            self::finishOfSameCall($calls);
+            $calls->where('finishes.created_at', '<=', $time);
+        };
+
+        $stops = static function (Query\Builder $calls) use ($time): void {
+            self::laterStopOfSameSubagent($calls);
+            $calls->where('stops.created_at', '<=', $time);
+        };
+
+        $runs = static function (Query\Builder $ended) use ($time): void {
+            self::endedRunOfCall($ended);
+            $ended->where('driver_runs.updated_at', '<=', $time);
+        };
+
+        $query->where(static fn (Builder $over): Builder => $over
+            ->whereExists($finishes)
+            ->orWhereExists($stops)
+            ->orWhereExists($runs));
     }
 
     /**

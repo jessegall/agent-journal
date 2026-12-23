@@ -193,7 +193,7 @@ check_commands() {
     forget_lost_runners "$2"
     parts=$(for file in "$2"/processes/*.log.left; do [ ! -f "$file" ] || basename "$file" .log.left; done)
     [ -z "$parts" ] || stop_parts "$1" "$parts" "$2" &
-    sh "$JOURNAL_BUNDLE/end-commands.sh" --check "$(dirname "$2")" > /dev/null 2>&1 &
+    sh "$JOURNAL_BUNDLE/end-commands.sh" --check "$(dirname "$2")" "$1" > /dev/null 2>&1 &
 }
 
 # Takes the process id of a runner away when another program has it now, such as after the machine was started again.

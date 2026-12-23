@@ -117,6 +117,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> ofToolCalls(list<string> $toolCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onMachineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -1002,6 +1003,18 @@ final class Process extends RootModel implements
     protected function ended(Builder $query): void
     {
         $query->whereNotIn('status', ProcessStatus::pending());
+    }
+
+    /**
+     * Limits the processes to those of the tool calls; one that runs beside the turns has its own id for that.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $toolCallIds
+     */
+    #[Scope]
+    protected function ofToolCalls(Builder $query, array $toolCallIds): void
+    {
+        $query->whereIn('tool_call_id', $toolCallIds);
     }
 
     /**

@@ -1,9 +1,10 @@
 #!/bin/sh
 # Ends what the commands of agents left running, on this machine and in containers. Only commands with a file in the
 # folder of their chat are looked at, so a program the journal did not start is never touched.
-#   end-commands.sh --check <folder of the chats>   of a chat that runs what ended commands left, of one that ended all
-#   end-commands.sh --ended <chat folder>           all of this chat
-#   end-commands.sh --left <chat folder>            what ended commands of this chat left
+#   end-commands.sh --check <folder of the chats> [<origin>]   of a chat that runs what ended commands left, of one that
+#                                   ended all, and of any command on this machine that is over for the journal there
+#   end-commands.sh --ended <chat folder>                      all of this chat
+#   end-commands.sh --left <chat folder>                       what ended commands of this chat left
 set -u
 
 JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
@@ -27,6 +28,7 @@ main() {
         --ended) end_commands_of "$2" no "$files" ;;
         --left) end_commands_of "$2" yes "$files" ;;
         --check)
+            [ -z "${3:-}" ] || sweep_commands "$2" "$3"
             for folder in "$2"/*/commands; do
                 [ ! -d "$folder" ] || end_commands_of "${folder%/commands}" '' "$files" || left=1
             done
@@ -43,6 +45,67 @@ claim_check() {
     [ -z "$(find "$lock" -prune -mmin +10 2> /dev/null)" ] || rmdir "$lock" 2> /dev/null
     mkdir "$lock" 2> /dev/null || return 1
     : > "$last"
+}
+
+# Ends what still runs of commands that are over for the journal: their tool call, their process or their agent ended.
+# One the journal does not know is left alone, as is every program without the id of a command.
+#   sweep_commands <folder of the chats> <origin>
+sweep_commands() {
+    local ids id chat ended='' swept=''
+    ids=$(list_ids)
+    [ -n "$ids" ] || return 0
+    for id in $(request_ended "$2" "running=$(printf '%s' "$ids" | tr '\n' ',')"); do
+        # Only a command the journal was asked about can end.
+        printf '%s\n' "$ids" | grep -Fqx -e "$id" || continue
+        chat=$(chat_of "$1" "$id")
+        if [ -n "$chat" ]; then
+            end_command "$chat/commands" "$id" "$PROCESSES" "$MARKS"
+        else
+            end_part "$id"
+        fi
+        ended="$ended $id"
+    done
+    [ -n "$ended" ] || return 0
+    # A command counts as ended only once a new look finds nothing of it.
+    MARKS=$(list_marks)
+    PROCESSES=$(list_processes)
+    ids=$(list_ids)
+    for id in $ended; do
+        printf '%s\n' "$ids" | grep -Fqx -e "$id" || swept="$swept,$id"
+    done
+    [ -z "$swept" ] || request_ended "$2" "swept=${swept#,}" > /dev/null
+}
+
+# The commands of which something runs, each once: by the marks, by the programs that wait for a part of a shell line
+# and by the runners of processes, whose chat folder ends with an id as well.
+list_ids() {
+    {
+        printf '%s\n' "$MARKS" | cut -d ' ' -f 2
+        printf '%s\n' "$PROCESSES" | LC_ALL=C sed -En "s#^[0-9]+ [0-9]+ $EXECUTOR#\\7#p"
+        printf '%s\n' "$PROCESSES" |
+            LC_ALL=C sed -En 's#^.*run-process\.sh .*/[0-9A-Za-z]{26} ([0-9A-Za-z]{26}) .*#\1#p'
+    } | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}' | sort -u
+}
+
+# Sends the fields to the journal and prints the commands it says are over. The bearer reaches curl on its standard
+# input, so no process listing shows it.
+#   request_ended <origin> <fields>
+request_ended() {
+    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --fail \
+        --max-time 20 --connect-timeout 5 --max-redirs 0 --data "$2" "$1/hooks/journal/terminal-commands" \
+        2> /dev/null | jq -r '.ended // [] | .[]' 2> /dev/null
+}
+
+# The folder of the chat that ran the command; nothing when it is none of these chats.
+#   chat_of <folder of the chats> <command id>
+chat_of() {
+    local file
+    for file in "$1"/*/commands/"$2" "$1"/*/processes/"$2".log.pid; do
+        [ -f "$file" ] || continue
+        file=${file%/*}
+        printf '%s\n' "${file%/*}"
+        return 0
+    done
 }
 
 # Gives 1 when something still runs, or when Docker did not say.

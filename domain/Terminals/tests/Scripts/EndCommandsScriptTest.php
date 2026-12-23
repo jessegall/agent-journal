@@ -123,6 +123,86 @@ final class EndCommandsScriptTest extends EngineTestCase
         $launcher->signal(SIGKILL);
     }
 
+    public function test_a_command_that_goes_on_after_its_tool_call_ends_once_the_journal_says_it_is_over(): void
+    {
+        $launcher = $this->openChat();
+        $leftId = (string) Str::ulid();
+        $running = $this->startSegment((string) Str::ulid(), "{$this->commandLine}0");
+
+        // A shell line such as ( node sizes.cjs & ): its own shell is gone at once, and the program goes on.
+        $line = "( journal-command-executor --detach {$leftId} sh -c '{$this->commandLine} & {$this->commandLine}' & )";
+
+        Process::env($this->environment)->run($line);
+        Process::start("exec {$this->commandLine}0");
+
+        $this->awaitCommands($this->commandLine, 2);
+        $this->awaitCommands("{$this->commandLine}0", 2);
+
+        $this->answerWith();
+        $this->look('http://journal.test');
+        $this->assertCount(2, $this->runningCommands($this->commandLine));
+
+        $this->answerWith($leftId);
+        $this->look('http://journal.test');
+
+        $this->assertSame([], $this->runningCommands($this->commandLine));
+        $this->assertCount(2, $this->runningCommands("{$this->commandLine}0"));
+        $this->assertTrue($running->running());
+        $this->assertStringContainsString("swept={$leftId}\n", File::get("{$this->folder}/requests"));
+
+        $launcher->signal(SIGKILL);
+    }
+
+    public function test_what_an_agent_that_is_gone_left_ends_also_when_it_ignores_the_request(): void
+    {
+        $id = (string) Str::ulid();
+        $unknownId = (string) Str::ulid();
+
+        // It starts another program, without the mark, when it is asked to end.
+        File::put("{$this->folder}/sheet.sh", <<<SH
+            trap 'env -i {$this->commandLine} &' TERM
+            {$this->commandLine} &
+            while :; do sleep 0.2; done
+            SH);
+
+        $command = $this->startSegment($id, "sh {$this->folder}/sheet.sh");
+        $this->startSegment($unknownId, "{$this->commandLine}0");
+
+        $this->awaitCommands($this->commandLine, 1);
+        $this->awaitCommands("{$this->commandLine}0", 1);
+
+        // The chat of the agent was taken away, so only the id says whose it is.
+        File::deleteDirectory("{$this->folder}/chats/one");
+
+        $this->answerWith($id);
+        $this->look('http://journal.test');
+
+        $this->assertFalse($command->running());
+        $this->assertSame([], $this->runningCommands($this->commandLine));
+        $this->assertSame([], $this->runningCommands("sh {$this->folder}/sheet.sh"));
+        $this->assertCount(1, $this->runningCommands("{$this->commandLine}0"));
+    }
+
+    /**
+     * Has the journal say from now on that these commands are over, and lets the next look go at once.
+     */
+    private function answerWith(string ...$endedIds): void
+    {
+        $answer = json_encode(['ended' => $endedIds], JSON_THROW_ON_ERROR);
+
+        File::put("{$this->folder}/machine/curl", <<<SH
+            #!/bin/sh
+            cat > /dev/null
+            for word; do
+                case "\$word" in running=* | swept=*) printf '%s\\n' "\$word" >> {$this->folder}/requests ;; esac
+            done
+            printf '%s' '{$answer}'
+            SH);
+
+        File::chmod("{$this->folder}/machine/curl", 0755);
+        File::delete("{$this->folder}/chats/.commands-checked");
+    }
+
     /**
      * Starts what stands for the journal command of the chat.
      */
@@ -148,12 +228,12 @@ final class EndCommandsScriptTest extends EngineTestCase
     }
 
     /**
-     * Looks at the chats as a waiter does every minute.
+     * Looks at the chats as a waiter does every minute, and asks the journal there which commands are over.
      */
-    private function look(): void
+    private function look(string $origin = ''): void
     {
         $script = "{$this->folder}/bundle/end-commands.sh";
 
-        Process::env($this->environment)->run(['sh', $script, '--check', "{$this->folder}/chats"])->throw();
+        Process::env($this->environment)->run(['sh', $script, '--check', "{$this->folder}/chats", $origin])->throw();
     }
 }

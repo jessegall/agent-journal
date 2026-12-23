@@ -405,28 +405,33 @@ end_group() {
     return 0
 }
 
-# Asks the processes to end, and kills those that are still there after a short while.
+# Asks the processes to end, and kills those that are still there after a short while with all they started since. The
+# command of another part that one of them started is left alone.
 end_programs() {
-    local pid tries
+    local pid tries left processes others
     for pid in "$@"; do
         kill -TERM "$pid" 2> /dev/null
     done
     tries=0
-    while [ "$tries" -lt 10 ] && any_alive "$@"; do
+    left=$(print_alive "$@")
+    while [ "$tries" -lt 10 ] && [ -n "$left" ]; do
         sleep 0.3
         tries=$((tries + 1))
+        left=$(print_alive "$@")
     done
-    for pid in "$@"; do
+    [ -n "$left" ] || return 0
+    processes=$(list_processes)
+    others=$(print_ids "$(printf '%s\n' "$processes" | LC_ALL=C grep -E "^[0-9]+ [0-9]+ $EXECUTOR")")
+    for pid in $(with_children "$processes" "$left" "$others"); do
         kill -KILL "$pid" 2> /dev/null
     done
     return 0
 }
 
-# Whether one of the processes still runs.
-any_alive() {
+# Those of the processes that still run.
+print_alive() {
     local pid
     for pid in "$@"; do
-        kill -0 "$pid" 2> /dev/null && return 0
+        ! kill -0 "$pid" 2> /dev/null || printf '%s\n' "$pid"
     done
-    return 1
 }

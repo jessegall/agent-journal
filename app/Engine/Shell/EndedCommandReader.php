@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell;
+
+use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
+use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
+use Illuminate\Support\Carbon;
+use Symfony\Component\Uid\Ulid;
+
+/**
+ * Reads which commands are over for the journal, so what still runs of them on a machine was left behind: the tool call
+ * or the process they belong to ended, or the agent that ran them did.
+ */
+final readonly class EndedCommandReader
+{
+    /**
+     * The seconds a command has to end by itself, and its end to arrive, before what runs of it counts as left behind.
+     */
+    private const int SETTLE_SECONDS = 60;
+
+    public function __construct(private ShellSegmentReader $segments) {}
+
+    /**
+     * Those of the commands that are over. One the journal does not know is never among them.
+     *
+     * @param  list<string>  $commandIds
+     * @return list<string>
+     */
+    public function endedAmong(array $commandIds): array
+    {
+        $before = now()->subSeconds(self::SETTLE_SECONDS);
+        $calls = $this->callsOf($commandIds);
+        $callIds = array_values(array_unique($calls));
+
+        $processes = Process::query()->ofToolCalls($callIds);
+        $followed = $processes->clone()->pluck('tool_call_id')->all();
+        $ended = $processes->ended()->where('updated_at', '<=', $before)->pluck('tool_call_id')->all();
+
+        $requests = DriverRunHookCall::queryUnder(DriverRun::query())->whereKey(array_diff($callIds, $followed));
+        $kept = $requests->clone()->pluck('id')->all();
+        $over = $requests->overBy($before)->pluck('id')->all();
+
+        $isEnded = static fn (string $callId, string $commandId): bool => in_array($callId, [...$ended, ...$over], true)
+            || (! in_array($callId, [...$followed, ...$kept], true) && self::isForgotten($callId, $commandId, $before));
+
+        return array_map(strval(...), array_keys(array_filter($calls, $isEnded, ARRAY_FILTER_USE_BOTH)));
+    }
+
+    /**
+     * The tool call or process each command belongs to, by the id of the command. One that is not kept as a segment may
+     * be a process itself.
+     *
+     * @param  list<string>  $commandIds
+     * @return array<string, string>
+     */
+    private function callsOf(array $commandIds): array
+    {
+        $calls = [];
+
+        foreach ($commandIds as $commandId) {
+            $calls[$commandId] = $this->segments->segment($commandId)
+                ->map(static fn (ShellSegmentTime $segment): string => $segment->callId)
+                ->getOrElse($commandId);
+        }
+
+        return $calls;
+    }
+
+    /**
+     * Whether the tool call of the command is no longer kept, as the journal is done with it. A command that is its own
+     * call may start subagents, which the journal follows elsewhere.
+     */
+    private static function isForgotten(string $callId, string $commandId, Carbon $before): bool
+    {
+        return $callId !== $commandId && Ulid::fromString($commandId)->getDateTime() <= $before;
+    }
+}

@@ -20,6 +20,7 @@ use Domain\Terminals\Http\Controllers\ShowTerminalChatsMenuController;
 use Domain\Terminals\Http\Controllers\ShowTransferMenuController;
 use Domain\Terminals\Http\Controllers\SignTerminalChatController;
 use Domain\Terminals\Http\Controllers\StartTerminalSessionController;
+use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
 use Domain\Terminals\Http\Controllers\TakeSubagentLoginController;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Http\Controllers\TakeWaitingSubagentsController;
@@ -116,6 +117,9 @@ Route::withoutMiddleware([
 
     Route::post('/hooks/journal/terminal-subagents', TakeWaitingSubagentsController::class)
         ->name('terminals.subagents');
+
+    Route::post('/hooks/journal/terminal-commands', SweepTerminalCommandsController::class)
+        ->name('terminals.commands');
 
     Route::post('/terminal/sessions/login', TakeSubagentLoginController::class)->name('terminals.login');
 
