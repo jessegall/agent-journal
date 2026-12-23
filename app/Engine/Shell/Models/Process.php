@@ -93,11 +93,14 @@ use Override;
  * @property-read DriverRun $run
  *
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
+ * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
  * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingText(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> inHostRun(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> inIdOrderAfter(string $id)
@@ -106,6 +109,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> inWorkScope(string $workScopeId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundAs(string $runId, string $backgroundId)
  * @method static \App\Engine\Domains\ModelQuery<static> movedToBackgroundBy(string $runId, string $driverCallId)
+ * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -121,12 +125,15 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInForegroundOf(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningUnseenBy(string $runId, list<string> $liveIds, \Illuminate\Support\Carbon $before)
+ * @method static \App\Engine\Domains\ModelQuery<static> servers()
  * @method static \App\Engine\Domains\ModelQuery<static> startedByTool()
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
+ * @method static \App\Engine\Domains\ModelQuery<static> textNamedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> unchangedSince(\Illuminate\Support\Carbon $since)
  * @method static \App\Engine\Domains\ModelQuery<static> usingQueueSlot()
- * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
+ * @method static \App\Engine\Domains\ModelQuery<static> withMachineRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
+ * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
  * @method static \App\Engine\Domains\ModelQuery<static> withReference(string $reference)
  * @method static \App\Engine\Domains\ModelQuery<static> withToolCall(string $runId, string $toolCallId)
  *
@@ -490,7 +497,7 @@ final class Process extends RootModel implements
      */
     public function worksInAgentContainer(): bool
     {
-        return $this->getRun()->worksInAgentContainer();
+        return $this->run->worksInAgentContainer();
     }
 
     /**
@@ -525,7 +532,7 @@ final class Process extends RootModel implements
      */
     public function isEndedWithRun(): bool
     {
-        return $this->isMovedByDriver() && $this->getRun()->is_ended;
+        return $this->isMovedByDriver() && $this->run->is_ended;
     }
 
     /**
@@ -554,7 +561,7 @@ final class Process extends RootModel implements
         $latest = now()->subSeconds(self::STOP_SECONDS);
 
         return ! $this->worksInAgentContainer()
-            && $this->getRun()->machineRun()->is_ended
+            && $this->run->machineRun()->is_ended
             && self::isPast($latest, $this->stop_requested_at);
     }
 
@@ -711,7 +718,7 @@ final class Process extends RootModel implements
      */
     public function machineActorId(): string
     {
-        return $this->getRun()->machineRun()->actor_id;
+        return $this->run->machineRun()->actor_id;
     }
 
     /**
@@ -721,7 +728,7 @@ final class Process extends RootModel implements
      */
     public function processDriver(): string
     {
-        return $this->getRun()->processDriver();
+        return $this->run->processDriver();
     }
 
     /**
@@ -1061,6 +1068,17 @@ final class Process extends RootModel implements
     protected function runningInBackgroundIn(Builder $query, string $runId): void
     {
         $query->runningInBackground()->where('run_id', $runId);
+    }
+
+    /**
+     * Reads each process with its run and the run whose machine it works on.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withMachineRuns(Builder $query): void
+    {
+        $query->with('run.hostRun');
     }
 
     /**

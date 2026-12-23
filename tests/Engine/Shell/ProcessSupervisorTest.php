@@ -37,6 +37,7 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -432,6 +433,28 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertSame([$process->id], $this->requestedInRound());
     }
 
+    public function test_a_round_asks_the_database_as_often_for_four_processes_as_for_one(): void
+    {
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 4));
+
+        $running = array_map(fn (): string => $this->runningProcess()->id, range(1, 4));
+
+        $this->startProcess();
+
+        $ofNativeChild = $this->startProcess();
+
+        Process::query()->whereKey($ofNativeChild->id)->update(['native_subagent_key' => 'a63b']);
+
+        $this->superviseAll();
+
+        $queriesForFour = $this->queriesOfRound();
+
+        Process::query()->whereKey(array_slice($running, 1))->update(['status' => ProcessStatus::Finished]);
+
+        $this->assertSame($this->queriesOfRound(), $queriesForFour);
+    }
+
     public function test_a_process_that_cannot_be_looked_at_leaves_the_others_watched(): void
     {
         Exceptions::fake();
@@ -462,6 +485,21 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
     private function superviseAll(): void
     {
         $this->app->make(ProcessSupervisor::class)();
+    }
+
+    /**
+     * Runs the round of every minute, and gives how often it asked the database something.
+     */
+    private function queriesOfRound(): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $this->superviseAll();
+
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
     }
 
     /**

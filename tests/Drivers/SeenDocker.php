@@ -118,6 +118,11 @@ final class SeenDocker implements DockerService
     public array $heldImages = [];
 
     /**
+     * How often Docker was asked for all its containers.
+     */
+    public int $containerListings = 0;
+
+    /**
      * The ids of the containers that were killed.
      *
      * @var list<string>
@@ -320,6 +325,8 @@ final class SeenDocker implements DockerService
     #[Override]
     public function containers(): array
     {
+        $this->containerListings++;
+
         $summaries = [];
 
         foreach ($this->kept as $name => $kept) {

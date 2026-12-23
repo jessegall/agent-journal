@@ -198,6 +198,17 @@ final class ReplacedImageCleanerTest extends EngineTestCase
         $this->assertSame(['journal-image:running', 'golang:1.25'], array_keys($this->docker->heldImages));
     }
 
+    public function test_docker_is_not_asked_for_its_containers_while_no_image_can_go(): void
+    {
+        $this->buildOf('web', 1);
+        $this->buildOf('web', 2);
+
+        $this->letHoldsEnd();
+        $this->clean();
+
+        $this->assertSame(0, $this->docker->containerListings);
+    }
+
     public function test_one_run_removes_a_few_and_the_next_run_goes_on(): void
     {
         foreach (range(1, 14) as $number) {
