@@ -59,6 +59,19 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function currentToolsOf(array $runIds): array
+    {
+        return DriverRunHookCall::queryUnder(DriverRun::query())
+            ->newestToolRequestOfRuns($runIds)
+            ->stillRunning()
+            ->pluck('tool_type', 'driver_run_id')
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function fileChangesOfActor(string $actorId): array
     {
         return self::fileChangesAmong(self::runsOfActor($actorId));

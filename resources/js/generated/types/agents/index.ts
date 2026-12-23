@@ -1,4 +1,4 @@
-import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, ReaderSettingData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, DriverRunHookCallResource } from '../core';
+import { DriverMarkData, AccountLimitsData, MenuReferenceData, PageActionData, ReaderSettingData, BreadcrumbData, AccountLoginResource, SetupStepLayoutData, SetupHeaderData, CreationFormData, Icon, IconStatus, RecordReaderData, PagePanelData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, MenuData, ReaderFieldData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, StartStep, DriverRunToolCall, DriverRunFileChangeResource, ToolType } from '../core';
 export type AccountAgentData = {
 readonly name: string,
 readonly href: string,
@@ -465,7 +465,7 @@ export type SubagentProgress = {
 readonly status: SubagentStatus,
 readonly title: string | null,
 readonly work: string | null,
-readonly newestTool: DriverRunHookCallResource | null,
+readonly currentTool: ToolType | null,
 readonly result: string | null,
 readonly startedAt: string,
 readonly changedAt: string,

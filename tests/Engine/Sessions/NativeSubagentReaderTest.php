@@ -6,6 +6,7 @@ namespace Tests\Engine\Sessions;
 
 use App\Drivers\Claude\HookProtocol;
 use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -35,8 +36,12 @@ final class NativeSubagentReaderTest extends EngineTestCase
 
         $this->assertSame($title, $running->title->get());
         $this->assertSame(self::recorded('subagent launch')['tool_input']['prompt'], $running->work->get());
-        $this->assertSame('/redacted/notes.txt', $running->newestTool->get()->detail->get());
+        $this->assertSame(ToolType::Read, $running->currentTool->get());
         $this->assertTrue($running->result->isEmpty());
+
+        $this->writeFile($runId, 'agent-redacted', '/projects/current/routes.php');
+
+        $this->assertTrue($this->reportOf('agent-redacted')->currentTool->isEmpty());
 
         $this->play($runId, 'subagent stop');
         $this->play($runId, 'subagent launched');

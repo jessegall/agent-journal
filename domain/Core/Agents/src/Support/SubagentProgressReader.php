@@ -14,6 +14,7 @@ use App\Engine\Sessions\Contracts\NativeSubagentReader;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts\KnownFrameReader;
+use Carbon\CarbonInterface;
 use Domain\Core\Agents\Contracts\SubagentWaitSource;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentProgress;
@@ -122,24 +123,85 @@ final readonly class SubagentProgressReader
         $assignments = AgentAssignment::query()->forChildren($agentIds)->get()->load(['message', 'newestMessage']);
 
         $progress = [];
+        $runIds = [];
 
         foreach ($assignments as $assignment) {
-            $progress[$assignment->child_id] = $this->assignmentProgress($assignment, $byId[$assignment->child_id]);
+            $childId = $assignment->child_id;
+            $run = $this->runOf($assignment);
+
+            $progress[$childId] = $this->assignmentProgress($assignment, $byId[$childId], $run);
+
+            foreach ($run->filter(static fn (): bool => $progress[$childId]->isRunning()) as $working) {
+                $runIds[$childId] = $working->id;
+            }
+        }
+
+        return $this->withCurrentTools($progress, $runIds);
+    }
+
+    /**
+     * The progress of the subagents with the sort of tool each uses now, read for all of them at once.
+     *
+     * @param  array<string, SubagentProgress>  $progress
+     * @param  array<string, string>  $runIds  the run each subagent works in, by the subagent
+     * @return array<string, SubagentProgress>
+     */
+    private function withCurrentTools(array $progress, array $runIds): array
+    {
+        if ($runIds === []) {
+            return $progress;
+        }
+
+        $tools = $this->runs->currentToolsOf(array_values($runIds));
+
+        foreach ($runIds as $childId => $runId) {
+            foreach (Option::fromArraysValue($tools, $runId) as $tool) {
+                $progress[$childId] = $progress[$childId]->usingTool($tool);
+            }
         }
 
         return $progress;
     }
 
     /**
-     * How far the child is on its own turn in the inbox of the assignment.
+     * The newest run of the child on the assignment; none when that ended before the newest message came.
+     *
+     * @param  AgentAssignment  $assignment
+     * @return Option<DriverRun>
      */
-    private function assignmentProgress(AgentAssignment $assignment, Agent $child): SubagentProgress
+    private function runOf(AgentAssignment $assignment): Option
     {
+        $messageAt = self::newestMessageAt($assignment);
         $subject = InboxSubject::of($assignment->inbox_id);
-        $messageAt = $assignment->newestMessage->created_at ?? $assignment->created_at;
-        $run = $this->runs->newestRunOf($assignment->child_actor_id, $subject)->filter(
+
+        return $this->runs->newestRunOf($assignment->child_actor_id, $subject)->filter(
             static fn (DriverRun $run): bool => $run->isActive() || $run->updated_at->greaterThanOrEqualTo($messageAt),
         );
+    }
+
+    /**
+     * When the newest message about the assignment was written, or when it was given without one.
+     */
+    private static function newestMessageAt(AgentAssignment $assignment): CarbonInterface
+    {
+        return $assignment->newestMessage->created_at ?? $assignment->created_at;
+    }
+
+    /**
+     * How far the child is on its own turn in the inbox of the assignment.
+     *
+     * @param  AgentAssignment  $assignment
+     * @param  Agent  $child
+     * @param  Option<DriverRun>  $run
+     * @return SubagentProgress
+     */
+    private function assignmentProgress(
+        AgentAssignment $assignment,
+        Agent $child,
+        Option $run = new None(),
+    ): SubagentProgress {
+        $subject = InboxSubject::of($assignment->inbox_id);
+        $messageAt = self::newestMessageAt($assignment);
         $waitingFor = $this->waitingFor($assignment, $child, $subject, $run);
         $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined());
         $changedAt = $run->map(static fn (DriverRun $run) => $run->updated_at)->getOrElse($messageAt);

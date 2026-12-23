@@ -38,6 +38,15 @@ interface DriverRunStore
     public function toolCallsOfActor(string $actorId): array;
 
     /**
+     * The sort of tool the agent of each of the runs uses now, by the run: its newest one, while that still runs. A run
+     * whose agent uses none is left out.
+     *
+     * @param  list<string>  $runIds
+     * @return array<string, ToolType>
+     */
+    public function currentToolsOf(array $runIds): array;
+
+    /**
      * The files the runs of the actor itself changed, the newest first.
      *
      * @param  string  $actorId
