@@ -1,11 +1,13 @@
 #!/bin/sh
-# Reads how much processor time the commands of an agent used, which shows whether a slow command still works.
+# Reads how much processor time the commands of an agent used, which shows whether a slow command still works. Reads
+# command-times.sh and container-programs.sh of the terminal beside it.
 
 # The processor seconds of each process of the journal and each running segment of the agent's own shell lines, with all
-# they started, as <id>=<seconds>,<id>=<seconds>. Nothing where ps is missing.
+# they started here and in containers, as <id>=<seconds>,<id>=<seconds>. A command whose time cannot be known is left
+# out. Nothing where ps is missing.
 #   processor_times <chat folder> <process id of the driver>
 processor_times() {
-    local file pid runners
+    local file pid runners entry id used times
     command -v ps > /dev/null 2>&1 || return 0
     runners=
     for file in "$1"/processes/*.log.pid; do
@@ -13,11 +15,19 @@ processor_times() {
         pid=$(cat "$file" 2> /dev/null)
         [ -z "$pid" ] || runners="$runners $pid=$(basename "$file" .log.pid)"
     done
-    ps -xww -o pid=,ppid=,time=,args= -U "$(id -u)" 2> /dev/null |
-        jq -Rnr --arg driver "$2" --arg runners "$runners" "$SUM_TIMES"
+    times=
+    for entry in $(ps -xww -o pid=,ppid=,time=,args= -U "$(id -u)" 2> /dev/null |
+        jq -Rnr --arg driver "$2" --arg runners "$runners" --arg elsewhere "$WORKS_ELSEWHERE" "$SUM_TIMES"); do
+        id=${entry%%=*}
+        used=$(used_in_containers "$1/commands" "$id") || continue
+        used=$((used + ${entry#*=}))
+        times="$times,$id=$((used / 100)).$(printf '%02d' $((used % 100)))"
+    done
+    [ -z "$times" ] || printf '%s\n' "${times#,}"
 }
 
-# Adds the time of every command to all above it, up to the driver, and prints the sum for the ones with an id.
+# Adds the time of every command to all above it, up to the driver, and prints the sum for the ones with an id, in
+# hundredths of a second. One that has work done elsewhere has no sum.
 # shellcheck disable=SC2016
 SUM_TIMES='
     # A time is [days-][hours:]minutes:seconds.
@@ -27,14 +37,22 @@ SUM_TIMES='
         | . + ($days | tonumber) * 86400;
     def segment_of:
         capture("^\\S+ (?:\\S*/)?journal-command-executor (?:--[a-z]+ )?(?<id>[0-9A-Za-z]{26})(?: |$)").id? // null;
+    def program_of: split(" ")[0] | sub("^.*/"; "");
+    # A docker that only passes on what runs in a container the journal marked, whose time is read there.
+    def passes_on: (program_of | startswith("docker")) and test("JOURNAL_SEGMENT|journal\\.segment=");
+    def works_elsewhere: (passes_on | not) and (program_of as $name | $elsewhere | split(" ") | any(. == $name));
 
     [inputs | capture("^ *(?<pid>[0-9]+) +(?<parent>[0-9]+) +(?<time>[0-9:.-]+) +(?<line>.*)$")] as $all
     | (reduce $all[] as $one ({}; .[$one.pid] = $one.parent)) as $parents
     | def above($depth): ., ($parents[.] // empty | select($depth < 100) | above($depth + 1));
-    (reduce $all[] as $one ({}; reduce ($one.pid | above(0)) as $pid (.; .[$pid] += ($one.time | seconds_of)))) as $sums
-    | (reduce ($all[] | select(any(.pid | above(0); . == $driver)) | {pid, id: (.line | segment_of)} | select(.id))
-        as $one ({}; .[$one.id] = ([.[$one.id] // 0, $sums[$one.pid]] | max))) as $segments
-    | (reduce ($runners | split(" ")[] | select(. != "") | split("=")) as [$pid, $id]
-        ($segments; if $sums[$pid] then .[$id] = $sums[$pid] else . end))
-    | to_entries | select(. != []) | map("\(.key)=\(.value * 100 | round / 100)") | join(",")
+    (reduce ($all[] | select(.line | passes_on | not)) as $one
+        ({}; reduce ($one.pid | above(0)) as $pid (.; .[$pid] += ($one.time | seconds_of)))) as $sums
+    | (reduce ($all[] | select(.line | works_elsewhere) | .pid | above(0)) as $pid ({}; .[$pid] = true)) as $unknown
+    | [
+        ($all[] | select(any(.pid | above(0); . == $driver)) | {pid, id: (.line | segment_of)} | select(.id)),
+        ($runners | split(" ")[] | select(. != "") | split("=") | {pid: .[0], id: .[1]} | select($parents[.pid]))
+    ]
+    | group_by(.id)[]
+    | select(any(.[]; $unknown[.pid]) | not)
+    | "\(.[0].id)=\(map($sums[.pid] // 0) | max * 100 | round)"
 '

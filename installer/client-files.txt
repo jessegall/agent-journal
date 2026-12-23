@@ -33,6 +33,7 @@ lib/agent-folders.sh	domain/Projects/resources/terminal/lib/agent-folders.sh
 lib/agent-guides.sh	domain/Projects/resources/checkout/lib/agent-guides.sh
 lib/claude-login.sh	resources/terminal-drivers/claude/lib/claude-login.sh
 lib/client-update.sh	domain/Terminals/resources/terminal/lib/client-update.sh
+lib/command-times.sh	resources/terminal/lib/command-times.sh
 lib/connection-check.sh	domain/Terminals/resources/terminal/lib/connection-check.sh
 lib/container-programs.sh	resources/terminal/lib/container-programs.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh

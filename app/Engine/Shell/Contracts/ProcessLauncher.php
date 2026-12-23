@@ -44,6 +44,16 @@ interface ProcessLauncher
     public function lastPrintedAt(string $actorId, string $processId): Option;
 
     /**
+     * The processor seconds the process used until a moment ago; none when that is not known here, as of a process at a
+     * terminal, whose waiter reports them.
+     *
+     * @param  string  $actorId
+     * @param  string  $processId
+     * @return Option<float>
+     */
+    public function usedSecondsOf(string $actorId, string $processId): Option;
+
+    /**
      * Ends the process with everything it started, also in the containers it reached, and gives whether it is certain
      * to have ended. When it is not, the process reports its end itself once nothing of it runs any more.
      */

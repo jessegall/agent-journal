@@ -197,6 +197,49 @@ final class ContainerProgramsScriptTest extends EngineTestCase
         $this->assertStringContainsString("state=exited\nattached=true\n", $containers);
     }
 
+    public function test_the_time_used_in_a_container_is_known_only_while_docker_tells(): void
+    {
+        $this->start("docker exec app {$this->commandLine}");
+        $this->awaitCommands($this->commandLine, 1);
+
+        $this->assertTrue($this->usedInContainers()->successful());
+
+        foreach (['docker-down', 'docker-blind'] as $file) {
+            File::put("{$this->folder}/{$file}", '');
+            $this->assertTrue($this->usedInContainers()->failed());
+            File::delete("{$this->folder}/{$file}");
+        }
+    }
+
+    public function test_the_time_of_a_container_the_command_runs_is_unknown_until_docker_started_it(): void
+    {
+        $this->start('docker run app');
+
+        while (File::files("{$this->folder}/containers") === []) {
+            Sleep::for(20)->milliseconds();
+        }
+
+        $this->assertGreaterThan(0, (int) $this->usedInContainers()->output());
+
+        File::cleanDirectory("{$this->folder}/containers");
+
+        $this->assertTrue($this->usedInContainers()->failed());
+    }
+
+    /**
+     * How much the part used in containers so far, in hundredths of a second.
+     */
+    private function usedInContainers(): ProcessResult
+    {
+        return Process::env($this->environment)->run([
+            'sh',
+            '-c',
+            '. "$JOURNAL_BUNDLE/lib/container-programs.sh"; used_in_containers "$JOURNAL_COMMANDS_FOLDER" "$1"',
+            'sh',
+            $this->segmentId,
+        ]);
+    }
+
     /**
      * Starts the command as the part of a shell line of the agent.
      */

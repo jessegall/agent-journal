@@ -15,5 +15,6 @@ enum ProcessType: string
     case Test = 'test';
     case Build = 'build';
     case Server = 'server';
+    case Wait = 'wait';
     case Command = 'command';
 }

@@ -8,6 +8,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 
 . "$(dirname "$0")/lib/end-programs.sh"
 . "$(dirname "$0")/lib/container-programs.sh"
+. "$(dirname "$0")/lib/command-times.sh"
 . "$(dirname "$0")/lib/processor-times.sh"
 
 STOPPED_CODE=143
@@ -20,7 +21,7 @@ WAKE_RETRY_SECONDS=61
 
 main() {
     local driver folder root driver_pid origin response status delay takes_wake last_sign last_times times now
-    local signal revision next_probe poll_fast last_poll wake_retry live interval
+    local signal revision next_probe poll_fast last_poll wake_retry live interval times_reader
     driver=$1
     folder=$2
     root=$(real_folder "${3:-}")
@@ -34,6 +35,7 @@ main() {
     delay=2
     last_sign=0
     last_times=0
+    times_reader=
     signal=
     last_poll=0
     wake_retry=0
@@ -64,13 +66,16 @@ main() {
             fi
         fi
 
-        times=
         if [ $(( now - last_times )) -ge "$TIMES_SECONDS" ]; then
-            times=$(processor_times "$folder" "$driver_pid")
+            if [ -z "$times_reader" ] || ! kill -0 "$times_reader" 2> /dev/null; then
+                keep_times "$folder" "$driver_pid" &
+                times_reader=$!
+            fi
             last_times=$now
             report_left_ends "$origin" "$folder"
             check_commands "$origin" "$folder"
         fi
+        times=$(take_times "$folder")
         last_poll=$now
         status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
             "$live" "$times" "$takes_wake") || status=000
@@ -152,7 +157,8 @@ acquire_wake_lock() {
 }
 
 release_lock() {
-    rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers" "$1/wake.response.line"
+    rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers" "$1/wake.response.line" \
+        "$1/processor-times" "$1/processor-times.next"
 }
 
 # The journal refused the chat's token while the driver runs, so it ended the chat's run: the journal command shows
@@ -184,6 +190,19 @@ live_processes() {
         [ ! -f "$file" ] || ids="$ids,$(basename "$file" .log.left)"
     done
     printf 'ids=%s\n' "${ids#,}"
+}
+
+# Reads the processor times beside the waiter, as Docker may take long to answer: keep_times <chat folder> <driver id>
+keep_times() {
+    processor_times "$1" "$2" > "$1/processor-times.next" 2> /dev/null
+    mv -f "$1/processor-times.next" "$1/processor-times" 2> /dev/null
+}
+
+# Prints the times that were read since the last request, once.
+take_times() {
+    [ -f "$1/processor-times" ] || return 0
+    cat "$1/processor-times"
+    rm -f -- "$1/processor-times"
 }
 
 # Looks beside the waiter whether a command that ended left something running, and tries again to end the parts of shell

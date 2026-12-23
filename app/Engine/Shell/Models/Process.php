@@ -36,6 +36,7 @@ use App\Engine\Shell\Commands\PruneProcesses\PruneProcessesCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\ProcessActivityData;
+use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
@@ -91,6 +92,7 @@ use Override;
  * @property ClearableOption<string> $kept_at
  * @property ClearableOption<string> $stop_requested_at
  * @property ClearableOption<string> $stop_failed_at
+ * @property ClearableOption<int> $idle_minutes
  * @property ProcessType $type
  * @property ClearableOption<int> $number
  * @property-read DriverRun $run
@@ -211,6 +213,7 @@ final class Process extends RootModel implements
         'kept_at',
         'stop_requested_at',
         'stop_failed_at',
+        'idle_minutes',
         'native_subagent_key',
     ];
 
@@ -235,6 +238,7 @@ final class Process extends RootModel implements
             'kept_at' => ClearableOption::class,
             'stop_requested_at' => ClearableOption::class,
             'stop_failed_at' => ClearableOption::class,
+            'idle_minutes' => ClearableOption::class,
             'driver' => DriverCast::class,
             'number' => ClearableOption::class,
         ];
@@ -478,6 +482,18 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Records that the journal stops the command as it did nothing for the minutes.
+     */
+    public function recordIdle(StopIdleProcessData $data): void
+    {
+        $this->assertRunning();
+
+        $this->fillFromData($data);
+
+        $this->save();
+    }
+
+    /**
      * Records that the end of the command was requested, unless it was before; refuses one that ended.
      */
     public function requestStopOnce(): void
@@ -561,6 +577,14 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Whether the process mostly waits, such as for a time or for work that is done elsewhere.
+     */
+    public function isMeantToWait(): bool
+    {
+        return $this->type->is(ProcessType::Wait);
+    }
+
+    /**
      * Whether the run that reports the end of the process has ended, as it does for a command its driver moved.
      */
     public function isEndedWithRun(): bool
@@ -611,11 +635,19 @@ final class Process extends RootModel implements
     /**
      * Whether the command ran for the minutes since it started, or since its agent last replied to a requested review.
      */
-    public function hasRunUnansweredFor(int $minutes): bool
+    public function hasRunFor(int $minutes): bool
     {
         $since = $this->kept_at->orElse($this->started_at);
 
-        return $this->asked_at->isDefined() && self::isPast(now()->subMinutes($minutes), $since);
+        return self::isPast(now()->subMinutes($minutes), $since);
+    }
+
+    /**
+     * Whether the command ran for the minutes without a reply of its agent to a requested review.
+     */
+    public function hasRunUnansweredFor(int $minutes): bool
+    {
+        return $this->asked_at->isDefined() && $this->hasRunFor($minutes);
     }
 
     /**
@@ -938,6 +970,7 @@ final class Process extends RootModel implements
                 $exitCode,
                 $isEndUnknown,
                 $this->number,
+                $this->idle_minutes,
             );
 
             $this->raise($event);

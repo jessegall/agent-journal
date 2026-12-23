@@ -176,6 +176,15 @@ final class SettingDeclarationRegistry
                 unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.minutes')),
             ),
             new SettingDeclaration(
+                ProcessSupervisor::STOP_IDLE_AFTER_MINUTES,
+                __('core.engine.settings.declaration_registry.engine_settings.idle_command_stop'),
+                __('core.engine.settings.declaration_registry.engine_settings.idle_command_stop_description'),
+                SettingGroup::System,
+                SettingType::Number,
+                default: ProcessSupervisor::STOP_IDLE_AFTER_MINUTES_DEFAULT,
+                unit: new Some(__('core.engine.settings.declaration_registry.engine_settings.minutes')),
+            ),
+            new SettingDeclaration(
                 ProcessSupervisor::STOP_AFTER_MINUTES,
                 __('core.engine.settings.declaration_registry.engine_settings.background_command_stop'),
                 __('core.engine.settings.declaration_registry.engine_settings.background_command_stop_description'),

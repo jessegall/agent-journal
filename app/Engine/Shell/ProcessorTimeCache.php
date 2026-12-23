@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Enums\ProcessorUse;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Keeps the processor time that the commands of an agent's processes and shell segments used, as its machine reports
- * it.
+ * it every minute.
  */
 final readonly class ProcessorTimeCache
 {
@@ -19,14 +22,26 @@ final readonly class ProcessorTimeCache
     private const int KEPT_SECONDS_LIMIT = 3600;
 
     /**
-     * The seconds within which a reading, or a rise of the time, still counts for now.
+     * The seconds within which a use of the processor still counts for now.
      */
     private const int RECENT_SECONDS = 180;
+
+    /**
+     * The most seconds between two readings that belong together. After a longer gap, such as of a closed laptop or of
+     * a minute in which the time could not be read, what happened in between is unknown.
+     */
+    private const int GAP_SECONDS_LIMIT = 110;
+
+    /**
+     * The processor seconds a program may use while it only waits, for its own clocks.
+     */
+    private const float WAITING_SECONDS_LIMIT = 0.1;
 
     public function __construct(private Repository $cache) {}
 
     /**
-     * Records a reading of the processor time of each of the agent's processes and segments.
+     * Records a reading of the processor time of each of the agent's processes and segments. Any change counts as use:
+     * the time falls when a program of the command ends.
      *
      * @param  string  $actorId
      * @param  array<string, float>  $seconds  by the id of the process or segment
@@ -36,22 +51,23 @@ final readonly class ProcessorTimeCache
         $now = now()->getTimestamp();
 
         foreach ($seconds as $id => $used) {
-            $key = $this->keyOf($actorId, $id);
-
             $first = [
                 'seconds' => $used,
                 'firstReadAt' => $now,
-                'risenAt' => 0,
+                'usedAt' => 0,
+                'readAt' => $now,
             ];
 
-            $reading = $this->cache->get($key, $first);
-            $isRisen = $used > $reading['seconds'];
+            $reading = $this->readingOf($actorId, $id)->getOrElse($first);
 
-            $reading['risenAt'] = $isRisen ? $now : $reading['risenAt'];
-            $reading['seconds'] = $used;
+            if (abs($used - $reading['seconds']) >= self::WAITING_SECONDS_LIMIT) {
+                $reading['seconds'] = $used;
+                $reading['usedAt'] = $now;
+            }
+
             $reading['readAt'] = $now;
 
-            $this->cache->put($key, $reading, self::KEPT_SECONDS_LIMIT);
+            $this->cache->put($this->keyOf($actorId, $id), $reading, self::KEPT_SECONDS_LIMIT);
         }
     }
 
@@ -69,25 +85,53 @@ final readonly class ProcessorTimeCache
         $use = ProcessorUse::Unknown;
 
         foreach ($ids as $id) {
-            $reading = $this->cache->get($this->keyOf($actorId, $id));
+            foreach ($this->readingOf($actorId, $id) as $reading) {
+                // A use of the processor needs two readings.
+                if ($reading['firstReadAt'] === $reading['readAt']) {
+                    continue;
+                }
 
-            if ($reading === null || $reading['readAt'] < $recentFrom) {
-                continue;
+                if ($reading['usedAt'] >= $recentFrom) {
+                    return ProcessorUse::Working;
+                }
+
+                $use = ProcessorUse::Idle;
             }
-
-            // A rise needs two readings.
-            if ($reading['firstReadAt'] === $reading['readAt']) {
-                continue;
-            }
-
-            if ($reading['risenAt'] >= $recentFrom) {
-                return ProcessorUse::Working;
-            }
-
-            $use = ProcessorUse::Idle;
         }
 
         return $use;
+    }
+
+    /**
+     * Since when the process or segment of the agent used no processor time, as a Unix timestamp; none when that is not
+     * known up to now.
+     *
+     * @param  string  $actorId
+     * @param  string  $id
+     * @return Option<int>
+     */
+    public function idleSince(string $actorId, string $id): Option
+    {
+        return $this->readingOf($actorId, $id)
+            ->map(static fn (array $reading): int => max($reading['firstReadAt'], $reading['usedAt']));
+    }
+
+    /**
+     * What is known of the process or segment; none when its last reading is too long ago.
+     *
+     * @param  string  $actorId
+     * @param  string  $id
+     * @return Option<array{seconds: float, firstReadAt: int, usedAt: int, readAt: int}>
+     */
+    private function readingOf(string $actorId, string $id): Option
+    {
+        $reading = $this->cache->get($this->keyOf($actorId, $id));
+
+        if ($reading === null || $reading['readAt'] < now()->getTimestamp() - self::GAP_SECONDS_LIMIT) {
+            return new None();
+        }
+
+        return new Some($reading);
     }
 
     /**
@@ -95,6 +139,6 @@ final readonly class ProcessorTimeCache
      */
     private function keyOf(string $actorId, string $id): string
     {
-        return "processor-time:{$actorId}:{$id}";
+        return "processor-use:{$actorId}:{$id}";
     }
 }

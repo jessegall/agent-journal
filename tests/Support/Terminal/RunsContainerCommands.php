@@ -20,6 +20,7 @@ trait RunsContainerCommands
         'bundle/lib/end-programs.sh' => 'resources/terminal/lib/end-programs.sh',
         'bundle/lib/container-programs.sh' => 'resources/terminal/lib/container-programs.sh',
         'bundle/lib/mark-line.sh' => 'resources/terminal/lib/mark-line.sh',
+        'bundle/lib/command-times.sh' => 'resources/terminal/lib/command-times.sh',
         'bundle/end-commands.sh' => 'resources/terminal/end-commands.sh',
         'bundle/programs/docker' => 'resources/terminal/programs/docker',
         'bundle/bin/journal-command-executor' => 'app/Drivers/resources/journal-command-executor.sh',

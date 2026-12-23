@@ -296,12 +296,20 @@ final class AgentsRootState extends ActorState
             ? __('agents.prompts.process_unreachable', $values)
             : __('agents.prompts.process_stopped', $values);
 
-        $notice = $event->exitCode
+        $ended = $event->exitCode
             ->map(static fn (int $code): string => __('agents.prompts.process_ended', [
                 ...$values,
                 'code' => $code,
             ]))
             ->getOrElse($unfinished);
+
+        $notice = $event->idleMinutes
+            ->filterNot(static fn (): bool => $event->isEndUnknown)
+            ->map(static fn (int $minutes): string => __('agents.prompts.process_idle', [
+                ...$values,
+                'minutes' => $minutes,
+            ]))
+            ->getOrElse($ended);
 
         yield from $this->noticesIn($event->subject, $notice);
     }

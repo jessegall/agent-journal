@@ -20,10 +20,12 @@ use App\Engine\Shell\Commands\MeasureProcessLine\MeasureProcessLineCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
+use App\Engine\Shell\Commands\StopIdleProcess\StopIdleProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
@@ -32,8 +34,8 @@ use Spatie\LaravelData\Optional;
 use Throwable;
 
 /**
- * Follows every process that runs in the background: requests a review after every few minutes, stops one whose agent
- * does not reply for long, and finishes one that ended without a report. A server is neither reviewed nor stopped.
+ * Follows every process that runs in the background: requests a review after every few minutes, stops one that shows no
+ * sign of life, and finishes one that ended without a report. A server is neither reviewed nor stopped.
  */
 final readonly class ProcessSupervisor
 {
@@ -58,6 +60,17 @@ final readonly class ProcessSupervisor
     public const int STOP_AFTER_MINUTES_DEFAULT = 60;
 
     /**
+     * The setting for the minutes a process may use no processor time and print nothing before it is stopped; zero
+     * leaves it to its agent.
+     */
+    public const string STOP_IDLE_AFTER_MINUTES = 'engine.idle_command_stop_minutes';
+
+    /**
+     * The default of that setting.
+     */
+    public const int STOP_IDLE_AFTER_MINUTES_DEFAULT = 3;
+
+    /**
      * How many processes one round looks at, the oldest first.
      */
     private const int ROUND_LIMIT = 200;
@@ -77,6 +90,8 @@ final readonly class ProcessSupervisor
         private ShellSegmentReader $segments,
         private DriverRegistry $drivers,
         private Settings $settings,
+        private ProcessActivityReader $activities,
+        private ProcessorTimeCache $times,
     ) {}
 
     /**
@@ -234,24 +249,59 @@ final readonly class ProcessSupervisor
     }
 
     /**
-     * What the time the process runs requires: more time when the agent replied, the stop when it did not for long, and
-     * another review after every few minutes.
+     * What the time the process runs requires: more time when the agent replied, the stop when it showed no sign of
+     * life for too long, and another review after every few minutes. One that is seen to do nothing gets a few minutes;
+     * one that works, that waits on purpose or of which nobody can tell gets until its agent did not reply for long.
      *
      * @param  Process  $process
      * @return Option<Command<mixed>>
      */
     private function timedStepFor(Process $process): Option
     {
+        $this->recordUsedSecondsOf($process);
+
+        $idleStop = $this->idleStopFor($process);
         $stopAfter = max(1, $this->settings->numberOf(self::STOP_AFTER_MINUTES));
         $reviewEvery = max(1, $this->settings->numberOf(self::REVIEW_EVERY_MINUTES));
 
         return match (true) {
             $process->isStopRequested(), $process->isServer() => new None(),
             $process->hasNewReply() => new Some(new KeepProcessCommand($process->id)),
+            $idleStop->isDefined() => $idleStop,
             $process->hasRunUnansweredFor($stopAfter) => new Some(new StopProcessCommand($process->id)),
             $process->isDueForReview($reviewEvery) => new Some(new RequestProcessReviewCommand($process->id)),
             default => new None(),
         };
+    }
+
+    /**
+     * The stop of a process that did nothing for the minutes of the setting; none for any other, and while it is zero.
+     *
+     * @param  Process  $process
+     * @return Option<StopIdleProcessCommand>
+     */
+    private function idleStopFor(Process $process): Option
+    {
+        $minutes = $this->settings->numberOf(self::STOP_IDLE_AFTER_MINUTES);
+
+        if ($minutes < 1 || ! $this->activities->isIdleFor($process, $minutes)) {
+            return new None();
+        }
+
+        return new Some(new StopIdleProcessCommand($process->id, StopIdleProcessData::new($minutes)));
+    }
+
+    /**
+     * Records the processor time of a process whose launcher reads it; the waiter of a terminal reports its own.
+     */
+    private function recordUsedSecondsOf(Process $process): void
+    {
+        $actorId = $process->machineActorId();
+        $launcher = $this->drivers->processLauncherFor($process->processDriver());
+
+        foreach ($launcher->usedSecondsOf($actorId, $process->id) as $seconds) {
+            $this->times->record($actorId, [$process->id => $seconds]);
+        }
     }
 
     /**

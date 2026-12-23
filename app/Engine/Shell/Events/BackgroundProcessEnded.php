@@ -21,6 +21,7 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
      * @param  Option<int>  $exitCode  the code it ended with; none for one that was stopped
      * @param  bool  $isEndUnknown  whether its program could not be reached, so nobody knows that it ended
      * @param  Option<int>  $number
+     * @param  Option<int>  $idleMinutes  how long it did nothing when the journal stopped it for that
      */
     public function __construct(
         public string $processId,
@@ -31,5 +32,6 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
         public Option $exitCode,
         public bool $isEndUnknown = false,
         public Option $number = new None(),
+        public Option $idleMinutes = new None(),
     ) {}
 }

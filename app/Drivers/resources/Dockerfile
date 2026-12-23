@@ -49,8 +49,9 @@ RUN chmod 0755 /usr/local/bin/journal-command-executor /usr/local/bin/journal-li
 # Runs a process an agent started with the journal's tool, beside its turns.
 COPY journal-process.sh /usr/local/bin/journal-process
 RUN chmod 0755 /usr/local/bin/journal-process
-# Together they end what a command left running, in this container and in those it reached.
-COPY end-programs.sh container-programs.sh mark-line.sh /usr/local/share/journal/lib/
+# Together they end what a command left running, in this container and in those it reached, and read the processor time
+# it uses there.
+COPY end-programs.sh container-programs.sh command-times.sh mark-line.sh /usr/local/share/journal/lib/
 COPY end-commands.sh /usr/local/share/journal/end-commands.sh
 # Stands before the real docker for the commands of the agent and marks what they start in a container.
 COPY docker /usr/local/share/journal/programs/docker

@@ -43,6 +43,33 @@ final readonly class ProcessActivityReader
     }
 
     /**
+     * Whether the process used no processor time and printed nothing for the minutes, though it is not meant to wait;
+     * not while one of the two is unknown.
+     */
+    public function isIdleFor(Process $process, int $minutes): bool
+    {
+        $isLeftAlone = $process->isMovedByDriver() || $process->isMeantToWait();
+
+        if ($isLeftAlone || ! $process->hasRunFor($minutes)) {
+            return false;
+        }
+
+        $actorId = $process->machineActorId();
+        $latest = now()->subMinutes($minutes)->getTimestamp();
+
+        $hasPrinted = $this->drivers->processLauncherFor($process->processDriver())
+            ->lastPrintedAt($actorId, $process->id)
+            ->filter(static fn (int $at): bool => $at > $latest)
+            ->isDefined();
+
+        $isUnused = $this->times->idleSince($actorId, $process->id)
+            ->filter(static fn (int $since): bool => $since <= $latest)
+            ->isDefined();
+
+        return $isUnused && ! $hasPrinted;
+    }
+
+    /**
      * The start of the last line the process printed; none when it printed nothing the journal has.
      *
      * @param  Process  $process

@@ -98,6 +98,26 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
         $this->assertSame(self::PRINTED, $this->launcher()->outputOf($process->actorId, $process->id)->get());
     }
 
+    public function test_the_processor_time_counts_only_while_the_program_beside_the_process_keeps_it(): void
+    {
+        $this->workingAgent();
+
+        $process = $this->startProcess();
+        $root = config()->string('journal.accounts.driver_stdio_root');
+        $folder = new AgentContainer($process->actorId)->processesFolderIn($root);
+
+        $before = $this->launcher()->usedSecondsOf($process->actorId, $process->id);
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/{$process->id}.used", "1234\n");
+
+        $this->assertTrue($before->isEmpty());
+        $this->assertSame(12.34, $this->launcher()->usedSecondsOf($process->actorId, $process->id)->get());
+
+        $this->travel(3)->minutes();
+        $this->assertTrue($this->launcher()->usedSecondsOf($process->actorId, $process->id)->isEmpty());
+    }
+
     public function test_a_link_an_agent_put_in_place_of_its_output_gives_nothing(): void
     {
         $this->workingAgent();

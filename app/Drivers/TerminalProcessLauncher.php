@@ -95,6 +95,17 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
 
     /**
      * {@inheritDoc}
+     *
+     * @return None
+     */
+    #[Override]
+    public function usedSecondsOf(string $actorId, string $processId): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     public function isSeenRunning(string $actorId, array $ids): bool

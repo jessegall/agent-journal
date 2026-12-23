@@ -1,6 +1,6 @@
-# Ends what a command of the journal left running in containers, found by the records the journal's docker keeps for
-# each command and by the mark it gives the programs. A program without a mark of the journal is never touched. Reads
-# end-programs.sh of the same folder.
+# Ends what a command of the journal left running in containers and reads the processor time it uses there, found by the
+# records the journal's docker keeps for each command and by the mark it gives the programs. A program without a mark of
+# the journal is never touched. Reads end-programs.sh of the same folder.
 
 # The seconds one call to Docker may take.
 DOCKER_SECONDS=30
@@ -33,7 +33,7 @@ end_in_containers() {
     local record status outcome=0
     for record in "$1/$2".*; do
         [ -f "$record" ] || continue
-        end_in_record "$record" "$2"
+        in_record "$record" "$2" end_through_shell end_containers
         status=$?
         case "$status" in
             0) rm -f -- "$record" ;;
@@ -44,10 +44,28 @@ end_in_containers() {
     return "$outcome"
 }
 
-# A subshell, as a record brings the folder and the names of the Docker its command used.
-end_in_record() (
+# Prints how much processor time a command used in containers, in hundredths of a second; 1 when that is not known of
+# each container it reached.
+#   used_in_containers <folder of the records> <command id>
+used_in_containers() {
+    local record used total=0
+    for record in "$1/$2".*; do
+        [ -f "$record" ] || continue
+        used=$(in_record "$record" "$2" used_through_shell used_by_containers)
+        [ -n "$used" ] || return 1
+        total=$((total + used))
+    done
+    printf '%s\n' "$total"
+}
+
+# Calls one of the functions with a file for the output, the command id and the words of the record. A subshell, as a
+# record brings the folder and the names of the Docker its command used.
+#   in_record <record> <command id> <function for a shell in a container> <function for the containers it ran>
+in_record() (
     record=$1
     command_id=$2
+    through_shell=$3
+    of_containers=$4
     unset JOURNAL_SEGMENT
     {
         IFS= read -r way
@@ -65,28 +83,17 @@ end_in_record() (
     output=$(mktemp) || return 2
     trap 'rm -f "$output"' EXIT
     case "$way" in
-        shell) end_through_shell "$output" "$command_id" "$@" ;;
-        containers) end_containers "$output" "$command_id" "$@" ;;
+        shell) "$through_shell" "$output" "$command_id" "$@" ;;
+        containers) "$of_containers" "$output" "$command_id" "$@" ;;
     esac
 )
 
 # Runs the library in the container itself, which needs no ps there.
 #   end_through_shell <file for the output> <command id> <words that open a shell in the container...>
 end_through_shell() {
-    local output="$1" command_id="$2" word left
+    local output="$1" command_id="$2"
     shift 2
-    ask_shell "$output" "$command_id" "$@"
-    if ! grep -q '^journal-left=' "$output" && ! is_container_gone "$output"; then
-        # A Docker that gives nobody every right still lets the user of the container end its own programs.
-        left=$#
-        while [ "$left" -gt 0 ]; do
-            word=$1
-            shift
-            left=$((left - 1))
-            [ "$word" = --privileged ] || set -- "$@" "$word"
-        done
-        ask_shell "$output" "$command_id" "$@"
-    fi
+    ask_shell "$output" "tell_leftovers $command_id" "$@"
     case "$(grep '^journal-left=' "$output")" in
         *=no) return 0 ;;
         *=yes) return 1 ;;
@@ -95,12 +102,44 @@ end_through_shell() {
     return 2
 }
 
-ask_shell() {
+# Prints how much the command used in the container, and nothing when that is not known. Nothing of it runs in one that
+# is gone.
+used_through_shell() {
     local output="$1" command_id="$2"
     shift 2
+    ask_shell "$output" "tell_used_time $command_id" "$@"
+    if is_container_gone "$output"; then
+        echo 0
+    else
+        sed -n 's/^journal-used=//p' "$output"
+    fi
+}
+
+# Has a shell in the container tell something: ask_shell <file for the output> <what it calls> <words that open it...>
+ask_shell() {
+    local output="$1" call="$2" word left
+    shift 2
+    call_in_shell "$output" "$call" "$@"
+    if grep -q '^journal-' "$output" || is_container_gone "$output"; then
+        return 0
+    fi
+    # A Docker that gives nobody every right still lets the user of the container end its own programs.
+    left=$#
+    while [ "$left" -gt 0 ]; do
+        word=$1
+        shift
+        left=$((left - 1))
+        [ "$word" = --privileged ] || set -- "$@" "$word"
+    done
+    call_in_shell "$output" "$call" "$@"
+}
+
+call_in_shell() {
+    local output="$1" call="$2"
+    shift 2
     {
-        cat "$JOURNAL_BUNDLE/lib/end-programs.sh"
-        printf 'tell_leftovers %s\n' "$command_id"
+        cat "$JOURNAL_BUNDLE/lib/end-programs.sh" "$JOURNAL_BUNDLE/lib/command-times.sh"
+        printf '%s\n' "$call"
     } | run_for_a_while "$output" "$@" sh -s
 }
 
@@ -122,6 +161,22 @@ end_containers() {
         run_for_a_while "$output" "$@" stop --time 3 "$container" < /dev/null || left=1
     done
     return "$left"
+}
+
+# Prints how much the containers of a command used, and nothing without one: Docker may still be getting its image.
+#   used_by_containers <file for the output> <command id> <words of the docker program...>
+used_by_containers() {
+    local output="$1" label container used total=
+    label="label=journal.segment=$2"
+    shift 2
+    run_for_a_while "$output" "$@" ps -q --no-trunc --filter "$label" < /dev/null || return 0
+    for container in $(grep -E '^[0-9a-f]{64}$' "$output"); do
+        call_in_shell "$output" tell_used_time_of_all "$@" exec -i "$container"
+        used=$(sed -n 's/^journal-used=//p' "$output")
+        [ -n "$used" ] || return 0
+        total=$((${total:-0} + used))
+    done
+    printf '%s\n' "$total"
 }
 
 # Runs a call to Docker with its input, and ends the call when Docker does not answer in time.

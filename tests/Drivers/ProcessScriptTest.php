@@ -94,6 +94,28 @@ final class ProcessScriptTest extends EngineTestCase
         $this->assertMatchesRegularExpression('/signal=stopped&exitCode=143&at=\d+/', $this->callsOnceStopped($folder));
     }
 
+    public function test_the_processor_time_a_process_used_is_kept_while_it_runs(): void
+    {
+        $folder = $this->scriptFolder();
+        $processId = (string) Str::ulid();
+        $file = "{$folder}/processes/{$processId}.used";
+        $script = base_path(self::SCRIPTS.'/journal-process.sh');
+
+        $commandLine = 'timeout 0.3 yes > /dev/null; sleep 60';
+
+        Process::path($folder)
+            ->env([...$this->environmentIn($folder), 'JOURNAL_TIMES_SECONDS' => '0.1'])
+            ->start(['setsid', '--wait', 'sh', $script, $processId, "{$folder}/processes", $commandLine]);
+
+        while ((int) @file_get_contents($file) < 10) {
+            Sleep::for(20)->milliseconds();
+        }
+
+        $this->assertMatchesRegularExpression('/^\d+\n$/', File::get($file));
+
+        $this->stop($folder, $processId);
+    }
+
     public function test_a_process_that_ends_by_itself_leaves_nothing_running(): void
     {
         $folder = $this->scriptFolder();
