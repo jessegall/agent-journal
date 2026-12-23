@@ -49,7 +49,6 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Support\InboxPreparer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -223,7 +222,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     public function read(string|array $inboxIds, array $versions): void
     {
         if ($inboxIds !== [] && $versions !== []) {
-            $ids = Arr::wrap($inboxIds);
+            $ids = is_string($inboxIds) ? [$inboxIds] : $inboxIds;
             $this->commands->dispatch(new ReadMessagesCommand($ids, $versions));
         }
     }
