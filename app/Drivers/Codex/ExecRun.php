@@ -67,7 +67,8 @@ final class ExecRun extends OneShotRun
     }
 
     /**
-     * Reads the call's lines, delivering each agent message, until the turn ends or the call does without ending it.
+     * Reads the call's lines, delivering each agent message, until the turn ends, or the call does without reporting an
+     * end.
      */
     #[Override]
     protected function readTurn(DriverConnection $connection): void
@@ -99,8 +100,6 @@ final class ExecRun extends OneShotRun
                 return;
             }
         }
-
-        $this->deliver(DriverOutputType::TurnFailed, $this->lastText);
     }
 
     /**

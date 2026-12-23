@@ -33,6 +33,7 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
         $this->endAbandonedTurns();
 
         $this->assertTrue($this->isEnded($runId));
+        $this->assertTrue(DriverRun::query()->findOrFail($runId)->is_to_go_on);
         $this->assertSame(['container-1'], $this->docker->removedContainers);
     }
 
@@ -105,6 +106,7 @@ final class AbandonedTurnCleanerTest extends AgentContainerTestCase
 
         $this->assertFalse($this->isEnded($terminalId));
         $this->assertFalse($this->isEnded($turnId));
+        $this->assertDatabaseMissing('driver_runs', ['is_to_go_on' => true]);
     }
 
     /**

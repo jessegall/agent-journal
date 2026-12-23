@@ -6,13 +6,13 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Contracts\DriverLauncher;
-use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 
 /**
  * Ends the turns whose worker died, so no page shows an agent at work that is not, and stops the agent's container, where
- * the driver would work on with nobody to follow it.
+ * the driver would work on with nobody to follow it. Each counts as cut off, so its agent goes on by itself.
  */
 final readonly class AbandonedTurnCleaner
 {
@@ -58,7 +58,7 @@ final readonly class AbandonedTurnCleaner
                 $this->launcher->stopAgentContainer($run->actor_id);
             }
 
-            $this->commands->dispatch(new EndDriverRunCommand($run->id));
+            $this->commands->dispatch(new CutOffDriverRunCommand($run->actor_id, $run->id));
         }
     }
 }

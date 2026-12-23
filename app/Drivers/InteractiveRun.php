@@ -166,7 +166,7 @@ abstract class InteractiveRun implements RunningDriver
 
     /**
      * Drains the terminal and reads the run's hook calls until a Stop hook the
-     * journal let through ends the turn, or the driver exits.
+     * journal let through ends the turn, or the driver exits. A driver that exits before that reports no end.
      */
     private function readTurn(TerminalConnection $terminal, string $token): void
     {
@@ -186,7 +186,7 @@ abstract class InteractiveRun implements RunningDriver
             }
         } while ($screen->isOpen);
 
-        $this->failTurn();
+        $this->closeTerminal();
     }
 
     /**
@@ -246,16 +246,6 @@ abstract class InteractiveRun implements RunningDriver
 
         $this->emitOutput(DriverOutputType::Text, $words);
         $this->emitOutput(DriverOutputType::TurnCompleted, $words);
-    }
-
-    /**
-     * Fails the turn because the driver exited before its Stop hook.
-     */
-    private function failTurn(): void
-    {
-        $this->closeTerminal();
-
-        $this->emitOutput(DriverOutputType::TurnFailed);
     }
 
     /**

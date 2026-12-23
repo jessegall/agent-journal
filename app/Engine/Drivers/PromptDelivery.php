@@ -40,6 +40,23 @@ final readonly class PromptDelivery
     }
 
     /**
+     * The same delivery, which also calls this once the driver has the whole prompt.
+     *
+     * @param  Closure(): void  $taken
+     * @return self
+     */
+    public function alsoTakenBy(Closure $taken): self
+    {
+        $followed = function () use ($taken): void {
+            $taken();
+
+            ($this->taken)();
+        };
+
+        return new self($this->begin, $followed, $this->refused);
+    }
+
+    /**
      * Runs the write that hands the prompt over, and reports what became of it; nothing is reported for a prompt of which
      * the driver never reported whether it has it.
      *

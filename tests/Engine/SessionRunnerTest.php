@@ -32,6 +32,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\ContextWindowStore;
 use App\Engine\Sessions\Events\DriverRunEnded;
+use App\Engine\Sessions\Exceptions\TurnBrokenOff;
 use App\Engine\Sessions\GitIdentityReader;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\SessionRunner;
@@ -197,6 +198,31 @@ final class SessionRunnerTest extends EngineTestCase
         $this->assertSame([], $counted->moments);
         $this->assertTrue($reply->isEmpty());
         $this->assertDatabaseCount('agent_sessions', 0);
+    }
+
+    public function test_a_turn_that_an_error_ends_after_the_driver_took_the_prompt_is_cut_off(): void
+    {
+        $recording = RecordedDriver::fromFile(base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl'));
+
+        $this->app->instance(DriverLauncher::class, $recording);
+
+        $error = new RuntimeException('The database went away.');
+        $delivery = new PromptDelivery(
+            static fn (): null => null,
+            static fn (): never => throw $error,
+            static fn (): null => null,
+        );
+        $settings = new SessionSettings(StreamJsonDriver::class, $this->accountId(), Model::Haiku, Effort::Low, WorkingFolderReader::SCRATCH_FOLDER, 'chat');
+        $caught = null;
+
+        try {
+            $this->app->make(SessionRunner::class)->request($this->actor(), $settings, 'Reply with exactly the word: apple', $delivery);
+        } catch (TurnBrokenOff $broken) {
+            $caught = $broken->getPrevious();
+        }
+
+        $this->assertSame($error, $caught);
+        $this->assertTrue(DriverRun::query()->sole()->is_to_go_on);
     }
 
     /**
