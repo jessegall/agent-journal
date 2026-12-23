@@ -271,6 +271,8 @@ final class DispatchAgentToolTest extends EngineTestCase
         [$host] = $this->hostWithCheckout();
         $runId = $this->mountedRunOf($host, 'claude');
 
+        $this->heldAccount(new ClaudeAccountProvider(), 'Claude');
+
         $arguments = [
             'profile' => $this->readerProfile(),
             'role' => 'Ada',

@@ -224,7 +224,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
     public function test_the_same_request_gives_the_same_receipt_after_the_settings_of_the_subagent_changed(): void
     {
         $parent = $this->startedParent();
-        $first = $this->dispatchedBy($parent, ['read', 'edit']);
+        $first = $this->dispatchedBy($parent, ['read', 'write']);
 
         $child = Agent::query()->findOrFail($first->agentId);
         $child->model = 'gpt-6.3-astra';
