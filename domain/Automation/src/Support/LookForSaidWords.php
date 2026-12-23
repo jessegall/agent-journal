@@ -12,11 +12,15 @@ use Domain\Automation\Jobs\StartSaidAutomations;
 use Override;
 
 /**
- * Has a worker look for the automations that wait for the words of an event, so nobody who writes waits for that.
+ * Has a worker look for the automations that wait for the words of an event, so nobody who writes waits for that; no
+ * worker looks while none waits for any words.
  */
 final readonly class LookForSaidWords implements EventJobSource
 {
-    public function __construct(private EventSourceRegistry $sources) {}
+    public function __construct(
+        private EventSourceRegistry $sources,
+        private SaidWordsCache $waiting,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -25,8 +29,16 @@ final readonly class LookForSaidWords implements EventJobSource
     public function jobFor(BusMessage $event): Option
     {
         return Option::when(
-            $this->sources->carriesWords($event),
+            $this->isAwaited($event),
             static fn (): StartSaidAutomations => new StartSaidAutomations($event),
         );
+    }
+
+    /**
+     * Whether the event has words while an automation waits for any.
+     */
+    private function isAwaited(BusMessage $event): bool
+    {
+        return $this->sources->carriesWords($event) && $this->waiting->isAnyWaiting();
     }
 }

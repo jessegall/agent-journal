@@ -55,6 +55,7 @@ use Domain\Automation\Models\Concerns\Api\AutomationRelationApi;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\Reach;
+use Domain\Automation\Support\SaidWordsCache;
 use Domain\Automation\Support\SpokenWords;
 use Domain\Automation\Support\Timetable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -112,6 +113,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForAnyWords()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForEvent(string $place, string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
@@ -211,6 +213,17 @@ final class Automation extends RootModel implements ApiRecordProvider
             'check_attempt' => ClearableOption::class,
             'check_state' => ClearableOption::asCast(CheckStateData::class),
         ];
+    }
+
+    /**
+     * Has the next message look again whether an automation waits for words, after each change that is stored.
+     */
+    #[Override]
+    protected static function booted(): void
+    {
+        self::saved(self::forgetWaitingWords(...));
+
+        self::deleted(self::forgetWaitingWords(...));
     }
 
     // ----------[ Constructors ]----------
@@ -1189,6 +1202,17 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Forgets whether an automation waits for words once the change is saved, as an answer read before that is the old
+     * one.
+     */
+    private static function forgetWaitingWords(self $automation): void
+    {
+        $waiting = app(SaidWordsCache::class);
+
+        $automation->getConnection()->afterCommit($waiting->forget(...));
+    }
+
+    /**
      * Saves the automation as its next version.
      */
     private function saveNextVersion(): void
@@ -1288,6 +1312,19 @@ final class Automation extends RootModel implements ApiRecordProvider
     protected function in(Builder $query, RecordReference $place): void
     {
         $query->where('place', $place->toText());
+    }
+
+    /**
+     * Keeps active automations that wait for words, in any record.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingForAnyWords(Builder $query): void
+    {
+        self::keepEventListeners($query);
+
+        $query->whereNotNull('said_word');
     }
 
     /**

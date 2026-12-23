@@ -81,6 +81,10 @@ final class ProjectsIndexPageTest extends EngineTestCase
 
     public function test_the_list_reads_the_database_as_often_for_one_project_as_for_three(): void
     {
+        // The first page of a process also reads the settings, which it keeps.
+        $this->actor();
+        $this->readsOfList();
+
         $this->project();
 
         $readsOfOne = $this->readsOfList();
