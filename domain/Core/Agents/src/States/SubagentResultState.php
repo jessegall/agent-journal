@@ -185,7 +185,8 @@ final class SubagentResultState extends ActorState
     }
 
     /**
-     * The answer as the parent reads it: which subagent wrote it, when it is still there, where, and what it says.
+     * The message as the parent reads it: which subagent wrote it, when it is still there, where, and what it says.
+     * Only one that answers a message is the subagent's answer; any other is what it wrote on the way.
      *
      * @param  MessageContract  $message
      * @param  Option<Agent>  $writer
@@ -199,14 +200,18 @@ final class SubagentResultState extends ActorState
             'body' => $message->body,
         ];
 
+        $isAnswer = $message->repliesToMessageId->isDefined();
+        $text = $isAnswer ? 'agents.prompts.subagent_answer' : 'agents.prompts.subagent_words';
+        $unnamedText = $isAnswer ? 'agents.prompts.unnamed_subagent_answer' : 'agents.prompts.unnamed_subagent_words';
+
         foreach ($writer as $agent) {
-            return __('agents.prompts.subagent_answer', [
+            return __($text, [
                 'name' => $agent->familyLabel(),
                 ...$values,
             ]);
         }
 
-        return __('agents.prompts.unnamed_subagent_answer', $values);
+        return __($unnamedText, $values);
     }
 
     /**
