@@ -338,12 +338,10 @@ final class DomainRegistry
     {
         $disabled = $this->disabledBy($domain);
 
-        $enabled = array_filter(
-            $running,
-            static fn (Domain $other): bool => ! in_array($other::class, $disabled, true),
-        );
+        $enabled = collect($running)
+            ->reject(static fn (Domain $other): bool => in_array($other::class, $disabled, true));
 
-        $left = self::withEveryRequirementMet(array_values($enabled));
+        $left = self::withEveryRequirementMet($enabled->values()->all());
 
         if ($disabled === [] || ! in_array($domain, $left, true)) {
             return $running;

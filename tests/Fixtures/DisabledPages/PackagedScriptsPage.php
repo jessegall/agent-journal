@@ -14,4 +14,4 @@ use Domain\Scripts\Http\Requests\ScriptIndexRequest;
  */
 #[Route('/scripts', 'scripts.index')]
 #[PageRequest(ScriptIndexRequest::class)]
-final class OtherScriptsPage extends ScriptsPageLayout {}
+final class PackagedScriptsPage extends ScriptsPageLayout {}

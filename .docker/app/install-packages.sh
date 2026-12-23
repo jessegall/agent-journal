@@ -18,7 +18,7 @@ main() {
 
 # The key from standard input as the sign-in Composer reads from its environment.
 print_composer_login() {
-    php -r 'echo json_encode(["github-oauth" => ["github.com" => stream_get_contents(STDIN)]]);'
+    jq -R -s -c '{"github-oauth": {"github.com": .}}'
 }
 
 main "$@"

@@ -14,8 +14,8 @@ use Tests\Engine\Fixtures\CircleTestDomain;
 /**
  * A package with a page of its own in the place of the journal's list of scripts.
  */
-#[Registers(pages: [OtherScriptsPage::class], disables: [ScriptsIndexPage::class])]
-final readonly class OtherScriptsDomain extends CircleTestDomain
+#[Registers(pages: [PackagedScriptsPage::class], disables: [ScriptsIndexPage::class])]
+final readonly class PackagedScriptsDomain extends CircleTestDomain
 {
     #[Override]
     public function dependencies(): DependencyDeclaration
