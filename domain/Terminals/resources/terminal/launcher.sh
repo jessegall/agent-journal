@@ -800,7 +800,7 @@ stop_unconfigured() {
 }
 
 run_driver() {
-    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first left
+    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
@@ -859,12 +859,10 @@ run_driver() {
         HUP TERM
     if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
         run_headless "$driver" "$config" "$model" "$effort" "$@"
-        # The copy goes last: only once nothing writes in it any more and the journal knows the subagent ended.
         end_left_processes "$config"
-        left=$?
         forget_run "$config"
-        sh "$JOURNAL_BUNDLE/end-commands.sh" --ended "$config" > /dev/null 2>&1 || left=1
-        end_chat_run "$HEADLESS_FAILURE" && [ "$left" -eq 0 ] && remove_finished_copy
+        sh "$JOURNAL_BUNDLE/end-commands.sh" --ended "$config" > /dev/null 2>&1
+        end_chat_run "$HEADLESS_FAILURE"
         exit 0
     fi
     run_provider "$config" "$model" "$effort" "$@"

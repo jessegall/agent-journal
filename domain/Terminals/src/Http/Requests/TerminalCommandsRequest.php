@@ -18,6 +18,11 @@ final class TerminalCommandsRequest extends HookRequest
     private const string CONTAINER_NAME = '/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}$/';
 
     /**
+     * The branch the journal gives the copy of an agent.
+     */
+    private const string COPY_BRANCH = '/^journal\/[a-z0-9-]{1,90}$/';
+
+    /**
      * The commands of which something runs on the machine.
      *
      * @return list<string>
@@ -45,6 +50,18 @@ final class TerminalCommandsRequest extends HookRequest
     public function runIds(): array
     {
         return $this->idsUnder('runs');
+    }
+
+    /**
+     * The branches of the agents with a copy of a project on the machine.
+     *
+     * @return list<string>
+     */
+    public function copyBranches(): array
+    {
+        $branches = array_filter($this->wordsUnder('copies'), self::isCopyBranch(...));
+
+        return array_values($branches);
     }
 
     /**
@@ -99,6 +116,14 @@ final class TerminalCommandsRequest extends HookRequest
         $isName = static fn (string $word): bool => preg_match(self::CONTAINER_NAME, $word) === 1;
 
         return array_values(array_filter($this->wordsUnder($name), $isName));
+    }
+
+    /**
+     * Whether the word can be the branch of a copy.
+     */
+    private static function isCopyBranch(string $word): bool
+    {
+        return preg_match(self::COPY_BRANCH, $word) === 1;
     }
 
     /**

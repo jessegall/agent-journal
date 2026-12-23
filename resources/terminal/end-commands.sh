@@ -1,6 +1,7 @@
 #!/bin/sh
 # Ends what the commands of agents left running, on this machine and in containers. Only commands with a file in the
-# folder of their chat are looked at, so a program the journal did not start is never touched.
+# folder of their chat are looked at, so a program the journal did not start is never touched. The check also takes away
+# the copies of the project that dismissed and deleted agents leave.
 #   end-commands.sh --check <folder of the chats> [<origin>]   of a chat that runs what ended commands left, of one that
 #                                   ended all, and of any command and container of an agent that is over for the journal
 #   end-commands.sh --ended <chat folder>                      all of this chat
@@ -35,6 +36,8 @@ main() {
             for folder in "$2"/*/commands; do
                 [ ! -d "$folder" ] || end_commands_of "${folder%/commands}" '' "$files" || left=1
             done
+            # Last, as a copy with many files takes a while.
+            [ -z "${3:-}" ] || sweep_copies "$3"
             rmdir "$2/.commands-check"
             return "$left"
             ;;
@@ -136,6 +139,40 @@ LINES
         request_ended "$1" "run=$2&stopped=${stopped#,}&removed=${removed#,}" > /dev/null
 }
 
+# Takes away the copies of the project whose agents are dismissed or deleted. The copy of any other agent stays between
+# its turns, with all the agent installed there; one the journal does not know is left alone.
+#   sweep_copies <origin>
+sweep_copies() {
+    local worktrees="$HOME/.local/share/journal/worktrees" folder copy branch branches=''
+    for folder in "$worktrees"/journal-*/; do
+        [ -d "$folder" ] || return 0
+        folder=${folder%/}
+        branches="$branches,journal/${folder##*/journal-}"
+    done
+    for branch in $(request_ended "$1" "copies=${branches#,}"); do
+        # Only a copy the journal was asked about can go.
+        case "$branches," in *",$branch,"*) ;; *) continue ;; esac
+        for copy in "$worktrees/journal-${branch#journal/}"/*/; do
+            remove_copy "${copy%/}" "$branch"
+        done
+    done
+}
+
+# Takes a copy with its branch away, unless its work is on no other branch yet; git itself keeps one with changed files.
+#   remove_copy <copy> <branch>
+remove_copy() {
+    local root current branches
+    root=$(git -C "$1" worktree list --porcelain 2> /dev/null | sed -n '1s/^worktree //p')
+    [ -n "$root" ] || return 0
+    current=$(git -C "$1" symbolic-ref --quiet HEAD) || current=none
+    branches=$(git -C "$1" for-each-ref --contains HEAD --format '%(refname)' refs/heads 2> /dev/null) || return 0
+    [ -n "$branches" ] || return 0
+    printf '%s\n' "$branches" | grep -Fqvx -e "$current" || return 0
+    git -C "$root" worktree remove "$1" 2> /dev/null || return 0
+    git -C "$root" branch -d "$2" > /dev/null 2>&1
+    rmdir "$(dirname "$1")" 2> /dev/null
+}
+
 # The commands of which something runs, each once: by the marks, by the programs that wait for a part of a shell line,
 # by the shells of lines with an id and by the runners of processes, whose chat folder ends with an id as well.
 list_ids() {
@@ -148,8 +185,8 @@ list_ids() {
     } | LC_ALL=C grep -Ex '[0-9A-Za-z]{26}' | sort -u
 }
 
-# Sends the fields to the journal and prints the commands or runs it says are over. The bearer reaches curl on its
-# standard input, so no process listing shows it.
+# Sends the fields to the journal and prints the commands, runs or copies it says are over. The bearer reaches curl on
+# its standard input, so no process listing shows it.
 #   request_ended <origin> <fields>
 request_ended() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent --fail \

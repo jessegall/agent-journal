@@ -58,7 +58,7 @@ start_apart() (
 
 # Reads the values its parent's terminal passes on, as JSON on the standard input, and starts the subagent with them.
 start_subagent() {
-    local values driver
+    local values driver branch
     values=$(cat)
     driver=$(start_value "$values" driver)
     JOURNAL_HEADLESS=yes
@@ -68,9 +68,8 @@ start_subagent() {
     SUBAGENT_LOGIN_KEY=$(start_value "$values" loginKey)
     command -v "$driver" > /dev/null 2>&1 ||
         refuse_subagent "$values" "$(print_text launcher.program_missing driver "$(start_value "$values" driverLabel)")"
-    SUBAGENT_PARENT_ROOT=$JOURNAL_PROJECT_ROOT
-    SUBAGENT_BRANCH=$(start_value "$values" branch)
-    JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$SUBAGENT_BRANCH") ||
+    branch=$(start_value "$values" branch)
+    JOURNAL_PROJECT_ROOT=$(prepare_subagent_folder "$branch") ||
         refuse_subagent "$values" "$(print_text launcher.copy_failed)"
     start_driver "$1" "$values" "$(start_value "$values" token)"
 }
@@ -199,8 +198,8 @@ read_turn_failure() {
     printf '%s' "${reason:-$(print_text launcher.turn_failed)}" | cut -c1-1000
 }
 
-# The folder the subagent works in: its parent's when it has no branch, or a copy of the project of its own, which is
-# there again under the same name when the subagent is started again.
+# The folder the subagent works in: its parent's when it has no branch, or a copy of the project of its own, which stays
+# as it is between two runs. Only the check of every minute takes it away, once the subagent is dismissed or deleted.
 prepare_subagent_folder() {
     local branch=$1 copy
     if [ -z "$branch" ]; then
@@ -256,16 +255,6 @@ end_left_processes() {
             - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$(cat "$file")" || left=1
     done
     return "$left"
-}
-
-# Takes the copy and its branch away once nothing in them is missing from the project; git itself keeps both otherwise.
-remove_finished_copy() {
-    [ -n "${SUBAGENT_BRANCH:-}" ] || return 0
-    cd "$SUBAGENT_PARENT_ROOT" || return 0
-    git merge-base --is-ancestor "$SUBAGENT_BRANCH" HEAD 2> /dev/null || return 0
-    git worktree remove "$JOURNAL_PROJECT_ROOT" 2> /dev/null || return 0
-    git branch -d "$SUBAGENT_BRANCH" > /dev/null 2>&1
-    rmdir "$(dirname "$JOURNAL_PROJECT_ROOT")" 2> /dev/null || :
 }
 
 # It goes on in the session of its last run, whose files are copied into its new chat folder.

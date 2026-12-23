@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Domain\Terminals\Support;
 
 use App\Engine\Sessions\Models\DriverRun;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Terminals\Models\TerminalChat;
 
 /**
- * Says which runs belonged to a subagent that is over, so nothing uses the containers it started any more. An agent a
- * user talks with is never among them.
+ * Says which runs belonged to a subagent that is over, so nothing uses the containers it started any more, and which
+ * copies of a project no subagent comes back to. An agent a user talks with is never among them.
  */
 final readonly class EndedSubagentReader
 {
@@ -17,6 +19,8 @@ final readonly class EndedSubagentReader
      * The minutes the program of a subagent has to be gone, as it may be started again.
      */
     private const int SETTLE_MINUTES = 5;
+
+    public function __construct(private AgentsApi $agents) {}
 
     /**
      * Those of the runs whose subagent has no program any more, in this run or in a later one.
@@ -39,5 +43,30 @@ final readonly class EndedSubagentReader
             ->all();
 
         return array_keys(array_intersect($actorIds, $goneActorIds));
+    }
+
+    /**
+     * Those of the branches whose subagent is dismissed or deleted and has no program any more. The copy of one that
+     * may get work again is never among them, however long it waits.
+     *
+     * @param  list<string>  $branches
+     * @return list<string>
+     */
+    public function unusedCopiesAmong(array $branches): array
+    {
+        if ($branches === []) {
+            return [];
+        }
+
+        $actorIds = TerminalChat::query()
+            ->onBranches($branches)
+            ->subagentsGoneSince(now()->subMinutes(self::SETTLE_MINUTES))
+            ->pluck('agent_actor_id', 'copy_branch')
+            ->all();
+
+        $filters = AgentFilters::forActors(array_values($actorIds))->undismissed();
+        $shownActorIds = $this->agents->findMany($filters)->pluck('actorId')->all();
+
+        return array_keys(array_diff($actorIds, $shownActorIds));
     }
 }

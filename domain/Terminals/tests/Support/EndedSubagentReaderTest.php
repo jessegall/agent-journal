@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Tests\Support;
 
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\EndedSubagentReader;
@@ -36,5 +39,47 @@ final class EndedSubagentReaderTest extends EngineTestCase
 
         $this->travel(6)->minutes();
         $this->assertSame([$chat->driver_run_id], $reader->endedAmong($runIds));
+    }
+
+    public function test_a_copy_is_needed_until_its_subagent_is_dismissed_or_deleted(): void
+    {
+        $parent = $this->startedParent();
+        $dismissed = $this->writerOf($parent, 'Ada');
+        $deleted = $this->writerOf($parent, 'Bob');
+        $waiting = $this->writerOf($parent, 'Eve');
+
+        $branches = array_map(
+            static fn (TerminalChat $chat): string => $chat->copy_branch->get(),
+            [$dismissed, $deleted, $waiting],
+        );
+
+        $reader = $this->app->make(EndedSubagentReader::class);
+
+        $this->travel(1)->days();
+        $this->assertSame([], $reader->unusedCopiesAmong([...$branches, 'journal/unknown-abc123']));
+
+        Agent::query()->forActorId($dismissed->agent_actor_id)->update(['is_dismissed' => true]);
+
+        $agent = Agent::query()->forActorId($deleted->agent_actor_id)->sole();
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
+
+        $this->assertEqualsCanonicalizing(
+            [$branches[0], $branches[1]],
+            $reader->unusedCopiesAmong([...$branches, 'journal/unknown-abc123']),
+        );
+    }
+
+    /**
+     * The chat of a subagent with a copy of the project, whose program ended.
+     */
+    private function writerOf(TerminalChat $parent, string $role): TerminalChat
+    {
+        $this->dispatchedBy($parent, ['read', 'write'], role: $role);
+
+        $chat = TerminalChat::query()->latest('id')->firstOrFail();
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+
+        return $chat;
     }
 }

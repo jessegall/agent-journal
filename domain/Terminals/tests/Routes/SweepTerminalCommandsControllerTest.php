@@ -15,8 +15,14 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Carbon\CarbonInterface;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Http\Controllers\SweepTerminalCommandsController;
+use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalSubagents;
 use Illuminate\Support\Str;
 use Mockery;
 use Override;
@@ -28,6 +34,7 @@ use Tests\Support\MovesCommandsToBackground;
 #[Tests(SweepTerminalCommandsController::class)]
 final class SweepTerminalCommandsControllerTest extends EngineTestCase
 {
+    use DispatchesLocalSubagents;
     use MovesCommandsToBackground;
     use SeedsAccounts;
 
@@ -178,6 +185,26 @@ final class SweepTerminalCommandsControllerTest extends EngineTestCase
             Mockery::type('string'),
             ['stopped' => ['x-test-php', 'x-test-postgres'], 'removed' => [], 'run' => $this->runId],
         );
+    }
+
+    public function test_a_copy_is_no_longer_needed_once_its_subagent_was_deleted(): void
+    {
+        $parent = $this->startedParent();
+
+        $this->dispatchedBy($parent, ['read', 'write']);
+
+        $chat = TerminalChat::query()->latest('id')->firstOrFail();
+        $branch = $chat->copy_branch->get();
+        $agent = Agent::query()->forActorId($chat->agent_actor_id)->sole();
+
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new DeleteAgentCommand($agent->id, DeleteAgentData::new()));
+        $this->travel(6)->minutes();
+
+        $this->withToken(self::TOKEN)
+            ->post(route('terminals.commands'), ['copies' => "{$branch},journal/another-abc123,no branch"])
+            ->assertOk()
+            ->assertExactJson(['ended' => [$branch]]);
     }
 
     public function test_a_terminal_without_an_open_run_is_refused(): void

@@ -83,6 +83,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Models\DriverRun $run)
+ * @method static \App\Engine\Domains\ModelQuery<static> onBranches(list<string> $branches)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> startedByUsers()
@@ -593,6 +594,18 @@ final class TerminalChat extends RootModel
     protected function forAgents(Builder $query, array $actorIds): void
     {
         $query->whereIn('agent_actor_id', $actorIds);
+    }
+
+    /**
+     * Keeps the chats of subagents whose copy of the project is on one of the branches.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $branches
+     */
+    #[Scope]
+    protected function onBranches(Builder $query, array $branches): void
+    {
+        $query->whereIn('copy_branch', $branches);
     }
 
     /**
