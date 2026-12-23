@@ -5,7 +5,7 @@
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          bootstrap="tests/bootstrap.php"
          colors="true"
-         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,Memory,Notifications,Plans,Profiles,Projects,Questions,Reminders,Rules,Secrets,Scripts,Skills,Tasks,Terminals,App,Toolkits,Delegation,Plugins"
+         defaultTestSuite="Engine,Actors,Agents,Inboxes,Autofill,Automation,Chat,Comments,Documents,Instructions,Integrations,Memory,Notifications,Plans,Profiles,Projects,Questions,Rules,Secrets,Scripts,Skills,Tasks,Terminals,App,Toolkits,Delegation,Plugins"
 >
     <extensions>
         <bootstrap class="Tests\Support\TimeLimits\TimeLimitExtension"/>
@@ -63,9 +63,6 @@
         </testsuite>
         <testsuite name="Automation">
             <directory>domain/Automation/tests</directory>
-        </testsuite>
-        <testsuite name="Reminders">
-            <directory>domain/Reminders/tests</directory>
         </testsuite>
         <testsuite name="Rules">
             <directory>domain/Rules/tests</directory>

@@ -4114,104 +4114,6 @@ RenderPageController5d64e47052aad5d85efb249d157cd762.head = (args: { comment: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/reminders'
-*/
-const RenderPageController527fc7526613b58ab9881c8780e1083c = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController527fc7526613b58ab9881c8780e1083c.url(options),
-    method: 'get',
-})
-
-RenderPageController527fc7526613b58ab9881c8780e1083c.definition = {
-    methods: ["get","head"],
-    url: '/reminders',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/reminders'
-*/
-RenderPageController527fc7526613b58ab9881c8780e1083c.url = (options?: RouteQueryOptions) => {
-    return RenderPageController527fc7526613b58ab9881c8780e1083c.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/reminders'
-*/
-RenderPageController527fc7526613b58ab9881c8780e1083c.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageController527fc7526613b58ab9881c8780e1083c.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/reminders'
-*/
-RenderPageController527fc7526613b58ab9881c8780e1083c.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageController527fc7526613b58ab9881c8780e1083c.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/reminders/{reminder}'
-*/
-const RenderPageControllerc6f2f558e4364968ce0b3d041a796a42 = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.url(args, options),
-    method: 'get',
-})
-
-RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.definition = {
-    methods: ["get","head"],
-    url: '/reminders/{reminder}',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/reminders/{reminder}'
-*/
-RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.url = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { reminder: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            reminder: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        reminder: args.reminder,
-    }
-
-    return RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.definition.url
-            .replace('{reminder}', parsedArgs.reminder.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/reminders/{reminder}'
-*/
-RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.get = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/reminders/{reminder}'
-*/
-RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.head = (args: { reminder: string | number } | [reminder: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: RenderPageControllerc6f2f558e4364968ce0b3d041a796a42.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/skills'
 */
 const RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -7545,8 +7447,6 @@ const RenderPageController = {
     '/setup/github/connecting': RenderPageController31ca468a82d00b004695234756c40489,
     '/comments': RenderPageController89f03a1c1a5da1963f637bc35077e7a1,
     '/comments/{comment}': RenderPageController5d64e47052aad5d85efb249d157cd762,
-    '/reminders': RenderPageController527fc7526613b58ab9881c8780e1083c,
-    '/reminders/{reminder}': RenderPageControllerc6f2f558e4364968ce0b3d041a796a42,
     '/skills': RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146,
     '/skills/{skill}': RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1,
     '/skills/{skill}/history': RenderPageControllerdea9f0e28e553da180b66c39204e6a6c,
