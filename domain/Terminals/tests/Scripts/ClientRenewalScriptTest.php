@@ -54,12 +54,12 @@ final class ClientRenewalScriptTest extends EngineTestCase
         $this->assertNotSame('', $this->written($home, 'stderr'));
     }
 
-    public function test_a_no_keeps_the_running_client_and_is_not_asked_again_that_day(): void
+    public function test_a_no_keeps_the_running_client_and_the_next_start_asks_again(): void
     {
         $home = $this->runFixture('declined');
 
         $this->assertClientKept($home);
-        $this->assertSame('asked', $this->written($home, 'asked'));
+        $this->assertSame("asked\nasked", $this->written($home, 'asked'));
     }
 
     public function test_nothing_is_renewed_without_a_terminal_to_ask_in(): void

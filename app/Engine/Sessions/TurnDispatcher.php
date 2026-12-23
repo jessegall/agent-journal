@@ -39,6 +39,13 @@ final class TurnDispatcher
     private array $workers = [];
 
     /**
+     * The rounds in which an agent got its next waiting turn back, by its actor.
+     *
+     * @var array<string, int>
+     */
+    private array $movedRounds = [];
+
+    /**
      * How many rounds have run.
      */
     private int $round = 0;
@@ -49,6 +56,8 @@ final class TurnDispatcher
         #[Config('journal.turns.most')]
         private readonly int $most,
         private readonly UpdateFolder $updates,
+        private readonly WaitingTurnLine $waiting,
+        private readonly TurnLock $lock,
     ) {}
 
     /**
@@ -67,9 +76,36 @@ final class TurnDispatcher
             return;
         }
 
+        $this->moveWaitingTurns();
+
         $ready = $this->readyTurns() - $this->claimingWorkers();
 
         $this->startWorkers($ready, $writeOutput);
+    }
+
+    /**
+     * Gives each agent that is free again its next waiting turn: one at a time, as the worker that takes it needs a few
+     * rounds to hold the agent's lock.
+     */
+    private function moveWaitingTurns(): void
+    {
+        $this->movedRounds = array_filter($this->movedRounds, $this->isRecent(...));
+
+        foreach (array_diff($this->waiting->agents(), array_keys($this->movedRounds)) as $actorId) {
+            if (! $this->lock->isTaken($actorId)) {
+                $this->waiting->moveFirst($actorId);
+
+                $this->movedRounds[$actorId] = $this->round;
+            }
+        }
+    }
+
+    /**
+     * Whether a worker started in the round may still be on its way to its turn.
+     */
+    private function isRecent(int $round): bool
+    {
+        return $this->round - $round < TurnWorker::CLAIMING_ROUNDS;
     }
 
     /**

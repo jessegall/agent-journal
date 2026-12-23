@@ -14,7 +14,7 @@ final readonly class TurnWorker
     /**
      * The rounds a new worker is counted as taking a ready turn, while it starts and before the queue shows the turn taken.
      */
-    private const int CLAIMING_ROUNDS = 4;
+    public const int CLAIMING_ROUNDS = 4;
 
     public function __construct(private InvokedProcess $process, private int $startedRound) {}
 

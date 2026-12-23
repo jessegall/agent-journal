@@ -25,9 +25,9 @@ renew_client() {
         print_text launcher.renewal_refused >&2
         return 0
     fi
+    # A no holds for this start alone: the next one asks again.
     if ! confirm_renewal "$origin"; then
         rm -rf -- "$work"
-        refuse_commit "$commit"
         return 0
     fi
     if install_commit "$work" "$commit" "$repository" "$branch"; then
@@ -55,7 +55,7 @@ read_journal_commit() {
     printf '%s\n' "$commit"
 }
 
-# Whether this commit was refused less than a day ago, by the user or because it is no newer one of the branch.
+# Whether this commit was refused less than a day ago, because it is no newer one of the branch.
 is_refused() {
     local note=$JOURNAL_BUNDLE/refused-commit
     [ "$(cat "$note" 2> /dev/null)" = "$1" ] && [ -n "$(find "$note" -mtime -1)" ]

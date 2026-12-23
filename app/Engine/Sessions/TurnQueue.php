@@ -6,7 +6,6 @@ namespace App\Engine\Sessions;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use Closure;
-use Illuminate\Contracts\Queue\Factory;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -19,15 +18,14 @@ final readonly class TurnQueue
      */
     public const string CONNECTION = 'turns';
 
-    /**
-     * The retry seconds.
-     */
-    private const int RETRY_SECONDS = 2;
+    public function __construct(
+        private TurnLock $lock,
+        private WaitingTurnLine $waiting,
+        private CurrentActor $current,
+    ) {}
 
-    public function __construct(private TurnLock $lock, private Factory $queues, private CurrentActor $current) {}
-
     /**
-     * Runs the turn as the agent when it has no other running; else queues the job again for a moment later.
+     * Runs the turn as the agent when it has no other running; else the job waits in the agent's line until it is free.
      *
      * @param  string  $actorId
      * @param  ShouldQueue  $job
@@ -36,7 +34,7 @@ final readonly class TurnQueue
     public function run(string $actorId, ShouldQueue $job, Closure $turn): void
     {
         if (! $this->lock->hasTaken($actorId)) {
-            $this->queues->connection(self::CONNECTION)->later(self::RETRY_SECONDS, $job);
+            $this->waiting->add($actorId, $job);
 
             return;
         }

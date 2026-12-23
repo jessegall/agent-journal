@@ -121,7 +121,7 @@ other_branch() {
     run_renewal "$OTHER_COMMIT"
 }
 
-# The second start on the same day is no reason to ask again.
+# Every start asks again while the client is older.
 declined() {
     make_archive
     answer_with 1

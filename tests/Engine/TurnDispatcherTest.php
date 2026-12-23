@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Engine\Sessions\TurnDispatcher;
+use App\Engine\Sessions\TurnLock;
+use App\Engine\Sessions\WaitingTurnLine;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Carbon\CarbonImmutable;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Illuminate\Contracts\Queue;
 use Illuminate\Process\PendingProcess;
 use Illuminate\Queue\RedisQueue;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
@@ -24,6 +28,8 @@ final class TurnDispatcherTest extends EngineTestCase
      * The rounds a worker runs for in a test that keeps it running.
      */
     private const int LONG_RUN = 100;
+
+    private const string AGENT = '01JACTORAAAAAAAAAAAAAAAAAA';
 
     private CountedQueue $turns;
 
@@ -193,6 +199,42 @@ final class TurnDispatcherTest extends EngineTestCase
         $queue->clear(null);
     }
 
+    public function test_a_turn_that_waits_for_an_agent_at_work_starts_no_worker_until_the_agent_is_free(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $queue = $this->redisTurns();
+        $waiting = $this->app->make(WaitingTurnLine::class);
+        $lock = $this->lockOfAnotherWorker();
+
+        $lock->hasTaken(self::AGENT);
+
+        $waiting->add(self::AGENT, new ReplyToMessage(self::AGENT, 'inbox', 'first'));
+        $waiting->add(self::AGENT, new ReplyToMessage(self::AGENT, 'inbox', 'second'));
+
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertNothingRan();
+
+        $lock->release(self::AGENT);
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 1);
+        $this->assertStringContainsString('first', (string) $queue->pop()?->getRawBody());
+        $this->assertSame([self::AGENT], $waiting->agents());
+
+        $waiting->moveFirst(self::AGENT);
+
+        $this->assertStringContainsString('second', (string) $queue->pop()?->getRawBody());
+        $this->assertSame([], $waiting->agents());
+
+        $queue->clear(null);
+    }
+
     public function test_turns_the_workers_of_a_stopped_dispatcher_had_claimed_go_back_in_line(): void
     {
         $queue = $this->redisTurns();
@@ -244,6 +286,13 @@ final class TurnDispatcherTest extends EngineTestCase
     private function dispatcher(): TurnDispatcher
     {
         return $this->app->make(TurnDispatcher::class);
+    }
+
+    private function lockOfAnotherWorker(): TurnLock
+    {
+        config(['database.connections.worker' => config('database.connections.'.config('database.default'))]);
+
+        return new TurnLock(DB::connection('worker'));
     }
 
     /**
