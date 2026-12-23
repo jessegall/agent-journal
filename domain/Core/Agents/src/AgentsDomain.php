@@ -34,6 +34,7 @@ use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
+use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Commands\ReceiveInstruction\ReceiveInstructionCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
@@ -137,6 +138,7 @@ use Override;
         RecordAgentStartCommand::class,
         RecordSubagentMessageCommand::class,
         RecordTurnDeliveryCommand::class,
+        ReadShownMessagesCommand::class,
         ReceiveInstructionCommand::class,
         ReportStoppedWorkCommand::class,
         ResumeTurnDeliveryCommand::class,
