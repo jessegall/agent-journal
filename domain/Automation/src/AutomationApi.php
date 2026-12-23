@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Automation;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Records\RecordReference;
-use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
+use Domain\Automation\Commands\ResumeAutomationRun\ResumeAutomationRunCommand;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\AutomationRunContract;
 use Domain\Automation\Contracts\ConfiguresAction;
@@ -18,7 +19,6 @@ use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Http\Support\CheckDisplay;
-use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Policies\AutomationPolicy;
@@ -28,7 +28,6 @@ use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\CheckRunners;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\TriggerRegistry;
-use Illuminate\Contracts\Bus\Dispatcher;
 use Override;
 
 /**
@@ -47,8 +46,7 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
         private AutomationAccess $access,
         private PlaceAccessRegistry $places,
         private TriggerRegistry $triggers,
-        private CurrentRun $currentRun,
-        private Dispatcher $jobs,
+        private CommandBus $commands,
         private CheckDisplay $checks,
         private CheckRunners $checkRunners,
     ) {}
@@ -80,11 +78,7 @@ final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
     #[Override]
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void
     {
-        foreach ($this->currentRun->origin()->filter($origin->equals(...)) as $live) {
-            $job = PerformAutomationRun::inTurn($runId, $live, $version);
-
-            $this->jobs->dispatch($job);
-        }
+        $this->commands->dispatch(new ResumeAutomationRunCommand($runId, $version, $origin));
     }
 
     #[Override]

@@ -33,6 +33,7 @@ use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\InterruptQuietSubagent\InterruptQuietSubagentCommand;
+use Domain\Core\Agents\Commands\LinkAgentToRecord\LinkAgentToRecordCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\NoticeProcessLine\NoticeProcessLineCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
@@ -45,6 +46,7 @@ use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
+use Domain\Core\Agents\Commands\StartWithNotice\StartWithNoticeCommand;
 use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -140,6 +142,8 @@ use Override;
         MoveAgentsToAccountCommand::class,
         SwitchAgentAccountCommand::class,
         HoldAgentNoticeCommand::class,
+        StartWithNoticeCommand::class,
+        LinkAgentToRecordCommand::class,
         WithdrawAgentNoticeCommand::class,
         RecordAgentStartCommand::class,
         RecordSubagentMessageCommand::class,

@@ -18,11 +18,9 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
-use Domain\Core\Agents\AgentFilters;
-use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Events\AgentDeleted;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Resources\AgentResource;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
 use Domain\Core\Agents\States\Contracts\ReplyOwingState;
 use Domain\Core\Inboxes\Events\MessageDeleted;
@@ -69,7 +67,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
      */
     public bool $isDone = false;
 
-    public function __construct(private readonly DriverRunStore $runs, private readonly AgentsApi $agents) {}
+    public function __construct(private readonly DriverRunStore $runs) {}
 
     /**
      * {@inheritDoc}
@@ -209,8 +207,10 @@ final class SubagentState extends ActorState implements ReplyOwingState
      */
     private function hasWorkingSubagent(): bool
     {
-        return $this->agents->findMany(AgentFilters::below($this->actorId))
-            ->contains(fn (AgentResource $agent): bool => $this->runs->openRunOfActor($agent->actorId)->isDefined());
+        return Agent::query()
+            ->below($this->actorId)
+            ->pluck('actor_id')
+            ->contains(fn (string $actorId): bool => $this->runs->openRunOfActor($actorId)->isDefined());
     }
 
     /**

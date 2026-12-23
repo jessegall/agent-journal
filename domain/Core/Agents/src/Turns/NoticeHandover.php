@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
+use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
-use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Dto\TextNotice;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -19,7 +21,7 @@ final readonly class NoticeHandover
 {
     public function __construct(
         private AgentRunnerResolver $runners,
-        private AgentsApi $agents,
+        private CommandBus $commands,
         private DriverRunStore $runs,
     ) {}
 
@@ -35,7 +37,9 @@ final readonly class NoticeHandover
         }
 
         if ($this->isStopped($notice)) {
-            $this->agents->holdNotice($notice);
+            $data = HoldAgentNoticeData::ofNotice($notice);
+
+            $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
 
             return true;
         }

@@ -13,22 +13,18 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
-use Domain\Chat\Commands\DockRecord\DockRecordCommand;
+use Domain\Chat\Commands\OfferRecord\OfferRecordCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
-use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\UndockItems\UndockItemsCommand;
 use Domain\Chat\Data\CreateChatData;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\FirstMessageData;
 use Domain\Chat\Data\ReplyToChatMarkData;
 use Domain\Chat\Data\UndockItemsData;
-use Domain\Chat\Docking\ImmediateDockable;
 use Domain\Chat\Dto\MarkContent;
 use Domain\Chat\Dto\MarkSource;
 use Domain\Chat\Enums\MarkStep;
-use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
-use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Override;
 use Spatie\LaravelData\Optional;
@@ -38,11 +34,7 @@ use Spatie\LaravelData\Optional;
  */
 final readonly class ChatApi implements Contracts\ChatApi, DomainApi
 {
-    public function __construct(
-        private CommandBus $commands,
-        private MarkRegistry $marks,
-        private RecordCardRegistry $cards,
-    ) {}
+    public function __construct(private CommandBus $commands, private MarkRegistry $marks) {}
 
     /**
      * {@inheritDoc}
@@ -72,13 +64,7 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
     #[Override]
     public function dock(string $inboxId, RecordReference $record): void
     {
-        if ($this->needsMark($inboxId, $record)) {
-            $this->commands->dispatch(new ShowRecordCommand($inboxId, new ImmediateDockable($record, isWaiting: true)));
-
-            return;
-        }
-
-        $this->commands->dispatch(new DockRecordCommand($inboxId, new ImmediateDockable($record)));
+        $this->commands->dispatch(new OfferRecordCommand($inboxId, $record));
     }
 
     /**
@@ -88,16 +74,6 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
     public function dockAgain(string $inboxId, RecordReference $record): void
     {
         $this->commands->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::new($record->toText())));
-    }
-
-    /**
-     * Whether the record waits for the user and its card only shows beside a mark the chat does not have yet.
-     */
-    private function needsMark(string $inboxId, RecordReference $record): bool
-    {
-        return $this->cards->showsOnlyWhereMarked($record)
-            && $this->cards->isWaiting($record)
-            && ! ChatMark::query()->inInbox($inboxId)->forRecord($record)->exists();
     }
 
     /**
@@ -148,8 +124,6 @@ final readonly class ChatApi implements Contracts\ChatApi, DomainApi
     {
         $data = ReplyToChatMarkData::new($body);
 
-        foreach (ChatMark::query()->inInbox($inboxId)->forRecord($record)->option() as $mark) {
-            $this->commands->dispatch(new ReplyToChatMarkCommand($mark->id, $data));
-        }
+        $this->commands->dispatch(new ReplyToChatMarkCommand($inboxId, $record, $data));
     }
 }
