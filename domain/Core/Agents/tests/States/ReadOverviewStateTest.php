@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\States;
+
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
+use App\Engine\Options\Some;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
+use Domain\Core\Agents\States\ReadOverviewState;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+final class ReadOverviewStateTest extends TestCase
+{
+    #[DataProvider('tools')]
+    public function test_only_the_overview_itself_lets_the_agent_go_on(string $tool, bool $isFinished): void
+    {
+        $state = new ReadOverviewState();
+
+        $state->onToolFinished(new HookCall(
+            'PostToolUse',
+            [],
+            ToolType::Journal,
+            toolName: new Some("mcp__journal__{$tool}"),
+            shellCall: None::create(),
+            toolSummary: None::create(),
+        ));
+
+        $this->assertSame($isFinished, $state->isFinished());
+    }
+
+    /**
+     * @return iterable<string, array{string, bool}>
+     */
+    public static function tools(): iterable
+    {
+        yield 'the overview' => [ReadOverviewTool::NAME, true];
+        yield 'the memories, which hold a part of it' => ['memories_index', false];
+        yield 'a message' => ['messages_create', false];
+    }
+}
