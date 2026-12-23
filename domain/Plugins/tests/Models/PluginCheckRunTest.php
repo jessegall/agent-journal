@@ -19,10 +19,12 @@ use Domain\Projects\Contracts\ProjectsApi;
 use Illuminate\Support\Collection;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
+use Tests\Support\PrunesRecords;
 
 #[Tests(PluginCheckRun::class)]
 final class PluginCheckRunTest extends EngineTestCase
 {
+    use PrunesRecords;
     use StagesPluginReleases;
 
     private const string PROJECT = '01JPROJECTAAAAAAAAAAAAAAAA';
@@ -63,6 +65,26 @@ final class PluginCheckRunTest extends EngineTestCase
         $this->assertFalse($run->failWith($old, 'timeout'));
         $this->assertTrue($run->failWith($new, 'timeout'));
         $this->assertSame(CheckRunState::Failed, $run->fresh()->state);
+    }
+
+    public function test_old_ended_runs_go_and_a_run_that_waits_and_the_newest_stay(): void
+    {
+        $waiting = $this->queuedRun();
+        $choice = Plugin::query()->findOrFail($waiting->plugin_id)->projectPlugins()->firstOrFail();
+
+        $ended = array_map(fn (): PluginCheckRun => $this->seedAsCommand(static function () use ($choice): PluginCheckRun {
+            $run = PluginCheckRun::queuedFor($choice, 'actor-1');
+
+            $run->failQueued('timeout');
+
+            return $run;
+        }), range(1, 4));
+
+        $this->pruneKeeping(PluginCheckRun::KEPT, 1);
+
+        $kept = PluginCheckRun::queryUnder(Plugin::query())->orderBy('id')->pluck('id')->all();
+
+        $this->assertSame([$waiting->id, $ended[2]->id, $ended[3]->id], $kept);
     }
 
     public function test_work_whose_release_was_revoked_cannot_publish_findings(): void

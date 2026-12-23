@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -78,6 +79,7 @@ use Domain\Scripts\Mcp\Tools\ReadScriptLanguageTool;
 use Domain\Scripts\Mcp\Tools\ReadScriptTool;
 use Domain\Scripts\Mcp\Tools\UpdateScriptTool;
 use Domain\Scripts\Models\Script;
+use Domain\Scripts\Models\ScriptTestRun;
 use Domain\Scripts\Pages\ChatScriptPage;
 use Domain\Scripts\Recipients\AgentRecipient;
 use Domain\Scripts\Recipients\UserRecipient;
@@ -143,6 +145,7 @@ use Override;
         UserStorePage::class,
     ],
     extensions: [
+        ScriptTestRun::class,
         ScriptCommandSource::class,
         AgentRecipient::class,
         UserRecipient::class,
@@ -264,7 +267,15 @@ final readonly class ScriptsDomain implements Domain
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            SettingDeclaration::number(
+                ScriptTestRun::KEPT,
+                __('scripts.settings.test_runs_kept.label'),
+                __('scripts.settings.test_runs_kept.description'),
+                ScriptTestRun::KEPT_DEFAULT,
+                __('scripts.settings.test_runs_kept.unit'),
+            ),
+        ];
     }
 
     #[Override]

@@ -79,6 +79,7 @@ use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
@@ -156,6 +157,7 @@ use Override;
         AccountsSetupPage::class,
     ],
     extensions: [
+        TurnDelivery::class,
         NoticeSilentSubagents::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
@@ -251,6 +253,13 @@ final readonly class AgentsDomain implements Domain
     public function settings(): array
     {
         return [
+            SettingDeclaration::number(
+                TurnDelivery::KEPT,
+                __('agents.settings.deliveries_kept.label'),
+                __('agents.settings.deliveries_kept.description'),
+                TurnDelivery::KEPT_DEFAULT,
+                __('agents.settings.deliveries_kept.unit'),
+            ),
             SettingDeclaration::number(
                 SetStaleActorsOffline::OFFLINE_AFTER_MINUTES,
                 __('agents.settings.offline_after.label'),

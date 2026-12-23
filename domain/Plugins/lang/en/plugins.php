@@ -116,6 +116,12 @@ return [
 
     'review.title' => 'Review',
 
+    // ----------[ Settings ]----------
+
+    'settings.check_runs_kept.label' => 'Check runs kept',
+    'settings.check_runs_kept.description' => 'The newest check runs of all plugins together. Older ones are deleted, but never the last one of a plugin in a project.',
+    'settings.check_runs_kept.unit' => 'runs',
+
     // ----------[ Update ]----------
 
     'update.checks' => 'Checks',
