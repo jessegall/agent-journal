@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { router, useForm, useHttp } from "@inertiajs/vue3";
-import { computed, nextTick, onMounted, provide, ref, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onMounted, provide, ref, useTemplateRef, watch } from "vue";
 import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
@@ -22,6 +22,7 @@ import { useShownMessage } from "../composables/useShownMessage";
 import { useShownStarts } from "../composables/useShownStarts";
 import { useStartShow } from "../composables/useStartShow";
 import { useSendQueue } from "../composables/useSendQueue";
+import { useMessageEdits } from "../composables/useMessageEdits";
 import AgentStarts from "@domain/agents/exports/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -39,7 +40,6 @@ import { open as openedChat } from "@generated/routes/chats";
 import {
     addReaction,
     removeReaction,
-    update as updateMessage,
 } from "@generated/routes/chats/messages";
 import { CAUSE_HEADER, AUTOMATIC } from "@shared/automaticRequests";
 import { useDialog } from "@shared/useDialog";
@@ -53,12 +53,6 @@ import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowP
  */
 
 // ----------[ Types ]----------
-
-type EditedMessage = {
-    key: string | null;
-    draft: string;
-    save: (body: string) => void;
-};
 
 type Turn = {
     entry: ChatEntryData;
@@ -106,7 +100,6 @@ const REPLY_TEXT_LENGTH = 140;
 // ----------[ State ]----------
 
 const replyingTo = ref<ChatReplyData | null>(null);
-const editing = shallowRef<EditedMessage | null>(null);
 const hasNews = ref(false);
 let toldIds: ReadonlySet<string> = new Set();
 const messageLog = useTemplateRef<HTMLElement>("messageLog");
@@ -121,6 +114,14 @@ const { entries, generation, arrivedIds, isAtEnd, changeEntry } = useChatEntries
 const shownEntries = computed(() => entries.value.filter((entry) => !isBeingDeleted(entry.id)));
 const { thought, reply, writtenIds } = useAgentText(props, newestOthersIdOf);
 const activity = useAgentActivity(props);
+const queue = useSendQueue({
+    chatKey: () => props.conversation.key,
+    entries: () => shownEntries.value,
+    changeEntry,
+    editingKey: () => editingKey.value,
+    hasReply: () => reply.value.length > 0,
+    onSend: () => emit("send"),
+});
 const {
     body: draftBody,
     files: draftFiles,
@@ -133,17 +134,14 @@ const {
     sendUnsent,
     dropRefused,
     refusedMessage,
-    sendingEntry,
-    lastUnsent,
-    changeUnsent,
-    resume,
-} = useSendQueue({
+} = queue;
+const { editingKey, isEditing, startEdit, editLast, saveChange, endEdit } = useMessageEdits({
     chatKey: () => props.conversation.key,
     entries: () => shownEntries.value,
     changeEntry,
-    editingKey: () => editing.value?.key,
-    hasReply: () => reply.value.length > 0,
-    onSend: () => emit("send"),
+    body: draftBody,
+    focus: focusMessageBox,
+    queue,
 });
 
 const {
@@ -199,7 +197,7 @@ const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props
 const suggestedAutomation = computed(() => {
     const choices = props.automationChoices;
 
-    return canDraftAutomation.value && choices && editing.value === null && draftFiles.value.length === 0
+    return canDraftAutomation.value && choices && !isEditing.value && draftFiles.value.length === 0
         ? suggestionOf(draftBody.value, choices)
         : null;
 });
@@ -341,69 +339,12 @@ function addFiles(files: File[]): void {
 }
 
 function writeMessage(): void {
-    if (editing.value !== null) return saveChange(editing.value);
+    if (saveChange()) return;
 
     send(replyingTo.value, forgetNamed);
     replyingTo.value = null;
 
     if (isFollowing.value) void followAgain();
-}
-
-function startEdit(entry: ChatEntryData): void {
-    const message = sendingEntry(entry.id);
-
-    if (message !== undefined) return startChange(message);
-
-    fillBox(entry.text, null, (body) => saveEdit(entry, body));
-}
-
-function startChange({ key, body }: { key: string; body: string }): void {
-    fillBox(body, key, (changed) => changeUnsent(key, changed));
-}
-
-function fillBox(text: string, key: string | null, save: (body: string) => void): void {
-    editing.value = { key, save, draft: editing.value?.draft ?? draftBody.value };
-    draftBody.value = text;
-    void nextTick(() => composer.value?.focus());
-}
-
-function editLast(): void {
-    const unsent = lastUnsent();
-
-    if (unsent !== undefined) return startChange(unsent);
-
-    const last = shownEntries.value.findLast(isViewerMessage);
-
-    if (last !== undefined) startEdit(last);
-}
-
-function saveChange({ save }: EditedMessage): void {
-    save(draftBody.value);
-    endEdit();
-}
-
-function endEdit(): void {
-    draftBody.value = editing.value?.draft ?? "";
-    editing.value = null;
-
-    resume();
-}
-
-function saveEdit(entry: ChatEntryData, body: string): void {
-    const restore = (): void => changeEntry(entry.id, { text: entry.text, isEdited: entry.isEdited });
-
-    changeEntry(entry.id, { text: body, isEdited: true });
-    useForm({ body }).submit(updateMessage({ inbox: props.conversation.key, message: entry.id }), {
-        preserveScroll: true,
-        preserveState: true,
-        onError: restore,
-        onHttpException: restore,
-        onNetworkError: restore,
-    });
-}
-
-function isViewerMessage(entry: ChatEntryData): boolean {
-    return entry.isByViewer && entry.type === "message";
 }
 
 function tellOfArrivals(): void {
@@ -893,7 +834,7 @@ defineExpose({
                     :reply-to="replyingTo"
                     :stop="agentBar.stop"
                     @send="writeMessage"
-                    :is-editing="editing !== null"
+                    :is-editing="isEditing"
                     @cancel-reply="replyingTo = null"
                     @cancel-edit="endEdit"
                     @edit-last="editLast"
