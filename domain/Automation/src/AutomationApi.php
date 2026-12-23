@@ -31,7 +31,7 @@ use Override;
 /**
  * The reads of the automations and their runs for other domains.
  */
-final readonly class AutomationsApi implements Contracts\AutomationsApi, DomainApi
+final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
 {
     /**
      * @use AccessesResources<Automation, AutomationResource, AutomationFilters>

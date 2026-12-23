@@ -19,8 +19,8 @@ use Illuminate\Container\Attributes\Bind;
  *
  * @extends ResourceApi<AutomationContract, AutomationFilters>
  */
-#[Bind(Automation\AutomationsApi::class)]
-interface AutomationsApi extends ResourceApi
+#[Bind(Automation\AutomationApi::class)]
+interface AutomationApi extends ResourceApi
 {
     /** Continues a pending action from the live turn of its assigned actor. */
     public function resumeRun(string $runId, int $version, RunOrigin $origin): void;

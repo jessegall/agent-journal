@@ -23,8 +23,8 @@ use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachComman
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
+use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Contracts\AutomationContract;
-use Domain\Automation\Contracts\AutomationsApi;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Data\SaidTriggerData;
@@ -54,7 +54,7 @@ use Illuminate\Support\Collection;
 final readonly class ChatAutomationReader
 {
     public function __construct(
-        private AutomationsApi $automations,
+        private AutomationApi $automations,
         private ChatPolicy $policy,
         private InboxesApi $inboxes,
         private ActorNameReader $names,

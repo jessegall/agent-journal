@@ -17,7 +17,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use Carbon\CarbonImmutable;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\AutomationsApi;
+use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Events\AutomationDeleted;
 use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Core\Agents\AgentActorType;
@@ -52,7 +52,7 @@ final class StartChildState extends ActorState
 
     public function __construct(
         private readonly CurrentRun $current,
-        private readonly AutomationsApi $automations,
+        private readonly AutomationApi $automations,
     ) {}
 
     #[Override]

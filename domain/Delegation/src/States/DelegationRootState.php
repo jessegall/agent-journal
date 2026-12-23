@@ -10,7 +10,7 @@ use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\AutomationsApi;
+use Domain\Automation\Contracts\AutomationApi;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Delegation\Jobs\RequestChildStart;
 use Generator;
@@ -22,7 +22,7 @@ final class DelegationRootState extends ActorState
 {
     public function __construct(
         private readonly StateBuilder $states,
-        private readonly AutomationsApi $automations,
+        private readonly AutomationApi $automations,
     ) {}
 
     /**
