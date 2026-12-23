@@ -58,7 +58,7 @@ final class ChatActionsData extends RecordActionsData
     }
 
     /**
-     * The key of the list of pins of the chat, where a pin that is asked shows at once.
+     * The key of the list of pins of the chat, where a pin that is being added shows at once.
      */
     public static function pinsListOf(string $inboxId): string
     {
@@ -90,6 +90,7 @@ final class ChatActionsData extends RecordActionsData
         $route = $isPinned ? 'chats.unpin' : 'chats.pin';
         $label = __($text);
         $page = PageActionData::post($label, route($route, $chat->id));
+
         $action = SetChatTabPinActionData::from([
             'page' => $page,
             'isPinned' => ! $isPinned,

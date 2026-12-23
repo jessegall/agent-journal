@@ -11,8 +11,8 @@ use App\Engine\Shell\Classifying\Enums\Action;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 
 /**
- * Why an agent may not run a line in its shell: it waits there, or it runs a test, a check or a build, which belong in a
- * process the user can follow and that tells the agent when it ends.
+ * Why an agent may not run a line in its shell: it waits there, or it runs a test, a check or a build, which belong in
+ * a process the user can follow and whose end the agent is notified of.
  */
 final readonly class ShellLineRefusal
 {

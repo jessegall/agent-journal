@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
 /**
- * Keeps the subagents that wait until their parent's terminal starts them. The terminal is told as it is told of any
+ * Keeps the subagents that wait until their parent's terminal starts them. The terminal gets the start as it gets any
  * command, so one that was opened before an update starts them as well; the command then takes them with its own key.
  */
 final readonly class LocalSubagentQueue
@@ -177,6 +177,7 @@ final readonly class LocalSubagentQueue
         ]);
 
         $this->segments->registerProcess($parentActorId, $start->process, $start->command, $start->key);
+
         $this->processes->addStart($parentActorId, $start);
     }
 

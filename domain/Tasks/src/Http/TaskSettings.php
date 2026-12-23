@@ -63,7 +63,7 @@ final class TaskSettings
 
     /**
      * The complexities from the easiest, each with what it means, the task's own marked; none is marked while nobody
-     * said.
+     * chose one.
      */
     public static function complexityOf(Task $task): ReaderSettingData
     {

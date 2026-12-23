@@ -71,7 +71,7 @@ interface AgentContract extends Actor, ApiRecord
     public int $compactWindow { get; }
 
     /**
-     * The Git branch it works on, as its driver last told it; none outside Git.
+     * The Git branch it works on, as its driver last reported it; none outside Git.
      *
      * @var Option<string>
      */

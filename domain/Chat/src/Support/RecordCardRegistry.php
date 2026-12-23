@@ -133,7 +133,11 @@ final readonly class RecordCardRegistry
         $types = array_unique(array_map(static fn (RecordReference $record): string => $record->type, $records));
         $cards = array_intersect_key($this->cards, array_flip($types));
 
-        return $cards === [] ? [] : $this->reloadSignals->signalsOf(...array_column($cards, 'name'));
+        if ($cards === []) {
+            return [];
+        }
+
+        return $this->reloadSignals->signalsOf(...array_column($cards, 'name'));
     }
 
     /**

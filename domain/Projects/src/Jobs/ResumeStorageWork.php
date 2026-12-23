@@ -26,6 +26,9 @@ final class ResumeStorageWork implements BusMessage, ShouldQueue
      */
     private const int ROUND_LIMIT = 50;
 
+    /**
+     * Queues the jobs of the operations that were still running, for one round of projects.
+     */
     public function handle(Dispatcher $jobs): void
     {
         $projects = Project::query()->havingRunningOperations()->oldest('id')->limit(self::ROUND_LIMIT)->get();

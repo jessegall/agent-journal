@@ -31,8 +31,8 @@ final class TurnCollector implements DriverListener
     public array $refusedStopTexts = [];
 
     /**
-     * Whether the agent answered in the journal with its tool and did no other work since: what it closed with then only
-     * tells that it answered, and is no part of its reply.
+     * Whether the agent answered in the journal with its tool and did no other work since: what it closed with then
+     * only repeats that it answered, and is no part of its reply.
      */
     public bool $hasJustAnswered = false;
 
@@ -84,7 +84,7 @@ final class TurnCollector implements DriverListener
     private Option $finalText;
 
     /**
-     * Whether the driver said how the turn ended, well or not.
+     * Whether the driver reported how the turn ended, well or not.
      */
     public private(set) bool $hasEnded = false;
 

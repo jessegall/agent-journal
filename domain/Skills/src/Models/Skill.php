@@ -225,11 +225,15 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         $skill->fillFromData($data->skill);
 
         $skill->setActor($actor);
+
         $skill->shipped_key = $data->key;
+
         $skill->setFolder();
 
         $skill->trackText();
+
         $skill->shipped_digest = $skill->text_digest;
+
         $skill->save();
         $skill->createRevision($actor);
         $skill->raise(new SkillCreated($skill->id, $skill->number));
@@ -254,6 +258,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
         $this->is_required = $data->skill->isRequired;
 
         $this->setFolder();
+
         $this->trackText();
 
         $this->shipped_digest = $this->text_digest;
@@ -295,6 +300,7 @@ final class Skill extends RootModel implements ActionableRecord, ListedRecord, R
     public function restore(Actor $actor, SkillRevision $revision): void
     {
         $this->assertNotShipped();
+
         $this->setTextOf($revision);
         $this->setFolder();
 

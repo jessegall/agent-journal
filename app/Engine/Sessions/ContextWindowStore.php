@@ -10,7 +10,7 @@ use Illuminate\Contracts\Cache\Repository;
 
 /**
  * Keeps how many tokens the context of a driver's model holds, for a driver that reports it only when a turn ends: the
- * next turn on that model knows it from its start.
+ * next turn on that model has it from its start.
  */
 final readonly class ContextWindowStore implements ResourceStore
 {

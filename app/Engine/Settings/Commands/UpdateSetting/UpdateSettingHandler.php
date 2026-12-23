@@ -27,6 +27,7 @@ final readonly class UpdateSettingHandler extends CommandHandler
         $declaration = $this->declarations->find($command->key)->getOrThrow(SettingRefused::undeclared($command->key));
 
         $setting = SettingValue::store($declaration, $command->value);
+
         $this->stored->forget();
 
         return $setting;

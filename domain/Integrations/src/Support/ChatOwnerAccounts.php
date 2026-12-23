@@ -22,6 +22,7 @@ final readonly class ChatOwnerAccounts
     /**
      * The accounts the actor may use for the people its chats are for, other than its own.
      *
+     * @param  Actor  $actor
      * @return list<IntegrationAccount>
      */
     public function usableBy(Actor $actor): array

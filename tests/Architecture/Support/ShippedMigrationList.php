@@ -20,6 +20,14 @@ final readonly class ShippedMigrationList
     private function __construct(private array $digests) {}
 
     /**
+     * A list that names no migration.
+     */
+    public static function empty(): self
+    {
+        return new self([]);
+    }
+
+    /**
      * The migrations the text of the list names.
      */
     public static function fromText(string $text): self
@@ -41,6 +49,14 @@ final readonly class ShippedMigrationList
     public static function isMigration(string $path): bool
     {
         return basename(dirname($path)) === 'migrations' && str_ends_with($path, '.php');
+    }
+
+    /**
+     * Whether the list holds the migration at the path.
+     */
+    public function names(string $path): bool
+    {
+        return isset($this->digests[basename($path)]);
     }
 
     /**

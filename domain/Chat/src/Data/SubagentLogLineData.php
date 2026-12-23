@@ -42,6 +42,13 @@ final class SubagentLogLineData extends JournalData
      */
     public static function ofLine(SubagentLogLine $line, Option $href): self
     {
-        return new self($line->key, $line->recordLabel, $href, $line->text, $line->isImportant, $line->writtenAt);
+        return new self(
+            $line->key,
+            $line->recordLabel,
+            $href,
+            $line->text,
+            $line->isImportant,
+            $line->writtenAt,
+        );
     }
 }

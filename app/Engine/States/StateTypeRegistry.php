@@ -139,7 +139,7 @@ final class StateTypeRegistry
     }
 
     /**
-     * The states that hear the event from any actor, by name.
+     * The states that listen to the event from any actor, by name.
      *
      * @param  class-string  $event
      * @return list<string>
@@ -304,8 +304,8 @@ final class StateTypeRegistry
     }
 
     /**
-     * The properties of the event that name the actors the state acts for; none when one of its methods for the event
-     * hears it from any actor, or when it has no method for it.
+     * The properties of the event that name the actors the state acts for; none when one of its methods listens to the
+     * event from any actor, or when it has no method for it.
      *
      * @param  class-string<ActorState>  $class
      * @param  class-string  $event
@@ -318,7 +318,7 @@ final class StateTypeRegistry
         foreach (Reflector::of($class)->methods() as $method) {
             $handled = array_filter(
                 self::eventOf($method),
-                static fn (string $type): bool => Reflector::matchesType($event, $type),
+                Reflector::matchesType($event, ?),
             );
 
             if ($handled === []) {

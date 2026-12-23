@@ -63,6 +63,8 @@ final readonly class KeptDriverStore implements ResourceStore
     }
 
     /**
+     * The cache key of the actor's kept driver.
+     *
      * @param  string  $actorId
      * @return string
      */

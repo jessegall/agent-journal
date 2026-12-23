@@ -7,7 +7,7 @@ namespace Domain\Core\Inboxes\Contracts;
 use App\Engine\Options\Option;
 
 /**
- * Knows which message an agent answers when it writes one with its tool and names none.
+ * Says which message an agent answers when it writes one with its tool and names none.
  */
 interface AnsweredMessageSource
 {

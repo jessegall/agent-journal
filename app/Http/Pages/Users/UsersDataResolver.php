@@ -47,6 +47,8 @@ final readonly class UsersDataResolver implements PageResolver
     }
 
     /**
+     * The user as the list shows them, with the actions on anyone but the viewer.
+     *
      * @param  User  $user
      * @param  Option<string>  $belongings
      * @return UserItemData
@@ -71,6 +73,8 @@ final readonly class UsersDataResolver implements PageResolver
     }
 
     /**
+     * The address at which the user joins; none once they did.
+     *
      * @param  User  $user
      * @return Option<string>
      */
@@ -80,12 +84,18 @@ final readonly class UsersDataResolver implements PageResolver
     }
 
     /**
+     * The action that makes a member an owner, or an owner a member.
+     *
      * @param  User  $user
      * @return PageActionData
      */
     private function changeRole(User $user): PageActionData
     {
-        $href = route('users.role', ['user' => $user->id, 'owner' => $user->is_owner ? 0 : 1]);
+        $href = route('users.role', [
+            'user' => $user->id,
+            'owner' => $user->is_owner ? 0 : 1,
+        ]);
+
         $label = $user->is_owner
             ? __('core.pages.users.actions.make_member')
             : __('core.pages.users.actions.make_owner');
@@ -113,6 +123,8 @@ final readonly class UsersDataResolver implements PageResolver
     }
 
     /**
+     * Whether the user is the one looking at the page.
+     *
      * @param  User  $user
      * @return bool
      */

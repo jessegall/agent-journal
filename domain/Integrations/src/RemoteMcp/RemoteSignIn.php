@@ -35,7 +35,7 @@ final readonly class RemoteSignIn
     private const string GOOGLE_HOST = 'accounts.google.com';
 
     /**
-     * What Google wants to be asked before it gives a token that can be renewed.
+     * What Google requires before it gives a token that can be renewed.
      */
     private const string GOOGLE_RENEWAL = '&access_type=offline&prompt=consent';
 
@@ -89,7 +89,11 @@ final readonly class RemoteSignIn
             throw RemoteMcpRefused::signInFailed($failed);
         }
 
-        return parse_url($page, PHP_URL_HOST) === self::GOOGLE_HOST ? $page.self::GOOGLE_RENEWAL : $page;
+        if (parse_url($page, PHP_URL_HOST) === self::GOOGLE_HOST) {
+            return $page.self::GOOGLE_RENEWAL;
+        }
+
+        return $page;
     }
 
     /**

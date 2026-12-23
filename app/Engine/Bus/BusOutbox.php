@@ -48,7 +48,12 @@ final readonly class BusOutbox
         foreach ($messages as $place => $message) {
             foreach ($this->storedFormOf($message) as $stored) {
                 $ids[$place] = (string) Str::ulid();
-                $rows[] = ['id' => $ids[$place], 'message' => $stored, 'created_at' => Date::now()];
+
+                $rows[] = [
+                    'id' => $ids[$place],
+                    'message' => $stored,
+                    'created_at' => Date::now(),
+                ];
             }
         }
 
@@ -72,10 +77,8 @@ final readonly class BusOutbox
     }
 
     /**
-     * Sends each message its command left unsent for a while, each on its own, and lets go of those that were sent. One
-     * that fails on the code itself, such as one an older version stored without a property, fails every time: it is
-     * reported once and let go of. So is one whose record exists already, as it was handled right before the crash. Any
-     * other failure is tried again.
+     * Sends each message its command left unsent for a while, and lets go of those that were sent. One that fails on
+     * the code itself or whose record exists already is let go of too, any other failure is tried again.
      *
      * @param  Closure(BusMessage): void  $send
      */
@@ -109,6 +112,7 @@ final readonly class BusOutbox
     /**
      * The message the stored form holds; none for a form that can never be a message again, which is let go of.
      *
+     * @param  string  $stored
      * @return list<BusMessage>
      */
     private static function restored(string $stored): array
@@ -116,7 +120,11 @@ final readonly class BusOutbox
         $serialized = base64_decode($stored, true);
         $message = $serialized === false ? false : @unserialize($serialized);
 
-        return $message instanceof BusMessage ? [$message] : [];
+        if ($message instanceof BusMessage) {
+            return [$message];
+        }
+
+        return [];
     }
 
     /**

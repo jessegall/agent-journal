@@ -416,7 +416,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     }
 
     /**
-     * Counts the added text as one that stands in a message when it is one the driver told of before; the whole text is
+     * Counts the added text as one that stands in a message when the driver reported it before; the whole text is
      * awaited no longer.
      */
     private function noteTold(RunOrigin $origin, string $textId, string $text): void
@@ -474,7 +474,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     }
 
     /**
-     * The texts the driver told of, by its id of each; empty for one that is awaited no longer.
+     * The texts the driver reported, by its id of each; empty for one that is awaited no longer.
      *
      * @param  RunOrigin  $origin
      * @return array<string, string>
@@ -517,7 +517,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     }
 
     /**
-     * The cache key of the texts the driver told of.
+     * The cache key of the texts the driver reported.
      */
     private static function toldKeyOf(RunOrigin $origin): string
     {
@@ -568,6 +568,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             }
 
             $pieces[$piece->textId][$piece->index] = $piece->words;
+
             ksort($pieces[$piece->textId]);
 
             foreach ($piece->writtenMoment() as $moment) {
@@ -575,6 +576,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             }
 
             $texts = $this->writtenIn($origin);
+
             $texts[$piece->textId] = implode($pieces[$piece->textId]);
 
             $this->cache->put(self::piecesKeyOf($origin), $pieces, self::KEPT_SECONDS_LIMIT);
@@ -596,6 +598,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private function keepWrittenAt(RunOrigin $origin, string $textId, CarbonImmutable $moment): void
     {
         $times = $this->cache->get(self::timesKeyOf($origin), []);
+
         $times[$textId] ??= $moment->toIso8601String();
 
         $this->cache->put(self::timesKeyOf($origin), $times, self::KEPT_SECONDS_LIMIT);

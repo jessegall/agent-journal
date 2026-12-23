@@ -8,7 +8,7 @@ use App\Engine\Options\Option;
 use SensitiveParameter;
 
 /**
- * Tells whose command a segment of a shell line or a process is, to a program that shows the token it was given with it.
+ * Says whose command a segment of a shell line or a process is, to a program that shows the token it was given with it.
  */
 interface SegmentOwnerReader
 {

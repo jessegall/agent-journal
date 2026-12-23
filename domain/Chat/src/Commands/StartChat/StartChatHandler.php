@@ -63,7 +63,9 @@ final readonly class StartChatHandler extends CommandHandler
         $inboxId = $conversation->inbox->id;
 
         $this->commands->dispatch(new AddInboxMemberCommand($inboxId, $actor->actorId()));
+
         $this->inboxes->send($inboxId, $data->message);
+
         $this->commands->dispatch(new RemoveInboxMemberCommand($inboxId, $actor->actorId()));
 
         yield new MarkStartedChat($inboxId, $data->title, $this->run->origin());
@@ -91,6 +93,8 @@ final readonly class StartChatHandler extends CommandHandler
     }
 
     /**
+     * The command that creates the chat, with the agent's own model and effort where none was chosen.
+     *
      * @param  AgentContract  $agent
      * @param  Account  $account
      * @param  StartChatData  $data

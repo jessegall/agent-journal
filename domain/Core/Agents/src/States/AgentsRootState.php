@@ -227,7 +227,7 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Tells the agent that a process it started ended, and starts it again for that when it is idle; one of a native
+     * Notifies the agent that a process it started ended, and starts it again for that when it is idle; one of a native
      * child of it is the child's own to follow.
      *
      * @param  BackgroundProcessEnded  $event
@@ -246,7 +246,10 @@ final class AgentsRootState extends ActorState
         ];
 
         $notice = $event->exitCode
-            ->map(static fn (int $code): string => __('agents.prompts.process_ended', [...$values, 'code' => $code]))
+            ->map(static fn (int $code): string => __('agents.prompts.process_ended', [
+                ...$values,
+                'code' => $code,
+            ]))
             ->getOrElse(__('agents.prompts.process_stopped', $values));
 
         foreach (InboxSubject::inboxIdOf($event->subject) as $inboxId) {

@@ -7,9 +7,9 @@ namespace Tools\Refactoring\PHP\Support;
 use PhpParser\Error;
 use PhpParser\Parser;
 use PhpParser\ParserFactory;
-use PhpParser\PrettyPrinter\Standard;
 use SebastianBergmann\Diff\Differ;
 use SebastianBergmann\Diff\Output\StrictUnifiedDiffOutputBuilder;
+use Tests\Architecture\Support\ShippedMigrationList;
 use Tests\Support\ScanCache\NodeIndex;
 use Tools\Refactoring\PHP\Support\Exceptions\RefactorStepBroke;
 
@@ -20,22 +20,24 @@ use Tools\Refactoring\PHP\Support\Exceptions\RefactorStepBroke;
  */
 final readonly class Committer
 {
-    private Standard $printer;
+    private CodePrinter $printer;
 
     private Parser $parser;
 
     public function __construct(private bool $isApplying)
     {
-        $this->printer = new Standard();
+        $this->printer = new CodePrinter();
         $this->parser = new ParserFactory()->createForNewestSupportedVersion();
     }
 
     /**
      * Prints each file the step changed and records its code. A file that would no longer parse stops the run, or, for a
-     * tool that skips failures, is reported and keeps its code from before the step.
+     * tool that skips failures, is reported and keeps its code from before the step. A shipped migration keeps its code.
      */
     public function commit(CodebaseTree $tree, string $step, bool $skipsFailures = false): void
     {
+        self::dropShippedMigrations($tree);
+
         $changed = $tree->changedFiles();
 
         if ($changed !== []) {
@@ -73,12 +75,30 @@ final readonly class Committer
         $paths = [];
 
         foreach ($tree->touchedFiles() as $file) {
+            if (! $file->isTouched()) {
+                continue;
+            }
+
             $this->isApplying ? self::write($file) : self::showDiff($file);
 
             $paths[] = $file->path;
         }
 
         return $paths;
+    }
+
+    /**
+     * Drops the change of every migration that was shipped, as installations ran it with the code it has.
+     */
+    private static function dropShippedMigrations(CodebaseTree $tree): void
+    {
+        $shipped = $tree->shippedMigrations();
+
+        foreach ($tree->changedFiles() as $file) {
+            if (ShippedMigrationList::isMigration($file->readPath) && $shipped->names($file->readPath)) {
+                $file->dropChange();
+            }
+        }
     }
 
     /**

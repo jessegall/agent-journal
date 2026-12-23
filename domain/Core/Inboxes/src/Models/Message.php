@@ -202,6 +202,7 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         if ($this->isDirty('body')) {
             $this->version++;
+
             $this->readers()->delete();
         }
 
@@ -225,7 +226,7 @@ final class Message extends ChildModel implements ApiRecordProvider
      * Gives the message the words of a newer version its browser sent under its key; an older or the same version
      * changes nothing.
      */
-    public function reviseFromBrowser(int $revision, UpdateMessageData $data): void
+    public function reviseFromBrowser(UpdateMessageData $data, int $revision): void
     {
         if ($revision <= $this->send_revision) {
             return;
@@ -245,7 +246,9 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         $inboxId = $this->inbox_id;
         $messageId = $this->id;
+
         Upload::deleteFilesOnceUnused($this->uploads()->pluck('stored_path')->all());
+
         $deleted = (bool) parent::delete();
 
         foreach ($this->repliedMessage() as $replied) {
@@ -348,6 +351,7 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         if ($removed > 0) {
             $this->touch();
+
             $this->raise(new MessageReactionRemoved($this->inbox_id, $this->id, $actor->actorId(), $data->reaction));
         }
     }
@@ -711,8 +715,8 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * Limits the messages to those that answer nothing, answer a message that the actor wants to hear back about, or
-     * answer any message of the actor and request an answer themselves.
+     * Limits the messages to those that answer nothing, answer a message on which the actor wants a reply, or answer
+     * any message of the actor and request an answer themselves.
      *
      * @param  Builder<self>  $query
      * @param  Actor  $actor
@@ -722,6 +726,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         $targets = self::replyTargetsOf(?, $actor);
         $written = static fn (Builder $quoted): Builder => $quoted->forActor($actor);
+
         $requesting = static fn (Builder $message): Builder => $message
             ->where('requests_answer', true)
             ->whereHas('repliesToMessage', $written);

@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\BusMessage;
 use Domain\Projects\Dto\WorkingAgent;
 
 /**
- * Agents that work in a project without a folder of the journal, such as those of a terminal on the user's computer.
+ * Agents that work in a project without a folder of the journal, such as those of a terminal on the user's own machine.
  */
 interface ProjectAgentSource
 {

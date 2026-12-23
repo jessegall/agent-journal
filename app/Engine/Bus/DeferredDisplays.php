@@ -39,6 +39,8 @@ final class DeferredDisplays
      * events may read what the request keeps only while it is handled, so they run at once.
      *
      * @param  class-string  $listener
+     * @param  object  $event
+     * @return bool
      */
     public function isHeld(string $listener, object $event): bool
     {

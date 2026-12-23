@@ -33,6 +33,7 @@ final readonly class RecordShellSegmentSignalHandler extends CommandHandler
 
             $process = Process::query()->runningInBackground()->whereKey($command->segmentId)
                 ->whereNull('started_at')->lockForUpdate()->option();
+
             $process->ifDefined(static fn (Process $running) => $running->recordStart());
 
             yield new ShellSegmentStarted($command->segmentId);

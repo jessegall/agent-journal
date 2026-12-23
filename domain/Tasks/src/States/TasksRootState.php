@@ -40,7 +40,7 @@ use Generator;
 final class TasksRootState extends ActorState
 {
     /**
-     * The setting that holds after how many edits an agent is asked for a log line.
+     * The setting that holds after how many edits an agent is reminded of a log line.
      */
     public const string EDITS_BEFORE_LOG = 'tasks.edits_before_log';
 
@@ -50,12 +50,12 @@ final class TasksRootState extends ActorState
     public const string AGENTS_CHOOSE = 'tasks.agents_choose';
 
     /**
-     * The setting that holds from how many started tasks an agent is asked to finish some.
+     * The setting that holds from how many started tasks an agent is reminded to finish some.
      */
     public const string MANY_STARTED = 'tasks.many_started';
 
     /**
-     * The setting that holds from how many tasks in testing an agent is asked to test some.
+     * The setting that holds from how many tasks in testing an agent is reminded to test some.
      */
     public const string MANY_IN_TESTING = 'tasks.many_in_testing';
 
@@ -65,7 +65,7 @@ final class TasksRootState extends ActorState
     public const string TOOL_USES_BEFORE_READING = 'tasks.tool_uses_before_reading';
 
     /**
-     * How many edits an agent can still make once it was asked for a log line.
+     * How many edits an agent can still make once it was reminded of a log line.
      */
     private const int EDITS_AFTER_ASKING = 10;
 
@@ -103,7 +103,8 @@ final class TasksRootState extends ActorState
     public string $refusedFor = '';
 
     /**
-     * The status a task of the agent was changed in since its last tool, when many of them ask for a nudge; empty for none.
+     * The status a task of the agent was changed in since its last tool, when so many of them have it that a reminder
+     * is due; empty for none.
      */
     public string $changedStatus = '';
 
@@ -117,7 +118,7 @@ final class TasksRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Holds an edit when the agent was asked for a log line and went on without writing one.
+     * Holds an edit when the agent was reminded of a log line and went on without writing one.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse>
@@ -146,8 +147,8 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Counts an edit and asks for a log line after enough of them, says when many tasks are left started or in testing,
-     * and hands the agent its next task once it finished one.
+     * Counts an edit and reminds the agent of a log line after enough of them or of many tasks left started or in
+     * testing, and hands it its next task once it finished one.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|AtomicCommandBatch>
@@ -291,8 +292,10 @@ final class TasksRootState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * Holds an edit of the subagent when it was asked for a log line and went on without writing one.
+     * Holds an edit of the subagent when it was reminded of a log line and went on without writing one.
      *
+     * @param  HookCall  $call
+     * @param  string  $subagentId
      * @return Generator<mixed, StateResponse>
      */
     private function holdSubagentEdit(HookCall $call, string $subagentId): Generator
@@ -305,9 +308,11 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Counts an edit of the subagent and asks it for a log line after enough of them; its log line starts the count
+     * Counts an edit of the subagent and reminds it of a log line after enough of them; its log line starts the count
      * again.
      *
+     * @param  HookCall  $call
+     * @param  string  $subagentId
      * @return Generator<mixed, ContextLine>
      */
     private function countSubagentEdit(HookCall $call, string $subagentId): Generator
@@ -330,7 +335,7 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Asks for a log line on the task in hand, once per count.
+     * Reminds the agent of a log line on the task in hand, once per count.
      *
      * @return Generator<mixed, ContextLine>
      */
@@ -363,6 +368,7 @@ final class TasksRootState extends ActorState
     private function nudgeAboutMany(): Generator
     {
         $status = TaskStatus::tryFrom($this->changedStatus);
+
         $this->changedStatus = '';
 
         [$setting, $prompt] = match ($status) {
@@ -383,7 +389,7 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Starts the agent's next open task, and gives back what tells the agent so, or where its other tasks are.
+     * Starts the agent's next open task, and gives back the notice about it, or about where its other tasks are.
      *
      * @return Generator<int, StartNextTaskCommand|TaskHandedOut, Option<TaskResource>, ContextLine|null>
      */
@@ -404,8 +410,8 @@ final class TasksRootState extends ActorState
     }
 
     /**
-     * Tells the agent of the open tasks the journal does not start by itself: those of other projects, and those nobody said
-     * the project of; nothing while it works on a task or has none of them.
+     * Shows the agent the open tasks the journal does not start by itself: those of other projects, and those nobody
+     * chose the project of; nothing while it works on a task or has none of them.
      */
     private function tasksElsewhere(): ContextLine|null
     {
@@ -489,6 +495,8 @@ final class TasksRootState extends ActorState
     }
 
     /**
+     * How many edits an agent makes before it is reminded of a log line.
+     *
      * @return int
      */
     private function editsBeforeLog(): int

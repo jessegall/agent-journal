@@ -9,7 +9,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The choices of one more thing a list is narrowed by, under their title in the menu of its filters; the first is no
+ * The choices of one more property a list is narrowed by, under their title in the menu of its filters; the first is no
  * filter.
  */
 #[TypeScript]

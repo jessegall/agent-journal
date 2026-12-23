@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -29,6 +28,6 @@ final class NativeSubagentData extends JournalData
         public readonly int $sequence,
         public readonly bool $isStarted,
         public readonly Option $name,
-        public readonly Option $model = new None(),
+        public readonly Option $model,
     ) {}
 }

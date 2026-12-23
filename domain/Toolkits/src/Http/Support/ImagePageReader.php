@@ -57,31 +57,34 @@ final readonly class ImagePageReader
 
         $held = array_values(array_intersect_key($toolkits, array_flip($image->toolkits)));
         $failed = $image->failedBuild();
-        $state = ReaderStateData::from(['label' => $image->status->label(), 'tone' => $image->status->tone()]);
+
+        $state = ReaderStateData::from([
+            'label' => $image->status->label(),
+            'tone' => $image->status->tone(),
+        ]);
+
         $pins = self::pinsOf($image, $entries->all());
 
-        return ImagePageData::from([
-            'name' => $image->name,
-            'state' => $state,
-            'facts' => self::factsOf($image),
-            'usedBy' => $this->choices->usersOfImage($image->id),
-            'toolkits' => $held,
-            'changes' => self::changesOf($image, $toolkits),
-            'builtKeys' => $image->builtKeys(),
-            'canBuild' => $image->toolkits !== [] && $image->status->isNot(ImageStatus::Building),
-            'isBuilding' => $image->status->is(ImageStatus::Building),
-            'catalogue' => self::groupsOf($toolkits, $entries->all()),
-            'updateHref' => ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id),
-            'buildHref' => ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id),
-            'saveToolHref' => ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id),
-            'testToolHref' => ReaderActionAddress::of(TestCustomToolCommand::class, $image->id),
-            'failure' => $failed->map(self::problemTextOf(...)),
-            'retryHref' => $failed->map(
-                static fn (ToolkitBuild $build): string => self::retryHrefOf($build, $image, $pins),
-            ),
-            'failedTool' => self::failedToolOf($failed, $image, $entries->all(), $tree),
-            'test' => self::testOf($image),
-        ]);
+        return ImagePageData::builder()
+            ->name($image->name)
+            ->state($state)
+            ->facts(self::factsOf($image))
+            ->usedBy($this->choices->usersOfImage($image->id))
+            ->toolkits($held)
+            ->changes(self::changesOf($image, $toolkits))
+            ->builtKeys($image->builtKeys())
+            ->canBuild($image->toolkits !== [] && $image->status->isNot(ImageStatus::Building))
+            ->isBuilding($image->status->is(ImageStatus::Building))
+            ->catalogue(self::groupsOf($toolkits, $entries->all()))
+            ->updateHref(ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id))
+            ->buildHref(ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id))
+            ->saveToolHref(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id))
+            ->testToolHref(ReaderActionAddress::of(TestCustomToolCommand::class, $image->id))
+            ->failure($failed->map(self::problemTextOf(...)))
+            ->retryHref($failed->map(self::retryHrefOf(?, $image, $pins)))
+            ->failedTool(self::failedToolOf($failed, $image, $entries->all(), $tree))
+            ->test(self::testOf($image))
+            ->build();
     }
 
     /**
@@ -225,7 +228,11 @@ final readonly class ImagePageReader
     {
         $definition = $entry->definition->typed();
 
-        return $definition instanceof ToolkitDefinitionData ? $definition->group : ToolkitGroup::Custom;
+        if ($definition instanceof ToolkitDefinitionData) {
+            return $definition->group;
+        }
+
+        return ToolkitGroup::Custom;
     }
 
     /**
@@ -329,7 +336,7 @@ final readonly class ImagePageReader
         $build = $image->test_digest->flatMap(self::newestBuildOf(...));
 
         return $image->test_toolkit->map(
-            static fn (string $toolkit): ImageTestData => self::testDataOf($toolkit, $build),
+            self::testDataOf(?, $build),
         );
     }
 

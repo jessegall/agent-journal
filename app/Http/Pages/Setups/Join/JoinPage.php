@@ -58,7 +58,7 @@ final class JoinPage extends SetupStepPageLayout
     }
 
     /**
-     * The page asks for a password as the first account's does.
+     * The page requests a password as the first account's does.
      */
     #[Override]
     public function component(): string
@@ -103,6 +103,8 @@ final class JoinPage extends SetupStepPageLayout
     }
 
     /**
+     * The user the address of the page is for.
+     *
      * @return User
      */
     private function user(): User

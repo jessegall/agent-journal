@@ -20,7 +20,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Tells a parent when its subagent has gone silent on its work, or stopped without its report, so nobody waits for a
+ * Notifies a parent when its subagent has gone silent on its work, or stopped without its report, so nobody waits for a
  * report that cannot come; once for each silence.
  */
 #[RunEvery(1)]
@@ -32,7 +32,7 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
     public const string SILENT_AFTER_MINUTES = 'agents.silent_after_minutes';
 
     /**
-     * How long a notice given is remembered, so the parent hears of one silence once.
+     * How long a notice given is remembered, so the parent gets one notice of one silence.
      */
     private const int REMEMBERED_DAYS = 7;
 
@@ -50,6 +50,7 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
             ->with('child')
             ->get()
             ->keyBy('child_id');
+
         $children = $assignments->map(static fn (AgentAssignment $assignment): Agent => $assignment->child)->values();
         $minutes = $settings->numberOf(self::SILENT_AFTER_MINUTES);
 
@@ -81,14 +82,23 @@ final class NoticeSilentSubagents implements BusMessage, ShouldQueue
      */
     private static function noticeOf(AgentAssignment $assignment, SubagentProgress $state, int $minutes): array
     {
-        $words = ['name' => $assignment->child->name, 'inbox' => $assignment->inbox_id];
+        $words = [
+            'name' => $assignment->child->name,
+            'inbox' => $assignment->inbox_id,
+        ];
+
         $isSilent = $state->changedAt->lessThan(now()->subMinutes($minutes));
 
         return match ($state->status) {
             SubagentStatus::Running, SubagentStatus::Starting => $isSilent
-                ? [__('agents.prompts.subagent_silent', [...$words, 'minutes' => $minutes])]
+                ? [__('agents.prompts.subagent_silent', [
+                    ...$words,
+                    'minutes' => $minutes,
+                ])]
                 : [],
-            SubagentStatus::Stopped, SubagentStatus::Interrupted => [__('agents.prompts.subagent_stopped_unreported', $words)],
+            SubagentStatus::Stopped, SubagentStatus::Interrupted => [
+                __('agents.prompts.subagent_stopped_unreported', $words),
+            ],
             default => [],
         };
     }

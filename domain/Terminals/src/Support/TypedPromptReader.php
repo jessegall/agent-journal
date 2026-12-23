@@ -12,7 +12,7 @@ use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\Option;
 
 /**
- * Tells what a user typed in a terminal from what the journal or the driver itself put there.
+ * Separates what a user typed in a terminal from what the journal or the driver itself put there.
  */
 final readonly class TypedPromptReader
 {

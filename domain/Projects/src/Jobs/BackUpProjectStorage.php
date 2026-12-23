@@ -119,9 +119,7 @@ final class BackUpProjectStorage extends StorageJob
             return new Some(__('projects.back_up_project_storage.restore_key_missing'));
         }
 
-        $report = $backups->testRestore($source, $backup->asResource(), $key);
-
-        return $report->restoreFault();
+        return $backups->testRestore($source, $backup->asResource(), $key)->restoreFault();
     }
 
     /**

@@ -85,6 +85,7 @@ final class DispatchedAgentData extends JournalData
         $isWriter = $checkout->filterNot(
             static fn (ProjectCheckoutContract $held): bool => $held->isReadOnly,
         )->isDefined();
+
         $mode = $isWriter ? DispatchMode::Worktree : DispatchMode::Direct;
 
         return self::of($child, $parent, $checkout, $mode, $inboxId);

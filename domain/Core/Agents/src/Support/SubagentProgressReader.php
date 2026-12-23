@@ -303,6 +303,7 @@ final readonly class SubagentProgressReader
 
         $children = $child->children()->inSubject($subject)->get();
         $progress = $this->progressOf($children);
+
         $working = $children->first(static fn (Agent $agent): bool => isset($progress[$agent->id])
             && ! $progress[$agent->id]->status->isOver());
 
@@ -312,7 +313,7 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * Who can answer a question asked from the assignment.
+     * Who can answer a question that came from the assignment.
      */
     private function waitingForUser(Agent $child, string $inboxId): string
     {
@@ -324,7 +325,9 @@ final readonly class SubagentProgressReader
             $owner = $this->ownerInboxes->inboxOwnerOf($inboxId);
         }
 
-        return $owner->map(static fn (Actor $actor): string => __('agents.subagent_status.wait.agent', ['name' => $actor->name()]))
+        return $owner->map(static fn (Actor $actor): string => __('agents.subagent_status.wait.agent', [
+            'name' => $actor->name(),
+        ]))
             ->getOrElse(__('agents.subagent_status.wait.user'));
     }
 

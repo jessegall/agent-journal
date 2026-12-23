@@ -9,7 +9,7 @@ use Domain\Comments\Models\CommentReceipt;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * How far a comment has come at the agent that was told of it.
+ * How far a comment has come at the agent that was notified of it.
  */
 #[TypeScript]
 enum CommentDelivery: string

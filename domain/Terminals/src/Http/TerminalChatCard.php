@@ -52,6 +52,7 @@ final readonly class TerminalChatCard extends RecordCard
     /**
      * Allow with the code the card shows; none for anyone but the owner, and once no terminal waits.
      *
+     * @param  TerminalChat  $chat
      * @return Option<PageActionData>
      */
     private function allowOf(TerminalChat $chat): Option

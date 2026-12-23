@@ -117,7 +117,12 @@ final readonly class KeptDriverLauncher
     {
         $name = strtolower((string) Str::ulid());
         $token = $start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE)->getOrElse('');
-        $driver = new KeptDriverData($name, $digest, DriverRun::hashOf($token));
+        $driver = KeptDriverData::from([
+            'folder' => $name,
+            'digest' => $digest,
+            'tokenHash' => DriverRun::hashOf($token),
+        ]);
+
         $openSeconds = $this->settings->numberOf(self::OPEN_MINUTES) * 60;
 
         $this->writer->write($this->folderOf($start->actorId, $driver), $start);
@@ -142,6 +147,7 @@ final readonly class KeptDriverLauncher
 
         while ($this->isRunning($actorId, $driver) && $tries < self::GONE_TRIES) {
             clearstatcache();
+
             Sleep::for(self::GONE_MILLISECONDS)->milliseconds();
 
             $tries++;
@@ -208,6 +214,8 @@ final readonly class KeptDriverLauncher
     }
 
     /**
+     * The socket on which the kept driver is reached.
+     *
      * @param  string  $actorId
      * @param  KeptDriverData  $driver
      * @return UnixSocket
@@ -218,6 +226,8 @@ final readonly class KeptDriverLauncher
     }
 
     /**
+     * The folder of the kept driver among those its container shares.
+     *
      * @param  string  $actorId
      * @param  KeptDriverData  $driver
      * @return string

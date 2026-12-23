@@ -49,8 +49,8 @@ final class ClosingWordsState extends ActorState
     public Option $writtenWords;
 
     /**
-     * Whether the agent answered in the journal with its tool and did no other work since: what it closes with then only
-     * tells that it answered.
+     * Whether the agent answered in the journal with its tool and did no other work since: what it closes with then
+     * only repeats that it answered.
      */
     public bool $hasJustAnswered = false;
 
@@ -175,7 +175,7 @@ final class ClosingWordsState extends ActorState
 
     /**
      * The words the agent closes its turn with: those of a stop the journal refused before, when it stops again without
-     * words, as it is told to after it kept a memory.
+     * words, as it has to after it kept a memory.
      */
     private function wordsOf(HookCall $call): string
     {
@@ -198,7 +198,7 @@ final class ClosingWordsState extends ActorState
 
     /**
      * The words of a refused stop that stand in no message yet, as a refusal of another state ends the walk before this
-     * one hears of the stop; empty when they are among the texts or the words the agent closes with now.
+     * one gets the stop; empty when they are among the texts or the words the agent closes with now.
      *
      * @param  TerminalChat  $chat
      * @param  list<string>  $texts
@@ -215,14 +215,19 @@ final class ClosingWordsState extends ActorState
         $messages = $this->inboxes->findMessages(
             MessageFilters::inInbox($chat->inbox_id)->last(self::SEARCHED_MESSAGES_LIMIT),
         );
+
         $bodies = $messages->values()
             ->filter(fn (MessageContract $message): bool => $message->actorId === $this->actorId)
             ->map(static fn (MessageContract $message): string => $message->body)
             ->all();
 
-        $isKnown = array_any([...$bodies, ...$texts], static fn (string $text): bool => str_contains($text, $refused));
+        $isKnown = array_any([...$bodies, ...$texts], str_contains(?, $refused));
 
-        return $isKnown ? '' : $refused;
+        if ($isKnown) {
+            return '';
+        }
+
+        return $refused;
     }
 
     /**
@@ -368,6 +373,7 @@ final class ClosingWordsState extends ActorState
             $length = $paragraph === false || $paragraph === 0 ? CreateMessageData::BODY_LENGTH_LIMIT : $paragraph;
 
             $parts[] = mb_substr($rest, 0, $length);
+
             $rest = ltrim(mb_substr($rest, $length));
         }
 

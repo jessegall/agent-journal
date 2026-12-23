@@ -12,7 +12,7 @@ use Domain\Reminders\Models\Reminder;
 use Domain\Reminders\Resources\ReminderResource;
 
 /**
- * Tells whoever set the reminder that it is due, once.
+ * Notifies whoever set the reminder that it is due, once.
  *
  * @extends ReminderCommand<ReminderResource>
  */

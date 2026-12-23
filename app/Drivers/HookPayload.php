@@ -102,7 +102,7 @@ final readonly class HookPayload
     private const string RESUME_SOURCE = 'resume';
 
     /**
-     * The field that says whether the tool did what it was asked.
+     * The field that says whether the tool succeeded.
      */
     private const string SUCCESS = 'success';
 
@@ -238,7 +238,7 @@ final readonly class HookPayload
     public function agentType(): Option
     {
         return $this->line->text(self::AGENT_TYPE)
-            ->filterNot(static fn (string $type): bool => in_array($type, self::GENERAL_AGENT_TYPES, true));
+            ->filterNot(in_array(?, self::GENERAL_AGENT_TYPES, true));
     }
 
     /**

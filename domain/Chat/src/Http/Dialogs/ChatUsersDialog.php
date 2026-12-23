@@ -53,7 +53,7 @@ final readonly class ChatUsersDialog implements PageDialog
             ->filter(fn (User $user): bool => $user->actorId() !== $this->current->actor()->actorId())
             ->map($this->settingOf($chatId, ?));
 
-        return new ChatUsersData($others->values()->all());
+        return ChatUsersData::from(['users' => $others->values()->all()]);
     }
 
     /**
@@ -78,7 +78,10 @@ final readonly class ChatUsersDialog implements PageDialog
                 $access->label(),
                 $isMember ? ChangeInboxAccessCommand::class : AddInboxMemberCommand::class,
                 $chatId,
-                ['member' => $userId, 'access' => $access->value],
+                [
+                    'member' => $userId,
+                    'access' => $access->value,
+                ],
                 $isMember && $mayWrite === $access->is(InboxAccess::Full),
             );
         }

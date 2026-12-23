@@ -84,6 +84,7 @@ final class KeptConnection implements DriverConnection
     public function letGo(): void
     {
         $this->connection->write(self::KEEP_LINE);
+
         $this->connection->close();
 
         $this->kept->put($this->actorId, $this->driver);

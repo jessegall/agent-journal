@@ -14,6 +14,9 @@ final readonly class OwnerCheck
 {
     public function __construct(private CurrentActor $current) {}
 
+    /**
+     * Whether the current actor is an owner of the journal.
+     */
     public function passes(): bool
     {
         return User::query()->whereKey($this->current->actor()->actorId())->where('is_owner', true)->exists();

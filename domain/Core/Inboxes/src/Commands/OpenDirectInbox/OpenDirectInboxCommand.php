@@ -18,6 +18,7 @@ use Domain\Core\Inboxes\Resources\InboxResource;
 final readonly class OpenDirectInboxCommand extends InboxCommand
 {
     /**
+     * @param  CreateInboxData  $data
      * @param  list<string>  $memberIds
      */
     public function __construct(

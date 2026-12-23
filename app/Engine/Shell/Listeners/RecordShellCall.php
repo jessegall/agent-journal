@@ -69,7 +69,7 @@ final readonly class RecordShellCall
     }
 
     /**
-     * Finishes the command the driver moved to the background once it tells of its end, with the code it ended with.
+     * Finishes the command the driver moved to the background once it reports its end, with the code it ended with.
      */
     private function finishBackground(string $runId, BackgroundEnd $end): void
     {

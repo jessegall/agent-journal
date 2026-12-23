@@ -24,6 +24,7 @@ final readonly class SubagentRunnerResolver
     public function runnerForSubagentsOf(string $parentActorId): Option
     {
         $runners = $this->journal->extensions()->implementing(SubagentRunner::class)->make();
+
         $claiming = array_find(
             $runners,
             static fn (SubagentRunner $runner): bool => $runner->claimsSubagentsOf($parentActorId),

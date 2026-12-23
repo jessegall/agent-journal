@@ -14,6 +14,9 @@ use Domain\Integrations\Models\IntegrationChange;
 #[Handles(DeleteOutdatedIntegrationChangeCommand::class)]
 final readonly class DeleteOutdatedIntegrationChangeHandler extends CommandHandler
 {
+    /**
+     * Deletes the change, and gives back whether it was outdated and so was deleted.
+     */
     public function handle(DeleteOutdatedIntegrationChangeCommand $command, IntegrationChange $change): bool
     {
         if (! $change->isOutdated()) {

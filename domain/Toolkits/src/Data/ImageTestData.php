@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Toolkits\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderStateData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,6 +26,6 @@ final class ImageTestData extends JournalData
         public readonly string $toolkit,
         public readonly ReaderStateData $state,
         public readonly bool $isRunning,
-        public readonly Option $output = new None(),
+        public readonly Option $output,
     ) {}
 }

@@ -11,7 +11,7 @@ use Domain\Comments\Models\Comment;
 use Domain\Core\Agents\Contracts\AgentsApi;
 
 /**
- * Hands an agent the comment it is told of.
+ * Puts a comment before an agent as a notice, also when the agent is idle.
  */
 final readonly class HandCommentToAgent
 {

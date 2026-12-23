@@ -75,6 +75,7 @@ final readonly class LostProcesses
 
             foreach ($lost as $processId) {
                 $data = FinishProcessData::new(self::ENDED_UNSEEN, __('terminals.lost_process_ended'));
+
                 $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
             }
         }
@@ -82,7 +83,7 @@ final readonly class LostProcesses
 
     /**
      * Those of the processes whose start the terminal reported, or that ended. A command that starts subagents is no
-     * process of the agent, so only its segment tells.
+     * process of the agent, so only its segment proves the start.
      *
      * @param  list<string>  $processIds
      * @return list<string>

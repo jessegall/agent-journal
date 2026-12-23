@@ -10,14 +10,15 @@ use Domain\Comments\Events\CommentCreated;
 use Domain\Comments\Models\Comment;
 
 /**
- * Tells the agents that work on a record of a new comment on it.
+ * Notifies the agents that work on a record once a comment is written on it, also of earlier ones they were not
+ * notified of.
  */
 final readonly class TellAgentsOfComment
 {
     public function __construct(private CommandBus $commands) {}
 
     /**
-     * Tells them of the comments on the record they do not know of yet.
+     * Notifies them of the comments on the record they were not notified of yet.
      */
     public function handle(CommentCreated $created): void
     {

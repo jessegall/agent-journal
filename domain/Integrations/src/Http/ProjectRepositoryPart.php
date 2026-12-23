@@ -115,8 +115,14 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
      */
     private static function withOrigin(ProjectPageData $page, RepositoryImport $import): ProjectPageData
     {
-        $commit = new ProjectCommitData($import->branch, $import->shortCommit());
-        $fetched = new ProjectMovesData(__('integrations.project_page.fetched', ['time' => $import->updated_at?->ago()]));
+        $commit = ProjectCommitData::from([
+            'branch' => $import->branch,
+            'commit' => $import->shortCommit(),
+        ]);
+
+        $fetched = ProjectMovesData::from([
+            'line' => __('integrations.project_page.fetched', ['time' => $import->updated_at?->ago()]),
+        ]);
 
         $change = static function (array $places) use ($commit, $fetched): array {
             $changed = [];
@@ -148,9 +154,7 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
             return self::withGithub($page, __('integrations.project_page.publishing'));
         }
 
-        $isOffered = $this->publishable->find($projectId)->isDefined() && $this->publishable->githubAccounts() !== [];
-
-        if (! $isOffered) {
+        if (! $this->isPublishOffered($projectId)) {
             return $page;
         }
 
@@ -160,6 +164,14 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
         );
 
         return self::withGithub($page, __('integrations.project_page.not_on_github'), $publish);
+    }
+
+    /**
+     * Whether the project can go to GitHub, through an account that is connected.
+     */
+    private function isPublishOffered(string $projectId): bool
+    {
+        return $this->publishable->find($projectId)->isDefined() && $this->publishable->githubAccounts() !== [];
     }
 
     /**

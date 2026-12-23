@@ -22,6 +22,9 @@ final class FireDueReminders implements BusMessage, ShouldQueue
      */
     private const int MOST = 50;
 
+    /**
+     * Fires one round of the reminders that are due, the earliest first.
+     */
     public function handle(CommandBus $commands): void
     {
         foreach (Reminder::query()->due(now())->oldest('due_at')->limit(self::MOST)->pluck('id') as $reminderId) {

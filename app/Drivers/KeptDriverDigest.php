@@ -65,6 +65,8 @@ final readonly class KeptDriverDigest
     }
 
     /**
+     * The digest of the login file of the start's account; blank when there is none.
+     *
      * @param  DriverProcessOptions  $start
      * @return string
      */

@@ -40,8 +40,8 @@ final readonly class DeliverEventToStateStack
     }
 
     /**
-     * The actors whose stacks hear the event: every one holding a state that hears it from anyone, and for a state that
-     * acts only for the actors the event names, only those, when they hold it.
+     * The actors whose stacks get the event: every one holding a state that listens to it from anyone, and for a state
+     * that acts only for the actors the event names, only those, when they hold it.
      *
      * @param  BusMessage  $event
      * @return list<string>

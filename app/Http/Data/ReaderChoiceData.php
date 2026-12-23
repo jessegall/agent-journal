@@ -27,8 +27,8 @@ final class ReaderChoiceData extends JournalData
         public readonly string $label,
         public readonly PageActionData $action,
         public readonly bool $isCurrent,
-        public readonly Option $level = new None(),
-        public readonly Option $line = new None(),
+        public readonly Option $level,
+        public readonly Option $line,
     ) {}
 
     /**
@@ -40,7 +40,10 @@ final class ReaderChoiceData extends JournalData
      */
     public function atLevel(int $level, Option $line = new None()): self
     {
-        return clone ($this, ['level' => new Some($level), 'line' => $line]);
+        return clone ($this, [
+            'level' => new Some($level),
+            'line' => $line,
+        ]);
     }
 
     /**

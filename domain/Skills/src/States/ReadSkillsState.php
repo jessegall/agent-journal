@@ -31,7 +31,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     use CountsToolUses;
 
     /**
-     * From how few tool uses left the agent is told of them again.
+     * From how few tool uses left the agent is reminded of them.
      */
     private const int USES_LEFT_TOLD = 2;
 
@@ -43,7 +43,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     public array $unreadIds = [];
 
     /**
-     * Whether the agent was told what to read; after that it only sees the tool uses it has left.
+     * Whether the agent was shown what to read; after that it only sees the tool uses it has left.
      */
     public bool $isAnnounced = false;
 
@@ -108,7 +108,7 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
     }
 
     /**
-     * Tells the agent once what to read and within how many tool uses, and then only when it has two or fewer left.
+     * Shows the agent once what to read and within how many tool uses, and then only when it has two or fewer left.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine>
@@ -121,7 +121,11 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
         }
 
         $usesLeft = max(0, $this->limit() - $this->toolUses);
-        $values = ['skills' => $this->namedSkills(), 'left' => $usesLeft];
+
+        $values = [
+            'skills' => $this->namedSkills(),
+            'left' => $usesLeft,
+        ];
 
         if (! $this->isAnnounced) {
             $this->isAnnounced = true;

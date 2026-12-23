@@ -7,7 +7,7 @@ namespace App\Engine\Shell\Dto;
 use App\Engine\Options\Option;
 
 /**
- * The end of a shell command its driver moved to the background, as the driver tells the agent of it.
+ * The end of a shell command its driver moved to the background, as the driver reports it to the agent.
  */
 final readonly class BackgroundEnd
 {
@@ -25,8 +25,9 @@ final readonly class BackgroundEnd
     public function __construct(public string $driverCallId, public Option $exitCode, public string $summary) {}
 
     /**
-     * The ends of background commands the prompt tells of, in order; none in a prompt the user wrote.
+     * The ends of background commands the prompt names, in order; none in a prompt the user wrote.
      *
+     * @param  string  $prompt
      * @return list<self>
      */
     public static function allIn(string $prompt): array

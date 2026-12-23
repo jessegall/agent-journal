@@ -12,7 +12,7 @@ use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
 
 /**
- * Whether another domain holds a task back, asked before work on it starts.
+ * Whether another domain holds a task back, checked before work on it starts.
  */
 final readonly class TaskStartHolds
 {
