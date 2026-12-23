@@ -632,7 +632,10 @@ final class SeenDocker implements DockerService
             'State' => $state,
             'Config' => $config,
             'Mounts' => $mounts,
-            'HostConfig' => ['Mounts' => $configuredMounts],
+            'HostConfig' => [
+                'Mounts' => $configuredMounts,
+                'Annotations' => $start->annotations,
+            ],
         ]);
     }
 

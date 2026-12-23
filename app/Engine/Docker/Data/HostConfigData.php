@@ -78,6 +78,7 @@ final class HostConfigData extends JournalData
      * @param  array<string, string>|Optional  $memoryFolders  the mount options of each folder kept in memory
      * @param  int|Optional  $processLimit
      * @param  list<string>|Optional  $droppedCapabilities
+     * @param  array<string, string>|Optional  $annotations
      */
     public function __construct(
         #[MapOutputName('Init')]
@@ -112,6 +113,8 @@ final class HostConfigData extends JournalData
         public readonly int|Optional $processLimit = new Optional(),
         #[MapOutputName('CapDrop')]
         public readonly array|Optional $droppedCapabilities = new Optional(),
+        #[MapOutputName('Annotations')]
+        public readonly array|Optional $annotations = new Optional(),
     ) {}
 
     /**
@@ -125,6 +128,7 @@ final class HostConfigData extends JournalData
             'mounts' => $start->mounts,
             'logConfig' => $start->hasBoundedLogs ? self::BOUNDED_LOG : Optional::create(),
             'groups' => $start->groups === [] ? Optional::create() : $start->groups,
+            'annotations' => $start->annotations === [] ? Optional::create() : $start->annotations,
             ...self::limitsOf($start),
             ...self::networkOf($start),
             ...self::daemonAccessOf($start),

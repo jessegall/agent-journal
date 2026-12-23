@@ -25,8 +25,7 @@ final class ContainerInspection extends JournalDto
      * @param  ReportedConfig  $config
      * @param  list<array<string, mixed>>  $mounts  each mount as Docker reports it
      * @param  Option<string>  $imageDigest  the id of the image the container runs, whatever tag it was started by
-     * @param  array{Mounts?: list<array<string, mixed>>}  $hostConfig  the host configuration Docker keeps, which holds
-     *                                                                  each mount's options
+     * @param  array{Mounts?: list<array<string, mixed>>, Annotations?: array<string, string>}  $hostConfig
      */
     public function __construct(
         #[MapInputName('Id')]
@@ -65,6 +64,16 @@ final class ContainerInspection extends JournalDto
         }
 
         return array_values($found);
+    }
+
+    /**
+     * The container's annotations; none when it was made without any.
+     *
+     * @return array<string, string>
+     */
+    public function annotations(): array
+    {
+        return Option::fromValue($this->hostConfig['Annotations'] ?? null)->getOrElse([]);
     }
 
     /**

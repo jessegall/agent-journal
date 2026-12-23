@@ -13,9 +13,9 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * What a container is started with, in the same shape whether read from the start the journal requested or from what
- * Docker reports: image, command, working folder, the journal's labels and every mount. Its digest is set on the
- * container as a label when it is made, so a later comparison shows whether the container is still the one requested.
+ * What a container is started with, in the same shape from the start the journal requested and from what Docker reports.
+ * Its digest is set on the container as a label when it is made, so a later comparison shows whether the container is
+ * still the one requested.
  */
 final readonly class ContainerDescriptor
 {
@@ -25,7 +25,7 @@ final readonly class ContainerDescriptor
     public const string LABEL = 'journal.start';
 
     /**
-     * The journal's own labels; an image's labels are not the journal's to compare.
+     * The journal's own labels and annotations; those of an image or of Docker are not the journal's to compare.
      */
     private const string LABEL_PREFIX = 'journal.';
 
@@ -34,6 +34,7 @@ final readonly class ContainerDescriptor
      * @param  list<string>  $command
      * @param  array<string, string>  $labels
      * @param  list<string>  $mounts
+     * @param  array<string, string>  $annotations
      * @param  Option<string>  $workingFolder  none when the image's own folder is used
      */
     private function __construct(
@@ -41,6 +42,7 @@ final readonly class ContainerDescriptor
         private array $command,
         private array $labels,
         private array $mounts,
+        private array $annotations = [],
         private Option $workingFolder = new None(),
     ) {}
 
@@ -52,7 +54,8 @@ final readonly class ContainerDescriptor
         $mounts = array_map(self::requestedMount(...), $start->mounts);
         $workingFolder = $start->workingFolder;
 
-        return self::described($start->image, $start->command, $start->labels, $mounts, $workingFolder);
+        return self::described($start->image, $start->command, $start->labels, $mounts, $workingFolder)
+            ->withAnnotations($start->annotations);
     }
 
     /**
@@ -64,7 +67,8 @@ final readonly class ContainerDescriptor
         $mounts = array_map(self::reportedMount(...), $inspection->reportedMounts());
         $workingFolder = $config->workingFolder->flatMap(Option::fromValue(...));
 
-        return self::described($config->image, $config->command, $config->labels, $mounts, $workingFolder);
+        return self::described($config->image, $config->command, $config->labels, $mounts, $workingFolder)
+            ->withAnnotations($inspection->annotations());
     }
 
     /**
@@ -73,13 +77,29 @@ final readonly class ContainerDescriptor
      */
     public function isDescribedBy(string $digest): bool
     {
-        $withoutFolder = new self($this->image, $this->command, $this->labels, $this->mounts);
+        $withoutFolder = clone ($this, ['workingFolder' => new None()]);
 
         return $digest === $this->digest() || $digest === $withoutFolder->digest();
     }
 
     /**
-     * The digest of the description.
+     * The same description with the journal's own among the annotations, sorted.
+     *
+     * @param  array<string, string>  $annotations
+     * @return self
+     */
+    private function withAnnotations(array $annotations): self
+    {
+        $declared = array_filter($annotations, self::isComparedLabel(...), ARRAY_FILTER_USE_KEY);
+
+        ksort($declared);
+
+        return clone ($this, ['annotations' => $declared]);
+    }
+
+    /**
+     * The digest of the description; annotations count only when there are any, so a container made before they existed
+     * keeps its digest.
      */
     public function digest(): string
     {
@@ -89,6 +109,7 @@ final readonly class ContainerDescriptor
             $this->workingFolder->getOrElse(null),
             $this->labels,
             $this->mounts,
+            ...array_filter([$this->annotations]),
         ];
 
         return hash('sha256', json_encode($described, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
@@ -117,7 +138,7 @@ final readonly class ContainerDescriptor
 
         sort($mounts);
 
-        return new self($image, $command, $declaredLabels, $mounts, $workingFolder);
+        return new self($image, $command, $declaredLabels, $mounts, workingFolder: $workingFolder);
     }
 
     /**
