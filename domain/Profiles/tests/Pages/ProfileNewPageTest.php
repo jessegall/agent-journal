@@ -74,7 +74,7 @@ final class ProfileNewPageTest extends EngineTestCase
             ->where('newProfile.image.options.0.value', $image->id)
             ->where('newProfile.image.options.0.state.label', __('toolkits.image_states.not_built'))
             ->where('newProfile.image.options.1.value', '')
-            ->where('newProfile.image.options.1.line', __('profiles.image.base'))
+            ->where('newProfile.image.options.1.line', __('profiles.image.no_toolkits'))
             ->etc());
     }
 }

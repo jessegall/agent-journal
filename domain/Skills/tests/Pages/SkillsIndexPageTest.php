@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Skills\Tests\Pages;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Engine\Publishing\AgentFileInstaller;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Publishing\PublicationReviewDialog;
@@ -44,6 +47,9 @@ final class SkillsIndexPageTest extends EngineTestCase
         $actor = $this->actor();
 
         $this->app->make(AgentFileInstaller::class)->install($actor, 0);
+        $tokenHash = DriverRun::hashOf('token');
+
+        $this->dispatch(new CreateDriverRunCommand($actor->actorId(), 'chat', $tokenHash, AppServerDriver::class));
 
         $this->get('/skills')->assertInertia(fn (AssertableInertia $page) => $page->where('pendingAction', null));
 
