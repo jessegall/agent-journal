@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Unit;
 
+use App\Drivers\Claude\TerminalDriver;
+use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
@@ -28,7 +30,7 @@ final class NativeParticipantSourceTest extends EngineTestCase
     public function test_work_from_before_a_run_of_its_own_stays_with_the_subagent_and_goes_on_in_that_run(): void
     {
         $host = $this->host();
-        $hostRunId = $this->runOf($host->actorId, 'claude');
+        $hostRunId = $this->terminalRunOf($host->actorId);
         $child = $this->startedChildOf($host, $hostRunId);
 
         $this->writeFile($hostRunId, '/work/before.php');
@@ -51,7 +53,7 @@ final class NativeParticipantSourceTest extends EngineTestCase
     public function test_history_of_a_subagent_whose_starter_is_gone_stays_and_wakes_nobody(): void
     {
         $host = $this->host();
-        $hostRunId = $this->runOf($host->actorId, 'claude');
+        $hostRunId = $this->terminalRunOf($host->actorId);
         $child = $this->startedChildOf($host, $hostRunId);
 
         $this->writeFile($hostRunId, '/work/before.php');
@@ -67,6 +69,16 @@ final class NativeParticipantSourceTest extends EngineTestCase
         $this->assertSame(['/work/before.php'], $this->pathsOf($child->id));
 
         Queue::assertNothingPushed();
+    }
+
+    /**
+     * The id of a run of the host at a terminal, whose hooks name the files that change.
+     */
+    private function terminalRunOf(string $hostActorId): string
+    {
+        $token = DriverRun::hashOf('token');
+
+        return $this->dispatch(new CreateDriverRunCommand($hostActorId, '7', $token, TerminalDriver::class))->id;
     }
 
     /**
