@@ -24,6 +24,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Support\AnsweredMessageReader;
 use Domain\Terminals\Commands\CreateTerminalMessage\CreateTerminalMessageCommand;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\TypedPromptReader;
@@ -73,6 +74,7 @@ final class ClosingWordsState extends ActorState
         private readonly InboxesApi $inboxes,
         private readonly ActorResolver $actors,
         private readonly DriverRunStore $runs,
+        private readonly AnsweredMessageReader $answered,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -334,7 +336,8 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * The command that writes the words in the inbox as the agent.
+     * The command that writes the words in the inbox as the agent; those of a subagent are its answer to what it received
+     * last of its parent, unless it goes on.
      *
      * @param  string  $inboxId
      * @param  string  $words
@@ -343,6 +346,8 @@ final class ClosingWordsState extends ActorState
      */
     private function writeOf(string $inboxId, string $words, bool $isTurnReply): Generator
     {
+        $answeredId = $this->answered->answeredBy($inboxId, $this->actorId)->filter(static fn (): bool => $isTurnReply);
+
         foreach (self::partsOf($words) as $part) {
             yield new CreateTerminalMessageCommand(
                 $this->actorId,
@@ -350,6 +355,7 @@ final class ClosingWordsState extends ActorState
                 CreateMessageData::new($part),
                 [],
                 $isTurnReply,
+                $answeredId,
             );
         }
 

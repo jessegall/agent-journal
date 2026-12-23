@@ -31,6 +31,7 @@ use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\MoveAgentsToAccount\MoveAgentsToAccountCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
+use Domain\Core\Agents\Commands\ReceiveInstruction\ReceiveInstructionCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordAgentStart\RecordAgentStartCommand;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
@@ -68,6 +69,7 @@ use Domain\Core\Agents\Listeners\ReachStartOfDriver;
 use Domain\Core\Agents\Listeners\RecordAssignmentMessage;
 use Domain\Core\Agents\Listeners\RecordNativeSubagentMessage;
 use Domain\Core\Agents\Listeners\RecordNativeSubagentTurn;
+use Domain\Core\Agents\Listeners\RecordReceivedInstruction;
 use Domain\Core\Agents\Listeners\RecordSubagentJob;
 use Domain\Core\Agents\Listeners\RecordUsageReport;
 use Domain\Core\Agents\Listeners\ReplyAfterCommandsEnded;
@@ -98,6 +100,7 @@ use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageRead;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -122,6 +125,7 @@ use Override;
         RecordAgentStartCommand::class,
         RecordSubagentMessageCommand::class,
         RecordTurnDeliveryCommand::class,
+        ReceiveInstructionCommand::class,
         ResumeTurnDeliveryCommand::class,
         WriteShownTextCommand::class,
         AwaitProcessCommand::class,
@@ -229,6 +233,7 @@ final readonly class AgentsDomain implements Domain
             ],
             NativeOccurrenceChanged::class => [RecordNativeSubagentTurn::class],
             SubagentAssigned::class => [RecordSubagentJob::class],
+            MessageRead::class => [RecordReceivedInstruction::class],
             MessageCreated::class => [RecordAssignmentMessage::class, CloseFinishedWork::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
         ];

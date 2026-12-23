@@ -9,6 +9,7 @@ use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
+use App\Engine\Shell\Models\Process;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
@@ -20,7 +21,7 @@ use Override;
 
 /**
  * An agent waiting for a background process it started: it may end its turn until the process ends, and is notified of
- * that end as of the end of any process it started.
+ * that end as of the end of any process it started. The wait lasts until the agent goes on with that notice.
  */
 #[State(Actor::class, 'agents.waiting', uniqueBy: new Some(['processId']))]
 final class WaitingState extends ActorState
@@ -43,7 +44,12 @@ final class WaitingState extends ActorState
     public Option $inboxId;
 
     /**
-     * Whether the process ended.
+     * Whether the process ended, which the agent still has to be told.
+     */
+    public bool $hasProcessEnded = false;
+
+    /**
+     * Whether the agent went on after the process ended.
      */
     public bool $isDone = false;
 
@@ -57,7 +63,7 @@ final class WaitingState extends ActorState
     }
 
     /**
-     * Whether the process the agent waits for in this inbox still runs.
+     * Whether the agent waits in this inbox for the process, or for the news of its end.
      */
     public function isWaitingIn(string $inboxId): bool
     {
@@ -65,6 +71,21 @@ final class WaitingState extends ActorState
     }
 
     // ----------[ Lifecycle ]----------
+
+    /**
+     * Sees whether the process ended just before the wait began, as its end is reported only once.
+     *
+     * @return list<never>
+     */
+    #[Override]
+    public function onEnter(): array
+    {
+        $this->hasProcessEnded = Process::findById($this->processId)
+            ->filterNot(static fn (Process $process): bool => $process->status->isPending())
+            ->isDefined();
+
+        return [];
+    }
 
     /**
      * @return Generator<mixed, AgentWaitEnded>
@@ -78,7 +99,7 @@ final class WaitingState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Lets the agent end its turn while the process runs.
+     * Lets the agent end its turn while the process runs, or while the news of its end is still on its way.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, StateResponse>
@@ -89,10 +110,46 @@ final class WaitingState extends ActorState
         yield StateResponse::allow();
     }
 
+    /**
+     * Ends the wait with the prompt that comes after the end of the process.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::PromptSubmitted)]
+    public function onPromptSubmitted(HookCall $call): array
+    {
+        return $this->goOn();
+    }
+
+    /**
+     * Ends the wait when the agent works on after the end of the process.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    public function onToolRequested(HookCall $call): array
+    {
+        return $this->goOn();
+    }
+
+    /**
+     * Ends the wait when a tool of the agent finished after the end of the process.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    public function onToolFinished(HookCall $call): array
+    {
+        return $this->goOn();
+    }
+
     // ----------[ Events ]----------
 
     /**
-     * Ends the wait when the process ends.
+     * Notes that the process ended; the wait goes on until the agent does.
      *
      * @param  BackgroundProcessEnded  $event
      * @return list<never>
@@ -100,8 +157,22 @@ final class WaitingState extends ActorState
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): array
     {
         if ($event->processId === $this->processId) {
-            $this->isDone = true;
+            $this->hasProcessEnded = true;
         }
+
+        return [];
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Ends the wait once the process ended.
+     *
+     * @return list<never>
+     */
+    private function goOn(): array
+    {
+        $this->isDone = $this->hasProcessEnded;
 
         return [];
     }

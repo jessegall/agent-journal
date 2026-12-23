@@ -14,8 +14,8 @@ final readonly class CloseWorkScopeHandler extends CommandHandler
     /**
      * Closes the period of work.
      */
-    public function handle(WorkScope $scope): void
+    public function handle(WorkScope $workScope): void
     {
-        $scope->close();
+        $workScope->close();
     }
 }

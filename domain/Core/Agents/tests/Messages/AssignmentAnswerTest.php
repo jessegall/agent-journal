@@ -4,11 +4,18 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Messages;
 
+use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
+use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
+use Domain\Core\Agents\Enums\AwaitOutcome;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
+use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
+use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
@@ -18,17 +25,50 @@ use Tests\Support\EngineTestCase;
 final class AssignmentAnswerTest extends EngineTestCase
 {
     use SeedsAssignments;
+    use StartsBackgroundProcesses;
 
-    public function test_a_report_a_subagent_sends_itself_answers_the_newest_words_of_its_parent_and_starts_it(): void
+    public function test_a_report_answers_the_last_words_of_the_parent_the_subagent_received_and_starts_it(): void
     {
         [$parent, $child, $inboxId] = $this->assignedFamily();
-        $newest = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Read the tests too.'));
+        $received = $this->asActor($parent, fn (): string => $this->write($inboxId, 'Read the tests too.'));
+        $this->receive($child, $inboxId, [$received => 1]);
+
+        foreach (range(1, 26) as $number) {
+            $this->asActor($child, fn (): string => $this->write($inboxId, "Read file {$number}."));
+        }
+
+        $edited = UpdateMessageData::new('Read the tests of the API too.');
+        $this->asActor($parent, fn () => $this->dispatch(new UpdateMessageCommand($inboxId, $received, $edited)));
+        $this->asActor($parent, fn (): string => $this->write($inboxId, 'And the docs.'));
+
         Queue::fake();
 
         $this->report($child, $inboxId);
 
-        $this->assertDatabaseHas('messages', ['body' => 'Both are fine.', 'replies_to_message_id' => $newest]);
+        $this->assertDatabaseHas('messages', ['body' => 'Both are fine.', 'replies_to_message_id' => $received]);
+        $this->assertDatabaseHas('agent_assignments', [
+            'received_message_id' => $received,
+            'received_message_version' => 1,
+        ]);
         Queue::assertPushed(
+            ReplyToMessage::class,
+            static fn (ReplyToMessage $job): bool => $job->actorId === $parent->actorId,
+        );
+    }
+
+    public function test_what_a_subagent_writes_while_it_waits_for_a_command_answers_nothing_and_starts_nobody(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+        $processId = $this->backgroundProcessOf($child, $inboxId, 'tests', 'npm test');
+        $await = new AwaitProcessCommand($processId, new Some($inboxId));
+        $this->asActor($child, fn (): AwaitOutcome => $this->dispatch($await));
+
+        Queue::fake();
+
+        $this->report($child, $inboxId);
+
+        $this->assertDatabaseHas('messages', ['body' => 'Both are fine.', 'replies_to_message_id' => null]);
+        Queue::assertNotPushed(
             ReplyToMessage::class,
             static fn (ReplyToMessage $job): bool => $job->actorId === $parent->actorId,
         );
@@ -41,6 +81,18 @@ final class AssignmentAnswerTest extends EngineTestCase
         $this->report($parent, $inboxId);
 
         $this->assertDatabaseHas('messages', ['body' => 'Both are fine.', 'replies_to_message_id' => null]);
+    }
+
+    /**
+     * The actor reads the messages, each in the version it was given.
+     *
+     * @param  AgentResource  $reader
+     * @param  string  $inboxId
+     * @param  array<string, int>  $versions
+     */
+    private function receive(AgentResource $reader, string $inboxId, array $versions): void
+    {
+        $this->asActor($reader, fn () => $this->domain(InboxesApi::class)->read($inboxId, $versions));
     }
 
     private function report(AgentResource $writer, string $inboxId): void

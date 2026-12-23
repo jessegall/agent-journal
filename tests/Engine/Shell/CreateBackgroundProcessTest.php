@@ -125,6 +125,10 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $this->dispatch(new StopProcessCommand($second->id));
 
+        $this->assertSame(ProcessStatus::Queued, $read->read($third->id, 10)->process->status);
+
+        $this->dispatch(new FinishProcessCommand($second->id, FinishProcessData::new(143, '')));
+
         $this->assertSame(ProcessStatus::Running, $read->read($third->id, 10)->process->status);
         $this->assertSame($third->id, $terminalWork->take($third->runId, [], [])->starts[0]->process);
     }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Mcp;
 
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
@@ -41,6 +43,23 @@ final class AwaitProcessToolTest extends EngineTestCase
         ): bool => $started->actorId === $agent->actorId()
             && $started->processId === $processId
             && $started->inboxId->get() === self::INBOX_ID);
+    }
+
+    public function test_a_process_that_ended_already_is_not_waited_for(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $processId = $this->backgroundProcessOf($agent, self::INBOX_ID, 'tests', 'npm test');
+        $this->dispatch(new FinishProcessCommand($processId, FinishProcessData::new(0, 'passed')));
+
+        $this->recordEvents();
+
+        $this->asActor($agent, fn () => JournalServer::tool(AwaitProcessTool::class, ['process' => $processId])
+            ->assertHasNoErrors()
+            ->assertSee(__('agents.mcp.tools.await_process.ended')));
+
+        $this->assertNotRaised(AgentWaitStarted::class);
     }
 
     public function test_a_command_line_in_place_of_a_process_is_refused(): void

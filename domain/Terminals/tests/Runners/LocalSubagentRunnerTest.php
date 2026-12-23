@@ -18,12 +18,15 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Data\DispatchAgentData;
@@ -225,6 +228,23 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             ->assertNoContent();
 
         $this->assertStringContainsString('Not signed in.', $this->bodiesWrittenBy($receipt->inboxId, Agent::query()->findOrFail($receipt->agentId)->actor_id)[0]);
+    }
+
+    public function test_the_closing_words_of_a_subagent_answer_the_message_it_received_last(): void
+    {
+        $receipt = $this->dispatchedBy($this->startedParent());
+        $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+        $work = AgentAssignment::query()->where('inbox_id', $receipt->inboxId)->sole();
+        $ended = new HookCall('Stop', ['last_assistant_message' => 'The plan is fine.'], ToolType::Other);
+
+        $this->dispatch(new ListenHookCommand($child, $ended));
+
+        $answer = $this->domain(InboxesApi::class)
+            ->findMessages(MessageFilters::inInbox($receipt->inboxId)->withQuoteAndFiles()->last(1))
+            ->first();
+
+        $this->assertSame('The plan is fine.', $answer->body);
+        $this->assertSame($work->message_id, $answer->quotedMessage()->get()->id);
     }
 
     public function test_a_subagent_runs_on_the_login_its_user_has_on_that_computer(): void

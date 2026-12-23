@@ -323,8 +323,15 @@ final readonly class SubagentProgressReader
      */
     private function waitingFor(AgentAssignment $assignment, Agent $child, string $subject, Option $run): Option
     {
+        // Nobody starts a subagent of a closed terminal for the news.
+        $isClosed = $run
+            ->filter(static fn (DriverRun $last): bool => $last->is_ended && $last->isTurnOnUserMachine())
+            ->isDefined();
+
         foreach ($this->frames->statesOf($child) as $state) {
-            if ($state instanceof WaitingState && $state->isWaitingIn($assignment->inbox_id)) {
+            $isWait = $state instanceof WaitingState && $state->isWaitingIn($assignment->inbox_id);
+
+            if ($isWait && ! ($state->hasProcessEnded && $isClosed)) {
                 return new Some(new SubagentWait(__('agents.subagent_status.wait.process')));
             }
         }

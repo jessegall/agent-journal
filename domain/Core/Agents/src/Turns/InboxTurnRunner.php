@@ -26,6 +26,8 @@ use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Exceptions\AgentGone;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Messages\AssignmentAnswer;
+use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentAccountAccess;
 use Domain\Core\Agents\Support\AgentStartsReader;
@@ -51,6 +53,8 @@ final readonly class InboxTurnRunner
         private StartRecorder $starts,
         private AgentStartsReader $startsReader,
         private ShownTextKeeper $texts,
+        private AssignmentReader $assignments,
+        private AssignmentAnswer $answered,
     ) {}
 
     /**
@@ -133,7 +137,8 @@ final readonly class InboxTurnRunner
 
     /**
      * Runs the turn on the prompt, which holds these messages, oldest first: the agent has read exactly those once its
-     * driver takes the prompt, and its reply is to the newest of them, or for its user when that one answers the agent. A turn that ends without a reply, such as one that
+     * driver takes the prompt, and its reply is to the newest of them, or for its user when that one answers the agent. A subagent
+     * answers what it received last of its parent, and nothing while it only waits for a command. A turn that ends without a reply, such as one that
      * failed, writes nothing; of one that broke off, what the user could read stays. An agent that is deleted before its
      * driver has the prompt never gets it.
      *
@@ -166,6 +171,10 @@ final readonly class InboxTurnRunner
         }
 
         $this->starts->finish($actorId, $inboxId);
+
+        if ($this->assignments->activeWorkOf($inboxId, $actorId)->isDefined()) {
+            $newestId = $this->answered->answeredBy($inboxId, $actorId);
+        }
 
         foreach ($reply as $reply) {
             if ($this->isAfterAnswerOfAgent($inboxId, $newestId, $actor)) {

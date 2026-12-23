@@ -9,6 +9,7 @@ use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
+use Domain\Core\Agents\Enums\AwaitOutcome;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -62,11 +63,13 @@ final class AwaitProcessTool extends CommandTool
     }
 
     /**
-     * What the agent does now, as recording a wait gives nothing back.
+     * What the agent does now: end its turn, or read a process that ended already.
+     *
+     * @param  AwaitOutcome  $result
      */
     #[Override]
     protected function outputOf(mixed $result): string
     {
-        return __('agents.mcp.tools.await_process.answer');
+        return $result->answer();
     }
 }

@@ -7,8 +7,8 @@ namespace Domain\Core\Agents\Commands\AwaitProcess;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Option;
-use App\Engine\Shell\Contracts\ProcessReader;
-use App\Engine\Shell\Resources\ProcessResource;
+use App\Engine\Shell\Models\Process;
+use Domain\Core\Agents\Enums\AwaitOutcome;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
 use Generator;
@@ -16,18 +16,20 @@ use Generator;
 #[Handles(AwaitProcessCommand::class)]
 final readonly class AwaitProcessHandler extends CommandHandler
 {
-    public function __construct(private ProcessReader $processes) {}
-
     /**
-     * Finds the agent's background process that still runs and raises the wait for it; refuses another process.
+     * Raises the wait for the agent's background process that runs or waits to run; one that ended is not waited for, and
+     * another process is refused.
      *
      * @param  AwaitProcessCommand  $command
-     * @return Generator<mixed, AgentWaitStarted>
+     * @return Generator<mixed, AgentWaitStarted, mixed, AwaitOutcome>
      */
     public function handle(AwaitProcessCommand $command): Generator
     {
-        $refusal = AgentRefused::processNotRunning($command->processId);
-        $process = $this->runningProcessOf($command)->getOrThrow($refusal);
+        $process = $this->ownProcessOf($command)->getOrThrow(AgentRefused::processNotRunning($command->processId));
+
+        if (! $process->status->isPending()) {
+            return AwaitOutcome::Ended;
+        }
 
         yield new AgentWaitStarted(
             $command->authenticatedActorId,
@@ -35,19 +37,21 @@ final readonly class AwaitProcessHandler extends CommandHandler
             $process->name->getOrElse($process->command),
             $command->inboxId,
         );
+
+        return AwaitOutcome::Waiting;
     }
 
     /**
-     * The process the command names among the agent's background processes that run or wait to run.
+     * The process the command names among those the agent started in the background, locked so it does not end meanwhile.
      *
      * @param  AwaitProcessCommand  $command
-     * @return Option<ProcessResource>
+     * @return Option<Process>
      */
-    private function runningProcessOf(AwaitProcessCommand $command): Option
+    private function ownProcessOf(AwaitProcessCommand $command): Option
     {
-        $running = $this->processes->runningInBackgroundOf($command->authenticatedActorId);
-        $process = array_find($running, static fn (ProcessResource $found): bool => $found->id === $command->processId);
-
-        return Option::fromValue($process);
+        return Process::query()->forActor($command->authenticatedActorId)->whereKey($command->processId)
+            ->lockForUpdate()
+            ->option()
+            ->filter(static fn (Process $process): bool => $process->name->isDefined());
     }
 }

@@ -25,7 +25,7 @@ final readonly class GiveTaskToSubagentHandler extends CommandHandler
         $this->access->assertMayHandOver($actor, $task);
         $this->receivers->assertMayGet($subagent, $actor);
 
-        $task->handTo(new Some($subagent));
+        $task->handTo(new Some($subagent), new Some($actor));
 
         return $task;
     }

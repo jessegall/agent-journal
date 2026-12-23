@@ -13,6 +13,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Attributes\ReloadSignal;
@@ -72,6 +73,8 @@ use Override;
  * @property string $actor_id
  * @property ClearableOption<string> $holder_actor_id
  * @property bool $needs_holder
+ * @property ClearableOption<string> $giver_actor_id
+ * @property int $holder_revision
  * @property ClearableOption<string> $project_id
  * @property bool $is_project_known
  * @property int $project_changes
@@ -144,6 +147,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         'status' => TaskStatus::Open,
         'priority' => TaskPriority::Normal->value,
         'needs_holder' => false,
+        'holder_revision' => 1,
         'is_project_known' => true,
         'project_changes' => 0,
     ];
@@ -161,6 +165,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             'complexity' => ClearableOption::class,
             'holder_actor_id' => ClearableOption::class,
             'needs_holder' => 'boolean',
+            'giver_actor_id' => ClearableOption::class,
+            'holder_revision' => 'integer',
             'started_at' => ClearableOption::class,
             'project_id' => ClearableOption::class,
             'is_project_known' => 'boolean',
@@ -219,8 +225,9 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
      * blocked one stays blocked, and so needs a holder.
      *
      * @param  Option<Actor>  $holder
+     * @param  Option<Actor>  $giver  who gives it; none when the journal does
      */
-    public function handTo(Option $holder): void
+    public function handTo(Option $holder, Option $giver = new None()): void
     {
         if ($holder->isEmpty() && $this->status->is(TaskStatus::Blocked)) {
             throw TaskRefused::blocked($this->number);
@@ -231,6 +238,9 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->stopWork();
 
         $this->needs_holder = false;
+        $this->holder_revision += 1;
+
+        $this->giver_actor_id = $giver->map(static fn (Actor $from): string => $from->actorId());
 
         $this->setHolder($holder);
 
@@ -301,6 +311,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->holder_actor_id->clear();
 
         $this->needs_holder = true;
+        $this->holder_revision += 1;
 
         $this->saveChange();
     }

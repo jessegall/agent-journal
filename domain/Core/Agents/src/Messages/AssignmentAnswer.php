@@ -8,21 +8,16 @@ use App\Engine\Options\Option;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageSource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
 /**
- * What a subagent writes to its parent in the inbox of its work answers the parent's newest message there, so the parent
- * is started for it.
+ * What a subagent writes to its parent in the inbox of its work answers the last message of the parent it received, so the
+ * parent is started for it. While the subagent waits for a command, what it writes is only how the work goes, and answers
+ * nothing.
  */
 final readonly class AssignmentAnswer implements AnsweredMessageSource
 {
-    /**
-     * How many of the newest messages are searched for one of the parent, before its brief is taken.
-     */
-    private const int NEWEST_SEARCHED = 25;
-
     public function __construct(private AssignmentReader $assignments, private InboxesApi $inboxes) {}
 
     /**
@@ -31,24 +26,18 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
     #[Override]
     public function answeredBy(string $inboxId, string $writerId): Option
     {
-        return AgentAssignment::query()->forInbox($inboxId)->forChildActor($writerId)->option()
-            ->filter(fn (AgentAssignment $work): bool => $this->assignments->isActive($work->asResource()))
-            ->map($this->newestMessageIdOf(...));
+        return $this->assignments->activeWorkOf($inboxId, $writerId)
+            ->filterNot($this->assignments->isWaitingForCommand(...))
+            ->map($this->instructionIdOf(...));
     }
 
     /**
-     * The id of the newest message the parent wrote about the work, or of its brief.
+     * The id of the message the work is done for: the last the subagent received, or the brief when that one is gone.
      */
-    private function newestMessageIdOf(AgentAssignment $work): string
+    private function instructionIdOf(AgentAssignment $work): string
     {
-        $filters = MessageFilters::inInbox($work->inbox_id)->last(self::NEWEST_SEARCHED);
+        $received = $this->inboxes->messageHeaders(MessageFilters::inInbox($work->inbox_id)->only($work->instructionId()));
 
-        $newest = $this->inboxes->messageHeaders($filters)
-            ->filter(static fn (MessageHeader $message): bool => $message->actorId === $work->parent_actor_id)
-            ->last();
-
-        return Option::fromValue($newest)
-            ->map(static fn (MessageHeader $message): string => $message->id)
-            ->getOrElse($work->message_id);
+        return $received->isEmpty() ? $work->message_id : $work->instructionId();
     }
 }
