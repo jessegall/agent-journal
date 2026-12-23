@@ -10,9 +10,12 @@ use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
+use App\Engine\Sessions\Events\FileChangesRecorded;
+use App\Http\Live\LiveGroup;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Inertia\Testing\AssertableInertia;
@@ -110,9 +113,7 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->where('items.0.added', 2)
             ->missing('items.0.edits')
             ->where('items.1.displayPath', 'src/third.md')
-            ->where('items.1.copy', 'menus')
-            ->where('items.2.path', 'second.md')
-            ->where('items.2.copy', null));
+            ->where('items.2.path', 'second.md'));
 
         $address['fileEdits'] = $response->inertiaProps('items.0.editKey');
         $page = $response->viewData('page');
@@ -120,6 +121,31 @@ final class ChatFileEditsPageTest extends EngineTestCase
         $reload()->assertInertia(fn (AssertableInertia $page) => $page
             ->where('fileEditDetails.0.path', 'first.md')
             ->has('fileEditDetails.0.edits', 2));
+    }
+
+    public function test_the_panel_says_when_a_file_changed_and_is_read_again_with_each_edit_in_its_chat(): void
+    {
+        $this->freezeSecond();
+
+        $actor = $this->actor();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
+        $runId = $this->startChatRun($actor, $chat->id);
+        $change = new FileChangeData('notes.md', FileChangeType::Update, 1, 0, []);
+
+        $this->dispatch(new RecordFileChangesCommand($runId, RecordFileChangesData::new([$change])));
+
+        $response = $this->get(route('chats.file-edits', ['inbox' => $chat->id]));
+        $response->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('items.0.editedAt', now()->toIso8601String()));
+
+        $event = new FileChangesRecorded($runId, $actor->actorId(), InboxSubject::of($chat->id), $actor->actorId());
+        $listeners = json_encode($response->viewData('page')['liveProps']['items'], JSON_THROW_ON_ERROR);
+        $heard = array_filter(
+            LiveGroup::broadcastNamesOf($event),
+            static fn (string $name): bool => str_contains($listeners, json_encode(".{$name}", JSON_THROW_ON_ERROR)),
+        );
+
+        $this->assertCount(1, $heard);
     }
 
     public function test_a_file_a_subagent_changed_while_a_command_of_the_agent_ran_is_not_the_agents(): void
@@ -172,7 +198,6 @@ final class ChatFileEditsPageTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->has('items', 2)
                 ->where('items.0.displayPath', 'app/live.md')
-                ->where('items.0.copy', 'agent-a1b2')
                 ->where('items.1.path', 'app/current.md'));
 
         $this->play($runId, 'claude', 'subagent stop', 'a1b2');

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { clockTime, dateTime, duration } from "./format";
+import { clockTime, dateTime, duration, timeAgo, dayTime } from "./format";
 
 it("writes a moment in the viewer's own zone", () => {
     const at = "2026-11-03T12:19:00+00:00";
@@ -29,4 +29,15 @@ it("writes a time of day in the reader's language", () => {
     expect(clockTime(at, "nl-NL")).toBe(new Date(at).toLocaleTimeString("nl-NL", options));
     expect(clockTime(at, "en-US")).toMatch(/PM|AM/);
     expect(clockTime(at, "nl-NL")).not.toMatch(/PM|AM/);
+});
+
+it("writes how long ago something was, and its day once that is over a day ago", () => {
+    const now = new Date("2026-11-03T12:00:00+00:00");
+
+    expect(timeAgo("2026-11-03T11:59:30+00:00", now)).toBe("Just now");
+    expect(timeAgo("2026-11-03T12:00:05+00:00", now)).toBe("Just now");
+    expect(timeAgo("2026-11-03T11:58:00+00:00", now)).toBe("2 min ago");
+    expect(timeAgo("2026-11-03T10:40:00+00:00", now)).toBe("1 hour ago");
+    expect(timeAgo("2026-11-03T07:00:00+00:00", now)).toBe("5 hours ago");
+    expect(timeAgo("2026-11-02T07:00:00+00:00", now)).toBe(dayTime("2026-11-02T07:00:00+00:00", now));
 });

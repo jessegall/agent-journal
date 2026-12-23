@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Pages;
 
+use App\Engine\Sessions\Events\FileChangeEvent;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
@@ -12,7 +13,6 @@ use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatEditedFileData;
 use Domain\Chat\Data\ChatFileEditDetailsData;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Requests\ChatFileEditsRequest;
 use Domain\Chat\Http\Resolvers\ChatFileEditsDataResolver;
@@ -35,16 +35,21 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(ChatFileEditsRequest::class)]
 final class ChatFileEditsPage extends ChatPanelPageLayout
 {
+    /**
+     * The least time between two reads of the files while an agent edits one after the other.
+     */
+    private const int PAUSE_MILLISECONDS = 1000;
+
     #[Hidden, FromContainer(ChatFileEditsDataResolver::class)]
     public ChatFileEditsDataResolver $fileEdits;
 
     /**
-     * The files of the project the chat's agents changed, the newest first.
+     * The files of the project the chat's agents changed, the newest first, read again with each new edit.
      *
      * @var list<ChatEditedFileData>
      */
     #[DataCollectionOf(ChatEditedFileData::class)]
-    #[DataResolver(ChatFileEditsDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(ChatFileEditsDataResolver::class, reloadSignals: [FileChangeEvent::class], reloadPauseMilliseconds: self::PAUSE_MILLISECONDS)]
     public LiveProp|array $items;
 
     /**

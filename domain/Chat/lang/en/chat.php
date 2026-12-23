@@ -225,7 +225,6 @@ return [
     'frontend.form.refused_message.put_back' => 'Edit',
     'frontend.form.refused_message.try_again' => 'Try again',
     'frontend.list.activity_item.refused' => 'Refused',
-    'frontend.list.file_edit.in_copy' => 'in the copy :copy',
     'frontend.list.file_edit.recorded_lines' => 'Recorded lines only',
     'frontend.list.file_edit.loading' => 'Loading',
     'frontend.list.file_edit.load_failed' => 'Not loaded',

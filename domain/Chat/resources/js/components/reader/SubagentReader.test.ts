@@ -108,7 +108,7 @@ const CHANGED: ChatEditedFileData[] = [
     {
         path: "domain/Chat/x.vue",
         displayPath: "domain/Chat/x.vue",
-        copy: null,
+        editedAt: "2026-11-03T12:19:00+00:00",
         added: 3,
         removed: 1,
         editKey: EDIT.key,

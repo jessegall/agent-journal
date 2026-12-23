@@ -101,6 +101,19 @@ export function messageTime(at: string, now: Date): string {
     return isToday ? clockTime(at) : dayTime(at, now);
 }
 
+/** How long ago a moment was: "Just now", "2 min ago" or "1 hour ago"; from a day on, its day and time. */
+export function timeAgo(at: string, now: Date): string {
+    const minutes = Math.floor((now.getTime() - Date.parse(at)) / 60_000);
+    const hours = Math.floor(minutes / 60);
+
+    if (minutes < 1) return translate("core.frontend.shared.format.just_now");
+    if (hours < 1) return translate("core.frontend.shared.format.minutes_ago", { minutes });
+    if (hours === 1) return translate("core.frontend.shared.format.hour_ago");
+    if (hours < 24) return translate("core.frontend.shared.format.hours_ago", { hours });
+
+    return dayTime(at, now);
+}
+
 /** How many days of the viewer's calendar lie from the first date to the last one. */
 export function calendarDaysBetween(first: Date, last: Date): number {
     const start = new Date(first.getFullYear(), first.getMonth(), first.getDate());

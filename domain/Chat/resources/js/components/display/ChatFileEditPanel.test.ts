@@ -30,7 +30,7 @@ const panel: ChatPanelData = {
 const file: ChatEditedFileData = {
     path: "/app/notes.md",
     displayPath: "/app/notes.md",
-    copy: null,
+    editedAt: "2026-11-03T12:19:00+00:00",
     added: 1,
     removed: 1,
     editKey: "c1",
@@ -39,14 +39,16 @@ const file: ChatEditedFileData = {
 const details = {
     path: file.path,
     editKey: file.editKey,
-    edits: [{
-        key: "c1",
-        entries: [
-            { type: "context", text: "kept" },
-            { type: "add", text: "added" },
-            { type: "del", text: "removed" },
-        ],
-    }],
+    edits: [
+        {
+            key: "c1",
+            entries: [
+                { type: "context", text: "kept" },
+                { type: "add", text: "added" },
+                { type: "del", text: "removed" },
+            ],
+        },
+    ],
 };
 
 describe("ChatFileEditPanel", () => {

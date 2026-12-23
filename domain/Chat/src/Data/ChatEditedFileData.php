@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The file edit row with its path, counts and most recent edit key.
+ * The file edit row with its path, counts, and the key and time of its most recent edit.
  */
 #[TypeScript]
 final class ChatEditedFileData extends JournalData implements Contextual
@@ -23,24 +23,24 @@ final class ChatEditedFileData extends JournalData implements Contextual
     /**
      * A file in a Git worktree inside a hidden folder.
      */
-    private const string COPY_PATTERN = '#\A(?:.*/)?\.[^/]+/worktrees/(?<copy>[^/]+)/(?<path>.+)\z#';
+    private const string COPY_PATTERN = '#\A(?:.*/)?\.[^/]+/worktrees/[^/]+/(?<path>.+)\z#';
 
     /**
      * @param  string  $path
      * @param  string  $displayPath
-     * @param  Option<string>  $copy
      * @param  int  $added
      * @param  int  $removed
      * @param  string  $editKey
+     * @param  string  $editedAt
      * @param  Option<MenuReferenceData>  $contextMenu
      */
     public function __construct(
         public readonly string $path,
         public readonly string $displayPath,
-        public readonly Option $copy,
         public readonly int $added,
         public readonly int $removed,
         public readonly string $editKey,
+        public readonly string $editedAt,
         public readonly Option $contextMenu = new None(),
     ) {}
 
@@ -59,10 +59,10 @@ final class ChatEditedFileData extends JournalData implements Contextual
         return new self(
             $newest->path,
             $displayPath,
-            Option::fromArraysValue($found, 'copy'),
             (int) $changes->sum('added'),
             (int) $changes->sum('removed'),
             $newest->id,
+            $newest->createdAt->toIso8601String(),
         );
     }
 

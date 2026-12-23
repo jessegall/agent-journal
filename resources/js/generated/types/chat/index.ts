@@ -340,10 +340,10 @@ readonly closeFinished: PageActionData | null,
 export type ChatEditedFileData = {
 readonly path: string,
 readonly displayPath: string,
-readonly copy: string | null,
 readonly added: number,
 readonly removed: number,
 readonly editKey: string,
+readonly editedAt: string,
 readonly contextMenu: MenuReferenceData | null,
 };
 export type ChatEntryChangesData = {

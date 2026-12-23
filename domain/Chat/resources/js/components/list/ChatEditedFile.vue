@@ -6,6 +6,8 @@ import DisclosureItem from "@components/list/DisclosureItem.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import PathText from "@components/text/PathText.vue";
 import { expandable, provideMenuCapability } from "@shared/menuActions";
+import { timeAgo } from "@shared/format";
+import { useNow } from "@shared/useNow";
 import { useShownPaths } from "@shared/shownPath";
 import { translate } from "@shared/translate";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
@@ -13,7 +15,7 @@ import type { ChatEditedFileData, ChatFileEditDetailsData } from "@generated/typ
 import ChatFileEdit from "./ChatFileEdit.vue";
 
 /**
- * The changed file's path and totals, kept in view while its edits scroll past.
+ * The changed file's path, totals and how long ago it changed last, kept in view while its edits scroll past.
  */
 
 // ----------[ Setup ]----------
@@ -34,6 +36,7 @@ const open = defineModel<boolean>("open", { required: true });
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
+const now = useNow();
 
 const editTarget = useMenuTarget(() => ({
     ...splitMark(props.file.contextMenu?.mark ?? ""),
@@ -43,6 +46,7 @@ const editTarget = useMenuTarget(() => ({
 // ----------[ Computed ]----------
 
 const path = computed(() => shown(props.file.displayPath));
+const time = computed(() => timeAgo(props.file.editedAt, now.value));
 const needsDetails = computed(() => props.details?.editKey !== props.file.editKey);
 
 const rowAttributes = computed(() => ({
@@ -69,9 +73,7 @@ function toggle(): void {
     >
         <template #row>
             <PathText class="min-w-0 flex-1" :path="path" data-chat-file-edit-path />
-            <span v-if="file.copy" class="max-w-1/4 truncate text-badge text-text-3" data-chat-file-edit-copy>
-                {{ translate("chat.frontend.list.file_edit.in_copy", { copy: file.copy }) }}
-            </span>
+            <span class="flex-none text-small text-text-3" data-chat-file-edit-time>{{ time }}</span>
             <span class="flex-none text-small text-tone-good tabular-nums" data-chat-file-edit-added>
                 +{{ file.added }}
             </span>
@@ -85,7 +87,10 @@ function toggle(): void {
             </template>
         </template>
         <template #detail>
-            <div v-if="needsDetails" class="flex items-center gap-2 border-t border-line px-4 py-2 text-small text-text-3">
+            <div
+                v-if="needsDetails"
+                class="flex items-center gap-2 border-t border-line px-4 py-2 text-small text-text-3"
+            >
                 <template v-if="failed">
                     <span role="status">{{ translate("chat.frontend.list.file_edit.load_failed") }}</span>
                     <BaseButton class="text-field underline" @click="emit('retry')">
