@@ -127,16 +127,15 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     /**
      * {@inheritDoc}
      *
-     * The script in the container kills within seconds what does not end by itself, and nobody hears of its end.
+     * Without its container nothing of the process runs any more.
      */
     #[Override]
     public function stop(string $actorId, string $processId): bool
     {
         $command = [self::STOP_EXECUTABLE, $processId, self::FOLDER_IN_CONTAINER];
+        $exec = ExecStart::inContainerFolder($command, new EnvironmentVariableBag());
 
-        $this->run($actorId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
-
-        return true;
+        return ! $this->run($actorId, $exec);
     }
 
     /**
@@ -168,6 +167,22 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         }
 
         return new Some(self::KILLED_EXIT_CODE);
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * The script that stops them leaves a file for each one it could not end.
+     */
+    #[Override]
+    public function isSeenRunning(string $actorId, array $ids): bool
+    {
+        $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
+
+        return array_any(
+            $ids,
+            fn (string $id): bool => $this->files->writtenAtIn($folder, "{$id}.left")->isDefined(),
+        );
     }
 
     /**

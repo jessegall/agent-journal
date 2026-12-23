@@ -44,6 +44,12 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      */
     private const int SENDS_LIMIT = 3;
 
+    /**
+     * How long a process counts as running after its waiter saw it, in seconds: a waiter with one reports every few
+     * seconds.
+     */
+    private const int SEEN_SECONDS = 90;
+
     public function __construct(
         private CacheManager $cache,
         private ConnectionInterface $database,
@@ -163,6 +169,25 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
         }
 
         $this->cache->put($key, $output, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function noteRunning(array $ids): void
+    {
+        foreach ($ids as $id) {
+            $this->cache->put($this->seenKey($id), true, self::SEEN_SECONDS);
+        }
+    }
+
+    /**
+     * Whether a waiter saw the process or part of a shell line run a moment ago.
+     */
+    public function isSeenRunning(string $id): bool
+    {
+        return $this->cache->has($this->seenKey($id));
     }
 
     /**
@@ -319,5 +344,13 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     private function outputKey(string $processId): string
     {
         return "terminal-process-output:{$processId}";
+    }
+
+    /**
+     * The cache key that a process was seen running under.
+     */
+    private function seenKey(string $id): string
+    {
+        return "terminal-process-seen:{$id}";
     }
 }

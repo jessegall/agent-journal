@@ -212,6 +212,24 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live->id)->status);
     }
 
+    public function test_what_the_waiter_says_lives_is_seen_running_until_it_no_longer_says_so(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $launcher = $this->domain(TerminalProcessLauncher::class);
+        $partId = '01JBBBBBBBBBBBBBBBBBBBBBBB';
+
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$partId}")
+            ->post(route('terminals.processes'));
+
+        $this->assertTrue($launcher->isSeenRunning($run->actorId, [$partId]));
+
+        $this->travel(2)->minutes();
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, 'ids=')
+            ->post(route('terminals.processes'));
+
+        $this->assertFalse($launcher->isSeenRunning($run->actorId, [$partId]));
+    }
+
     public function test_the_processor_times_the_waiter_sends_are_kept_and_what_is_no_time_is_left_out(): void
     {
         $run = $this->startedChat(self::TOKEN);

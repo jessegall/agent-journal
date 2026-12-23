@@ -14,9 +14,11 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
+use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use Generator;
 
 #[Handles(StopProcessCommand::class)]
@@ -34,10 +36,11 @@ final readonly class StopProcessHandler extends CommandHandler
     ) {}
 
     /**
-     * Stops the process, keeps what it printed, and reports its end when nobody else does. One at a terminal is asked
-     * to end and keeps its place until the terminal reports that, or until that terminal is gone for good. A command
-     * its driver moved to the background is asked to end while a segment of it runs, and stops once none does; what it
-     * left running after its own end is ended too.
+     * Stops the process, keeps what it printed, and reports its end when nobody else does. It is asked to end and keeps
+     * its place until its machine reports that nothing of it runs any more. When no word of that came in the time a
+     * stop takes, and nothing of it is seen running, it ends as one whose end is unknown. A command its driver moved to
+     * the background is asked to end while a segment of it runs, and stops once none does; what it left running after
+     * its own end is ended too.
      *
      * @param  StopProcessCommand  $command
      * @param  Process  $process
@@ -45,6 +48,10 @@ final readonly class StopProcessHandler extends CommandHandler
      */
     public function handle(StopProcessCommand $command, Process $process): Generator
     {
+        if (! $process->status->isPending()) {
+            throw ProcessRefused::finished($process->id);
+        }
+
         $withoutOutput = StopProcessData::from([]);
 
         if ($process->status->is(ProcessStatus::Queued)) {
@@ -55,8 +62,19 @@ final readonly class StopProcessHandler extends CommandHandler
 
         $launcher = $this->drivers->processLauncherFor($process->processDriver());
 
+        $segments = $this->segments->segmentsOfCall($process->tool_call_id);
+
+        if ($this->isLost($process, $segments, $launcher)) {
+            $output = $launcher->outputOf($process->machineActorId(), $command->processId);
+
+            $process->stop(StopProcessData::from(['output' => $output]), isEndUnknown: true);
+
+            yield from $this->queue->fill();
+
+            return $process;
+        }
+
         if ($process->isMovedByDriver()) {
-            $segments = $this->segments->segmentsOfCall($process->tool_call_id);
             $isReachable = $this->isReachable($process, $launcher);
 
             if ($isReachable && $segments->isRunning()) {
@@ -83,14 +101,6 @@ final readonly class StopProcessHandler extends CommandHandler
 
         $output = $launcher->outputOf($process->machineActorId(), $command->processId);
 
-        if ($process->isLostWithTerminal()) {
-            $process->stop(StopProcessData::from(['output' => $output]), isEndUnknown: true);
-
-            yield from $this->queue->fill();
-
-            return $process;
-        }
-
         if (! $launcher->stop($process->machineActorId(), $command->processId)) {
             if (! $process->isStopRequested()) {
                 $process->requestStop();
@@ -109,6 +119,15 @@ final readonly class StopProcessHandler extends CommandHandler
         yield from $this->queue->fill();
 
         return $process;
+    }
+
+    /**
+     * Whether the stop of the process is overdue while nothing of it is seen running.
+     */
+    private function isLost(Process $process, ShellCallProgress $segments, ProcessLauncher $launcher): bool
+    {
+        return $process->isStopOverdue()
+            && ! $launcher->isSeenRunning($process->machineActorId(), [$process->id, ...$segments->ids()]);
     }
 
     /**
