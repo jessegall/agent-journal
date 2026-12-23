@@ -729,8 +729,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * The value the task takes for a given one: a new status when the task can change to it, and an outcome only once the
-     * task has ended.
+     * The value the task takes for a given one: a new status when the task can change to it, which lets go of the outcome
+     * of the one before, and an outcome only while its status has one.
      */
     private function changedValueOf(mixed $value, string $property): mixed
     {
@@ -741,11 +741,11 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
                 $this->started_at = now();
             }
 
-            $this->status = $value;
-
-            if (! $value->isEnded()) {
+            if ($value->isNot($this->status)) {
                 $this->outcome->clear();
             }
+
+            $this->status = $value;
         }
 
         if ($this->isOutcomeTooEarly($property)) {
@@ -756,11 +756,11 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Whether it is outcome too early.
+     * Whether the property is the outcome and the task has a status without one.
      */
     private function isOutcomeTooEarly(string $property): bool
     {
-        return $property === 'outcome' && ! $this->status->isEnded();
+        return $property === 'outcome' && ! $this->status->hasOutcome();
     }
 
     /**
