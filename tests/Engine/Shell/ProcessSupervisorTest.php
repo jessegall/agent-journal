@@ -15,6 +15,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
@@ -423,6 +424,20 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
             ProcessReviewRequested::class,
             static fn (ProcessReviewRequested $requested): bool => $requested->isOfSubagent,
         );
+    }
+
+    public function test_a_command_of_a_native_subagent_with_a_run_of_its_own_is_followed_as_its_own(): void
+    {
+        $childId = $this->newActor()->actorId();
+        $open = new OpenObservedRunCommand($childId, $this->containerRun(), 'chat', 'a63b');
+        $requestId = $this->requestShellOfSubagent($this->dispatch($open)->id);
+        [$segment] = $this->recordSegmentsOf($childId, $requestId, 1);
+
+        $this->signal($segment, ShellSegmentSignal::Started);
+        $this->travel(5)->minutes();
+        $this->superviseAll();
+
+        $this->assertSame($childId, Process::query()->sole()->actor_id);
     }
 
     public function test_a_command_of_a_native_subagent_that_ended_or_is_not_known_to_run_is_not_followed(): void

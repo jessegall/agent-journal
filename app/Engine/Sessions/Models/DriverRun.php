@@ -622,6 +622,15 @@ final class DriverRun extends RootModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the calls of the actor come in with the token of this run: the actor's own, and those of a subagent the
+     * run's driver started itself.
+     */
+    public function bringsCallsOf(string $actorId): bool
+    {
+        return $this->actor_id === $actorId || $this->observedRuns()->where('actor_id', $actorId)->exists();
+    }
+
+    /**
      * Whether a request of this turn to start a native child waits for one to start.
      */
     public function hasLaunchWaiting(): bool
