@@ -13,6 +13,7 @@ use App\Http\Pages\Contracts\ActionNotice;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Data\ProfileRequirementData;
+use Domain\Profiles\Models\AddressRequest;
 use Domain\Profiles\Models\AgentProfile;
 use Domain\Profiles\Models\Profile;
 use Illuminate\Support\Carbon;
@@ -49,6 +50,7 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
      * @param  list<string>  $excludedInstructions
      * @param  Option<string>  $toolkitImageId
      * @param  Option<Collection<int, AgentProfileResource>>  $agents
+     * @param  Option<Collection<int, AddressRequestResource>>  $waitingAddressRequests
      */
     public function __construct(
         public readonly string $id,
@@ -72,6 +74,8 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
         public readonly Option $toolkitImageId,
         #[RelatedResourceOf(AgentProfile::class)]
         public readonly Option $agents,
+        #[RelatedResourceOf(AddressRequest::class)]
+        public readonly Option $waitingAddressRequests,
     ) {}
 
     /**

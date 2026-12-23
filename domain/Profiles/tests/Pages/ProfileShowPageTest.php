@@ -15,6 +15,7 @@ use App\Engine\Publishing\Data\CreatePublicationVersionData;
 use App\Engine\Publishing\Data\UpdateAgentPublicationData;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Publishing\PublicationReviewDialog;
+use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Contracts\ProfilesApi;
@@ -26,9 +27,10 @@ use Domain\Profiles\Http\Dialogs\ProfilePreviewDialog;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Pages\ProfileShowPage;
 use Domain\Profiles\Resources\ProfileResource;
-use Domain\Profiles\Tests\Support\SeedsProfiles;
+use Domain\Profiles\Tests\Support\SeedsAddressRequests;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -36,7 +38,7 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ProfileShowPage::class)]
 final class ProfileShowPageTest extends EngineTestCase
 {
-    use SeedsProfiles;
+    use SeedsAddressRequests;
     use SeedsToolkitImages;
 
     public function test_the_profile_shows_beside_the_list_to_be_edited_in_place(): void
@@ -263,6 +265,38 @@ final class ProfileShowPageTest extends EngineTestCase
         $this->actor();
 
         return $this->dispatch(new CreateProfileCommand(CreateProfileData::new(...$this->values())));
+    }
+
+    public function test_a_request_shows_below_the_addresses_with_its_buttons_until_it_is_decided(): void
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $request = $this->requestedServer();
+        $uri = "/profiles/{$this->profileId}";
+
+        $page = $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('profile.addressRequests', 1)
+            ->where('profile.addressRequests.0.addresses', ['203.0.113.7:22'])
+            ->where('profile.addressRequests.0.reason', $request->reason)
+            ->where('profile.addressRequests.0.deny.label', __('profiles.address_request.deny')));
+
+        $this->post($page->inertiaProps('profile.addressRequests.0.allow.href'))->assertSessionHasNoErrors();
+
+        $this->get($uri)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('profile.addressRequests', [])
+            ->where('profile.access.addresses.0.address', '203.0.113.7'));
+    }
+
+    public function test_a_user_who_does_not_manage_the_profile_sees_a_request_without_buttons(): void
+    {
+        $this->requestedServer();
+
+        $this->actingAs($this->newActor())
+            ->get("/profiles/{$this->profileId}")
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->has('profile.addressRequests', 1)
+                ->where('profile.addressRequests.0.allow', null)
+                ->where('profile.addressRequests.0.deny', null));
     }
 
     /**

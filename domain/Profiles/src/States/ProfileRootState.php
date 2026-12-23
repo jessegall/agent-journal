@@ -15,12 +15,16 @@ use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Profiles\Enums\AddressRequestStatus;
+use Domain\Profiles\Events\AddressRequestDecided;
+use Domain\Profiles\Jobs\HandAddressDecision;
+use Domain\Profiles\Models\AddressRequest;
 use Domain\Profiles\Support\HoldingProfiles;
 use Generator;
 
 /**
- * Holds an agent to its profile's access: refuses the tools it does not allow, and starts the checks of its requirements
- * when it changes files. The profile counts as it is at each call.
+ * Holds an agent to its profile's access: refuses the tools it does not allow, starts the checks of its requirements
+ * when it changes files, and gives it what a user decided about its addresses. The profile counts as it is at each call.
  */
 #[State(AgentActorType::class, 'profiles.root', isRoot: true)]
 final class ProfileRootState extends ActorState
@@ -85,7 +89,39 @@ final class ProfileRootState extends ActorState
         }
     }
 
+    /**
+     * Gives an agent that requested addresses what a user decided about them.
+     *
+     * @param  AddressRequestDecided  $event
+     * @return Generator<mixed, HandAddressDecision>
+     */
+    #[ForActor('recipientActorIds')]
+    public function onAddressRequestDecided(AddressRequestDecided $event): Generator
+    {
+        if (! in_array($this->actorId, $event->recipientActorIds, true)) {
+            return;
+        }
+
+        foreach (AddressRequest::findById($event->requestId) as $request) {
+            yield new HandAddressDecision($this->actorId, $request->id, self::decisionLineOf($request));
+        }
+    }
+
     // ----------[ Internals ]----------
+
+    /**
+     * What the agent reads about the decision.
+     */
+    private static function decisionLineOf(AddressRequest $request): string
+    {
+        $isAllowed = $request->status->is(AddressRequestStatus::Allowed);
+        $prompt = $isAllowed ? 'profiles.prompts.addresses_allowed' : 'profiles.prompts.addresses_refused';
+
+        return __($prompt, [
+            'addresses' => implode(', ', $request->addressLabels()),
+            'profile' => $request->profile->name,
+        ]);
+    }
 
     /**
      * The checks of the agent's changes, which make every requirement due again when they run already.

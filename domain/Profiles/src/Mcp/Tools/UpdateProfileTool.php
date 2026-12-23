@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Mcp\Tools;
 
+use App\Engine\Bus\Command;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Mcp\CommandTool;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Mcp\ProfileSchema;
+use Domain\Profiles\Models\Profile;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
@@ -19,7 +23,10 @@ final class UpdateProfileTool extends CommandTool
 {
     protected string $command = UpdateProfileCommand::class;
 
-    public function __construct(private readonly AccountProviderRegistry $providers) {}
+    public function __construct(
+        private readonly AccountProviderRegistry $providers,
+        private readonly RecordTypeRegistry $types,
+    ) {}
 
     /**
      * The arguments the tool takes.
@@ -36,7 +43,38 @@ final class UpdateProfileTool extends CommandTool
             'brief' => $schema->string()->description(__('profiles.mcp.tools.update.brief.description')),
             'toolkitImageId' => ProfileSchema::image($schema),
             'access' => ProfileSchema::access($schema),
+            'reason' => ProfileSchema::reason($schema),
             'requirements' => ProfileSchema::requirements($schema),
         ];
+    }
+
+    /**
+     * The command with the access that was sent put over what the profile has, so what is left out of it stays.
+     */
+    #[Override]
+    protected function commandFor(Request $request): Command
+    {
+        $sent = $request->array('access');
+
+        if ($sent !== []) {
+            $request->merge(['access' => [...$this->accessOf($request), ...$sent]]);
+        }
+
+        return parent::commandFor($request);
+    }
+
+    /**
+     * What the profile allows now; nothing for a profile that does not exist, which the command refuses.
+     *
+     * @param  Request  $request
+     * @return array<string, mixed>
+     */
+    private function accessOf(Request $request): array
+    {
+        $profileId = $this->types->idOf(Profile::class, $request->string('profile')->toString());
+
+        return Profile::findById($profileId)
+            ->map(static fn (Profile $profile): array => $profile->access->toArray())
+            ->getOrElse([]);
     }
 }

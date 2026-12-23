@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Http\Support;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\DriverEffort;
@@ -28,6 +29,7 @@ use Domain\Profiles\Data\ProfileImageData;
 use Domain\Profiles\Data\ProfilePageData;
 use Domain\Profiles\Data\ProfileTopData;
 use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Support\AddressRequestReader;
 use Domain\Profiles\Support\ProfileGrantRegistry;
 use Domain\Toolkits\Contracts\ToolkitsApi;
 use Domain\Toolkits\ImageFilters;
@@ -49,6 +51,8 @@ final readonly class ProfilePageReader
         private ProfileGrantRegistry $grants,
         private ToolkitsApi $toolkits,
         private InstructionComposer $composer,
+        private AddressRequestReader $addressRequests,
+        private CurrentActor $current,
     ) {}
 
     /**
@@ -61,6 +65,7 @@ final readonly class ProfilePageReader
             'agent' => $this->agentOf($profile),
             'image' => $this->imageOf($profile->toolkit_image_id),
             'access' => $profile->access,
+            'addressRequests' => $this->addressRequests->read($this->current->actor(), $profile->allWaitingAddressRequests()),
             'choices' => $this->choices(),
             'requirements' => $profile->requirements->items(),
             'isEditable' => ! $profile->isShipped(),

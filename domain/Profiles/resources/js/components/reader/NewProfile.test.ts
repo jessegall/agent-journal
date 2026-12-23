@@ -94,6 +94,7 @@ function newProfile(): NewProfileData {
             canDispatchNativeSubagents: false,
             grants: {},
             addresses: [],
+            canOpenAddresses: false,
         },
         choices: { tools: [{ value: "shell", label: "Shell" }], journalTools: [], grants: [] },
         placeholders: [{ value: "agent.name", label: "Agent name" }],

@@ -37,6 +37,7 @@ final class CreateProfileTool extends CommandTool
             'brief' => $schema->string()->description(__('profiles.mcp.tools.create.brief.description'))->required(),
             'toolkitImageId' => ProfileSchema::image($schema),
             'access' => ProfileSchema::access($schema),
+            'reason' => ProfileSchema::reason($schema),
             'requirements' => ProfileSchema::requirements($schema),
         ];
     }

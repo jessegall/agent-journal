@@ -18,6 +18,7 @@ use App\Http\Pages\Concerns\HasPublicationReview;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Profiles\Data\ProfilePageData;
+use Domain\Profiles\Events\AddressRequestEvent;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Http\Dialogs\ProfileReviewDialog;
 use Domain\Profiles\Http\Requests\ProfileRequest;
@@ -54,11 +55,15 @@ abstract class ProfileShowPageLayout extends ProfilesPageLayout
     public LiveProp|RecordReaderData $reader;
 
     /**
-     * What the page shows and changes of the profile, read again after each change of it or of an image.
+     * What the page shows and changes of the profile, read again after each change of it, of an image or of the
+     * addresses agents requested for it.
      */
     #[Computed]
     public LiveProp|ProfilePageData $profile {
-        get => DataResolver::liveReadOf($this->readProfile(...), [ProfileEvent::class, ToolkitImageEvent::class]);
+        get => DataResolver::liveReadOf(
+            $this->readProfile(...),
+            [ProfileEvent::class, ToolkitImageEvent::class, AddressRequestEvent::class],
+        );
     }
 
     /**

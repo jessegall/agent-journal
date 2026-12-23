@@ -4,7 +4,7 @@ import TitledSection from "@components/display/TitledSection.vue";
 import IconText from "@components/text/IconText.vue";
 import type { RequestPayload } from "@inertiajs/core";
 import { translate } from "@shared/translate";
-import type { ProfileAccessChoicesData, ProfileAccessData } from "@generated/types/profiles";
+import type { AddressRequestData, ProfileAccessChoicesData, ProfileAccessData } from "@generated/types/profiles";
 import ProfileAddresses from "./ProfileAddresses.vue";
 import ProfileEntry from "./ProfileEntry.vue";
 import ProfileNameList from "./ProfileNameList.vue";
@@ -18,10 +18,16 @@ import ProfilePicker from "./ProfilePicker.vue";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<{
-    access: ProfileAccessData;
-    choices: ProfileAccessChoicesData;
-}>();
+const props = withDefaults(
+    defineProps<{
+        access: ProfileAccessData;
+        choices: ProfileAccessChoicesData;
+        requests?: readonly AddressRequestData[];
+    }>(),
+    {
+        requests: () => [],
+    },
+);
 
 const FOLDER = [
     {
@@ -102,11 +108,11 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
                     <ProfileEntry
                         :label="translate('profiles.frontend.profile_access.add_folder')"
                         :fields="FOLDER"
-                        @add="([folder]) => add(folder ?? '')"
+                        @add="([folder], close) => add(folder ?? '', close)"
                     />
                 </template>
             </ProfileNameList>
-            <ProfileAddresses :access="access" />
+            <ProfileAddresses :access="access" :requests="requests" />
             <template v-for="grant in choices.grants" :key="grant.key">
                 <ProfileNameList
                     :title="grant.label"

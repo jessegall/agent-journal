@@ -33,4 +33,40 @@ final class ProfileAddressData extends JournalData
     {
         return "{$this->address}:{$this->port}";
     }
+
+    /**
+     * The addresses with their ports as texts.
+     *
+     * @param  list<self>  $addresses
+     * @return list<string>
+     */
+    public static function labelsOf(array $addresses): array
+    {
+        return array_map(static fn (self $address): string => $address->label(), $addresses);
+    }
+
+    /**
+     * Each of the addresses once, without the others.
+     *
+     * @param  list<self>  $addresses
+     * @param  list<self>  $others
+     * @return list<self>
+     */
+    public static function without(array $addresses, array $others): array
+    {
+        $left = array_diff_key(self::byLabel($addresses), self::byLabel($others));
+
+        return array_values($left);
+    }
+
+    /**
+     * The addresses by their text.
+     *
+     * @param  list<self>  $addresses
+     * @return array<string, self>
+     */
+    private static function byLabel(array $addresses): array
+    {
+        return array_combine(self::labelsOf($addresses), $addresses);
+    }
 }

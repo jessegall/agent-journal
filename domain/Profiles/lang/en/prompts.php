@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    'addresses_allowed' => 'Your user allowed :addresses for the profile :profile. Its agents reach it from their next turn on, and a new subagent on it at once.',
+    'addresses_refused' => 'Your user denied :addresses for the profile :profile. Go on without it, and do not request it again unless your user wants it.',
     'dispatch_off' => 'Your profile does not let you start subagents. Do the work yourself, or ask the user to turn on Journal subagents in your profile.',
     'files_refused' => 'Your profile lets you change files in :folders only, not :file.',
     'journal_tool_refused' => 'Your profile does not allow the journal tool :name. It allows :allowed.',

@@ -13,7 +13,7 @@ export type ProfileRefusals = Record<string, string>;
  * the latest save of the page went.
  */
 type ProfileSaves = {
-    take: (field: string, change: RequestPayload, show: (status: SaveStatus) => void) => void;
+    take: (field: string, change: RequestPayload, show: (status: SaveStatus) => void, done: () => void) => void;
     refusals: () => ProfileRefusals;
     latest: Ref<SaveStatus>;
 };
@@ -42,7 +42,12 @@ export function provideProfileSaves(href: () => string): Ref<SaveStatus> {
     const latest = ref<SaveStatus>("idle");
     const refusals = ref<ProfileRefusals>({});
 
-    function take(field: string, change: RequestPayload, show: (status: SaveStatus) => void): void {
+    function take(
+        field: string,
+        change: RequestPayload,
+        show: (status: SaveStatus) => void,
+        done: () => void,
+    ): void {
         show("saving");
         refusals.value = withoutField(refusals.value, field);
 
@@ -50,7 +55,10 @@ export function provideProfileSaves(href: () => string): Ref<SaveStatus> {
             only: RELOADED_PROPS,
             preserveScroll: true,
             preserveState: true,
-            onSuccess: () => show("saved"),
+            onSuccess: () => {
+                show("saved");
+                done();
+            },
             onError: (errors) => {
                 show("idle");
                 refusals.value = { ...refusals.value, [field]: Object.values(errors)[0] ?? "" };
@@ -65,9 +73,14 @@ export function provideProfileSaves(href: () => string): Ref<SaveStatus> {
 
 /** Has the parts of a new profile's page change its draft, where nothing is saved until it is made. */
 export function provideProfileDraft(
-    take: (field: string, change: RequestPayload) => void,
+    change: (field: string, change: RequestPayload) => void,
     refusals: () => ProfileRefusals,
 ): void {
+    const take: ProfileSaves["take"] = (field, changed, _show, done) => {
+        change(field, changed);
+        done();
+    };
+
     provide(profileSavesKey, { take, refusals, latest: ref<SaveStatus>("idle") });
 }
 
@@ -89,12 +102,12 @@ function isWithinField(key: string, field: string): boolean {
 
 /**
  * Changes one field of a profile: its status shows a save under way and, for a moment, that it is done, and so does the
- * page's; a refusal of the field comes back as the error.
+ * page's; a refusal of the field comes back as the error. What is done after it runs only once the change was taken.
  */
 export function useProfileSave(field: string): {
     status: Ref<SaveStatus>;
     error: ComputedRef<string | null>;
-    save: (change: RequestPayload) => void;
+    save: (change: RequestPayload, done?: () => void) => void;
 } {
     const saves = inject(profileSavesKey);
 
@@ -115,8 +128,8 @@ export function useProfileSave(field: string): {
         if (next === "saved") timer = setTimeout(() => show("idle"), SAVED_SHOWN_FOR);
     }
 
-    function save(change: RequestPayload): void {
-        take(field, change, show);
+    function save(change: RequestPayload, done: () => void = () => undefined): void {
+        take(field, change, show, done);
     }
 
     return { status, error, save };

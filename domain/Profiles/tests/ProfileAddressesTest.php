@@ -20,6 +20,7 @@ use Domain\Profiles\Exceptions\ProfileRefused;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
 use Domain\Profiles\Mcp\Tools\CreateProfileTool;
 use Domain\Profiles\Mcp\Tools\UpdateProfileTool;
+use Domain\Profiles\Models\AddressRequest;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
@@ -29,7 +30,7 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 /**
- * The addresses a profile may reach: which there may be, and that nobody but a user opens one.
+ * The addresses a profile may reach: which there may be, and which stay as a user set them.
  */
 #[Tests(ProfileAddressData::class)]
 final class ProfileAddressesTest extends EngineTestCase
@@ -125,7 +126,7 @@ final class ProfileAddressesTest extends EngineTestCase
         $this->assertSame([], $this->addressesOf($profile->id));
     }
 
-    public function test_an_agent_creates_no_profile_that_may_reach_an_address(): void
+    public function test_an_agent_creates_a_profile_whose_address_waits_for_a_user(): void
     {
         $this->actor();
 
@@ -135,25 +136,16 @@ final class ProfileAddressesTest extends EngineTestCase
             'model' => 'sonnet',
             'brief' => 'Check the server.',
             'access' => ['addresses' => [self::SERVER]],
+            'reason' => 'Check the server.',
         ];
 
         $this->asActor($this->agentActor(), static fn () => JournalServer::tool(CreateProfileTool::class, $values))
-            ->assertHasErrors([self::refusalFor('Checker')]);
+            ->assertHasNoErrors();
 
-        $this->assertDatabaseCount('profiles', 0);
-    }
+        $profile = Profile::query()->named('Checker')->sole();
 
-    public function test_an_agent_opens_no_address_on_the_profile_it_runs_on(): void
-    {
-        $this->actor();
-
-        $profile = $this->profile();
-        $agent = $this->agentOnProfile($profile);
-
-        $this->updateAs($agent, $profile, ['addresses' => [self::SERVER]])
-            ->assertHasErrors([self::refusalFor('Worker')]);
-
-        $this->assertSame([], $this->addressesOf($profile->id));
+        $this->assertSame([], $profile->access->addresses);
+        $this->assertSame(['203.0.113.7:22'], $profile->allWaitingAddressRequests()->sole()->addressLabels());
     }
 
     public function test_an_agent_adds_nothing_to_the_addresses_a_user_opened(): void
@@ -164,9 +156,12 @@ final class ProfileAddressesTest extends EngineTestCase
         $agent = $this->agentOnProfile($profile);
         $wider = ['address' => '203.0.113.0/24', 'port' => 22];
 
-        $this->updateAs($agent, $profile, ['addresses' => [self::SERVER, $wider]])->assertHasErrors();
+        $this->updateAs($agent, $profile, ['addresses' => [self::SERVER, $wider]])->assertHasNoErrors();
+
+        $request = AddressRequest::query()->sole();
 
         $this->assertSame(['203.0.113.7:22'], $this->addressesOf($profile->id));
+        $this->assertSame(['203.0.113.0/24:22'], $request->addressLabels());
     }
 
     public function test_what_an_agent_changes_beside_them_leaves_the_addresses_as_they_are(): void
@@ -220,6 +215,19 @@ final class ProfileAddressesTest extends EngineTestCase
         $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
 
         $this->assertDatabaseCount('agent_profiles', 1);
+    }
+
+    public function test_an_agent_moves_no_working_agent_onto_a_profile_that_opens_addresses(): void
+    {
+        $this->actor();
+
+        $profile = $this->profile(['access' => ['canOpenAddresses' => true]]);
+        $agent = $this->workingAgent();
+
+        $this->asActor($agent, static fn () => JournalServer::tool(AddProfileAgentTool::class, [
+            'profile' => $profile->id,
+            'actor' => $agent->actorId(),
+        ]))->assertHasErrors([__('profiles.refused.moved_by_agent', ['name' => 'Worker'])]);
     }
 
     /**
@@ -276,15 +284,8 @@ final class ProfileAddressesTest extends EngineTestCase
         return $this->asActor($agent, static fn () => JournalServer::tool(UpdateProfileTool::class, [
             'profile' => $profile->id,
             'access' => $access,
+            'reason' => 'Check the server.',
         ]));
-    }
-
-    /**
-     * What an agent reads that asks for the server on the profile.
-     */
-    private static function refusalFor(string $name): string
-    {
-        return __('profiles.refused.addresses_of_user', ['name' => $name, 'addresses' => '203.0.113.7:22']);
     }
 
     /**

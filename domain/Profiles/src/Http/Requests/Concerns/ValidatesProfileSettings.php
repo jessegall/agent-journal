@@ -33,6 +33,7 @@ trait ValidatesProfileSettings
             'access.folders.*' => ['string'],
             'access.canDispatchSubagents' => ['boolean'],
             'access.canDispatchNativeSubagents' => ['boolean'],
+            'access.canOpenAddresses' => ['boolean'],
             'access.addresses' => ['array'],
             'access.addresses.*.address' => ['required', 'string'],
             'access.addresses.*.port' => ['required', 'integer'],

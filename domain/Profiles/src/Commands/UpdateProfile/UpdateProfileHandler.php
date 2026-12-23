@@ -14,7 +14,7 @@ use Domain\Profiles\Models\Profile;
 final readonly class UpdateProfileHandler extends CommandHandler
 {
     /**
-     * Updates the profile with the given changes.
+     * Updates the profile with the given changes, and requests the addresses it may not reach yet.
      */
     public function handle(
         UpdateProfileCommand $command,
@@ -23,6 +23,8 @@ final readonly class UpdateProfileHandler extends CommandHandler
         UpdateProfileData $data,
     ): Profile {
         $profile->updateWith($actor, $data, $command->changesGrants);
+        $profile->endOpenedRequests();
+        $profile->requestAddresses($actor, $data, $command->reason);
 
         return $profile;
     }

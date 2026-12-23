@@ -81,7 +81,11 @@ provideActionScope(() => props.reader.menu?.forms ?? []);
                     <ProfileTop :top="profile.top" />
                     <ProfileColumns>
                         <template #main>
-                            <ProfileAccess :access="profile.access" :choices="profile.choices" />
+                            <ProfileAccess
+                                :access="profile.access"
+                                :choices="profile.choices"
+                                :requests="profile.addressRequests"
+                            />
                             <ProfileChecks :requirements="profile.requirements" />
                         </template>
                         <template #side>

@@ -36,8 +36,8 @@ const { status, error, save } = useProfileSave("requirements");
 
 // ----------[ Methods ]----------
 
-function add([name, command]: string[]): void {
-    save({ requirements: [...props.requirements, { name, command }] });
+function add([name, command]: string[], close: () => void): void {
+    save({ requirements: [...props.requirements, { name, command }] }, close);
 }
 
 function remove(position: number): void {

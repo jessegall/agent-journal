@@ -115,6 +115,11 @@ interface AgentsApi extends ResourceApi
     public function startWith(AgentNotice $notice): void;
 
     /**
+     * Holds a line about a record for the agent as such work, and starts a turn of it when it runs none.
+     */
+    public function startWithLine(string $actorId, RecordReference $record, string $line): void;
+
+    /**
      * Takes back the held work of the source, such as that of a task another agent does now; nothing when the agent was
      * shown it already.
      */
