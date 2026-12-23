@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Page ]----------
+
     'page.title' => 'Automations',
     'page.record' => 'Automation',
     'page.empty' => 'No automations',
@@ -22,6 +24,7 @@ return [
     'page.open_chat' => 'Open chat',
     'page.made_by' => 'Made by :name',
     'page.made_by_you' => 'Made by you',
+
     // ----------[ Domain ]----------
 
     'domain.description' => 'What the journal does by itself when something happens or at a time you choose.',

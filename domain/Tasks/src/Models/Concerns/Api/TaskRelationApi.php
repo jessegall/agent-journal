@@ -12,7 +12,6 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait TaskRelationApi
 {
-    use TaskProjectApi;
     use TaskHolderApi;
     use TaskLogsApi;
     use TaskLogsInOrderApi;
