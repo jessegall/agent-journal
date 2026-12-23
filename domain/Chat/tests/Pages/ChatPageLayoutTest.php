@@ -158,8 +158,8 @@ final class ChatPageLayoutTest extends EngineTestCase
     {
         $page = OpenChatPage::open($this, $address);
 
-        // The first read settles what the visit did not bring.
-        $page->readsFor(fn (): mixed => $this->domain(InboxesApi::class)->send($this->chatId, 'Hello'));
+        // The first read settles what the visit did not bring, and the agent has the message, which ends its first start.
+        $page->readsFor($this->sendMessageAgentReads(...));
 
         [$requests, $bytes] = [$page->requests, $page->bytes];
         $read = $page->readsFor(fn (): mixed => $this->{$step}());
@@ -255,6 +255,16 @@ final class ChatPageLayoutTest extends EngineTestCase
         $this->runCommand($run, 'toolu-first');
 
         return [$chat->id, $run, $task->id, $process->id];
+    }
+
+    /**
+     * Sends a message to the chat, which its agent reads as it uses its next tool.
+     */
+    private function sendMessageAgentReads(): void
+    {
+        $this->domain(InboxesApi::class)->send($this->chatId, 'Hello');
+
+        $this->runCommand($this->run, 'toolu-reading');
     }
 
     private function runCommandHere(): void
