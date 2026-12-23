@@ -212,6 +212,21 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
         self::creating(self::giveDefaultName(...));
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * What one agent of the list is asked about, such as its account or the agent that started it, is read once for all
+     * of them.
+     *
+     * @param  array<array-key, self>  $models
+     * @return Collection<array-key, self>
+     */
+    #[Override]
+    public function newCollection(array $models = []): Collection
+    {
+        return parent::newCollection($models)->withRelationshipAutoloading();
+    }
+
     // ----------[ Constructors ]----------
 
     /**
