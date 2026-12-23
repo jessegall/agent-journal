@@ -12,6 +12,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -28,6 +29,8 @@ use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Profiles\Contracts\ProfileContract;
+use Domain\Profiles\Contracts\ProfilesApi;
 use Generator;
 use Spatie\LaravelData\Optional;
 
@@ -37,6 +40,7 @@ final readonly class StartChatHandler extends CommandHandler
     public function __construct(
         private AgentsApi $agents,
         private InboxesApi $inboxes,
+        private ProfilesApi $profiles,
         private ActorResolver $actors,
         private CurrentActor $current,
         private CommandBus $commands,
@@ -56,7 +60,8 @@ final readonly class StartChatHandler extends CommandHandler
     {
         $agent = $this->agents->findMany(AgentFilters::forActors($actor->actorId()))->sole();
         $user = $this->userOf($command->inboxId, $agent->accountId)->getOrThrow(ChatStartRefused::withoutUser());
-        $create = $this->createCommandOf($agent, self::accountFor($agent, $user), $data);
+        $profile = self::suppliedText($data->profile)->map($this->profiles->findOrFailById(...));
+        $create = $this->createCommandOf($agent, self::accountFor($agent, $user, $profile), $data, $profile);
 
         $conversation = $this->current->actingAs(
             $user->actorId(),
@@ -77,39 +82,65 @@ final readonly class StartChatHandler extends CommandHandler
     }
 
     /**
-     * The account the new agent runs on: that of the agent that starts the chat, or for one signed in on the user's own
-     * machine, which no container can use, the newest of the same provider that the journal holds for the user.
+     * The account the new agent runs on: that of the agent that starts the chat, or the newest the journal holds for the
+     * user when that one is signed in on the user's own machine, which no container can use, or is of another provider
+     * than the profile's.
+     *
+     * @param  AgentContract  $agent
+     * @param  Actor  $user
+     * @param  Option<ProfileContract>  $profile
+     * @return Account
      */
-    private static function accountFor(AgentContract $agent, Actor $user): Account
+    private static function accountFor(AgentContract $agent, Actor $user, Option $profile): Account
     {
         $account = Account::query()->findOrFail($agent->accountId);
+        $provider = $profile->map(static fn (ProfileContract $chosen): AccountProvider => $chosen->driver)
+            ->getOrElse($account->provider);
 
-        if (! $account->isLocal()) {
+        if (! $account->isLocal() && $provider->key() === $account->provider->key()) {
             return $account;
         }
 
-        return Account::query()->heldFor($account->provider)
+        return Account::query()->heldFor($provider)
             ->allowedFor($user->actorId())
             ->newestFirst()
             ->option()
-            ->getOrThrow(ChatStartRefused::withoutHeldAccount($account->provider->label()));
+            ->getOrThrow(ChatStartRefused::withoutHeldAccount($provider->label()));
     }
 
     /**
-     * The command that creates the chat, with the agent's own model and effort where none was chosen.
+     * The command that creates the chat, with the model and effort of the profile, or else of the agent that starts it,
+     * where none was chosen.
      *
      * @param  AgentContract  $agent
      * @param  Account  $account
      * @param  StartChatData  $data
+     * @param  Option<ProfileContract>  $profile
      * @return CreateChatCommand
      */
-    private function createCommandOf(AgentContract $agent, Account $account, StartChatData $data): CreateChatCommand
-    {
-        $model = is_string($data->model) ? $data->model : $agent->model->key();
-        $effort = is_string($data->effort) ? $data->effort : $agent->effort->key();
-        $chat = CreateChatData::new($data->title, $model, $effort);
+    private function createCommandOf(
+        AgentContract $agent,
+        Account $account,
+        StartChatData $data,
+        Option $profile,
+    ): CreateChatCommand {
+        $model = $profile->map(static fn (ProfileContract $chosen): string => $chosen->model)
+            ->getOrElse($agent->model->key());
+        $effort = $profile->map(static fn (ProfileContract $chosen): string => $chosen->effort)
+            ->getOrElse($agent->effort->key());
 
-        return new CreateChatCommand($account->id, $chat, self::suppliedText($data->project));
+        $chat = CreateChatData::new(
+            $data->title,
+            self::suppliedText($data->model)->getOrElse($model),
+            self::suppliedText($data->effort)->getOrElse($effort),
+        );
+
+        return new CreateChatCommand(
+            $account->id,
+            $chat,
+            self::suppliedText($data->project),
+            $profile->map(static fn (ProfileContract $chosen): string => $chosen->id),
+        );
     }
 
     /**
