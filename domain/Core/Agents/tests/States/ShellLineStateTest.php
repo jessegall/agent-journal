@@ -143,6 +143,20 @@ final class ShellLineStateTest extends EngineTestCase
         $this->assertTrue($reply->shellCommand->isEmpty());
     }
 
+    #[TestWith(['cd src && git status --short | head -5', true])]
+    #[TestWith(["for file in *.md; do\n  cat \$file\ndone", false])]
+    #[TestWith(['ls() { touch x; }; ls', false])]
+    #[TestWith(['cat notes.md > copy.md', false])]
+    #[TestWith(['frobnicate notes.md', false])]
+    public function test_the_answer_says_whether_the_whole_line_only_reads(string $command, bool $isReading): void
+    {
+        $actorId = $this->claudeAgentId();
+        $ofSubagent = ['agent_id' => 'a63b', 'permission_mode' => 'bypassPermissions'];
+
+        $this->assertSame($isReading, $this->shellRequestOf($actorId, 'toolu_1', $command)->isReadOnly);
+        $this->assertSame($isReading, $this->shellRequestOf($actorId, 'toolu_2', $command, $ofSubagent)->isReadOnly);
+    }
+
     public function test_the_wrapped_segments_are_kept_for_the_actor_in_line_order(): void
     {
         $actorId = $this->claudeAgentId();

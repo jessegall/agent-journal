@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace Tests\Drivers;
 
 use App\Engine\Options\Option;
+use App\Engine\Shell\Classifying\RuleBasedClassifier;
+use App\Engine\Shell\Parsing\Enums\ShellDialect;
+use App\Engine\Shell\Parsing\ShellLineReader;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
@@ -30,6 +34,12 @@ final class JournalHookScriptTest extends EngineTestCase
         if (getenv('STARTS') !== false && ! is_file(getenv('STARTS'))) {
             touch(getenv('STARTS'));
             http_response_code((int) getenv('START_STATUS'));
+
+            return;
+        }
+
+        if ($_SERVER['REQUEST_URI'] === '/file-changes') {
+            file_put_contents(getenv('CHANGES'), file_get_contents('php://input'));
 
             return;
         }
@@ -530,6 +540,90 @@ final class JournalHookScriptTest extends EngineTestCase
         $journal->stop();
 
         $this->assertSame('A message.', $result->output());
+    }
+
+    /**
+     * Shell lines, with the files they change in a repository that holds notes.md and move.sh.
+     *
+     * @return array<string, array{string, list<string>}>
+     */
+    public static function linesInARepository(): array
+    {
+        return [
+            'a reading line' => ['cat notes.md | grep one; git status --short', []],
+            'a redirect' => ['cat notes.md > copy.md', ['copy.md']],
+            'tee behind a reader' => ['cat notes.md | tee copy.md', ['copy.md']],
+            'sed in place' => ["sed -i.log 's/one/three/' notes.md", ['notes.md']],
+            'sed that writes' => ["sed -n 'w copy.md' notes.md", ['copy.md']],
+            'a script' => ['sh move.sh', ['copy.md', 'notes.md']],
+            'a subshell' => ['(ls; echo two >> notes.md)', ['notes.md']],
+            'a substitution' => ['echo "$(touch copy.md)"', ['copy.md']],
+        ];
+    }
+
+    /**
+     * The line goes through the whole way: the journal's answer, the hook before it, the line itself, the hook after it.
+     *
+     * @param  string  $line
+     * @param  list<string>  $changed
+     */
+    #[DataProvider('linesInARepository')]
+    public function test_only_a_line_proven_to_read_keeps_no_state_and_every_other_one_reports_its_files(string $line, array $changed): void
+    {
+        $project = "{$this->checkout}/project";
+
+        File::ensureDirectoryExists($project);
+        File::put("{$project}/notes.md", "one\n");
+        File::put("{$project}/move.sh", "mv notes.md copy.md\n");
+        File::put("{$project}/.gitignore", "*.log\n");
+        File::copy(base_path('domain/Terminals/resources/terminal/shell-changes.sh'), "{$this->checkout}/shell-changes.sh");
+        File::put("{$this->checkout}/router.php", self::ROUTER);
+        File::put("{$this->checkout}/payload", json_encode([
+            'tool_name' => 'Bash',
+            'tool_use_id' => 'toolu_1',
+            'cwd' => $project,
+            'tool_input' => ['command' => $line],
+        ], JSON_THROW_ON_ERROR));
+
+        posix_mkfifo("{$this->checkout}/changes", 0600);
+
+        $read = $this->app->make(ShellLineReader::class)->read($line, ShellDialect::Bash);
+        $isReading = $this->app->make(RuleBasedClassifier::class)->classify($read)->isReadOnly();
+        $journal = MockServer::start("{$this->checkout}/router.php", [
+            'REPLY' => json_encode(['exitCode' => 0, ...($isReading ? ['isReadOnly' => true] : [])], JSON_THROW_ON_ERROR),
+            'CHANGES' => "{$this->checkout}/changes",
+        ]);
+
+        File::put("{$this->checkout}/origin", $journal->address()."\n");
+
+        $in = Process::path($project)->env([
+            'HOOK' => base_path('app/Drivers/resources/journal-hook.sh'),
+            'PAYLOAD' => "{$this->checkout}/payload",
+            'JOURNAL_PROJECT_ROOT' => $project,
+            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
+            'JOURNAL_TOKEN' => 'token',
+            'JOURNAL_BUNDLE' => $this->checkout,
+            'JOURNAL_SERVER_FOLDER' => $this->checkout,
+        ]);
+
+        $commit = 'git init -q . && git add -A && git -c user.name=Test -c user.email=test@journal.test commit -qm first';
+
+        $in->run(['bash', '-c', $commit])->throw();
+        $in->run(['bash', '-c', 'sh "$HOOK" claude PreToolUse < "$PAYLOAD"'])->throw();
+
+        $keptStates = File::glob("{$this->checkout}/shell-changes/call-*");
+
+        $in->run(['bash', '-c', $line])->throw();
+        $in->run(['bash', '-c', 'sh "$HOOK" claude PostToolUse < "$PAYLOAD"'])->throw();
+
+        $reported = $changed === []
+            ? []
+            : json_decode((string) file_get_contents("{$this->checkout}/changes"), true, flags: JSON_THROW_ON_ERROR)['changes'];
+
+        $journal->stop();
+
+        $this->assertSame($changed, array_column($reported, 'path'));
+        $this->assertCount($changed === [] ? 0 : 1, $keptStates);
     }
 
     /**

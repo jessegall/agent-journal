@@ -66,7 +66,7 @@ main() {
     [ "$status" != 401 ] || failure=$(choose_failure_code "$hook_type")
     verify_status "$status" "$failure"
     code=$(read_exit_code "$folder/reply") || fail "the journal's reply was unreadable" "$failure"
-    [ "$code" != 0 ] || follow_shell_changes "$hook_type" "$folder/payload"
+    [ "$code" != 0 ] || follow_shell_changes "$hook_type" "$folder/payload" "$folder/reply"
     play_reply "$folder/reply" "$code"
 }
 
@@ -343,15 +343,19 @@ start_file_scan() {
     nohup "$scanner" "$working_folder" "$cutoff" "$call" > /dev/null 2>&1 &
 }
 
-# In a terminal nothing scans the folder of the user's own machine: its state is kept before a shell command that may run,
-# and compared once it finished, detached so the hook never waits for that.
+# In a terminal nothing scans the user's own folder: its state is kept before a shell command that may run, and compared once
+# it finished, detached so the hook never waits. Nothing is kept for a command the journal's reply names as one that only reads.
+#   follow_shell_changes <moment> <payload file> <reply file>
 follow_shell_changes() {
     local finder call
     finder=${JOURNAL_BUNDLE:-}/shell-changes.sh
     [ -n "${JOURNAL_BUNDLE:-}" ] && [ -n "${JOURNAL_SERVER_FOLDER:-}" ] && [ -f "$finder" ] || return 0
     jq -e '.tool_name == "Bash"' "$2" > /dev/null 2>&1 || return 0
     case "$1" in
-        PreToolUse) sh "$finder" before "$2" > /dev/null 2>&1 || : ;;
+        PreToolUse)
+            ! jq -e '.isReadOnly == true' "$3" > /dev/null 2>&1 || return 0
+            sh "$finder" before "$2" > /dev/null 2>&1 || :
+            ;;
         PostToolUse)
             call=$(jq -r '.tool_use_id // empty' "$2") || return 0
             # In the background goes the command alone: a whole line there would keep the hook's output open until it ends,

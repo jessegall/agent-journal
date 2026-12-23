@@ -20,6 +20,7 @@ final readonly class HookResponse
      * @param  Option<string>  $shellCommand  the line the requested shell tool runs in place of the one asked for
      * @param  Option<string>  $context  the lines the driver reads with the answer; none when there are none
      * @param  bool  $isRepeated  whether the call got this answer before, and is only sent again
+     * @param  bool  $isReadOnly  whether the requested shell line is proven to leave every file as it is
      */
     public function __construct(
         public HookDecision $decision,
@@ -27,6 +28,7 @@ final readonly class HookResponse
         public Option $shellCommand = new None(),
         public Option $context = new None(),
         public bool $isRepeated = false,
+        public bool $isReadOnly = false,
     ) {}
 
     /**
