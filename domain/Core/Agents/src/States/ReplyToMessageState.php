@@ -239,7 +239,7 @@ final class ReplyToMessageState extends ActorState implements ReplyOwingState, T
             return;
         }
 
-        if ($usesLeft <= self::USES_LEFT_TOLD) {
+        if ($usesLeft <= self::USES_LEFT_TOLD && $this->tellsNewCount()) {
             yield new ContextLine(__('agents.prompts.reply_uses_left', $values));
         }
     }

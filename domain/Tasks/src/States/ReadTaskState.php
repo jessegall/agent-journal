@@ -63,7 +63,7 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
     {
         if ($incoming instanceof self) {
             $this->taskId = $incoming->taskId;
-            $this->toolUses = 0;
+            $this->restartToolUses();
         }
     }
 
@@ -98,7 +98,7 @@ final class ReadTaskState extends ActorState implements ToolUseCounter
     {
         $usesLeft = max(0, $this->limit() - $this->toolUses);
 
-        if ($this->isCounting() && $usesLeft <= self::REMINDER_USES) {
+        if ($this->isCounting() && $usesLeft <= self::REMINDER_USES && $this->tellsNewCount()) {
             yield new ContextLine(__('tasks.prompts.read_uses_left', [
                 'task' => $this->taskId,
                 'left' => $usesLeft,

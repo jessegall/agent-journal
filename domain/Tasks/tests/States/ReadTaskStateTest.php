@@ -68,6 +68,25 @@ final class ReadTaskStateTest extends EngineTestCase
         );
     }
 
+    public function test_tools_that_end_side_by_side_tell_each_count_once(): void
+    {
+        $agent = $this->agentActor();
+        $next = $this->nextTaskOf($agent);
+
+        foreach (range(1, 5) as $use) {
+            $this->requestWrite($agent);
+        }
+
+        $lines = array_map(fn (int $use): string => $this->finishTool($agent), range(1, 3));
+
+        $this->assertStringContainsString(
+            __('tasks.prompts.read_uses_left', ['task' => $next->id, 'left' => 0]),
+            $lines[0],
+        );
+        $this->assertStringNotContainsString($next->id, $lines[1]);
+        $this->assertStringNotContainsString($next->id, $lines[2]);
+    }
+
     public function test_the_setting_changes_the_uses_and_a_task_set_aside_holds_nothing(): void
     {
         $this->actor();
