@@ -3,6 +3,7 @@ import Secrets from './Secrets'
 import Notifications from './Notifications'
 import Projects from './Projects'
 import Integrations from './Integrations'
+import Automation from './Automation'
 import Instructions from './Instructions'
 import Profiles from './Profiles'
 import Scripts from './Scripts'
@@ -16,6 +17,7 @@ const Domain = {
     Notifications: Object.assign(Notifications, Notifications),
     Projects: Object.assign(Projects, Projects),
     Integrations: Object.assign(Integrations, Integrations),
+    Automation: Object.assign(Automation, Automation),
     Instructions: Object.assign(Instructions, Instructions),
     Profiles: Object.assign(Profiles, Profiles),
     Scripts: Object.assign(Scripts, Scripts),
