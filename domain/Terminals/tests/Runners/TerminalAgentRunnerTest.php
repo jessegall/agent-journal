@@ -384,6 +384,8 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->assertStringContainsString($notice, $published);
         $this->assertStringNotContainsString($notice, $again);
 
+        $this->readOverviewAs($agent);
+
         $versionReads = $this->queriesOn(
             'agent_publications',
             fn (): HookResponse => $this->dispatch(new ListenHookCommand($run->actorId, $toolCall)),
