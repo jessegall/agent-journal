@@ -47,11 +47,12 @@ final readonly class FolderFilesRequester
         private JournalFilesystem $files,
         private UrlGenerator $urls,
         private FolderRequestLock $requests,
+        private FolderCopySupervisor $copies,
     ) {}
 
     /**
-     * Requests the files of the queued run, unless a request is open, and keeps on the run what it waits for; whether
-     * it goes on waiting. A run whose plugin was switched off or given other access meanwhile ends as failed, as does
+     * Requests the files of the queued run, unless the folder is still copied, and keeps on the run what it waits for;
+     * whether it goes on waiting. A run whose plugin was switched off or given other access meanwhile ends as failed, as does
      * one whose project is linked to no folder any more.
      */
     public function request(PluginCheckRun $run): bool
@@ -66,23 +67,28 @@ final readonly class FolderFilesRequester
             return ! $run->failQueued(SnapshotResult::Unavailable->value);
         }
 
-        $this->requestUnlessPending($run, $folder->get());
+        $run->waitFor($this->requestUnlessPending($run, $folder->get()));
 
         return true;
     }
 
     /**
-     * Requests the files from a machine, unless a request is open, and keeps on the run what it waits for.
+     * Requests the files from a machine, unless one still copies the folder for this run or another; what the
+     * run waits for from then on.
      */
-    private function requestUnlessPending(PluginCheckRun $run, string $folder): void
+    private function requestUnlessPending(PluginCheckRun $run, string $folder): WaitReason
     {
         $processId = strtolower((string) Str::ulid());
 
-        if ($this->requests->open($run->id, $processId)) {
-            $reason = $this->isRequested($run, $folder, $processId) ? WaitReason::Files : WaitReason::Machine;
-
-            $run->waitFor($reason);
+        if (! $this->copies->isFree($run->project_id) || ! $this->requests->open($run, $processId)) {
+            return WaitReason::Files;
         }
+
+        if ($this->isRequested($run, $folder, $processId)) {
+            return WaitReason::Files;
+        }
+
+        return WaitReason::Machine;
     }
 
     /**
@@ -98,7 +104,7 @@ final readonly class FolderFilesRequester
             return true;
         }
 
-        $this->requests->close($run->id);
+        $this->requests->close($run->project_id, $processId);
 
         return false;
     }
