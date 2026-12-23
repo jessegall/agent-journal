@@ -230,19 +230,18 @@ final class HookProtocolTest extends EngineTestCase
     public function test_a_command_that_failed_is_a_finished_one_and_is_answered_under_its_own_event(): void
     {
         $hooks = new HookProtocol();
-        $error = "Exit code 1\ncat: missing.txt: No such file or directory";
-
-        $call = $hooks->callOf([
+        $payload = [
             'hook_event_name' => 'PostToolUseFailure',
             'tool_name' => 'Bash',
             'tool_use_id' => 'toolu_1',
             'tool_input' => ['command' => 'cat missing.txt'],
-            'error' => $error,
-        ], None::create());
+            'error' => "Exit code 1\ncat: missing.txt: No such file or directory",
+        ];
+        $call = $hooks->callOf($payload, None::create());
 
         $this->assertTrue($call->isOf(HookType::ToolFinished));
         $this->assertTrue($call->isFailedTool);
-        $this->assertSame($error, $call->shellCall->get()->output->get());
+        $this->assertSame($payload['error'], $call->shellCall->get()->output->get());
 
         $reply = $hooks->replyOf(
             $call,
@@ -570,7 +569,9 @@ final class HookProtocolTest extends EngineTestCase
 
         $prompts = array_column($recording->hooks('UserPromptSubmit'), 'prompt');
 
-        $this->assertSame(['The work.', '<task-notification>', '<task-notification>'], $prompts);
+        $this->assertCount(3, $prompts);
+        $this->assertFalse(HookProtocol::isDriverFeedback($prompts[0]));
+        $this->assertSame(['<task-notification>', '<task-notification>'], array_slice($prompts, 1));
         $this->assertTrue(HookProtocol::isDriverFeedback($prompts[1]));
     }
 

@@ -144,13 +144,15 @@ final class DriverRunHookCall extends ChildModel implements Prunable
 
         $call = $observed->call;
 
-        $hookCall->raise(new HookCalled(
+        $toolType = $call->toolName->map(static fn (): ToolType => $hookCall->tool_type);
+
+        $event = new HookCalled(
             $run->id,
             $run->actor_id,
             $run->subject,
             $call->event,
             toolName: $call->toolName,
-            toolType: $call->toolName->map(static fn (): ToolType => $hookCall->tool_type),
+            toolType: $toolType,
             shell: $call->shellCall,
             detail: $observed->keptDetail(),
             toolUseId: $call->toolUseId(),
@@ -172,7 +174,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             backgroundEnds: $call->backgroundEnds,
             stoppedBackgroundId: $call->stoppedBackgroundId,
             changesWhatShows: self::changesWhatShows($call),
-        ));
+        );
+
+        $hookCall->raise($event);
 
         return $hookCall;
     }
@@ -259,17 +263,6 @@ final class DriverRunHookCall extends ChildModel implements Prunable
         $target = $this->payload['tool_input']['to'] ?? null;
 
         return is_string($target) && Option::fromValue($target)->isDefined() && str_contains($subject, Str::after($target, ':'));
-    }
-
-    /**
-     * Whether the agent itself may run what it requested: the states let it through, and no subagent requested it.
-     *
-     * @param  HookCall  $call
-     * @return bool
-     */
-    private function isAllowedToRun(HookCall $call): bool
-    {
-        return $this->isAllowedRequest() && ! $call->isSubagentTool();
     }
 
     // ----------[ Getters ]----------
@@ -401,6 +394,14 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             || $call->isSubagentTool()
             || $call->isSubagentRequest()
             || $call->isMovedToBackground;
+    }
+
+    /**
+     * Whether the agent itself may run what it requested: the states let it through, and no subagent requested it.
+     */
+    private function isAllowedToRun(HookCall $call): bool
+    {
+        return $this->isAllowedRequest() && ! $call->isSubagentTool();
     }
 
     // ----------[ Scopes ]----------

@@ -29,14 +29,14 @@ final class HookProtocolTest extends EngineTestCase
             'hook_event_name' => 'UserPromptSubmit',
             'prompt' => '<task-notification><tool-use-id>abc</tool-use-id><summary>Done</summary></task-notification>',
         ]);
-        $answer = $hooks->callOf([
+        $response = $hooks->callOf([
             'hook_event_name' => 'PostToolUse',
             'tool_name' => 'Bash',
             'tool_response' => 'Command running in background with ID: abc.',
         ]);
 
         $this->assertSame([], $notice->backgroundEnds);
-        $this->assertFalse($answer->isMovedToBackground);
+        $this->assertFalse($response->isMovedToBackground);
     }
 
     public function test_a_resumed_session_is_read_as_a_resume_and_every_other_start_as_a_start(): void

@@ -68,6 +68,9 @@ final readonly class AccountProviderRegistry extends KeyedClassRegistry implemen
         return $names;
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function homeCacheFolders(): array
     {

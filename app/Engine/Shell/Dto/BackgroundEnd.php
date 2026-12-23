@@ -18,10 +18,28 @@ final readonly class BackgroundEnd
      * @param  bool  $isStopped  whether the driver stopped it, so programs it started may still run
      * @param  Option<int>  $exitCode  none when the notice names no code
      */
-    public function __construct(
+    private function __construct(
         public string $driverCallId,
         public string $summary,
         public bool $isStopped,
         public Option $exitCode = new None(),
     ) {}
+
+    /**
+     * The end reported for a background shell command.
+     *
+     * @param  string  $driverCallId
+     * @param  string  $summary
+     * @param  bool  $isStopped
+     * @param  Option<int>  $exitCode
+     * @return self
+     */
+    public static function ofCommand(
+        string $driverCallId,
+        string $summary,
+        bool $isStopped,
+        Option $exitCode = new None(),
+    ): self {
+        return new self($driverCallId, $summary, $isStopped, $exitCode);
+    }
 }

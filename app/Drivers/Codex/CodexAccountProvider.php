@@ -123,6 +123,9 @@ final readonly class CodexAccountProvider extends AccountProvider
         return resource_path('terminal-drivers/codex');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function homeCacheFolders(): array
     {

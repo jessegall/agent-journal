@@ -81,11 +81,7 @@ final class ShellLineState extends ActorState
     {
         foreach ($call->shellCall as $shell) {
             $line = $this->reader->read($shell->command, ShellDialect::Bash);
-            $classification = $this->classifier->classify($line);
-
-            $refusal = $call->isSubagentTool()
-                ? ShellLineRefusal::processReasonFor($classification)
-                : ShellLineRefusal::reasonFor($line, $classification);
+            $refusal = $this->refusalOf($call, $line);
 
             foreach ($refusal as $reason) {
                 yield StateResponse::deny($reason);
@@ -134,6 +130,24 @@ final class ShellLineState extends ActorState
     // ----------[ Internals ]----------
 
     /**
+     * Why a shell line must be refused, if it cannot be run as requested.
+     *
+     * @param  HookCall  $call
+     * @param  ShellLine  $line
+     * @return Option<string>
+     */
+    private function refusalOf(HookCall $call, ShellLine $line): Option
+    {
+        $classification = $this->classifier->classify($line);
+
+        if ($call->isSubagentTool()) {
+            return ShellLineRefusal::processReasonFor($classification);
+        }
+
+        return ShellLineRefusal::reasonFor($line, $classification);
+    }
+
+    /**
      * What the shell lines of a local subagent may reach, and those of a native child its driver started; none for any
      * other agent.
      *
@@ -160,7 +174,7 @@ final class ShellLineState extends ActorState
         $startFolder = $this->startFolder();
         $caches = $this->providers->homeCacheFolders();
 
-        return FolderReach::from($folder, $startFolder, $caches);
+        return FolderReach::from($folder, $caches, $startFolder);
     }
 
     /**

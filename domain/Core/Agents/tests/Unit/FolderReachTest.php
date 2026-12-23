@@ -85,7 +85,7 @@ final class FolderReachTest extends EngineTestCase
         string|null $startFolder,
         string $folder,
     ): void {
-        $reach = FolderReach::from($currentFolder, Option::fromValue($startFolder));
+        $reach = FolderReach::from($currentFolder, startFolder: Option::fromValue($startFolder));
         $back = $this->app->make(ShellLineReader::class)->read("cd {$folder}", ShellDialect::Bash);
 
         $this->assertSame($folder, $reach->folder);
@@ -94,7 +94,7 @@ final class FolderReachTest extends EngineTestCase
 
     public function test_a_way_up_is_read_from_where_the_shell_stands(): void
     {
-        $reach = FolderReach::from(self::FOLDER.'/domain/Plugins', Option::fromValue(null));
+        $reach = FolderReach::from(self::FOLDER.'/domain/Plugins');
         $read = fn (string $command): array => $reach->outsideOf(
             $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash),
         );

@@ -16,6 +16,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Enums\HookType;
 use Illuminate\Support\Arr;
+use LogicException;
 use Override;
 
 /**
@@ -132,12 +133,20 @@ final readonly class HookProtocol extends JsonHookProtocol
         'SendMessage' => 'summary',
     ];
 
+    /**
+     * The call with Claude's reports of background commands.
+     */
     #[Override]
     public function callOf(array $payload, Option $projectFolder = new None()): HookCall
     {
         $call = parent::callOf($payload, $projectFolder);
         $prompt = $call->promptText();
-        $ends = is_string($prompt) ? BackgroundNotice::endsIn($prompt) : [];
+        $ends = [];
+
+        if (is_string($prompt)) {
+            $ends = BackgroundNotice::endsIn($prompt);
+        }
+
         $isMoved = $this->isMovedToBackground($call);
         $stoppedId = $this->stoppedBackgroundId($call);
 
@@ -149,11 +158,12 @@ final readonly class HookProtocol extends JsonHookProtocol
      */
     private function isMovedToBackground(HookCall $call): bool
     {
-        $response = $call->payload['tool_response'] ?? null;
-        $taskId = is_array($response) ? ($response['backgroundTaskId'] ?? null) : null;
-        $answer = $call->responseText()->getOrElse('');
+        $commandId = Option::fromArraysValue($call->payload, 'tool_response')
+            ->filter(is_array(...))
+            ->flatMap(Option::fromArraysValue(?, 'backgroundTaskId'))
+            ->filter(is_string(...));
 
-        return (is_string($taskId) && $taskId !== '') || BackgroundedAnswer::isIn($answer);
+        return $commandId->isDefined() || $call->responseText()->filter(BackgroundedResponse::isIn(...))->isDefined();
     }
 
     /**
@@ -165,8 +175,9 @@ final readonly class HookProtocol extends JsonHookProtocol
     private function stoppedBackgroundId(HookCall $call): Option
     {
         $isStopTool = $call->toolName->filter(in_array(?, self::STOP_TOOLS, true))->isDefined();
+        $hasFinished = ! $call->isFailedTool && $call->isOf(HookType::ToolFinished);
 
-        if (! $isStopTool || $call->isFailedTool || ! $call->isOf(HookType::ToolFinished)) {
+        if (! $isStopTool || ! $hasFinished) {
             return new None();
         }
 
@@ -177,6 +188,9 @@ final readonly class HookProtocol extends JsonHookProtocol
             ->filter(static fn (mixed $id): bool => is_string($id) && ctype_alnum($id));
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function runsRewrittenShellLines(): bool
     {
@@ -206,7 +220,10 @@ final readonly class HookProtocol extends JsonHookProtocol
             default => [],
         };
 
-        return array_values(array_map(trim(...), array_filter($prompts, is_string(...))));
+        $texts = array_filter($prompts, is_string(...));
+        $trimmed = array_map(trim(...), $texts);
+
+        return array_values($trimmed);
     }
 
     /**
@@ -288,12 +305,17 @@ final readonly class HookProtocol extends JsonHookProtocol
         foreach ($response->context as $context) {
             $isToolHook = $call->isOf(HookType::ToolRequested) || $call->isOf(HookType::ToolFinished);
 
-            $output = $isToolHook ? json_decode($reply['stdout'], true, flags: JSON_THROW_ON_ERROR) : [
-                'hookSpecificOutput' => [
-                    'hookEventName' => $call->event,
-                    'additionalContext' => $context,
-                ],
-            ];
+            if ($isToolHook) {
+                $printed = $reply['stdout'] ?? throw new LogicException('A tool hook with context must have output.');
+                $output = json_decode($printed, true, flags: JSON_THROW_ON_ERROR);
+            } else {
+                $output = [
+                    'hookSpecificOutput' => [
+                        'hookEventName' => $call->event,
+                        'additionalContext' => $context,
+                    ],
+                ];
+            }
 
             $reply['stdout'] = json_encode([
                 ...$output,

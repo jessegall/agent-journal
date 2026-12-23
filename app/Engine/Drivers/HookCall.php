@@ -123,37 +123,20 @@ final readonly class HookCall
     private const string TOOL_RESPONSE = 'tool_response';
 
     /**
-     * The id the journal gave the call where it came in; none for a call that did not come through a hook request.
-     *
-     * @var Option<string>
-     */
-    public Option $hookId;
-
-    /**
-     * The driver run the call came from; none for a call that did not come through a hook request.
-     *
-     * @var Option<string>
-     */
-    public Option $runId;
-
-    /**
-     * Whether the run the call came from is that of the subagent the call is about, so the states that hear it are its
-     * own.
-     */
-    public bool $isOfOwnRun;
-
-    /**
      * @param  string  $event
      * @param  array<string, mixed>  $payload
      * @param  ToolType  $toolType
      * @param  list<string>  $targetFiles  the files the call changes, from the root of the project; one outside it whole
      * @param  bool  $isFailedTool  whether the call reports a tool that failed
+     * @param  bool  $isMovedToBackground  whether the driver moved the shell command to the background
+     * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background commands the driver reported
+     * @param  bool  $isOfOwnRun  whether the run belongs to the subagent the call is about
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ShellCall>  $shellCall
      * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
-     * @param  bool  $isMovedToBackground  whether the driver moved the shell command to the background
-     * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background commands the driver reported
      * @param  Option<string>  $stoppedBackgroundId  the driver's id of the background command just stopped
+     * @param  Option<string>  $hookId  the journal's id for the hook request, if it has one
+     * @param  Option<string>  $runId  the driver run the call came from, if known
      */
     public function __construct(
         public string $event,
@@ -161,17 +144,16 @@ final readonly class HookCall
         public ToolType $toolType,
         public array $targetFiles = [],
         public bool $isFailedTool = false,
+        public bool $isMovedToBackground = false,
+        public array $backgroundEnds = [],
+        public bool $isOfOwnRun = false,
         public Option $toolName = new None(),
         public Option $shellCall = new None(),
         public Option $toolSummary = new None(),
-        public bool $isMovedToBackground = false,
-        public array $backgroundEnds = [],
         public Option $stoppedBackgroundId = new None(),
-    ) {
-        $this->hookId = None::create();
-        $this->runId = None::create();
-        $this->isOfOwnRun = false;
-    }
+        public Option $hookId = new None(),
+        public Option $runId = new None(),
+    ) {}
 
     /**
      * A call of the hook type about no tool, the way a driver sends a session start.
@@ -197,7 +179,10 @@ final readonly class HookCall
      */
     public function fromRun(string $runId, bool $isOfOwnRun = false): self
     {
-        return clone ($this, ['runId' => new Some($runId), 'isOfOwnRun' => $isOfOwnRun]);
+        return clone ($this, [
+            'runId' => new Some($runId),
+            'isOfOwnRun' => $isOfOwnRun,
+        ]);
     }
 
     /**
@@ -211,7 +196,7 @@ final readonly class HookCall
     public function withBackgroundWork(
         bool $isMovedToBackground,
         array $backgroundEnds,
-        Option $stoppedBackgroundId,
+        Option $stoppedBackgroundId = new None(),
     ): self {
         return clone ($this, [
             'isMovedToBackground' => $isMovedToBackground,
@@ -221,8 +206,7 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the call is about a tool of another agent than the one whose states hear it: a subagent without a run of
-     * its own.
+     * Whether a subagent without a run of its own used the tool.
      */
     public function isToolOfAnother(): bool
     {

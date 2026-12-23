@@ -133,6 +133,9 @@ final readonly class ClaudeAccountProvider extends AccountProvider
         return resource_path('terminal-drivers/claude');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function homeCacheFolders(): array
     {

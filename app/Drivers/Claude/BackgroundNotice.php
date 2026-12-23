@@ -8,12 +8,12 @@ use App\Engine\Options\Option;
 use App\Engine\Shell\Dto\BackgroundEnd;
 
 /**
- * The ends of background commands that Claude reports in task notifications.
+ * The ends of background commands that Claude reports in its prompts.
  */
 final readonly class BackgroundNotice
 {
     /**
-     * The fields in a task notification that describe the end of a command.
+     * The fields in a notice that describe the end of a background command.
      */
     private const string NOTICE = '~<task-notification>.*?<tool-use-id>(?<call>[^<]+)</tool-use-id>.*?'
         .'(?:<status>(?<status>[^<]*)</status>.*?)?<summary>(?<summary>[^<]*)</summary>.*?</task-notification>~s';
@@ -51,8 +51,8 @@ final readonly class BackgroundNotice
         preg_match('~exit code (-?\d+)~', $summary, $code);
 
         $exitCode = Option::fromValue($code[1] ?? null)->map(intval(...));
-        $callId = trim($notice['call']);
+        $driverCallId = trim($notice['call']);
 
-        return new BackgroundEnd($callId, $summary, $isStopped, $exitCode);
+        return BackgroundEnd::ofCommand($driverCallId, $summary, $isStopped, $exitCode);
     }
 }
