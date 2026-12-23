@@ -42,7 +42,7 @@ describe("ChatCardBars", () => {
         });
         const [away, here] = shown.findAll("[data-card-place]");
 
-        expect([away.text(), here.get("[data-record-card-name]").text()]).toEqual(["", "Process b"]);
+        expect([away.text(), here.get("[data-record-card-line-title]").text()]).toEqual(["", "Process b"]);
         expect(away.classes().filter((name) => name.includes("min-h"))).toEqual(
             here.classes().filter((name) => name.includes("min-h")),
         );
@@ -56,7 +56,7 @@ describe("ChatCardBars", () => {
             },
         });
 
-        expect(shown.findAll("[data-record-card-name]").map((name) => name.text())).toEqual(["Process b"]);
+        expect(shown.findAll("[data-record-card-line-title]").map((name) => name.text())).toEqual(["Process b"]);
 
         await shown.get("[data-done-cards-toggle]").trigger("click");
 

@@ -13,9 +13,9 @@ import type { StateTone } from "@generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
 
 /**
- * A record's card that folds to one line: its icon with its state, its kind, its title, which opens the record or, in
- * the chat itself, folds the card, one value and what can be done at once. Open, its body stands under it. A changed
- * state colours the card once; its parent draws the frame. In a window it fills the height it is given.
+ * A record's card that folds to one line: its icon with its state, its kind, its title, which opens the record, one
+ * value and what can be done at once. Open, its body stands under it. A changed state colours the card once; its
+ * parent draws the frame. In a window it fills the height it is given.
  */
 
 // ----------[ Setup ]----------
@@ -117,11 +117,7 @@ function wash(): void {
                     class="pointer-events-none flex min-w-0 flex-1 text-body"
                     :class="isDone ? 'text-text-2' : 'font-medium text-text'"
                 >
-                    <span v-if="card.standsInChat" class="truncate" data-record-card-name>
-                        {{ shown(card.title) }}
-                    </span>
                     <Link
-                        v-else
                         :href="card.href"
                         class="pointer-events-auto relative min-w-0 truncate rounded-field hover:underline focus-visible:outline-2 focus-visible:outline-focus"
                         :title="shown(card.title)"

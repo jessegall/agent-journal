@@ -190,6 +190,14 @@ class RecordReaderData extends JournalData implements Contextual
     }
 
     /**
+     * The reader with the menu of its record, which is read when it opens.
+     */
+    public function withMenuReference(MenuReferenceData $reference): static
+    {
+        return clone ($this, ['contextMenu' => new Some($reference)]);
+    }
+
+    /**
      * The reader with a line under its title.
      */
     public function withSubtitle(string $subtitle): static

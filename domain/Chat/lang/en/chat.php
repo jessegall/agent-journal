@@ -543,6 +543,7 @@ return [
     'pages.file_edits.empty_notice.title' => 'No file edits yet',
     'pages.file_edits.label' => 'File edits',
     'pages.new.title' => 'New chat',
+    'pages.process.no_longer_kept' => 'Output no longer kept',
     'pages.subagents.did.failed' => 'Failed',
     'pages.subagents.did.named' => ':label: :detail',
     'pages.subagents.did.read' => '{1} Read :name|[2,*] Read :count files',
