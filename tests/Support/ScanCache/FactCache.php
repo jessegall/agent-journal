@@ -145,8 +145,11 @@ final class FactCache
         }
 
         if (! self::isShared()) {
+            // Field by field: a copy of the hash for each file would take longer with every file kept.
             foreach ($values as $hash => $fields) {
-                self::$memory[$hash] = [...self::$memory[$hash] ?? [], ...$fields];
+                foreach ($fields as $path => $field) {
+                    self::$memory[$hash][$path] = $field;
+                }
             }
 
             return;

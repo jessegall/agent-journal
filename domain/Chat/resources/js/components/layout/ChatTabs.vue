@@ -24,7 +24,6 @@ const emit = defineEmits<{
 }>();
 
 const NUMBER_WIDTH = 52;
-const END_WIDTH = 34;
 const UNKNOWN_TAB_WIDTH = 150;
 const TAB_GAP = 2;
 
@@ -63,7 +62,7 @@ onBeforeUnmount(() => observer.disconnect());
 // ----------[ Methods ]----------
 
 function measureBand(): void {
-    bandWidth.value = Math.max(0, (band.value?.clientWidth ?? 0) - END_WIDTH);
+    bandWidth.value = band.value?.clientWidth ?? 0;
 }
 
 function remember(): void {
@@ -153,6 +152,5 @@ function openSwitcherFromKey(event: KeyboardEvent): void {
                 <HiddenTabsButton :tabs="hiddenTabs" @open="emit('openSwitcher', $event)" />
             </template>
         </Tabs>
-        <slot name="end" />
     </div>
 </template>

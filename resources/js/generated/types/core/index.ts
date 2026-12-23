@@ -375,6 +375,7 @@ type: string,
 export type CreateBackgroundProcessData = {
 readonly name: string,
 readonly command: string,
+readonly type: ProcessType,
 };
 export type CreateDomainSwitchData = {
 readonly domain: string,
@@ -1682,8 +1683,10 @@ readonly exitCode: number | null,
 readonly workingFolder: string | null,
 readonly driver: string,
 readonly startedAt: string | null,
+readonly type: ProcessType,
 };
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
+export type ProcessType = 'test' | 'build' | 'command';
 export type ProgramRuleSet = {
 readonly spellings: string[],
 readonly rules: ClassificationRule[],
