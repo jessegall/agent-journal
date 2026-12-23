@@ -55,7 +55,9 @@ final class PlaceChatCardControllerTest extends EngineTestCase
     {
         $this->actor();
 
-        $this->post('/chat-cards/subagents/place', ['place' => 'ceiling'])->assertSessionHasErrors('place');
+        $this->withExceptionHandling()
+            ->post('/chat-cards/subagents/place', ['place' => 'ceiling'])
+            ->assertSessionHasErrors('place');
 
         $this->assertDatabaseEmpty('chat_card_placements');
     }
