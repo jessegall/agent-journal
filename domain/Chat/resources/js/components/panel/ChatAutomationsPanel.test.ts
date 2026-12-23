@@ -2,6 +2,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { reactive } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
+import Select from "@components/form/Select.vue";
 import type { ChatAutomationData, ChatAutomationsData, ChatAutomationTriggerData, ChatPanelData } from "@generated/types/chat";
 
 const choose = vi.fn();
@@ -80,6 +81,13 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
         updateHref: "/actions/UpdateAutomationCommand/a1",
         switch: SWITCH as never,
         delete: { label: "Delete", isDangerous: true, icon: null, disabledReason: null } as never,
+        restricted: false,
+        hasReview: false,
+        source: null,
+        destination: null,
+        approve: null,
+        decline: null,
+        recipient: null,
         ...values,
     };
 }
@@ -95,6 +103,8 @@ function draw(items: ChatAutomationData[], canChange = true) {
         canChange,
         place: "inbox:c1",
         createHref: "/actions/CreateAutomationCommand",
+        destinations: [{ value: "c2", label: "Release team" }],
+        sources: [{ value: "c2", label: "Release team" }],
     };
 
     return mount(ChatAutomationsPanel, { props: { panel: PANEL, automations } });
@@ -267,4 +277,45 @@ it("shows who may only read the chat no way to change anything", () => {
 
     expect(shown.find("[data-automation-switch]").exists()).toBe(false);
     expect(shown.find("[data-automation-new]").exists()).toBe(false);
+});
+
+it("shows the destination and posts a decision from the pending row", async () => {
+    const approve = { label: "Approve", href: "/approve" } as NonNullable<ChatAutomationData["approve"]>;
+    const decline = { label: "Decline", href: "/decline" } as NonNullable<ChatAutomationData["decline"]>;
+    const shown = draw([automationOf({
+        isOn: false,
+        status: "Needs you",
+        nextAt: null,
+        hasReview: true,
+        destination: { value: "c2", label: "Release team" },
+        approve,
+        decline,
+    })]);
+
+    expect(shown.find("[data-automation-switch]").exists()).toBe(false);
+    await shown.get("[aria-expanded]").trigger("click");
+    const details = shown.get("[data-automation-details]");
+    expect(details.text()).toContain("Release team");
+    expect(details.text()).toContain("What is missing?");
+    expect(details.find("[data-automation-decline]").exists()).toBe(true);
+    await details.get("[data-automation-approve]").trigger("click");
+    expect(choose).toHaveBeenCalledWith(approve);
+});
+
+it("sends a different destination chosen in the message form", async () => {
+    const shown = draw([]);
+
+    await shown.get("[data-automation-new]").trigger("click");
+    await shown.get("input[data-automation-time]").setValue("2027-02-01T10:30");
+    await shown.get("[data-automation-name] input").setValue("Release watch");
+    await shown.get("[data-automation-text] textarea").setValue("Ready");
+    const to = shown.findAllComponents(Select).find((field) => field.find("[data-automation-to]").exists());
+    expect(to).toBeDefined();
+    to?.vm.$emit("update:modelValue", "c2");
+    await shown.get("form").trigger("submit");
+
+    expect(post).toHaveBeenCalledWith(
+        "/actions/CreateAutomationCommand",
+        expect.objectContaining({ action: { key: "chat.send_message", input: { text: "Ready", to: "c2" } } }),
+    );
 });
