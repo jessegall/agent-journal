@@ -39,10 +39,19 @@ final readonly class CloneRepositoryDialog extends FormDialog
         $title = __('projects.actions.clone');
         $branch = $this->branchFieldOf($project, $address);
         $submit = __('projects.clone_repository_dialog.submit');
-        $notice = __('projects.clone_repository_dialog.cloning');
-        $cloning = ReaderActionAddress::of(CloneProjectRepositoryCommand::class, $project->id, ['notice' => $notice]);
+        $cloning = self::cloningOf($project);
 
         return CreationFormData::of($dialog, $title, [$branch], $submit, $cloning);
+    }
+
+    /**
+     * The address the form is sent to, with what the page says once the clone goes on.
+     */
+    private static function cloningOf(Project $project): string
+    {
+        return ReaderActionAddress::of(CloneProjectRepositoryCommand::class, $project->id, [
+            'notice' => __('projects.clone_repository_dialog.cloning'),
+        ]);
     }
 
     /**
