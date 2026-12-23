@@ -30,6 +30,7 @@ use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\ChooseProjectCheckout\ChooseProjectCheckoutCommand;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\CleanProjectLeftover\CleanProjectLeftoverCommand;
+use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Commands\CopyProjectStorage\CopyProjectStorageCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
@@ -170,6 +171,7 @@ use Override;
         RecordUnusedVolumesCommand::class,
         DeleteUnusedVolumesCommand::class,
         CreateProjectStorageCommand::class,
+        CloneProjectRepositoryCommand::class,
         UpdateStorageOperationCommand::class,
         BreakOffStorageOperationCommand::class,
         RequestFolderAccessCommand::class,

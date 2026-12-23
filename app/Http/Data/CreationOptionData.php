@@ -55,6 +55,17 @@ final class CreationOptionData extends JournalData implements InstanceComparator
     }
 
     /**
+     * An option whose label is its value, always offered.
+     */
+    public static function fromValue(string $value): self
+    {
+        return self::from([
+            'value' => $value,
+            'label' => $value,
+        ]);
+    }
+
+    /**
      * The option under the name, with the others of it.
      */
     public function inGroup(string $name): self

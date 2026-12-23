@@ -30,6 +30,7 @@ use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectLinkChoice;
 use Domain\Projects\Enums\ProjectLinkStatus;
+use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Http\Dialogs\GetFilesDialog;
@@ -152,6 +153,17 @@ final class ProjectActionsData extends RecordActionsData
         $form = DialogReferenceData::to(RequestFolderAccessCommand::class);
 
         return PageActionData::dialog(__('projects.actions.connect'), $form);
+    }
+
+    /**
+     * Cloning the project's repository, on the branch chosen in its dialog.
+     */
+    public static function cloneActionOf(Project $project): PageActionData
+    {
+        return PageActionData::dialog(
+            __('projects.actions.clone'),
+            DialogReferenceData::forRecord(CloneRepositoryDialog::class, $project->id),
+        );
     }
 
     /**

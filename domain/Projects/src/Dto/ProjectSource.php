@@ -85,10 +85,7 @@ final class ProjectSource extends JournalDto
      */
     public static function repositoryOf(string $remote): string
     {
-        $withoutScheme = MatchRemover::remove('#^[a-z+]+://#i', $remote);
-        $withoutUser = MatchRemover::remove('#^[^@/]+@#', $withoutScheme);
-        $withSlash = (string) preg_replace('#^([^/:]+):(?!\d)#', '$1/', $withoutUser);
-        $address = MatchRemover::remove('#(\.git)?/*$#', $withSlash);
+        $address = MatchRemover::remove('#(\.git)?/*$#', self::hostAndPathOf($remote));
         $familiarPrefix = self::FAMILIAR_HOST.'/';
 
         if (str_starts_with($address, $familiarPrefix)) {
@@ -110,6 +107,32 @@ final class ProjectSource extends JournalDto
         $isFamiliar = str_contains($remote, self::FAMILIAR_HOST);
 
         return Option::when($isFamiliar, 'https://'.self::FAMILIAR_HOST."/{$repository}");
+    }
+
+    /**
+     * The address a public repository is cloned from over HTTPS, without the user or sign-in the remote holds; none for
+     * a remote that is a folder.
+     *
+     * @param  string  $remote
+     * @return Option<string>
+     */
+    public static function cloneAddressOf(string $remote): Option
+    {
+        $hostAndPath = self::hostAndPathOf($remote);
+        $hasHost = preg_match('#^[^/.~][^/]*/.#', $hostAndPath) === 1;
+
+        return Option::when($hasHost, "https://{$hostAndPath}");
+    }
+
+    /**
+     * The host and the path of the remote, whatever way it is reached.
+     */
+    private static function hostAndPathOf(string $remote): string
+    {
+        $withoutScheme = MatchRemover::remove('#^[a-z+]+://#i', $remote);
+        $withoutUser = MatchRemover::remove('#^[^@/]+@#', $withoutScheme);
+
+        return (string) preg_replace('#^([^/:]+):(?!\d)#', '$1/', $withoutUser);
     }
 
     /**

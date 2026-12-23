@@ -17,6 +17,7 @@ return [
     'actions.cancel_access' => 'Cancel request',
     'actions.check_files' => 'Check files',
     'actions.checking_files' => 'Checking files…',
+    'actions.clone' => 'Clone repository',
     'actions.connect' => 'Connect folder',
     'actions.connect_submit' => 'Connect',
     'actions.delete_question' => 'Delete this project?',
@@ -139,6 +140,12 @@ return [
     'choices.local_start_line' => 'Run one command in your project\'s folder',
     'choices.preparing_line' => 'Preparing the files',
     'choices.unready_line' => 'Files not ready · Open project for details',
+
+    // ----------[ Clone Repository Dialog ]----------
+
+    'clone_repository_dialog.cloning' => 'Cloning the repository…',
+    'clone_repository_dialog.submit' => 'Clone',
+    'clone_repository_dialog.unreadable' => 'Could not read the branches. The repository must be public over HTTPS.',
 
     // ----------[ Controllers ]----------
 
@@ -452,7 +459,7 @@ return [
     'reader.on_machine' => 'On :machine',
     'reader.on_server' => 'On this server',
     'reader.run_on_server' => 'Run this on the server',
-    'reader.server_needs_files' => 'Agents on the server cannot reach this folder. Connect a repository or upload the files.',
+    'reader.server_needs_files' => 'Agents on the server cannot reach this folder. Clone its repository or send the files.',
     'reader.space' => ':free of :total free',
 
     // ----------[ Reader Link Line ]----------
@@ -499,21 +506,24 @@ return [
     'refused.folder_file_piece' => 'The piece to replace is not in :path exactly once. Give a longer piece.',
     'refused.folder_linked' => 'This folder is linked on your machine, so agents reach it only through a driver in a terminal there.',
     'refused.folder_locked_by' => ':name is working in this folder. Use a separate copy, or wait until it is done.',
+    'refused.folder_not_shared' => 'Subagents of the journal work in a container, and :project has no files there: the folder on the computer of your user is never shared. Ask your user to open :address and choose “:button”, then dispatch again once the page says Ready. Until then do the work yourself.',
     'refused.folder_preparing' => 'The folder is still being prepared. The agent starts when it is ready.',
+    'refused.has_files' => 'This project has files on this server already.',
     'refused.host_folders_unavailable' => 'Folders on this server cannot be used here. Clone, import or transfer the project instead.',
     'refused.letters_taken' => 'Another project has the letters :letters already. Choose others.',
     'refused.link_code_refused' => 'This link has expired or was already used. Create a new one on the project page.',
     'refused.loss_needs_user' => 'This project has unsaved work that would be lost. Review and confirm the delete on the project page.',
     'refused.machine_offline' => 'The computer with this folder is offline. Turn it on and try again.',
-    'refused.folder_not_shared' => 'Subagents of the journal work in a container and cannot reach the folder of :project. Only your user can share it: ask them to open :address and connect the folder, then dispatch again. Until then do the work yourself.',
     'refused.no_checkout' => 'A subagent works in your project folder, and this turn has none. Choose a project with project_checkouts_create, then dispatch in your next turn.',
     'refused.no_git' => 'This folder is not a Git repository, so it cannot be copied separately. Run git init and make a first commit, or use the project folder.',
+    'refused.no_repository' => 'This project has no repository that can be cloned over HTTPS. Send the files instead.',
     'refused.not_linked' => 'No folder on your machine is linked yet.',
     'refused.not_reconnectable' => 'This folder is fine and needs no reconnecting.',
     'refused.operation_ended' => 'This task has already finished.',
-    'refused.repository_not_started' => 'The Git repository of the new project could not be made. Try again.',
+    'refused.repository_cloning' => 'The repository of :project is being cloned for the agents. Dispatch again in a minute.',
+    'refused.repository_not_started' => 'The Git repository could not be made. A repository to clone must be public over HTTPS. Try again.',
     'refused.restore_key_missing' => 'This backup cannot be restored because its encryption key is unreadable.',
-    'refused.source_unreachable' => 'Agents cannot reach this project\'s folder yet. Connect a folder or check its files, then try again.',
+    'refused.source_unreachable' => 'This project has no files agents can reach yet. Clone its repository, send its files or connect a folder of the server on its page, then try again.',
     'refused.storage_not_deletable' => 'Only a separate copy that is ready can be deleted. A connected folder cannot.',
     'refused.storage_not_switchable' => 'Only a ready copy can be used as the project\'s files.',
     'refused.transfer_files_differ' => ':path did not arrive complete, so nothing changed. Send the files again.',
@@ -761,6 +771,7 @@ return [
     'page.notices.offline' => ':computer is not connected',
     'page.places.agents_work_here' => 'Agents work with these files.',
     'page.places.checked' => ':state, checked :time',
+    'page.places.cloning' => 'Cloning',
     'page.places.computer' => 'Your computer',
     'page.places.connected' => 'Connected',
     'page.places.not_connected' => 'Not connected',
@@ -769,6 +780,7 @@ return [
     'page.places.last_sent' => '{0} Last sent :time|{1} Last sent :time, 1 file|[2,*] Last sent :time, :count files',
     'page.places.never_sent' => 'Never sent',
     'page.places.no_server_files' => 'No files here yet. Send them, so agents can also work while your computer is off.',
+    'page.places.no_server_files_clone' => 'No files here yet. Clone the repository or send the files, so agents can also work while your computer is off.',
     'page.places.open' => 'Open',
     'page.places.server' => 'This server',
     'page.places.use' => 'Use these',

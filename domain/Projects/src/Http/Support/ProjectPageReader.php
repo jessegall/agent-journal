@@ -45,6 +45,7 @@ final readonly class ProjectPageReader
         'storages',
         'folderStorage',
         'readySources',
+        'runningOperations',
         'lastOperation',
         'runningBackup',
         'lastBackup',

@@ -9,18 +9,23 @@ use App\Http\Enums\StateTone;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
+use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\CreateProjectBackup\CreateProjectBackupCommand;
 use Domain\Projects\Data\ChangeProjectDockerData;
+use Domain\Projects\Data\CloneProjectRepositoryData;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Data\ProjectPlaceData;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\ProjectTransferStatus;
+use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Http\Pages\ProjectShowPage;
 use Domain\Projects\Jobs\BackUpProjectStorage;
+use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Support\FolderWorkQueue;
@@ -29,6 +34,7 @@ use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -120,6 +126,33 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
             ->where('sections.state.label', __('projects.page.state.ready'))
             ->where('sections.notices', [])
             ->where('sections.files.places.0.state.label', __('projects.page.places.connected')));
+    }
+
+    public function test_a_linked_project_with_a_repository_can_be_cloned_until_that_goes_on(): void
+    {
+        [$project, $code] = $this->waitingProjectWithoutFolder($this->actor());
+
+        $this->sendReport($project, $code);
+        $this->agentsDocker();
+
+        $this->showsSections($project, fn (AssertableInertia $page) => $page
+            ->where('sections.files.places.1.key', ProjectPlaceData::SERVER)
+            ->where('sections.files.places.1.isEmpty', true)
+            ->where('sections.files.places.1.note', __('projects.page.places.no_server_files_clone'))
+            ->where('sections.files.places.1.actions.0.label', __('projects.actions.clone'))
+            ->where(
+                'sections.files.places.1.actions.0.dialog.key',
+                DialogReferenceData::to(CloneRepositoryDialog::class)->key,
+            ));
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $data = CloneProjectRepositoryData::new('main');
+        $this->dispatch(new CloneProjectRepositoryCommand($project->id, $data));
+
+        $this->showsSections($project, fn (AssertableInertia $page) => $page
+            ->where('sections.files.places.1.state.label', __('projects.page.places.cloning'))
+            ->where('sections.files.places.1.actions', []));
     }
 
     public function test_a_linked_project_with_files_here_says_how_many_files_were_sent_and_when(): void

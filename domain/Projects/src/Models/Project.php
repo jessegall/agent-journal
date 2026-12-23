@@ -37,6 +37,7 @@ use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\BreakOffStorageOperationData;
 use Domain\Projects\Data\ChangeProjectDockerData;
+use Domain\Projects\Data\CloneProjectRepositoryData;
 use Domain\Projects\Data\ConnectProjectFolderData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
@@ -68,6 +69,7 @@ use Domain\Projects\Dto\DockerWriter;
 use Domain\Projects\Dto\HostFolderAvailability;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\Installation;
+use Domain\Projects\Dto\ProjectSource;
 use Domain\Projects\Enums\DockerAction;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectLinkChoice;
@@ -86,6 +88,7 @@ use Domain\Projects\Events\ProjectUpdated;
 use Domain\Projects\Events\StorageLockEvent;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Http\Controllers\ShowProjectLinkScriptController;
+use Domain\Projects\Http\Dialogs\CloneRepositoryDialog;
 use Domain\Projects\Http\Dialogs\DeleteProjectDialog;
 use Domain\Projects\Http\Dialogs\GetFilesDialog;
 use Domain\Projects\Http\Dialogs\ProjectDockerDialog;
@@ -199,7 +202,13 @@ use Override;
     'number' => ColumnMatch::Number,
     'name' => ColumnMatch::CloseText,
 ])]
-#[Dialog(DeleteProjectDialog::class, ProjectDockerDialog::class, SendFilesDialog::class, GetFilesDialog::class)]
+#[Dialog(
+    DeleteProjectDialog::class,
+    ProjectDockerDialog::class,
+    SendFilesDialog::class,
+    GetFilesDialog::class,
+    CloneRepositoryDialog::class,
+)]
 final class Project extends RootModel implements ActionableRecord, AddressedRecord, ApiRecordProvider, ListedRecord, ReadableRecord, SearchableRecord
 {
     use BelongsToOneActor;
@@ -763,6 +772,32 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
         $transfer->apply($this, $operation, $data);
 
         return new Some($transfer);
+    }
+
+    /**
+     * Clones the project's repository on the branch into a volume, for a project whose files are only on the user's
+     * machine; the folder there is not touched. The clone that goes on already when it is requested again; refused
+     * without a repository, or once the project has files here.
+     */
+    public function startClone(
+        Installation $installation,
+        DiskSpace $space,
+        ReserveVolumeData $volume,
+        CloneProjectRepositoryData $data,
+    ): StorageOperation {
+        $this->assertWithoutFiles();
+
+        foreach ($this->runningClone() as $running) {
+            return $running;
+        }
+
+        $this->fillFromData($data);
+
+        $this->remote = $this->cloneAddress()->getOrThrow(ProjectRefused::noRepository());
+
+        $this->save();
+
+        return $this->startRepository($installation, $space, $volume);
     }
 
     // ----------[ Relations ]----------
@@ -1693,6 +1728,30 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
+     * The address the project's repository is cloned from over HTTPS; none for a project without one.
+     *
+     * @return Option<string>
+     */
+    public function cloneAddress(): Option
+    {
+        return $this->remoteAddress()->flatMap(ProjectSource::cloneAddressOf(...));
+    }
+
+    /**
+     * The work that clones the project's repository now; none while nothing does.
+     *
+     * @return Option<StorageOperation>
+     */
+    public function runningClone(): Option
+    {
+        $clone = $this->runningOperations->first(
+            static fn (StorageOperation $work): bool => $work->type->is(StorageOperationType::PrepareRepository),
+        );
+
+        return Option::fromValue($clone);
+    }
+
+    /**
      * The folder the project is linked to, once it is.
      *
      * @return Option<string>
@@ -1823,6 +1882,16 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
 
         if ($this->hasFoldersAt($folder)) {
             throw ProjectRefused::folderConnected();
+        }
+    }
+
+    /**
+     * Refuses to clone the repository of a project that has files agents work with.
+     */
+    private function assertWithoutFiles(): void
+    {
+        if ($this->hasReadySources()) {
+            throw ProjectRefused::hasFiles();
         }
     }
 

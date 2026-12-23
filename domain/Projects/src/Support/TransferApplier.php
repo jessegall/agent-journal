@@ -146,6 +146,7 @@ final readonly class TransferApplier
      * no remote. It is one of the steps with a network, and it sees no transfer.
      *
      * @param  string  $volume
+     * @param  bool  $isPushable  whether a plain push from the clone reaches the remote
      * @param  Option<string>  $remote
      * @param  Option<string>  $commit
      * @param  Option<string>  $branch  the remote's default branch when none is given
@@ -153,22 +154,15 @@ final readonly class TransferApplier
      */
     public function cloneInto(
         string $volume,
+        bool $isPushable,
         Option $remote = new None(),
         Option $commit = new None(),
         Option $branch = new None(),
     ): bool {
-        $environment = new EnvironmentVariableBag()->with('MODE', 'clone')->with('TARGET', self::TARGET_FOLDER);
+        $environment = self::cloneEnvironmentOf($remote, $commit, $branch);
 
-        foreach ($remote as $address) {
-            $environment = $environment->with('REMOTE', $address);
-        }
-
-        foreach ($commit as $sha) {
-            $environment = $environment->with('COMMIT', $sha);
-        }
-
-        foreach ($branch as $name) {
-            $environment = $environment->with('BRANCH', $name);
+        if (! $isPushable) {
+            $environment = $environment->with('WITHOUT_PUSH', 'yes');
         }
 
         $mount = Mount::writable($volume, self::TARGET_FOLDER);
@@ -232,6 +226,36 @@ final readonly class TransferApplier
     public function archiveOf(string $transferId): string
     {
         return $this->stagedFolderOf($transferId).'/'.self::ARCHIVE_FILE;
+    }
+
+    /**
+     * What a clone is made from; each part that is not given is left to the script.
+     *
+     * @param  Option<string>  $remote
+     * @param  Option<string>  $commit
+     * @param  Option<string>  $branch
+     * @return EnvironmentVariableBag
+     */
+    private static function cloneEnvironmentOf(
+        Option $remote = new None(),
+        Option $commit = new None(),
+        Option $branch = new None(),
+    ): EnvironmentVariableBag {
+        $environment = new EnvironmentVariableBag()->with('MODE', 'clone')->with('TARGET', self::TARGET_FOLDER);
+
+        foreach ($remote as $address) {
+            $environment = $environment->with('REMOTE', $address);
+        }
+
+        foreach ($commit as $sha) {
+            $environment = $environment->with('COMMIT', $sha);
+        }
+
+        foreach ($branch as $name) {
+            $environment = $environment->with('BRANCH', $name);
+        }
+
+        return $environment;
     }
 
     /**

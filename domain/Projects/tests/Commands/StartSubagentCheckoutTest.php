@@ -20,9 +20,11 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Commands\StartSubagentCheckout\StartSubagentCheckoutCommand;
 use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
+use Domain\Projects\Data\CloneProjectRepositoryData;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Projects\Data\StartSubagentCheckoutData;
 use Domain\Projects\Data\UpdateProjectData;
@@ -33,10 +35,13 @@ use Domain\Projects\Enums\ProjectCheckoutStatus;
 use Domain\Projects\Events\ProjectCheckoutAssigned;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Support\WorktreeLayout;
+use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -46,6 +51,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(StartSubagentCheckoutCommand::class)]
 final class StartSubagentCheckoutTest extends EngineTestCase
 {
+    use SeedsLinks;
     use SeedsNativeHosts;
 
     /**
@@ -209,6 +215,46 @@ final class StartSubagentCheckoutTest extends EngineTestCase
         $this->expectExceptionObject($refusal);
 
         $this->createCheckout($runId, $child, $this->assignmentInbox($child), DispatchMode::Direct);
+    }
+
+    public function test_a_terminal_is_told_the_button_that_clones_the_repository_and_then_works_in_the_clone(): void
+    {
+        $user = $this->actor();
+
+        $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Mentioned')));
+
+        [$project, $code] = $this->waitingProjectWithoutFolder($user);
+
+        $this->sendReport($project, $code);
+
+        $button = ProjectRefused::folderNotShared($project->fresh())->getMessage();
+
+        $this->assertStringContainsString(__('projects.actions.clone'), $button);
+        $this->assertStringContainsString(route('projects.show', $project->id), $button);
+
+        $docker = $this->agentsDocker();
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $data = CloneProjectRepositoryData::new('version-6');
+        $this->dispatch(new CloneProjectRepositoryCommand($project->id, $data));
+
+        $wait = __('projects.refused.repository_cloning', ['project' => $project->fresh()->name]);
+        $this->assertSame($wait, ProjectRefused::folderNotShared($project->fresh())->getMessage());
+
+        $operation = $project->allOperations()->sole();
+        $this->app->make(Dispatcher::class)->dispatchSync(new PrepareProjectRepository($project->id, $operation->id));
+
+        $this->printCommit($docker, self::COMMIT);
+
+        $child = $this->childActor();
+        $runId = $this->terminalRunOn($user, $project->fresh());
+        $this->createCheckout($runId, $child, $this->assignmentInbox($child), DispatchMode::Worktree);
+
+        $copy = ProjectCheckout::query()->activeOf($child->actorId())->firstOrFail();
+
+        $this->assertSame($operation->storage_id, $copy->source_id);
+        $this->assertSame(FolderMode::Worktree, $copy->mode);
     }
 
     /**
