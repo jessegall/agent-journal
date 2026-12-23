@@ -203,6 +203,17 @@ final class ProjectResource extends JournalResource implements CreatedNotice, Pr
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function transferById(string $transferId): Option
+    {
+        $transfers = $this->transfers->getOrThrow(RelationNotSelected::named('transfers'));
+
+        return Option::fromValue($transfers->firstWhere('id', $transferId));
+    }
+
+    /**
      * What the user reads once the project is created.
      */
     #[Override]

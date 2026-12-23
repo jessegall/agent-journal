@@ -9,8 +9,8 @@ use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Data\TransferChoiceData;
-use Domain\Projects\Dto\TransferState;
-use Domain\Terminals\Http\Requests\TransferMenuRequest;
+use Domain\Terminals\Dto\TransferState;
+use Domain\Terminals\Http\Requests\ChooseTransferMenuRequest;
 use Domain\Terminals\Menus\TransferMenuReader;
 
 /**
@@ -27,7 +27,7 @@ final readonly class ChooseTransferMenuController
     /**
      * The transfer's screen with the row turned around.
      */
-    public function __invoke(TransferMenuRequest $request): MenuResponseData
+    public function __invoke(ChooseTransferMenuRequest $request): MenuResponseData
     {
         $project = $request->project();
         $transfer = $request->transfer();

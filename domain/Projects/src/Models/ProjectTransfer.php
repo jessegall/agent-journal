@@ -12,7 +12,6 @@ use App\Engine\Options\Some;
 use Domain\Projects\Data\ApplyProjectTransferData;
 use Domain\Projects\Data\ChooseProjectTransferData;
 use Domain\Projects\Data\CreateProjectTransferData;
-use Domain\Projects\Data\TransferChangeData;
 use Domain\Projects\Data\TransferPreviewData;
 use Domain\Projects\Data\UpdateProjectTransferData;
 use Domain\Projects\Dto\ListedFile;
@@ -293,21 +292,7 @@ final class ProjectTransfer extends ChildModel
      */
     public function chosenPaths(): array
     {
-        if ($this->chosen_paths !== []) {
-            return $this->chosen_paths;
-        }
-
-        return $this->preview->map($this->defaultPathsIn(...))->getOrElse([]);
-    }
-
-    /**
-     * The changes of the preview in the transfer's direction, none before the preview is made.
-     *
-     * @return list<TransferChangeData>
-     */
-    public function previewedChanges(): array
-    {
-        return $this->preview->map($this->changesIn(...))->getOrElse([]);
+        return TransferPreviewData::selectedPaths($this->chosen_paths, $this->direction, $this->preview);
     }
 
     /**
@@ -426,28 +411,6 @@ final class ProjectTransfer extends ChildModel
     private function previewedPathsIn(TransferPreviewData $preview): array
     {
         return $preview->pathsToward($this->direction);
-    }
-
-    /**
-     * The changes of the preview in the transfer's direction that only one side made to a tracked file.
-     *
-     * @param  TransferPreviewData  $preview
-     * @return list<string>
-     */
-    private function defaultPathsIn(TransferPreviewData $preview): array
-    {
-        return $preview->defaultPathsToward($this->direction);
-    }
-
-    /**
-     * The changes of the preview in the transfer's direction.
-     *
-     * @param  TransferPreviewData  $preview
-     * @return list<TransferChangeData>
-     */
-    private function changesIn(TransferPreviewData $preview): array
-    {
-        return $preview->changesToward($this->direction);
     }
 
     /**

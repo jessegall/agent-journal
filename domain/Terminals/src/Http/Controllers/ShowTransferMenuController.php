@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Http\TerminalMenus\Data\MenuResponseData;
-use Domain\Terminals\Http\Requests\TransferMenuRequest;
+use Domain\Terminals\Http\Requests\ShowTransferMenuRequest;
 use Domain\Terminals\Menus\TransferMenuReader;
 
 /**
@@ -18,7 +18,7 @@ final readonly class ShowTransferMenuController
     /**
      * The transfer's screen, without the Git history until the user sends it along.
      */
-    public function __invoke(TransferMenuRequest $request): MenuResponseData
+    public function __invoke(ShowTransferMenuRequest $request): MenuResponseData
     {
         $menu = $this->reader->transferMenuOf($request->project(), $request->transfer(), $request->includesHistory());
 

@@ -10,6 +10,8 @@ use App\Http\Requests\DialogRequest;
 use Domain\Projects\Attributes\TransfersFiles;
 use Domain\Projects\Data\TransferViewData;
 use Domain\Projects\Models\Project;
+use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Resources\ProjectTransferResource;
 use Override;
 
 /**
@@ -30,6 +32,9 @@ abstract readonly class TransferDialog implements PageDialog
         $transfers = $this->reflectors->make(static::class)->attribute(TransfersFiles::class);
         $direction = $transfers->direction;
 
-        return TransferViewData::of($direction, $project->firstTransfersToward($direction));
+        $newest = $project->firstTransfersToward($direction)
+            ->map(static fn (ProjectTransfer $transfer): ProjectTransferResource => $transfer->asResource());
+
+        return TransferViewData::of($direction, $newest);
     }
 }

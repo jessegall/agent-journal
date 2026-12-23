@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Enums\TransferChangeType;
-use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Resources\ProjectTransferResource;
 use Illuminate\Support\Number;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -30,7 +30,7 @@ final class TransferChoiceData extends JournalData
     /**
      * The change of the transfer, chosen or not, with the action that turns its choice around.
      */
-    public static function of(ProjectTransfer $transfer, TransferChangeData $change, bool $isChosen): self
+    public static function of(ProjectTransferResource $transfer, TransferChangeData $change, bool $isChosen): self
     {
         return self::from([
             'path' => $change->path,
@@ -57,12 +57,15 @@ final class TransferChoiceData extends JournalData
     /**
      * The action that leaves a chosen file out, or chooses another.
      */
-    private static function choiceActionOf(ProjectTransfer $transfer, string $path, bool $isChosen): PageActionData
-    {
+    private static function choiceActionOf(
+        ProjectTransferResource $transfer,
+        string $path,
+        bool $isChosen,
+    ): PageActionData {
         $label = self::choiceLabelOf($isChosen);
         $isChosenAfter = $isChosen ? 0 : 1;
 
-        return PageActionData::ofCommand($label, ChooseProjectTransferCommand::class, $transfer->project_id, [
+        return PageActionData::ofCommand($label, ChooseProjectTransferCommand::class, $transfer->projectId, [
             'transfer' => $transfer->id,
             'path' => $path,
             'isChosen' => $isChosenAfter,

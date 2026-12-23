@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Projects\Contracts;
 
 use App\Engine\Domains\Contracts\ApiRecord;
+use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
+use Domain\Projects\Resources\ProjectTransferResource;
 
 /**
  * A project as other domains get it: its name, its owner and where its files are.
@@ -77,4 +79,14 @@ interface ProjectContract extends ApiRecord
      * @return list<ProjectCheckoutContract>
      */
     public function openCheckouts(): array;
+
+    /**
+     * The selected transfer with the id. None if the project has no selected transfer with that id.
+     *
+     * @param  string  $transferId
+     * @return Option<ProjectTransferResource>
+     *
+     * @throws RelationNotSelected when transfers were not selected
+     */
+    public function transferById(string $transferId): Option;
 }

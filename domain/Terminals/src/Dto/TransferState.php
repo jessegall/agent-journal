@@ -2,14 +2,14 @@
 
 declare(strict_types=1);
 
-namespace Domain\Projects\Dto;
+namespace Domain\Terminals\Dto;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\Some;
 use Domain\Projects\Data\TransferViewData;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
-use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Resources\ProjectTransferResource;
 use Spatie\LaravelData\Attributes\Validation\Ulid;
 
 /**
@@ -28,7 +28,7 @@ final class TransferState extends JournalDto
     /**
      * The state of the transfer.
      */
-    public static function fromProjectTransfer(ProjectTransfer $transfer): self
+    public static function fromTransfer(ProjectTransferResource $transfer): self
     {
         $step = TransferStep::of($transfer->status);
         $view = TransferViewData::of($transfer->direction, new Some($transfer));

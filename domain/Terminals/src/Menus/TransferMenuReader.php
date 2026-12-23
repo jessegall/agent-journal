@@ -21,9 +21,9 @@ use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Data\TransferChoiceData;
-use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
+use Domain\Terminals\Dto\TransferState;
 use Illuminate\Container\Attributes\Config;
 
 /**
