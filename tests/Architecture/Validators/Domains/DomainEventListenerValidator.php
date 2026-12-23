@@ -17,7 +17,7 @@ use Tests\Support\ScanCache\ParsedFile;
 
 /**
  * A domain that listens to an event of its own: what follows inside a domain is done by the handler of the command or by
- * a state, also when it needs an optional domain. Each fault is "Domain<TAB>event".
+ * a state, also when it needs an optional domain.
  *
  * @extends CodeValidator<string>
  */
@@ -36,7 +36,7 @@ final readonly class DomainEventListenerValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'own-event-listener:2';
+        return 'own-event-listener:3';
     }
 
     /**
@@ -60,24 +60,11 @@ final readonly class DomainEventListenerValidator extends CodeValidator
                 $event = self::eventOf($item);
 
                 if ($namespace !== '' && str_starts_with($event, $namespace.'\\')) {
-                    $faults[] = "{$class->name}\t{$event}";
+                    $line = $item->getStartLine();
+                    $faults[] = "{$line}\t{$class->name} listens to {$event}";
                 }
             }
         }
-
-        return $faults;
-    }
-
-    /**
-     * @param  array<string, list<string>>  $facts
-     * @return list<string>
-     */
-    #[Override]
-    public function validate(array $facts): array
-    {
-        $faults = array_merge([], ...array_values($facts));
-
-        sort($faults);
 
         return $faults;
     }
@@ -128,13 +115,15 @@ final readonly class DomainEventListenerValidator extends CodeValidator
             #[Override]
             public function fixtures(): array
             {
+                $events = 'Tests\\Fixtures\\OwnEventListeners\\Shelves\\Events';
+
                 return [
                     new FixtureCase(
-                        'a domain listening to its own event is found, also with a listener for an optional domain; one listening to another domain is not',
+                        'own events are found at their registration, including listeners for optional domains',
                         ['tests/Fixtures/OwnEventListeners'],
                         [
-                            "ShelvesDomain\tTests\\Fixtures\\OwnEventListeners\\Shelves\\Events\\ShelfCreated",
-                            "ShelvesDomain\tTests\\Fixtures\\OwnEventListeners\\Shelves\\Events\\ShelfDeleted",
+                            "20\tShelvesDomain listens to {$events}\\ShelfCreated",
+                            "23\tShelvesDomain listens to {$events}\\ShelfDeleted",
                         ],
                     ),
                 ];
