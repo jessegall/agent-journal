@@ -56,6 +56,15 @@ final readonly class PublishedTextReader implements Contracts\PublishedTextReade
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function versionOf(string $actorId): Option
+    {
+        return $this->published->digestInUse($actorId);
+    }
+
+    /**
      * The text of the file at the path as the agent's files would be composed now.
      *
      * @param  string  $actorId

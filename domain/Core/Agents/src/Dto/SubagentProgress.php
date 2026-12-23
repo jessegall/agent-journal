@@ -157,6 +157,20 @@ final class SubagentProgress extends JournalDto
     }
 
     /**
+     * Whether its parent has to hear of it: it ended without a report, or starts or works without a sign since then.
+     */
+    public function needsNotice(CarbonImmutable $silentSince): bool
+    {
+        if ($this->status->isOneOf(SubagentStatus::Stopped, SubagentStatus::Interrupted)) {
+            return true;
+        }
+
+        $isAtWork = $this->status->isOneOf(SubagentStatus::Starting, SubagentStatus::Running);
+
+        return $isAtWork && $this->changedAt->isBefore($silentSince);
+    }
+
+    /**
      * How many whole minutes it worked, or works by now.
      */
     public function minutes(): int

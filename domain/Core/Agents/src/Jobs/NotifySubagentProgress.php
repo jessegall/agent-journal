@@ -7,10 +7,14 @@ namespace Domain\Core\Agents\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RunEvery;
+use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
+use App\Engine\States\Contracts\KnownFrameReader;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Events\SubagentProgressReported;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
+use Domain\Core\Agents\States\SubagentNoticeState;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
@@ -21,10 +25,18 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class NotifySubagentProgress implements BusMessage, ShouldQueue
 {
     /**
-     * Checks each assignment that is not over for a change in work or a period of inactivity.
+     * Reports each assignment that stopped or fell silent, and one that finished to a parent that still holds a notice.
+     * Of any other nothing is due, so the parent's stack is left alone.
      */
-    public function handle(SubagentProgressReader $progress, CommandBus $commands): void
-    {
+    public function handle(
+        SubagentProgressReader $progress,
+        CommandBus $commands,
+        KnownFrameReader $frames,
+        Settings $settings,
+    ): void {
+        $silentMinutes = $settings->numberOf(SubagentNoticeState::SILENT_AFTER_MINUTES);
+        $silentSince = CarbonImmutable::now()->subMinutes($silentMinutes);
+
         $assignments = AgentAssignment::query()
             ->forUndismissedChildren()
             ->forChildrenPossiblyAtWork()
@@ -33,8 +45,17 @@ final class NotifySubagentProgress implements BusMessage, ShouldQueue
 
         $children = $assignments->map(static fn (AgentAssignment $assignment): Agent => $assignment->child)->values();
 
+        $parentIds = $assignments->pluck('parent_actor_id')->unique()->values()->all();
+        $noticeHolders = $frames->holdersOf(SubagentNoticeState::class, $parentIds);
+
         foreach ($progress->progressOf($children) as $childId => $state) {
             $assignment = $assignments[$childId];
+            $endsNotice = $state->isFinished() && in_array($assignment->parent_actor_id, $noticeHolders, true);
+
+            if (! $endsNotice && ! $state->needsNotice($silentSince)) {
+                continue;
+            }
+
             $child = $assignment->child;
 
             $event = new SubagentProgressReported(

@@ -34,6 +34,26 @@ final class WalkedAgentReaderTest extends EngineTestCase
         $this->assertCount(1, $queries);
     }
 
+    public function test_the_states_of_one_walk_read_the_open_run_once(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $runId = $this->workInRun($agent, 'chat')->id;
+        $reader = $this->app->make(WalkedAgentReader::class);
+        $seen = [];
+
+        $queries = $this->queriesOn('driver_runs', function () use ($reader, $agent, &$seen): void {
+            $this->app->make(CurrentWalk::class)->during(static function () use ($reader, $agent, &$seen): void {
+                $seen[] = $reader->openRunOf($agent->actorId())->get()->id;
+                $seen[] = $reader->openRunOf($agent->actorId())->get()->id;
+            });
+        });
+
+        $this->assertSame([$runId, $runId], $seen);
+        $this->assertCount(1, $queries);
+    }
+
     public function test_the_next_walk_and_a_read_between_walks_see_what_changed(): void
     {
         $this->actor();

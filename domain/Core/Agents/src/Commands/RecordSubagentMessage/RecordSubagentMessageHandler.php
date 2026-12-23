@@ -44,7 +44,7 @@ final readonly class RecordSubagentMessageHandler extends CommandHandler
      */
     private function countChangedFiles(Agent $agent): int
     {
-        $changes = $this->progress->activityOf($agent->asResource())->fileChanges;
+        $changes = $this->progress->fileChangesOf($agent->asResource());
 
         return count(array_unique(array_column($changes, 'path')));
     }

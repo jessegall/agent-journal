@@ -9,6 +9,7 @@ use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
@@ -40,11 +41,13 @@ use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Queue;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[Tests(TerminalAgentRunner::class)]
 final class TerminalAgentRunnerTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use ReadsOverview;
     use StartsTerminalChats;
 
@@ -380,5 +383,12 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->assertStringNotContainsString($notice, $unchanged);
         $this->assertStringContainsString($notice, $published);
         $this->assertStringNotContainsString($notice, $again);
+
+        $versionReads = $this->queriesOn(
+            'agent_publications',
+            fn (): HookResponse => $this->dispatch(new ListenHookCommand($run->actorId, $toolCall)),
+        );
+
+        $this->assertCount(1, $versionReads);
     }
 }

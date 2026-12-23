@@ -33,6 +33,13 @@ final class PublishedTextState extends ActorState
      */
     public Option $sentTextDigest;
 
+    /**
+     * The version of the agent's files whose text was last compared; none before the first.
+     *
+     * @var Option<string>
+     */
+    public Option $comparedVersion;
+
     public function __construct(
         private readonly PublishedTextReader $publishedText,
         private readonly StateBuilder $states,
@@ -66,17 +73,25 @@ final class PublishedTextState extends ActorState
     #[Hook(HookType::ToolRequested, includesSubagents: false)]
     public function onToolRequested(HookCall $call): array
     {
-        if ($this->runsOutsideContainer()) {
-            $pinned = $this->publishedText->pinnedTextOf($this->actorId);
+        if (! $this->runsOutsideContainer()) {
+            return [];
+        }
 
-            foreach ($pinned->filter($this->isNewer(...)) as $text) {
-                $this->sentTextDigest = new Some(self::digestOf($text));
+        $version = $this->publishedText->versionOf($this->actorId);
 
-                return [
-                    new ContextLine(__('agents.prompts.instructions_changed', ['tool' => ReadOverviewTool::NAME])),
-                    $this->states->build(ReadOverviewState::class, [], $this->actorId),
-                ];
-            }
+        if ($version->isSameAs($this->comparedVersion)) {
+            return [];
+        }
+
+        $this->comparedVersion = $version;
+
+        foreach ($this->publishedText->pinnedTextOf($this->actorId)->filter($this->isNewer(...)) as $text) {
+            $this->sentTextDigest = new Some(self::digestOf($text));
+
+            return [
+                new ContextLine(__('agents.prompts.instructions_changed', ['tool' => ReadOverviewTool::NAME])),
+                $this->states->build(ReadOverviewState::class, [], $this->actorId),
+            ];
         }
 
         return [];

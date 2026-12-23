@@ -535,6 +535,16 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
+     * The work the agent was given as a subagent.
+     *
+     * @return HasOne<AgentAssignment, $this>
+     */
+    public function assignment(): HasOne
+    {
+        return $this->hasOne(AgentAssignment::class, 'child_actor_id', 'actor_id');
+    }
+
+    /**
      * Every subagent of the agent.
      *
      * @return HasMany<Agent, $this>
@@ -973,7 +983,7 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
                 ->whereHas('nativeOccurrence', self::stillRunning(...))
                 ->orWhereHas('openRuns')
                 ->orWhereIn('actor_id', $waitingActorIds)
-                ->orWhereIn('id', AgentAssignment::query()->withoutReport()->childIds());
+                ->orWhereHas('assignment', static fn (Builder $work): Builder => $work->withoutReport());
         });
     }
 
