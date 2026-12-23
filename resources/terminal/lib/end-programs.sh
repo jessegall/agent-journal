@@ -23,6 +23,10 @@ STAYING="$STAYING|(^|[ /])(adb|watchman|sccache|ssh-agent|gpg-agent|git-credenti
 # of its part.
 EXECUTOR='(setsid )?([^ ]*/)?((ba|da|z)?sh )?([^ ]*/)?journal-command-executor (--[a-z]+ )?([0-9A-Za-z]{26})( .*)?$'
 
+# What stands before an id in a command line of the journal: the executor of a part, or the start of a line that has one
+# id for all of it, as a loop has.
+BEFORE_ID='(journal-command-executor (--[a-z]+ )?|export JOURNAL_SEGMENT=)'
+
 # Ends a part of a shell line with everything it started, and with the shell that runs its line. It gives 0 only once
 # nothing of the part runs; 1 when something still does, or when what runs is no line of the journal.
 #   end_part <part id>
@@ -327,16 +331,29 @@ list_process_folders() {
         H'
 }
 
-# Whether a process names the executor with the part, as the executor itself and the shell of its line do.
+# Whether a process names the executor with the part, as the executor itself and the shell of its line do, or runs a
+# line with that id.
 is_named_in() {
-    printf '%s\n' "$1" | LC_ALL=C grep -Eq "journal-command-executor (--[a-z]+ )?$2([^0-9A-Za-z]|\$)"
+    printf '%s\n' "$1" | LC_ALL=C grep -Eq "$BEFORE_ID$2([^0-9A-Za-z]|\$)"
 }
 
-# The processes that are the journal's command executor with the part as its own argument; one that only mentions the
-# id, such as a search for it, is none.
+# The processes that are the journal's command executor with the part as its own argument, or the shell of a line with
+# that id; one that only mentions the id, such as a search for it, is none.
 executors_of() {
     printf '%s\n' "$1" | LC_ALL=C grep -E \
         "^[0-9]+ [0-9]+ ([^ ]*/)?(ba|da|z)?sh ([^ ]*/)?journal-command-executor (--[a-z]+ )?$2( |\$)" | cut -d ' ' -f 1
+    print_marked_lines "$1" | sed -n "s/ $2\$//p"
+}
+
+# The shells that run a line with one id for all of it, such as a loop, each with that id. A subshell that line leaves
+# has its command line as well, and no mark of its own.
+#   print_marked_lines <processes>
+print_marked_lines() {
+    printf '%s\n' "$1" | LC_ALL=C sed -En '
+        /^[0-9]+ [0-9]+ -?([^ ]*\/)?(ba|da|z)?sh (-[a-z]+ )*-[a-z]*c .*export JOURNAL_SEGMENT=/{
+            s/export JOURNAL_SEGMENT=([0-9A-Za-z]{26});.*/|\1/
+            s/^([0-9]+) .*\|([0-9A-Za-z]{26})$/\1 \2/p
+        }'
 }
 
 # The process that runs the whole line of the executor: the highest shell above it whose own line holds the part, or
@@ -352,7 +369,7 @@ line_of() {
 
 # Whether the process is a shell with a line that holds the part, or the executor of the part.
 runs_line() {
-    local executor="journal-command-executor (--[a-z]+ )?$2"
+    local executor="$BEFORE_ID$2"
     printf '%s\n' "$1" | LC_ALL=C grep -E "^$3 " | LC_ALL=C grep -Eq \
         "^[0-9]+ [0-9]+ -?([^ ]*/)?(ba|da|z)?sh ((-[a-z]+ )*-[a-z]*c .*|([^ ]*/)?)$executor([^0-9A-Za-z]|\$)"
 }

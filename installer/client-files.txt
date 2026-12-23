@@ -40,6 +40,7 @@ lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
 lib/end-programs.sh	resources/terminal/lib/end-programs.sh
 lib/headless.sh	domain/Terminals/resources/terminal/lib/headless.sh
 lib/linked-folders.sh	domain/Projects/resources/terminal/lib/linked-folders.sh
+lib/mark-line.sh	resources/terminal/lib/mark-line.sh
 lib/menu.sh	resources/terminal/lib/menu.sh
 lib/newest-script.sh	domain/Terminals/resources/terminal/lib/newest-script.sh
 lib/processor-times.sh	domain/Terminals/resources/terminal/lib/processor-times.sh
