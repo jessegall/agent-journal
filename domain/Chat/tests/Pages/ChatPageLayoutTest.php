@@ -220,6 +220,8 @@ final class ChatPageLayoutTest extends EngineTestCase
         yield 'documents, another one is written' => ['chats.documents', 'writeDocumentElsewhere', []];
         yield 'terminal, a command here' => ['chats.terminal', 'runCommandHere', ['items']];
         yield 'terminal, another command' => ['chats.terminal', 'runCommandElsewhere', []];
+        yield 'processes, one ends' => ['chats.processes', 'endProcessHere', [...$shown, 'processes']];
+        yield 'processes, a command here' => ['chats.processes', 'runCommandHere', []];
         yield 'a process, it ends' => ['chats.terminal.show', 'endProcessHere', [...$shown, 'process']];
         yield 'a process, another one ends' => ['chats.terminal.show', 'endProcessElsewhere', []];
         yield 'activity, another message' => ['chats.activity', 'writeElsewhere', ['layout']];

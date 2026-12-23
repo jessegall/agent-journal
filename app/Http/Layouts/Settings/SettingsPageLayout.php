@@ -47,6 +47,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
         'settings.system-log' => SettingGroup::SystemLog,
         'settings.request-log' => SettingGroup::RequestLog,
         'settings.services' => SettingGroup::Services,
+        'settings.processes' => SettingGroup::Processes,
     ];
 
     #[Hidden, FromContainer(ChildScreenRegistry::class)]

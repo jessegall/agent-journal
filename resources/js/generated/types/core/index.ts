@@ -1742,6 +1742,47 @@ readonly isOutputKnown: boolean,
 readonly processorUse: ProcessorUse,
 readonly minutesSilent: number | null,
 };
+export type ProcessItemData = {
+readonly id: string,
+readonly name: string,
+readonly facts: string,
+readonly state: ProcessStateData,
+readonly hasEnded: boolean,
+readonly href: string,
+readonly stop: PageActionData | null,
+};
+export type ProcessListData = {
+readonly items: ProcessItemData[],
+readonly slots: string,
+readonly hasOlder: boolean,
+readonly emptyText: string,
+};
+export type ProcessOutputData = {
+readonly process: ProcessItemData,
+readonly command: string,
+readonly output: string | null,
+readonly emptyText: string,
+};
+export type ProcessOutputPage = {
+processOutput: ProcessOutputData,
+processes: ProcessListData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type ProcessReadiness = {
 readonly refusal: string | null,
 };
@@ -1768,8 +1809,52 @@ readonly stopReason: StopReason | null,
 readonly stopperActorId: string | null,
 };
 export type ProcessStage = 'queued' | 'starting' | 'running' | 'stopping' | 'finished' | 'stopped';
+export type ProcessStateData = {
+readonly words: string,
+readonly tone: StateTone,
+readonly runningSince: string | null,
+readonly elapsedMs: number | null,
+};
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
 export type ProcessType = 'test' | 'build' | 'server' | 'wait' | 'command';
+export type ProcessesPageLayout = {
+processes: ProcessListData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type ProcessesSettingsPage = {
+processes: ProcessListData,
+title: string,
+section: SettingGroupData,
+sectionGroups: SectionLinkGroupData[],
+sectionComponent: PageComponentData | null,
+sectionFooterComponent: PageComponentData | null,
+changedLabel: string,
+savingLabel: string,
+savedLabel: string,
+searchLabel: string,
+clearSearchLabel: string,
+openSectionLabel: string,
+searchSections?: SettingSearchSectionData[],
+emptyText: string,
+panel: PagePanelData,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type ProcessorUse = 'working' | 'idle' | 'unknown';
 export type ProgramRuleSet = {
 readonly spellings: string[],
@@ -2339,7 +2424,7 @@ readonly unit: string | null,
 readonly isChanged: boolean,
 readonly choices: SettingChoiceData[],
 };
-export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'services' | 'domain' | 'disposable-agents' | 'developer';
+export type SettingGroup = 'system' | 'system-log' | 'request-log' | 'processes' | 'services' | 'domain' | 'disposable-agents' | 'developer';
 export type SettingGroupData = {
 readonly key: string,
 readonly title: string,

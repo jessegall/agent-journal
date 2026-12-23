@@ -17,4 +17,18 @@ enum ProcessType: string
     case Server = 'server';
     case Wait = 'wait';
     case Command = 'command';
+
+    /**
+     * The type in a word.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Test => __('core.process.types.test'),
+            self::Build => __('core.process.types.build'),
+            self::Server => __('core.process.types.server'),
+            self::Wait => __('core.process.types.wait'),
+            self::Command => __('core.process.types.command'),
+        };
+    }
 }

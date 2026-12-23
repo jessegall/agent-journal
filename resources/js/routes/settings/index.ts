@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
 import systemLog956ac2 from './system-log'
+import processes4c5c32 from './processes'
 import requestLog127614 from './request-log'
 import services11ad26 from './services'
 import domains from './domains'
@@ -205,6 +206,46 @@ systemLog.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/processes'
+*/
+export const processes = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: processes.url(options),
+    method: 'get',
+})
+
+processes.definition = {
+    methods: ["get","head"],
+    url: '/settings/processes',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/processes'
+*/
+processes.url = (options?: RouteQueryOptions) => {
+    return processes.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/processes'
+*/
+processes.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: processes.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/settings/processes'
+*/
+processes.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: processes.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/settings/request-log'
 */
 export const requestLog = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -383,6 +424,7 @@ store.head = (args: { domain: string | number } | [domain: string | number ] | s
 
 const settings = {
     systemLog: Object.assign(systemLog, systemLog956ac2),
+    processes: Object.assign(processes, processes4c5c32),
     requestLog: Object.assign(requestLog, requestLog127614),
     developer: Object.assign(developer, developer),
     services: Object.assign(services, services11ad26),
