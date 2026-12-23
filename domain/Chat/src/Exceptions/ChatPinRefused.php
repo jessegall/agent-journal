@@ -49,6 +49,14 @@ final class ChatPinRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for an agent that changes or closes what a user or another agent pinned.
+     */
+    public static function ofAnother(): self
+    {
+        return new self('chat_pin.of_another', __('chat.pin_refused.of_another'));
+    }
+
+    /**
      * The refusal for an agent that works in no chat.
      */
     public static function noChat(): self

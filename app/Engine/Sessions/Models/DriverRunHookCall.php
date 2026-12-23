@@ -362,7 +362,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
 
     /**
      * Limits the requests to the newest one the agent of the run itself made for a tool, without those of its native
-     * children.
+     * children; in the run of a native child every request is its own.
      */
     private static function newestRequestOfRun(Query\Builder $requests): void
     {
@@ -370,7 +370,9 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             ->select('requests.id')
             ->whereColumn('requests.driver_run_id', 'driver_runs.id')
             ->where('requests.event', HookType::ToolRequested->value)
-            ->whereNull('requests.native_subagent_key')
+            ->where(static fn (Query\Builder $own): Query\Builder => $own
+                ->whereNull('requests.native_subagent_key')
+                ->orWhereNotNull('driver_runs.host_run_id'))
             ->orderByDesc('requests.number')
             ->limit(1);
     }
@@ -679,8 +681,8 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Limits the query to the requests of native children for a shell command in the period, whose command still runs and
-     * has no process.
+     * Limits the query to the requests of native children for a shell command in the period, whose command still runs
+     * and has no process.
      *
      * @param  Builder<self>  $query
      * @param  Carbon  $from
@@ -712,8 +714,8 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
-     * Limits the query to the requests to start a native child that is not known yet, the oldest first: let through, and
-     * not finished.
+     * Limits the query to the requests to start a native child that is not known yet, the oldest first: those the
+     * journal let through. One that finished may be among them, as Codex names no child in its answer.
      *
      * @param  Builder<self>  $query
      */
@@ -724,7 +726,6 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             ->where('tool_type', ToolType::Subagent)
             ->whereNull('dispatched_subagent_key')
             ->whereIn('decision', [HookDecision::Allow, HookDecision::Neutral])
-            ->whereNotExists(self::finishOfSameCall(...))
             ->orderBy('number');
     }
 }

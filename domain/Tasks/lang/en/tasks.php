@@ -251,7 +251,6 @@ return [
     'refused.ended' => 'Task :number is finished and cannot be changed to :status.',
     'refused.given_to_subagent' => 'Task :number was given to you, so you cannot hand it on or delete it. Ask the agent that started you.',
     'refused.held_by_another' => 'Task :task is of :holder. You can read it; write to :holder to change it.',
-    'refused.native_receiver' => ':name is a subagent of the program of :parent and ends with one answer, so it cannot have a task. Give it to :parent.',
     'refused.needs_holder' => 'Whoever had task :number is gone. Only the user can give it to somebody.',
     'refused.not_open' => 'Task :number is :status. Only an open task can be taken.',
     'refused.only_users' => 'Only a user can choose the projects of older tasks.',

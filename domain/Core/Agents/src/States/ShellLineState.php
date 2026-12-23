@@ -91,15 +91,6 @@ final class ShellLineState extends ActorState
                 return;
             }
 
-            if ($call->isSubagentTool()) {
-                yield from $this->wrappedForSubagent($call, $shell, $line);
-
-                // A subagent is asked to classify the commands the journal does not know, as its parent is.
-                yield from $this->unclassifiedCommandsOf($line);
-
-                return;
-            }
-
             foreach ($this->reachOf($call) as $reach) {
                 $outside = $reach->outsideOf($line);
 
@@ -111,6 +102,15 @@ final class ShellLineState extends ActorState
 
                     return;
                 }
+            }
+
+            if ($call->isSubagentTool()) {
+                yield from $this->wrappedForSubagent($call, $shell, $line);
+
+                // A subagent is asked to classify the commands the journal does not know, as its parent is.
+                yield from $this->unclassifiedCommandsOf($line);
+
+                return;
             }
 
             $isRewritten = $this->runsRewrittenShellLines();
@@ -132,14 +132,19 @@ final class ShellLineState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * What a local subagent's shell lines may reach; none for any other agent.
+     * What the shell lines of a local subagent may reach, and those of a native child its driver started; none for any
+     * other agent.
      *
      * @param  HookCall  $call
      * @return Option<FolderReach>
      */
     private function reachOf(HookCall $call): Option
     {
-        return Agent::query()->forActorId($this->actorId)->option()
+        $machineActorId = $this->runs->openRunOfActor($this->actorId)
+            ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
+            ->getOrElse($this->actorId);
+
+        return Agent::query()->forActorId($machineActorId)->option()
             ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
             ->flatMap(static fn (): Option => $call->workingFolder())
             ->map(fn (string $folder): FolderReach => FolderReach::from($folder, $this->startFolder()));
@@ -153,7 +158,7 @@ final class ShellLineState extends ActorState
     private function startFolder(): Option
     {
         return $this->runs->openRunOfActor($this->actorId)
-            ->flatMap(static fn (DriverRun $run): Option => $run->working_folder);
+            ->flatMap(static fn (DriverRun $run): Option => $run->machineRun()->working_folder);
     }
 
     /**

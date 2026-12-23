@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Commands\DeleteChatPin;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Chat\Models\ChatPin;
@@ -15,8 +16,8 @@ final readonly class DeleteChatPinHandler extends CommandHandler
     /**
      * Deletes the pin.
      */
-    public function handle(InboxContract $inbox, ChatPin $pin): void
+    public function handle(Actor $actor, InboxContract $inbox, ChatPin $pin): void
     {
-        $pin->deleteFrom($inbox);
+        $pin->deleteFrom($inbox, $actor);
     }
 }

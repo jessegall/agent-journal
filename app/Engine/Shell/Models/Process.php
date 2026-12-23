@@ -185,7 +185,8 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Creates the background process of a shell command a native child runs since its request.
+     * Creates the background process of a shell command a native child runs since its request, in the child's own run,
+     * or else in the run of the driver that started it, where it keeps the key of the child.
      */
     public static function createOfSubagent(Actor $actor, DriverRun $run, DriverRunHookCall $request): self
     {
@@ -194,8 +195,11 @@ final class Process extends RootModel implements Prunable
         $process->tool_call_id = $request->id;
         $process->command = $request->shellCommand()->get();
         $process->name = self::nameOf($process->command);
-        $process->native_subagent_key = $request->native_subagent_key;
         $process->started_at = $request->created_at;
+
+        if (! $run->isObserved()) {
+            $process->native_subagent_key = $request->native_subagent_key;
+        }
 
         $process->saveIn($actor, $run);
 
@@ -210,7 +214,6 @@ final class Process extends RootModel implements Prunable
      * @param  Actor  $actor
      * @param  DriverRun  $run
      * @param  ProcessReadiness  $readiness
-     * @param  Option<string>  $nativeSubagentKey  the native child that started it; none for the agent itself
      * @param  CreateBackgroundProcessData  $data
      * @return self
      */
@@ -218,7 +221,6 @@ final class Process extends RootModel implements Prunable
         Actor $actor,
         DriverRun $run,
         ProcessReadiness $readiness,
-        Option $nativeSubagentKey,
         CreateBackgroundProcessData $data,
     ): self {
         self::assertStartableIn($actor, $run, $readiness);
@@ -229,7 +231,6 @@ final class Process extends RootModel implements Prunable
 
         $process->id = $process->newUniqueId();
         $process->tool_call_id = $process->id;
-        $process->native_subagent_key = $nativeSubagentKey;
         $process->status = ProcessStatus::Queued;
         $process->queue_order = (int) self::query()->queuedInBackground()->max('queue_order') + 1;
 
@@ -405,7 +406,7 @@ final class Process extends RootModel implements Prunable
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the process runs in its agent's container, as the run it was started in says.
+     * Whether the process runs in a container of an agent, as the run it was started in says.
      */
     public function worksInAgentContainer(): bool
     {
@@ -413,11 +414,11 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Whether the terminal of the agent is open, so its waiter can end programs there.
+     * Whether the terminal the process runs at is open, so its waiter can end programs there.
      */
     public function hasOpenTerminal(): bool
     {
-        return DriverRun::query()->forActorId($this->actor_id)->newestFirst()->option()
+        return DriverRun::query()->forActorId($this->machineActorId())->newestFirst()->option()
             ->filterNot(static fn (DriverRun $run): bool => $run->is_ended)
             ->isDefined();
     }
@@ -474,7 +475,7 @@ final class Process extends RootModel implements Prunable
         $latest = now()->subSeconds(self::STOP_SECONDS);
 
         return ! $this->worksInAgentContainer()
-            && $this->getRun()->is_ended
+            && $this->getRun()->machineRun()->is_ended
             && self::isPast($latest, $this->stop_requested_at);
     }
 
@@ -515,7 +516,7 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Whether a native child of the agent started the process.
+     * Whether a native child of the agent started the process, one without a run of its own.
      */
     public function isOfSubagent(): bool
     {
@@ -565,6 +566,15 @@ final class Process extends RootModel implements Prunable
     public function shownName(): string
     {
         return $this->name->getOrElse($this->command);
+    }
+
+    /**
+     * The actor whose container or terminal runs the process: its own, or for a native child that of the agent whose
+     * driver started it.
+     */
+    public function machineActorId(): string
+    {
+        return $this->getRun()->machineRun()->actor_id;
     }
 
     /**
@@ -908,8 +918,9 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Limits the processes to the run's running background processes that began before the moment and are not among
-     * the ones still alive on its machine. A command its driver moved there is never among them.
+     * Limits the processes to the running background processes of the run and of the native children in it that began
+     * before the moment and are not among the ones still alive on its machine. A command its driver moved there is
+     * never among them.
      *
      * @param  Builder<self>  $query
      * @param  string  $runId
@@ -919,7 +930,7 @@ final class Process extends RootModel implements Prunable
     #[Scope]
     protected function runningUnseenBy(Builder $query, string $runId, array $liveIds, Carbon $before): void
     {
-        $query->where('run_id', $runId)->runningInBackground()
+        $query->inHostRun($runId)->runningInBackground()
             ->startedByTool()
             ->whereNotIn('id', $liveIds)
             ->whereRaw('coalesce(started_at, created_at) <= ?', [$before]);
@@ -1015,6 +1026,35 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
+     * Limits the processes to those of the run and of the native children its driver started.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     */
+    #[Scope]
+    protected function inHostRun(Builder $query, string $runId): void
+    {
+        $query->whereIn('run_id', DriverRun::query()->inHostRun($runId)->select('id'));
+    }
+
+    /**
+     * Limits the processes to those that run in the container or at the terminal of the actor: its own, and those of
+     * the native children its driver started.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function onMachineOf(Builder $query, string $actorId): void
+    {
+        $runs = DriverRun::query()->forActorId($actorId)->select('id');
+
+        $query->where(static fn (Builder $found): Builder => $found
+            ->where('actor_id', $actorId)
+            ->orWhereIn('run_id', DriverRun::query()->whereIn('host_run_id', $runs)->select('id')));
+    }
+
+    /**
      * Orders the processes by when they started, the newest first.
      *
      * @param  Builder<self>  $query
@@ -1051,7 +1091,7 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
-     * Limits the processes to those of the tool call in the run.
+     * Limits the processes to those of the tool call in the run, or in that of a native child its driver started.
      *
      * @param  Builder<self>  $query
      * @param  string  $runId
@@ -1060,6 +1100,6 @@ final class Process extends RootModel implements Prunable
     #[Scope]
     protected function withToolCall(Builder $query, string $runId, string $toolCallId): void
     {
-        $query->where('run_id', $runId)->where('tool_call_id', $toolCallId);
+        $query->inHostRun($runId)->where('tool_call_id', $toolCallId);
     }
 }

@@ -28,6 +28,14 @@ final class DelegationRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a start for an agent on the user's machine whose terminal the journal cannot reach.
+     */
+    public static function terminalAway(): self
+    {
+        return new self('delegation.terminal_away', __('delegation.refused.terminal_away'));
+    }
+
+    /**
      * Refuses a start for a profile whose driver has no account.
      */
     public static function noAccount(): self

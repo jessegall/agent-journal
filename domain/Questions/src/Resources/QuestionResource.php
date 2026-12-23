@@ -23,6 +23,7 @@ final class QuestionResource extends JournalResource
      * @param  string  $id
      * @param  string  $actorId
      * @param  Option<string>  $inboxId
+     * @param  Option<string>  $shownInboxId
      * @param  int  $number
      * @param  string  $title
      * @param  string  $context
@@ -36,6 +37,7 @@ final class QuestionResource extends JournalResource
         public readonly string $id,
         public readonly string $actorId,
         public readonly Option $inboxId,
+        public readonly Option $shownInboxId,
         public readonly int $number,
         public readonly string $title,
         public readonly string $context,

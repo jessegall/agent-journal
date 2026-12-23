@@ -159,6 +159,7 @@ return [
     // ----------[ Refused ]----------
 
     'refused.account_missing' => 'Connect a :driver account first. The journal cannot use your machine\'s sign-in.',
+    'refused.not_connected' => 'The terminal of this chat is not connected now, so nothing can start in it.',
     'refused.still_open' => 'This conversation is still open in a terminal. Close it there first.',
 
     // ----------[ Run Without ]----------

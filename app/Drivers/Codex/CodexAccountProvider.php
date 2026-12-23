@@ -62,7 +62,13 @@ final readonly class CodexAccountProvider extends AccountProvider
     #[Override]
     public function drivers(): array
     {
-        return [AppServerDriver::class, ExecDriver::class, TerminalDriver::class, RelayDriver::class];
+        return [
+            AppServerDriver::class,
+            ExecDriver::class,
+            TerminalDriver::class,
+            RelayDriver::class,
+            NativeDriver::class,
+        ];
     }
 
     /**
@@ -155,6 +161,15 @@ final readonly class CodexAccountProvider extends AccountProvider
     public function relayDriver(): string
     {
         return RelayDriver::class;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function nativeDriver(): string
+    {
+        return NativeDriver::class;
     }
 
     /**

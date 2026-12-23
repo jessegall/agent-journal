@@ -21,8 +21,8 @@ use Domain\Chat\Jobs\CloseRecordDockLater;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
-use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Override;
@@ -35,6 +35,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(ShowBackgroundProcess::class)]
 final class ShowBackgroundProcessTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
     use SeedsDockItems;
 
     /**
@@ -85,20 +86,16 @@ final class ShowBackgroundProcessTest extends EngineTestCase
         $this->assertSame(0, DockItem::query()->openIn($newerChatId)->count());
     }
 
-    public function test_a_process_of_a_native_child_is_a_line_in_the_chat_and_never_a_card(): void
+    public function test_a_process_of_a_native_child_shows_where_it_works_and_not_in_the_chat_of_the_user(): void
     {
-        $chatId = $this->dockChat();
-        $run = $this->workInRun($this->current()->actor(), $chatId);
-        $payload = ['session_id' => 'one', 'tool_use_id' => 'call-1', 'agent_id' => 'a63b'];
-        $call = new HookCall('PreToolUse', $payload, ToolType::Other, toolName: new Some('processes_start'));
+        [$chatId] = $this->workAsChildInUserChat();
 
-        $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
+        $this->startProcess();
 
-        $data = CreateBackgroundProcessData::new('Count to 30', 'sleep 30');
+        $record = RecordReference::of(Process::query()->sole());
 
-        $this->dispatch(new CreateBackgroundProcessCommand($data, new Some(['claudecode/toolUseId' => 'call-1'])));
-
-        $this->assertDatabaseHas('chat_marks', ['inbox_id' => $chatId, 'mark_key' => MarkRegistry::PROCESS]);
+        $this->assertSame(0, ChatMark::query()->inInbox($chatId)->forRecord($record)->count());
+        $this->assertSame(1, ChatMark::query()->forRecord($record)->count());
         $this->assertSame(0, DockItem::query()->openIn($chatId)->count());
     }
 

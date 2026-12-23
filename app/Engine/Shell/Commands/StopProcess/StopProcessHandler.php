@@ -61,13 +61,13 @@ final readonly class StopProcessHandler extends CommandHandler
 
             if ($isReachable && $segments->isRunning()) {
                 $process->requestStop();
-                $launcher->stopSegments($process->actor_id, $process->id, $segments->ids());
+                $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
 
                 return $process;
             }
 
             if ($isReachable && ! $process->isStopRequested()) {
-                $launcher->stopSegments($process->actor_id, $process->id, $segments->ids());
+                $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
             }
 
             $isContainerGone = $process->worksInAgentContainer() && ! $isReachable;
@@ -80,7 +80,7 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
-        $output = $launcher->outputOf($process->actor_id, $command->processId);
+        $output = $launcher->outputOf($process->machineActorId(), $command->processId);
 
         if ($process->isLostWithTerminal()) {
             $process->stop(StopProcessData::from(['output' => $output]), isEndUnknown: true);
@@ -90,7 +90,7 @@ final readonly class StopProcessHandler extends CommandHandler
             return $process;
         }
 
-        if (! $launcher->stop($process->actor_id, $command->processId)) {
+        if (! $launcher->stop($process->machineActorId(), $command->processId)) {
             if (! $process->isStopRequested()) {
                 $process->requestStop();
             }
@@ -116,7 +116,7 @@ final readonly class StopProcessHandler extends CommandHandler
     private function isReachable(Process $process, ProcessLauncher $launcher): bool
     {
         if ($process->worksInAgentContainer()) {
-            return $launcher->refusalFor($process->actor_id)->isEmpty();
+            return $launcher->refusalFor($process->machineActorId())->isEmpty();
         }
 
         return $process->hasOpenTerminal();

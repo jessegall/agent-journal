@@ -1,0 +1,219 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Http;
+
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Sessions\Models\DriverRun;
+use App\Http\Middleware\ActAsToolCaller;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Illuminate\Testing\TestResponse;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\RecordedDelegation;
+
+#[Tests(ActAsToolCaller::class)]
+final class ActAsToolCallerTest extends EngineTestCase
+{
+    use RecordsNativeChildren;
+
+    /**
+     * What each provider names the tool of the journal by, and the request that belongs to a call of it.
+     */
+    private const array META = ['claude' => 'claudecode/toolUseId', 'codex' => 'callId'];
+
+    /**
+     * The tool the recorded children use, which the journal has none of.
+     */
+    private const string RECORDED_TOOL = 'mcp__probe__note';
+
+    #[TestWith(['claude', ['child-2', 'child-1', 'child-3']])]
+    #[TestWith(['codex', ['thread-2', 'thread-3', 'thread-4']])]
+    public function test_siblings_and_a_nested_child_each_act_as_themselves_and_know_who_started_them(
+        string $provider,
+        array $callers,
+    ): void {
+        $this->actor();
+        $host = $this->host();
+        $runId = $this->runOf($host->actorId, $provider);
+        $names = [];
+
+        $recorded = RecordedDelegation::named($provider, 'siblings and nested children');
+
+        foreach ($recorded->eventsUntilRequest(3) as $event) {
+            foreach ($event as $kind => $sent) {
+                $response = $kind === 'hook'
+                    ? $this->hook($provider, $sent)->assertJsonPath('exitCode', 0)
+                    : $this->useTool($provider, $sent['_meta'][self::META[$provider]]);
+
+                if ($kind === 'mcp') {
+                    $names[] = $this->nameReadIn($response);
+                }
+            }
+        }
+
+        $children = Agent::query()->findOrFail($host->id)->allChildren();
+        $expected = array_map(fn (string $caller): string => $this->childNamed($caller)->name, $callers);
+
+        $this->assertSame($expected, $names);
+        $this->assertCount(2, $children);
+        $this->assertContains($this->childNamed($callers[2])->parent_id->get(), $children->pluck('id')->all());
+        $this->assertCount(3, DriverRun::query()->where('host_run_id', $runId)->get());
+
+        $this->hook($provider, $this->toolHook('call-root', 'PreToolUse'));
+
+        $this->assertSame($host->name, $this->nameReadIn($this->useTool($provider, 'call-root')));
+    }
+
+    public function test_a_call_nobody_can_be_proved_to_have_made_does_nothing_while_a_subagent_works(): void
+    {
+        $this->actor();
+        $host = $this->host();
+        $this->runOf($host->actorId, 'claude');
+
+        $this->assertSame($host->name, $this->nameReadIn($this->useTool('claude', 'call-unknown')));
+
+        $this->hook('claude', $this->childHook('SubagentStart'));
+
+        foreach (['call-unknown', null] as $callId) {
+            $this->assertUnknownCaller($this->useTool('claude', $callId));
+        }
+    }
+
+    public function test_a_call_counts_once_and_only_for_the_tool_the_journal_let_through(): void
+    {
+        $this->actor();
+        $this->runOf($this->host()->actorId, 'claude');
+
+        $this->hook('claude', $this->childHook('SubagentStart'));
+        $this->hook('claude', $this->childHook('PreToolUse', $this->toolHook('call-1', 'PreToolUse')));
+
+        $this->assertUnknownCaller($this->useTool('claude', 'call-1', 'tasks_index'));
+        $this->useTool('claude', 'call-1')->assertJsonPath('result.isError', false);
+
+        $this->hook('claude', $this->childHook('PostToolUse', $this->toolHook('call-1', 'PostToolUse')));
+        $this->hook('claude', $this->childHook('SubagentStop'));
+
+        $this->assertUnknownCaller($this->useTool('claude', 'call-1'));
+    }
+
+    public function test_a_subagent_that_was_deleted_may_use_no_tool(): void
+    {
+        $this->actor();
+        $host = $this->host();
+        $this->runOf($host->actorId, 'claude');
+
+        $this->hook('claude', $this->childHook('SubagentStart'));
+        $this->hook('claude', $this->childHook('SubagentStop'));
+
+        $child = Agent::query()->findOrFail($host->id)->allChildren()->sole();
+        $this->dispatch(new DeleteAgentCommand($child->id, DeleteAgentData::new(true)));
+
+        $this->hook('claude', $this->childHook('PreToolUse', $this->toolHook('call-1', 'PreToolUse')))
+            ->assertSee(__('core.hook_controller.unknown_subagent'));
+        $this->assertUnknownCaller($this->useTool('claude', 'call-1'));
+    }
+
+    /**
+     * Sends the hook call the way the hook script does, for a run of the provider's driver.
+     *
+     * @param  string  $provider
+     * @param  array<string, mixed>  $payload
+     * @return TestResponse
+     */
+    private function hook(string $provider, array $payload): TestResponse
+    {
+        if (($payload['tool_name'] ?? '') === self::RECORDED_TOOL) {
+            $payload['tool_name'] = 'mcp__journal__overview_read';
+        }
+
+        return $this->withToken($this->tokenOf($provider))->postJson("/hooks/{$provider}", $payload)->assertOk();
+    }
+
+    /**
+     * Uses the tool the way the provider does, with the id of the call beside it when there is one.
+     */
+    private function useTool(string $provider, string|null $callId, string $tool = 'overview_read'): TestResponse
+    {
+        $meta = $callId === null ? [] : ['_meta' => [self::META[$provider] => $callId]];
+
+        return $this->withToken($this->tokenOf($provider))->postJson('/agent/mcp/v1', [
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'method' => 'tools/call',
+            'params' => ['name' => $tool, 'arguments' => [], ...$meta],
+        ])->assertOk();
+    }
+
+    /**
+     * A hook call about the tool that reads the overview.
+     *
+     * @param  string  $callId
+     * @param  string  $event
+     * @return array<string, mixed>
+     */
+    private function toolHook(string $callId, string $event): array
+    {
+        return [
+            'hook_event_name' => $event,
+            'session_id' => 'session-1',
+            'tool_name' => self::RECORDED_TOOL,
+            'tool_use_id' => $callId,
+            'tool_input' => [],
+        ];
+    }
+
+    /**
+     * A hook call about the subagent.
+     *
+     * @param  string  $event
+     * @param  array<string, mixed>  $fields
+     * @return array<string, mixed>
+     */
+    private function childHook(string $event, array $fields = []): array
+    {
+        return [
+            ...$fields,
+            'hook_event_name' => $event,
+            'session_id' => 'session-1',
+            'agent_id' => 'child-1',
+            'agent_type' => 'general-purpose',
+        ];
+    }
+
+    /**
+     * The name of the agent the request that read the overview acted as.
+     */
+    private function nameReadIn(TestResponse $response): string
+    {
+        $response->assertJsonPath('result.isError', false);
+
+        $actorId = $this->app->make(CurrentActor::class)->actor()->actorId();
+
+        return Agent::query()->forActorId($actorId)->sole()->name;
+    }
+
+    /**
+     * The native child of any agent whose driver gave it the id.
+     */
+    private function childNamed(string $occurrence): Agent
+    {
+        return Agent::query()->whereHas(
+            'nativeOccurrence',
+            static fn ($found) => $found->where('occurrence', $occurrence),
+        )->sole();
+    }
+
+    /**
+     * Asserts that the tool did nothing, as nobody knows whose call it was.
+     */
+    private function assertUnknownCaller(TestResponse $response): void
+    {
+        $response->assertJsonPath('result.isError', true)->assertSee(__('core.act_as_tool_caller.unknown_caller'));
+    }
+}

@@ -26,13 +26,14 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
+use Domain\Delegation\Exceptions\DelegationRefused;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
@@ -58,8 +59,8 @@ use Tests\Support\EngineTestCase;
 final class LocalSubagentRunnerTest extends EngineTestCase
 {
     use ReadsOverview;
+    use RecordsNativeChildren;
     use ResolvesMessages;
-    use SeedsAccounts;
     use SeedsToolkitImages;
     use StartsTerminalChats;
 
@@ -239,7 +240,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         });
 
         $this->assertSame(DispatchMode::Worktree, $first->workspaceMode);
-        $this->assertEquals($first, $again);
+        $this->assertEquals($first->toArray(), $again->toArray());
     }
 
     public function test_a_subagent_that_had_to_stop_tells_its_parent_why(): void
@@ -498,6 +499,45 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $receipt = $this->dispatchedBy($parent);
 
         $this->assertSame($login, Agent::query()->findOrFail($receipt->agentId)->account_id);
+    }
+
+    public function test_a_subagent_in_the_driver_of_a_terminal_starts_one_in_that_terminal_and_is_its_parent(): void
+    {
+        $terminal = $this->startedParent();
+        $host = Agent::query()->forActorId($terminal->agent_actor_id)->sole()->asResource();
+        $native = $this->startedChildOf($host, $terminal->driverRun->id);
+        $this->dispatchedBy($terminal);
+        $this->startsOf($terminal);
+
+        $profileId = (string) DB::table('profiles')->where('name', 'Critic')->value('id');
+        $command = new DispatchAgentCommand($profileId, DispatchAgentData::new('Bo', 'Judge the tests.'));
+        $run = $this->observedRunOf($native, $terminal->driverRun->id);
+        $receipt = $this->asActor($native->actorId, function () use ($run, $command): DispatchedAgentData {
+            $this->app->make(CurrentRun::class)->enter($run);
+
+            return $this->dispatch($command);
+        });
+
+        $this->assertSame($native->id, $receipt->parentId);
+        $this->assertSame($native->id, Agent::query()->findOrFail($receipt->agentId)->parent_id->get());
+        $this->assertCount(1, $this->startsOf($terminal));
+        $this->assertContains(
+            $native->actorId,
+            $this->domain(InboxesApi::class)->memberActorIds($receipt->inboxId),
+        );
+    }
+
+    public function test_a_terminal_that_is_away_starts_no_subagent_in_a_container_instead(): void
+    {
+        $parent = $this->startedParent();
+        $parent->is_connected = false;
+        $parent->save();
+
+        $this->assertThrows(
+            fn () => $this->dispatchedBy($parent),
+            static fn (DelegationRefused $refused): bool => $refused->refusal === 'delegation.terminal_away',
+        );
+        $this->assertDatabaseCount('agent_assignments', 0);
     }
 
     /**

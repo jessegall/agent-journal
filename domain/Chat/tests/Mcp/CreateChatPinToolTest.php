@@ -8,12 +8,14 @@ use App\Mcp\JournalServer;
 use Domain\Chat\Mcp\Tools\CreateChatPinTool;
 use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(CreateChatPinTool::class)]
 final class CreateChatPinToolTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
     use SeedsChatPins;
     use SeedsDockItems;
 
@@ -53,5 +55,26 @@ final class CreateChatPinToolTest extends EngineTestCase
             'text' => 'The new page is ready',
             'destination' => 'https://example.com/booking',
         ])->assertHasErrors([__('chat.pin_refused.no_chat')]);
+    }
+
+    public function test_a_subagent_pins_in_the_chat_of_the_user_and_changes_no_pin_of_its_starter(): void
+    {
+        [$chatId, $hostActorId] = $this->workAsChildInUserChat();
+
+        $taken = 'https://example.com/taken';
+
+        $this->asActor($hostActorId, fn () => $this->pin($chatId, $taken, 'Of the starter'));
+        $this->travel(1)->seconds();
+
+        JournalServer::tool(CreateChatPinTool::class, [
+            'text' => 'The new page is ready',
+            'destination' => 'https://example.com/booking',
+        ])->assertHasNoErrors();
+
+        JournalServer::tool(CreateChatPinTool::class, ['text' => 'Mine', 'destination' => $taken])
+            ->assertHasErrors([__('chat.pin_refused.of_another')]);
+
+        $this->assertSame(['The new page is ready', 'Of the starter'], $this->pinnedTextsIn($chatId));
+        $this->assertDatabaseCount('chat_pins', 2);
     }
 }

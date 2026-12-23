@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use Domain\Core\Agents;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Data\AgentStartsData;
@@ -182,9 +183,29 @@ interface AgentsApi extends ResourceApi
     public function subagentActivityOf(string $agentId): SubagentActivity;
 
     /**
-     * Whether the work the agent was started for as a subagent is over: its inbox was closed, or one of the two left it.
+     * The one tool the subagent used for its work in the request, however long ago; none for a request of another
+     * agent.
+     *
+     * @param  string  $agentId
+     * @param  string  $requestId
+     * @return Option<DriverRunToolCall>
+     */
+    public function subagentToolCallOf(string $agentId, string $requestId): Option;
+
+    /**
+     * Whether the work the agent was started for as a subagent is over: its inbox was closed, one of the two left it,
+     * or the subagent that ran in the driver of another ended.
      */
     public function isWorkOver(string $actorId): bool;
+
+    /**
+     * The actors of the agents above a native subagent, the nearest first, up to the one whose driver started them all;
+     * empty for any other agent.
+     *
+     * @param  string  $actorId
+     * @return list<string>
+     */
+    public function nativeGiversOf(string $actorId): array;
 
     /**
      * Links the record to each of these actors that is an agent, which read it or was given it, once.

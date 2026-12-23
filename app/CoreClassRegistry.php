@@ -43,6 +43,7 @@ use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
 use App\Engine\Sessions\Commands\RecordAgentSession\RecordAgentSessionCommand;
 use App\Engine\Sessions\Commands\RecordDriverImage\RecordDriverImageCommand;
@@ -217,6 +218,7 @@ final class CoreClassRegistry
         ResetSettingCommand::class,
         ResetSettingsCommand::class,
         CloseWorkScopeCommand::class,
+        OpenObservedRunCommand::class,
         CreateDriverRunCommand::class,
         EndDriverRunCommand::class,
         ComparePublicationCommand::class,

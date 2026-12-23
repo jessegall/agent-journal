@@ -60,7 +60,7 @@ final class NativeSubagentReaderTest extends EngineTestCase
         $this->play($runId, 'subagent start', ['agent_id' => 'second']);
         $this->play($runId, 'subagent start', ['agent_id' => 'first']);
 
-        $this->assertSame('first', $this->reportOf('second')->title->get());
+        $this->assertTrue($this->reportOf('second')->title->isEmpty());
 
         $this->play($runId, 'subagent launched', [
             'tool_use_id' => 'second',
@@ -68,6 +68,12 @@ final class NativeSubagentReaderTest extends EngineTestCase
         ]);
 
         $this->assertSame('second', $this->reportOf('second')->title->get());
+
+        $this->play($runId, 'subagent launched', [
+            'tool_use_id' => 'first',
+            'tool_response' => ['agentId' => 'first'],
+        ]);
+
         $this->assertSame('first', $this->reportOf('first')->title->get());
     }
 

@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Data;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\AgentFacts;
 
 /**
  * An agent as an item of its list, built from the model.
@@ -20,12 +21,7 @@ final class AgentListItemData extends ListPageItemData
     {
         $href = route('agents.show', $agent->id);
 
-        $item = self::of($agent->id, $agent->familyLabel(), Icon::Agents, $href);
-
-        if ($agent->isNative()) {
-            return $item->withLine(__('agents.list.native_line'));
-        }
-
-        return $item->withLine("{$agent->model->label()} · {$agent->effort->label()}");
+        return self::of($agent->id, $agent->familyLabel(), Icon::Agents, $href)
+            ->withLine(AgentFacts::lineOf($agent->asResource()));
     }
 }

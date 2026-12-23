@@ -33,6 +33,22 @@ final readonly class MainAgentReader
     }
 
     /**
+     * The inbox in which the main agent worked when it started the subagent this line of work goes back to; none for a
+     * main agent, whose work goes back to no other.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function originInboxOf(string $actorId): Option
+    {
+        return $this->mainActorIdOf($actorId)
+            ->filterNot(static fn (string $mainId): bool => $mainId === $actorId)
+            ->flatMap(fn (string $mainId): Option => $this->branchOf($mainId, $actorId))
+            ->flatMap(static fn (Agent $agent): Option => $agent->origin_subject)
+            ->flatMap(InboxSubject::inboxIdOf(...));
+    }
+
+    /**
      * The inbox in which the main agent gave out the work the agent waits for: that of its own run, that of its
      * subagent above the agent, or else that of its newest run.
      *

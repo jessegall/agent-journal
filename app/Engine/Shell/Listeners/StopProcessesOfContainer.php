@@ -17,12 +17,12 @@ final readonly class StopProcessesOfContainer
     public function __construct(private CommandBus $commands) {}
 
     /**
-     * Marks each background process that still ran in the container as stopped; a process whose driver runs it
-     * elsewhere, such as on the user's machine, goes on.
+     * Marks each background process that still ran in the container as stopped, also one of a native child there; a
+     * process whose driver runs it elsewhere, such as on the user's machine, goes on.
      */
     public function handle(AgentContainerStopped $stopped): void
     {
-        $running = Process::query()->pendingInBackground()->forActor($stopped->actorId)->oldest('status')->get();
+        $running = Process::query()->pendingInBackground()->onMachineOf($stopped->actorId)->oldest('status')->get();
         $inContainer = $running->filter(self::endsWithContainer(...));
 
         foreach ($inContainer as $process) {

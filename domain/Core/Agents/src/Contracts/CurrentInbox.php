@@ -20,4 +20,12 @@ interface CurrentInbox
      * @return Option<string>
      */
     public function id(): Option;
+
+    /**
+     * The id of the chat in which a user sees what the agent shows there: this inbox when a user is in it, or else the
+     * chat its work began in; none when no user sees its work.
+     *
+     * @return Option<string>
+     */
+    public function shownId(): Option;
 }

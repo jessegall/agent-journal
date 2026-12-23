@@ -31,6 +31,33 @@ final readonly class RecordedDelegation
     }
 
     /**
+     * The hook calls and the requests to a tool of the journal in the order they came, until the one that is the given
+     * number of requests.
+     *
+     * @param  int  $requests
+     * @return list<array<string, array<string, mixed>>>
+     */
+    public function eventsUntilRequest(int $requests): array
+    {
+        $events = [];
+
+        foreach ($this->events as $event) {
+            if (array_key_exists('provider', $event)) {
+                continue;
+            }
+
+            $events[] = $event;
+            $requests -= array_key_exists('mcp', $event) ? 1 : 0;
+
+            if ($requests === 0) {
+                break;
+            }
+        }
+
+        return $events;
+    }
+
+    /**
      * The hook calls of the event, or all of them.
      *
      * @param  string  $event
@@ -69,8 +96,8 @@ final readonly class RecordedDelegation
     }
 
     /**
-     * Who made each request to a tool of the journal, by what the hook call allowed before it says: the id of the native
-     * child, or an empty text for the agent itself. A request that names no such hook call is missing.
+     * Who made each request to a tool of the journal, by what the hook call allowed before it says: the id of the
+     * native child, or an empty text for the agent itself. A request that names no such hook call is missing.
      *
      * @param  ProviderHookProtocol  $hooks
      * @return list<string>

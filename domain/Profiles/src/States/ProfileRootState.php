@@ -6,7 +6,6 @@ namespace Domain\Profiles\States;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
@@ -16,7 +15,7 @@ use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\AgentActorType;
-use Domain\Profiles\Models\Profile;
+use Domain\Profiles\Support\HoldingProfiles;
 use Generator;
 
 /**
@@ -26,12 +25,15 @@ use Generator;
 #[State(AgentActorType::class, 'profiles.root', isRoot: true)]
 final class ProfileRootState extends ActorState
 {
-    public function __construct(private readonly StateBuilder $states) {}
+    public function __construct(
+        private readonly StateBuilder $states,
+        private readonly HoldingProfiles $profiles,
+    ) {}
 
     // ----------[ Hooks ]----------
 
     /**
-     * Refuses a tool the agent's profile does not allow, and allows a native subagent only when the profile does.
+     * Refuses a tool a profile that holds the agent does not allow, and allows a native subagent only when they do.
      *
      * @param  HookCall  $call
      * @return iterable<StateResponse>
@@ -39,11 +41,10 @@ final class ProfileRootState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): iterable
     {
-        $refusal = Profile::query()->forAgent($this->actorId)->option()
-            ->flatMap(static fn (Profile $profile): Option => $profile->access->refusalOf($call));
-
-        foreach ($refusal as $reason) {
-            return [StateResponse::deny($reason)];
+        foreach ($this->profiles->holding((string) $this->actorId) as $profile) {
+            foreach ($profile->access->refusalOf($call) as $reason) {
+                return [StateResponse::deny($reason)];
+            }
         }
 
         if ($call->toolType->is(ToolType::Subagent)) {
@@ -54,7 +55,8 @@ final class ProfileRootState extends ActorState
     }
 
     /**
-     * Starts the checks of a file an edit tool changed, before the scan of the folder records it.
+     * Starts the checks of a file an edit tool changed, before the scan of the folder records it. Those of a native
+     * subagent are held against the agent it works for, whose stop can wait for them.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ActorState>
@@ -62,7 +64,7 @@ final class ProfileRootState extends ActorState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): Generator
     {
-        if ($call->targetFiles !== []) {
+        if ($call->targetFiles !== [] && ! $call->isOfOwnRun) {
             yield $this->validateChanges();
         }
     }
@@ -70,15 +72,15 @@ final class ProfileRootState extends ActorState
     // ----------[ Events ]----------
 
     /**
-     * Starts the checks of the files the agent changed, with whatever tool.
+     * Starts the checks of the files the agent or a native subagent of it changed, with whatever tool.
      *
      * @param  FileChangesRecorded  $event
      * @return Generator<mixed, ActorState>
      */
-    #[ForActor('actorId')]
+    #[ForActor('responsibleActorId')]
     public function onFileChangesRecorded(FileChangesRecorded $event): Generator
     {
-        if ($event->actorId === $this->actorId) {
+        if ($event->responsibleActorId === $this->actorId) {
             yield $this->validateChanges();
         }
     }

@@ -37,7 +37,7 @@ final readonly class ProcessActivityReader
         return ProcessActivityData::from([
             'minutesRunning' => $process->minutesRunning(),
             'isOutputKnown' => ! $process->isMovedByDriver(),
-            'processorUse' => $this->times->useOf($process->actor_id, $segments->ids()),
+            'processorUse' => $this->times->useOf($process->machineActorId(), $segments->ids()),
             'minutesSilent' => $this->minutesSilentOf($process),
         ]);
     }
@@ -51,7 +51,7 @@ final readonly class ProcessActivityReader
     public function lastLineOf(Process $process): Option
     {
         return $this->drivers->processLauncherFor($process->processDriver())
-            ->outputOf($process->actor_id, $process->id)
+            ->outputOf($process->machineActorId(), $process->id)
             ->map(static fn (string $output): array => preg_split('/\R/', trim($output)) ?: [])
             ->map(static fn (array $lines): string => trim((string) array_last($lines)))
             ->filter(filled(...))
@@ -69,7 +69,7 @@ final readonly class ProcessActivityReader
         $now = now()->getTimestamp();
 
         return $this->drivers->processLauncherFor($process->processDriver())
-            ->lastPrintedAt($process->actor_id, $process->id)
+            ->lastPrintedAt($process->machineActorId(), $process->id)
             ->map(static fn (int $at): int => intdiv(max(0, $now - $at), 60));
     }
 }

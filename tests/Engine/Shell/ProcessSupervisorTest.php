@@ -437,12 +437,15 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
 
         $runId = $this->containerRun();
         [$broken, $brokenSegment] = $this->movedCommandWithSegments($runId, 1);
-        [$sound, $soundSegment] = $this->movedCommandWithSegments($runId, 1);
+        $sound = $this->moveCommandToBackground($runId, driverCallId: 'second-call');
+        [$soundSegment] = $this->recordSegmentsOf($sound->actor_id, $sound->tool_call_id, 1);
 
         $this->signal($brokenSegment, ShellSegmentSignal::Started);
         $this->signal($soundSegment, ShellSegmentSignal::Started);
         Process::saving(static function (Process $process) use ($broken): void {
-            throw_if($process->is($broken), RuntimeException::class);
+            if ($process->is($broken)) {
+                throw new RuntimeException();
+            }
         });
 
         $this->travel(6)->minutes();

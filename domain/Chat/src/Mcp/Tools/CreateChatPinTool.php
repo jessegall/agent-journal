@@ -42,7 +42,7 @@ final class CreateChatPinTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        $inboxId = $this->currentInbox->id()->getOrThrow(ChatPinRefused::noChat());
+        $inboxId = $this->currentInbox->shownId()->getOrThrow(ChatPinRefused::noChat());
         $data = CreateChatPinData::from($request);
 
         return new CreateChatPinCommand($inboxId, $data);

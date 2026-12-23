@@ -12,19 +12,21 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait DriverRunRelationApi
 {
+    use DriverRunAwaitingSubagentRequestsApi;
     use DriverRunFileChangesApi;
     use DriverRunFileChangesInOrderApi;
-    use DriverRunNewestFileChangesByAgentApi;
-    use DriverRunHookCallsApi;
-    use DriverRunHookCallsAfterApi;
-    use DriverRunNewestHookCallsApi;
-    use DriverRunNewestTurnBoundsApi;
-    use DriverRunNewestToolRequestsApi;
-    use DriverRunUnrefusedRequestsOfJournalToolApi;
-    use DriverRunToolCallsWithDriverIdsApi;
-    use DriverRunRequestsOfDriverCallApi;
     use DriverRunFinishesOfDriverCallApi;
-    use DriverRunSubagentDispatchesApi;
-    use DriverRunAwaitingSubagentRequestsApi;
+    use DriverRunHookCallsAfterApi;
+    use DriverRunHookCallsApi;
+    use DriverRunHostRunApi;
+    use DriverRunNewestFileChangesByAgentApi;
+    use DriverRunNewestHookCallsApi;
+    use DriverRunNewestToolRequestsApi;
+    use DriverRunNewestTurnBoundsApi;
+    use DriverRunObservedRunsApi;
     use DriverRunRefusedStopsApi;
+    use DriverRunRequestsOfDriverCallApi;
+    use DriverRunSubagentDispatchesApi;
+    use DriverRunToolCallsWithDriverIdsApi;
+    use DriverRunUnrefusedRequestsOfJournalToolApi;
 }

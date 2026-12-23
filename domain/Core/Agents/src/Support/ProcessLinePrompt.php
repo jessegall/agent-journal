@@ -55,21 +55,19 @@ final readonly class ProcessLinePrompt
     private function nameOf(QueuedAgentData $waiting): string
     {
         return $waiting->nativeSubagentKey
-            ->flatMap(self::nativeChildNameOf($waiting->actorId, ?))
+            ->flatMap(self::nativeChildNameOf(...))
             ->getOrElse($this->names->nameOf($waiting->actorId));
     }
 
     /**
-     * The name of the native child of the actor's agent; none for one the journal does not know.
+     * The name of the native child; none for one the journal does not know.
      *
-     * @param  string  $actorId
      * @param  string  $nativeKey
      * @return Option<string>
      */
-    private static function nativeChildNameOf(string $actorId, string $nativeKey): Option
+    private static function nativeChildNameOf(string $nativeKey): Option
     {
-        return Agent::query()->forActorId($actorId)->option()
-            ->flatMap(static fn (Agent $host): Option => Agent::query()->nativeChildOf($host, $nativeKey)->option())
+        return Agent::query()->withNativeKey($nativeKey)->option()
             ->map(static fn (Agent $child): string => $child->name);
     }
 

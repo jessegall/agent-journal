@@ -15,7 +15,8 @@ use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
 
 /**
- * Docks a plan that awaits approval or started in the chat its agent works in, and takes an ended plan out of every dock.
+ * Docks a plan that awaits approval or started in the chat of its agent's user, and takes an ended plan out of every
+ * dock.
  */
 #[DisplayOnly]
 #[RequiresOptionalDomain(ChatDomain::class)]
@@ -52,11 +53,11 @@ final readonly class UpdatePlanDock implements Job
     }
 
     /**
-     * Docks the plan in the chat its agent works in; nothing for a change made outside a chat.
+     * Docks the plan in the chat of its agent's user; nothing for a change made outside a chat.
      */
     private function dockIn(ChatApi $chat, CurrentInbox $currentInbox): void
     {
-        foreach ($currentInbox->id() as $inboxId) {
+        foreach ($currentInbox->shownId() as $inboxId) {
             $chat->dock($inboxId, RecordReference::to(Plan::class, $this->planId));
         }
     }

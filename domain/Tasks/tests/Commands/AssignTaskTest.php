@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\StartWithNotice;
@@ -109,7 +111,7 @@ final class AssignTaskTest extends EngineTestCase
         $native = $this->startedChildOf($stranger, $this->runOf($stranger->actorId, 'claude'));
         $task = $this->taskOf($stranger);
 
-        $this->assertRefused($stranger, $task, $native->id, 'ends with one answer');
+        $this->assertRefused($stranger, $task, $native->id, 'is over');
         $this->assertRefused($stranger, $task, $child->id, "is a subagent of {$parent->name}");
         $this->assertRefused($stranger, $task, 'nobody-there', 'There is no such agent or user');
 
@@ -168,6 +170,30 @@ final class AssignTaskTest extends EngineTestCase
         $this->assertStringContainsString("Tester gave you task {$given->number}", $this->heardBy($agent));
         $this->assertTrue($free->holderActorId->isEmpty());
         $this->assertFalse($free->needsHolder);
+    }
+
+    public function test_a_subagent_that_works_in_the_driver_of_another_has_a_task_until_it_ends(): void
+    {
+        $this->actor();
+        $parent = $this->host();
+        $parentActor = $this->app->make(ActorResolver::class)->actorOf($parent->actorId);
+        $hostRunId = $this->runOf($parent->actorId, 'claude');
+        $child = $this->startedChildOf($parent, $hostRunId);
+        $run = $this->observedRunOf($child, $hostRunId);
+        $childActor = $this->app->make(ActorResolver::class)->actorOf($child->actorId);
+        $task = $this->taskOf($parentActor);
+        $kept = $this->taskOf($parentActor);
+
+        $this->give($parentActor, $task, $child->id);
+        $this->give($parentActor, $kept, $child->id);
+        $this->moveTo($childActor, $kept, TaskStatus::Completed);
+
+        $this->assertTrue($task->fresh()?->isHeldBy($childActor));
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $this->assertTrue($task->fresh()->isHeldBy($parentActor));
+        $this->assertTrue($kept->fresh()?->isHeldBy($childActor));
     }
 
     /**

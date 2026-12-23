@@ -12,7 +12,8 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
@@ -21,6 +22,7 @@ use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
@@ -30,6 +32,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\AgentsRootState;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
@@ -42,6 +45,7 @@ use Tests\Support\MovesCommandsToBackground;
 final class AgentsRootStateTest extends EngineTestCase
 {
     use MovesCommandsToBackground;
+    use RecordsNativeChildren;
     use SeedsAccounts;
 
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
@@ -210,7 +214,7 @@ final class AgentsRootStateTest extends EngineTestCase
         ], $notices);
     }
 
-    public function test_only_the_end_of_a_process_of_its_own_is_told_to_an_agent_and_not_one_of_a_native_child(): void
+    public function test_the_end_of_a_process_is_told_to_the_agent_that_started_it_also_to_a_native_child(): void
     {
         Queue::fake([ReplyToNotice::class]);
 
@@ -220,31 +224,36 @@ final class AgentsRootStateTest extends EngineTestCase
         $launcher->shouldReceive('outputOf')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnTrue();
 
-        $agent = $this->agentActor();
+        $this->actor();
 
-        $this->toolRequestOf($agent->actorId());
+        $host = $this->host();
+        $hostRunId = $this->runOf($host->actorId, 'claude');
+        $child = $this->startedChildOf($host, $hostRunId);
 
-        $run = $this->workInRun($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB');
+        $runs = [
+            'own' => DriverRun::query()->findOrFail($hostRunId)->asResource(),
+            'of the child' => $this->observedRunOf($child, $hostRunId),
+        ];
 
-        foreach (['own' => [], 'of the child' => ['agent_id' => 'a63b']] as $name => $child) {
-            $payload = ['session_id' => 'one', 'tool_use_id' => $name, ...$child];
-            $call = new HookCall('PreToolUse', $payload, ToolType::Other, toolName: new Some('processes_start'));
+        foreach ($runs as $name => $run) {
+            $process = $this->asActor($run->actorId, function () use ($name, $run): ProcessResource {
+                $this->app->make(CurrentRun::class)->enter($run);
 
-            $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
+                $data = CreateBackgroundProcessData::new($name, 'npm test');
 
-            $data = CreateBackgroundProcessData::new($name, 'npm test');
-            $command = new CreateBackgroundProcessCommand($data, new Some(['claudecode/toolUseId' => $name]));
-            $process = $this->asActor($agent, fn () => $this->dispatch($command));
+                return $this->dispatch(new CreateBackgroundProcessCommand($data));
+            });
 
             $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(exitCode: 0)));
         }
 
-        $this->assertSame(1, Queue::pushed(ReplyToNotice::class)->count());
+        $told = [];
 
-        Queue::assertPushed(
-            ReplyToNotice::class,
-            static fn (ReplyToNotice $job): bool => str_contains($job->notice, '"own"'),
-        );
+        foreach (Queue::pushed(ReplyToNotice::class) as $job) {
+            $told[$job->actorId] = str_contains($job->notice, '"own"') ? 'own' : 'of the child';
+        }
+
+        $this->assertSame([$host->actorId => 'own', $child->actorId => 'of the child'], $told);
     }
 
     public function test_an_answer_with_the_reply_command_to_a_message_already_replied_to_is_noticed_at_the_next_tool(): void

@@ -144,6 +144,12 @@ final readonly class HookCall
     public Option $runId;
 
     /**
+     * Whether the run the call came from is that of the subagent the call is about, so the states that hear it are its
+     * own.
+     */
+    public bool $isOfOwnRun;
+
+    /**
      * @param  string  $event
      * @param  array<string, mixed>  $payload
      * @param  ToolType  $toolType
@@ -165,6 +171,7 @@ final readonly class HookCall
     ) {
         $this->hookId = None::create();
         $this->runId = None::create();
+        $this->isOfOwnRun = false;
     }
 
     /**
@@ -187,11 +194,20 @@ final readonly class HookCall
     }
 
     /**
-     * The call as one that came from the driver run.
+     * The call as one that came from the driver run, which may be that of the subagent the call is about.
      */
-    public function fromRun(string $runId): self
+    public function fromRun(string $runId, bool $isOfOwnRun = false): self
     {
-        return clone ($this, ['runId' => new Some($runId)]);
+        return clone ($this, ['runId' => new Some($runId), 'isOfOwnRun' => $isOfOwnRun]);
+    }
+
+    /**
+     * Whether the call is about a tool of another agent than the one whose states hear it: a subagent without a run of
+     * its own.
+     */
+    public function isToolOfAnother(): bool
+    {
+        return $this->isSubagentTool() && ! $this->isOfOwnRun;
     }
 
     /**

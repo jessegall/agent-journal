@@ -43,7 +43,7 @@ final class TerminalProjectAgentsTest extends EngineTestCase
             ->where('sections.agents.count', 1)
             ->where('sections.agents.rows.0.text', $name)
             ->where('sections.agents.rows.0.line', __('terminals.project_agents.place'))
-            ->where('sections.agents.rows.0.badge.label', __('chat.agent_place.local'))
+            ->where('sections.agents.rows.0.badge.label', __('agents.facts.local'))
             ->where('sections.agents.rows.0.state.label', ChatAgentStatus::Idle->label())
             ->where('sections.chats.rows.0.href', route('chats.show', $chat->inbox_id))
             ->where('sections.moments', fn (Collection $moments): bool => $moments->contains(

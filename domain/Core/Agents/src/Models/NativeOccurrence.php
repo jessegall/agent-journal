@@ -233,15 +233,15 @@ final class NativeOccurrence extends ChildModel
     // ----------[ Scopes ]----------
 
     /**
-     * Limits the query to the children still running in the host's run.
+     * Limits the query to the children still running in one of the runs.
      *
      * @param  Builder<self>  $query
-     * @param  string  $runId
+     * @param  list<string>  $runIds
      */
     #[Scope]
-    protected function runningIn(Builder $query, string $runId): void
+    protected function runningIn(Builder $query, array $runIds): void
     {
-        $query->where('driver_run_id', $runId)->running();
+        $query->whereIn('driver_run_id', $runIds)->running();
     }
 
     /**

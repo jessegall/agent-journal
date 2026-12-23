@@ -264,9 +264,10 @@ final class AgentShowPageTest extends EngineTestCase
         File::deleteDirectory($root);
 
         $response->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('reader.fields.0.label', __('agents.reader.files_in_use'))
-            ->where('reader.fields.0.value', __('agents.reader.version', ['number' => 1]))
-            ->missing('reader.fields.1'));
+            ->where('reader.fields.0.label', __('agents.reader.runs_on'))
+            ->where('reader.fields.1.label', __('agents.reader.files_in_use'))
+            ->where('reader.fields.1.value', __('agents.reader.version', ['number' => 1]))
+            ->missing('reader.fields.2'));
     }
 
     public function test_an_agent_on_the_users_machine_is_offered_no_account_to_move_to(): void

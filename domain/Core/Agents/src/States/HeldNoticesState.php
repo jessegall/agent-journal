@@ -119,15 +119,17 @@ final class HeldNoticesState extends ActorState
     }
 
     /**
-     * Gives the agent its held notices before its next tool.
+     * Gives the agent its held notices before its next tool; a tool of a subagent without states of its own is none.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
-    #[Hook(HookType::ToolRequested, includesSubagents: false)]
+    #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): Generator
     {
-        yield from $this->noticeLines();
+        if (! $call->isToolOfAnother()) {
+            yield from $this->noticeLines();
+        }
     }
 
     /**

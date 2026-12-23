@@ -74,6 +74,15 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses a wait of a native child: once it stops, the agent that started it gets its result, and nothing starts it
+     * again.
+     */
+    public static function waitOfNativeSubagent(): self
+    {
+        return new self('agent.wait_of_native_subagent', __('agents.refused.wait_of_native_subagent'));
+    }
+
+    /**
      * Refuses a wait for a process the agent has not started in the background or that has ended.
      */
     public static function processNotRunning(string $processId): self

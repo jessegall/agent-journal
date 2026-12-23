@@ -4,6 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Commands;
 
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use Domain\Chat\Models\DockItem;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
@@ -19,6 +29,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(AnswerQuestionCommand::class)]
 final class AnswerQuestionTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
+
     public function test_the_answer_ends_the_question(): void
     {
         $question = $this->question();
@@ -48,6 +60,38 @@ final class AnswerQuestionTest extends EngineTestCase
         $question = $this->question();
 
         $this->assertThrows(fn () => $this->dispatch($this->answer($question, '  ')), ValidationException::class);
+    }
+
+    public function test_a_question_of_a_subagent_is_answered_in_the_chat_of_the_user_and_reaches_only_it(): void
+    {
+        $host = $this->host();
+        $hostActor = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
+        $chat = $this->domain(InboxesApi::class)->create('Talk', $this->actor(), $hostActor);
+        $hostRunId = $this->workInRun($hostActor, $chat->id)->id;
+        $child = $this->startedChildOf($host, $hostRunId);
+        $childRun = $this->observedRunOf($child, $hostRunId);
+
+        $question = $this->asActor($child->actorId, function () use ($childRun): QuestionResource {
+            $this->app->make(CurrentRun::class)->enter($childRun);
+
+            return $this->dispatch(new CreateQuestionCommand(CreateQuestionData::new('Which database?', 'Or SQLite.')));
+        });
+
+        $this->assertNotSame($chat->id, $question->inboxId->get());
+        $this->assertSame(1, DockItem::query()->openIn($chat->id)->count());
+        $this->assertSame(0, DockItem::query()->openIn($question->inboxId->get())->count());
+
+        $this->dispatch($this->answer($question, 'Postgres.'));
+
+        $told = fn (string $actorId): string => $this->dispatch(new ListenHookCommand(
+            $actorId,
+            new HookCall('PreToolUse', [], ToolType::Read, toolName: new Some('Read')),
+        ))->context->getOrElse('');
+
+        $this->assertStringNotContainsString('Postgres.', $told($host->actorId));
+        $this->assertStringContainsString('Postgres.', $told($child->actorId));
+        $this->assertSame(0, DockItem::query()->openIn($chat->id)->count());
+        $this->assertCount(0, $this->domain(InboxesApi::class)->findMessages(MessageFilters::inInbox($chat->id)));
     }
 
     private function answer(QuestionResource $question, string $text): AnswerQuestionCommand

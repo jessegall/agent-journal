@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Hooks;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Sessions\CallerResolver;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
 use App\Http\Middleware\ActAsDriverRun;
@@ -16,15 +17,15 @@ use Illuminate\Http\Response;
  */
 final readonly class FileChangesController
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private CallerResolver $callers) {}
 
     /**
-     * Records the reported changes under the run that reports them.
+     * Records the reported changes under the run that reports them, those of a subagent's command under its own run.
      */
     public function __invoke(Request $request): Response
     {
-        $run = ActAsDriverRun::runOf($request);
         $data = RecordFileChangesData::validateAndCreate($request->json()->all());
+        $run = $this->callers->runOfCall(ActAsDriverRun::runOf($request), $data->call);
 
         $this->commands->dispatch(new RecordFileChangesCommand($run->id, $data));
 

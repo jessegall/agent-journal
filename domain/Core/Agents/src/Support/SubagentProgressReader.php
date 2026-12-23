@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Contracts\NativeSubagentReader;
+use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Contracts\KnownFrameReader;
@@ -102,7 +103,8 @@ final readonly class SubagentProgressReader
     }
 
     /**
-     * The tools the subagent itself used and the files it changed, without those of the agent that started it.
+     * The tools the subagent itself used for its work and the files it changed, without those of the agent that started
+     * it and those of other work it did.
      */
     public function activityOf(AgentResource $agent): SubagentActivity
     {
@@ -110,14 +112,44 @@ final readonly class SubagentProgressReader
             return $this->nativeActivityOf($key);
         }
 
-        if (AgentAssignment::query()->forChildren([$agent->id])->option()->isEmpty()) {
-            return new SubagentActivity([], []);
+        foreach (self::subjectOf($agent) as $subject) {
+            return new SubagentActivity(
+                $this->runs->toolCallsOfActor($agent->actorId, $subject),
+                $this->runs->fileChangesOfActor($agent->actorId, $subject),
+            );
         }
 
-        return new SubagentActivity(
-            $this->runs->toolCallsOfActor($agent->actorId),
-            $this->runs->fileChangesOfActor($agent->actorId),
+        return new SubagentActivity([], []);
+    }
+
+    /**
+     * The one tool the subagent used for its work in the request; none for a request of another agent or other work.
+     *
+     * @param  AgentResource  $agent
+     * @param  string  $requestId
+     * @return Option<DriverRunToolCall>
+     */
+    public function toolCallOf(AgentResource $agent, string $requestId): Option
+    {
+        foreach ($agent->nativeKey as $key) {
+            return $this->nativeSubagents->toolCallOf($key, $requestId);
+        }
+
+        return self::subjectOf($agent)->flatMap(
+            fn (string $subject): Option => $this->runs->toolCallOfActor($agent->actorId, $subject, $requestId),
         );
+    }
+
+    /**
+     * What the runs of the subagent are about while it does the work it was given.
+     *
+     * @param  AgentResource  $agent
+     * @return Option<string>
+     */
+    private static function subjectOf(AgentResource $agent): Option
+    {
+        return AgentAssignment::query()->forChildren([$agent->id])->option()
+            ->map(static fn (AgentAssignment $work): string => InboxSubject::of($work->inbox_id));
     }
 
     /**

@@ -23,17 +23,17 @@ final readonly class LocalSubagentRunner implements SubagentRunner
      * {@inheritDoc}
      */
     #[Override]
-    public function claimsSubagentsOf(string $parentActorId): bool
+    public function claimsSubagentsOf(string $hostActorId): bool
     {
-        return TerminalChat::query()->forAgent($parentActorId)->connected()->exists();
+        return TerminalChat::query()->forAgent($hostActorId)->connected()->exists();
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function startSubagent(string $parentActorId, SubagentStartOptions $options): StartedConversationData
+    public function startSubagent(string $hostActorId, SubagentStartOptions $options): StartedConversationData
     {
-        return $this->commands->dispatch(new StartLocalSubagentCommand($parentActorId, $options));
+        return $this->commands->dispatch(new StartLocalSubagentCommand($hostActorId, $options));
     }
 }

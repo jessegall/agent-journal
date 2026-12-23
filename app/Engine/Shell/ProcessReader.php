@@ -169,7 +169,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
 
         $launcher = $this->drivers->processLauncherFor($found->processDriver());
 
-        return $process->withOutput($launcher->outputOf($process->actorId, $process->id));
+        return $process->withOutput($launcher->outputOf($found->machineActorId(), $process->id));
     }
 
     /**
@@ -185,7 +185,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         }
 
         $launcher = $this->drivers->processLauncherFor($found->processDriver());
-        $printed = $launcher->outputOf($process->actorId, $process->id);
+        $printed = $launcher->outputOf($found->machineActorId(), $process->id);
         $end = $printed->map(self::endOf(...));
 
         return $process->withOutput($end);

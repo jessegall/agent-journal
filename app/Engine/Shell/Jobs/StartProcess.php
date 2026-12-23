@@ -59,15 +59,15 @@ final readonly class StartProcess implements Job
             return true;
         }
 
-        if (! $process->worksInAgentContainer() && $process->getRun()->is_ended) {
+        if (! $process->worksInAgentContainer() && $process->getRun()->machineRun()->is_ended) {
             return false;
         }
 
         $token = $this->tokenFor($encrypter);
         $start = new ProcessStartOptions(
             $this->processId,
-            $process->actor_id,
-            $process->run_id,
+            $process->machineActorId(),
+            $process->getRun()->machineRun()->id,
             $process->command,
             $token,
         );

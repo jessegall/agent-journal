@@ -33,10 +33,10 @@ final class PluginRootState extends ActorState
      * @param  FileChangesRecorded  $event
      * @return Generator<mixed, ActorState>
      */
-    #[ForActor('actorId')]
+    #[ForActor('responsibleActorId')]
     public function onFileChangesRecorded(FileChangesRecorded $event): Generator
     {
-        if ($event->actorId !== $this->actorId) {
+        if ($event->responsibleActorId !== $this->actorId) {
             return;
         }
 

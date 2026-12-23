@@ -8,17 +8,22 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\DisplayDelivery;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\CallerResolver;
 use App\Engine\Sessions\Commands\ReceiveHookCall\ReceiveHookCallCommand;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Contracts\PreparedStartRegistry;
 use App\Engine\Sessions\Dto\HookRequest;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\RunEntrance;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
@@ -31,9 +36,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Where a running driver's hook relay posts each hook call: the run's token names the run, the call gets an id of the
- * journal's own and is recorded as the run's actor, and the answer comes back as the reply the relay plays. An allowed
- * session start is kept for the request with the exact reply it was sent, so what the agent was given can be shown. The
- * start of a subagent the driver runs itself is no start of the agent, and changes nothing.
+ * journal's own and is recorded as the run's actor, and the answer comes back as the reply the relay plays. A tool of a
+ * subagent the driver runs itself is the subagent's own, handled and recorded in its run. An allowed session start is
+ * kept for the request with the exact reply it was sent, so what the agent was given can be shown. The session start of
+ * a subagent is no start of the agent, and changes nothing.
  */
 final readonly class HookController
 {
@@ -50,6 +56,8 @@ final readonly class HookController
         private Dispatcher $events,
         private ToolUseReader $toolUses,
         private Settings $settings,
+        private CallerResolver $callers,
+        private RunEntrance $entrance,
     ) {}
 
     /**
@@ -83,9 +91,38 @@ final readonly class HookController
             return $this->replyToStart($request, $hooks, $run, $call, $hookId);
         }
 
-        $response = $this->responseTo($request, $run, $call);
+        $response = $this->callers->runOfHook($run, $call)
+            ->map(fn (DriverRun $own): HookResponse => $this->responseIn($request, $own, $call))
+            ->getOrCall(fn (): HookResponse => $this->responseToUnknown($run, $call));
 
         return $this->shownReplyOf($hooks, $run, $call, $response, $hooks->replyOf($call, $response));
+    }
+
+    /**
+     * What the states of the run's actor answer the call, which the request acts as from here on.
+     */
+    private function responseIn(Request $request, DriverRun $run, HookCall $call): HookResponse
+    {
+        $this->entrance->enter($run);
+
+        return $this->responseTo($request, $run, $call);
+    }
+
+    /**
+     * The answer to a tool of a subagent without an agent, such as one that was deleted: it may start none. The refused
+     * call is kept, so a request that names it is never taken for one of the agent itself.
+     */
+    private function responseToUnknown(DriverRun $run, HookCall $call): HookResponse
+    {
+        if (! $call->isOf(HookType::ToolRequested)) {
+            return HookResponse::neutral();
+        }
+
+        $response = new HookResponse(HookDecision::Deny, new Some(__('core.hook_controller.unknown_subagent')));
+
+        $this->commands->dispatch(new RecordHookCallCommand($run->id, $call, $response));
+
+        return $response;
     }
 
     /**

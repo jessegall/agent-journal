@@ -94,10 +94,12 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     }
 
     /**
-     * The run the process was started in, whose waiter runs it.
+     * The run whose waiter runs the process.
      */
     private static function runIdOf(string $processId): string
     {
-        return (string) Process::query()->runIdOf($processId)->value('run_id');
+        return Process::query()->whereKey($processId)->option()
+            ->map(static fn (Process $process): string => $process->getRun()->machineRun()->id)
+            ->getOrElse('');
     }
 }

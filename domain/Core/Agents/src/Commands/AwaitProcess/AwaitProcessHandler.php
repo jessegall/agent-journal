@@ -11,6 +11,7 @@ use App\Engine\Shell\Models\Process;
 use Domain\Core\Agents\Enums\AwaitOutcome;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Exceptions\AgentRefused;
+use Domain\Core\Agents\Models\Agent;
 use Generator;
 
 #[Handles(AwaitProcessCommand::class)]
@@ -18,7 +19,7 @@ final readonly class AwaitProcessHandler extends CommandHandler
 {
     /**
      * Raises the wait for the agent's background process that runs or waits to run; one that ended is not waited for,
-     * and another process is refused.
+     * and another process is refused. A native subagent cannot wait for one that runs, as nothing starts it again.
      *
      * @param  AwaitProcessCommand  $command
      * @return Generator<mixed, AgentWaitStarted, mixed, AwaitOutcome>
@@ -29,6 +30,10 @@ final readonly class AwaitProcessHandler extends CommandHandler
 
         if (! $process->status->isPending()) {
             return AwaitOutcome::Ended;
+        }
+
+        if (Agent::query()->forActorId($command->authenticatedActorId)->native()->exists()) {
+            throw AgentRefused::waitOfNativeSubagent();
         }
 
         yield new AgentWaitStarted(

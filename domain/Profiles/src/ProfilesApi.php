@@ -9,7 +9,9 @@ use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Profiles\Commands\AddHiddenProfileAgent\AddHiddenProfileAgentCommand;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Contracts\HiddenProfile;
@@ -17,6 +19,7 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
+use Domain\Profiles\Support\HoldingProfiles;
 use Override;
 
 /**
@@ -29,7 +32,7 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi, DomainApi
      */
     use AccessesResources;
 
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private HoldingProfiles $profiles) {}
 
     /**
      * {@inheritDoc}
@@ -37,10 +40,13 @@ final readonly class ProfilesApi implements Contracts\ProfilesApi, DomainApi
     #[Override]
     public function journalDispatchRefusal(string $actorId): Option
     {
-        return Profile::query()
-            ->forAgent($actorId)
-            ->option()
-            ->flatMap(static fn (Profile $profile): Option => $profile->journalDispatchRefusal());
+        foreach ($this->profiles->holding($actorId) as $profile) {
+            foreach ($profile->journalDispatchRefusal() as $refusal) {
+                return new Some($refusal);
+            }
+        }
+
+        return new None();
     }
 
     /**

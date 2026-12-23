@@ -86,7 +86,7 @@ trait DrivesProfiledAgent
      */
     private function recordChange(): void
     {
-        $event = new FileChangesRecorded('run', $this->agent->actorId(), 'inbox:chat');
+        $event = new FileChangesRecorded('run', $this->agent->actorId(), 'inbox:chat', $this->agent->actorId());
 
         $this->dispatch(new ListenEventCommand($this->agent->actorId(), $event));
     }

@@ -69,14 +69,10 @@ final readonly class TaskReceivers
     }
 
     /**
-     * Refuses a subagent its own program started, one whose work is over, and one of another agent than the giver.
+     * Refuses a subagent whose work is over, and one of another agent than the giver.
      */
     private function assertSubagentMayGet(AgentContract $subagent, AgentContract $parent, Actor $giver): void
     {
-        if ($subagent->isNative) {
-            throw TaskRefused::nativeReceiver($subagent->name, $parent->name);
-        }
-
         if ($this->agents->isWorkOver($subagent->actorId)) {
             throw TaskRefused::receiverDone($subagent->name);
         }

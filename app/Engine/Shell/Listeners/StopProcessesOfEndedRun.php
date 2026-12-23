@@ -12,6 +12,7 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\UnreportedShellCallFinisher;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -49,7 +50,7 @@ final readonly class StopProcessesOfEndedRun
 
     /**
      * The background work that ends with the run; of a run that lasts as long as its work also what earlier runs in the
-     * same period of work left.
+     * same period of work left. The work of a native child goes on after the child, until the run of its driver ends.
      *
      * @return Collection<int, Process>
      */
@@ -57,12 +58,18 @@ final readonly class StopProcessesOfEndedRun
     {
         $run = DriverRun::query()->findOrFail($ended->runId);
 
+        if ($run->isObserved()) {
+            return new Collection();
+        }
+
         $pending = Process::query()->pendingInBackground()->oldest('status');
 
         foreach ($run->work_scope_id->filter($run->spansItsWork(...)) as $workScopeId) {
-            return $pending->inWorkScope($workScopeId)->get();
+            return $pending->where(static fn (Builder $ending): Builder => $ending
+                ->inHostRun($run->id)
+                ->orWhere(static fn (Builder $earlier): Builder => $earlier->inWorkScope($workScopeId)))->get();
         }
 
-        return $pending->forRun($ended->runId, $ended->actorId)->get();
+        return $pending->inHostRun($run->id)->get();
     }
 }

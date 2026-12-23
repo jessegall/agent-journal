@@ -8,6 +8,7 @@ use App\Drivers\Claude\RelayDriver;
 use App\Drivers\Claude\TerminalDriver;
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -36,7 +37,7 @@ use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
-use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Illuminate\Support\Str;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\ListenerTest;
@@ -44,7 +45,7 @@ use Tests\Support\Attributes\ListenerTest;
 #[ListenerTest(StopProcessesOfEndedRun::class)]
 final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
 {
-    use SeedsAccounts;
+    use RecordsNativeChildren;
 
     public function test_a_closed_terminal_leaves_no_running_process_or_waiting_start(): void
     {
@@ -222,6 +223,30 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Stopped, $this->statusOf($earlier));
         $this->assertSame(ProcessStatus::Stopped, $this->statusOf($later));
+    }
+
+    public function test_a_process_of_a_subagent_goes_on_after_it_and_ends_with_the_run_of_its_driver(): void
+    {
+        $this->actor();
+        $host = $this->host();
+        $hostActor = $this->domain(ActorResolver::class)->actorOf($host->actorId);
+        $hostRunId = $this->enterTurnOnUserMachine($hostActor)->id;
+        $child = $this->startedChildOf($host, $hostRunId);
+        $childRun = $this->observedRunOf($child, $hostRunId);
+
+        $process = $this->asActor($child->actorId, function () use ($childRun): ProcessResource {
+            $this->domain(CurrentRun::class)->enter($childRun);
+
+            return $this->startProcess();
+        });
+
+        $this->assertSame($child->actorId, $process->actorId);
+
+        $this->dispatch(new EndDriverRunCommand($childRun->id));
+        $this->assertNotContains($this->statusOf($process), [ProcessStatus::Stopped, ProcessStatus::Finished]);
+
+        $this->dispatch(new EndDriverRunCommand($hostRunId));
+        $this->assertSame(ProcessStatus::Stopped, $this->statusOf($process));
     }
 
     /**

@@ -19,8 +19,9 @@ use Spatie\LaravelData\Optional;
 final readonly class ObserveNativeSubagentHandler extends CommandHandler
 {
     /**
-     * Records the report on the child it names, creating the child at its first start, or interrupts the children still
-     * running in the run when there is no report, also when their host is gone.
+     * Records the report on the child it names, creating the child at its first start. Without a report the run ended,
+     * which interrupts the children still running in its driver, also when their host is gone; the end of a native
+     * child's own run stops nothing, as the driver goes on with the children it started.
      *
      * @param  ObserveNativeSubagentCommand  $command
      * @param  DriverRun  $run
@@ -33,14 +34,19 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
             return;
         }
 
-        $children = Agent::query()->runningInHostRun($command->runId)->lockForUpdate()->get();
+        if ($run->isObserved()) {
+            return;
+        }
+
+        $runIds = DriverRun::query()->inHostRun($run->id)->pluck('id')->all();
+        $children = Agent::query()->runningInRuns($runIds)->lockForUpdate()->get();
 
         $children->each(static fn (Agent $child) => $child->interruptNativeOccurrence());
     }
 
     /**
-     * Records the start or stop on the child of the run's agent the report names; a stop of a child never seen and a
-     * late start of a deleted one start nothing.
+     * Records the start or stop on the child the report names, whichever agent of the driver is known to have started
+     * it; a stop of a child never seen and a late start of a deleted one start nothing.
      *
      * @param  DriverRun  $run
      * @param  NativeSubagentData  $report
@@ -50,7 +56,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
         $change = OccurrenceChange::of($report);
 
         foreach (Agent::query()->forActorId($run->actor_id)->lockForUpdate()->option() as $host) {
-            foreach (Agent::query()->nativeChildOf($host, $report->key)->lockForUpdate()->option() as $child) {
+            foreach (Agent::query()->withNativeKey($report->key)->lockForUpdate()->option() as $child) {
                 $child->recordNativeReport($run, $change);
 
                 return;
@@ -84,7 +90,7 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
 
     /**
      * What the child is there for, the model that was requested for it when its driver has that, and else the model,
-     * with the driver and effort of its host, whose driver started it.
+     * with the effort of its host. It stands on the driver that says its host's program started it.
      */
     private function settingsOf(Agent $host, NativeSubagentData $report): CreateAgentData
     {
@@ -94,6 +100,8 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
             ->flatMap(static fn (string $key): Option => Option::fromValue($host->model::tryFrom($key)))
             ->getOrElse($host->model);
 
-        return CreateAgentData::new($host->driver, $model->key(), $host->effort->key(), role: $role);
+        $driver = $host->account->provider->nativeDriver();
+
+        return CreateAgentData::new($driver, $model->key(), $host->effort->key(), role: $role);
     }
 }

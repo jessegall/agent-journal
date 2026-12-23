@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
-use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Actors\Contracts\CurrentActor;
-use App\Engine\Sessions\Contracts\CurrentRun;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\RunEntrance;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -31,10 +30,8 @@ final readonly class ActAsDriverRun
     private const string PROVIDER_PARAMETER = 'provider';
 
     public function __construct(
-        private CurrentActor $current,
-        private ActorResolver $actors,
         private DriverRunStore $runs,
-        private CurrentRun $currentRun,
+        private RunEntrance $entrance,
     ) {}
 
     /**
@@ -43,6 +40,17 @@ final readonly class ActAsDriverRun
     public static function runOf(Request $request): DriverRun
     {
         return $request->attributes->get(self::RUN);
+    }
+
+    /**
+     * The run whose driver sent the request; none for a request of no driver.
+     *
+     * @param  Request  $request
+     * @return Option<DriverRun>
+     */
+    public static function runBehind(Request $request): Option
+    {
+        return Option::fromValue($request->attributes->get(self::RUN));
     }
 
     /**
@@ -56,9 +64,7 @@ final readonly class ActAsDriverRun
         foreach ($allowed as $found) {
             $request->attributes->set(self::RUN, $found);
 
-            $this->current->actAs($this->actors->actorOf($found->actor_id));
-
-            $this->currentRun->enter($found->asResource());
+            $this->entrance->enter($found);
 
             return $next($request);
         }

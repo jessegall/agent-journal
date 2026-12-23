@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
 use App\Engine\Projects\WorkingFolderReader;
 use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Mcp\JournalServer;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
@@ -369,7 +370,8 @@ final class DispatchAgentToolTest extends EngineTestCase
     public function test_a_subagent_of_an_agent_without_a_project_only_reads(): void
     {
         [$host] = $this->hostWithCheckout();
-        $runId = $this->runOf($host->actorId, 'claude', new Some(WorkingFolderReader::SCRATCH_FOLDER));
+        $folder = new Some(WorkingFolderReader::SCRATCH_FOLDER);
+        $runId = $this->runOf($host->actorId, 'claude', $folder, type: DriverRunType::Turn);
 
         $this->dispatchAs($host, $runId, [
             'profile' => $this->profile(['driver' => 'codex', 'model' => 'gpt-6-luna', 'effort' => 'low'])->id,

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\CurrentRun;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
@@ -90,7 +91,7 @@ trait SeedsNativeHosts
     }
 
     /**
-     * The id of a run of the host's driver mounted in the project folder.
+     * The id of a run of the host's driver in its container, mounted in the project folder.
      */
     private function mountedRunOf(AgentResource $host, string $driver): string
     {
@@ -101,6 +102,7 @@ trait SeedsNativeHosts
             $driver,
             new Some(ProjectFolderSource::FOLDER),
             new Some($checkout->mountKey()),
+            DriverRunType::Turn,
         );
     }
 

@@ -44,7 +44,7 @@ final class UndockItemTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
-        $inboxId = $this->currentInbox->id()->getOrThrow(DockItemRefused::noChat());
+        $inboxId = $this->currentInbox->shownId()->getOrThrow(DockItemRefused::noChat());
         $record = $this->types->referenceOf($request->string('record')->toString());
 
         $item = DockItem::query()

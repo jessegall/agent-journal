@@ -47,6 +47,7 @@ use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\Events\NativeOccurrenceChanged;
 use Domain\Core\Agents\Events\SubagentAssigned;
+use Domain\Core\Agents\Events\SubagentMessageCreated;
 use Domain\Core\Agents\Http\AgentRequestActor;
 use Domain\Core\Agents\Http\Menus\AccountMenu;
 use Domain\Core\Agents\Http\Menus\SubagentMenu;
@@ -104,6 +105,8 @@ use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Agents\Support\AgentDriverSource;
 use Domain\Core\Agents\Support\AgentRunWork;
+use Domain\Core\Agents\Support\NativeAgentRunner;
+use Domain\Core\Agents\Support\NativeParticipantSource;
 use Domain\Core\Agents\Turns\FirstWordsReceiver;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\MessageRead;
@@ -184,6 +187,8 @@ use Override;
         SubagentMenu::class,
         FirstWordsReceiver::class,
         AssignmentAnswer::class,
+        NativeParticipantSource::class,
+        NativeAgentRunner::class,
     ],
 )]
 final readonly class AgentsDomain implements Domain
@@ -245,7 +250,8 @@ final readonly class AgentsDomain implements Domain
             NativeOccurrenceChanged::class => [RecordNativeSubagentTurn::class],
             SubagentAssigned::class => [RecordSubagentJob::class],
             MessageRead::class => [RecordReceivedInstruction::class],
-            MessageCreated::class => [RecordAssignmentMessage::class, CloseFinishedWork::class],
+            MessageCreated::class => [RecordAssignmentMessage::class],
+            SubagentMessageCreated::class => [CloseFinishedWork::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
         ];
     }

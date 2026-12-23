@@ -22,6 +22,14 @@ final class TerminalChatRefused extends DomainRefusal
     }
 
     /**
+     * No terminal has the chat open, so nothing can start in it.
+     */
+    public static function notConnected(): self
+    {
+        return new self('terminal_chat.not_connected', __('terminals.refused.not_connected'));
+    }
+
+    /**
      * A terminal still has the chat open.
      */
     public static function stillOpen(): self

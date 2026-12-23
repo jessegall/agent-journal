@@ -33,7 +33,7 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
             return $response;
         }
 
-        $call = $command->call->fromRun($run->id);
+        $call = $command->call->fromRun($run->id, $run->isObserved());
 
         $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
 

@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
@@ -63,6 +64,7 @@ use Domain\Tasks\Http\TaskCard;
 use Domain\Tasks\Http\TaskPanelItemSource;
 use Domain\Tasks\Listeners\JoinTasksOfLinkedProject;
 use Domain\Tasks\Listeners\ReleaseTasksOfDeletedHolder;
+use Domain\Tasks\Listeners\ReturnTasksOfEndedSubagent;
 use Domain\Tasks\Listeners\ReturnTasksOfEndedWork;
 use Domain\Tasks\Listeners\TellHolderOfNextTask;
 use Domain\Tasks\Listeners\TellWorkerOfComments;
@@ -189,6 +191,7 @@ final readonly class TasksDomain implements Domain
     {
         return [
             AgentDeleted::class => [ReleaseTasksOfDeletedHolder::class],
+            DriverRunEnded::class => [ReturnTasksOfEndedSubagent::class],
             InboxArchived::class => [ReturnTasksOfEndedWork::class],
             InboxDeleted::class => [ReturnTasksOfEndedWork::class],
             InboxMemberRemoved::class => [ReturnTasksOfEndedWork::class],

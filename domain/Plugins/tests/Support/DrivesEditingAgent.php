@@ -115,7 +115,7 @@ trait DrivesEditingAgent
     {
         $this->changedPaths[$path] = $nativeSubagentKey;
 
-        $event = new FileChangesRecorded('run', $this->agent->actorId(), 'inbox:chat');
+        $event = new FileChangesRecorded('run', $this->agent->actorId(), 'inbox:chat', $this->agent->actorId());
 
         $this->tellAgent($event);
     }

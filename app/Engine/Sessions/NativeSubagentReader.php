@@ -75,6 +75,25 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
      * {@inheritDoc}
      */
     #[Override]
+    public function toolCallOf(string $key, string $requestId): Option
+    {
+        $requests = self::hookCalls()
+            ->bySubagents([$key])
+            ->toolRequestsNewestFirst()
+            ->whereKey($requestId)
+            ->with('root')
+            ->get();
+
+        return Option::fromValue($requests->first())
+            ->flatMap(static fn (DriverRunHookCall $request): Option => Option::fromValue(
+                array_first($request->root->toolCallsOfSubagent($requests)),
+            ));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function fileChangesOf(string $key): array
     {
         $changes = DriverRunFileChange::queryUnder(DriverRun::query())

@@ -87,8 +87,8 @@ final readonly class PinMessageLinks
     }
 
     /**
-     * Pins the link; when the agents have no room left, it takes the place of the link they pinned longest ago, and is
-     * left out when none of their pins is a link.
+     * Pins the link; when the agents have no room left, it takes the place of the link its writer pinned longest ago,
+     * and is left out when none of the writer's pins is a link.
      */
     private function pin(string $inboxId, Actor $writer, CreateChatPinData $pin): void
     {
@@ -96,7 +96,7 @@ final readonly class PinMessageLinks
         $space = $this->spaces->spaceFor($writer, $inbox, $pin->destination);
 
         if ($space->isFilledByAgents()) {
-            $replaced = $space->oldestAgentLink();
+            $replaced = $space->oldestOwnLink();
 
             if ($replaced->isEmpty()) {
                 return;

@@ -19,6 +19,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Terminals\Data\CreateTerminalChatData;
+use Domain\Terminals\Exceptions\TerminalChatRefused;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Support\LocalSubagentLauncher;
 use Generator;
@@ -38,7 +39,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
 
     /**
      * Starts the conversation on the user's own login, on the provider's headless driver, and the terminal chat of the
-     * subagent with the same answer to permission questions as its parent's.
+     * subagent with the same answer to permission questions as the terminal it starts in.
      *
      * @param  StartLocalSubagentCommand  $command
      * @return Generator<int, PublishAgentFilesCommand, mixed, StartedConversationData>
@@ -46,11 +47,12 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
     public function handle(StartLocalSubagentCommand $command): Generator
     {
         $options = $command->options;
-        $parentChat = TerminalChat::query()->forAgent($command->parentActorId)->firstOrFail();
-        $project = $this->projects->findOrFailById($parentChat->project_id);
+        $hostChat = TerminalChat::query()->forAgent($command->hostActorId)->connected()->lockForUpdate()->option()
+            ->getOrThrow(TerminalChatRefused::notConnected());
+        $project = $this->projects->findOrFailById($hostChat->project_id);
 
         $conversation = $this->agents->startConversation(
-            $this->localAccountIdOf($parentChat->owner_id, $options->provider),
+            $this->localAccountIdOf($hostChat->owner_id, $options->provider),
             label: $options->role,
             driver: $options->provider->relayDriver(),
             model: $options->model,
@@ -59,7 +61,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
         );
 
         $agentActorId = $conversation->agentActorId;
-        $isInCopy = $options->isWriter || $parentChat->is_in_copy;
+        $isInCopy = $options->isWriter || $hostChat->is_in_copy;
 
         $start = $this->launcher->openRun(
             $agentActorId,
@@ -70,15 +72,15 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
         );
 
         $chat = TerminalChat::create(
-            $this->actors->actorOf($parentChat->owner_id),
+            $this->actors->actorOf($hostChat->owner_id),
             $project,
             $this->actors->actorOf($agentActorId),
             $conversation->inbox,
             $start->run,
             CreateTerminalChatData::new(
                 strtolower((string) Str::ulid()),
-                skipsPermissions: $parentChat->skips_permissions,
-                parentActorId: $command->parentActorId,
+                skipsPermissions: $hostChat->skips_permissions,
+                parentActorId: $command->hostActorId,
                 copyBranch: $options->isWriter ? LocalSubagentLauncher::branchFor($options->role, $agentActorId) : null,
                 isInCopy: $isInCopy,
             ),

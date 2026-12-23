@@ -8,12 +8,14 @@ use App\Mcp\JournalServer;
 use Domain\Chat\Mcp\Tools\DeleteChatPinTool;
 use Domain\Chat\Tests\Support\SeedsChatPins;
 use Domain\Chat\Tests\Support\SeedsDockItems;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(DeleteChatPinTool::class)]
 final class DeleteChatPinToolTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
     use SeedsChatPins;
     use SeedsDockItems;
 
@@ -29,5 +31,19 @@ final class DeleteChatPinToolTest extends EngineTestCase
         $this->assertSame([], $this->pinnedTextsIn($chatId));
 
         JournalServer::tool(DeleteChatPinTool::class, $destination)->assertHasErrors([__('chat.pin_refused.not_pinned')]);
+    }
+
+    public function test_a_subagent_closes_its_own_pin_in_the_chat_of_the_user_and_leaves_that_of_another(): void
+    {
+        [$chatId, $hostActorId] = $this->workAsChildInUserChat();
+
+        $this->asActor($hostActorId, fn () => $this->pin($chatId, 'https://example.com/taken', 'Of the starter'));
+        $this->pin($chatId, 'https://example.com/mine', 'Mine');
+
+        JournalServer::tool(DeleteChatPinTool::class, ['destination' => 'https://example.com/mine'])->assertHasNoErrors();
+        JournalServer::tool(DeleteChatPinTool::class, ['destination' => 'https://example.com/taken'])
+            ->assertHasErrors([__('chat.pin_refused.of_another')]);
+
+        $this->assertSame(['Of the starter'], $this->pinnedTextsIn($chatId));
     }
 }

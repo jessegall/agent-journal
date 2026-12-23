@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Http\Data\BadgeData;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Support\AgentFacts;
 
 /**
  * The badge that says an agent runs on the user's own computer; an agent in the journal's containers has none.
@@ -23,12 +22,8 @@ final class AgentPlaceBadge
      */
     public static function of(AgentContract $agent): Option
     {
-        if ($agent->worksInAgentContainer) {
-            return new None();
-        }
-
-        return new Some(BadgeData::from([
-            'label' => __('chat.agent_place.local'),
+        return AgentFacts::placeOf($agent)->map(static fn (string $place): BadgeData => BadgeData::from([
+            'label' => $place,
             'hint' => __('chat.agent_place.local_hint'),
         ]));
     }

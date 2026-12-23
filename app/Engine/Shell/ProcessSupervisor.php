@@ -194,7 +194,7 @@ final readonly class ProcessSupervisor
         $exitCode = $segments->lastExitCode()->getOrElse(new Optional());
 
         $output = $this->drivers->processLauncherFor($process->processDriver())
-            ->outputOf($process->actor_id, $process->id)
+            ->outputOf($process->machineActorId(), $process->id)
             ->getOrElse(__('core.engine.shell.unreported_end'));
 
         $data = FinishProcessData::new($exitCode, $output);
@@ -241,7 +241,7 @@ final readonly class ProcessSupervisor
         $launcher = $this->drivers->processLauncherFor($process->processDriver());
 
         foreach ($segments->running() as $segment) {
-            foreach ($launcher->unreportedEndOf($process->actor_id, $segment->id) as $exitCode) {
+            foreach ($launcher->unreportedEndOf($process->machineActorId(), $segment->id) as $exitCode) {
                 $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), $exitCode);
 
                 $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment->id, $data));

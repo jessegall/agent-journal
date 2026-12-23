@@ -17,11 +17,12 @@ final readonly class RunWorkReader
     public function __construct(private Journal $journal) {}
 
     /**
-     * Whether something of the run is left: a process it started, or what an enabled domain says is still to come.
+     * Whether something of the run is left: a process it or a native child of it started, or what an enabled domain
+     * says is still to come.
      */
     public function hasWorkLeft(DriverRun $run): bool
     {
-        $pending = Process::query()->pendingInBackground()->startedByTool()->forRun($run->id, $run->actor_id);
+        $pending = Process::query()->pendingInBackground()->startedByTool()->inHostRun($run->id);
 
         return $pending->exists() || array_any(
             $this->journal->extensions()->implementing(RunWorkSource::class)->make(),

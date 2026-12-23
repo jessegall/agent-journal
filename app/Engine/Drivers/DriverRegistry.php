@@ -8,6 +8,7 @@ use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\FileWatcher;
 use App\Engine\Drivers\Contracts\LaunchableDriver;
+use App\Engine\Drivers\Contracts\NativeDriver;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Drivers\Exceptions\DriverStartRefused;
 use App\Engine\Drivers\Exceptions\DriverUnknown;
@@ -142,14 +143,14 @@ final readonly class DriverRegistry extends KeyedClassRegistry implements Contra
     }
 
     /**
-     * Whether the driver's agent works on the user's machine.
+     * Whether the driver's agent works on the user's machine; a driver that runs inside another has no place itself.
      *
      * @param  class-string<Driver>  $class
      * @return bool
      */
     private static function worksOnMachine(string $class): bool
     {
-        return ! $class::worksInAgentContainer();
+        return ! $class::worksInAgentContainer() && ! is_a($class, NativeDriver::class, true);
     }
 
     /**

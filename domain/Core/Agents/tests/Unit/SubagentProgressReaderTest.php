@@ -152,6 +152,26 @@ final class SubagentProgressReaderTest extends EngineTestCase
         Queue::assertNotPushed(ReplyToNotice::class, $isForParent);
     }
 
+    public function test_the_activity_of_a_subagent_leaves_out_its_other_work_and_finds_one_tool_by_its_request(): void
+    {
+        Queue::fake();
+
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $other = $this->domain(InboxesApi::class)->create(label: 'Other work', members: [$parent, $child]);
+
+        $this->startToolRun($child, $inboxId, 'given.php');
+        $otherRequestId = $this->startToolRun($child, $other->id, 'other.php');
+
+        $agents = $this->domain(AgentsApi::class);
+        $calls = $agents->subagentActivityOf($child->id)->toolCalls;
+
+        $this->assertCount(1, $calls);
+        $this->assertSame('given.php', $calls[0]->request->detail->get());
+        $this->assertTrue($agents->subagentToolCallOf($child->id, $calls[0]->request->id)->isDefined());
+        $this->assertTrue($agents->subagentToolCallOf($child->id, $otherRequestId)->isEmpty());
+    }
+
     /**
      * Starts a turn of the child as a subagent on the user's own machine.
      */
@@ -255,7 +275,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
     /**
      * Lets the agent read the file in a run about the inbox.
      */
-    private function startToolRun(AgentResource $agent, string $inboxId, string $file): void
+    private function startToolRun(AgentResource $agent, string $inboxId, string $file): string
     {
         $token = DriverRun::hashOf($file);
         $run = $this->dispatch(
@@ -263,7 +283,7 @@ final class SubagentProgressReaderTest extends EngineTestCase
         );
         $call = new HookCall('PreToolUse', [], ToolType::Read, toolName: new Some('Read'), toolSummary: new Some($file));
 
-        $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()));
+        return $this->dispatch(new RecordHookCallCommand($run->id, $call, HookResponse::neutral()))->id;
     }
 
     /**

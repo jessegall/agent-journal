@@ -14,6 +14,7 @@ use App\Engine\Drivers\Contracts\DisposableDriver;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Contracts\NativeDriver;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
 use App\Engine\Drivers\Contracts\RelayDriver;
 use App\Engine\Drivers\Contracts\TerminalDriver;
@@ -137,6 +138,13 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      * @return class-string<RelayDriver>
      */
     abstract public function relayDriver(): string;
+
+    /**
+     * The driver of a subagent the provider's program starts itself, inside the driver of its parent.
+     *
+     * @return class-string<NativeDriver>
+     */
+    abstract public function nativeDriver(): string;
 
     /**
      * The ways a waiting message can reach the provider's driver in a terminal, the default first.

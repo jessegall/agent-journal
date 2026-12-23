@@ -39,8 +39,8 @@ enum AgentListFilter: string implements ListFilter
 
         match ($this) {
             self::All => null,
-            self::Journal => $query->scopes(['onDrivers' => [$drivers->containerKeys()]]),
-            self::Terminal => $query->scopes(['onDrivers' => [$drivers->machineKeys()]]),
+            self::Journal => $query->scopes(['workingOn' => [$drivers->containerKeys()]]),
+            self::Terminal => $query->scopes(['workingOn' => [$drivers->machineKeys()]]),
         };
     }
 }

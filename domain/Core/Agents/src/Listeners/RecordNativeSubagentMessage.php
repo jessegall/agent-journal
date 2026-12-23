@@ -23,11 +23,7 @@ final readonly class RecordNativeSubagentMessage
     public function handle(HookCalled $call): void
     {
         foreach ($call->subagentMessage as $sent) {
-            $host = Agent::query()->forActorId($call->actorId)->option();
-
-            foreach ($host->flatMap(
-                static fn (Agent $agent) => Agent::query()->nativeChildOf($agent, $sent->key)->option(),
-            ) as $child) {
+            foreach (Agent::query()->withNativeKey($sent->key)->option() as $child) {
                 $words = SubagentWords::message($sent->words, $sent->isByChild);
 
                 $this->commands->dispatch(new RecordSubagentMessageCommand($child->id, $words, $call->subject));

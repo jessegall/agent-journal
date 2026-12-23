@@ -65,13 +65,13 @@ final readonly class QuestionChatMenuExtension implements MenuExtension
     }
 
     /**
-     * The id of the chat the question was created in; none for a question created outside a chat.
+     * The id of the chat the question is answered in; none for a question created outside a chat.
      *
      * @param  Question  $question
      * @return Option<string>
      */
     private static function inboxIdOf(Question $question): Option
     {
-        return $question->inbox_id;
+        return $question->answeredInboxId();
     }
 }

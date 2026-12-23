@@ -101,9 +101,10 @@ read_panic_reason() {
 }
 
 # Passes on the next lines of what the agent writes. The driver holds them back until this ends, so it takes three
-# seconds at most, and lines the journal did not get only fail to show there.
+# seconds at most, and lines the journal did not get only fail to show there. What a subagent writes is not the agent's.
 relay_shown_text() {
     local origin
+    jq -e '.agent_id | not' "$1/payload" > /dev/null 2>&1 || return 0
     origin=$(read_origin) || return 0
     jq '{textId: .message_id, index: .index, words: .delta}' "$1/payload" > "$1/shown" 2> /dev/null || return 0
     send_shown_text "$origin" "$1/shown" || :
