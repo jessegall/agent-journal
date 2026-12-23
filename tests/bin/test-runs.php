@@ -243,45 +243,6 @@ function processesFor(array $options): int
 }
 
 /**
- * The run's --filter pattern, matched against each test's name as PHPUnit matches it; none runs every test.
- *
- * @param  list<string>  $options
- */
-function filterOf(array $options): string|null
-{
-    foreach ($options as $option) {
-        if (str_starts_with($option, '--filter=')) {
-            return substr($option, strlen('--filter='));
-        }
-    }
-
-    return null;
-}
-
-/**
- * The test methods the paths hold that the filter lets through.
- *
- * @param  list<string>  $paths
- */
-function testCount(string $root, array $paths, string|null $filter = null): int
-{
-    $count = 0;
-
-    foreach (testFilesOf($root, $paths) as $file) {
-        preg_match_all('/function (test_\w+)\(/', (string) file_get_contents($file), $methods);
-
-        $kept = array_filter(
-            $methods[1],
-            fn (string $method) => $filter === null || preg_match("/{$filter}/", $method) === 1,
-        );
-
-        $count += count($kept);
-    }
-
-    return $count;
-}
-
-/**
  * The test files the paths name or hold.
  *
  * @param  list<string>  $paths
