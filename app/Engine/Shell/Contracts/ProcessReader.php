@@ -78,7 +78,7 @@ interface ProcessReader
      * @param  string  $actorId
      * @return list<ProcessResource>
      */
-    public function begunInBackgroundOf(string $actorId): array;
+    public function startedInBackgroundOf(string $actorId): array;
 
     /**
      * The processes agents started in the background while they worked for the subject, each with the last lines it

@@ -197,7 +197,7 @@ final class ContainerProgramsScriptTest extends EngineTestCase
         $this->assertStringContainsString("state=exited\nattached=true\n", $containers);
     }
 
-    public function test_the_time_used_in_a_container_is_known_only_while_docker_tells(): void
+    public function test_the_time_used_in_a_container_is_known_only_while_docker_replies(): void
     {
         $this->start("docker exec app {$this->commandLine}");
         $this->awaitCommands($this->commandLine, 1);

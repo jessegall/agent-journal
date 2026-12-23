@@ -31,7 +31,7 @@ keep_time() {
     . "$JOURNAL_BUNDLE/lib/command-times.sh"
     # The shell that started this one became the process.
     while sleep "$TIMES_SECONDS" && kill -0 "$$"; do
-        if used=$(used_by_command "$JOURNAL_COMMANDS_FOLDER" "$1"); then
+        if used=$(print_used_by_command "$JOURNAL_COMMANDS_FOLDER" "$1"); then
             printf '%s\n' "$used" > "$2.used"
         else
             rm -f -- "$2.used"

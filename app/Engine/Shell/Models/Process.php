@@ -100,7 +100,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
- * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirstOfEachKind()
+ * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirstWithAndWithoutName()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
@@ -699,7 +699,7 @@ final class Process extends RootModel implements
     #[Override]
     public function prunable(): ModelQuery
     {
-        return self::query()->ended()->endedLastFirstOfEachKind();
+        return self::query()->ended()->endedLastFirstWithAndWithoutName();
     }
 
     /**
@@ -1134,7 +1134,7 @@ final class Process extends RootModel implements
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function endedLastFirstOfEachKind(Builder $query): void
+    protected function endedLastFirstWithAndWithoutName(Builder $query): void
     {
         $query->orderByRaw('row_number() over (partition by name is null order by updated_at desc, id desc)')
             ->orderByRaw('name is null');

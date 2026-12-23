@@ -2,9 +2,8 @@
 # Reads how much processor time the commands of an agent used, which shows whether a slow command still works. Reads
 # command-times.sh and container-programs.sh of the terminal beside it.
 
-# The processor seconds of each process of the journal and each running segment of the agent's own shell lines, with all
-# they started here and in containers, as <id>=<seconds>,<id>=<seconds>. A command whose time cannot be known is left
-# out. Nothing where ps is missing.
+# The processor seconds of each process of the journal and each running segment of the agent's shell lines, with all
+# they started here and in containers, as <id>=<seconds>,<id>=<seconds>, without a command whose time cannot be known.
 #   processor_times <chat folder> <process id of the driver>
 processor_times() {
     local file pid runners entry id used times

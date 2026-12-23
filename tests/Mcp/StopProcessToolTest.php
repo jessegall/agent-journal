@@ -55,7 +55,7 @@ final class StopProcessToolTest extends AgentContainerTestCase
         $actorId = $this->workingAgent();
         $process = $this->startProcess();
 
-        $this->markBegun($process);
+        $this->markStarted($process);
         $this->app->make(DriverLauncher::class)->stopAgentContainer($actorId);
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($process->id)->status);

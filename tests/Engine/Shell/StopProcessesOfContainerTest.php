@@ -28,8 +28,8 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
         $first = $this->startProcess();
         $second = $this->startProcess('npm run dev');
 
-        $this->markBegun($first);
-        $this->markBegun($second);
+        $this->markStarted($first);
+        $this->markStarted($second);
 
         $this->app->make(DriverLauncher::class)->stopAgentContainer($actorId);
 
@@ -61,7 +61,7 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
     {
         $actorId = $this->workingAgent();
         $inContainer = $this->startProcess();
-        $this->markBegun($inContainer);
+        $this->markStarted($inContainer);
 
         $terminalRun = new CreateDriverRunCommand(
             $actorId,

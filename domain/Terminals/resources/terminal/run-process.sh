@@ -16,7 +16,7 @@ JOURNAL_BUNDLE=$BUNDLE
 . "$BUNDLE/lib/container-programs.sh"
 
 main() {
-    local origin folder process root key log pid code start_report
+    local origin folder process root key log pid code
     origin=$1
     folder=$2
     process=$3
@@ -149,8 +149,7 @@ post_output() {
 }
 
 # The end of the output goes before the report of the end, which closes it. Each goes again until the journal takes it,
-# for some ten minutes, as it may be away for an update. An end nobody took stays in the chat's folder with its key, and
-# the waiter reports both once the journal is back.
+# for some ten minutes. An end nobody took stays in the folder of the chat, where the waiter finds it later.
 #   post_end <journal address> <process id> <key> <file of the output> <exit code>
 post_end() {
     local report

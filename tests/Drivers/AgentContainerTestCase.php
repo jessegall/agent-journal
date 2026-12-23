@@ -119,7 +119,7 @@ abstract class AgentContainerTestCase extends EngineTestCase
     /**
      * Writes the file the script of a process in the container starts with.
      */
-    protected function markBegun(ProcessResource $process): void
+    protected function markStarted(ProcessResource $process): void
     {
         $root = config()->string('journal.accounts.driver_stdio_root');
         $folder = new AgentContainer($process->actorId)->processesFolderIn($root);

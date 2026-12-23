@@ -130,7 +130,7 @@ final class CommandTimesScriptTest extends EngineTestCase
             'sh',
             '-c',
             'cd "$JOURNAL_BUNDLE/lib"; . ./end-programs.sh; . ./container-programs.sh; . ./command-times.sh
-            used_by_command "$JOURNAL_COMMANDS_FOLDER" "$1"',
+            print_used_by_command "$JOURNAL_COMMANDS_FOLDER" "$1"',
             'sh',
             $this->commandId,
         ]);

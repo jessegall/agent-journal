@@ -107,7 +107,7 @@ end_through_shell() {
 used_through_shell() {
     local output="$1" command_id="$2"
     shift 2
-    ask_shell "$output" "tell_used_time $command_id" "$@"
+    ask_shell "$output" "print_used_time $command_id" "$@"
     if is_container_gone "$output"; then
         echo 0
     else
@@ -171,7 +171,7 @@ used_by_containers() {
     shift 2
     run_for_a_while "$output" "$@" ps -q --no-trunc --filter "$label" < /dev/null || return 0
     for container in $(grep -E '^[0-9a-f]{64}$' "$output"); do
-        call_in_shell "$output" tell_used_time_of_all "$@" exec -i "$container"
+        call_in_shell "$output" print_used_time_of_all "$@" exec -i "$container"
         used=$(sed -n 's/^journal-used=//p' "$output")
         [ -n "$used" ] || return 0
         total=$((${total:-0} + used))

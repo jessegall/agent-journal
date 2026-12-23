@@ -69,7 +69,7 @@ final class StartProcessTest extends AgentContainerTestCase
         $this->workingAgent();
         $process = $this->startWithoutDocker();
 
-        $this->markBegun($process);
+        $this->markStarted($process);
         $this->docker->execs = [];
         $this->startAgain($process);
 

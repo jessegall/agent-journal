@@ -7,6 +7,9 @@ namespace App\Engine\Shell\Jobs;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -14,6 +17,7 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Database\ConnectionInterface;
@@ -53,16 +57,11 @@ final readonly class StartProcess implements Job
         Encrypter $encrypter,
         Queue $queue,
     ): void {
-        $reason = __('core.engine.shell.jobs.start_process.not_started');
+        $start = fn (): bool => $this->start($segments, $drivers, $encrypter);
+        $reason = self::failureOf(static fn (): bool => $database->transaction($start));
 
-        try {
-            if ($database->transaction(fn (): bool => $this->start($segments, $drivers, $encrypter))) {
-                return;
-            }
-        } catch (Throwable $failure) {
-            report($failure);
-
-            $reason = __('core.engine.shell.start_lost');
+        if ($reason->isEmpty()) {
+            return;
         }
 
         if ($this->attempt < self::TRIES_LIMIT) {
@@ -74,6 +73,27 @@ final readonly class StartProcess implements Job
         $data = FinishProcessData::new(self::NOT_STARTED, $reason);
 
         $commands->dispatch(new FinishProcessCommand($this->processId, $data));
+    }
+
+    /**
+     * Why the start failed; none when the machine of the process took it.
+     *
+     * @param  Closure(): bool  $start
+     * @return Option<string>
+     */
+    private static function failureOf(Closure $start): Option
+    {
+        try {
+            if ($start()) {
+                return new None();
+            }
+
+            return new Some(__('core.engine.shell.jobs.start_process.not_started'));
+        } catch (Throwable $failure) {
+            report($failure);
+
+            return new Some(__('core.engine.shell.start_lost'));
+        }
     }
 
     /**

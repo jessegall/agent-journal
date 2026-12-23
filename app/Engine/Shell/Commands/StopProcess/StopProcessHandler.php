@@ -30,9 +30,9 @@ final readonly class StopProcessHandler extends CommandHandler
     ) {}
 
     /**
-     * Stops the process with all it left running, and keeps what it printed. It has its place until its machine reports
-     * the end, of each segment for a command its driver moved to the background. Without that report in the time a stop
-     * takes, and with nothing of it seen running, it ends as one whose end is unknown.
+     * Stops the process with all it left running and keeps what it printed; it has its place until its machine reports
+     * the end, of each segment for a command its driver moved. Without that report in the time a stop takes, and with
+     * nothing of it seen running, it ends as one whose end is unknown.
      *
      * @param  StopProcessCommand  $command
      * @param  Process  $process

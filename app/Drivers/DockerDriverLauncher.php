@@ -470,7 +470,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             return;
         }
 
-        $running = $this->processes->begunInBackgroundOf($actorId);
+        $running = $this->processes->startedInBackgroundOf($actorId);
 
         if ($running !== []) {
             throw CommandsStillRunning::named(array_map(self::commandOf(...), $running));

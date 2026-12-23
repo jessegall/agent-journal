@@ -40,7 +40,7 @@ final readonly class LostProcesses
     /**
      * The seconds to start.
      */
-    private const int SECONDS_TO_START = 30;
+    private const int START_SECONDS = 30;
 
     /**
      * The ended unseen.
@@ -79,15 +79,7 @@ final readonly class LostProcesses
     {
         foreach ($this->liveIdsIn($request) as $live) {
             $this->queue->noteRunning($live);
-
-            $seen = [...$live, ...$this->queue->waitingStartsOf($run->id)];
-            $before = now()->subSeconds(self::SECONDS_TO_START);
-
-            foreach (Process::query()->runningUnseenBy($run->id, $seen, $before)->get() as $process) {
-                if ($this->isGivenBefore($process, $before)) {
-                    $this->end($process->id);
-                }
-            }
+            $this->endUnseen($run->id, $live);
         }
 
         foreach (self::idsIn($request, self::COMMANDS_HEADER) as $live) {
@@ -113,6 +105,24 @@ final readonly class LostProcesses
         $others = array_diff($processIds, $processes->pluck('id')->map(strval(...))->all());
 
         return [...$started, ...array_filter($others, $this->hasReportedStart(...))];
+    }
+
+    /**
+     * Ends the run's processes that are not among those that live, once their start had the time to arrive.
+     *
+     * @param  string  $runId
+     * @param  list<string>  $live
+     */
+    private function endUnseen(string $runId, array $live): void
+    {
+        $seen = [...$live, ...$this->queue->waitingStartsOf($runId)];
+        $before = now()->subSeconds(self::START_SECONDS);
+
+        foreach (Process::query()->runningUnseenBy($runId, $seen, $before)->get() as $process) {
+            if ($this->isGivenBefore($process, $before)) {
+                $this->end($process->id);
+            }
+        }
     }
 
     /**
@@ -189,7 +199,7 @@ final readonly class LostProcesses
     private function isEachLost(array $running, array $live): bool
     {
         $lost = 0;
-        $before = now()->subSeconds(self::SECONDS_TO_START);
+        $before = now()->subSeconds(self::START_SECONDS);
 
         foreach ($running as $segment) {
             $key = "terminal-command:{$segment->id}";

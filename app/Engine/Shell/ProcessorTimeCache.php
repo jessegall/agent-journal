@@ -48,26 +48,8 @@ final readonly class ProcessorTimeCache
      */
     public function record(string $actorId, array $seconds): void
     {
-        $now = now()->getTimestamp();
-
         foreach ($seconds as $id => $used) {
-            $first = [
-                'seconds' => $used,
-                'firstReadAt' => $now,
-                'usedAt' => 0,
-                'readAt' => $now,
-            ];
-
-            $reading = $this->readingOf($actorId, $id)->getOrElse($first);
-
-            if (abs($used - $reading['seconds']) >= self::WAITING_SECONDS_LIMIT) {
-                $reading['seconds'] = $used;
-                $reading['usedAt'] = $now;
-            }
-
-            $reading['readAt'] = $now;
-
-            $this->cache->put($this->keyOf($actorId, $id), $reading, self::KEPT_SECONDS_LIMIT);
+            $this->recordOne($actorId, $id, $used);
         }
     }
 
@@ -81,25 +63,13 @@ final readonly class ProcessorTimeCache
      */
     public function useOf(string $actorId, array $ids): ProcessorUse
     {
-        $recentFrom = now()->getTimestamp() - self::RECENT_SECONDS;
-        $use = ProcessorUse::Unknown;
+        $uses = array_map(fn (string $id): ProcessorUse => $this->useOfOne($actorId, $id), $ids);
 
-        foreach ($ids as $id) {
-            foreach ($this->readingOf($actorId, $id) as $reading) {
-                // A use of the processor needs two readings.
-                if ($reading['firstReadAt'] === $reading['readAt']) {
-                    continue;
-                }
-
-                if ($reading['usedAt'] >= $recentFrom) {
-                    return ProcessorUse::Working;
-                }
-
-                $use = ProcessorUse::Idle;
-            }
-        }
-
-        return $use;
+        return match (true) {
+            in_array(ProcessorUse::Working, $uses, strict: true) => ProcessorUse::Working,
+            in_array(ProcessorUse::Idle, $uses, strict: true) => ProcessorUse::Idle,
+            default => ProcessorUse::Unknown,
+        };
     }
 
     /**
@@ -132,6 +102,45 @@ final readonly class ProcessorTimeCache
         }
 
         return new Some($reading);
+    }
+
+    /**
+     * Keeps the processor seconds one process or segment used until now, and when it last used more.
+     */
+    private function recordOne(string $actorId, string $id, float $used): void
+    {
+        $now = now()->getTimestamp();
+
+        $reading = $this->readingOf($actorId, $id)->getOrElse([
+            'seconds' => $used,
+            'firstReadAt' => $now,
+            'usedAt' => 0,
+            'readAt' => $now,
+        ]);
+
+        if (abs($used - $reading['seconds']) >= self::WAITING_SECONDS_LIMIT) {
+            $reading['seconds'] = $used;
+            $reading['usedAt'] = $now;
+        }
+
+        $reading['readAt'] = $now;
+
+        $this->cache->put($this->keyOf($actorId, $id), $reading, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * Whether one process or segment used the processor in the last minutes, which needs two readings.
+     */
+    private function useOfOne(string $actorId, string $id): ProcessorUse
+    {
+        $recentFrom = now()->getTimestamp() - self::RECENT_SECONDS;
+
+        return $this->readingOf($actorId, $id)
+            ->filter(static fn (array $reading): bool => $reading['firstReadAt'] !== $reading['readAt'])
+            ->map(static fn (array $reading): ProcessorUse => $reading['usedAt'] >= $recentFrom
+                ? ProcessorUse::Working
+                : ProcessorUse::Idle)
+            ->getOrElse(ProcessorUse::Unknown);
     }
 
     /**

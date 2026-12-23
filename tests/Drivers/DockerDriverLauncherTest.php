@@ -307,7 +307,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
 
         $processes->shouldReceive('refusalFor')->andReturn(None::create());
         $processes->shouldReceive('start')->andReturnTrue();
-        $hasBegun = $processes->shouldReceive('isHandedOver')->andReturnTrue();
+        $isStarted = $processes->shouldReceive('isHandedOver')->andReturnTrue();
 
         $data = CreateBackgroundProcessData::new('server', 'npm start');
 
@@ -327,7 +327,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $this->assertCount(1, $docker->startedContainers);
         $this->assertSame([], $docker->removedContainers);
 
-        $hasBegun->andReturnFalse();
+        $isStarted->andReturnFalse();
         $launcher->start($siteStart);
 
         $this->assertCount(2, $docker->startedContainers);

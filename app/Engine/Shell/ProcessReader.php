@@ -124,7 +124,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      * {@inheritDoc}
      */
     #[Override]
-    public function begunInBackgroundOf(string $actorId): array
+    public function startedInBackgroundOf(string $actorId): array
     {
         return Process::query()->forActor($actorId)->pendingInBackground()->get()
             ->filter($this->starts->isHandedOver(...))->map->asResource()->values()->all();
