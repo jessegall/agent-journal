@@ -24,6 +24,7 @@ services:
         environment:
             WATCH_RELATION_API: 1
             JOURNAL_SOURCE_FOLDER: ${JOURNAL_SOURCE_FOLDER:-}
+            REDIS_SCAN_CACHE_HOST: test-redis
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
@@ -100,6 +101,8 @@ services:
                 "--tries=3",
                 "--backoff=5",
             ]
+        environment:
+            REDIS_SCAN_CACHE_HOST: test-redis
         volumes:
             - ${JOURNAL_SOURCE_FOLDER:-.}:/app
             - ./storage:/app/storage
@@ -251,6 +254,20 @@ services:
     redis:
         ports:
             - "127.0.0.1:${FORWARD_REDIS_PORT:-54703}:6379"
+
+    # Development only: holds what the rule checks and the refactor tools read of the code, in memory and never on disk,
+    # so none of it lands in the journal's own Redis.
+    test-redis:
+        labels:
+            journal.role: Test cache
+        restart: unless-stopped
+        image: redis:8-alpine
+        command: ["redis-server", "--save", "", "--appendonly", "no"]
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
 
     # The Mac has no Sysbox, and the rootless daemon cannot serve its socket under OrbStack (it copies /run into its
     # own namespace), so in development the agent daemon is the rootful one, privileged inside OrbStack's VM only.
