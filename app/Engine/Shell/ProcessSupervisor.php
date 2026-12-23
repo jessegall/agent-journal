@@ -29,6 +29,7 @@ use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use Spatie\LaravelData\Optional;
+use Throwable;
 
 /**
  * Follows every process that runs in the background: requests a review after every few minutes, stops one whose agent
@@ -89,7 +90,12 @@ final readonly class ProcessSupervisor
         $running = Process::query()->runningInBackground()->oldest('id')->limit(self::ROUND_LIMIT)->get();
 
         foreach ($running as $process) {
-            $this->supervise($process);
+            try {
+                $this->supervise($process);
+            } catch (Throwable $failure) {
+                // One process that cannot be looked at leaves the others watched.
+                report($failure);
+            }
         }
 
         $this->commands->dispatch(new MeasureProcessLineCommand());
