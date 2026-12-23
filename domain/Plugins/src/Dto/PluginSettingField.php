@@ -31,6 +31,9 @@ final readonly class PluginSettingField
     private const string KEY_PATTERN = '/^[a-z][a-z0-9_]{0,63}$/';
 
     /**
+     * @param  string  $key
+     * @param  PluginSettingType  $type
+     * @param  mixed  $default
      * @param  list<string>  $choices  the values a choice allows; empty for any other type
      */
     private function __construct(

@@ -52,6 +52,7 @@ final class ReadPluginCheckTool extends JournalTool
      * What is read of the run, with which checkout it checked and its result panels; a shared checkout names no one's
      * edits.
      *
+     * @param  PluginCheckRun  $run
      * @param  list<CheckPanelData>  $panels
      */
     private static function factsOf(PluginCheckRun $run, array $panels): Response

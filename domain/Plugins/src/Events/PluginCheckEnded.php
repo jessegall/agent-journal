@@ -15,6 +15,12 @@ use Domain\Plugins\Enums\CheckRunState;
 final readonly class PluginCheckEnded implements PluginEvent
 {
     /**
+     * @param  string  $pluginId
+     * @param  string  $runId
+     * @param  string  $actorId
+     * @param  int  $grantRevision
+     * @param  CheckRunState  $state
+     * @param  int  $findings
      * @param  Option<string>  $checkoutId  none for the linked folder
      * @param  Option<string>  $snapshotDigest  none for a run that read no snapshot
      */

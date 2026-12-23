@@ -52,6 +52,7 @@ final readonly class StopProcessesOfEndedRun
      * The background work that ends with the run; of a run that lasts as long as its work also what earlier runs in the
      * same period of work left. The work of a native child goes on after the child, until the run of its driver ends.
      *
+     * @param  DriverRunEnded  $ended
      * @return Collection<int, Process>
      */
     private function endedProcessesOf(DriverRunEnded $ended): Collection

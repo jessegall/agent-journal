@@ -15,6 +15,9 @@ use Illuminate\Support\Str;
 final readonly class CheckoutSnapshot
 {
     /**
+     * @param  string  $folder
+     * @param  SnapshotResult  $result
+     * @param  string  $head
      * @param  list<string>  $changes  each changed path after its Git status, such as "M  edited.php"
      * @param  array<string, list<array{int, int}>>  $lines  the first and last line of each changed part, by path
      * @param  array<string, string>  $files  the sha256 of each file copied, by its path

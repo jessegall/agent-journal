@@ -20,6 +20,10 @@ use Generator;
 final readonly class RevokePluginReleaseHandler extends CommandHandler
 {
     /**
+     * @param  RevokePluginReleaseCommand  $command
+     * @param  Plugin  $plugin
+     * @param  PluginRelease  $release
+     * @param  Actor  $actor
      * @return Generator<int, ForgetRetiredReleases, mixed, bool>
      */
     public function handle(

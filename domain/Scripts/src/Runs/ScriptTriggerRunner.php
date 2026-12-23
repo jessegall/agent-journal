@@ -232,6 +232,9 @@ final readonly class ScriptTriggerRunner
     /**
      * The owner supplied values of an event or the values of an older script trigger.
      *
+     * @param  RegisteredTrigger  $trigger
+     * @param  object  $occurrence
+     * @param  Contracts\Actor  $actor
      * @return Option<object>
      */
     private function valuesFor(RegisteredTrigger $trigger, object $occurrence, Contracts\Actor $actor): Option

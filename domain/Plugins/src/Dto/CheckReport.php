@@ -19,6 +19,7 @@ final readonly class CheckReport
     private const int VERSION = 1;
 
     /**
+     * @param  CheckRunState  $state
      * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
      * @param  array<string, mixed>  $coverage
      */

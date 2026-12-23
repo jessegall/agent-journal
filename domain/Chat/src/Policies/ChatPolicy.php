@@ -50,6 +50,7 @@ final readonly class ChatPolicy
     /**
      * The existing chats among the ids that the viewer may read, with members and agents read in batches.
      *
+     * @param  Actor  $viewer
      * @param  list<string>  $ids
      * @return Collection<string, covariant InboxContract>
      */

@@ -177,6 +177,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * Claims the queued run, or one whose claim ran out, for the seconds given; the claim, or none when another
      * holds it or it ended.
      *
+     * @param  int  $seconds
      * @return Option<string>
      */
     public function claimFor(int $seconds): Option
@@ -202,6 +203,9 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * Ends the run held by the claim with its one outcome from the snapshot it read, only while the plugin is still on
      * for the project under the grant revision the run started with; whether it ended.
      *
+     * @param  string  $claim
+     * @param  CheckRunState  $state
+     * @param  CheckoutSnapshot  $snapshot
      * @param  list<array{rule: string, path: string, line: int}>  $findings
      * @param  array<string, mixed>  $coverage
      */
@@ -470,6 +474,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     /**
      * Ends the running run the claim holds with the values; whether it did.
      *
+     * @param  string  $claim
      * @param  array<string, mixed>  $values
      */
     private function endHeld(string $claim, array $values): bool

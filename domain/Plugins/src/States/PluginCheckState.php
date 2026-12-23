@@ -202,6 +202,7 @@ final class PluginCheckState extends ActorState
     /**
      * Ends the wait when the plugin is switched off or moved to another release for the project.
      *
+     * @param  ProjectPluginSwitched  $event
      * @return iterable<never>
      */
     public function onProjectPluginSwitched(ProjectPluginSwitched $event): iterable
@@ -216,6 +217,7 @@ final class PluginCheckState extends ActorState
     /**
      * Ends the wait when the project's choice of the plugin changed, as its grant did.
      *
+     * @param  ProjectPluginUpdated  $event
      * @return iterable<never>
      */
     public function onProjectPluginUpdated(ProjectPluginUpdated $event): iterable
@@ -229,6 +231,7 @@ final class PluginCheckState extends ActorState
      * Ends the wait when a release of the plugin is revoked; a check of a release still in use is planned again by the
      * next edit.
      *
+     * @param  PluginReleaseRevoked  $event
      * @return iterable<never>
      */
     public function onPluginReleaseRevoked(PluginReleaseRevoked $event): iterable
@@ -262,6 +265,7 @@ final class PluginCheckState extends ActorState
      * Tells the report while the agent may still read the run; one that lost that access is told nothing, and the wait
      * ends.
      *
+     * @param  string  $report
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
     private function tell(string $report): Generator

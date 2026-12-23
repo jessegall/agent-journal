@@ -29,6 +29,7 @@ final readonly class AdvisoryCheckPlanner
     /**
      * The checks the run's changes make due; none while the agent works in no folder of a project.
      *
+     * @param  FileChangesRecorded  $event
      * @return list<PlannedCheck>
      */
     public function checksFor(FileChangesRecorded $event): array
@@ -46,6 +47,7 @@ final readonly class AdvisoryCheckPlanner
     /**
      * The changes the run recorded.
      *
+     * @param  FileChangesRecorded  $event
      * @return list<DriverRunFileChangeResource>
      */
     private function changesOf(FileChangesRecorded $event): array
@@ -94,7 +96,9 @@ final readonly class AdvisoryCheckPlanner
     /**
      * The checks of the choice's release that read one of the paths; none for a release that is not usable.
      *
+     * @param  ProjectPlugin  $choice
      * @param  list<string>  $paths
+     * @param  CheckoutScope  $scope
      * @return list<PlannedCheck>
      */
     private static function dueOf(ProjectPlugin $choice, array $paths, CheckoutScope $scope): array
@@ -123,6 +127,7 @@ final readonly class AdvisoryCheckPlanner
     /**
      * Whether the check reads one of the paths in the choice's project.
      *
+     * @param  ProjectPlugin  $choice
      * @param  list<string>  $patterns
      * @param  list<string>  $paths
      */

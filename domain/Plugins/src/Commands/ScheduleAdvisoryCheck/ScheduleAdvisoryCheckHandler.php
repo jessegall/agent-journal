@@ -19,6 +19,9 @@ use Generator;
 final readonly class ScheduleAdvisoryCheckHandler extends CommandHandler
 {
     /**
+     * @param  ScheduleAdvisoryCheckCommand  $command
+     * @param  Plugin  $plugin
+     * @param  Actor  $actor
      * @return Generator<int, RunPluginCheck, mixed, PluginCheckRun>
      */
     public function handle(ScheduleAdvisoryCheckCommand $command, Plugin $plugin, Actor $actor): Generator

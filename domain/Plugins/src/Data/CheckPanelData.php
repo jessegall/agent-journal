@@ -15,7 +15,10 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 final class CheckPanelData extends JournalData
 {
     /**
+     * @param  PluginPanelType  $type
+     * @param  string  $title
      * @param  list<CheckPanelRowData>  $rows
+     * @param  string  $emptyText
      */
     public function __construct(
         public readonly PluginPanelType $type,

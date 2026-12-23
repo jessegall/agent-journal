@@ -110,6 +110,7 @@ final readonly class GitPackageFetcher
      * Writes the files, each by its safe path, from their base64 bytes.
      *
      * @param  array<string, string>  $files
+     * @param  string  $staging
      */
     private function write(array $files, string $staging): void
     {

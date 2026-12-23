@@ -413,6 +413,7 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     /**
      * The current task at a place in the plan, if it still exists.
      *
+     * @param  PhaseTask  $place
      * @return Option<TaskContract>
      */
     public function taskAt(PhaseTask $place): Option

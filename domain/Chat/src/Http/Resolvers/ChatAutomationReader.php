@@ -64,6 +64,7 @@ final readonly class ChatAutomationReader
     /**
      * The selected automations and the form choices for their chat.
      *
+     * @param  RecordReference  $place
      * @param  Collection<string, covariant AutomationContract>  $automations
      */
     public function dataFor(RecordReference $place, Collection $automations): ChatAutomationsData
@@ -112,6 +113,7 @@ final readonly class ChatAutomationReader
     /**
      * The draft choices for the viewer who may write in the chat.
      *
+     * @param  string  $inboxId
      * @return Option<ChatAutomationChoicesData>
      */
     public function draftChoices(string $inboxId): Option
@@ -242,6 +244,8 @@ final readonly class ChatAutomationReader
     /**
      * The viewer's eligible chats besides the home.
      *
+     * @param  InboxFilters  $filters
+     * @param  string  $home
      * @return list<ChatAutomationPlaceData>
      */
     private function placeChoices(InboxFilters $filters, string $home): array
@@ -258,6 +262,7 @@ final readonly class ChatAutomationReader
     /**
      * The additional chats named by the definitions that the viewer can read.
      *
+     * @param  Actor  $viewer
      * @param  Collection<string, covariant AutomationContract>  $automations
      * @return array<string, ChatAutomationPlaceData>
      */

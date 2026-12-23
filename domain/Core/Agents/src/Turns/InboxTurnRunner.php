@@ -309,6 +309,7 @@ final readonly class InboxTurnRunner
     /**
      * Ends the turn of an agent that was deleted while its driver started.
      *
+     * @param  string  $actorId
      * @throws AgentGone
      */
     private static function assertStillThere(string $actorId): void

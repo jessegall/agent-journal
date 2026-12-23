@@ -15,6 +15,8 @@ use Domain\Plugins\Enums\PluginSourceType;
 final class ReleaseSourceData extends JournalData
 {
     /**
+     * @param  PluginSourceType  $type
+     * @param  string  $location
      * @param  Option<string>  $revision
      * @param  Option<string>  $commit
      */

@@ -26,6 +26,7 @@ final readonly class CheckPanels
     /**
      * The findings panel, then the coverage panel, of the run.
      *
+     * @param  PluginCheckRun  $run
      * @return list<CheckPanelData>
      */
     public function of(PluginCheckRun $run): array

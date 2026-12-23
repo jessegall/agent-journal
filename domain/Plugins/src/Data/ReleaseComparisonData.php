@@ -21,7 +21,15 @@ final class ReleaseComparisonData extends JournalData
     public const int PROTOCOL_VERSION = 1;
 
     /**
+     * @param  ReleaseVersionData  $from
+     * @param  ReleaseVersionData  $to
+     * @param  ListChangeData  $skills
+     * @param  ListChangeData  $permissions
+     * @param  ListChangeData  $checks
+     * @param  ListChangeData  $paths
+     * @param  ListChangeData  $settings
      * @param  list<string>  $misfitSettings  the keys of the project's settings the new release does not accept
+     * @param  bool  $isCompatible
      */
     public function __construct(
         public readonly ReleaseVersionData $from,
@@ -38,6 +46,8 @@ final class ReleaseComparisonData extends JournalData
     /**
      * The comparison of a project's release, with the permissions and settings it holds, and the candidate.
      *
+     * @param  PluginRelease  $current
+     * @param  PluginRelease  $candidate
      * @param  list<string>  $grant
      * @param  array<string, mixed>  $settings
      */

@@ -23,6 +23,10 @@ final readonly class RestoreProjectPluginHandler extends CommandHandler
     public function __construct(private WorkingFolderReader $workingFolders) {}
 
     /**
+     * @param  RestoreProjectPluginCommand  $command
+     * @param  Plugin  $plugin
+     * @param  ProjectPlugin  $projectPlugin
+     * @param  Actor  $actor
      * @return Generator<int, ForgetRetiredReleases, mixed, ProjectPlugin>
      */
     public function handle(

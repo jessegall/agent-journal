@@ -40,6 +40,8 @@ final class MakeTaskData extends JournalDto
     /**
      * The saved values with the holder and project fixed by id.
      *
+     * @param  string  $holder
+     * @param  string  $project
      * @return array{title: string, brief: string, holder: string, project: string}
      */
     public function withIds(string $holder, string $project): array
