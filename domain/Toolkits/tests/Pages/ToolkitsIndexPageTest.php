@@ -77,7 +77,7 @@ final class ToolkitsIndexPageTest extends EngineTestCase
                 return array_column($views, 'label') === [__('toolkits.views.images'), __('toolkits.views.tools')];
             })
             ->where('frame.actions.primary.label', __('toolkits.actions.create'))
-            ->has('landing.ways', 2)
+            ->has('landing.ways', 3)
             ->has('filters.choices', 0)
             ->where('results.items', fn ($items): bool => collect($items)->pluck('usage')->unique()->all() === [
                 trans_choice('toolkits.usage.images', 0),
