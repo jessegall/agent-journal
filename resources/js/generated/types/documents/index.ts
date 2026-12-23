@@ -1,9 +1,10 @@
 import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, EditorTextData, ChildScreenTabData, EditorDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
-import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
+import { ChatAutomationChoicesData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { AgentStartsData } from '../agents';
 import { CommentPanelData } from '../comments';
 export type ChatDocumentPage = {
 record: RecordReaderData,
+automationChoices: ChatAutomationChoicesData | null,
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,
@@ -28,6 +29,7 @@ hasTopBar: boolean,
 };
 export type ChatDocumentsPage = {
 items: PanelListData,
+automationChoices: ChatAutomationChoicesData | null,
 chatSwitcher?: ChatSwitcherData,
 pins: ChatPinData[],
 layout: ChatLayoutData,

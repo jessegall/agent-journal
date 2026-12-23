@@ -36,7 +36,7 @@ vi.mock("@inertiajs/vue3", async (original) => ({
 vi.mock("@shared/usePageActions", () => ({ useHostedActions: () => ({ choose, linkOf: () => undefined }) }));
 
 const { default: ChatAutomationsPanel } = await import("./ChatAutomationsPanel.vue");
-const { openAutomationId } = await import("../../openAutomation");
+const { openAutomationId, pendingAutomationDraft } = await import("../../openAutomation");
 
 const PANEL = {
     key: "automations",
@@ -98,6 +98,33 @@ beforeEach(() => {
     post.mockClear();
     refusal = {};
     openAutomationId.value = null;
+    pendingAutomationDraft.value = null;
+});
+
+it("opens a prefilled word trigger for its own chat and waits for Save", async () => {
+    pendingAutomationDraft.value = {
+        place: "inbox:other",
+        draft: { trigger: { type: "said", phrase: "Other", actorId: null }, title: "Other" },
+    };
+    const shown = draw([]);
+
+    expect(shown.find("form").exists()).toBe(false);
+    pendingAutomationDraft.value = {
+        place: "inbox:c1",
+        draft: { trigger: { type: "said", phrase: "Blocked", actorId: "u1" }, title: "Blocked" },
+    };
+    await shown.vm.$nextTick();
+
+    expect((shown.get("[data-automation-phrase] input").element as HTMLInputElement).value).toBe("Blocked");
+    expect(post).not.toHaveBeenCalled();
+
+    await shown.get("[data-automation-text] textarea").setValue("What is missing?");
+    await shown.get("form").trigger("submit");
+
+    expect(post).toHaveBeenCalledWith(
+        "/actions/CreateAutomationCommand",
+        expect.objectContaining({ trigger: { type: "said", phrase: "Blocked", actorId: "u1" } }),
+    );
 });
 
 it("makes a new automation from the time, the action and the name", async () => {

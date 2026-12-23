@@ -7,10 +7,10 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
-import type { RepeatData } from "@generated/types/automation";
 import type { ChatAutomationData, ChatAutomationsData } from "@generated/types/chat";
 import RepeatFields from "@domain/automation/exports/RepeatFields.vue";
 import { translate } from "@shared/translate";
+import { ONCE, type AutomationDraft } from "./automationDraft";
 import TriggerFields from "./TriggerFields.vue";
 import { isWholeTrigger, sentTrigger, triggerValues } from "./triggerValues";
 
@@ -24,6 +24,7 @@ import { isWholeTrigger, sentTrigger, triggerValues } from "./triggerValues";
 const props = defineProps<{
     automations: ChatAutomationsData;
     automation?: ChatAutomationData;
+    draft?: AutomationDraft;
 }>();
 
 const emit = defineEmits<{
@@ -32,16 +33,14 @@ const emit = defineEmits<{
 
 const VERSION = props.automation?.version;
 
-const ONCE: RepeatData = { type: "once", hours: 1, days: [], missedTimes: "only-last", until: null };
-
 // ----------[ State ]----------
 
 const form = useForm({
-    trigger: triggerValues(props.automation?.trigger),
-    repeat: props.automation?.trigger.repeat ?? ONCE,
-    actionKey: props.automation?.actionKey ?? props.automations.actions[0]?.value ?? "",
-    text: props.automation?.text ?? "",
-    title: props.automation?.title ?? "",
+    trigger: { ...triggerValues(props.automation?.trigger), ...props.draft?.trigger },
+    repeat: props.automation?.trigger.repeat ?? props.draft?.repeat ?? ONCE,
+    actionKey: props.automation?.actionKey ?? props.draft?.actionKey ?? props.automations.actions[0]?.value ?? "",
+    text: props.automation?.text ?? props.draft?.text ?? "",
+    title: props.automation?.title ?? props.draft?.title ?? "",
 });
 
 // ----------[ Computed ]----------

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { router, useForm, useHttp } from "@inertiajs/vue3";
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, shallowRef, toRef, useTemplateRef, watch } from "vue";
 import { isBeingDeleted } from "@shared/askedActions";
 import { translate } from "@shared/translate";
 import PageScroll from "@components/list/PageScroll.vue";
+import QuietLine from "@components/list/QuietLine.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import IconText from "@components/text/IconText.vue";
 import { useFollowBottom } from "@shared/useFollowBottom";
@@ -32,6 +33,8 @@ import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
 import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
 import QuoteOffer from "../components/conversation/QuoteOffer.vue";
+import { saidDraft, suggestionOf, type AutomationDraft } from "../components/automation/automationDraft";
+import { automationFromMessage, showAutomationDraft } from "../openAutomation";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
 import {
@@ -43,7 +46,7 @@ import {
 import { CAUSE_HEADER, AUTOMATIC } from "@shared/automaticRequests";
 import { useDialog } from "@shared/useDialog";
 import type { AgentStartsData } from "@generated/types/agents";
-import type { ChatEntryData, ChatReplyData, ChatShowPage, DockItemData } from "@generated/types/chat";
+import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowPage, DockItemData } from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the
@@ -113,7 +116,7 @@ const props =
             | "dock"
             | "agentMessageStates"
             | "subagentStates"
-        >
+        > & { automationChoices?: ChatAutomationChoicesData | null; automationHref?: string }
     >();
 
 defineOptions({
@@ -211,7 +214,18 @@ const {
 
 const dialog = useDialog();
 
+provide(automationFromMessage, openSaidDraft);
+
 // ----------[ Computed ]----------
+
+const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props.automationHref);
+const suggestedAutomation = computed(() => {
+    const choices = props.automationChoices;
+
+    return canDraftAutomation.value && choices && editing.value === null && form.files.length === 0
+        ? suggestionOf(form.body, choices)
+        : null;
+});
 
 const turns = computed(() => {
     const folded: Turn[] = [];
@@ -722,6 +736,31 @@ function quoteWords(messageId: string, words: string): void {
     replyTo(entry);
 }
 
+function automateWords(messageId: string, words: string): void {
+    const entry = shownEntries.value.find(({ id }) => id === messageId);
+
+    if (entry !== undefined) openSaidDraft(words, entry.actorId);
+}
+
+function openSaidDraft(words: string, authorId: string): void {
+    const author = props.automationChoices?.speakers.find(({ value }) => value === authorId);
+    const draft = saidDraft(words, author?.value ?? null);
+
+    if (draft !== null) openDraft(draft);
+}
+
+function openDraft(draft: AutomationDraft): void {
+    if (props.automationHref && canDraftAutomation.value) {
+        showAutomationDraft(props.conversation.key, props.automationHref, draft);
+    }
+}
+
+function openSuggestion(): void {
+    const draft = suggestedAutomation.value;
+
+    if (draft !== null) openDraft(draft);
+}
+
 function addQuote(text: string): void {
     const quoted = text
         .split("\n")
@@ -1027,7 +1066,12 @@ defineExpose({
                 </div>
             </PageScroll>
             <template v-if="conversation.mayWrite">
-                <QuoteOffer :log="messageLog" @quote="quoteWords" />
+                <QuoteOffer
+                    :log="messageLog"
+                    :offers-automation="canDraftAutomation"
+                    @quote="quoteWords"
+                    @automate="automateWords"
+                />
             </template>
         </div>
         <template v-if="startShown">
@@ -1058,6 +1102,14 @@ defineExpose({
             </template>
             <ChatDock :key="shownDock.chatKey" :dock="shownDock" @emptied="composer?.focus()" />
             <template v-if="conversation.mayWrite">
+                <QuietLine
+                    v-if="suggestedAutomation"
+                    icon="bolt"
+                    :text="translate('chat.frontend.automations.make')"
+                    class="mx-4"
+                    data-make-automation
+                    @click="openSuggestion"
+                />
                 <ChatComposer
                     ref="composer"
                     v-model="form.body"

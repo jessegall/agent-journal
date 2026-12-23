@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -26,7 +27,9 @@ use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\RunStatus;
+use Domain\Chat\Contracts\AutomationDraftChoices;
 use Domain\Chat\Data\ChatAutomationActionData;
+use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatAutomationData;
 use Domain\Chat\Data\ChatAutomationRunData;
 use Domain\Chat\Data\ChatAutomationsData;
@@ -45,7 +48,7 @@ use Override;
  * @implements PageResolver<ChatAutomationsData>
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class ChatAutomationsResolver implements PageResolver
+final readonly class ChatAutomationsResolver implements AutomationDraftChoices, PageResolver
 {
     /**
      * How many runs a row shows at most.
@@ -93,6 +96,26 @@ final readonly class ChatAutomationsResolver implements PageResolver
             $place->toText(),
             ReaderActionAddress::withoutRecord(CreateAutomationCommand::class),
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function draftChoices(): Option
+    {
+        $inboxId = $this->request->recordId();
+
+        if (! $this->policy->write($inboxId)) {
+            return new None();
+        }
+
+        $actions = array_keys($this->automations->actions());
+        $memberIds = $this->inboxes->memberActorIds($inboxId);
+        $names = $this->names->namesOf($memberIds);
+        $speakers = self::speakersOf($memberIds, $names);
+
+        return new Some(new ChatAutomationChoicesData($actions, $speakers));
     }
 
     /**

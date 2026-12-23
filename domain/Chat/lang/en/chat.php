@@ -99,6 +99,8 @@ return [
     'frontend.automations.do' => 'Do',
     'frontend.automations.edit' => 'Edit',
     'frontend.automations.edit_title' => 'Edit automation',
+    'frontend.automations.make' => 'Make automation',
+    'frontend.automations.when_this_is_said' => 'When this is said…',
     'frontend.automations.find_zone' => 'Find a time zone',
     'frontend.automations.name' => 'Name',
     'frontend.automations.name_placeholder' => 'Release watch',
@@ -573,6 +575,7 @@ return [
     // ----------[ Message Menu ]----------
 
     'message_menu.copy_message' => 'Copy message',
+    'message_menu.automate' => 'When this is said…',
     'message_menu.delete_line' => 'The agent may already have read this',
     'message_menu.delete_question' => 'Delete this message?',
     'message_menu.edit' => 'Edit',
