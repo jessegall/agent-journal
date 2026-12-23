@@ -38,7 +38,9 @@ final class JournalLinkTest extends EngineTestCase
 
         $link->state = JournalLinkState::Away;
 
-        $link->hear(new HeardJournal('Journal of Grace', ['message.written'], 4));
+        $heard = new HeardJournal('Journal of Grace', ['message.written'], 4);
+
+        $this->seedAsCommand(static fn () => $link->hear($heard));
 
         $link->refresh();
 

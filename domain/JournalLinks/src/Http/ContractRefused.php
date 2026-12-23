@@ -78,6 +78,6 @@ final class ContractRefused extends HttpException implements Responsable
     #[Override]
     public function toResponse($request): JsonResponse
     {
-        return new JsonResponse($this->body, $this->getStatusCode());
+        return new JsonResponse((object) $this->body, $this->getStatusCode());
     }
 }

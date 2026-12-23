@@ -35,7 +35,9 @@ final class WithdrawJournalInviteTest extends EngineTestCase
         $user = $this->actor();
         $invite = $this->invite($user);
 
-        $invite->useFor($this->hostLink($user));
+        $link = $this->hostLink($user);
+
+        $this->seedAsCommand(static fn () => $invite->useFor($link));
 
         $this->assertThrows(
             fn () => $this->dispatch(new WithdrawJournalInviteCommand($invite->id)),

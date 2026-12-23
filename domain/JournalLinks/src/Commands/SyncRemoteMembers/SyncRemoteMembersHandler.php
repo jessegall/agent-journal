@@ -25,14 +25,10 @@ final readonly class SyncRemoteMembersHandler extends CommandHandler
 
     /**
      * Adds who is new or back, gives who is known the name they have now, and takes who left out of the chat.
-     *
-     * @param  JournalLink  $link
-     * @param  list<NewRemoteMember>  $members
-     * @return JournalLink
      */
-    public function handle(JournalLink $link, array $members): JournalLink
+    public function handle(SyncRemoteMembersCommand $command, JournalLink $link): JournalLink
     {
-        $given = new Collection($members)->keyBy('remoteId');
+        $given = new Collection($command->members)->keyBy('remoteId');
         $known = $link->members()->with('root')->get()->keyBy('remote_id');
         $room = max(0, self::MOST_EVER - $known->count());
 

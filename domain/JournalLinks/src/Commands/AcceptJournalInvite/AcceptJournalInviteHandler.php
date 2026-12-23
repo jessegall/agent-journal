@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Commands\AcceptJournalInvite;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
@@ -30,6 +31,7 @@ final readonly class AcceptJournalInviteHandler extends CommandHandler
         private InviteHosts $hosts,
         private JournalName $name,
         private LocalMembers $members,
+        private ActorResolver $actors,
     ) {}
 
     /**
@@ -56,7 +58,8 @@ final readonly class AcceptJournalInviteHandler extends CommandHandler
     {
         $host = $this->hosts->of($invite)->getOrThrow(JournalLinkRefused::inviteClosed(InviteRefusal::Withdrawn));
         $inbox = $this->inboxes->createFor($host->owner, $invite->label, $host->members);
-        $link = JournalLink::createForHost($invite->actor, $inbox, $data->link());
+        $maker = $this->actors->actorOf($invite->actor_id);
+        $link = JournalLink::createForHost($maker, $inbox, $data->link());
 
         $invite->useFor($link);
 

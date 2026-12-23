@@ -103,7 +103,7 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $user = $this->actor();
 
-        $this->invite($user, $withdrawn)->withdraw();
+        $this->seedAsCommand($this->invite($user, $withdrawn)->withdraw(...));
         $this->invite($user, $expired, now()->subMinute());
 
         $question = $this->question('accept-question', ['key' => LinkSecret::make()]);

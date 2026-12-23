@@ -49,7 +49,9 @@ final class JournalInviteTest extends EngineTestCase
         $user = $this->actor();
         $invite = $this->invite($user);
 
-        $invite->useFor($this->hostLink($user));
+        $link = $this->hostLink($user);
+
+        $this->seedAsCommand(static fn () => $invite->useFor($link));
 
         $this->assertEquals(new Some(InviteRefusal::Used), $invite->refresh()->refusal());
         $this->assertThrows(fn () => $invite->useFor($this->hostLink($user)), JournalLinkRefused::class);
@@ -60,7 +62,7 @@ final class JournalInviteTest extends EngineTestCase
         $user = $this->actor();
         $invite = $this->invite($user);
 
-        $invite->withdraw();
+        $this->seedAsCommand($invite->withdraw(...));
 
         $this->assertEquals(new Some(InviteRefusal::Withdrawn), $invite->refresh()->refusal());
         $this->assertThrows(fn () => $invite->useFor($this->hostLink($user)), JournalLinkRefused::class);
@@ -77,7 +79,7 @@ final class JournalInviteTest extends EngineTestCase
         $this->assertThrows(fn () => $this->invite($user), JournalLinkRefused::class);
 
         $this->invite($this->newActor());
-        $invite->withdraw();
+        $this->seedAsCommand($invite->withdraw(...));
         $this->invite($user);
 
         $this->assertSame(10, JournalInvite::query()->forActor($user)->open()->count());

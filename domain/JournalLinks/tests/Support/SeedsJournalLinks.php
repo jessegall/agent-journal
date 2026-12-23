@@ -32,7 +32,9 @@ trait SeedsJournalLinks
     {
         $digest = LinkSecret::digestOf($code ?? LinkSecret::make());
 
-        return JournalInvite::create($actor, new NewInvite('Website', $digest, $expiresAt ?? now()->addDay()));
+        $new = new NewInvite('Website', $digest, $expiresAt ?? now()->addDay());
+
+        return $this->seedAsCommand(static fn (): JournalInvite => JournalInvite::create($actor, $new));
     }
 
     /**
@@ -43,7 +45,9 @@ trait SeedsJournalLinks
         $inbox = $this->domain(InboxesApi::class)->createFor($actor, 'Website', $actor);
         $digest = LinkSecret::digestOf($key ?? LinkSecret::make());
 
-        return JournalLink::createForHost($actor, $inbox, new NewHostLink($journalName, $digest, []));
+        $joined = new NewHostLink($journalName, $digest, []);
+
+        return $this->seedAsCommand(static fn (): JournalLink => JournalLink::createForHost($actor, $inbox, $joined));
     }
 
     /**
