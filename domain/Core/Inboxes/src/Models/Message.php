@@ -95,6 +95,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestSeenPerInboxOf(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> notReplying()
  * @method static \App\Engine\Domains\ModelQuery<static> oldestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> onlyHeaderColumns()
@@ -866,6 +867,20 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function readBy(Builder $query, Actor $actor): void
     {
         $query->whereNot(static fn (Builder $messages) => $messages->unreadBy($actor));
+    }
+
+    /**
+     * Keeps of each inbox the actor is in the newest message it wrote or has read.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function newestSeenPerInboxOf(Builder $query, Actor $actor): void
+    {
+        $newestSeen = Inbox::query()->onlyNewestSeenMessages($actor);
+
+        $query->fromSub($newestSeen, $this->getTable());
     }
 
     /**

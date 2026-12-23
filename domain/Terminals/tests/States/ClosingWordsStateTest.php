@@ -31,6 +31,7 @@ use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Memory\States\MemoryRootState;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\States\ClosingWordsState;
@@ -41,12 +42,15 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Support\Attributes\StateTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[StateTest(ClosingWordsState::class)]
 final class ClosingWordsStateTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsAccounts;
+    use SeedsInbox;
     use StartsTerminalChats;
 
     /**
@@ -377,7 +381,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = $this->chat();
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
-        $other = $this->newActor();
+        $other = $this->agentActor();
         $shared = $inboxes->create(label: 'Tests', members: [$agent, $other]);
         $question = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
 
@@ -397,6 +401,28 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(['How are you?', 'Fine.'], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_the_question_a_turn_answers_is_found_without_reading_every_message(): void
+    {
+        Queue::fake([ReplyToMessage::class]);
+
+        $chat = $this->chat();
+        $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
+        $stranger = $this->newActor();
+
+        $this->fillInbox($this->inboxWith($agent)->id, $agent, 40);
+        $this->fillInbox($this->inboxWith($stranger)->id, $stranger, 40);
+
+        $this->hook($chat, 'UserPromptSubmit', ['prompt' => '']);
+
+        $read = $this->recordsReadFrom(
+            'messages',
+            fn () => $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]),
+        );
+
+        $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+        $this->assertLessThan(40, $read);
+    }
+
     public function test_the_answer_goes_to_the_question_the_turn_was_started_for_not_a_newer_one_read_since(): void
     {
         Queue::fake([ReplyToMessage::class]);
@@ -404,12 +430,11 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = $this->chat();
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
-        $first = $this->newActor();
-        $second = $this->newActor();
-        $asking = $inboxes->create(label: 'Tests', members: [$agent, $first]);
-        $other = $inboxes->create(label: 'Docs', members: [$agent, $second]);
-        $question = $this->asActor($first, static fn () => $inboxes->send($asking->id, 'Do the tests pass?'));
-        $later = $this->asActor($second, static fn () => $inboxes->send($other->id, 'Are the docs done?'));
+        $asker = $this->agentActor();
+        $asking = $inboxes->create(label: 'Tests', members: [$agent, $asker]);
+        $other = $inboxes->create(label: 'Docs', members: [$agent, $asker]);
+        $question = $this->asActor($asker, static fn () => $inboxes->send($asking->id, 'Do the tests pass?'));
+        $later = $this->asActor($asker, static fn () => $inboxes->send($other->id, 'Are the docs done?'));
 
         $prompt = JournalPrompt::of("[inbox={$asking->id}, message={$question->id}, from=Ada]\n\nDo the tests pass?");
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => $prompt]);
@@ -436,7 +461,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
         $inboxes = $this->domain(InboxesApi::class);
         $agent = $this->domain(ActorResolver::class)->actorOf($chat->agent_actor_id);
-        $other = $this->newActor();
+        $other = $this->agentActor();
         $shared = $inboxes->create(label: 'Tests', members: [$agent, $other]);
         $question = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
 

@@ -103,6 +103,14 @@ final readonly class MessageFilters extends ResourceFilters
     }
 
     /**
+     * Keeps of each inbox the actor is in the newest message it wrote or has read.
+     */
+    public function newestSeenPerInboxOf(Actor $actor): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->newestSeenPerInboxOf($actor));
+    }
+
+    /**
      * Keeps the messages the actor wrote that hold the text as it stands.
      */
     public function writtenWith(string $actorId, string $text): self

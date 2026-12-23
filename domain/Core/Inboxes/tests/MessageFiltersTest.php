@@ -273,6 +273,31 @@ final class MessageFiltersTest extends EngineTestCase
         $this->assertSame([$second->id], $inboxes->messageHeaders($filters)->keys()->all());
     }
 
+    public function test_the_newest_message_an_actor_has_seen_comes_once_for_each_inbox_it_is_in(): void
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        $reader = $this->newActor();
+        $first = $this->inboxWith($this->actor(), $reader);
+        $second = $this->inboxWith($this->actor(), $reader);
+        $foreign = $this->inboxWith($this->actor());
+        $unopened = $this->inboxWith($this->actor(), $reader);
+
+        $older = $inboxes->send($first->id, 'Older');
+        $newest = $inboxes->send($first->id, 'Newest');
+        $inboxes->send($first->id, 'Unread');
+        $written = $this->asActor($reader, fn () => $inboxes->send($second->id, 'Own'));
+        $inboxes->send($foreign->id, 'Elsewhere');
+        $inboxes->send($unopened->id, 'Unopened');
+
+        $versions = [$older->id => $older->version, $newest->id => $newest->version];
+        $this->asActor($reader, fn () => $inboxes->read([$first->id], $versions));
+
+        $filters = MessageFilters::acrossInboxes()->newestSeenPerInboxOf($reader)->last(10);
+        $found = $inboxes->findMessages($filters)->keys()->all();
+
+        $this->assertEqualsCanonicalizing([$newest->id, $written->id], $found);
+    }
+
     public function test_a_reply_to_a_message_of_another_inbox_is_refused_and_null_starts_a_new_thread(): void
     {
         Storage::fake('uploads');

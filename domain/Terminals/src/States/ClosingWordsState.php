@@ -234,7 +234,8 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * The messages the journal gave the agent to start this turn; the last it read when it gave none.
+     * The messages the journal gave the agent to start this turn; the last it read in the inboxes it is in when it gave
+     * none.
      */
     private function startingMessages(): MessageFilters
     {
@@ -244,7 +245,9 @@ final class ClosingWordsState extends ActorState
             return $filters->only($this->givenMessageIds);
         }
 
-        return $filters->seenBy($this->actors->actorOf($this->actorId))->last(1);
+        $agent = $this->actors->actorOf($this->actorId);
+
+        return $filters->newestSeenPerInboxOf($agent)->last(1);
     }
 
     /**
