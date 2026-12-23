@@ -35,6 +35,7 @@ final readonly class PluginManifest
      * The manifest as written; refused for a check or a setting of an unknown shape.
      *
      * @param  array<array-key, mixed>  $manifest
+     * @return self
      */
     public static function of(array $manifest): self
     {

@@ -130,6 +130,7 @@ final readonly class AdvisoryCheckPlanner
      * @param  ProjectPlugin  $choice
      * @param  list<string>  $patterns
      * @param  list<string>  $paths
+     * @return bool
      */
     private static function isAnyEligible(ProjectPlugin $choice, array $patterns, array $paths): bool
     {

@@ -41,6 +41,7 @@ final class UpdateProjectPluginSettingsData extends CommandData
      * @param  list<string>  $eligiblePaths
      * @param  CheckRuns  $checkRuns
      * @param  int  $seenRevision
+     * @return static
      */
     public static function new(array $settings, array $eligiblePaths, CheckRuns $checkRuns, int $seenRevision): static
     {

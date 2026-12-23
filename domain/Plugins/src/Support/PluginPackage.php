@@ -98,6 +98,7 @@ final readonly class PluginPackage
      * The name a manifest gives its plugin, cut to a short line of text, or else its key.
      *
      * @param  array<array-key, mixed>  $manifest
+     * @return string
      */
     public static function nameIn(array $manifest): string
     {

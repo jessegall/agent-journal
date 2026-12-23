@@ -189,6 +189,7 @@ final readonly class AutomationAccess
      *
      * @param  Option<string>  $caller
      * @param  Automation  $automation
+     * @return bool
      */
     public function callerHasAccess(Option $caller, Automation $automation): bool
     {

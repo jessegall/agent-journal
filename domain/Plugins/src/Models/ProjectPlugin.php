@@ -366,6 +366,7 @@ final class ProjectPlugin extends ChildModel
      *
      * @param  list<string>  $patterns  the patterns of the check
      * @param  string  $path
+     * @return bool
      */
     public function isEligible(array $patterns, string $path): bool
     {
@@ -433,6 +434,7 @@ final class ProjectPlugin extends ChildModel
      *
      * @param  list<string>  $patterns
      * @param  string  $path
+     * @return bool
      */
     private static function fitsAny(array $patterns, string $path): bool
     {

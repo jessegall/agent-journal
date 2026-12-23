@@ -154,6 +154,7 @@ final readonly class CheckoutSnapshot
      *
      * @param  string  $path
      * @param  list<string>  $patterns
+     * @return bool
      */
     private static function isPhpWithin(string $path, array $patterns): bool
     {

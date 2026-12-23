@@ -50,6 +50,7 @@ final class ReleaseComparisonData extends JournalData
      * @param  PluginRelease  $candidate
      * @param  list<string>  $grant
      * @param  array<string, mixed>  $settings
+     * @return self
      */
     public static function of(PluginRelease $current, PluginRelease $candidate, array $grant, array $settings): self
     {

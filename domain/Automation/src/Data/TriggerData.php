@@ -89,6 +89,7 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
      *
      * @param  array<string, string>  $names  the names of the speakers by actor id
      * @param  array<string, string>  $events  the installed labels by event key
+     * @return string
      */
     abstract public function listLabel(array $names, array $events = []): string;
 }

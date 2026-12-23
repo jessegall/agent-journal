@@ -54,6 +54,7 @@ final class ReadPluginCheckTool extends JournalTool
      *
      * @param  PluginCheckRun  $run
      * @param  list<CheckPanelData>  $panels
+     * @return Response
      */
     private static function factsOf(PluginCheckRun $run, array $panels): Response
     {

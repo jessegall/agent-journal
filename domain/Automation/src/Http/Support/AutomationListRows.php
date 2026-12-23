@@ -66,6 +66,7 @@ final readonly class AutomationListRows
      * @param  array<string, string>  $visible
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
+     * @return ListPageItemData
      */
     private function itemOf(Automation $record, array $visible, array $names, array $events): ListPageItemData
     {
@@ -92,6 +93,7 @@ final readonly class AutomationListRows
      * @param  Automation  $record
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
+     * @return ListPageItemData
      */
     private function definitionItem(Automation $record, array $names, array $events): ListPageItemData
     {

@@ -158,6 +158,7 @@ final readonly class CheckReport
      *
      * @param  array<array-key, mixed>  $row
      * @param  string  $key
+     * @return string
      */
     private static function textOf(array $row, string $key): string
     {

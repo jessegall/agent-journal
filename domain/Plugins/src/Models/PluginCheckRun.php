@@ -208,6 +208,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * @param  CheckoutSnapshot  $snapshot
      * @param  list<array{rule: string, path: string, line: int}>  $findings
      * @param  array<string, mixed>  $coverage
+     * @return bool
      */
     public function endWith(
         string $claim,
@@ -476,6 +477,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
      *
      * @param  string  $claim
      * @param  array<string, mixed>  $values
+     * @return bool
      */
     private function endHeld(string $claim, array $values): bool
     {

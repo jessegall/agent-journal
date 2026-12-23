@@ -22,6 +22,7 @@ final class ListChangeData extends JournalData
      *
      * @param  list<string>  $before
      * @param  list<string>  $after
+     * @return self
      */
     public static function between(array $before, array $after): self
     {

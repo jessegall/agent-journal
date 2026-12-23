@@ -66,6 +66,7 @@ final readonly class ChatAutomationReader
      *
      * @param  RecordReference  $place
      * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return ChatAutomationsData
      */
     public function dataFor(RecordReference $place, Collection $automations): ChatAutomationsData
     {
