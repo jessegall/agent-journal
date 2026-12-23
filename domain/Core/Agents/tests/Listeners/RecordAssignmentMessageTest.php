@@ -12,6 +12,8 @@ use Domain\Core\Agents\Models\SubagentMessage;
 use Domain\Core\Agents\SubagentMessageFilters;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
+use Domain\Core\Inboxes\Events\MessageCreated;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Override;
 use Tests\Support\Attributes\ListenerTest;
@@ -47,6 +49,21 @@ final class RecordAssignmentMessageTest extends EngineTestCase
             [SubagentMessageType::Job, SubagentMessageType::Message, SubagentMessageType::Report],
             $types,
         );
+    }
+
+    public function test_a_message_that_is_announced_again_is_kept_once(): void
+    {
+        [$parent, , $inboxId] = $this->assignedFamily();
+        $announced = [];
+        Event::listen(MessageCreated::class, static function (MessageCreated $created) use (&$announced): void {
+            $announced[] = $created;
+        });
+
+        $this->asActor($parent, fn (): string => $this->write($inboxId, 'Only the web ones.'));
+
+        $this->app->make(RecordAssignmentMessage::class)->handle(array_last($announced));
+
+        $this->assertSame(2, SubagentMessage::query()->count());
     }
 
     public function test_a_deleted_message_is_left_out(): void

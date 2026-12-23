@@ -19,6 +19,14 @@ return [
 
     'instructions_changed' => 'Your instructions in the journal changed. Read them again with :tool.',
 
+    // ----------[ Instructions Gone ]----------
+
+    'instructions_gone' => 'These parts of your instructions no longer hold: :names.',
+
+    // ----------[ Instructions Replaced ]----------
+
+    'instructions_replaced' => "These parts of your instructions in the journal changed. They replace the parts of the same name you read; the rest stays as it is.\n\n:pieces",
+
     // ----------[ Message At A Stop ]----------
 
     'message_at_a_stop' => 'A new message came in; work on it before you stop. What you just wrote was sent, so do not repeat it.',

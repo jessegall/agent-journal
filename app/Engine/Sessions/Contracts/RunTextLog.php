@@ -85,10 +85,21 @@ interface RunTextLog
      * piece comes in, and keeps that just that stands in a message once the writer says it wrote it.
      *
      * @param  RunOrigin  $origin
-     * @param  Closure(list<string>, Option<CarbonImmutable>): bool  $write  writes the texts, when the first was written if the
-     *                                                                       driver said, and says whether it did
+     * @param  Closure(list<string>, Option<CarbonImmutable>, string): bool  $write  writes the texts, when the first was written
+     *                                                                               if the driver said, under the key sendKeyOf()
+     *                                                                               gives, and says whether it did
      */
     public function writeUnwritten(RunOrigin $origin, Closure $write): void;
+
+    /**
+     * The key to send a message with these texts under. It stays the same until they are kept as written, also when more was
+     * written after them, so a write that was cut off halfway is found again instead of done twice.
+     *
+     * @param  RunOrigin  $origin
+     * @param  list<string>  $texts  what stands in no message yet, the first text first
+     * @return string
+     */
+    public function sendKeyOf(RunOrigin $origin, array $texts): string;
 
     /**
      * Goes through the steps while no one else writes the texts of the run and no new piece comes in, so what the steps

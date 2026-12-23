@@ -52,13 +52,15 @@ final readonly class UnusedVolumeFinder
 
         $unused = $this->filesOfDeletedAgents($volumes, $scratchVolumes);
 
+        array_push($unused, ...$this->temporaryFilesOfDeletedAgents($volumes));
+
         array_push($unused, ...$this->unusedProjectVolumes($volumes, $scratchVolumes));
 
         return $unused;
     }
 
     /**
-     * The volumes no project uses, without the own folders of agents and the one that measures the disk.
+     * The volumes no project uses, without the own and temporary folders of agents and the one that measures the disk.
      *
      * @param  list<VolumeInspection>  $volumes
      * @param  array<string, ScratchVolume>  $scratchVolumes
@@ -71,6 +73,7 @@ final readonly class UnusedVolumeFinder
 
         foreach ($volumes as $volume) {
             $isForProject = ! isset($scratchVolumes[$volume->name])
+                && ! $volume->hasPurpose(VolumePurpose::Temporary->value)
                 && ! $volume->hasPurpose(VolumePurpose::DiskProbe->value);
 
             if (! $isForProject) {
@@ -125,6 +128,40 @@ final readonly class UnusedVolumeFinder
         }
 
         return $files;
+    }
+
+    /**
+     * The temporary folders of the agents that are deleted, which nobody needs any more.
+     *
+     * @param  list<VolumeInspection>  $volumes
+     * @return list<UnusedVolumeData>
+     */
+    private function temporaryFilesOfDeletedAgents(array $volumes): array
+    {
+        $volumesByActor = [];
+
+        foreach ($volumes as $volume) {
+            if (! $volume->hasPurpose(VolumePurpose::Temporary->value)) {
+                continue;
+            }
+
+            foreach ($volume->storageId() as $actorId) {
+                $volumesByActor[$actorId] = $volume;
+            }
+        }
+
+        $agents = $this->agents->findMany(AgentFilters::forActors(array_keys($volumesByActor)));
+        $left = array_diff_key($volumesByActor, $agents->keyBy('actorId')->all());
+
+        return array_values(array_map(self::leftAfterWork(...), $left));
+    }
+
+    /**
+     * The volume as one that stayed after the work of its agent.
+     */
+    private static function leftAfterWork(VolumeInspection $volume): UnusedVolumeData
+    {
+        return UnusedVolumeData::of($volume, VolumeFault::LeftAfterWork, None::create());
     }
 
     /**

@@ -118,7 +118,7 @@ final readonly class ServedRequestRecorder
         float $startedAt,
     ): RecordServedRequestData {
         $method = Str::substr($request->method(), 0, self::METHOD_LIMIT);
-        $path = Str::substr('/'.ltrim($request->path(), '/'), 0, self::PATH_LIMIT);
+        $path = Str::substr(self::pathOf($request), 0, self::PATH_LIMIT);
         $durationMs = (int) round((microtime(true) - $startedAt) * 1000);
 
         return RecordServedRequestData::new(
@@ -131,5 +131,20 @@ final readonly class ServedRequestRecorder
             responseHeaders: ServedContentReader::headersOf($response->headers),
             responseBody: ServedContentReader::bodyOfResponse($response),
         );
+    }
+
+    /**
+     * The path of the request, with the journal tool it calls after it.
+     */
+    private static function pathOf(Request $request): string
+    {
+        $path = '/'.ltrim($request->path(), '/');
+        $toolName = $request->json('params.name');
+
+        if ($request->json('method') === 'tools/call' && is_string($toolName)) {
+            return "{$path}#{$toolName}";
+        }
+
+        return $path;
     }
 }

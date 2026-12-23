@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { pageComponent } from "@layouts/pageComponents";
-import { router } from "@inertiajs/vue3";
 import { computed, ref, shallowRef, watch, type Component } from "vue";
 import ListReaderLayout from "@layouts/ListReaderLayout.vue";
 import ListPager from "@components/list/ListPager.vue";
@@ -22,6 +21,7 @@ import { provideActionScope } from "@shared/usePageActions";
 import { useMenuTarget } from "@shared/useContextMenu";
 import { addressOf, usePageVisit, usePageVisitAddress } from "@shared/usePageVisit";
 import { isBeingDeleted } from "@shared/askedActions";
+import { readPropsAt } from "@shared/partialReloads";
 import Tabs from "@components/tabs/Tabs.vue";
 import LoadingFade from "@components/feedback/LoadingFade.vue";
 import { provideRecordNavigation, type RecordNavigation } from "@components/reader/recordNavigation";
@@ -148,7 +148,7 @@ function recordNavigation(): RecordNavigation {
 function clearNarrowing(): void {
     if (isSearched.value) return search("");
 
-    router.get(props.filters.clearHref, {}, { preserveState: true, replace: true, only: FILTERING_ONLY });
+    readPropsAt(props.filters.clearHref, {}, { only: FILTERING_ONLY });
 }
 
 function search(words: string): void {
@@ -158,12 +158,7 @@ function search(words: string): void {
 
     const searched = words === "" ? {} : { [query.parameter]: words };
 
-    router.get(query.href, searched, {
-        only: FILTERING_ONLY,
-        preserveState: true,
-        preserveScroll: true,
-        replace: true,
-    });
+    readPropsAt(query.href, searched, { only: FILTERING_ONLY, preserveScroll: true });
 }
 </script>
 

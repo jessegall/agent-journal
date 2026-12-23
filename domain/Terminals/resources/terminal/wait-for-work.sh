@@ -10,6 +10,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$(dirname "$0")/lib/container-programs.sh"
 . "$(dirname "$0")/lib/command-times.sh"
 . "$(dirname "$0")/lib/processor-times.sh"
+. "$(dirname "$0")/lib/digest.sh"
 
 STOPPED_CODE=143
 # The most the journal keeps of what a command printed, as in run-process.sh.
@@ -25,7 +26,7 @@ WAKE_RETRY_SECONDS=61
 
 main() {
     local driver folder root driver_pid origin response status delay takes_wake last_sign last_times times now
-    local signal revision next_probe poll_fast last_poll wake_retry live interval times_reader
+    local client_digest signal revision next_probe poll_fast last_poll wake_retry live interval times_reader
     driver=$1
     folder=$2
     root=$(real_folder "${3:-}")
@@ -35,6 +36,7 @@ main() {
     acquire_wake_lock "$folder" || exit 0
     # shellcheck disable=SC2064
     trap "release_lock '$folder'" EXIT
+    client_digest=$(print_client_digest "$JOURNAL_BUNDLE")
     response="$folder/wake.response"
     delay=2
     last_sign=0
@@ -369,6 +371,7 @@ post_with_token() {
         fi
         [ -z "${7:-}" ] || printf 'header = "Journal-Live-Commands: %s"\n' "$7"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
+        [ -z "${client_digest:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$client_digest"
     } | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"

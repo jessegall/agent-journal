@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Plans\Commands\AddPhaseTask;
 
+use App\Engine\Bus\Attributes\Atomic;
 use App\Engine\Bus\Attributes\Child;
 use App\Engine\Bus\Attributes\Target;
 use Domain\Plans\Commands\PlanCommand;
@@ -17,6 +18,7 @@ use Domain\Tasks\Models\Task;
  *
  * @extends PlanCommand<PhaseTaskResource>
  */
+#[Atomic]
 final readonly class AddPhaseTaskCommand extends PlanCommand
 {
     public function __construct(

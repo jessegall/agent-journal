@@ -28,7 +28,7 @@ final readonly class ChatEntryPager
     /**
      * How many entries a page holds.
      */
-    public const int PAGE_SIZE = 50;
+    public const int PAGE_SIZE = 25;
 
     /**
      * How many entries stand above the one a page is around.

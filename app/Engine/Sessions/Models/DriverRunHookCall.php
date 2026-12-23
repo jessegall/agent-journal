@@ -109,6 +109,11 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     public const int KEPT_DEFAULT = 1000;
 
     /**
+     * How long every call is kept, however many there are, so the calls of a recent run stay whole.
+     */
+    private const int KEPT_HOURS = 24;
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -268,15 +273,18 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     // ----------[ Getters ]----------
 
     /**
-     * The calls nothing reads back. A run that goes on still reads those of its newest turn, its refusals, and what
-     * started or came from a subagent.
+     * The calls of more than a day ago that nothing reads back. A run that goes on still reads those of its newest turn,
+     * its refusals, and what started or came from a subagent.
      *
      * @return ModelQuery<self>
      */
     #[Override]
     public function prunable(): ModelQuery
     {
-        return self::queryUnder(DriverRun::query())->unused()->newestFirst();
+        return self::queryUnder(DriverRun::query())
+            ->unused()
+            ->where('created_at', '<=', now()->subHours(self::KEPT_HOURS))
+            ->newestFirst();
     }
 
     /**

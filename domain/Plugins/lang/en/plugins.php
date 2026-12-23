@@ -28,6 +28,7 @@ return [
     'reasons.checker-out-of-memory' => 'Checker ran out of memory',
     'reasons.checker-timeout' => 'Checker took too long',
     'reasons.checker-unavailable' => 'Checker could not be built',
+    'reasons.config-unreadable' => 'Project settings could not be read',
     'reasons.enqueue-failed' => 'Could not be queued',
     'reasons.file-missing' => 'File not in the copy',
     'reasons.file-not-php' => 'Not a PHP file',

@@ -397,12 +397,14 @@ final readonly class DockerDriverLauncher implements DriverLauncher
 
         $name = new AgentContainer($start->actorId)->name();
         $scratch = $this->scratchMountOf($start->actorId);
+        $temporaryVolume = $this->scratchVolumeResolver->temporaryVolumeOf($start->actorId);
 
         $mounts = [
             $stdio,
             ...$this->loginMountsOf($start),
             ...$this->instructionMountsOf($start),
             $scratch,
+            Mount::temporary($temporaryVolume),
             ...$start->mounts,
         ];
 

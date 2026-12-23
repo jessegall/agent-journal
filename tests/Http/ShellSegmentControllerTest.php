@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Engine\Sessions\Commands\OpenObservedRun\OpenObservedRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Events\ShellSegmentStarted;
@@ -106,6 +107,43 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $this->postJson('/shell-segments/'.self::SEGMENT_ID, ['signal' => 'started'], ['Authorization' => 'Bearer other-token'])->assertUnauthorized();
     }
 
+    public function test_the_run_reports_for_the_command_of_a_subagent_its_driver_started(): void
+    {
+        $this->runWithSegment(self::SEGMENT_ID);
+
+        $host = DriverRun::query()->issuedToken(self::TOKEN)->sole();
+        $childId = $this->newActor()->actorId();
+
+        $this->dispatch(new OpenObservedRunCommand($childId, $host->id, 'chat', 'child-key'));
+        $this->keepSegmentOfSubagent($childId);
+
+        $this->postJson('/shell-segments/'.self::SECOND_SEGMENT_ID, ['signal' => 'started'], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
+
+        $this->assertSame(self::SECOND_SEGMENT_ID, $this->runningSegmentOf($childId, 'npm test')->get()->id);
+
+        $this->dispatch(new EndDriverRunCommand($host->id));
+
+        $this->postJson('/shell-segments/'.self::SECOND_SEGMENT_ID, [
+            'signal' => 'stopped',
+            'exitCode' => 0,
+        ], ['Authorization' => 'Bearer '.self::TOKEN])->assertNoContent();
+
+        $this->assertTrue($this->runningSegmentOf($childId, 'npm test')->isEmpty());
+    }
+
+    public function test_the_run_of_another_agent_reports_nothing_for_a_subagent(): void
+    {
+        $this->runWithSegment(self::SEGMENT_ID);
+
+        $other = new CreateDriverRunCommand($this->newActor()->actorId(), 'other', DriverRun::hashOf('other-token'), StreamJsonDriver::class);
+        $childId = $this->newActor()->actorId();
+
+        $this->dispatch(new OpenObservedRunCommand($childId, $this->dispatch($other)->id, 'chat', 'child-key'));
+        $this->keepSegmentOfSubagent($childId);
+
+        $this->postJson('/shell-segments/'.self::SECOND_SEGMENT_ID, ['signal' => 'started'], ['Authorization' => 'Bearer '.self::TOKEN])->assertUnauthorized();
+    }
+
     public function test_a_report_for_a_segment_never_kept_is_refused(): void
     {
         $this->runWithSegment(self::SEGMENT_ID);
@@ -150,6 +188,23 @@ final class ShellSegmentControllerTest extends EngineTestCase
         $stillRunning = $this->runningSegmentOf($actorId, 'npm test')->get();
 
         $this->assertSame([self::SECOND_SEGMENT_ID, self::SECOND_CALL_ID], [$stillRunning->id, $stillRunning->callId]);
+    }
+
+    /**
+     * Keeps the second segment as one of a command the subagent runs.
+     */
+    private function keepSegmentOfSubagent(string $actorId): void
+    {
+        $segment = WrappedSegmentData::from(['id' => self::SECOND_SEGMENT_ID, 'text' => 'npm test']);
+
+        $this->dispatch(new RecordShellSegmentsCommand(
+            $actorId,
+            self::SECOND_CALL_ID,
+            'npm test',
+            'npm test',
+            [$segment],
+            isOfSubagent: true,
+        ));
     }
 
     /**

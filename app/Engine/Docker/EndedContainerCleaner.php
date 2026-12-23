@@ -25,7 +25,8 @@ final readonly class EndedContainerCleaner
     public function __construct(private DockerService $docker, private Journal $journal) {}
 
     /**
-     * Removes the temporary containers and those of agents that ended longer ago than the waiting time.
+     * Removes the temporary containers, those of agents and the steps of image builds that ended longer ago than the
+     * waiting time.
      */
     public function __invoke(): void
     {

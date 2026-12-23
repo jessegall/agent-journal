@@ -5,6 +5,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import WaitingCommand from "@components/display/WaitingCommand.vue";
 import NoticePanel from "@components/feedback/NoticePanel.vue";
+import { reloadProps } from "@shared/partialReloads";
 import type { CreationOptionData } from "@generated/types/core";
 import type { LocalChatStartData } from "@generated/types/projects";
 
@@ -63,7 +64,7 @@ function cancel(): void {
 }
 
 function readAgain(): void {
-    router.reload({ only: ["form"] });
+    reloadProps({ only: ["form"] });
 }
 </script>
 

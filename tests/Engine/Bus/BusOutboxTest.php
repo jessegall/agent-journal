@@ -75,6 +75,66 @@ final class BusOutboxTest extends TestDomainTestCase
         $this->assertEqualsCanonicalizing(['new-box', 'old-box'], $received);
     }
 
+    public function test_a_message_sent_later_is_sent_as_the_actor_whose_command_left_it(): void
+    {
+        $actorId = $this->actor()->actorId();
+        $acting = [];
+        Event::listen(BoxStocked::class, function () use (&$acting): void {
+            $acting[] = $this->current()->actor()->actorId();
+        });
+
+        $this->app->make(BusOutbox::class)->keep([new BoxStocked('box-1')]);
+        $this->travel(2)->minutes();
+
+        $nobody = $this->current()->withoutActor(function (): bool {
+            $this->app->call($this->app->make(LeftMessageSender::class)(...));
+
+            return $this->current()->acting()->isEmpty();
+        });
+
+        $this->assertSame([$actorId], $acting);
+        $this->assertTrue($nobody);
+        $this->assertSame(0, DB::table('bus_outbox')->count());
+    }
+
+    public function test_the_messages_of_a_command_that_sends_them_for_longer_than_a_minute_are_sent_once(): void
+    {
+        $this->actor();
+        $received = [];
+        Event::listen(BoxStocked::class, function (BoxStocked $event) use (&$received): void {
+            $received[] = $event->label;
+
+            // Sent over and over again, the messages would come without an end.
+            if (count($received) < 5) {
+                $this->travel(50)->seconds();
+                $this->app->call($this->app->make(LeftMessageSender::class)(...));
+            }
+        });
+
+        $this->dispatch(new StockTwoBoxesCommand());
+
+        $this->assertSame(['First', 'Second'], $received);
+    }
+
+    public function test_a_message_its_command_sent_in_the_meantime_is_not_sent_again(): void
+    {
+        $this->actor();
+        $received = [];
+        $outbox = $this->app->make(BusOutbox::class);
+        [, $second] = $outbox->keep([new BoxStocked('first'), new BoxStocked('second')]);
+
+        Event::listen(BoxStocked::class, static function (BoxStocked $event) use (&$received, $outbox, $second): void {
+            $received[] = $event->boxId;
+
+            $outbox->forget([$second]);
+        });
+
+        $this->travel(2)->minutes();
+        $this->app->call($this->app->make(LeftMessageSender::class)(...));
+
+        $this->assertSame(['first'], $received);
+    }
+
     public function test_a_message_that_fails_for_good_is_let_go_of_and_any_other_failure_is_tried_again(): void
     {
         $this->actor();

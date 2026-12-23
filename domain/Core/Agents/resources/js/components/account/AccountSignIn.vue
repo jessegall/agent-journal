@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { router, useForm } from "@inertiajs/vue3";
+import { useForm } from "@inertiajs/vue3";
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import AccountChoice from "./AccountChoice.vue";
@@ -10,6 +10,7 @@ import AccountConnected from "./AccountConnected.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
 import { useStepFooter } from "@shared/stepFooter";
+import { reloadProps } from "@shared/partialReloads";
 import { translate } from "@shared/translate";
 import { sign_in as signInPageRoute } from "@generated/routes/accounts";
 import { cancel as cancelLoginRoute } from "@generated/routes/accounts/logins";
@@ -92,7 +93,7 @@ watch(() => connectedAccount.value?.label, fillName, { immediate: true });
 watch(isConnected, (connected) => {
     if (!connected) return;
 
-    router.reload({ only: ["accounts"] });
+    reloadProps({ only: ["accounts"] });
 
     if (props.dialog.isRenewal) emit("done");
 });

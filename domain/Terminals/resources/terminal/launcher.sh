@@ -5,6 +5,7 @@ set +x
 set -u
 
 . "$JOURNAL_BUNDLE/lib/menu.sh"
+. "$JOURNAL_BUNDLE/lib/digest.sh"
 . "$JOURNAL_BUNDLE/lib/client-update.sh"
 . "$JOURNAL_BUNDLE/lib/connection-check.sh"
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
@@ -652,14 +653,6 @@ read_argument() {
 
 make_secret() {
     od -An -N32 -tx1 /dev/urandom | tr -d ' \n'
-}
-
-sha256_of() {
-    if command -v sha256sum > /dev/null 2>&1; then
-        sha256sum | cut -c1-64
-    else
-        shasum -a 256 | cut -c1-64
-    fi
 }
 
 # Registers the chat with its values and prints its session, its driver's name and its page; the folder key reaches curl on its standard input, and the

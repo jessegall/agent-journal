@@ -9,6 +9,7 @@ use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
 use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\TerminalUpdateLog;
 use Illuminate\Http\Response;
 
 /**
@@ -16,7 +17,7 @@ use Illuminate\Http\Response;
  */
 final readonly class SignTerminalChatController
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private TerminalUpdateLog $terminals) {}
 
     /**
      * No content once the chat of the run is kept connected; a run of no terminal chat changes nothing.
@@ -27,6 +28,10 @@ final readonly class SignTerminalChatController
 
         foreach (TerminalChat::query()->forRun($run->id)->option() as $chat) {
             $this->commands->dispatch(new RenewTerminalChatConnectionCommand($chat->id));
+        }
+
+        foreach ($request->clientDigest() as $digest) {
+            $this->terminals->note($run->id, $digest);
         }
 
         return new Response(status: Response::HTTP_NO_CONTENT);

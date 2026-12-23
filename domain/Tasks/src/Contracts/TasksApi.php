@@ -6,6 +6,7 @@ namespace Domain\Tasks\Contracts;
 
 use App\Engine\Domains\Contracts\ResourceApi;
 use Domain\Tasks;
+use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\TaskFilters;
 use Illuminate\Container\Attributes\Bind;
 
@@ -15,4 +16,10 @@ use Illuminate\Container\Attributes\Bind;
  * @extends ResourceApi<TaskContract, TaskFilters>
  */
 #[Bind(Tasks\TasksApi::class)]
-interface TasksApi extends ResourceApi {}
+interface TasksApi extends ResourceApi
+{
+    /**
+     * Chooses whether the journal starts an open task by itself or leaves that to somebody.
+     */
+    public function chooseStart(string $taskId, TaskStart $start): void;
+}

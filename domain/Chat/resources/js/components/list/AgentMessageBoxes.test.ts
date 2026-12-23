@@ -3,7 +3,12 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import type { ChatEntryData } from "@generated/types/chat";
 
-vi.mock("@inertiajs/vue3", () => ({ Link: { props: ["href"], template: '<a :href="href"><slot /></a>' } }));
+const page = { url: "/chats/a" };
+
+vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => page,
+    Link: { props: ["href"], template: '<a :href="href"><slot /></a>' },
+}));
 
 const { default: AgentMessageBoxes } = await import("./AgentMessageBoxes.vue");
 
@@ -31,6 +36,16 @@ function box(id: string, isLast = true): ChatEntryData {
 const states = [{ inboxId: "b", isWorking: true, label: "Hermes is working" }];
 
 describe("AgentMessageBoxes", () => {
+    it("marks the box whose messages stand beside the chat", () => {
+        page.url = "/chats/a/agent-messages/b";
+        const open = mount(AgentMessageBoxes, { props: { entries: [box("1")], states } });
+        page.url = "/chats/a";
+        const closed = mount(AgentMessageBoxes, { props: { entries: [box("1")], states } });
+
+        expect(open.get("[data-agent-message-box]").attributes("aria-current")).toBe("true");
+        expect(closed.get("[data-agent-message-box]").attributes("aria-current")).toBeUndefined();
+    });
+
     it("shows who wrote to whom, the message before the newest, the files and what the agent does", () => {
         const boxes = mount(AgentMessageBoxes, { props: { entries: [box("1")], states } });
         const link = boxes.get("[data-agent-message-box]");

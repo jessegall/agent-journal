@@ -101,7 +101,11 @@ final readonly class AgentCheckRunner implements CheckRunner
     #[Override]
     public function choices(Actor $actor, RecordReference $home): array
     {
-        $filters = AgentFilters::mainOf($this->ownerIdOf($actor))->undismissed()->limit(self::CHOICES_LIMIT);
+        $filters = AgentFilters::mainOf($this->ownerIdOf($actor))
+            ->listed()
+            ->undismissed()
+            ->limit(self::CHOICES_LIMIT);
+
         $choices = [];
 
         foreach ($this->agents->findMany($filters) as $agent) {

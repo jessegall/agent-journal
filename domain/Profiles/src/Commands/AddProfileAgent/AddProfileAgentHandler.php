@@ -16,17 +16,17 @@ final readonly class AddProfileAgentHandler extends CommandHandler
     public function __construct(private DriverRunStore $runs) {}
 
     /**
-     * Takes the agent off the profile it had and puts it on this one.
+     * Puts the agent on the profile; one that works by it already stays on it.
      */
     public function handle(AddProfileAgentCommand $command, Profile $profile, Actor $agentActor, Actor $actor): Profile
     {
-        $newestRun = $this->runs->newestRunOf($command->agentActorId);
+        $current = Profile::query()->forAgent($command->agentActorId)->option();
 
-        foreach (Profile::query()->forAgent($command->agentActorId)->get() as $previous) {
-            $previous->removeAgent($agentActor);
+        if ($current->filter($profile->is(...))->isDefined()) {
+            return $profile;
         }
 
-        $profile->addAgent($actor, $agentActor, $newestRun);
+        $profile->addAgent($actor, $agentActor, $current, $this->runs->newestRunOf($command->agentActorId));
 
         return $profile;
     }
