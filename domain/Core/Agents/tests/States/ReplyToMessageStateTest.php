@@ -10,12 +10,15 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Settings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
@@ -305,17 +308,191 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertNotContains(HookDecision::Deny, $this->decisionsOfToolUses($this->limit() + 1));
     }
 
+    public function test_an_agents_message_taken_in_a_turn_elsewhere_is_owed_until_that_turn_ends(): void
+    {
+        $messageId = $this->writeAsAgent();
+
+        $this->startTurnElsewhere();
+
+        $this->read($messageId);
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+
+        $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_users_message_taken_in_a_turn_elsewhere_refuses_every_stop_until_it_is_answered(): void
+    {
+        $messageId = $this->write();
+
+        $this->startTurnElsewhere();
+        $this->read($messageId);
+
+        $refused = $this->listen(HookType::StopRequested, ToolType::Other);
+        $refusedAgain = $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertSame([HookDecision::Deny, HookDecision::Deny], [$refused->decision, $refusedAgain->decision]);
+        $this->assertStringContainsString($messageId, $refused->reason->get());
+        $this->assertStringContainsString($this->inboxId, $refused->reason->get());
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+
+        $this->answer($messageId);
+
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_reaction_or_a_delete_ends_the_debt_of_a_users_message_taken_elsewhere(): void
+    {
+        $reactedId = $this->write();
+
+        $this->startTurnElsewhere();
+        $this->read($reactedId);
+
+        $this->asActor(
+            $this->agent,
+            fn (): mixed => $this->inboxes()->addReaction($this->inboxId, $reactedId, Reaction::ThumbsUp),
+        );
+
+        $deletedId = $this->write();
+
+        $this->read($deletedId);
+        $this->dispatch(new DeleteMessageCommand($this->inboxId, $deletedId));
+
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_closing_words_with_a_reply_command_to_a_users_message_elsewhere_let_the_agent_stop(): void
+    {
+        $messageId = $this->write();
+
+        $this->startTurnElsewhere();
+        $this->read($messageId);
+
+        $words = "![reply:inbox={$this->inboxId},message={$messageId}] The blue one.";
+        $stopped = $this->listen(HookType::StopRequested, ToolType::Other, ['last_assistant_message' => $words]);
+
+        $this->assertNotSame(HookDecision::Deny, $stopped->decision);
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_later_message_of_an_agent_does_not_take_over_the_telling_of_a_users_message(): void
+    {
+        $messageId = $this->write();
+
+        $this->startTurnElsewhere();
+        $this->read($messageId);
+        $this->writeAsAgent();
+
+        $refused = $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertStringContainsString($messageId, $refused->reason->getOrElse(''));
+    }
+
+    public function test_a_users_message_that_started_the_turn_is_left_for_its_closing_words(): void
+    {
+        $messageId = $this->write();
+
+        $this->startTurn();
+        $this->read($messageId);
+
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_users_message_that_started_a_terminal_turn_elsewhere_is_left_for_its_closing_words(): void
+    {
+        $startedId = $this->write();
+        $prompt = JournalPrompt::of("[inbox={$this->inboxId}, message={$startedId}, from=Ada]\n\nWhich one?");
+
+        $this->startTurnElsewhere(DriverRunType::Terminal);
+        $this->listen(HookType::PromptSubmitted, ToolType::Other, ['prompt' => $prompt]);
+        $this->read($startedId);
+
+        $words = ['last_assistant_message' => 'The blue one.'];
+        $silent = $this->listen(HookType::StopRequested, ToolType::Other);
+        $allowed = $this->listen(HookType::StopRequested, ToolType::Other, $words);
+
+        $this->assertSame(HookDecision::Deny, $silent->decision);
+        $this->assertNotSame(HookDecision::Deny, $allowed->decision);
+
+        $secondId = $this->write();
+
+        $this->read($secondId);
+
+        $refused = $this->listen(HookType::StopRequested, ToolType::Other, $words);
+
+        $this->assertStringContainsString($secondId, $refused->reason->getOrElse(''));
+    }
+
+    public function test_a_message_the_agent_has_not_taken_is_still_owed_after_its_turn(): void
+    {
+        $this->write();
+        $this->listen(HookType::StopRequested, ToolType::Other);
+
+        $this->assertSame(1, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_message_read_before_its_debt_was_noted_counts_as_taken(): void
+    {
+        $messageId = $this->write();
+
+        ActorFrame::query()->forActor($this->agent->actorId())->forTypes(['agents.reply_to_message'])->delete();
+        $this->read($messageId);
+
+        $values = ['inboxId' => $this->inboxId, 'messageId' => $messageId];
+        $state = $this->app->make(StateBuilder::class)
+            ->build(ReplyToMessageState::class, $values, $this->agent->actorId());
+
+        $state->onEnter();
+
+        $this->assertFalse($state->awaitsTurnIn($this->inboxId));
+    }
+
+    /**
+     * Records that the agent read the message.
+     */
+    private function read(string $messageId): void
+    {
+        $command = new ReadMessagesCommand([$this->inboxId], [$messageId => 1]);
+
+        $this->asActor($this->agent, fn (): mixed => $this->dispatch($command));
+    }
+
     /**
      * Starts a turn of the agent in the inbox.
      */
     private function startTurn(): void
     {
+        $this->startTurnIn($this->inboxId);
+    }
+
+    /**
+     * Starts a turn of the agent in another inbox of the user.
+     */
+    private function startTurnElsewhere(DriverRunType $type = DriverRunType::Turn): void
+    {
+        $inbox = $this->inboxes()->create(label: 'Elsewhere', members: [$this->actor(), $this->agent]);
+
+        $this->startTurnIn($inbox->id, $type);
+    }
+
+    /**
+     * Starts a turn of the agent in the given inbox.
+     */
+    private function startTurnIn(string $inboxId, DriverRunType $type = DriverRunType::Turn): void
+    {
         $this->dispatch(
             new CreateDriverRunCommand(
                 $this->agent->actorId(),
-                $this->inboxId,
+                $inboxId,
                 DriverRun::hashOf('token'),
                 StreamJsonDriver::class,
+                $type,
                 workingFolder: None::create(),
             ),
         );
@@ -378,6 +555,18 @@ final class ReplyToMessageStateTest extends EngineTestCase
     private function write(): string
     {
         return $this->inboxes()->send($this->inboxId, 'Which one?')->id;
+    }
+
+    /**
+     * Writes a message as another agent of the inbox; gives back its id.
+     */
+    private function writeAsAgent(): string
+    {
+        $writer = $this->agentActor();
+
+        $this->dispatch(new AddInboxMemberCommand($this->inboxId, $writer->actorId()));
+
+        return $this->asActor($writer, fn (): string => $this->inboxes()->send($this->inboxId, 'Which one?')->id);
     }
 
     /**
