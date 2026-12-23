@@ -17,7 +17,7 @@ final readonly class ReloadServer implements Job
      * Reloads the app server from a process of its own, which nothing waits for: the server first lets each worker end
      * its request, so a worker that waits for the reload itself would hang them all.
      */
-    private const string RELOAD = 'php artisan octane:reload > /dev/null 2>&1 &';
+    private const string RELOAD_COMMAND = 'php artisan octane:reload > /dev/null 2>&1 &';
 
     /**
      * Has the queue workers restart after their current job, and the app server reload its workers once the response
@@ -29,6 +29,6 @@ final readonly class ReloadServer implements Job
 
         $reload = $processes->newPendingProcess()->path(base_path());
 
-        defer(static fn (): mixed => $reload->run(self::RELOAD));
+        defer(static fn (): mixed => $reload->run(self::RELOAD_COMMAND));
     }
 }
