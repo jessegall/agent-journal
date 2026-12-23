@@ -187,6 +187,16 @@ interface DriverRunStore
     public function newestRunOf(string $actorId, string|null $subject = null): Option;
 
     /**
+     * The newest run of each actor about each of the subjects, ended or not, read for all of them at once: by the actor's
+     * id, and then by the subject.
+     *
+     * @param  list<string>  $actorIds
+     * @param  list<string>  $subjects
+     * @return array<string, array<string, DriverRun>>
+     */
+    public function newestRunsOf(array $actorIds, array $subjects): array;
+
+    /**
      * The first run in a terminal that began about one of the subjects at or after the time.
      *
      * @param  list<string>  $subjects

@@ -7,7 +7,7 @@ namespace Domain\Terminals\Http\Extensions;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Events\DriverRunEvent;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Data\ReaderStateData;
 use App\Http\Enums\StateTone;
 use Domain\Chat\Enums\ChatAgentStatus;
@@ -59,7 +59,7 @@ final readonly class TerminalProjectAgents implements ProjectAgentSource
     #[Override]
     public function reloadSignals(): array
     {
-        return [TerminalChatEvent::class, DriverRunEvent::class];
+        return [TerminalChatEvent::class, DriverRunShownEvent::class];
     }
 
     /**

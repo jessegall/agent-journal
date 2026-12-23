@@ -264,6 +264,25 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function newestRunsOf(array $actorIds, array $subjects): array
+    {
+        $runs = [];
+
+        if ($actorIds === [] || $subjects === []) {
+            return $runs;
+        }
+
+        foreach (DriverRun::query()->newestOfEach($actorIds, $subjects)->get() as $run) {
+            $runs[$run->actor_id][$run->subject] = $run;
+        }
+
+        return $runs;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function firstTerminalRunForSubjects(array $subjects, CarbonInterface $since): Option
     {
         return DriverRun::query()->withSubjects($subjects)->inTerminalSince($since)->oldest('id')->option();

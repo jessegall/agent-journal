@@ -2127,6 +2127,24 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * Keeps the newest run of each of the actors about each of the subjects.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     * @param  list<string>  $subjects
+     */
+    #[Scope]
+    protected function newestOfEach(Builder $query, array $actorIds, array $subjects): void
+    {
+        $query->forActors($actorIds)
+            ->withSubjects($subjects)
+            ->distinct(['actor_id', 'subject'])
+            ->orderBy('actor_id')
+            ->orderBy('subject')
+            ->newestFirst();
+    }
+
+    /**
      * Orders the runs the newest first.
      *
      * @param  Builder<self>  $query

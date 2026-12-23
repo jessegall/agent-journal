@@ -211,12 +211,14 @@ final readonly class SubagentProgressReader
 
         $waiting = $this->waitingActorIds($assignments->pluck('child_actor_id')->values()->all());
 
+        $newestRuns = $this->newestRunsOf($assignments);
+
         $progress = [];
         $runIds = [];
 
         foreach ($assignments as $assignment) {
             $childId = $assignment->child_id;
-            $run = $this->runOf($assignment);
+            $run = self::runOf($assignment, $newestRuns);
             $mayWait = in_array($assignment->child_actor_id, $waiting, true);
 
             $progress[$childId] = $this->assignmentProgress($assignment, $byId[$childId], $run, $mayWait);
@@ -254,17 +256,32 @@ final readonly class SubagentProgressReader
     }
 
     /**
+     * The newest run of each child on its work, by the child's actor and the subject of the work.
+     *
+     * @param  Collection<int, AgentAssignment>  $assignments
+     * @return array<string, array<string, DriverRun>>
+     */
+    private function newestRunsOf(Collection $assignments): array
+    {
+        $actorIds = $assignments->pluck('child_actor_id')->values()->all();
+        $subjects = $assignments->pluck('inbox_id')->map(InboxSubject::of(...))->values()->all();
+
+        return $this->runs->newestRunsOf($actorIds, $subjects);
+    }
+
+    /**
      * The newest run of the child on the assignment; none when that ended before the newest message came.
      *
      * @param  AgentAssignment  $assignment
+     * @param  array<string, array<string, DriverRun>>  $newestRuns
      * @return Option<DriverRun>
      */
-    private function runOf(AgentAssignment $assignment): Option
+    private static function runOf(AgentAssignment $assignment, array $newestRuns): Option
     {
         $messageAt = self::newestMessageAt($assignment);
-        $subject = InboxSubject::of($assignment->inbox_id);
+        $run = $newestRuns[$assignment->child_actor_id][InboxSubject::of($assignment->inbox_id)] ?? null;
 
-        return $this->runs->newestRunOf($assignment->child_actor_id, $subject)->filter(
+        return Option::fromValue($run)->filter(
             static fn (DriverRun $run): bool => $run->isActive() || $run->updated_at->greaterThanOrEqualTo($messageAt),
         );
     }
