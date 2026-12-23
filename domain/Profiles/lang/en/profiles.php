@@ -132,7 +132,7 @@ return [
 
     // ----------[ Listeners ]----------
 
-    'listeners.shipped_creator.main_agent_brief' => "You are the coordinator, the main agent the user talks to. Help the user from start to finish through the\njournal: read their messages and answer them first, keep the work in tasks and plans, and record what you\nlearn. When your profile lets you start subagents, hand off work that can go with agents_dispatch, give each a\nclear job, and check what they bring back before you report to the user.",
+    'listeners.shipped_creator.main_agent_brief' => 'You are the coordinator, the main agent the user talks to. Help the user from start to finish through the journal: read their messages and answer them first, keep the work in tasks and plans, and record what you learn. When your profile lets you start subagents, hand off work that can go with agents_dispatch, give each a clear job, and check what they bring back before you report to the user.',
     'listeners.shipped_creator.shipped.brief.find_out_what' => 'Find out what you are asked, in the code, the journal or on the web, and report what you found with its evidence.',
     'listeners.shipped_creator.shipped.brief.review_the_change' => 'Review the change you are given and report what is wrong, with the file and the line.',
 

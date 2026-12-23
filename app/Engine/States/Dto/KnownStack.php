@@ -13,7 +13,7 @@ use App\Engine\States\Models\ActorFrame;
 final readonly class KnownStack
 {
     /**
-     * @param  list<ActorFrame>  $frames
+     * @param  list<ActorFrame>  $frames  top first
      * @param  array<string, int>  $childCounts  by frame id; 0 for a frame no other came from
      * @param  FramePosition  $positionOnTop  the depth above the top frame, whichever domain it came from
      */
