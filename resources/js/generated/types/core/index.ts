@@ -683,6 +683,7 @@ readonly imageDigest: string,
 readonly commands: string[],
 readonly selectionDigest: string | null,
 readonly proofDigest: string | null,
+readonly resumeBlock: ImageResumeBlock,
 };
 export type DriverImageResource = {
 readonly id: string,
@@ -1037,6 +1038,7 @@ readonly os: string,
 readonly architecture: string,
 };
 export type ImageOperation = 'reserve' | 'publish' | 'hold' | 'release' | 'retire' | 'stamp_removal';
+export type ImageResumeBlock = 'none' | 'version_changed' | 'version_unknown' | 'resume_failed';
 export type ImageSummary = {
 readonly id: string,
 readonly repoTags: string[],

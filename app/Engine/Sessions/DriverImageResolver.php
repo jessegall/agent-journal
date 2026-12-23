@@ -24,13 +24,16 @@ use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Dto\SourceImage;
 use App\Engine\Sessions\Enums\ImageOperation;
 use App\Engine\Sessions\Exceptions\DriverImageInterrupted;
+use App\Engine\Sessions\Jobs\PrepareProviderImage;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Resources\DriverImageResource;
 use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use Closure;
+use Illuminate\Bus\UniqueLock;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Cache\Lock;
+use Illuminate\Contracts\Bus\QueueingDispatcher;
 use Illuminate\Support\Str;
 use Override;
 
@@ -66,6 +69,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
         private CacheManager $cache,
         private InstallationId $installation,
         private ProviderImageDescriber $describer,
+        private QueueingDispatcher $jobs,
     ) {}
 
     /**
@@ -91,6 +95,36 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
     public function providerReceipt(AccountProvider $provider): DriverImageData
     {
         $image = $this->providerImage($provider);
+
+        return $this->receiptOf($image);
+    }
+
+    /**
+     * The current provider receipt if it has been built, with a build requested if it is missing.
+     *
+     * @param  AccountProvider  $provider
+     * @return Option<DriverImageData>
+     */
+    public function preparedProviderReceipt(AccountProvider $provider): Option
+    {
+        $existing = $this->existingProviderImage($provider);
+
+        if ($existing->isEmpty()) {
+            $preparation = new PrepareProviderImage($provider->key());
+
+            if (new UniqueLock($this->cache->store())->acquire($preparation)) {
+                $this->jobs->dispatch($preparation);
+            }
+        }
+
+        return $existing->map($this->receiptOf(...));
+    }
+
+    /**
+     * The receipt of the provider's image on this machine.
+     */
+    private function receiptOf(SourceImage $image): DriverImageData
+    {
         $machine = $this->docker->imageMachine();
 
         return DriverImageData::from([
@@ -261,9 +295,9 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
             return $this->held($definition, $winner);
         }
 
-        $secret = Str::random(48);
+        $reservationOwner = Str::random(48);
         $name = self::REPOSITORY.':'.substr($definition->key, 0, 16).'-'.strtolower((string) Str::ulid());
-        $ownerHash = hash('sha256', $secret);
+        $ownerHash = hash('sha256', $reservationOwner);
 
         $reservationChange = $this->changeTo($definition, $machine, ImageOperation::Reserve, $deadline)
             ->ownerHash($ownerHash)

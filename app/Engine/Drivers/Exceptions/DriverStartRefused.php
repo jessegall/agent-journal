@@ -44,6 +44,16 @@ final class DriverStartRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to send a prompt when the new image could not start the saved conversation.
+     */
+    public static function sessionResumeFailed(): self
+    {
+        $text = __('core.engine.drivers.driver_start_refused.session_resume_failed');
+
+        return new self('driver_start.session_resume_failed', $text);
+    }
+
+    /**
      * Refuses to forget a session while the agent works in it.
      */
     public static function sessionBusy(): self

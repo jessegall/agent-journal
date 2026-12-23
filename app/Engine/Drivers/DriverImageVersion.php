@@ -1,0 +1,108 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Drivers;
+
+use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
+use App\Engine\Docker\Dto\ContainerLimit;
+use App\Engine\Docker\Dto\ContainerStart;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
+use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Enums\ImageResumeBlock;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use Illuminate\Contracts\Cache\Repository;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Support\Str;
+
+/**
+ * Compares the driver versions actually installed in images before a conversation moves between them.
+ */
+final readonly class DriverImageVersion
+{
+    public function __construct(private ShortLivedContainerRunner $containers, private Repository $cache) {}
+
+    /**
+     * Why the conversation keeps its old image, or none when both images report the same version.
+     */
+    public function resumeBlock(
+        AccountProvider $provider,
+        DriverImageData $previous,
+        DriverImageData $candidate,
+    ): ImageResumeBlock {
+        $executable = $provider->executableName();
+        $before = $this->versionOf($previous, $executable);
+        $after = $this->versionOf($candidate, $executable);
+
+        if ($before->isEmpty() || $after->isEmpty()) {
+            return ImageResumeBlock::VersionUnknown;
+        }
+
+        if ($before->isSameAs($after)) {
+            return ImageResumeBlock::None;
+        }
+
+        return ImageResumeBlock::VersionChanged;
+    }
+
+    /**
+     * The version reported by the driver in the image, with successful checks reused by image digest.
+     *
+     * @param  DriverImageData  $image
+     * @param  string  $executable
+     * @return Option<string>
+     */
+    private function versionOf(DriverImageData $image, string $executable): Option
+    {
+        $key = "driver-image-version:{$image->machine}:{$image->imageDigest}:{$executable}";
+        $cached = $this->cache->get($key);
+
+        if (is_string($cached)) {
+            return new Some($cached);
+        }
+
+        $version = $this->probe($image, $executable);
+
+        foreach ($version as $found) {
+            $this->cache->put($key, $found, 86400);
+        }
+
+        return $version;
+    }
+
+    /**
+     * The driver's version from a short offline check without the agent's account or files.
+     *
+     * @param  DriverImageData  $image
+     * @param  string  $executable
+     * @return Option<string>
+     */
+    private function probe(DriverImageData $image, string $executable): Option
+    {
+        $name = 'journal-check-version-'.Str::lower((string) Str::ulid());
+        $limit = ContainerLimit::of(1.0, 1);
+        $start = new ContainerStart($image->imageDigest, $name, [$executable, '--version'])->isolatedWithin($limit);
+        $printed = [];
+
+        try {
+            $exit = $this->containers->probeImage($start, 15, static function (string $piece) use (&$printed): void {
+                $printed[] = $piece;
+            });
+        } catch (ConnectionException|RequestException $failure) {
+            report($failure);
+
+            return new None();
+        }
+
+        $version = trim(implode($printed));
+
+        if ($exit->select(0)->isDefined()) {
+            return Option::fromValue($version);
+        }
+
+        return new None();
+    }
+}

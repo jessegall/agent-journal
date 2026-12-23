@@ -13,6 +13,8 @@ use App\Drivers\Contracts\LockedFileSource;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\Data\DriverImageData;
+use App\Engine\Drivers\Enums\ImageResumeBlock;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Commands\RecordActorPresence\RecordActorPresenceCommand;
@@ -162,7 +164,7 @@ final class AgentShowPageTest extends EngineTestCase
             ));
     }
 
-    public function test_each_saved_session_of_the_agent_offers_start_fresh(): void
+    public function test_a_saved_session_shows_why_its_image_stayed_and_offers_start_fresh(): void
     {
         $this->actor();
 
@@ -173,10 +175,22 @@ final class AgentShowPageTest extends EngineTestCase
             ),
         );
 
-        $this->recordSession($agent, StreamJsonDriver::class, 'claude-1', None::create());
+        $receipt = DriverImageData::from([
+            'providerDigest' => 'provider',
+            'machine' => 'machine',
+            'platform' => 'linux/arm64',
+            'imageDigest' => 'sha256:previous',
+            'resumeBlock' => ImageResumeBlock::VersionChanged,
+        ]);
+        $image = Option::fromValue($receipt);
+        $this->recordSession($agent, StreamJsonDriver::class, 'claude-1', $image);
 
         $this->get("/agents/{$agent->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('reader.sections.0.title', __('agents.reader.sessions'))
+            ->where('reader.sections.0.lines.0.note', static fn (string $note): bool => str_starts_with(
+                $note,
+                __('agents.reader.image_version_changed'),
+            ))
             ->where('reader.sections.0.lines.0.action.label', __('agents.reader.start_fresh'))
             ->where(
                 'reader.sections.0.lines.0.action.confirm',

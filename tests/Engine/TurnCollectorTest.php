@@ -77,7 +77,7 @@ final class TurnCollectorTest extends EngineTestCase
 
         $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some('I sent my answer.')));
 
-        $collector->hasJustAnswered = true;
+        $collector->hasJustReplied = true;
 
         $this->assertSame('The kernel is Linux.', $collector->reply()->get());
     }

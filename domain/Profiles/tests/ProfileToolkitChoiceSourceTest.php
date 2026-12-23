@@ -10,7 +10,6 @@ use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Enums\DriverImageStatus;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\ReplacedImageCleaner;
@@ -23,6 +22,7 @@ use Domain\Profiles\Tests\Support\PicksImages;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
+use Domain\Toolkits\Contracts\ToolkitsApi;
 use Domain\Toolkits\Data\ToolkitVersionData;
 use Domain\Toolkits\Enums\BuildStatus;
 use Domain\Toolkits\Enums\ImageStatus;
@@ -224,29 +224,58 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->assertTrue($kit->refresh()->archived_at->isDefined());
     }
 
-    public function test_an_older_session_keeps_the_image_it_ran_on_after_the_image_was_built_again(): void
+    public function test_the_source_offers_the_last_good_build_for_an_existing_session(): void
     {
         $image = $this->pickBuiltImage($this->profile, ['both-kit']);
 
         $first = $this->imageFor();
 
         $this->changeToolkits($image, ['demo-kit']);
+        $this->assertEquals($first, $this->imageFor($first));
+
         $this->buildImage($image);
 
-        $this->assertEquals($first, $this->imageFor($first));
-        $this->assertSame(['demo'], $this->imageFor()->get()->commands);
+        $this->assertNotSame($first->get()->imageDigest, $this->imageFor($first)->get()->imageDigest);
+        $this->assertSame(['demo'], $this->imageFor($first)->get()->commands);
     }
 
-    public function test_a_session_of_an_image_nothing_here_made_is_not_resolved(): void
+    public function test_a_new_profile_image_without_a_good_build_keeps_the_session_on_its_previous_image(): void
     {
         $this->pickBuiltImage($this->profile, ['demo-kit']);
+        $first = $this->imageFor();
 
-        $strange = DriverImageData::from([
-            ...$this->imageFor()->get()->toArray(),
-            'proofDigest' => str_repeat('0', 64),
-        ]);
+        $this->holdBuilds();
+        $this->pickBuiltImage($this->profile, ['both-kit']);
 
-        $this->assertTrue($this->imageFor(new Some($strange))->isEmpty());
+        $this->assertEquals($first, $this->imageFor($first));
+    }
+
+    public function test_a_profile_image_can_offer_its_last_good_build_while_a_new_provider_build_is_pending(): void
+    {
+        $this->pickBuiltImage($this->profile, ['demo-kit']);
+        $previous = $this->imageFor();
+        $image = $this->pickBuiltImage($this->profile, ['both-kit']);
+        $good = $this->imageFor()->get();
+        $providerImage = $this->buildsOfImage($image)->sole()->target->providerImage;
+
+        Queue::fake([ObserveToolkitTarget::class]);
+
+        $this->docker()->heldImages = array_diff($this->docker()->heldImages, [$providerImage]);
+
+        $this->assertSame($good->imageDigest, $this->imageFor($previous)->get()->imageDigest);
+        Queue::assertPushed(ObserveToolkitTarget::class);
+    }
+
+    public function test_the_explicit_agent_image_takes_precedence_after_the_profile_changes_image(): void
+    {
+        $explicit = $this->pickBuiltImage($this->profile, ['demo-kit']);
+        $first = $this->imageFor();
+
+        $this->domain(ToolkitsApi::class)->chooseImageFor($this->agent->actorId(), $explicit->id);
+        $this->pickBuiltImage($this->profile, ['both-kit']);
+
+        $this->assertEquals($first, $this->imageFor($first));
+        $this->assertEquals($first, $this->imageFor());
     }
 
     public function test_the_source_names_the_profiles_and_drivers_that_picked_an_image(): void

@@ -82,6 +82,7 @@ function pick(value: string): void {
                 </MenuItem>
             </Menu>
             <ProfileError :text="error" />
+            <p class="mt-1 text-small text-text-3">{{ translate("profiles.frontend.profile_image.next_start") }}</p>
             <Link
                 :href="image.imagesHref"
                 class="mt-1 inline-flex items-center gap-1 self-start text-small text-text-2 hover:text-text hover:underline"

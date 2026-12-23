@@ -30,7 +30,7 @@ final class FirstImageSource implements AgentImageSource
     #[Override]
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option
     {
-        if ($pin->isDefined() && self::$keepsPins) {
+        if (self::$offer === null && self::$keepsPins) {
             return $pin;
         }
 

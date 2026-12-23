@@ -10,6 +10,8 @@ use App\Engine\Drivers\Contracts\AgentImageSource;
 use App\Engine\Drivers\Data\DriverImageData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Domain\Toolkits\Exceptions\ToolkitBuildPending;
+use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitBuild;
 use Domain\Toolkits\Models\ToolkitImage;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
@@ -24,21 +26,45 @@ final readonly class ToolkitImageSource implements AgentImageSource
 
     /**
      * {@inheritDoc}
-     *
-     * A session that ran on an image keeps it, whatever is chosen for the agent now; an agent whose image has no good
-     * build yet starts on the driver's own image.
      */
     #[Override]
     public function imageFor(Actor $actor, AccountProvider $provider, Option $pin = new None()): Option
     {
-        if ($pin->isDefined()) {
-            return $pin->filter(self::isMadeHere(...));
+        $chosen = $this->choices->imageOfActor($actor->actorId());
+
+        if ($chosen->isEmpty()) {
+            return new None();
         }
 
-        return $this->choices
-            ->imageOfActor($actor->actorId())
-            ->filter(static fn (ToolkitImage $image): bool => $image->isLive())
-            ->flatMap(fn (ToolkitImage $image): Option => $this->programs->imageOf($image->live_pins, $provider));
+        return $this->imageFromChoice($chosen->get(), $provider, $pin);
+    }
+
+    /**
+     * The checked build of the choice, keeping the previous image if there is no good build to use yet.
+     *
+     * @param  ToolkitImage  $image
+     * @param  AccountProvider  $provider
+     * @param  Option<DriverImageData>  $pin
+     * @return Option<DriverImageData>
+     */
+    private function imageFromChoice(ToolkitImage $image, AccountProvider $provider, Option $pin = new None()): Option
+    {
+        if (! $image->isLive()) {
+            return $pin;
+        }
+
+        try {
+            return $this->programs->imageOf($image->live_pins, $provider);
+        } catch (ToolkitBuildPending|ToolkitRefused $refusal) {
+            if ($pin->isEmpty()) {
+                throw $refusal;
+            }
+
+            $selection = $image->live_digest->get();
+            $available = $this->programs->lastGoodImageOf($selection, $provider, $pin->get());
+
+            return $available->orElse($pin);
+        }
     }
 
     /**
@@ -75,22 +101,6 @@ final readonly class ToolkitImageSource implements AgentImageSource
         $presentIds = ToolkitImage::query()->whereKey(array_values($idByName))->pluck('id')->all();
 
         return array_keys(array_diff($idByName, $presentIds));
-    }
-
-    /**
-     * Whether an attempt of a build here made the image; never for an image with no proof of checks.
-     */
-    private static function isMadeHere(DriverImageData $receipt): bool
-    {
-        return $receipt->proofDigest->map(self::hasProof(...))->getOrElse(false);
-    }
-
-    /**
-     * Whether an attempt of a build here proved the image with the digest.
-     */
-    private static function hasProof(string $proofDigest): bool
-    {
-        return ToolkitBuild::query()->withProof($proofDigest)->exists();
     }
 
     /**
