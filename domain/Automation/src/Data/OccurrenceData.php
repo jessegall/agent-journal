@@ -24,6 +24,7 @@ final class OccurrenceData extends JournalData
      * @param  int  $version
      * @param  RunCause  $cause
      * @param  Option<ChainData>  $chain  earlier steps of the work that led here
+     * @param  Option<string>  $subject  the record that changed, when the occurrence names one
      */
     public function __construct(
         public readonly string $key,
@@ -31,6 +32,7 @@ final class OccurrenceData extends JournalData
         public readonly int $version,
         public readonly RunCause $cause,
         public readonly Option $chain = new None(),
+        public readonly Option $subject = new None(),
     ) {}
 
     /**
@@ -54,9 +56,9 @@ final class OccurrenceData extends JournalData
     /**
      * What happened, for an automation of the version that waits for it.
      */
-    public static function ofEvent(EventRouteData $route, int $version): self
+    public static function ofEvent(EventRouteData $route, int $version, RunCause $cause = RunCause::Said): self
     {
-        return new self($route->key, $route->happenedAt, $version, RunCause::Said, $route->chain);
+        return new self($route->key, $route->happenedAt, $version, $cause, $route->chain, $route->subject);
     }
 
     /**

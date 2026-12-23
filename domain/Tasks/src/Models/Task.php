@@ -7,6 +7,7 @@ namespace Domain\Tasks\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
+use App\Engine\Bus\Data\EventOrigin;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
@@ -206,9 +207,9 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     // ----------[ Mutations ]----------
 
     /**
-     * Changes the task by the given values and raises its update event, and that it ended when it became so.
+     * Changes the task by the given values and reports whether it just ended.
      */
-    public function updateWith(UpdateTaskData $data): void
+    public function updateWith(UpdateTaskData $data): bool
     {
         $hadEnded = $this->hasEnded();
 
@@ -216,9 +217,18 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
 
         $this->saveChange();
 
-        if ($this->hasEnded() && ! $hadEnded) {
-            $this->raise(new TaskEnded($this->id, $this->holder_actor_id));
-        }
+        return $this->hasEnded() && ! $hadEnded;
+    }
+
+    /**
+     * Records the transition that ended this task and the chats linked to it at that time.
+     *
+     * @param  EventOrigin  $origin
+     * @param  list<string>  $inboxIds
+     */
+    public function recordEnd(EventOrigin $origin, array $inboxIds): void
+    {
+        $this->raise(new TaskEnded($this->id, $this->holder_actor_id, $this->status, $inboxIds, $origin));
     }
 
     /**

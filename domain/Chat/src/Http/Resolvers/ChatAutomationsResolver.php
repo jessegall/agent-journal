@@ -30,6 +30,7 @@ use Domain\Chat\Contracts\AutomationDraftChoices;
 use Domain\Chat\Data\ChatAutomationActionData;
 use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatAutomationData;
+use Domain\Chat\Data\ChatAutomationEventData;
 use Domain\Chat\Data\ChatAutomationsData;
 use Domain\Chat\Data\ChatAutomationSpeakerData;
 use Domain\Chat\Data\ChatAutomationTriggerData;
@@ -70,14 +71,20 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         $place = $this->request->place();
         $automations = $this->automationsOfChat();
         $actions = $this->automations->actions();
+        $events = $this->automations->eventTriggers();
         $memberIds = $this->inboxes->memberActorIds($place->id);
         $names = $this->names->namesOf([...$memberIds, ...self::speakersIn($automations)]);
         $items = [];
+        $eventChoices = [];
+
+        foreach ($events as $key => $label) {
+            $eventChoices[] = new ChatAutomationEventData($key, $label);
+        }
 
         foreach ($automations as $automation) {
             $action = Option::fromArraysValue($actions, $automation->action->key);
 
-            $items[] = self::itemOf($automation, $names, $action);
+            $items[] = self::itemOf($automation, $names, $events, $action);
         }
 
         return new ChatAutomationsData(
@@ -87,6 +94,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
             $this->policy->write($place->id),
             $place->toText(),
             ReaderActionAddress::withoutRecord(CreateAutomationCommand::class),
+            $eventChoices,
         );
     }
 
@@ -162,6 +170,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
      *
      * @param  list<string>  $memberIds
      * @param  array<string, string>  $names
+     * @param  array<string, string>  $events
      * @return list<ChatAutomationSpeakerData>
      */
     private static function speakersOf(array $memberIds, array $names): array
@@ -198,8 +207,17 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
      * @param  array<string, string>  $names
      * @return ChatAutomationTriggerData
      */
-    private static function triggerOf(AutomationContract $automation, array $names): ChatAutomationTriggerData
-    {
+    private static function triggerOf(
+        AutomationContract $automation,
+        array $names,
+        array $events,
+    ): ChatAutomationTriggerData {
+        foreach ($automation->trigger->event() as $event) {
+            $label = $events[$event->key] ?? __('chat.automations.trigger_gone');
+
+            return ChatAutomationTriggerData::ofEvent($event, $label);
+        }
+
         return $automation->trigger->said()
             ->map(ChatAutomationTriggerData::ofWords(?, $names))
             ->getOrCall(static fn () => ChatAutomationTriggerData::ofTime($automation->trigger->time()->get()));
@@ -210,12 +228,14 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
      *
      * @param  AutomationContract  $automation
      * @param  array<string, string>  $names  the name of each actor by its id
+     * @param  array<string, string>  $events  event labels by key
      * @param  Option<ActionDescriptionData>  $action  none while its domain is off
      * @return ChatAutomationData
      */
     private static function itemOf(
         AutomationContract $automation,
         array $names,
+        array $events,
         Option $action = new None(),
     ): ChatAutomationData {
         $isOn = $automation->status->is(AutomationStatus::On);
@@ -232,7 +252,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
             isOn: $isOn,
             needsSomeone: $automation->status->is(AutomationStatus::NeedsYou),
             nextAt: $automation->nextAt->map(static fn (string $at): string => Carbon::parse($at)->toIso8601String()),
-            trigger: self::triggerOf($automation, $names),
+            trigger: self::triggerOf($automation, $names, $events),
             actionKey: $automation->action->key,
             actionLabel: $action
                 ->map(static fn (ActionDescriptionData $one): string => $one->label)

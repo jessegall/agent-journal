@@ -15,4 +15,5 @@ enum TriggerType: string
 
     case Time = 'time';
     case Said = 'said';
+    case Event = 'event';
 }

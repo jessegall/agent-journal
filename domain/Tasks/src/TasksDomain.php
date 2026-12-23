@@ -15,6 +15,7 @@ use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Enums\Icon;
 use App\Events\ActorLeft;
+use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -27,6 +28,7 @@ use Domain\Delegation\DelegationDomain;
 use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
+use Domain\Tasks\Automation\CompletedTrigger;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -88,6 +90,7 @@ use Domain\Tasks\States\ReadTaskState;
 use Domain\Tasks\States\TasksRootState;
 use Domain\Tasks\Support\DispatchedTasks;
 use Domain\Tasks\Support\ProjectTasks;
+use Domain\Tasks\Support\TaskEndedSource;
 use Override;
 
 /**
@@ -134,6 +137,8 @@ use Override;
         ChatTaskPage::class,
     ],
     extensions: [
+        CompletedTrigger::class,
+        TaskEndedSource::class,
         TaskOverviewSection::class,
         TaskCreatedTrigger::class,
         StatusEnum::class,
@@ -180,7 +185,13 @@ final readonly class TasksDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class, ProjectsDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class, DelegationDomain::class, ScriptsDomain::class],
+            optional: [
+                AutomationDomain::class,
+                ChatDomain::class,
+                CommentsDomain::class,
+                DelegationDomain::class,
+                ScriptsDomain::class,
+            ],
         );
     }
 

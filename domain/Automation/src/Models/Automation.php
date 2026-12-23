@@ -23,6 +23,7 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\EventTriggerData;
 use Domain\Automation\Data\FailureData;
 use Domain\Automation\Data\OccurrenceData;
 use Domain\Automation\Data\OutcomeData;
@@ -78,6 +79,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $said_word
  * @property ClearableOption<string> $said_actor_id
+ * @property ClearableOption<string> $event_key
  * @property ClearableOption<string> $slot_at
  * @property Limit $limit
  * @property ClearableOption<string> $last_run_at
@@ -96,6 +98,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForEvent(string $place, string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -138,6 +141,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @column next_at \App\Engine\Options\ClearableOption<string>
      * @column said_word \App\Engine\Options\ClearableOption<string>
      * @column said_actor_id \App\Engine\Options\ClearableOption<string>
+     * @column event_key \App\Engine\Options\ClearableOption<string>
      * @column slot_at \App\Engine\Options\ClearableOption<string>
      * @column last_run_at \App\Engine\Options\ClearableOption<string>
      * @column request_key \App\Engine\Options\ClearableOption<string>
@@ -154,6 +158,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             'next_at' => ClearableOption::class,
             'said_word' => ClearableOption::class,
             'said_actor_id' => ClearableOption::class,
+            'event_key' => ClearableOption::class,
             'slot_at' => ClearableOption::class,
             'limit' => Limit::class,
             'last_run_at' => ClearableOption::class,
@@ -194,7 +199,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $automation->action = $action;
 
-        $automation->listenForWords();
+        $automation->indexTrigger();
         $automation->turnOn();
 
         $automation->save();
@@ -225,7 +230,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $this->action = $action->inPlaceOf($this->action);
 
-        $this->listenForWords();
+        $this->indexTrigger();
 
         if ($this->hasUsedOnce()) {
             $this->clearTimes();
@@ -287,7 +292,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             return None::create();
         }
 
-        if ($this->wasLimitedWhenSaid($occurrence)) {
+        if ($this->wasLimitedAtEvent($occurrence)) {
             $this->raiseEndOf(AutomationRun::skipOccurrence($this, $occurrence));
 
             return None::create();
@@ -705,9 +710,9 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Keeps the word a message finds the automation by; refused for words nobody can say.
+     * Keeps the indexed fields that match occurrences to this rule.
      */
-    private function listenForWords(): void
+    private function indexTrigger(): void
     {
         $said = $this->trigger->said();
 
@@ -717,6 +722,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             ),
         );
         $this->said_actor_id = $said->flatMap(static fn (SaidTriggerData $trigger): Option => $trigger->actorId);
+        $this->event_key = $this->trigger->event()->map(static fn (EventTriggerData $trigger): string => $trigger->key);
     }
 
     /**
@@ -861,8 +867,8 @@ final class Automation extends RootModel implements ApiRecordProvider
             return false;
         }
 
-        if ($occurrence->cause->is(RunCause::Said)) {
-            return $this->listensForSaidEvents() && $this->runs()->forOccurrence($occurrence->key)->doesntExist();
+        if ($occurrence->cause->isEvent()) {
+            return $this->listensForEvents() && $this->runs()->forOccurrence($occurrence->key)->doesntExist();
         }
 
         return $this->status->is(AutomationStatus::On)
@@ -873,20 +879,20 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Whether an occurrence can reach the word rule, including a used Once rule for its skip history.
+     * Whether an occurrence can reach the rule, including a used Once rule for its skip history.
      */
-    private function listensForSaidEvents(): bool
+    private function listensForEvents(): bool
     {
         return $this->status->is(AutomationStatus::On)
             || ($this->status->is(AutomationStatus::Done) && $this->hasUsedOnce());
     }
 
     /**
-     * Whether the limit was in effect when the words were written.
+     * Whether the limit was in effect when the event occurred.
      */
-    private function wasLimitedWhenSaid(OccurrenceData $occurrence): bool
+    private function wasLimitedAtEvent(OccurrenceData $occurrence): bool
     {
-        if ($occurrence->cause->isNot(RunCause::Said)) {
+        if (! $occurrence->cause->isEvent()) {
             return false;
         }
 
@@ -936,12 +942,28 @@ final class Automation extends RootModel implements ApiRecordProvider
     #[Scope]
     protected function waitingForWords(Builder $query, string $place, array $words, string $actorId): void
     {
+        self::keepEventListeners($query);
+
         $query->where('place', $place)->whereIn('said_word', $words)
-            ->where(static fn (Builder $waiting) => $waiting->where('status', AutomationStatus::On)
-                ->orWhere(static fn (Builder $used) => $used->where('status', AutomationStatus::Done)
-                    ->where('limit', Limit::Once)->whereNotNull('last_run_at')))
             ->where(static fn (Builder $waiting) => $waiting->whereNull('said_actor_id')
                 ->orWhere('said_actor_id', $actorId));
+    }
+
+    /** Keeps automations in the place that listen for the named event. */
+    #[Scope]
+    protected function waitingForEvent(Builder $query, string $place, string $key): void
+    {
+        self::keepEventListeners($query);
+
+        $query->where('place', $place)->where('event_key', $key);
+    }
+
+    /** Includes used Once rules so their skip history can count later matches. */
+    private static function keepEventListeners(Builder $query): void
+    {
+        $query->where(static fn (Builder $waiting) => $waiting->where('status', AutomationStatus::On)
+            ->orWhere(static fn (Builder $used) => $used->where('status', AutomationStatus::Done)
+                ->where('limit', Limit::Once)->whereNotNull('last_run_at')));
     }
 
     /**

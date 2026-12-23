@@ -13,6 +13,7 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\TriggerRegistry;
 use Override;
 
 /**
@@ -25,7 +26,13 @@ final readonly class AutomationsApi implements Contracts\AutomationsApi, DomainA
      */
     use AccessesResources;
 
-    public function __construct(private ActionRegistry $registry) {}
+    public function __construct(private ActionRegistry $registry, private TriggerRegistry $triggers) {}
+
+    #[Override]
+    public function eventTriggers(): array
+    {
+        return $this->triggers->labels();
+    }
 
     /**
      * {@inheritDoc}

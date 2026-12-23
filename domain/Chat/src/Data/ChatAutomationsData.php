@@ -24,6 +24,7 @@ final class ChatAutomationsData extends JournalData
      * @param  bool  $canChange  whether the viewer may make, change and delete them
      * @param  string  $place  the chat, as a new one names it
      * @param  string  $createHref
+     * @param  list<ChatAutomationEventData>  $events
      */
     public function __construct(
         #[DataCollectionOf(ChatAutomationData::class)]
@@ -35,5 +36,7 @@ final class ChatAutomationsData extends JournalData
         public readonly bool $canChange,
         public readonly string $place,
         public readonly string $createHref,
+        #[DataCollectionOf(ChatAutomationEventData::class)]
+        public readonly array $events = [],
     ) {}
 }

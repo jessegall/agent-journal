@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 return [
+    'automation.completed' => 'Task completed',
     // ----------[ Actions ]----------
 
     'actions.copy_reference' => 'Copy reference',

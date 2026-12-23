@@ -16,6 +16,13 @@ enum RunCause: string
     case Time = 'time';
     case RunNow = 'run_now';
     case Said = 'said';
+    case Event = 'event';
+
+    /** Whether the run came from an event reported by a domain. */
+    public function isEvent(): bool
+    {
+        return $this === self::Event || $this === self::Said;
+    }
 
     /**
      * The words a user reads.
@@ -26,6 +33,7 @@ enum RunCause: string
             self::Time => __('automation.run_cause.time'),
             self::RunNow => __('automation.run_cause.run_now'),
             self::Said => __('automation.run_cause.said'),
+            self::Event => __('automation.run_cause.event'),
         };
     }
 }

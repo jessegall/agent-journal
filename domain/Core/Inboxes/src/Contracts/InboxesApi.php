@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
@@ -32,6 +33,13 @@ use Illuminate\Support\Collection;
 #[Bind(Inboxes\InboxesApi::class)]
 interface InboxesApi extends ResourceApi
 {
+    /**
+     * The cause inherited from the acting writer's turn and any work already underway.
+     *
+     * @param  Actor  $writer
+     * @return Option<ChainData>
+     */
+    public function causeOf(Actor $writer): Option;
 
     // ----------[ Inboxes ]----------
 

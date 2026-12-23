@@ -8,10 +8,12 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Questions\Automation\AnsweredTrigger;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
@@ -32,6 +34,7 @@ use Domain\Questions\Mcp\Tools\IndexQuestionsTool;
 use Domain\Questions\Mcp\Tools\UpdateQuestionTool;
 use Domain\Questions\Models\Question;
 use Domain\Questions\Scripting\QuestionCreatedTrigger;
+use Domain\Questions\Support\QuestionAnsweredSource;
 use Domain\Questions\Support\QuestionWaitSource;
 use Domain\Scripts\ScriptsDomain;
 use Override;
@@ -56,6 +59,8 @@ use Override;
     ],
     pages: [QuestionsIndexPage::class, QuestionShowPage::class, QuestionsChatPage::class, ChatQuestionPage::class],
     extensions: [
+        AnsweredTrigger::class,
+        QuestionAnsweredSource::class,
         NewQuestionMark::class,
         QuestionCreatedTrigger::class,
         QuestionCard::class,
@@ -84,7 +89,7 @@ final readonly class QuestionsDomain implements Domain
     {
         return new DependencyDeclaration(
             required: [AgentsDomain::class, InboxesDomain::class],
-            optional: [ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
+            optional: [AutomationDomain::class, ChatDomain::class, CommentsDomain::class, ScriptsDomain::class],
         );
     }
 

@@ -93,7 +93,12 @@ function save(): void {
 
 <template>
     <form class="flex flex-col gap-4 p-4" data-automation-form @submit.prevent="save">
-        <TriggerFields v-model="form.trigger" :speakers="automations.speakers" :errors="errors" />
+        <TriggerFields
+            v-model="form.trigger"
+            :speakers="automations.speakers"
+            :events="automations.events"
+            :errors="errors"
+        />
         <RepeatFields
             v-if="form.trigger.type === 'time'"
             v-model="form.repeat"

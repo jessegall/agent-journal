@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'What the journal does by itself at a time you choose or when someone says a word, such as sending a message.',
+    'domain.description' => 'What the journal does by itself when something happens or at a time you choose.',
     'domain.title' => 'Automations',
 
     // ----------[ Frontend ]----------
@@ -51,7 +51,8 @@ return [
     'refused.limit_reached' => 'Its limit lets it run again at :time.',
     'refused.maker_may_not_write' => ':maker made this and may no longer write here. Make a new one.',
     'refused.nothing_to_say' => 'Choose at least one word.',
-    'refused.trigger_type' => 'Choose Time or Said.',
+    'refused.trigger_type' => 'Choose an available trigger.',
+    'refused.event_subject' => 'Choose a record in this chat.',
     'refused.still_running' => 'It is still running. Try again in a moment.',
     'refused.time_passed' => 'Choose a time that is still ahead.',
     'refused.time_skipped' => 'The clock in :timezone skips this time. Choose another.',
@@ -79,6 +80,8 @@ return [
     'mcp.timezone' => 'Time zone, such as Europe/Amsterdam.',
     'mcp.phrase' => 'The whole word or phrase to match.',
     'mcp.speaker' => 'The actor who must say the words. Omit for anyone in this chat.',
+    'mcp.event_key' => 'Event trigger key supplied by an installed domain.',
+    'mcp.event_subject' => 'Optional record reference in this chat.',
     'mcp.days' => 'Days of the week, from 1 for Monday to 7 for Sunday.',
     'mcp.until' => 'Last local date as YYYY-MM-DD.',
     'mcp.action_key' => 'Use chat.send_message to send text in this chat.',
@@ -89,7 +92,7 @@ return [
 
     'run.chain_too_long' => ':count automations and scripts already followed each other.',
     'run.failed' => 'Something went wrong. Try it again at another time.',
-    'run.own_doing' => 'It led to this message itself.',
+    'run.own_doing' => 'Already ran in this chain.',
     'run.changed' => 'Automation changed',
     'run.missed_time' => 'Missed schedule',
     'run.now' => 'Run now',
@@ -103,6 +106,7 @@ return [
     'run_cause.run_now' => 'Run now',
     'run_cause.time' => 'At its time',
     'run_cause.said' => 'Word said',
+    'run_cause.event' => 'Event',
 
     // ----------[ Run Status ]----------
 

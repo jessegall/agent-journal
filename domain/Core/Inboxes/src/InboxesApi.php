@@ -69,9 +69,16 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         private CurrentActor $current,
         private SharedInboxResolver $shared,
         private Journal $journal,
+        private Support\MessageChainReader $causes,
     ) {}
 
     // ----------[ Inboxes ]----------
+
+    #[Override]
+    public function causeOf(Actor $writer): Option
+    {
+        return $this->causes->chainOf($writer);
+    }
 
     /**
      * {@inheritDoc}

@@ -60,7 +60,12 @@ final class AutomationToolFields
             'phrase' => $schema->string()->max(80)->description(__('automation.mcp.phrase'))->required(),
             'actorId' => $schema->string()->max(64)->nullable()->description(__('automation.mcp.speaker')),
         ])->withoutAdditionalProperties();
-        $trigger = $schema->anyOf([$time, $said]);
+        $event = $schema->object([
+            'type' => $schema->string()->enum([TriggerType::Event->value])->required(),
+            'key' => $schema->string()->description(__('automation.mcp.event_key'))->required(),
+            'subject' => $schema->string()->max(100)->description(__('automation.mcp.event_subject')),
+        ])->withoutAdditionalProperties();
+        $trigger = $schema->anyOf([$time, $said, $event]);
         $action = $schema->object([
             'key' => $schema->string()->description(__('automation.mcp.action_key'))->required(),
             'input' => $schema->object(['text' => $schema->string()->required()])

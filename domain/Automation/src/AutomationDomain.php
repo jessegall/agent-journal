@@ -33,6 +33,7 @@ use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\CatchUpPacer;
 use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\LookForEventTriggers;
 use Domain\Automation\Support\LookForSaidWords;
 use Domain\Core\Agents\AgentsDomain;
 use Domain\Core\Inboxes\InboxesDomain;
@@ -71,6 +72,7 @@ use Override;
     extensions: [
         AutomationCommandGuard::class,
         LookForSaidWords::class,
+        LookForEventTriggers::class,
         StartDueAutomations::class,
         PruneAutomationHistories::class,
     ],

@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\SourceOf;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\EventSource;
+use App\Engine\Bus\Contracts\EventValues;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Bus\Exceptions\EventSourceConflict;
@@ -22,12 +23,28 @@ final readonly class EventSourceRegistry
 {
     public function __construct(private Journal $journal) {}
 
-    /**
-     * Whether a domain gives the facts of the event.
-     */
-    public function knows(BusMessage $event): bool
+    /** Whether the source supplies original words that may set something off. */
+    public function carriesWords(BusMessage $event): bool
     {
-        return array_key_exists($event::class, $this->classes());
+        $entry = Option::fromArraysValue($this->classes(), $event::class);
+
+        return $entry->filter(static fn (JournalClass $one): bool => $one->attribute(SourceOf::class)->hasWords)
+            ->isDefined();
+    }
+
+    /**
+     * The provider of actor-visible values, if the domain supplies one for this event.
+     *
+     * @param  BusMessage  $event
+     * @return Option<EventValues>
+     */
+    public function valuesOf(BusMessage $event): Option
+    {
+        $values = $this->journal->extensions()->implementing(EventValues::class)
+            ->keyedBy(SourceOf::class, 'event', EventSourceConflict::twoSources(...));
+
+        return Option::fromArraysValue($values, $event::class)
+            ->map(static fn (JournalClass $entry): EventValues => $entry->make());
     }
 
     /**
