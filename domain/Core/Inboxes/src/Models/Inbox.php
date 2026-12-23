@@ -411,6 +411,17 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     }
 
     /**
+     * The membership of the actor who takes part; nothing for one who only reads along or is no member.
+     *
+     * @param  string  $actorId
+     * @return HasMany<InboxMember, $this>
+     */
+    public function writingMembershipsOf(string $actorId): HasMany
+    {
+        return $this->members()->forActorId($actorId)->withFullAccess();
+    }
+
+    /**
      * The inbox's messages.
      *
      * @return HasMany<Message, $this>
@@ -478,7 +489,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      */
     public function mayWrite(string $actorId): bool
     {
-        return $this->members()->where('actor_id', $actorId)->where('access', InboxAccess::Full)->exists();
+        return $this->hasWritingMembershipsOf($actorId);
     }
 
     // ----------[ Getters ]----------

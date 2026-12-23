@@ -15,6 +15,7 @@ trait InboxRelationApi
     use InboxReactionsApi;
     use InboxMembersApi;
     use InboxMembershipsOfApi;
+    use InboxWritingMembershipsOfApi;
     use InboxMessagesApi;
     use InboxNewestMessagesApi;
     use InboxMessagesUnreadByApi;

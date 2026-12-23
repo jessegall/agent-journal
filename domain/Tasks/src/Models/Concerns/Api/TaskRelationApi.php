@@ -16,6 +16,7 @@ trait TaskRelationApi
     use TaskHolderApi;
     use TaskLogsApi;
     use TaskLogsInOrderApi;
+    use TaskImportantLogsApi;
     use TaskLogsShownInApi;
     use TaskLastLogApi;
 }

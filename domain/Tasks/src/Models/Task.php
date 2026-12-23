@@ -369,6 +369,16 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
+     * The lines of its log that are important.
+     *
+     * @return HasMany<TaskLog, $this>
+     */
+    public function importantLogs(): HasMany
+    {
+        return $this->logs()->important();
+    }
+
+    /**
      * The lines of the task's log a page shows, the newest first.
      *
      * @param  TaskLogView  $view
@@ -442,14 +452,6 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     public function hasEnded(): bool
     {
         return $this->status->isEnded();
-    }
-
-    /**
-     * Whether any line of its log is important.
-     */
-    public function hasImportantLogs(): bool
-    {
-        return $this->logs()->where('is_important', true)->exists();
     }
 
     // ----------[ Getters ]----------
