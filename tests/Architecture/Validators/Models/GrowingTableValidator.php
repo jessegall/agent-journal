@@ -84,6 +84,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'SetupRun',
             'ToolkitEntry',
             'ToolkitImage',
+            'ToolkitImageChoice',
             'ToolkitRevision',
             'User',
         ],
