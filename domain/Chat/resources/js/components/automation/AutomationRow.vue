@@ -12,8 +12,9 @@ import { useNow } from "@shared/useNow";
 import AutomationRuns from "./AutomationRuns.vue";
 
 /**
- * An automation in the card of a chat: its name with when it runs next, and its switch. It opens in place, on what it
- * says and how its last runs ended, with Edit and Delete. One whose time is over is switched on by giving it another.
+ * An automation in the card of a chat: its name with when it runs next or what it waits for, and its switch. It opens in
+ * place, on what it says and how its last runs ended, with Edit and Delete. One whose time is over is switched on by
+ * giving it another.
  */
 
 // ----------[ Setup ]----------
@@ -37,12 +38,13 @@ const now = useNow();
 // ----------[ Computed ]----------
 
 const line = computed(() => {
-    const { nextAt, status, actionLabel, limit } = props.automation;
-    const parts = [nextAt === null ? status : dayTime(nextAt, now.value), actionLabel];
+    const { nextAt, status, isOn, trigger, actionLabel, limit } = props.automation;
+    const state = nextAt === null ? status : dayTime(nextAt, now.value);
+    const shownState = isOn && trigger.line !== null ? null : state;
 
-    if (limit !== "none") parts.push(translate(`automation.frontend.limit.${limit}`));
+    const limitLabel = limit === "none" ? null : translate(`automation.frontend.limit.${limit}`);
 
-    return parts.join(" · ");
+    return [shownState, trigger.line, actionLabel, limitLabel].filter((part) => part !== null).join(" · ");
 });
 
 // ----------[ Methods ]----------

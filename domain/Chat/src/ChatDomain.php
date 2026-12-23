@@ -65,6 +65,7 @@ use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\ChatAgentCommandGuard;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
+use Domain\Chat\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Menus\ChatPinMenu;
@@ -94,6 +95,7 @@ use Domain\Chat\Http\Pages\ChatSubagentTerminalPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
+use Domain\Chat\Http\Resolvers\ChatAutomationsResolver;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
@@ -226,6 +228,7 @@ use Override;
         DockCardMenu::class,
         FloatingCardMenu::class,
         AgentChatMenuExtension::class,
+        AutomationMessageMenuExtension::class,
         DockMenuExtension::class,
         DockedProcessMenuExtension::class,
         PinMenuExtension::class,
@@ -238,6 +241,7 @@ use Override;
         ChatPlaceAccess::class,
         SendMessage::class,
         AutomationRunMoments::class,
+        ChatAutomationsResolver::class,
     ],
 )]
 final readonly class ChatDomain implements Domain, SharedPropsProvider

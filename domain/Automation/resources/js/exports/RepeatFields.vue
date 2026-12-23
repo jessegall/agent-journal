@@ -7,7 +7,7 @@ import Select from "@components/form/Select.vue";
 import UnitInput from "@components/form/UnitInput.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { translate } from "@shared/translate";
-import type { CatchUp, RepeatData, RepeatType } from "@generated/types/automation";
+import type { CatchUp, RepeatData, RepeatType, TimeTriggerData } from "@generated/types/automation";
 import NextTimes from "../components/form/NextTimes.vue";
 
 /**
@@ -46,7 +46,8 @@ const DAYS = [1, 2, 3, 4, 5, 6, 7].map((day) => ({ value: String(day), label: we
 
 // ----------[ Computed ]----------
 
-const trigger = computed(() => ({
+const trigger = computed<TimeTriggerData>(() => ({
+    type: "time",
     localTime: props.localTime,
     timezone: props.timezone,
     repeat: repeat.value,

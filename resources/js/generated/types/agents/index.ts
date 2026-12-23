@@ -407,6 +407,10 @@ readonly line: string,
 export type RenameAccountMenuActionData = {
 type: string,
 };
+export type ScriptsManifest = {
+readonly scripts: any,
+readonly packageRunner: any | null,
+};
 export type StartCause = 'first' | 'update' | 'again';
 export type StartConversationData = {
 readonly label: string,

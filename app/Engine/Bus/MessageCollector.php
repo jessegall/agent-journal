@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Bus;
 
 use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\Contracts\EventJobSource;
 use App\Engine\Bus\Exceptions\EventRaiseRefused;
+use App\Engine\Domains\Contracts\Journal;
 
 /**
  * The messages a running command produced, its models' events and its handler's yields, in order, until the bus sends
@@ -22,6 +24,8 @@ final class MessageCollector
      * Whether a command runs that sends what is collected.
      */
     private bool $isOpen = false;
+
+    public function __construct(private readonly Journal $journal) {}
 
     /**
      * Starts to collect for a command that begins.
@@ -41,6 +45,12 @@ final class MessageCollector
         }
 
         $this->messages[] = $message;
+
+        $sources = $this->journal->extensions()->implementing(EventJobSource::class);
+
+        foreach ($sources->make() as $source) {
+            array_push($this->messages, ...$source->jobFor($message));
+        }
     }
 
     /**

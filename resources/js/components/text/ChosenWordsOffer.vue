@@ -63,7 +63,7 @@ function placeUnder(chosen: Range | null): void {
     <Teleport :to="overlayTarget()" :disabled="!isTouch">
         <template v-if="chosen">
             <div
-                class="z-(--z-comment) flex"
+                class="z-(--z-comment) flex flex-col gap-1"
                 :class="isTouch ? 'fixed inset-x-4 bottom-[max(16px,env(safe-area-inset-bottom))]' : 'absolute'"
                 :style="isTouch ? undefined : place"
             >
@@ -77,6 +77,7 @@ function placeUnder(chosen: Range | null): void {
                     <Icon :name="icon" :size="14" />
                     {{ label }}
                 </SecondaryButton>
+                <slot name="after" />
             </div>
         </template>
     </Teleport>

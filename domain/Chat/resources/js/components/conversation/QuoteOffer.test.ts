@@ -50,6 +50,21 @@ it("quotes the chosen words of one message and lets go of them", async () => {
     expect(window.getSelection()?.rangeCount).toBe(0);
 });
 
+it("offers an automation for selected words but excludes quoted text", async () => {
+    await view.setProps({ offersAutomation: true });
+    await choose(lettersOf("#message-m1 p"), 5, lettersOf("#message-m1 p"), 14);
+    await view.get("[data-automate-selection]").trigger("click");
+
+    expect(view.emitted("automate")).toEqual([["m1", "the files"]]);
+    expect(view.emitted("quote")).toBeUndefined();
+
+    log.innerHTML = message("m3", "<blockquote>Quoted words</blockquote>");
+    const quoted = lettersOf("#message-m3 blockquote");
+    await choose(quoted, 0, quoted, 12);
+
+    expect(view.find("[data-automate-selection]").exists()).toBe(false);
+});
+
 it("offers nothing for words of two messages or beside the text of one", async () => {
     await choose(lettersOf("#message-m1 p"), 5, lettersOf("#message-m2 p"), 4);
     expect(view.find("[data-quote-offer]").exists()).toBe(false);

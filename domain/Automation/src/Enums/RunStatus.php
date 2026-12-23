@@ -18,6 +18,7 @@ enum RunStatus: string
     case Succeeded = 'succeeded';
     case Failed = 'failed';
     case Cancelled = 'cancelled';
+    case Stopped = 'stopped';
     case Skipped = 'skipped';
 
     /**
@@ -30,6 +31,7 @@ enum RunStatus: string
             self::Succeeded => __('automation.run_status.succeeded'),
             self::Failed => __('automation.run_status.failed'),
             self::Cancelled => __('automation.run_status.cancelled'),
+            self::Stopped => __('automation.run_status.stopped'),
             self::Skipped => __('automation.run_status.skipped'),
         };
     }

@@ -9,6 +9,7 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\RepeatData;
+use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\RepeatType;
@@ -142,6 +143,21 @@ final class CreateAutomationTest extends EngineTestCase
         );
     }
 
+    public function test_a_phrase_nobody_can_say_is_refused(): void
+    {
+        $this->actor();
+
+        try {
+            $this->automationOn(SaidTriggerData::word('?!'));
+
+            $this->fail('The phrase was taken.');
+        } catch (AutomationRefused $refused) {
+            $this->assertSame('automation.nothing_to_say', $refused->refusal);
+        }
+
+        $this->assertDatabaseCount('automations', 0);
+    }
+
     public function test_values_the_action_cannot_work_with_are_refused(): void
     {
         $this->actor();
@@ -174,6 +190,7 @@ final class CreateAutomationTest extends EngineTestCase
             'no name' => [['title' => '  ']],
             'no record to stand in' => [['place' => 'nowhere']],
             'no time' => [['trigger' => new TimeTriggerData('tomorrow', 'Europe/Amsterdam')]],
+            'no words' => [['trigger' => SaidTriggerData::word('  ')]],
             'no time zone' => [['trigger' => new TimeTriggerData('2027-02-01T10:30', 'Mars')]],
             'no day of the week' => [[
                 'trigger' => self::timeIn('2027-02-01T10:30', new RepeatData(RepeatType::ChosenDays, days: [8])),

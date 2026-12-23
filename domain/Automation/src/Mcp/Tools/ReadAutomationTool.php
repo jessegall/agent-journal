@@ -47,6 +47,9 @@ final class ReadAutomationTool extends JournalTool
         }
 
         $latest = $automation->runs()->latest('id')->option()->map(self::outcomeOf(?, $access));
+        $upcoming = $automation->trigger->time()->map(NextTimesData::ofTrigger(...))
+            ->map(static fn (NextTimesData $times): array => $times->times)
+            ->getOrElse([]);
 
         return Response::json([
             'id' => $automation->id,
@@ -59,7 +62,7 @@ final class ReadAutomationTool extends JournalTool
             'limit' => $automation->limit->value,
             'action' => self::actionOf($automation, $access),
             'nextAt' => $automation->next_at->getOrElse(null),
-            'upcomingTriggerTimes' => NextTimesData::ofTrigger($automation->trigger)->times,
+            'upcomingTriggerTimes' => $upcoming,
             'lastRun' => $latest->getOrElse(null),
             'availableActions' => $access->actionsInHome(),
         ]);

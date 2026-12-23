@@ -6,6 +6,8 @@ namespace Domain\Automation\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Data\ChainData;
+use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
@@ -24,13 +26,16 @@ use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\FailureData;
 use Domain\Automation\Data\OccurrenceData;
 use Domain\Automation\Data\OutcomeData;
+use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\SkippedTimesData;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Data\UpdateAutomationData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
+use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Events\AutomationCreated;
 use Domain\Automation\Events\AutomationDeleted;
@@ -43,6 +48,7 @@ use Domain\Automation\Events\AutomationUpdated;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Concerns\Api\AutomationRelationApi;
 use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Support\SpokenWords;
 use Domain\Automation\Support\Timetable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -64,12 +70,14 @@ use Override;
  * @property string $title
  * @property string $place
  * @property AutomationStatus $status
- * @property TimeTriggerData $trigger
+ * @property TriggerData $trigger
  * @property ActionData $action
  * @property ClearableOption<string> $next_at
  * @property int $version
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $said_word
+ * @property ClearableOption<string> $said_actor_id
  * @property ClearableOption<string> $slot_at
  * @property Limit $limit
  * @property ClearableOption<string> $last_run_at
@@ -87,6 +95,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForWords(string $place, list<string> $words, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -124,9 +133,11 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * {@inheritDoc}
      *
-     * @column trigger \Domain\Automation\Data\TimeTriggerData
+     * @column trigger \Domain\Automation\Data\TriggerData
      * @column action \Domain\Automation\Data\ActionData
      * @column next_at \App\Engine\Options\ClearableOption<string>
+     * @column said_word \App\Engine\Options\ClearableOption<string>
+     * @column said_actor_id \App\Engine\Options\ClearableOption<string>
      * @column slot_at \App\Engine\Options\ClearableOption<string>
      * @column last_run_at \App\Engine\Options\ClearableOption<string>
      * @column request_key \App\Engine\Options\ClearableOption<string>
@@ -138,9 +149,11 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         return [
             'status' => AutomationStatus::class,
-            'trigger' => TimeTriggerData::class,
+            'trigger' => TriggerData::class,
             'action' => ActionData::class,
             'next_at' => ClearableOption::class,
+            'said_word' => ClearableOption::class,
+            'said_actor_id' => ClearableOption::class,
             'slot_at' => ClearableOption::class,
             'limit' => Limit::class,
             'last_run_at' => ClearableOption::class,
@@ -181,6 +194,7 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         $automation->action = $action;
 
+        $automation->listenForWords();
         $automation->turnOn();
 
         $automation->save();
@@ -210,6 +224,8 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->fillFromData($data);
 
         $this->action = $action->inPlaceOf($this->action);
+
+        $this->listenForWords();
 
         if ($this->hasUsedOnce()) {
             $this->clearTimes();
@@ -253,8 +269,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * The run for the occurrence, after which it waits for its next time and the ones before are skipped. None when the
-     * automation changed since the occurrence was picked, handled it before, or has a run that is not done yet.
+     * Admits a new occurrence unless the rule changed, already handled it or would continue a stopped chain.
      *
      * @param  OccurrenceData  $occurrence
      * @param  CarbonImmutable  $nextStart  when a next time that was missed too may run
@@ -266,16 +281,22 @@ final class Automation extends RootModel implements ApiRecordProvider
             return None::create();
         }
 
-        $this->skipTimesBefore($occurrence->scheduledAt);
+        foreach ($this->reasonToEnd($occurrence->chain) as $reason) {
+            $this->endChain($occurrence, $reason);
+
+            return None::create();
+        }
+
+        if ($this->wasLimitedWhenSaid($occurrence)) {
+            $this->raiseEndOf(AutomationRun::skipOccurrence($this, $occurrence));
+
+            return None::create();
+        }
 
         $this->last_run_at = now('UTC');
 
-        $this->clearTimes();
-
-        if ($this->limit->isNot(Limit::Once)) {
-            foreach ($this->timetable()->firstAfter($occurrence->scheduledAt) as $next) {
-                $this->waitFor($next, $nextStart);
-            }
+        if ($occurrence->cause->is(RunCause::Time)) {
+            $this->advanceAfter($occurrence->scheduledAt, $nextStart);
         }
 
         $this->save();
@@ -289,11 +310,12 @@ final class Automation extends RootModel implements ApiRecordProvider
      *
      * @param  string  $requestKey
      * @param  Option<int>  $version
+     * @param  Option<ChainData>  $chain
      * @return AutomationRun
      */
-    public function runNow(string $requestKey, Option $version = new None()): AutomationRun
+    public function runNow(string $requestKey, Option $version = new None(), Option $chain = new None()): AutomationRun
     {
-        $occurrence = OccurrenceData::ofRequest($requestKey, $this->version);
+        $occurrence = OccurrenceData::ofRequest($requestKey, $this->version, $chain);
 
         foreach ($this->runs()->forOccurrence($occurrence->key)->get() as $run) {
             return $run;
@@ -305,6 +327,10 @@ final class Automation extends RootModel implements ApiRecordProvider
 
         if (str_starts_with($requestKey, 'after:') && $requestKey !== $this->runNowKey()) {
             throw AutomationRefused::changedMeanwhile($this->title);
+        }
+
+        foreach ($this->reasonToEnd($chain) as $reason) {
+            return $this->endChain($occurrence, $reason);
         }
 
         $this->assertNothingRuns();
@@ -378,7 +404,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     {
         $run->succeed($outcome);
 
-        if ($this->status->is(AutomationStatus::On) && $this->slot_at->isEmpty()) {
+        if ($this->status->is(AutomationStatus::On) && $this->isFinishedAfterRun()) {
             $this->settle($run, AutomationStatus::Done);
 
             return;
@@ -464,6 +490,16 @@ final class Automation extends RootModel implements ApiRecordProvider
         return $this->limit->is(Limit::Once) && $this->last_run_at->isDefined();
     }
 
+    /**
+     * Whether what happened is what the automation waits for, and happened after it was made.
+     */
+    public function hears(EventRouteData $route, SpokenWords $body): bool
+    {
+        $said = $this->trigger->said()->filter(static fn (SaidTriggerData $said): bool => $said->isIn($route, $body));
+
+        return $said->isDefined() && $route->happenedAt->greaterThanOrEqualTo($this->created_at);
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -473,7 +509,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     public function pickedTime(int $mostMissed): OccurrenceData
     {
         $came = $this->timesThatCame();
-        $kept = $this->trigger->repeat->missedTimes->is(CatchUp::OnlyLast) ? 1 : $mostMissed;
+        $kept = $this->trigger->time()->get()->repeat->missedTimes->is(CatchUp::OnlyLast) ? 1 : $mostMissed;
         $time = Option::fromArraysValue($came, max(0, count($came) - $kept))->getOrElse($this->slot());
 
         return OccurrenceData::ofTime($time, $this->version);
@@ -538,7 +574,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         }
 
         foreach ($this->startsAgainAt()->filter(static fn (CarbonImmutable $time): bool => $time->isFuture()) as $time) {
-            throw AutomationRefused::limitReached($time->setTimezone($this->trigger->timezone));
+            $zone = $this->trigger->time()->map(static fn (TimeTriggerData $trigger): string => $trigger->timezone);
+
+            throw AutomationRefused::limitReached($time->setTimezone($zone->getOrElse('UTC')));
         }
     }
 
@@ -554,13 +592,25 @@ final class Automation extends RootModel implements ApiRecordProvider
             throw AutomationRefused::usedOnce();
         }
 
-        if (! $this->trigger->isRepeating() && ! $this->trigger->isOnClock()) {
-            throw AutomationRefused::timeSkipped($this->trigger->timezone);
+        $this->status = AutomationStatus::On;
+
+        $this->clearTimes();
+
+        foreach ($this->trigger->time() as $time) {
+            $this->setFirstTime($time);
+        }
+    }
+
+    /**
+     * Sets the first slot and check for a time trigger.
+     */
+    private function setFirstTime(TimeTriggerData $time): void
+    {
+        if (! $time->isRepeating() && ! $time->isOnClock()) {
+            throw AutomationRefused::timeSkipped($time->timezone);
         }
 
         $next = $this->timetable()->firstAfter(now())->getOrThrow(AutomationRefused::timePassed());
-
-        $this->status = AutomationStatus::On;
 
         $this->waitFor($next, $next);
     }
@@ -621,6 +671,21 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Advances the time trigger past the occurrence, keeping the pace for missed times.
+     */
+    private function advanceAfter(CarbonImmutable $time, CarbonImmutable $nextStart): void
+    {
+        $this->skipTimesBefore($time);
+        $this->clearTimes();
+
+        if ($this->limit->isNot(Limit::Once)) {
+            foreach ($this->timetable()->firstAfter($time) as $next) {
+                $this->waitFor($next, $nextStart);
+            }
+        }
+    }
+
+    /**
      * Leaves the automation without a time to run at.
      */
     private function clearTimes(): void
@@ -637,6 +702,54 @@ final class Automation extends RootModel implements ApiRecordProvider
         if ($this->slot_at->isDefined()) {
             $this->skip($this->timesThatCame());
         }
+    }
+
+    /**
+     * Keeps the word a message finds the automation by; refused for words nobody can say.
+     */
+    private function listenForWords(): void
+    {
+        $said = $this->trigger->said();
+
+        $this->said_word = $said->map(
+            static fn (SaidTriggerData $said): string => $said->selectiveWord()->getOrThrow(
+                AutomationRefused::nothingToSay(),
+            ),
+        );
+        $this->said_actor_id = $said->flatMap(static fn (SaidTriggerData $trigger): Option => $trigger->actorId);
+    }
+
+    /**
+     * Why the chain that led to an occurrence ends here: the automation took part in it, or it is as long as a chain
+     * may get. None when it goes on.
+     *
+     * @param  Option<ChainData>  $found
+     * @return Option<FailureData>
+     */
+    private function reasonToEnd(Option $found = new None()): Option
+    {
+        return $found->flatMap(fn (ChainData $cause): Option => match (true) {
+            $cause->holds(RecordReference::of($this)->toText()) => new Some(FailureData::ownDoing()),
+            $cause->isAtLimit() => new Some(FailureData::chainTooLong()),
+            default => None::create(),
+        });
+    }
+
+    /**
+     * Records once for the whole chain that it ended here.
+     */
+    private function endChain(OccurrenceData $occurrence, FailureData $reason): AutomationRun
+    {
+        $end = $occurrence->asEndOf($occurrence->chain->get());
+
+        foreach ($this->runs()->forOccurrence($end->key)->get() as $stopped) {
+            return $stopped;
+        }
+
+        $stopped = AutomationRun::stop($this, $end, $reason);
+        $this->raiseEndOf($stopped);
+
+        return $stopped;
     }
 
     /**
@@ -685,17 +798,17 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function timetable(): Timetable
     {
-        return new Timetable($this->trigger);
+        return new Timetable($this->trigger->time()->get());
     }
 
     /**
      * Whether the automation is on and waits for a time of the same trigger.
      */
-    private function waitsForTimeOf(TimeTriggerData $trigger): bool
+    private function waitsForTimeOf(TriggerData $trigger): bool
     {
         return $this->status->is(AutomationStatus::On)
             && $this->slot_at->isDefined()
-            && $this->trigger->isSameAs($trigger);
+            && $trigger->time()->filter($this->trigger->time()->get()->isSameAs(...))->isDefined();
     }
 
     /**
@@ -744,12 +857,50 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     private function mayRunFor(OccurrenceData $occurrence): bool
     {
+        if ($this->version !== $occurrence->version) {
+            return false;
+        }
+
+        if ($occurrence->cause->is(RunCause::Said)) {
+            return $this->listensForSaidEvents() && $this->runs()->forOccurrence($occurrence->key)->doesntExist();
+        }
+
         return $this->status->is(AutomationStatus::On)
-            && $this->version === $occurrence->version
             && ! $this->hasUsedOnce()
             && $this->isAhead($occurrence)
             && $this->startsAgainAt()->filter(static fn (CarbonImmutable $time): bool => $time->isFuture())->isEmpty()
             && $this->runs()->waiting()->doesntExist();
+    }
+
+    /**
+     * Whether an occurrence can reach the word rule, including a used Once rule for its skip history.
+     */
+    private function listensForSaidEvents(): bool
+    {
+        return $this->status->is(AutomationStatus::On)
+            || ($this->status->is(AutomationStatus::Done) && $this->hasUsedOnce());
+    }
+
+    /**
+     * Whether the limit was in effect when the words were written.
+     */
+    private function wasLimitedWhenSaid(OccurrenceData $occurrence): bool
+    {
+        if ($occurrence->cause->isNot(RunCause::Said)) {
+            return false;
+        }
+
+        return $this->hasUsedOnce() || $this->startsAgainAt()
+            ->filter(static fn (CarbonImmutable $again): bool => $again->isAfter($occurrence->scheduledAt))
+            ->isDefined();
+    }
+
+    /**
+     * Whether the rule spent its only run or has no scheduled slot left.
+     */
+    private function isFinishedAfterRun(): bool
+    {
+        return $this->hasUsedOnce() || ($this->trigger->time()->isDefined() && $this->slot_at->isEmpty());
     }
 
     /**
@@ -772,6 +923,25 @@ final class Automation extends RootModel implements ApiRecordProvider
     protected function in(Builder $query, RecordReference $place): void
     {
         $query->where('place', $place->toText());
+    }
+
+    /**
+     * Keeps active automations in the record waiting for one of the words from this speaker or anyone.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $place
+     * @param  list<string>  $words
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function waitingForWords(Builder $query, string $place, array $words, string $actorId): void
+    {
+        $query->where('place', $place)->whereIn('said_word', $words)
+            ->where(static fn (Builder $waiting) => $waiting->where('status', AutomationStatus::On)
+                ->orWhere(static fn (Builder $used) => $used->where('status', AutomationStatus::Done)
+                    ->where('limit', Limit::Once)->whereNotNull('last_run_at')))
+            ->where(static fn (Builder $waiting) => $waiting->whereNull('said_actor_id')
+                ->orWhere('said_actor_id', $actorId));
     }
 
     /**

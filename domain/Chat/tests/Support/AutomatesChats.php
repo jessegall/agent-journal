@@ -10,6 +10,7 @@ use Carbon\CarbonImmutable;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Chat\Automation\SendMessage;
@@ -25,13 +26,20 @@ trait AutomatesChats
      */
     private function saying(string $text, string $chatId): AutomationResource
     {
+        $trigger = TimeTriggerData::at(CarbonImmutable::now()->addMinutes(2), 'Europe/Amsterdam');
+
+        return $this->sayingOn($trigger, $text, $chatId);
+    }
+
+    /**
+     * An automation of the acting actor that says the text in the chat when the trigger says so.
+     */
+    private function sayingOn(TriggerData $trigger, string $text, string $chatId): AutomationResource
+    {
         $data = CreateAutomationData::new(
             title: 'Release watch',
             place: RecordReference::to(Inbox::class, $chatId)->toText(),
-            trigger: new TimeTriggerData(
-                CarbonImmutable::now('Europe/Amsterdam')->addMinutes(2)->format('Y-m-d\TH:i'),
-                'Europe/Amsterdam',
-            ),
+            trigger: $trigger,
             action: SendMessage::saying($text),
         );
 

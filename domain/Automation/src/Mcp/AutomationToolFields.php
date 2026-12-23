@@ -8,6 +8,7 @@ use Closure;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RepeatType;
+use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\JsonSchema as JsonSchemaFactory;
@@ -48,11 +49,18 @@ final class AutomationToolFields
             'missedTimes' => $schema->string()->enum(CatchUp::class),
             'until' => $schema->string()->description(__('automation.mcp.until')),
         ]);
-        $trigger = $schema->object([
+        $time = $schema->object([
+            'type' => $schema->string()->enum([TriggerType::Time->value]),
             'localTime' => $schema->string()->description(__('automation.mcp.local_time'))->required(),
             'timezone' => $schema->string()->description(__('automation.mcp.timezone'))->required(),
             'repeat' => $repeat,
-        ]);
+        ])->withoutAdditionalProperties();
+        $said = $schema->object([
+            'type' => $schema->string()->enum([TriggerType::Said->value])->required(),
+            'phrase' => $schema->string()->max(80)->description(__('automation.mcp.phrase'))->required(),
+            'actorId' => $schema->string()->max(64)->nullable()->description(__('automation.mcp.speaker')),
+        ])->withoutAdditionalProperties();
+        $trigger = $schema->anyOf([$time, $said]);
         $action = $schema->object([
             'key' => $schema->string()->description(__('automation.mcp.action_key'))->required(),
             'input' => $schema->object(['text' => $schema->string()->required()])

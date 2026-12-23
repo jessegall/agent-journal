@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Commands\WriteTurnReply;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Models\DriverRun;
@@ -16,12 +17,15 @@ use Domain\Core\Inboxes\Dto\TaggedReplyText;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Support\MessageChainReader;
 use Generator;
 use Illuminate\Http\UploadedFile;
 
 #[Handles(WriteTurnReplyCommand::class)]
 final readonly class WriteTurnReplyHandler extends CommandHandler
 {
+    public function __construct(private MessageChainReader $causes) {}
+
     /**
      * Creates the actor's reply in the inbox, and the reply to each message a command names; gives the turn's reply, or
      * the first of the others when it has none.
@@ -49,6 +53,10 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $named = self::messagesNamedBy($tagged->replies);
         $writtenReplies = $this->writtenRepliesTo($tagged->replies, $named, $inbox, $run, $actor, $repliesToMessage);
 
+        $chain = $this->causes->chainInRun($actor, $run->id, self::chainsOf([$repliesToMessage, ...$named]));
+
+        self::keepChain($writtenReplies, $chain);
+
         $body = $this->turnBodyOf($tagged, $named, $writtenReplies);
 
         if ($writtenReplies !== [] && self::isBlank($body, $data->files)) {
@@ -61,9 +69,45 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
 
         $message = $inbox->addTurnReply($actor, $run, $repliesToMessage, $reply);
 
+        self::keepChain([$message], $chain);
+
         yield from self::mentionsOf([...$writtenReplies, $message]);
 
         return $message;
+    }
+
+    /**
+     * What led to each of the messages the turn answers, for those with a cause.
+     *
+     * @param  array<int|string, Option<Message>>  $answered
+     * @return list<ChainData>
+     */
+    private static function chainsOf(array $answered): array
+    {
+        $causes = [];
+
+        foreach ($answered as $message) {
+            array_push($causes, ...$message->flatMap(static fn (Message $given): Option => $given->chain));
+        }
+
+        return $causes;
+    }
+
+    /**
+     * Keeps with each of the messages what led to them; nothing when a person started it all.
+     *
+     * @param  array<array-key, Message>  $messages
+     * @param  Option<ChainData>  $found
+     */
+    private static function keepChain(array $messages, Option $found = new None()): void
+    {
+        foreach ($found as $cause) {
+            foreach ($messages as $message) {
+                if ($message->wasRecentlyCreated) {
+                    $message->keepChain($cause);
+                }
+            }
+        }
     }
 
     /**
