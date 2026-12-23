@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one memory.
  */
 #[Scoped]
-final class MemoryRequest extends RecordRequest
+class MemoryRequest extends RecordRequest
 {
     /**
      * The memory the address names; not found when it does not exist.

@@ -6,7 +6,6 @@ namespace Domain\Scripts\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
-use App\Http\Requests\RecordRequest;
 use Domain\Scripts\Data\UpdateScriptData;
 use Domain\Scripts\Models\Script;
 use Illuminate\Container\Attributes\Scoped;
@@ -17,7 +16,7 @@ use Override;
  * The request that changes a script: its name, its source, or both.
  */
 #[Scoped]
-final class UpdateScriptRequest extends RecordRequest
+final class UpdateScriptRequest extends ScriptRequest
 {
     use ParsesOptionalInput;
 

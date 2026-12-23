@@ -10,7 +10,6 @@ use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Http\Requests\Concerns\ValidatesProfileSettings;
 use Domain\Profiles\Support\ProfileGrantRegistry;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Override;
 
@@ -18,20 +17,22 @@ use Override;
  * Everything filled in on the page of a new profile.
  */
 #[Scoped]
-final class NewProfileRequest extends FormRequest
+final class NewProfileRequest extends ProfileRequest
 {
     use ValidatesProfileSettings;
 
     /**
      * A new profile needs a name and what its agents run on; the page starts with a value for all but the name.
      *
-     * @param  AccountProviderRegistry  $providers
-     * @param  ToolIndex  $tools
-     * @param  ProfileGrantRegistry  $grants
      * @return array<string, mixed>
      */
-    public function rules(AccountProviderRegistry $providers, ToolIndex $tools, ProfileGrantRegistry $grants): array
+    #[Override]
+    public function rules(): array
     {
+        $providers = $this->makeApi(AccountProviderRegistry::class);
+        $tools = $this->makeApi(ToolIndex::class);
+        $grants = $this->makeApi(ProfileGrantRegistry::class);
+
         return [
             'name' => ['required', 'string', 'max:120'],
             'brief' => ['nullable', 'string'],

@@ -7,9 +7,11 @@ namespace Domain\Plugins\Http\Pages;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\PluginOfferData;
 use Domain\Plugins\Http\Layouts\PluginAddPageLayout;
+use Domain\Plugins\Http\Requests\PluginAddIncludedRequest;
 use Domain\Plugins\Http\Support\PluginOffersReader;
 use Domain\Plugins\Models\Plugin;
 use Override;
@@ -25,6 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Policy(Plugin::class, Authorize::Create)]
 #[Route('/plugins/add', 'plugins.add.included')]
+#[PageRequest(PluginAddIncludedRequest::class)]
 final class PluginAddIncludedPage extends PluginAddPageLayout
 {
     #[Hidden, FromContainer(PluginOffersReader::class)]

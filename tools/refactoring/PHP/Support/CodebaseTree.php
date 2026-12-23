@@ -147,16 +147,22 @@ final class CodebaseTree
      *
      * @param  string|list<string>|null  $mentioning
      * @param  (callable(list<Node>): bool)|null  $holds  a test of the file's tree as parsed: no names resolved, no parents
+     * @param  (callable(string): bool)|null  $within  which paths to read
      * @return Generator<int, TreeFile>
      */
-    public function files(string|array|null $mentioning = null, callable|null $holds = null): Generator
-    {
+    public function files(
+        string|array|null $mentioning = null,
+        callable|null $holds = null,
+        callable|null $within = null,
+    ): Generator {
         foreach ($this->touched as $file) {
-            yield $file;
+            if ($within === null || $within($file->path)) {
+                yield $file;
+            }
         }
 
         foreach ($this->paths as $path) {
-            if (isset($this->touched[$path])) {
+            if (isset($this->touched[$path]) || ($within !== null && ! $within($path))) {
                 continue;
             }
 
@@ -213,14 +219,19 @@ final class CodebaseTree
      * @param  string|list<string>|null  $mentioning
      * @param  (callable(T): bool)|null  $where  a test of the node itself; it also picks the files to clone, run on their
      *                                           cached trees, so it reads no resolved name and no parent
+     * @param  (callable(string): bool)|null  $within  which paths to read
      * @return Generator<int, array{TreeFile, T}>
      */
-    public function nodesOf(string $class, string|array|null $mentioning = null, callable|null $where = null): Generator
-    {
+    public function nodesOf(
+        string $class,
+        string|array|null $mentioning = null,
+        callable|null $where = null,
+        callable|null $within = null,
+    ): Generator {
         $isWanted = static fn (Node $node): bool => $node instanceof $class && ($where === null || $where($node));
         $holds = fn (array $statements): bool => $this->finder->findFirst($statements, $isWanted) !== null;
 
-        foreach ($this->files($mentioning, $holds) as $file) {
+        foreach ($this->files($mentioning, $holds, $within) as $file) {
             foreach ($this->finder->findInstanceOf($file->statements, $class) as $node) {
                 if ($where === null || $where($node)) {
                     yield [$file, $node];

@@ -6,8 +6,8 @@ namespace Domain\Scripts\Http\Controllers;
 
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Scripts\Data\ScriptCompilationData;
+use Domain\Scripts\Http\Requests\ScriptCompileRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 /**
  * Checks the text a writer types without saving it, and gives back what it finds for the page to show.
@@ -19,7 +19,7 @@ final readonly class ScriptCompilationController
     /**
      * The typed text compiled, sent back once with the page.
      */
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(ScriptCompileRequest $request): RedirectResponse
     {
         $text = $request->string('text')->toString();
 

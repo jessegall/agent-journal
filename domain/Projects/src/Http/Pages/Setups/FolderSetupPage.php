@@ -10,10 +10,12 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\FolderListingData;
 use Domain\Projects\Data\FolderMatchesData;
 use Domain\Projects\Data\FolderPickerData;
+use Domain\Projects\Http\Requests\SetupConnectFolderRequest;
 use Domain\Projects\Http\Resolvers\FolderListingResolver;
 use Domain\Projects\Http\Resolvers\FolderMatchesResolver;
 use Inertia\OptionalProp;
@@ -31,6 +33,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/folder', 'setup.connect.folder', [RecordSetupStep::class])]
+#[PageRequest(SetupConnectFolderRequest::class)]
 final class FolderSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SystemBridge::class)]

@@ -12,10 +12,12 @@ use App\Http\Data\ListPageItemData;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageNoticeData;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Commands\RestoreProjectLeftover\RestoreProjectLeftoverCommand;
 use Domain\Projects\Data\LeftoverBackupData;
 use Domain\Projects\Events\ProjectLeftoverEvent;
+use Domain\Projects\Http\Requests\ProjectDeletedRequest;
 use Domain\Projects\Models\ProjectLeftover;
 use Override;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,6 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/projects/deleted', 'projects.deleted')]
+#[PageRequest(ProjectDeletedRequest::class)]
 final class DeletedProjectsPage extends ListPageLayout
 {
     /**

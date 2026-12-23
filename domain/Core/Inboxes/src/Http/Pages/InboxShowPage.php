@@ -12,9 +12,11 @@ use App\Http\Data\ReaderSectionData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Data\ScrollListData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Core\Inboxes\Http\Layouts\InboxesPageLayout;
 use Domain\Core\Inboxes\Http\Requests\InboxRequest;
+use Domain\Core\Inboxes\Http\Requests\InboxShowRequest;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMembersDataResolver;
 use Domain\Core\Inboxes\Http\Resolvers\InboxMessagesDataResolver;
 use Inertia\LiveProp;
@@ -30,6 +32,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/inboxes/{inbox}', 'inboxes.show')]
+#[PageRequest(InboxShowRequest::class)]
 final class InboxShowPage extends InboxesPageLayout
 {
     use HasRecordReader;

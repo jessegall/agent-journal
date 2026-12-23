@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use Domain\Integrations\Http\Requests\IntegrationScriptRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\InstallationAddress;
 use Illuminate\Http\Response;
@@ -28,7 +29,7 @@ final readonly class ShowConnectScriptController
     /**
      * Answers the script that posts the GitHub CLI's token to the connect route.
      */
-    public function __invoke(string $code): Response
+    public function __invoke(IntegrationScriptRequest $request, string $code): Response
     {
         IntegrationAccount::query()->waitingOnCode($code)->option()->filter(self::allowsCommandLine(...))
             ->getOrThrow(new NotFoundHttpException());

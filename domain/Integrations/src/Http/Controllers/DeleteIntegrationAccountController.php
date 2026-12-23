@@ -9,9 +9,9 @@ use App\Authorization\Policy;
 use App\Http\Actions\Contracts\PageCommandDispatcher;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Http\Requests\DeleteIntegrationAccountRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 /**
  * Disconnects a connection the viewer manages and goes to the list.
@@ -24,7 +24,7 @@ final readonly class DeleteIntegrationAccountController
     /**
      * Disconnects the account.
      */
-    public function __invoke(Request $request, IntegrationAccount $target): RedirectResponse
+    public function __invoke(DeleteIntegrationAccountRequest $request, IntegrationAccount $target): RedirectResponse
     {
         $this->commands->dispatch(new DeleteIntegrationAccountCommand($target->id));
 

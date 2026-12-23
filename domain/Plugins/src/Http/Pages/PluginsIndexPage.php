@@ -7,14 +7,15 @@ namespace Domain\Plugins\Http\Pages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\PluginGroupData;
 use Domain\Plugins\Data\PluginOfferData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
+use Domain\Plugins\Http\Requests\PluginIndexRequest;
 use Domain\Plugins\Http\Support\PluginOffersReader;
 use Domain\Plugins\Http\Support\PluginRowsReader;
 use Inertia\LiveProp;
@@ -31,6 +32,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/plugins', 'plugins.index')]
+#[PageRequest(PluginIndexRequest::class)]
 final class PluginsIndexPage extends PluginsPageLayout
 {
     #[Hidden, FromContainer(PluginRowsReader::class)]

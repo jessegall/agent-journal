@@ -8,7 +8,8 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\SetupGithubData;
 use Domain\Integrations\Http\Dialogs\GithubRepositoriesDialog;
-use Domain\Integrations\Http\Requests\IntegrationRequest;
+use Domain\Integrations\Http\Requests\SetupConnectGithubAccountChooseRequest;
+use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,13 +22,11 @@ final readonly class ChooseGithubAccountSetupController
     /**
      * Keeps the chosen account for the next steps and opens its repositories.
      */
-    public function __invoke(IntegrationRequest $request): RedirectResponse
+    public function __invoke(SetupConnectGithubAccountChooseRequest $request, IntegrationAccount $integration): RedirectResponse
     {
-        $account = $request->record();
+        $integration->assertConnected();
 
-        $account->assertConnected();
-
-        SetupGithubData::from(['accountId' => $account->id])->keepIn($request->session());
+        SetupGithubData::from(['accountId' => $integration->id])->keepIn($request->session());
 
         return $this->responder->backWithDialog(DialogReferenceData::to(GithubRepositoriesDialog::class));
     }

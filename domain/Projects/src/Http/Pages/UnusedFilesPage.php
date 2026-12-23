@@ -20,11 +20,13 @@ use App\Http\Data\PageNoticeData;
 use App\Http\Data\WayData;
 use App\Http\Dialogs\AgentFilesDialog;
 use App\Http\Layouts\ListPageLayout;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Commands\DeleteUnusedVolumes\DeleteUnusedVolumesCommand;
 use Domain\Projects\Commands\StartInstallationInspection\StartInstallationInspectionCommand;
 use Domain\Projects\Events\VolumeEvent;
 use Domain\Projects\Http\Filters\UnusedFilesFilter;
+use Domain\Projects\Http\Requests\ProjectUnusedFilesRequest;
 use Domain\Projects\Models\ProjectLeftover;
 use Domain\Projects\Models\UnusedVolume;
 use Illuminate\Database\Eloquent\Collection;
@@ -40,6 +42,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Dialog(AgentFilesDialog::class)]
 #[Route('/projects/unused-files', 'projects.unused-files')]
+#[PageRequest(ProjectUnusedFilesRequest::class)]
 final class UnusedFilesPage extends ListPageLayout
 {
     /**

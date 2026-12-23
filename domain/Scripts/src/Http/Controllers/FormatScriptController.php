@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Controllers;
 
 use App\Http\Responses\Contracts\PageActionResponder;
-use Domain\Scripts\Http\Requests\ScriptRequest;
+use Domain\Scripts\Http\Requests\ScriptFormatRequest;
 use Domain\Scripts\Language\ScriptFormatter;
 use Illuminate\Http\RedirectResponse;
 
@@ -19,7 +19,7 @@ final readonly class FormatScriptController
     /**
      * The typed text formatted, sent back once with the page.
      */
-    public function __invoke(ScriptRequest $request): RedirectResponse
+    public function __invoke(ScriptFormatRequest $request): RedirectResponse
     {
         $text = $request->string('text')->toString();
 

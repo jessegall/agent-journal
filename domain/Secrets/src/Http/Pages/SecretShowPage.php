@@ -7,9 +7,11 @@ namespace Domain\Secrets\Http\Pages;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Secrets\Http\Layouts\SecretsPageLayout;
 use Domain\Secrets\Http\Requests\SecretRequest;
+use Domain\Secrets\Http\Requests\SecretShowRequest;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -20,6 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/secrets/{secret}', 'secrets.show')]
+#[PageRequest(SecretShowRequest::class)]
 final class SecretShowPage extends SecretsPageLayout
 {
     use HasRecordReader;

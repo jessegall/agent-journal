@@ -9,6 +9,7 @@ use App\Engine\Options\None;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
+use Domain\Scripts\Http\Requests\ScriptNewRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -21,7 +22,7 @@ final readonly class NewScriptController
     /**
      * Creates the script and opens it.
      */
-    public function __invoke(): RedirectResponse
+    public function __invoke(ScriptNewRequest $request): RedirectResponse
     {
         $data = CreateScriptData::new(__('scripts.new_script.untitled'), source: '');
 

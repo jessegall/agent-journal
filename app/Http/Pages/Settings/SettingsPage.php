@@ -16,6 +16,8 @@ use App\Http\Data\SetupsData;
 use App\Http\Data\VersionData;
 use App\Http\Dialogs\UpdateLogDialog;
 use App\Http\Layouts\Settings\SettingGroupPageLayout;
+use App\Http\Requests\SettingsPageRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Inertia\LiveProp;
 use Override;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Dialog(UpdateLogDialog::class)]
 #[Route('/settings', 'settings', ['auth'])]
+#[PageRequest(SettingsPageRequest::class)]
 final class SettingsPage extends SettingGroupPageLayout
 {
     /**

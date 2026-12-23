@@ -6,7 +6,6 @@ namespace Domain\Scripts\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
-use App\Http\Requests\RecordRequest;
 use Domain\Scripts\Models\Script;
 use Domain\Scripts\Models\ScriptTestRun;
 use Illuminate\Container\Attributes\Scoped;
@@ -16,7 +15,7 @@ use Override;
  * The request for a test run of a script: the one it names, or else the newest.
  */
 #[Scoped]
-final class ScriptTestRunRequest extends RecordRequest
+final class ScriptTestRunRequest extends ScriptRequest
 {
     use ParsesOptionalInput;
 

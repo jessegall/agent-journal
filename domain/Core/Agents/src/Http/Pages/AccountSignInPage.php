@@ -8,8 +8,10 @@ use App\Engine\Drivers\Accounts\Events\AccountLoginEvent;
 use App\Engine\Drivers\Accounts\Resources\AccountLoginResource;
 use App\Http\Attributes\DataResolver;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
+use Domain\Core\Agents\Http\Requests\AccountSignInRequest;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Inertia\LiveProp;
 use Override;
@@ -25,6 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/accounts/sign-in', 'accounts.sign_in')]
+#[PageRequest(AccountSignInRequest::class)]
 final class AccountSignInPage extends PageObject implements Screen
 {
     /**

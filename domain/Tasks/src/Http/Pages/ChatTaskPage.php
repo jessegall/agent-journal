@@ -8,12 +8,14 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\ReaderSectionData;
 use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\SharedTab;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatRecordPanelPageLayout;
 use Domain\Tasks\Data\TimelineData;
 use Domain\Tasks\Events\TaskEvent;
+use Domain\Tasks\Http\Requests\ChatTaskShowRequest;
 use Domain\Tasks\Http\Resolvers\TaskMessagesResolver;
 use Domain\Tasks\Http\Resolvers\TaskTimelineResolver;
 use Inertia\LiveProp;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/panel/ChatTaskPanel')]
 #[ChildAddress('tasks/{record}', 'chats.tasks.show')]
+#[PageRequest(ChatTaskShowRequest::class)]
 final class ChatTaskPage extends ChatRecordPanelPageLayout
 {
     /**

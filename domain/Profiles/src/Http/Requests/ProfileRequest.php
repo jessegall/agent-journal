@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one profile.
  */
 #[Scoped]
-final class ProfileRequest extends RecordRequest
+class ProfileRequest extends RecordRequest
 {
     /**
      * The profile the address names; not found when it does not exist.

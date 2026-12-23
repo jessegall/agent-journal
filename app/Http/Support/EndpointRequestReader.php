@@ -8,6 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Http\Controllers\OpenChildCardController;
 use App\Http\Controllers\RenderPageController;
 use App\Http\Screens\Attributes\PageRequest;
 use Illuminate\Foundation\Http\FormRequest;
@@ -29,7 +30,7 @@ final readonly class EndpointRequestReader
     public function requestOf(Route $route): Option
     {
         foreach (RouteClass::of($route) as $entry) {
-            if (array_key_exists(RenderPageController::PAGE, $route->defaults)) {
+            if ($this->opensScreen($route)) {
                 return $this->reflectors->make($entry)->findAttribute(PageRequest::class)
                     ->map(static fn (PageRequest $request): string => $request->class);
             }
@@ -38,6 +39,15 @@ final readonly class EndpointRequestReader
         }
 
         return None::create();
+    }
+
+    /**
+     * Whether the route opens the page or floating card named by its defaults.
+     */
+    private function opensScreen(Route $route): bool
+    {
+        return array_key_exists(RenderPageController::PAGE, $route->defaults)
+            || array_key_exists(OpenChildCardController::CARD, $route->defaults);
     }
 
     /**

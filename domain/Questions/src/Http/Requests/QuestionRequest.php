@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one question.
  */
 #[Scoped]
-final class QuestionRequest extends RecordRequest
+class QuestionRequest extends RecordRequest
 {
     /**
      * The question the address names; not found when it does not exist.

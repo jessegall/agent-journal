@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Engine\Options\Option;
-use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Requests\UpdateChatAgentRequest;
 use Domain\Chat\Support\AgentAccountReader;
 use Domain\Chat\Support\ChatAgentReader;
@@ -28,13 +27,13 @@ final readonly class UpdateChatAgentController
     /**
      * Saves the choices and goes back; not found for an account the chat's agent is not offered.
      */
-    public function __invoke(ChatRequest $chat, UpdateChatAgentRequest $choices): RedirectResponse
+    public function __invoke(UpdateChatAgentRequest $request): RedirectResponse
     {
-        $agent = $this->chatAgents->agentOf($chat->record())->getOrCall(static fn (): never => abort(404));
-        $offered = Option::fromValue($this->accounts->accountsFor($agent)->firstWhere('id', $choices->accountId()));
+        $agent = $this->chatAgents->agentOf($request->record())->getOrCall(static fn (): never => abort(404));
+        $offered = Option::fromValue($this->accounts->accountsFor($agent)->firstWhere('id', $request->accountId()));
         $account = $offered->getOrCall(static fn (): never => abort(404));
 
-        $this->agents->switchAccount($agent->id, $account->id, $choices->modelKey(), $choices->effortKey());
+        $this->agents->switchAccount($agent->id, $account->id, $request->modelKey(), $request->effortKey());
 
         return $this->redirect->back();
     }

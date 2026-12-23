@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one image.
  */
 #[Scoped]
-final class ToolkitImageRequest extends RecordRequest
+class ToolkitImageRequest extends RecordRequest
 {
     /**
      * The image the address names; not found when it does not exist.

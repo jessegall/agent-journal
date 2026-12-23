@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Http\Actions\Contracts\PageCommandDispatcher;
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
+use Domain\Integrations\Http\Requests\RenewConnectCodeRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\RedirectResponse;
 
@@ -22,7 +23,7 @@ final readonly class RenewConnectCodeController
     /**
      * Renews the code once the one it had ran out.
      */
-    public function __invoke(IntegrationAccount $target): RedirectResponse
+    public function __invoke(RenewConnectCodeRequest $request, IntegrationAccount $target): RedirectResponse
     {
         return $this->commands->dispatchAndGoBack(new RenewConnectCodeCommand($target->id));
     }

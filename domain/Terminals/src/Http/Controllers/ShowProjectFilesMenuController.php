@@ -7,6 +7,7 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Terminals\Dto\StartMenuTabFrame;
+use Domain\Terminals\Http\Requests\ShowProjectFilesMenuRequest;
 use Domain\Terminals\Http\Requests\StartMenuRequest;
 use Domain\Terminals\Menus\ProjectFilesMenu;
 use Domain\Terminals\Menus\StartMenuTabReader;
@@ -21,7 +22,7 @@ final readonly class ShowProjectFilesMenuController
     /**
      * The Files tab of the project the folder is linked to.
      */
-    public function __invoke(StartMenuRequest $request): MenuResponseData
+    public function __invoke(ShowProjectFilesMenuRequest $request): MenuResponseData
     {
         $project = $request->project();
         $frame = $this->frameOf($request, $project);

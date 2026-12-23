@@ -7,11 +7,13 @@ namespace Domain\Plugins\Http\Pages;
 use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\ProjectPluginPageData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
 use Domain\Plugins\Http\Pages\Concerns\HasPluginSteps;
+use Domain\Plugins\Http\Requests\PluginProjectShowRequest;
 use Domain\Plugins\Http\Requests\ProjectPluginRequest;
 use Domain\Plugins\Http\Support\ProjectPluginReader;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Policy(ProjectPlugin::class, Authorize::Read)]
 #[Route('/plugins/{plugin}/projects/{project}', 'plugins.projects.show')]
+#[PageRequest(PluginProjectShowRequest::class)]
 final class PluginProjectPage extends PluginsPageLayout
 {
     use HasPluginSteps;

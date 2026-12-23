@@ -9,11 +9,11 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Http\Dialogs\ServiceReviewDialog;
+use Domain\Integrations\Http\Requests\IntegrationRemoteSignInReturnRequest;
 use Domain\Integrations\RemoteMcp\RemoteSignIn;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 /**
  * Where the browser comes back from the sign-in page of a remote MCP server.
@@ -30,7 +30,7 @@ final readonly class FinishRemoteSignInController
     /**
      * Reads the tools with the sign-in and shows the review; says why when the sign-in did not work.
      */
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(IntegrationRemoteSignInReturnRequest $request): RedirectResponse
     {
         $id = (string) $request->session()->pull(StartRemoteSignInController::DRAFT);
         $list = route('integrations.index');

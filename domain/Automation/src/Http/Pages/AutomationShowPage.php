@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Automation\Contracts\AutomationHomePage;
 use Domain\Automation\Events\AutomationEvent;
@@ -30,6 +31,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 #[TypeScript]
 #[Policy(Automation::class, Authorize::Read)]
 #[Route('/automations/{automation}', 'automations.show')]
+#[PageRequest(AutomationShowRequest::class)]
 final class AutomationShowPage extends AutomationsPageLayout
 {
     #[Hidden, FromContainer(AutomationShowRequest::class)]

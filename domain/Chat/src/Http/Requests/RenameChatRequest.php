@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The new name of a chat.
  */
 #[Scoped]
-final class RenameChatRequest extends FormRequest
+final class RenameChatRequest extends ChatRequest
 {
     /**
      * The rules the name follows.

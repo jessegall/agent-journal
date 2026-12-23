@@ -44,7 +44,7 @@ final readonly class ChatEntriesDataResolver implements PageResolver
             return $this->reader->listOf($inbox, $this->pager->at($inbox, $cursor));
         }
 
-        foreach ($this->request->messageId() as $messageId) {
+        foreach ($this->request->openedMessageId() as $messageId) {
             $filters = MessageFilters::inInbox($inbox->id)->only([$messageId]);
 
             foreach ($this->inboxes->messageHeaders($filters) as $message) {

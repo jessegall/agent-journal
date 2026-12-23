@@ -7,7 +7,7 @@ namespace Domain\Secrets\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Secrets\Commands\CreateSecret\CreateSecretCommand;
-use Domain\Secrets\Http\Requests\SaveSecretRequest;
+use Domain\Secrets\Http\Requests\SecretStoreRequest;
 use Illuminate\Http\RedirectResponse;
 use Inertia\ResponseFactory;
 
@@ -30,7 +30,7 @@ final readonly class CreateSecretController
     /**
      * Saves the value under the name and gives the next page its token. Nothing of what was typed comes back.
      */
-    public function __invoke(SaveSecretRequest $request): RedirectResponse
+    public function __invoke(SecretStoreRequest $request): RedirectResponse
     {
         $secret = $this->commands->dispatch(new CreateSecretCommand($request->secret()));
 

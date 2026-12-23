@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one piece of instructions.
  */
 #[Scoped]
-final class InstructionRequest extends WrittenTextRequest
+class InstructionRequest extends WrittenTextRequest
 {
     /**
      * The piece the address names; not found when it does not exist.

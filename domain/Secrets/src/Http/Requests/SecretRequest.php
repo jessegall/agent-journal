@@ -15,7 +15,7 @@ use Override;
  * The request of a page about one secret of the viewer.
  */
 #[Scoped]
-final class SecretRequest extends RecordRequest
+class SecretRequest extends RecordRequest
 {
     /**
      * The secret the address names; not found when it does not exist or belongs to someone else.

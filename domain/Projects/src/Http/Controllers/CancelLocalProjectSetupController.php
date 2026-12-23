@@ -9,8 +9,8 @@ use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Projects\Commands\DeleteProject\DeleteProjectCommand;
 use Domain\Projects\Data\DeleteProjectData;
 use Domain\Projects\Data\SetupProjectData;
+use Domain\Projects\Http\Requests\SetupConnectLocalDestroyRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 /**
  * Withdraws the project the command way was connecting, so its command stops working, and goes back to the page.
@@ -25,7 +25,7 @@ final readonly class CancelLocalProjectSetupController
     /**
      * Deletes the project that still waits on its folder and forgets it.
      */
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(SetupConnectLocalDestroyRequest $request): RedirectResponse
     {
         $session = $request->session();
 

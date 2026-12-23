@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Responses;
 
 use App\Engine\Records\Exceptions\RecordMissing;
+use App\Http\Requests\NotFoundRequest;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
@@ -27,7 +28,15 @@ final readonly class NotFoundResponder
     /**
      * Shows that the address has no page.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(NotFoundRequest $request): Response
+    {
+        return $this->forMissingPage($request);
+    }
+
+    /**
+     * Shows the missing page for an unmatched address or a hidden record.
+     */
+    public function forMissingPage(Request $request): Response
     {
         return $this->render($request, __('core.responses.not_found_responder.page_text'));
     }

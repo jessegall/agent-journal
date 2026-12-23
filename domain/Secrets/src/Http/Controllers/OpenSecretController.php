@@ -9,8 +9,8 @@ use App\Engine\Secrets\Contracts\SecretStorage;
 use App\Engine\Shell\Contracts\SegmentOwnerReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Secrets\Http\Requests\SecretOpenRequest;
 use Domain\Secrets\Models\Secret;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
@@ -34,7 +34,7 @@ final readonly class OpenSecretController
     /**
      * The value as plain text; not found for an agent that was not given the token.
      */
-    public function __invoke(Request $request, string $secretId): Response
+    public function __invoke(SecretOpenRequest $request, string $secretId): Response
     {
         $segmentId = (string) $request->header(self::SEGMENT_HEADER);
         $agentId = $this->segments->ownerOf($segmentId, (string) $request->bearerToken());

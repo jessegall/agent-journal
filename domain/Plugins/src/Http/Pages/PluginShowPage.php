@@ -8,11 +8,13 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\PluginRecordData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
 use Domain\Plugins\Http\Requests\PluginRequest;
+use Domain\Plugins\Http\Requests\PluginShowRequest;
 use Domain\Plugins\Http\Support\PluginRecordReader;
 use Domain\Plugins\Models\Plugin;
 use Inertia\LiveProp;
@@ -30,6 +32,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Policy(Plugin::class, Authorize::Read)]
 #[Route('/plugins/{plugin}', 'plugins.show')]
+#[PageRequest(PluginShowRequest::class)]
 final class PluginShowPage extends PluginsPageLayout
 {
     #[Hidden, FromContainer(PluginRequest::class)]
@@ -44,7 +47,7 @@ final class PluginShowPage extends PluginsPageLayout
     #[Computed]
     public LiveProp|PluginRecordData $plugin {
         get => DataResolver::liveReadOf(
-            fn (): PluginRecordData => $this->records->read($this->request->record()),
+            fn (): PluginRecordData => $this->records->read($this->request->plugin()),
             [PluginEvent::class],
         );
     }
@@ -72,7 +75,7 @@ final class PluginShowPage extends PluginsPageLayout
     #[Override]
     public function title(): string
     {
-        return $this->request->record()->displayName();
+        return $this->request->plugin()->displayName();
     }
 
     /**

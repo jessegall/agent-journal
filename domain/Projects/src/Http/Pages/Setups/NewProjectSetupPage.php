@@ -11,9 +11,11 @@ use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\NewProjectFormData;
 use Domain\Projects\Data\RemoteBranchesData;
+use Domain\Projects\Http\Requests\SetupConnectNewRequest;
 use Domain\Projects\Http\Resolvers\RemoteBranchesResolver;
 use Inertia\OptionalProp;
 use Override;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/new', 'setup.connect.new', [RecordSetupStep::class])]
+#[PageRequest(SetupConnectNewRequest::class)]
 final class NewProjectSetupPage extends SetupStepPageLayout
 {
     /**

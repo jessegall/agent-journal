@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
+use App\Http\Requests\SettingResetRequest;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
@@ -22,7 +23,7 @@ final readonly class ResetSettingController
     /**
      * Sets the setting back to its default and goes back to the page.
      */
-    public function __invoke(string $setting): RedirectResponse
+    public function __invoke(SettingResetRequest $request, string $setting): RedirectResponse
     {
         $this->commands->dispatch(new ResetSettingCommand($setting));
 

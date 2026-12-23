@@ -6,7 +6,7 @@ namespace Domain\Projects\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\CreateProjectLink\CreateProjectLinkCommand;
-use Domain\Projects\Http\Requests\ProjectRequest;
+use Domain\Projects\Http\Requests\ProjectLinkRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 use Inertia\ResponseFactory;
@@ -30,7 +30,7 @@ final readonly class CreateProjectLinkController
     /**
      * Gives the project a link waiting on a new code and goes back to its page, which shows the line.
      */
-    public function __invoke(ProjectRequest $request): RedirectResponse
+    public function __invoke(ProjectLinkRequest $request): RedirectResponse
     {
         $project = $this->commands->dispatch(new CreateProjectLinkCommand($request->recordId()));
 

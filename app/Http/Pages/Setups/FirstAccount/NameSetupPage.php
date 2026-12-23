@@ -11,6 +11,8 @@ use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Requests\SetupNameRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -23,6 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/name', 'setup.name', ['guest', FirstAccountGuard::class])]
+#[PageRequest(SetupNameRequest::class)]
 final class NameSetupPage extends SetupStepPageLayout
 {
     #[Computed]

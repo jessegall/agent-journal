@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests\Setup;
 
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Override;
 
 /**
  * The email the first account's setup is given, which the user signs in with.
  */
 #[Scoped]
-final class SaveSetupEmailRequest extends FormRequest
+final class SaveSetupEmailRequest extends SetupStepRequest
 {
     /**
      * The rules the email follows.

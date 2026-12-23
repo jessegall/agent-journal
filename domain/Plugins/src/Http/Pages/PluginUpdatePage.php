@@ -8,11 +8,13 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\PluginUpdateData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
 use Domain\Plugins\Http\Pages\Concerns\HasPluginSteps;
+use Domain\Plugins\Http\Requests\PluginProjectUpdateRequest;
 use Domain\Plugins\Http\Requests\ProjectPluginRequest;
 use Domain\Plugins\Http\Support\PluginUpdateReader;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -29,6 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Policy(ProjectPlugin::class, Authorize::Read)]
 #[Route('/plugins/{plugin}/projects/{project}/update/{release}', 'plugins.projects.update')]
+#[PageRequest(PluginProjectUpdateRequest::class)]
 final class PluginUpdatePage extends PluginsPageLayout
 {
     use HasPluginSteps;

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Controllers;
 
 use App\Engine\Updates\Contracts\UpdateFolder;
+use Domain\Projects\Http\Requests\ProjectLinkScriptRequest;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ConnectionFolderResolver;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -49,7 +49,7 @@ final readonly class ShowProjectLinkScriptController
      * Answers the script that reports its folder to the link route and keeps what the journal answers, and that opens
      * the journal in the folder afterwards when the address says so.
      */
-    public function __invoke(Request $request, string $code): Response
+    public function __invoke(ProjectLinkScriptRequest $request, string $code): Response
     {
         Project::query()->waitingOnLinkCode($code)->option()->getOrThrow(new NotFoundHttpException());
 

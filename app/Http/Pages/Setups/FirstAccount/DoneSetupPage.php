@@ -12,6 +12,8 @@ use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Requests\SetupDoneRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Models\User;
 use Override;
@@ -27,6 +29,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/done', 'setup.done', ['auth', RecordSetupStep::class])]
+#[PageRequest(SetupDoneRequest::class)]
 final class DoneSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]

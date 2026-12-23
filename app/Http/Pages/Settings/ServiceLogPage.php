@@ -11,8 +11,10 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\ServiceLogData;
 use App\Http\Layouts\Settings\ServicesPageLayout;
 use App\Http\Requests\ServiceLogRequest;
+use App\Http\Requests\SettingServiceLogRequest;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Override;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildAddress('{container}', 'settings.services.log')]
 #[PanelComponent('pages/settings/partials/ServiceLogPanel')]
 #[ChildScreen('log', 'settings.services.log', 'core.pages.settings.services.log_label', Icon::Terminal, 10)]
+#[PageRequest(SettingServiceLogRequest::class)]
 final class ServiceLogPage extends ServicesPageLayout
 {
     #[Hidden, FromContainer(ServiceLogRequest::class)]

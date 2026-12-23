@@ -7,8 +7,8 @@ namespace Domain\Terminals\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Commands\RenewTerminalChatConnection\RenewTerminalChatConnectionCommand;
+use Domain\Terminals\Http\Requests\TerminalSignRequest;
 use Domain\Terminals\Models\TerminalChat;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
@@ -21,7 +21,7 @@ final readonly class SignTerminalChatController
     /**
      * No content once the chat of the run is kept connected; a run of no terminal chat changes nothing.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(TerminalSignRequest $request): Response
     {
         $run = ActAsDriverRun::runOf($request);
 

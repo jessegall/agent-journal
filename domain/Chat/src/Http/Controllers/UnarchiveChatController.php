@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Controllers;
 
 use App\Http\Responses\Contracts\PageActionResponder;
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Requests\ChatUnarchiveRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 
@@ -22,7 +22,7 @@ final readonly class UnarchiveChatController
     /**
      * Takes the chat out of the archive and goes back with a notice.
      */
-    public function __invoke(ChatRequest $request): RedirectResponse
+    public function __invoke(ChatUnarchiveRequest $request): RedirectResponse
     {
         $this->inboxes->unarchive($request->recordId());
 

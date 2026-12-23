@@ -10,6 +10,7 @@ use App\Http\Actions\Contracts\PageCommandDispatcher;
 use App\Http\Actions\PageCommandInput;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
+use Domain\Notifications\Http\Requests\UpdateNotificationRequest;
 use Domain\Notifications\Models\Notification;
 use Illuminate\Http\RedirectResponse;
 
@@ -24,7 +25,7 @@ final readonly class UpdateNotificationController
     /**
      * Changes the notification by the values of the form.
      */
-    public function __invoke(PageCommandInput $input, Notification $target): RedirectResponse
+    public function __invoke(UpdateNotificationRequest $request, PageCommandInput $input, Notification $target): RedirectResponse
     {
         $data = $input->dataOf(UpdateNotificationData::class);
 

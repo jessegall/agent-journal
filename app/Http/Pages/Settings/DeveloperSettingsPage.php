@@ -7,6 +7,8 @@ namespace App\Http\Pages\Settings;
 use App\Engine\Settings\AppEnvironment;
 use App\Engine\Settings\Enums\SettingGroup;
 use App\Http\Layouts\Settings\SettingGroupPageLayout;
+use App\Http\Requests\SettingDeveloperRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -20,6 +22,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 #[TypeScript]
 #[Route('/settings/developer', 'settings.developer', ['auth'])]
+#[PageRequest(SettingDeveloperRequest::class)]
 final class DeveloperSettingsPage extends SettingGroupPageLayout
 {
     #[Hidden, FromContainer(AppEnvironment::class)]

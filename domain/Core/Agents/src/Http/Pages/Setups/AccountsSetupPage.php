@@ -14,9 +14,11 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Core\Agents\Data\AddAccountDialogData;
 use Domain\Core\Agents\Data\ConnectedAccountData;
+use Domain\Core\Agents\Http\Requests\SetupAccountsRequest;
 use Domain\Core\Agents\Http\Resolvers\AccountLoginsResolver;
 use Domain\Core\Agents\Http\Resolvers\AddAccountDialogDataResolver;
 use Domain\Core\Agents\Http\Resolvers\ConnectedAccountsResolver;
@@ -34,6 +36,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/accounts', 'setup.accounts', [RecordSetupStep::class])]
+#[PageRequest(SetupAccountsRequest::class)]
 final class AccountsSetupPage extends SetupStepPageLayout
 {
     #[Computed]

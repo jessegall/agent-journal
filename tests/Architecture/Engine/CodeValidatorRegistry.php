@@ -313,6 +313,7 @@ use Tests\Architecture\Validators\Pages\BroadPageChangeValidator;
 use Tests\Architecture\Validators\Pages\ChildPageRouteValidator;
 use Tests\Architecture\Validators\Pages\ChildPageScan;
 use Tests\Architecture\Validators\Pages\EagerPageValueScan;
+use Tests\Architecture\Validators\Pages\EndpointRequestValidator;
 use Tests\Architecture\Validators\Pages\FormattedDateArgumentScan;
 use Tests\Architecture\Validators\Pages\HttpRequestScan;
 use Tests\Architecture\Validators\Pages\InertiaHeaderScan;
@@ -564,6 +565,7 @@ final class CodeValidatorRegistry
         OptionalInputReadScan::class,
         PageRequestReadValidator::class,
         ScopedRequestValidator::class,
+        EndpointRequestValidator::class,
         OptionalInterfaceScan::class,
         PageChangeListenerValidator::class,
         BroadPageChangeValidator::class,

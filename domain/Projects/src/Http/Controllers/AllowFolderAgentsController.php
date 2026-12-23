@@ -7,7 +7,7 @@ namespace Domain\Projects\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\AllowFolderAgents\AllowFolderAgentsCommand;
 use Domain\Projects\Exceptions\ProjectRefused;
-use Domain\Projects\Http\Requests\LinkedFolderRequest;
+use Domain\Projects\Http\Requests\ProjectLinkAgentStoreRequest;
 use Illuminate\Http\Response;
 
 /**
@@ -20,7 +20,7 @@ final readonly class AllowFolderAgentsController
     /**
      * The key with which the machine fetches the work of agents.
      */
-    public function __invoke(LinkedFolderRequest $request): Response
+    public function __invoke(ProjectLinkAgentStoreRequest $request): Response
     {
         $project = $request->project();
 

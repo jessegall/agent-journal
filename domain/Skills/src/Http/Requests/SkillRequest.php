@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one skill.
  */
 #[Scoped]
-final class SkillRequest extends WrittenTextRequest
+class SkillRequest extends WrittenTextRequest
 {
     /**
      * The skill the address names; not found when it does not exist.

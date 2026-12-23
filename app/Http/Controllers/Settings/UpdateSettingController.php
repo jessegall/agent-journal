@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Settings;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use App\Http\Requests\SettingRequest;
+use App\Http\Requests\UpdateSettingRequest;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 
@@ -23,7 +23,7 @@ final readonly class UpdateSettingController
     /**
      * Gives the setting its new value and goes back to the page; a value of the wrong type comes back under the field.
      */
-    public function __invoke(SettingRequest $request): RedirectResponse
+    public function __invoke(UpdateSettingRequest $request): RedirectResponse
     {
         $this->commands->dispatch(new UpdateSettingCommand($request->key(), $request->value()));
 

@@ -7,10 +7,12 @@ namespace Domain\Profiles\Http\Pages;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Profiles\Data\NewProfileData;
 use Domain\Profiles\Events\ProfileEvent;
 use Domain\Profiles\Http\Layouts\ProfilesPageLayout;
+use Domain\Profiles\Http\Requests\ProfileNewRequest;
 use Domain\Profiles\Http\Support\ProfilePageReader;
 use Domain\Toolkits\Events\ToolkitImageEvent;
 use Inertia\LiveProp;
@@ -25,6 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/profiles/new', 'profiles.new')]
+#[PageRequest(ProfileNewRequest::class)]
 final class ProfileNewPage extends ProfilesPageLayout
 {
     #[Hidden, FromContainer(ProfilePageReader::class)]

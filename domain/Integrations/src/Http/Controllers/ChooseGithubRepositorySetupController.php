@@ -8,8 +8,7 @@ use App\Http\Data\DialogReferenceData;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\SetupGithubData;
 use Domain\Integrations\Http\Dialogs\GithubRepositoryPreviewDialog;
-use Domain\Integrations\Http\Requests\IntegrationRequest;
-use Domain\Integrations\Http\Requests\SetupRepositoryRequest;
+use Domain\Integrations\Http\Requests\SetupConnectGithubAccountRepositoryChooseRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -22,9 +21,9 @@ final readonly class ChooseGithubRepositorySetupController
     /**
      * Keeps the account for the next steps and opens the preview of the repository.
      */
-    public function __invoke(IntegrationRequest $request, SetupRepositoryRequest $chosen): RedirectResponse
+    public function __invoke(SetupConnectGithubAccountRepositoryChooseRequest $request): RedirectResponse
     {
-        $account = $request->record();
+        $account = $request->account();
 
         $account->assertConnected();
 
@@ -32,6 +31,6 @@ final readonly class ChooseGithubRepositorySetupController
 
         $dialog = DialogReferenceData::to(GithubRepositoryPreviewDialog::class);
 
-        return $this->responder->backWithDialog($dialog, ['repository' => $chosen->repository()]);
+        return $this->responder->backWithDialog($dialog, ['repository' => $request->repository()]);
     }
 }

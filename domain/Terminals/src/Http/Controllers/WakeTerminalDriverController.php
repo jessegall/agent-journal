@@ -11,6 +11,8 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Http\Requests\TerminalWakeRequest;
+use Domain\Terminals\Http\Requests\WakeTerminalDriverOnceRequest;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
@@ -52,7 +54,7 @@ final readonly class WakeTerminalDriverController
     /**
      * Waits for a wake line, a new turn or pending process work.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(TerminalWakeRequest $request): Response
     {
         $run = ActAsDriverRun::runOf($request);
 
@@ -98,7 +100,7 @@ final readonly class WakeTerminalDriverController
      *
      * @deprecated New terminal bundles use the long poll.
      */
-    public function once(Request $request): Response
+    public function once(WakeTerminalDriverOnceRequest $request): Response
     {
         $run = ActAsDriverRun::runOf($request);
 

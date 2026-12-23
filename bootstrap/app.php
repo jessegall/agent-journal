@@ -82,7 +82,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $missing = $notFound->getPrevious();
 
             if ($notFound instanceof RecordHidden && ! $request->expectsJson()) {
-                return app(NotFoundResponder::class)($request);
+                return app(NotFoundResponder::class)->forMissingPage($request);
             }
 
             $isOtherFailure = ! $missing instanceof ModelNotFoundException || $request->expectsJson();

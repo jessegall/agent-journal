@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Texts;
 
 use App\Engine\Texts\TextFileDisk;
 use App\Engine\Utils\ShownFileHeaderBuilder;
-use App\Http\Requests\TextFileRequest;
+use App\Http\Requests\TextFileShowRequest;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -20,7 +20,7 @@ final readonly class ShowTextFileController
     /**
      * The file; not found when the text does not have it.
      */
-    public function __invoke(TextFileRequest $request): StreamedResponse
+    public function __invoke(TextFileShowRequest $request): StreamedResponse
     {
         $path = $this->files->pathOf($request->text(), $request->folder(), $request->name());
         $disk = $this->files->disk();

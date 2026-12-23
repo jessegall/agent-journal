@@ -11,6 +11,8 @@ use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Requests\SetupEmailRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -23,6 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/email', 'setup.email', ['guest', FirstAccountGuard::class])]
+#[PageRequest(SetupEmailRequest::class)]
 final class EmailSetupPage extends SetupStepPageLayout
 {
     #[Computed]

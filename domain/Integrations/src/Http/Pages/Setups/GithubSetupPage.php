@@ -10,7 +10,9 @@ use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupOptionData;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use Domain\Integrations\Http\Requests\SetupConnectGithubRequest;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
@@ -22,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/github', 'setup.connect.github', [RecordSetupStep::class])]
+#[PageRequest(SetupConnectGithubRequest::class)]
 final class GithubSetupPage extends SetupStepPageLayout
 {
     /**

@@ -7,22 +7,23 @@ namespace Domain\Scripts\Http\Requests;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
+use Override;
 
 /**
  * The first message of a chat about a script.
  */
 #[Scoped]
 #[RequiresOptionalDomain(ChatDomain::class)]
-final class StartScriptChatRequest extends FormRequest
+final class StartScriptChatRequest extends ScriptRequest
 {
     /**
      * The rules the message follows.
      *
      * @return array<string, list<string>>
      */
+    #[Override]
     public function rules(): array
     {
         return [

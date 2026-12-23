@@ -48,16 +48,24 @@ Route::post('/integrations/publications/credentials', ShowPushCredentialsControl
     ->name('integrations.publications.credentials');
 
 // Git in an agent's container reaches GitHub here with the token of its run; the journal adds the login itself.
-Route::match(['GET', 'POST'], '/git/github/{owner}/{repository}/{operation}', RelayGitController::class)
-    ->where([
-        'owner' => '[A-Za-z0-9_-]+',
-        'repository' => '[A-Za-z0-9._-]+',
-        'operation' => 'info/refs|git-upload-pack|git-receive-pack',
-    ])
+Route::middleware([ActAsGitCaller::class, 'throttle:120,1'])
     ->withoutMiddleware(['auth', PreventRequestForgery::class])
-    ->middleware([ActAsGitCaller::class, 'throttle:120,1'])
-    ->defaults(SensitiveRoute::DEFAULT, true)
-    ->name('integrations.git.relay');
+    ->group(static function (): void {
+        $parts = [
+            'owner' => '[A-Za-z0-9_-]+',
+            'repository' => '[A-Za-z0-9._-]+',
+            'operation' => 'info/refs|git-upload-pack|git-receive-pack',
+        ];
+
+        Route::get('/git/github/{owner}/{repository}/{operation}', [RelayGitController::class, 'discover'])
+            ->where($parts)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('integrations.git.relay');
+        Route::post('/git/github/{owner}/{repository}/{operation}', [RelayGitController::class, 'transfer'])
+            ->where($parts)
+            ->defaults(SensitiveRoute::DEFAULT, true)
+            ->name('integrations.git.transfer');
+    });
 
 Route::post('/integrations/github/connect', UpdateIntegrationAccountController::class)
     ->withoutMiddleware(['auth', PreventRequestForgery::class])

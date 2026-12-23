@@ -9,7 +9,7 @@ use App\Engine\Sessions\CallerResolver;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Http\Middleware\ActAsDriverRun;
-use Illuminate\Http\Request;
+use App\Http\Requests\ShellLineStoreRequest;
 use Illuminate\Http\Response;
 
 /**
@@ -24,7 +24,7 @@ final readonly class ShellLineController
      * The line to run for the command, for the agent or the subagent of the run that runs it; the command as it is when
      * nobody can say whose it is.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(ShellLineStoreRequest $request): Response
     {
         $run = ActAsDriverRun::runOf($request);
         $command = $request->json()->getString('command');

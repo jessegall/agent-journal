@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Http\AppContext\Resolvers\NavigationDataResolver;
+use App\Http\Requests\HomeShowRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -18,7 +19,7 @@ final readonly class HomeController
     /**
      * Sends the visitor to the first page in the side navigation.
      */
-    public function __invoke(): RedirectResponse
+    public function __invoke(HomeShowRequest $request): RedirectResponse
     {
         $items = $this->navigation->resolve()->items;
 

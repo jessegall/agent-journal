@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Toolkits\Data\ImagePageData;
 use Domain\Toolkits\Events\ToolkitBuildEvent;
@@ -15,6 +16,7 @@ use Domain\Toolkits\Events\ToolkitEntryEvent;
 use Domain\Toolkits\Events\ToolkitImageEvent;
 use Domain\Toolkits\Http\Layouts\ImagesPageLayout;
 use Domain\Toolkits\Http\Requests\ToolkitImageRequest;
+use Domain\Toolkits\Http\Requests\ToolkitImageShowRequest;
 use Domain\Toolkits\Http\Support\ImagePageReader;
 use Inertia\LiveProp;
 use Override;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/images/{image}', 'toolkits.images.show')]
+#[PageRequest(ToolkitImageShowRequest::class)]
 final class ImageShowPage extends ImagesPageLayout
 {
     #[Hidden, FromContainer(ToolkitImageRequest::class)]

@@ -9,9 +9,11 @@ use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubCommandData;
 use Domain\Integrations\Events\IntegrationAccountEvent;
+use Domain\Integrations\Http\Requests\SetupConnectGithubCommandRequest;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
 use Override;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/github/command', 'setup.connect.github.command')]
+#[PageRequest(SetupConnectGithubCommandRequest::class)]
 final class GithubCommandSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]

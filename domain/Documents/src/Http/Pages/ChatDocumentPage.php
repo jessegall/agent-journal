@@ -6,9 +6,11 @@ namespace Domain\Documents\Http\Pages;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\SharedTab;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatRecordPanelPageLayout;
+use Domain\Documents\Http\Requests\ChatDocumentShowRequest;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -18,4 +20,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[SharedTab(ChatDocumentsPage::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildAddress('documents/{record}', 'chats.documents.show')]
+#[PageRequest(ChatDocumentShowRequest::class)]
 final class ChatDocumentPage extends ChatRecordPanelPageLayout {}

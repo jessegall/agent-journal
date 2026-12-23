@@ -9,9 +9,11 @@ use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\RepositoryPickerData;
+use Domain\Integrations\Http\Requests\SetupConnectGithubRepositoriesRequest;
 use Domain\Integrations\Http\Resolvers\GithubRepositoriesResolver;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\OptionalProp;
@@ -29,6 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/github/repositories', 'setup.connect.github.repositories')]
+#[PageRequest(SetupConnectGithubRepositoriesRequest::class)]
 final class GithubRepositoriesSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]

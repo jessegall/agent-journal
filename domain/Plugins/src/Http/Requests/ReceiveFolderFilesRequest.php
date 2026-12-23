@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plugins\Http\Requests;
 
 use App\Engine\Shell\Contracts\ShellSegmentReader;
-use App\Http\Requests\RecordRequest;
 use Domain\Plugins\Exceptions\FolderFilesRefused;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginCheckRun;
@@ -17,7 +16,7 @@ use Override;
  * them and that process's own key.
  */
 #[Scoped]
-final class ReceiveFolderFilesRequest extends RecordRequest
+final class ReceiveFolderFilesRequest extends PluginRequest
 {
     /**
      * The run of the plugin the address names; not found when the plugin has no such run.

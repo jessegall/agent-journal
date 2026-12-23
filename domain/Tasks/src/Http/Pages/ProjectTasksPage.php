@@ -9,9 +9,11 @@ use App\Engine\Options\Some;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\Scoped;
 use App\Http\Scopes\RouteValue;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Tasks\Http\Layouts\TasksPageLayout;
+use Domain\Tasks\Http\Requests\TaskProjectRequest;
 use Domain\Tasks\Models\Task;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -24,6 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Route('/tasks/projects/{project}', 'tasks.project')]
 #[Scoped(Task::class, 'ofProject', new RouteValue('project'))]
+#[PageRequest(TaskProjectRequest::class)]
 final class ProjectTasksPage extends TasksPageLayout
 {
     #[Hidden, FromContainer(ProjectsApi::class)]

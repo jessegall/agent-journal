@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use Domain\Projects\Http\Requests\LinkedFolderRequest;
+use Domain\Projects\Http\Requests\ProjectTransferDownloadRequest;
 use Domain\Projects\Support\TransferApplier;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
@@ -21,7 +21,7 @@ final readonly class ShowProjectTransferFilesController
     /**
      * The archive of the chosen files.
      */
-    public function __invoke(LinkedFolderRequest $request, string $transfer): Response
+    public function __invoke(ProjectTransferDownloadRequest $request, string $transfer): Response
     {
         $project = $request->project();
 

@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one rule.
  */
 #[Scoped]
-final class RuleRequest extends RecordRequest
+class RuleRequest extends RecordRequest
 {
     /**
      * The rule the address names; not found when it does not exist.

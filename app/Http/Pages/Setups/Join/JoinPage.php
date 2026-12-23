@@ -9,6 +9,8 @@ use App\Engine\Options\Some;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\JoinGuard;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Requests\JoinPageRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Support\JoinLink;
 use App\Models\User;
@@ -26,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/join/{user}', 'join', ['guest', 'signed:relative', JoinGuard::class])]
+#[PageRequest(JoinPageRequest::class)]
 final class JoinPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(Request::class)]

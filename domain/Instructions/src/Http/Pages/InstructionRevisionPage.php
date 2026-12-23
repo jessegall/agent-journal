@@ -8,9 +8,11 @@ use App\Http\Layouts\Concerns\HasTextVersion;
 use App\Http\Layouts\Concerns\HasTextVersions;
 use App\Http\Layouts\EditorPageLayout;
 use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\SharedTab;
 use Domain\Instructions\Http\Layouts\InstructionPanelPageLayout;
+use Domain\Instructions\Http\Requests\InstructionRevisionRequest;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,6 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[SharedTab(InstructionHistoryPage::class)]
 #[ChildAddress('revisions/{revision}', 'instructions.revision')]
 #[PanelComponent('components/editor/VersionList', EditorPageLayout::class)]
+#[PageRequest(InstructionRevisionRequest::class)]
 final class InstructionRevisionPage extends InstructionPanelPageLayout
 {
     use HasTextVersion;

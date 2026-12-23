@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Http\TerminalMenus\Data\MenuResponseData;
-use Domain\Terminals\Http\Requests\StartMenuRequest;
+use Domain\Terminals\Http\Requests\ShowConnectionMenuRequest;
 use Domain\Terminals\Menus\ConnectionMenuReader;
 
 /**
@@ -18,7 +18,7 @@ final readonly class ShowConnectionMenuController
     /**
      * The connection tab of the project the folder is linked to.
      */
-    public function __invoke(StartMenuRequest $request): MenuResponseData
+    public function __invoke(ShowConnectionMenuRequest $request): MenuResponseData
     {
         $project = $request->project();
 

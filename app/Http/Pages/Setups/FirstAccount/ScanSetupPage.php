@@ -11,6 +11,8 @@ use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Middleware\TwoStepSetupGuard;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Requests\SetupScanRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Models\User;
 use Laravel\Fortify\Fortify;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/scan', 'setup.scan', ['auth', TwoStepSetupGuard::class, RecordSetupStep::class])]
+#[PageRequest(SetupScanRequest::class)]
 final class ScanSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(CurrentActor::class)]

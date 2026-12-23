@@ -9,11 +9,13 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Domain\Scripts\Http\Requests\ScriptChatShowRequest;
 use Domain\Scripts\Http\Resolvers\ScriptChatIdResolver;
 use Inertia\AlwaysProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -26,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[ChildAddress('chat/{inbox}', 'scripts.chat.show')]
 #[PanelComponent('exports/ChatConversation', ChatPageLayout::class)]
 #[ChildScreen('chat', 'scripts.chat', 'scripts.pages.chat.label', Icon::Speech, 30)]
+#[PageRequest(ScriptChatShowRequest::class)]
 final class ScriptChatPage extends ScriptPanelPageLayout
 {
     use HasConversation;

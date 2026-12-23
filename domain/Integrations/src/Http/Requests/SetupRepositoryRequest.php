@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Http\Requests\Setup\SetupStepRequest;
+use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The repository the setup's picker chose, as owner/name.
  */
 #[Scoped]
-class SetupRepositoryRequest extends FormRequest
+class SetupRepositoryRequest extends SetupStepRequest
 {
     /**
      * The repository is owner/name.
@@ -29,5 +30,13 @@ class SetupRepositoryRequest extends FormRequest
     public function repository(): string
     {
         return (string) $this->validated('repository');
+    }
+
+    /**
+     * The integration account that offered the repository.
+     */
+    public function account(): IntegrationAccount
+    {
+        return IntegrationAccount::query()->findOrFail((string) $this->route('integration'));
     }
 }

@@ -9,13 +9,12 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A change of a message by the one who wrote it; anyone else is refused.
  */
 #[Scoped]
-final class OwnMessageRequest extends FormRequest
+class OwnMessageRequest extends ChatRequest
 {
     /**
      * Whether the viewer wrote the message.

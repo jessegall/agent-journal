@@ -10,9 +10,11 @@ use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Http\Layouts\IntegrationsPageLayout;
+use Domain\Integrations\Http\Requests\IntegrationListRequest;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Resolvers\IntegrationListResolver;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Policy(IntegrationAccount::class, Authorize::Read)]
 #[Route('/integrations/{integration}/lists/{tool}', 'integrations.list')]
+#[PageRequest(IntegrationListRequest::class)]
 final class IntegrationListPage extends IntegrationsPageLayout
 {
     use HasRecordReader;
@@ -47,7 +50,7 @@ final class IntegrationListPage extends IntegrationsPageLayout
     #[Override]
     protected function stepsAbove(): array
     {
-        $account = $this->request->record();
+        $account = $this->request->account();
 
         return [
             BreadcrumbData::to(__('integrations.title'), route('integrations.index')),

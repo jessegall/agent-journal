@@ -6,9 +6,11 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use Domain\Chat\Data\ChatEditedFileData;
 use Domain\Chat\Data\ChatFileEditDetailsData;
 use Domain\Chat\Http\Layouts\ChatSubagentTabPageLayout;
+use Domain\Chat\Http\Requests\ChatSubagentFilesRequest;
 use Domain\Chat\Http\Resolvers\SubagentFilesResolver;
 use Inertia\Inertia;
 use Inertia\LiveProp;
@@ -23,6 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  * The files tab of a subagent beside its chat.
  */
 #[ChildScreen('files', 'chats.subagents.files', 'chat.frontend.reader.subagent_reader.files', Icon::File, 40)]
+#[PageRequest(ChatSubagentFilesRequest::class)]
 final class ChatSubagentFilesPage extends ChatSubagentTabPageLayout
 {
     #[Hidden, FromContainer(SubagentFilesResolver::class)]

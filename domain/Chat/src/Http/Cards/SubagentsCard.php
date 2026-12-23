@@ -8,10 +8,12 @@ use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PanelListData;
 use App\Http\Screens\Attributes\ChildCard;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Http\Layouts\ChatCard;
+use Domain\Chat\Http\Requests\ChatSubagentsRequest;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentsBadgeResolver;
 use Domain\Chat\Support\SubagentReloadSignals;
@@ -30,6 +32,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PanelComponent('components/panel/ChatSubagentsPanel')]
 #[ChildCard('subagents', 'chats.subagents', 'chat.pages.subagents.label', Icon::Agents, 10)]
 #[EmptyNotice('chat.pages.subagents.empty_notice.title', 'chat.pages.subagents.empty_notice.text')]
+#[PageRequest(ChatSubagentsRequest::class)]
 final class SubagentsCard extends ChatCard
 {
     #[Hidden, FromContainer(ChatSubagentsDataResolver::class)]

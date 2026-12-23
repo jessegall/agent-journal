@@ -7,7 +7,7 @@ namespace Domain\Secrets\Http\Controllers;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Secrets\Commands\ReplaceSecret\ReplaceSecretCommand;
-use Domain\Secrets\Http\Requests\SaveSecretRequest;
+use Domain\Secrets\Http\Requests\SecretReplaceRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -20,7 +20,7 @@ final readonly class ReplaceSecretController
     /**
      * Replaces the value. Nothing of what was typed comes back.
      */
-    public function __invoke(SaveSecretRequest $request, string $secret): RedirectResponse
+    public function __invoke(SecretReplaceRequest $request, string $secret): RedirectResponse
     {
         $this->commands->dispatch(new ReplaceSecretCommand($secret, $request->value()));
 

@@ -82,6 +82,7 @@ use Tools\Refactoring\PHP\Tools\Domains\CommandMerger;
 use Tools\Refactoring\PHP\Tools\Domains\CommandReturnWriter;
 use Tools\Refactoring\PHP\Tools\Domains\DeleteActionWriter;
 use Tools\Refactoring\PHP\Tools\Domains\DriverClassWriter;
+use Tools\Refactoring\PHP\Tools\Domains\EndpointRequestWriter;
 use Tools\Refactoring\PHP\Tools\Domains\FactAttributeWriter;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerChildBinder;
 use Tools\Refactoring\PHP\Tools\Domains\HandlerCommandFirst;
@@ -277,6 +278,7 @@ final class RefactorToolRegistry
         'tool-data' => ToolDataWriter::class,
         'fact-attributes' => FactAttributeWriter::class,
         'reload-signals' => ReloadSignalWriter::class,
+        'endpoint-requests' => EndpointRequestWriter::class,
         'scoped-requests' => ScopedRequestWriter::class,
         'option-cast-attributes' => OptionCastAttributeRemover::class,
         'tool-commands' => ToolCommandWriter::class,

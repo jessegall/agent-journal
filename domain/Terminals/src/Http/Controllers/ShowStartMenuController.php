@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Http\TerminalMenus\Data\MenuResponseData;
-use Domain\Terminals\Http\Requests\StartMenuRequest;
+use Domain\Terminals\Http\Requests\TerminalMenuStartRequest;
 use Domain\Terminals\Menus\StartMenuReader;
 
 /**
@@ -18,7 +18,7 @@ final readonly class ShowStartMenuController
     /**
      * Answers the start screen of the folder's project, with the choices the request names where they are still offered.
      */
-    public function __invoke(StartMenuRequest $request): MenuResponseData
+    public function __invoke(TerminalMenuStartRequest $request): MenuResponseData
     {
         $project = $request->project();
         $options = $this->reader->optionsFor($project, $request->selection());

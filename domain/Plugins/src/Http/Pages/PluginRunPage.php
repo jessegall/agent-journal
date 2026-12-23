@@ -8,12 +8,14 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\PluginRunPageData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
 use Domain\Plugins\Http\Pages\Concerns\HasPluginSteps;
 use Domain\Plugins\Http\Requests\PluginCheckRunRequest;
+use Domain\Plugins\Http\Requests\PluginCheckShowRequest;
 use Domain\Plugins\Http\Support\PluginRunReader;
 use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Projects\Contracts\ProjectContract;
@@ -31,6 +33,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Policy(PluginCheckRun::class, Authorize::Read)]
 #[Route('/plugins/{plugin}/checks/{run}', 'plugins.checks.show')]
+#[PageRequest(PluginCheckShowRequest::class)]
 final class PluginRunPage extends PluginsPageLayout
 {
     use HasPluginSteps;

@@ -14,7 +14,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * A request about the work of agents in a folder on a machine, carrying the agents' key as the bearer value.
  */
 #[Scoped]
-final class FolderWorkRequest extends FormRequest
+class FolderWorkRequest extends FormRequest
 {
     /**
      * The hash of the key the machine sent; refused when agents work in no folder with it.

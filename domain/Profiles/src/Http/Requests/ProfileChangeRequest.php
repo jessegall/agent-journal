@@ -10,28 +10,30 @@ use Domain\Profiles\Data\UpdateProfileData;
 use Domain\Profiles\Http\Requests\Concerns\ValidatesProfileSettings;
 use Domain\Profiles\Support\ProfileGrantRegistry;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Override;
 
 /**
  * One change made in place on a profile's page: its name, its brief, what it runs on, what it may use or its checks.
  * A new driver without a model brings that driver's first model and its usual effort.
  */
 #[Scoped]
-final class ProfileChangeRequest extends FormRequest
+final class ProfileChangeRequest extends ProfileRequest
 {
     use ValidatesProfileSettings;
 
     /**
      * Only what is sent is checked; what is sent must be filled.
      *
-     * @param  AccountProviderRegistry  $providers
-     * @param  ToolIndex  $tools
-     * @param  ProfileGrantRegistry  $grants
      * @return array<string, mixed>
      */
-    public function rules(AccountProviderRegistry $providers, ToolIndex $tools, ProfileGrantRegistry $grants): array
+    #[Override]
+    public function rules(): array
     {
+        $providers = $this->makeApi(AccountProviderRegistry::class);
+        $tools = $this->makeApi(ToolIndex::class);
+        $grants = $this->makeApi(ProfileGrantRegistry::class);
+
         return [
             'name' => ['sometimes', 'required', 'string', 'max:120'],
             'brief' => ['sometimes', 'required', 'string'],

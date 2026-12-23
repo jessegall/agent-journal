@@ -9,9 +9,11 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\SelectsRecord;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Chat\Data\FilePreviewData;
 use Domain\Chat\Http\Layouts\FilesPageLayout;
+use Domain\Chat\Http\Requests\FileShowRequest;
 use Domain\Chat\Http\Requests\UploadRequest;
 use Domain\Chat\Http\Resolvers\FilePreviewDataResolver;
 use Domain\Chat\Http\Resolvers\FileReaderDataResolver;
@@ -29,6 +31,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/files/{upload}', 'files.show')]
+#[PageRequest(FileShowRequest::class)]
 final class FileShowPage extends FilesPageLayout
 {
     use SelectsRecord;

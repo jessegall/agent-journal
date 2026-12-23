@@ -8,6 +8,8 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\UsersData;
 use App\Http\Middleware\OwnerGuard;
 use App\Http\Pages\PageObject;
+use App\Http\Requests\UserIndexRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use Override;
@@ -21,6 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/users', 'users.index', ['auth', OwnerGuard::class])]
+#[PageRequest(UserIndexRequest::class)]
 final class UsersPage extends PageObject implements Screen
 {
     #[DataResolver(UsersDataResolver::class)]

@@ -9,9 +9,9 @@ use App\Authorization\Policy;
 use App\Engine\Drivers\Accounts\Commands\DeleteAccount\DeleteAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Http\Actions\Contracts\PageCommandDispatcher;
+use App\Http\Requests\DeleteAccountRequest;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 /**
  * Removes an account the viewer manages and goes back to the page.
@@ -24,7 +24,7 @@ final readonly class DeleteAccountController
     /**
      * Removes the account with the login the journal holds for it.
      */
-    public function __invoke(Request $request, Account $target): RedirectResponse
+    public function __invoke(DeleteAccountRequest $request, Account $target): RedirectResponse
     {
         $this->commands->dispatch(new DeleteAccountCommand($target->id));
 

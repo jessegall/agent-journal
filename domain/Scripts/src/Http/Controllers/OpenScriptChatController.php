@@ -12,7 +12,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Scripts\Http\Requests\ScriptRequest;
+use Domain\Scripts\Http\Requests\ScriptChatRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -29,7 +29,7 @@ final readonly class OpenScriptChatController
     /**
      * Goes to the newest chat about the script, or to the box that starts one.
      */
-    public function __invoke(ScriptRequest $request): RedirectResponse
+    public function __invoke(ScriptChatRequest $request): RedirectResponse
     {
         $script = $request->record();
         $chatIds = $this->links->idsWithSubject(RecordReference::of($script), Inbox::class);

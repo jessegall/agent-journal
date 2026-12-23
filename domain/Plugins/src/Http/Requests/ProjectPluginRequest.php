@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plugins\Http\Requests;
 
 use App\Engine\Options\Option;
-use App\Http\Requests\RecordRequest;
-use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
 use Domain\Projects\Contracts\ProjectContract;
@@ -20,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The request of a page or an action about a plugin on one project.
  */
 #[Scoped]
-final class ProjectPluginRequest extends RecordRequest
+class ProjectPluginRequest extends PluginRequest
 {
     /**
      * The project's choice of the plugin, or a new one that is off while the project has none; not found when the
@@ -30,14 +28,6 @@ final class ProjectPluginRequest extends RecordRequest
     public function record(): ProjectPlugin
     {
         return once($this->findChoice(...));
-    }
-
-    /**
-     * The plugin the address names, read once for the visit.
-     */
-    public function plugin(): Plugin
-    {
-        return once(fn (): Plugin => Plugin::query()->findOrFail((string) $this->route('plugin')));
     }
 
     /**

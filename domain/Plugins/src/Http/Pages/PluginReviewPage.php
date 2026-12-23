@@ -8,10 +8,12 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Http\AppContext\BreadcrumbData;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\PluginReviewData;
 use Domain\Plugins\Events\PluginEvent;
 use Domain\Plugins\Http\Layouts\PluginsPageLayout;
+use Domain\Plugins\Http\Requests\PluginReleaseShowRequest;
 use Domain\Plugins\Http\Requests\PluginRequest;
 use Domain\Plugins\Http\Support\PluginReviewReader;
 use Domain\Plugins\Models\Plugin;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Policy(Plugin::class, Authorize::Read)]
 #[Route('/plugins/{plugin}/releases/{release}', 'plugins.releases.show')]
+#[PageRequest(PluginReleaseShowRequest::class)]
 final class PluginReviewPage extends PluginsPageLayout
 {
     #[Hidden, FromContainer(PluginRequest::class)]

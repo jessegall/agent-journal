@@ -7,13 +7,12 @@ namespace Domain\Secrets\Http\Requests;
 use Domain\Secrets\Data\CreateSecretData;
 use Domain\Secrets\Data\SecretValueData;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The name and the value typed for a secret. What was typed is checked by the values of the command.
  */
 #[Scoped]
-final class SaveSecretRequest extends FormRequest
+class SaveSecretRequest extends SecretRequest
 {
     /**
      * Both are texts; only a new secret has a name.

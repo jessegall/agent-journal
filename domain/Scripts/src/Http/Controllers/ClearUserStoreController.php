@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;
+use Domain\Scripts\Http\Requests\SettingStoreClearRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -24,7 +25,7 @@ final readonly class ClearUserStoreController
     /**
      * Clears the store of the signed-in user.
      */
-    public function __invoke(): RedirectResponse
+    public function __invoke(SettingStoreClearRequest $request): RedirectResponse
     {
         $actorId = $this->current->actor()->actorId();
 

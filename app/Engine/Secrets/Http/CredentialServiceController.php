@@ -6,7 +6,9 @@ namespace App\Engine\Secrets\Http;
 
 use App\Engine\Secrets\CredentialServiceClient;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
-use App\Engine\Secrets\Http\Requests\CredentialServiceRequest;
+use App\Engine\Secrets\Http\Requests\CredentialEraseRequest;
+use App\Engine\Secrets\Http\Requests\CredentialOpenRequest;
+use App\Engine\Secrets\Http\Requests\CredentialSealRequest;
 use App\Engine\Secrets\SealedFileStorage;
 use Illuminate\Http\JsonResponse;
 
@@ -21,7 +23,7 @@ final readonly class CredentialServiceController
     /**
      * Seals the secret and answers its reference.
      */
-    public function seal(CredentialServiceRequest $request): JsonResponse
+    public function seal(CredentialSealRequest $request): JsonResponse
     {
         $reference = $this->store->seal($request->secret(), $request->owner());
 
@@ -31,7 +33,7 @@ final readonly class CredentialServiceController
     /**
      * Opens the reference for its owner and answers the secret, or refuses when it does not open.
      */
-    public function open(CredentialServiceRequest $request): JsonResponse
+    public function open(CredentialOpenRequest $request): JsonResponse
     {
         try {
             $secret = $this->store->open($request->reference(), $request->owner());
@@ -47,7 +49,7 @@ final readonly class CredentialServiceController
     /**
      * Erases the reference's secret.
      */
-    public function erase(CredentialServiceRequest $request): JsonResponse
+    public function erase(CredentialEraseRequest $request): JsonResponse
     {
         $this->store->erase($request->reference());
 

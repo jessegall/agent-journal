@@ -200,7 +200,9 @@ final class ArchitectureTest extends TestCase
 
         $case->tool->run($tree, new Committer(false), app());
 
-        foreach ($paths as $path) {
+        $created = array_map(base_path(...), $case->createdPaths);
+
+        foreach ([...$paths, ...$created] as $path) {
             $recorded = ToolFixtureCase::afterPathOf($path);
 
             $this->assertFileExists($recorded, "Record {$case->name}: php tools/refactor record-tool-fixtures");

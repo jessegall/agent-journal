@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use Domain\Chat\Http\Requests\OwnMessageRequest;
+use Domain\Chat\Http\Requests\ChatMessageDeleteRequest;
+use Domain\Chat\Http\Requests\ChatMessageUpdateRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -19,7 +20,7 @@ final readonly class OwnMessageController
     /**
      * Gives the message its new text and goes back.
      */
-    public function update(OwnMessageRequest $request): RedirectResponse
+    public function update(ChatMessageUpdateRequest $request): RedirectResponse
     {
         $this->inboxes->updateMessage($request->inboxId(), $request->messageId(), $request->body());
 
@@ -29,7 +30,7 @@ final readonly class OwnMessageController
     /**
      * Deletes the message and goes back.
      */
-    public function delete(OwnMessageRequest $request): RedirectResponse
+    public function delete(ChatMessageDeleteRequest $request): RedirectResponse
     {
         $this->inboxes->deleteMessage($request->inboxId(), $request->messageId());
 

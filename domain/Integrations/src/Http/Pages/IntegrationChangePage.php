@@ -10,6 +10,7 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\IntegrationChangeDecisionData;
 use Domain\Integrations\Events\IntegrationChangeEvent;
@@ -27,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/integrations/changes/{change}', 'integrations.changes.show')]
+#[PageRequest(IntegrationChangeRequest::class)]
 final class IntegrationChangePage extends IntegrationsPageLayout
 {
     use HasRecordReader;

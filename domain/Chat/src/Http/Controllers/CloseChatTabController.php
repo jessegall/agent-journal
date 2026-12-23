@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Controllers;
 
-use Domain\Chat\Http\Requests\ChatRequest;
+use Domain\Chat\Http\Requests\ChatCloseRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -22,7 +22,7 @@ final readonly class CloseChatTabController
     /**
      * Closes the chat's tab for the viewer and goes back.
      */
-    public function __invoke(ChatRequest $request): RedirectResponse
+    public function __invoke(ChatCloseRequest $request): RedirectResponse
     {
         $this->inboxes->hide($request->recordId());
 

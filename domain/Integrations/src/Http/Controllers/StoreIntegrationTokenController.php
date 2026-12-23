@@ -12,7 +12,6 @@ use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccou
 use Domain\Integrations\Data\CreateIntegrationAccountData;
 use Domain\Integrations\Data\UpdateIntegrationAccountData;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
-use Domain\Integrations\Http\Requests\IntegrationTokenRequest;
 use Domain\Integrations\Http\Requests\StoreIntegrationTokenRequest;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Http\RedirectResponse;
@@ -30,11 +29,11 @@ final readonly class StoreIntegrationTokenController
      * Connects the waiting account the address names, or a new account of the service, with the token and the reads
      * the page showed, and opens the account.
      */
-    public function __invoke(StoreIntegrationTokenRequest $request, IntegrationTokenRequest $target): RedirectResponse
+    public function __invoke(StoreIntegrationTokenRequest $request): RedirectResponse
     {
-        $accountId = $target->target()
+        $accountId = $request->target()
             ->map($this->connect(?, $request))
-            ->getOrCall(fn (): string => $this->create($target, $request));
+            ->getOrCall(fn (): string => $this->create($request));
 
         return $this->redirect->route('integrations.show', $accountId);
     }
@@ -57,9 +56,9 @@ final readonly class StoreIntegrationTokenController
     /**
      * Creates an account of the service connected with the token, and gives its id.
      */
-    private function create(IntegrationTokenRequest $target, StoreIntegrationTokenRequest $request): string
+    private function create(StoreIntegrationTokenRequest $request): string
     {
-        $data = CreateIntegrationAccountData::new($target->service()->key, $request->token(), $request->approval());
+        $data = CreateIntegrationAccountData::new($request->service()->key, $request->token(), $request->approval());
 
         return $this->commands->dispatch(new CreateIntegrationAccountCommand($data))->id;
     }

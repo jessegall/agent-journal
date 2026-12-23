@@ -11,6 +11,7 @@ use App\Engine\Drivers\Accounts\Data\UpdateAccountData;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Http\Actions\Contracts\PageCommandDispatcher;
 use App\Http\Actions\PageCommandInput;
+use App\Http\Requests\UpdateAccountRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -24,7 +25,7 @@ final readonly class UpdateAccountController
     /**
      * Changes the account by the values of the form.
      */
-    public function __invoke(PageCommandInput $input, Account $target): RedirectResponse
+    public function __invoke(UpdateAccountRequest $request, PageCommandInput $input, Account $target): RedirectResponse
     {
         $data = $input->dataOf(UpdateAccountData::class);
 

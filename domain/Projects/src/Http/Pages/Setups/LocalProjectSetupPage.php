@@ -9,9 +9,11 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\LinkCommandData;
 use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Http\Requests\SetupConnectLocalRequest;
 use Domain\Projects\Http\Resolvers\LinkCommandResolver;
 use Inertia\LiveProp;
 use Override;
@@ -26,6 +28,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/local', 'setup.connect.local', [RecordSetupStep::class])]
+#[PageRequest(SetupConnectLocalRequest::class)]
 final class LocalProjectSetupPage extends SetupStepPageLayout
 {
     /**

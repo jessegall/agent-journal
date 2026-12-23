@@ -6,8 +6,10 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Layouts\ChatSubagentTabPageLayout;
+use Domain\Chat\Http\Requests\ChatSubagentTerminalRequest;
 use Domain\Chat\Http\Resolvers\SubagentCommandsResolver;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
@@ -20,6 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  * The terminal tab of a subagent beside its chat.
  */
 #[ChildScreen('terminal', 'chats.subagents.terminal', 'chat.frontend.reader.subagent_reader.terminal', Icon::Terminal, 50)]
+#[PageRequest(ChatSubagentTerminalRequest::class)]
 final class ChatSubagentTerminalPage extends ChatSubagentTabPageLayout
 {
     #[Hidden, FromContainer(SubagentCommandsResolver::class)]

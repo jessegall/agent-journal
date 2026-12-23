@@ -8,9 +8,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\BranchPickerData;
 use Domain\Integrations\Data\RepositoryPreviewData;
+use Domain\Integrations\Http\Requests\SetupConnectGithubRepositoryPreviewRequest;
 use Domain\Integrations\Http\Resolvers\RepositoryPreviewResolver;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -25,6 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/github/repositories/preview', 'setup.connect.github.repositories.preview')]
+#[PageRequest(SetupConnectGithubRepositoryPreviewRequest::class)]
 final class GithubRepositoryPreviewSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(RepositoryPreviewResolver::class)]

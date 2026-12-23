@@ -13,7 +13,6 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Profiles\ProfilesDomain;
-use Domain\Scripts\Http\Requests\ScriptRequest;
 use Domain\Scripts\Http\Requests\StartScriptChatRequest;
 use Domain\Scripts\Support\ScriptEditorProfile;
 use Illuminate\Http\RedirectResponse;
@@ -32,9 +31,9 @@ final readonly class StartScriptChatController
     /**
      * Starts a chat about the script with its first message, on the newest account the user may use, and goes to it beside the editor.
      */
-    public function __invoke(ScriptRequest $scriptRequest, StartScriptChatRequest $request): RedirectResponse
+    public function __invoke(StartScriptChatRequest $request): RedirectResponse
     {
-        $script = $scriptRequest->record();
+        $script = $request->record();
 
         $account = Account::query()->held()->allowedFor(
             $this->current->actor()->actorId(),

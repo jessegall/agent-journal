@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Requests;
 
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * A request about one file given in a chat, named by the chat and the upload.
  */
 #[Scoped]
-final class ChatUploadRequest extends FormRequest
+final class ChatUploadRequest extends ChatRequest
 {
     /**
      * No input beyond the address.

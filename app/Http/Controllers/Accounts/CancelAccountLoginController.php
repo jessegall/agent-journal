@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Commands\CancelAccountLogin\CancelAccountLoginCommand;
 use App\Engine\Drivers\Accounts\Models\AccountLogin;
-use App\Http\Requests\AccountLoginRequest;
+use App\Http\Requests\AccountLoginCancelRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
 
@@ -27,7 +27,7 @@ final readonly class CancelAccountLoginController
     /**
      * Ends the sign-in and goes back.
      */
-    public function __invoke(AccountLoginRequest $request): RedirectResponse
+    public function __invoke(AccountLoginCancelRequest $request): RedirectResponse
     {
         $this->commands->dispatch(new CancelAccountLoginCommand($request->record()->id));
 
