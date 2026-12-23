@@ -22,6 +22,14 @@ final readonly class AgentActorType implements ActorType
     #[Override]
     public function includes(Actor $actor): bool
     {
-        return Agent::query()->forActorIds([$actor->actorId()])->exists();
+        return $this->includesId($actor->actorId());
+    }
+
+    /**
+     * Whether the actor with the id is an agent, for one that is not read.
+     */
+    public function includesId(string $actorId): bool
+    {
+        return Agent::query()->forActorIds([$actorId])->exists();
     }
 }

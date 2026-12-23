@@ -22,6 +22,17 @@ final readonly class UserActorType implements ActorType
     #[Override]
     public function includes(Actor $actor): bool
     {
-        return User::query()->whereKey($actor->actorId())->exists();
+        return $this->includesAnyOf([$actor->actorId()]);
+    }
+
+    /**
+     * Whether one of the actors is a user.
+     *
+     * @param  list<string>  $actorIds
+     * @return bool
+     */
+    public function includesAnyOf(array $actorIds): bool
+    {
+        return User::query()->whereKey($actorIds)->exists();
     }
 }
