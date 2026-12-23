@@ -8,9 +8,11 @@ use App\Http\Layouts\Concerns\HasTextVersion;
 use App\Http\Layouts\Concerns\HasTextVersions;
 use App\Http\Layouts\EditorPageLayout;
 use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\SharedTab;
 use Domain\Skills\Http\Layouts\SkillPanelPageLayout;
+use Domain\Skills\Http\Requests\SkillRevisionRequest;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -20,6 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[SharedTab(SkillHistoryPage::class)]
 #[ChildAddress('revisions/{revision}', 'skills.revision')]
 #[PanelComponent('components/editor/VersionList', EditorPageLayout::class)]
+#[PageRequest(SkillRevisionRequest::class)]
 final class SkillRevisionPage extends SkillPanelPageLayout
 {
     use HasTextVersion;

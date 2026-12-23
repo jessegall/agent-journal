@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Domain\Instructions\Http\Requests;
 
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 
 /**
  * The Markdown files a user uploads, each to become a piece of instructions.
  */
 #[Scoped]
-final class UploadUserInstructionsRequest extends FormRequest
+final class UploadUserInstructionsRequest extends InstructionRequest
 {
     /**
      * The rules the upload keeps: one file or more.

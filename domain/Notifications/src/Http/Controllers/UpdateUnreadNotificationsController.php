@@ -10,6 +10,7 @@ use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Notifications\Commands\UpdateNotification\UpdateNotificationCommand;
 use Domain\Notifications\Data\UpdateNotificationData;
 use Domain\Notifications\Enums\NotificationStatus;
+use Domain\Notifications\Http\Requests\NotificationUnreadUpdateRequest;
 use Domain\Notifications\Models\Notification;
 use Illuminate\Http\RedirectResponse;
 
@@ -27,7 +28,7 @@ final readonly class UpdateUnreadNotificationsController
     /**
      * Marks every unread notification of the signed-in actor read and goes back to the page, saying how many.
      */
-    public function __invoke(): RedirectResponse
+    public function __invoke(NotificationUnreadUpdateRequest $request): RedirectResponse
     {
         $mailbox = $this->current->actor()->actorId();
         $notificationIds = Notification::query()->unreadFor($mailbox)->pluck('id')->map(strval(...))->values()->all();

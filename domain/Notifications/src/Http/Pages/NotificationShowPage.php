@@ -9,9 +9,11 @@ use App\Authorization\Policy;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Notifications\Http\Layouts\NotificationsPageLayout;
 use Domain\Notifications\Http\Requests\NotificationRequest;
+use Domain\Notifications\Http\Requests\NotificationShowRequest;
 use Domain\Notifications\Models\Notification;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -24,6 +26,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Policy(Notification::class, Authorize::Read)]
 #[Route('/notifications/{notification}', 'notifications.show')]
+#[PageRequest(NotificationShowRequest::class)]
 final class NotificationShowPage extends NotificationsPageLayout
 {
     use HasRecordReader;

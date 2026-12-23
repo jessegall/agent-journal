@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one inbox.
  */
 #[Scoped]
-final class InboxRequest extends RecordRequest
+class InboxRequest extends RecordRequest
 {
     /**
      * The inbox the address names; not found when it does not exist.

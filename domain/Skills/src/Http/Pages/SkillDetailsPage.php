@@ -9,9 +9,11 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\EditorDetailData;
 use App\Http\Layouts\EditorPageLayout;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Skills\Events\SkillEvent;
 use Domain\Skills\Http\Layouts\SkillPanelPageLayout;
+use Domain\Skills\Http\Requests\SkillDetailsRequest;
 use Domain\Skills\Http\Resolvers\SkillDetailsResolver;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
@@ -23,6 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[PanelComponent('components/editor/EditorDetails', EditorPageLayout::class)]
 #[ChildScreen('details', 'skills.details', 'core.editor.details', Icon::Settings, 30)]
+#[PageRequest(SkillDetailsRequest::class)]
 final class SkillDetailsPage extends SkillPanelPageLayout
 {
     /**

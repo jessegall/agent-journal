@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one document.
  */
 #[Scoped]
-final class DocumentRequest extends WrittenTextRequest
+class DocumentRequest extends WrittenTextRequest
 {
     /**
      * The document the address names; not found when it does not exist.

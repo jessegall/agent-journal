@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one notification.
  */
 #[Scoped]
-final class NotificationRequest extends RecordRequest
+class NotificationRequest extends RecordRequest
 {
     /**
      * The notification, read once for the request.

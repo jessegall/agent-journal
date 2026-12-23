@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Instructions\Http\Pages;
 
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Instructions\Http\Layouts\InstructionsPageLayout;
+use Domain\Instructions\Http\Requests\InstructionIndexRequest;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -14,4 +16,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/instructions', 'instructions.index')]
+#[PageRequest(InstructionIndexRequest::class)]
 final class InstructionsIndexPage extends InstructionsPageLayout {}
