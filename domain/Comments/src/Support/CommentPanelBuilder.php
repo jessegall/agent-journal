@@ -104,7 +104,7 @@ final readonly class CommentPanelBuilder
 
         return Option::fromValue($read ?? $receipts->first())
             ->map(fn (CommentReceipt $receipt): CommentDeliveryData => new CommentDeliveryData(
-                CommentDelivery::of($receipt, $this->agents->isAway($receipt->actor_id)),
+                CommentDelivery::of($receipt->asResource(), $this->agents->isAway($receipt->actor_id)),
                 $this->names->nameOf($receipt->actor_id),
                 $receipt->first_read_at,
             ));

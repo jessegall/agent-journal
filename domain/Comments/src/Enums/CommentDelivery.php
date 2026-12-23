@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Enums;
 
 use App\Engine\Domains\Concerns\ComparesSelf;
-use Domain\Comments\Models\CommentReceipt;
+use Domain\Comments\Resources\CommentReceiptResource;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -34,9 +34,9 @@ enum CommentDelivery: string
     /**
      * How far the comment came by its receipt, given whether the agent is away.
      */
-    public static function of(CommentReceipt $receipt, bool $isAway): self
+    public static function of(CommentReceiptResource $receipt, bool $isAway): self
     {
-        if ($receipt->isRead()) {
+        if ($receipt->firstReadAt->isDefined()) {
             return self::Read;
         }
 
