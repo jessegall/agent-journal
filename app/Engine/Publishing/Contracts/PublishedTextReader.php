@@ -27,4 +27,12 @@ interface PublishedTextReader
      * @return Option<string>
      */
     public function pinnedTextOf(string $actorId): Option;
+
+    /**
+     * The digest of the version the agent has in use, which changes with any of its files; none without one.
+     *
+     * @param  string  $actorId
+     * @return Option<string>
+     */
+    public function versionOf(string $actorId): Option;
 }

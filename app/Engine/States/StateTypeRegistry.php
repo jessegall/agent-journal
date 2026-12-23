@@ -17,8 +17,10 @@ use App\Engine\Reflection\DeclaredType;
 use App\Engine\Reflection\ReflectedMethod;
 use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\ForActor;
+use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\AnyEventReceiver;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
 use Illuminate\Container\Container;
 
@@ -41,6 +43,13 @@ final class StateTypeRegistry
      * @var array<class-string, list<string>>
      */
     private array $listeners = [];
+
+    /**
+     * The names of the states that can answer each hook read so far, by the hook's value.
+     *
+     * @var array<string, list<string>>
+     */
+    private array $answering = [];
 
     /**
      * The states that act on each event read so far only for the actors it names, with the properties naming them.
@@ -148,6 +157,17 @@ final class StateTypeRegistry
     public function stateNamesListeningTo(string $event): array
     {
         return $this->listeners[$event] ??= $this->listenersOf($event);
+    }
+
+    /**
+     * The names of the states that can answer the hook: with a method marked for it, or with a behaviour of their own.
+     *
+     * @param  HookType  $hook
+     * @return list<string>
+     */
+    public function stateNamesAnswering(HookType $hook): array
+    {
+        return $this->answering[$hook->value] ??= $this->statesAnswering($hook);
     }
 
     /**
@@ -366,6 +386,36 @@ final class StateTypeRegistry
         }
 
         return $listeners;
+    }
+
+    /**
+     * The names of the states that can answer the hook, worked out anew.
+     *
+     * @param  HookType  $hook
+     * @return list<string>
+     */
+    private function statesAnswering(HookType $hook): array
+    {
+        $names = [];
+
+        foreach ($this->states()->names() as $class) {
+            $reflector = $this->reflectors->make($class);
+            $hasBehaviours = $reflector->declaringClassOf('behaviours') !== ActorState::class;
+
+            if ($hasBehaviours || array_any($reflector->methods(), self::isMarkedFor(?, $hook))) {
+                $names[] = self::nameOfClass($class);
+            }
+        }
+
+        return $names;
+    }
+
+    /**
+     * Whether the method is marked as answering the hook.
+     */
+    private static function isMarkedFor(ReflectedMethod $method, HookType $hook): bool
+    {
+        return array_any($method->findAttribute(Hook::class), static fn (Hook $marked): bool => $marked->type === $hook);
     }
 
     /**

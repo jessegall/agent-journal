@@ -14,6 +14,7 @@ use App\Engine\Sessions\Contracts\NativeSubagentReader;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
 use App\Engine\States\Contracts\KnownFrameReader;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -121,17 +122,34 @@ final readonly class SubagentProgressReader
     public function activityOf(AgentResource $agent): SubagentActivity
     {
         foreach ($agent->nativeKey as $key) {
-            return $this->nativeActivityOf($key);
+            return new SubagentActivity($this->nativeSubagents->toolCallsOf($key), $this->fileChangesOf($agent));
         }
 
         foreach (self::subjectOf($agent) as $subject) {
             return new SubagentActivity(
                 $this->runs->toolCallsOfActor($agent->actorId, $subject),
-                $this->runs->fileChangesOfActor($agent->actorId, $subject),
+                $this->fileChangesOf($agent),
             );
         }
 
         return new SubagentActivity([], []);
+    }
+
+    /**
+     * The files the subagent changed for its work, without reading the tools it used.
+     *
+     * @param  AgentResource  $agent
+     * @return list<DriverRunFileChangeResource>
+     */
+    public function fileChangesOf(AgentResource $agent): array
+    {
+        foreach ($agent->nativeKey as $key) {
+            return $this->nativeSubagents->fileChangesOf($key);
+        }
+
+        return self::subjectOf($agent)
+            ->map(fn (string $subject): array => $this->runs->fileChangesOfActor($agent->actorId, $subject))
+            ->getOrElse([]);
     }
 
     /**
@@ -162,17 +180,6 @@ final readonly class SubagentProgressReader
     {
         return AgentAssignment::query()->forChildren([$agent->id])->option()
             ->map(static fn (AgentAssignment $work): string => InboxSubject::of($work->inbox_id));
-    }
-
-    /**
-     * What the native child with the key did.
-     */
-    private function nativeActivityOf(string $key): SubagentActivity
-    {
-        $toolCalls = $this->nativeSubagents->toolCallsOf($key);
-        $fileChanges = $this->nativeSubagents->fileChangesOf($key);
-
-        return new SubagentActivity($toolCalls, $fileChanges);
     }
 
     /**
