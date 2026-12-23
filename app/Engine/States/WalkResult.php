@@ -182,6 +182,14 @@ final class WalkResult
     }
 
     /**
+     * Whether a state yielded a child or a message, after which the stack can stand differently than it was read.
+     */
+    public function hasYields(): bool
+    {
+        return $this->messages !== [] || $this->children !== [] || $this->startedChildren !== [];
+    }
+
+    /**
      * The answer the walk gave, with its decision, reason and context.
      */
     public function response(): HookResponse
