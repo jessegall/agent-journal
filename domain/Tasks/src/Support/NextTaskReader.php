@@ -8,12 +8,13 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Projects\Contracts\WorkingProjectReader;
+use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 
 /**
- * The one rule for which task an agent takes next: with none started, its first open one where it works that nothing
- * holds back.
+ * The one rule for which task an agent takes next: with none started, its first open one where it works that starts
+ * by itself and nothing holds back.
  */
 final readonly class NextTaskReader
 {
@@ -58,6 +59,7 @@ final readonly class NextTaskReader
             ->heldBy($actorId)
             ->workableIn($this->projects->projectOf($actorId))
             ->withStatuses(TaskStatus::Open)
+            ->starting(TaskStart::ByItself)
             ->nextFirst()
             ->limit(self::TASKS_READ);
     }

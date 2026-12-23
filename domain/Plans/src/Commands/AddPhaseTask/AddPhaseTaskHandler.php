@@ -9,18 +9,25 @@ use App\Engine\Bus\CommandHandler;
 use Domain\Plans\Models\Phase;
 use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\PlanTaskStarts;
 use Domain\Tasks\Contracts\TaskContract;
 
 #[Handles(AddPhaseTaskCommand::class)]
 final readonly class AddPhaseTaskHandler extends CommandHandler
 {
+    public function __construct(private PlanTaskStarts $starts) {}
+
     /**
-     * Adds the task to the phase.
+     * Adds the task to the phase; once the plan is approved the journal may start it.
      */
     public function handle(Plan $plan, Phase $phase, TaskContract $task): PhaseTask
     {
         $plan->assertIsWritten();
 
-        return $phase->addTask($plan, $task);
+        $place = $phase->addTask($plan, $task);
+
+        $this->starts->leaveToJournal($task->id);
+
+        return $place;
     }
 }

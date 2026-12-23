@@ -146,6 +146,16 @@ final class Phase extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * The ids of the tasks the phase holds.
+     *
+     * @return list<string>
+     */
+    public function taskIds(): array
+    {
+        return $this->phaseTasks()->pluck('task_id')->map(strval(...))->values()->all();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]

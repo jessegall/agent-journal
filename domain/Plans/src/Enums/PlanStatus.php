@@ -82,6 +82,14 @@ enum PlanStatus: string
     }
 
     /**
+     * Whether a user still has to approve a plan of this status before work on it starts.
+     */
+    public function needsApproval(): bool
+    {
+        return $this === self::Draft || $this === self::AwaitingApproval;
+    }
+
+    /**
      * Whether the status is one a plan ends in.
      */
     public function isEnded(): bool

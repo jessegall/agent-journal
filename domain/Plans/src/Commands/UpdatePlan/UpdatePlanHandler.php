@@ -14,16 +14,18 @@ use Domain\Plans\Exceptions\PlanRefused;
 use Domain\Plans\Jobs\NotifyPlanStatus;
 use Domain\Plans\Jobs\UpdatePlanDock;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\PlanTaskStarts;
 use Domain\Tasks\Enums\TaskStatus;
 use Generator;
 
 #[Handles(UpdatePlanCommand::class)]
 final readonly class UpdatePlanHandler extends CommandHandler
 {
-    public function __construct(private CurrentActor $current, private UserActorType $users) {}
+    public function __construct(private CurrentActor $current, private UserActorType $users, private PlanTaskStarts $starts) {}
 
     /**
-     * Updates the plan, which only a user approves, and docks or closes its card by how its status changed.
+     * Updates the plan, which only a user approves, and docks or closes its card by how its status changed. The tasks of
+     * a plan that ends without approval wait.
      */
     public function handle(UpdatePlanCommand $command, Plan $plan, UpdatePlanData $data): Generator
     {
@@ -41,6 +43,10 @@ final readonly class UpdatePlanHandler extends CommandHandler
             && $plan->firstTaskIn(TaskStatus::Started, TaskStatus::Testing)->isDefined()
         ) {
             $plan->updateWith(UpdatePlanData::fromPlanStatus(PlanStatus::Started));
+        }
+
+        if ($plan->status->isEnded()) {
+            $this->starts->leaveToChoice($previousStatus, $plan->taskIds());
         }
 
         yield new UpdatePlanDock($command->planId, $previousStatus, $plan->status);

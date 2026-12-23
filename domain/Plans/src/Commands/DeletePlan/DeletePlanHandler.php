@@ -8,17 +8,24 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Plans\Jobs\UndockPlan;
 use Domain\Plans\Models\Plan;
+use Domain\Plans\Support\PlanTaskStarts;
 use Generator;
 
 #[Handles(DeletePlanCommand::class)]
 final readonly class DeletePlanHandler extends CommandHandler
 {
+    public function __construct(private PlanTaskStarts $starts) {}
+
     /**
-     * Deletes the plan and takes it out of every dock.
+     * Deletes the plan and takes it out of every dock; its tasks wait when nobody approved it.
      */
     public function handle(DeletePlanCommand $command, Plan $plan): Generator
     {
+        $taskIds = $plan->taskIds();
+
         $plan->delete();
+
+        $this->starts->leaveToChoice($plan->status, $taskIds);
 
         yield new UndockPlan($command->planId);
     }

@@ -32,6 +32,7 @@ use Domain\Tasks\Automation\CompletedTrigger;
 use Domain\Tasks\Automation\MakeTask;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
+use Domain\Tasks\Commands\ChooseTaskStart\ChooseTaskStartCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -100,6 +101,7 @@ use Override;
         UpdateTaskCommand::class,
         DeleteTaskCommand::class,
         ReleaseTasksCommand::class,
+        ChooseTaskStartCommand::class,
         StartNextTaskCommand::class,
         AssignTaskCommand::class,
         GiveTaskToSubagentCommand::class,

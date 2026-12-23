@@ -42,6 +42,7 @@ use Domain\Tasks\Data\TaskReaderData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Dto\TaskLogView;
 use Domain\Tasks\Enums\TaskPriority;
+use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskCreated;
 use Domain\Tasks\Events\TaskDeleted;
@@ -89,6 +90,7 @@ use ValueError;
  * @property int $priority
  * @property ClearableOption<string> $outcome
  * @property ClearableOption<string> $started_at
+ * @property TaskStart $start
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Models\Actor|null $holder
@@ -162,6 +164,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         'priority' => TaskPriority::Normal->value,
         'needs_holder' => false,
         'holder_revision' => 1,
+        'start' => TaskStart::ByItself,
         'is_project_known' => true,
         'project_changes' => 0,
     ];
@@ -182,6 +185,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
             'giver_actor_id' => ClearableOption::class,
             'holder_revision' => 'integer',
             'started_at' => ClearableOption::class,
+            'start' => TaskStart::class,
             'project_id' => ClearableOption::class,
             'is_project_known' => 'boolean',
         ];
@@ -262,6 +266,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->stopWork();
 
         $this->needs_holder = false;
+        $this->start = TaskStart::ByItself;
         $this->holder_revision += 1;
 
         $this->giver_actor_id = $giver->map(static fn (Actor $from): string => $from->actorId());
@@ -273,6 +278,21 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
         $this->raise(new TaskHolderChanged($this->id, $previousHolderId));
 
         return $previousHolderId;
+    }
+
+    /**
+     * Chooses whether the journal starts the task by itself. Only an open task still has to start; giving it to somebody
+     * or starting it ends the choice.
+     */
+    public function chooseStart(TaskStart $start): void
+    {
+        if ($this->status->isNot(TaskStatus::Open) || $this->start->is($start)) {
+            return;
+        }
+
+        $this->start = $start;
+
+        $this->saveChange();
     }
 
     /**
@@ -739,6 +759,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
 
             if ($value->is(TaskStatus::Started) && $this->status->isNot(TaskStatus::Started)) {
                 $this->started_at = now();
+                $this->start = TaskStart::ByItself;
             }
 
             $this->status = $value;
@@ -857,6 +878,18 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function forAnyone(Builder $query): void
     {
         $query->whereNull('holder_actor_id')->where('needs_holder', false);
+    }
+
+    /**
+     * Keeps the tasks that start that way.
+     *
+     * @param  Builder<self>  $query
+     * @param  TaskStart  $start
+     */
+    #[Scope]
+    protected function starting(Builder $query, TaskStart $start): void
+    {
+        $query->where('start', $start);
     }
 
     /**
