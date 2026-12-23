@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Pages;
 
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Core\Agents\Http\Layouts\AgentShowPageLayout;
+use Domain\Core\Agents\Http\Requests\AgentShowRequest;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -13,4 +15,5 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/agents/{agent}', 'agents.show')]
+#[PageRequest(AgentShowRequest::class)]
 final class AgentShowPage extends AgentShowPageLayout {}

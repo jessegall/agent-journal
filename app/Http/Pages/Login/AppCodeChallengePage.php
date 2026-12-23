@@ -8,6 +8,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Requests\LoginCodeRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -20,6 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/login/code', 'login.code', ['guest'])]
+#[PageRequest(LoginCodeRequest::class)]
 final class AppCodeChallengePage extends SetupStepPageLayout
 {
     #[Computed]

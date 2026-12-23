@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Setup;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Http\Requests\SetupSecurityStoreRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -21,7 +22,7 @@ final readonly class EnableTwoStepController
     /**
      * Makes the signed-in user's two-step secret and backup codes, and shows the code to scan.
      */
-    public function __invoke(): RedirectResponse
+    public function __invoke(SetupSecurityStoreRequest $request): RedirectResponse
     {
         $user = User::ofActor($this->current->actor());
 

@@ -30,6 +30,14 @@ final readonly class NotFoundResponder
      */
     public function __invoke(NotFoundRequest $request): Response
     {
+        return $this->forMissingPage($request);
+    }
+
+    /**
+     * Shows the missing page for an unmatched address or a hidden record.
+     */
+    public function forMissingPage(Request $request): Response
+    {
         return $this->render($request, __('core.responses.not_found_responder.page_text'));
     }
 

@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one agent.
  */
 #[Scoped]
-final class AgentRequest extends RecordRequest
+class AgentRequest extends RecordRequest
 {
     /**
      * The agent the address names; not found when it does not exist.

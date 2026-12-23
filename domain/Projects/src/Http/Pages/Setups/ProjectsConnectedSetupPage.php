@@ -10,7 +10,9 @@ use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use Domain\Projects\Http\Requests\SetupConnectedRequest;
 use Domain\Projects\Models\Project;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -23,6 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/connected', 'setup.connected', [RecordSetupStep::class])]
+#[PageRequest(SetupConnectedRequest::class)]
 final class ProjectsConnectedSetupPage extends SetupStepPageLayout
 {
     #[Computed]

@@ -26,6 +26,7 @@ use PhpParser\Node\Scalar\Int_;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\Declare_;
 use PhpParser\Node\Stmt\Namespace_;
+use PhpParser\Node\Stmt\TraitUse;
 use PhpParser\Node\Stmt\Use_;
 use PhpParser\Node\UseItem;
 use Tests\Architecture\Engine\RefactorToolTestCase;
@@ -45,19 +46,35 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
 {
     /**
      * @param  list<string>  $families  first path segments, or all families if the list is empty
+     * @param  array<string, string>  $concerns  request classes replaced by reusable validation or input traits
      */
-    public function __construct(private readonly array $families = []) {}
+    public function __construct(private readonly array $families = [], private readonly array $concerns = []) {}
 
     #[Override]
     public static function fromArguments(array $arguments): static
     {
-        foreach ($arguments as $family) {
+        $families = [];
+        $concerns = [];
+
+        foreach ($arguments as $argument) {
+            if (str_starts_with($argument, '--concern=')) {
+                $pair = substr($argument, strlen('--concern='));
+                [$request, $trait] = explode(':', $pair, limit: 2);
+                $concerns[$request] = $trait;
+
+                continue;
+            }
+
+            $family = trim($argument, '/');
+
             if ($family === '' || str_starts_with($family, '--') || str_contains(trim($family, '/'), '/')) {
                 throw new InvalidArgumentException("Expected a route family, got {$family}.");
             }
+
+            $families[] = $family;
         }
 
-        return new self(array_map(static fn (string $family): string => trim($family, '/'), $arguments));
+        return new self($families, $concerns);
     }
 
     #[Override]
@@ -74,12 +91,17 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         $sources = new EndpointSources($tree);
         $byFamily = [];
         $uses = [];
+        $inputs = [];
+        $assigned = [];
 
         foreach ($sources->endpoints($tree) as $endpoint) {
             $family = EndpointSyntax::family($endpoint->path);
             $byFamily[$family][] = $endpoint;
 
-            foreach ($this->requestTakenBy($sources, $endpoint) as [, $request]) {
+            $parameters = $this->requestTakenBy($sources, $endpoint);
+            $inputs[spl_object_id($endpoint)] = $parameters;
+
+            foreach ($parameters as [, $request]) {
                 $uses[$request] = ($uses[$request] ?? 0) + 1;
             }
 
@@ -95,7 +117,14 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
             $base = $this->familyBase($tree, $sources, $family, $endpoints);
 
             foreach ($endpoints as $endpoint) {
-                $this->writeEndpoint($tree, $sources, $endpoint, $base, $uses);
+                $parameters = $inputs[spl_object_id($endpoint)];
+                $own = $this->writeEndpoint($tree, $sources, $endpoint, $base, $uses, $parameters);
+
+                if (isset($assigned[$own])) {
+                    throw new LogicException("{$own} would serve both {$assigned[$own]} and {$endpoint->path}.");
+                }
+
+                $assigned[$own] = $endpoint->path;
             }
         }
     }
@@ -138,7 +167,7 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
             }
         }
 
-        $this->addRequest($tree, $folder, $namespace, $short, FormRequest::class, false);
+        $this->addRequest($tree, $sources, $folder, $namespace, $short, FormRequest::class, false);
 
         return "{$namespace}\\{$short}";
     }
@@ -147,6 +176,7 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
      * Wires the endpoint to its own request and gives that request the family base.
      *
      * @param  array<string, int>  $uses
+     * @param  list<array{Param, string}>  $parameters
      */
     private function writeEndpoint(
         CodebaseTree $tree,
@@ -154,17 +184,18 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         EndpointSource $endpoint,
         string $base,
         array $uses,
-    ): void {
+        array $parameters,
+    ): string {
         [$namespace, $folder] = $this->requestHome($endpoint);
-        $parameters = $this->requestTakenBy($sources, $endpoint);
         $existing = EndpointSyntax::attribute($endpoint->class, PageRequest::class)
             ->flatMap(static fn (Attribute $attribute) => EndpointSyntax::argument($attribute->args, 0, 'class'))
             ->flatMap(EndpointSyntax::className(...));
         $previous = $existing->getOrElse($parameters[0][1] ?? $this->pageParent($sources, $endpoint, $base));
         $short = $this->nameOf($endpoint, ClassNameText::shortName($base));
         $named = "{$namespace}\\{$short}";
+        $concern = $this->concerns[$previous] ?? '';
         $keepsPrevious = $previous !== $base && ($uses[$previous] ?? 0) === 1
-            && $sources->extends($previous, FormRequest::class);
+            && $concern === '' && ! $sources->isBase($previous) && $sources->extends($previous, FormRequest::class);
         $own = $keepsPrevious ? $previous : $existing->getOrElse($named);
 
         if ($own === $base) {
@@ -178,17 +209,19 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
             $this->markScoped($file, $class);
             $this->giveBase($sources, $file, $class, $own, $base);
         } else {
-            $parent = $sources->extends($previous, FormRequest::class) ? $previous : $base;
+            $parent = $concern === '' && $sources->extends($previous, FormRequest::class) ? $previous : $base;
 
             foreach ($sources->find($parent) as [$file, $class]) {
                 $this->makeExtendable($file, $class);
                 $this->giveBase($sources, $file, $class, $parent, $base);
             }
 
-            $this->addRequest($tree, $folder, $namespace, $short, $parent, true);
+            $this->addRequest($tree, $sources, $folder, $namespace, $short, $parent, true, $concern);
         }
 
         $this->bindEndpoint($endpoint, $own, $parameters);
+
+        return $own;
     }
 
     /**
@@ -386,11 +419,13 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
      */
     private function addRequest(
         CodebaseTree $tree,
+        EndpointSources $sources,
         string $folder,
         string $namespace,
         string $short,
         string $parent,
         bool $final,
+        string $concern = '',
     ): void {
         $imports = [Scoped::class];
 
@@ -398,17 +433,25 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
             $imports[] = $parent;
         }
 
+        if ($concern !== '') {
+            $imports[] = $concern;
+        }
+
         sort($imports);
         $uses = array_map(static fn (string $name): Use_ => new Use_([new UseItem(new Name($name))]), $imports);
+        $parentType = new Name(ClassNameText::shortName($parent), ['resolvedName' => new FullyQualified($parent)]);
+        $scoped = new Attribute(new Name('Scoped', ['resolvedName' => new FullyQualified(Scoped::class)]));
         $declaration = new Class_($short, [
             'flags' => $final ? Modifiers::FINAL : 0,
-            'extends' => new Name(ClassNameText::shortName($parent)),
-            'attrGroups' => [new AttributeGroup([new Attribute(new Name('Scoped'))])],
+            'extends' => $parentType,
+            'attrGroups' => [new AttributeGroup([$scoped])],
+            'stmts' => $concern === '' ? [] : [new TraitUse([new Name(ClassNameText::shortName($concern))])],
         ]);
-        $tree->addFile("{$folder}/{$short}.php", [
+        $file = $tree->addFile("{$folder}/{$short}.php", [
             new Declare_([new DeclareItem('strict_types', new Int_(1))]),
             new Namespace_(new Name($namespace), [...$uses, $declaration]),
         ]);
+        $sources->remember("{$namespace}\\{$short}", $file, $declaration);
     }
 
     #[Override]

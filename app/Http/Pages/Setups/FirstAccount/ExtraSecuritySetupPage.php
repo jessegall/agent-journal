@@ -9,6 +9,8 @@ use App\Engine\Options\Some;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Requests\SetupSecurityRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -21,6 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/security', 'setup.security', ['auth', RecordSetupStep::class])]
+#[PageRequest(SetupSecurityRequest::class)]
 final class ExtraSecuritySetupPage extends SetupStepPageLayout
 {
     #[Computed]

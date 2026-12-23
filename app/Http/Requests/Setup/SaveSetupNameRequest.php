@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace App\Http\Requests\Setup;
 
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Override;
 
 /**
  * The first and last name the first account's setup is given.
  */
 #[Scoped]
-final class SaveSetupNameRequest extends FormRequest
+final class SaveSetupNameRequest extends SetupStepRequest
 {
     /**
      * The rules the names follow.

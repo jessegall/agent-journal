@@ -7,11 +7,13 @@ namespace Domain\Scripts\Http\Pages;
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Core\Agents\Http\Layouts\AgentPanelPageLayout;
 use Domain\Scripts\Data\ScriptStorePanelData;
 use Domain\Scripts\Events\ScriptEvent;
 use Domain\Scripts\Events\ScriptStoreValueEvent;
+use Domain\Scripts\Http\Requests\AgentStoreRequest;
 use Domain\Scripts\Http\Resolvers\AgentStorePanelDataResolver;
 use Inertia\LiveProp;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -22,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[PanelComponent('components/reader/ScriptStorePanel')]
 #[ChildScreen('store', 'agents.store', 'scripts.pages.store.label', Icon::Records, 10)]
+#[PageRequest(AgentStoreRequest::class)]
 final class AgentStorePage extends AgentPanelPageLayout
 {
     /**

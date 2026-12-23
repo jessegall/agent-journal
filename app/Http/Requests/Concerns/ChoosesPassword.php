@@ -2,21 +2,18 @@
 
 declare(strict_types=1);
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\Concerns;
 
-use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 use Override;
 
 /**
- * The password a user chooses: for the first account at the end of its setup, or on joining with the link of an owner.
+ * Validates the password chosen when creating an account.
  */
-#[Scoped]
-final class ChoosePasswordRequest extends FormRequest
+trait ChoosesPassword
 {
     /**
-     * The rules the password follows: at least 12 characters, with a capital letter, a number and a symbol.
+     * The rules the password follows.
      *
      * @return array<string, list<mixed>>
      */

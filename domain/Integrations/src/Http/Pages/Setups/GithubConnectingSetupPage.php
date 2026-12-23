@@ -7,10 +7,12 @@ namespace Domain\Integrations\Http\Pages\Setups;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\CloneProgressData;
 use Domain\Integrations\Data\StepLineData;
 use Domain\Integrations\Events\RepositoryImportEvent;
+use Domain\Integrations\Http\Requests\SetupConnectGithubConnectingRequest;
 use Domain\Integrations\Http\Resolvers\SetupGithubAccountResolver;
 use Inertia\LiveProp;
 use Override;
@@ -28,6 +30,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/github/connecting', 'setup.connect.github.connecting')]
+#[PageRequest(SetupConnectGithubConnectingRequest::class)]
 final class GithubConnectingSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupGithubAccountResolver::class)]

@@ -12,7 +12,7 @@ use Illuminate\Foundation\Http\FormRequest;
  * The visit of a setup step: whether it came back from the step after it.
  */
 #[Scoped]
-final class SetupStepRequest extends FormRequest
+class SetupStepRequest extends FormRequest
 {
     /**
      * Whether the step was opened by going back.

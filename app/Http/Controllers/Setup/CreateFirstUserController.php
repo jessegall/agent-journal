@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Setup;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Pages\Setups\Data\FirstAccountDraftData;
-use App\Http\Requests\ChoosePasswordRequest;
+use App\Http\Requests\SetupStoreRequest;
 use App\Models\User;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
@@ -27,7 +27,7 @@ final readonly class CreateFirstUserController
     /**
      * Creates the first user from the setup's draft and the password, signs them in and offers two-step sign-in.
      */
-    public function __invoke(ChoosePasswordRequest $request): RedirectResponse
+    public function __invoke(SetupStoreRequest $request): RedirectResponse
     {
         $session = $request->session();
         $draft = FirstAccountDraftData::fromSession($session);

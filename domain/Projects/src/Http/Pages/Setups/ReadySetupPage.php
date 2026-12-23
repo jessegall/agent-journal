@@ -10,7 +10,9 @@ use App\Engine\Setups\SetupRegistry;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use Domain\Projects\Http\Requests\SetupReadyRequest;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
@@ -22,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/ready', 'setup.ready', [RecordSetupStep::class])]
+#[PageRequest(SetupReadyRequest::class)]
 final class ReadySetupPage extends SetupStepPageLayout
 {
     /**

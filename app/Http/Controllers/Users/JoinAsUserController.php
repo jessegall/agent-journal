@@ -6,7 +6,7 @@ namespace App\Http\Controllers\Users;
 
 use App\Engine\Actors\Commands\JoinAsUser\JoinAsUserCommand;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Http\Requests\ChoosePasswordRequest;
+use App\Http\Requests\JoinStoreRequest;
 use App\Models\User;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +23,7 @@ final readonly class JoinAsUserController
         private Redirector $redirect,
     ) {}
 
-    public function __invoke(ChoosePasswordRequest $request, User $user): RedirectResponse
+    public function __invoke(JoinStoreRequest $request, User $user): RedirectResponse
     {
         $this->guard->login($this->commands->dispatch(new JoinAsUserCommand($user->id, $request->password())));
 

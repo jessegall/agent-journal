@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Http\Pages;
 
+use App\Http\Requests\AccountRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Core\Agents\Http\Layouts\AccountsPageLayout;
-use Domain\Core\Agents\Http\Requests\AccountRequest;
+use Domain\Core\Agents\Http\Requests\AccountShowRequest;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -20,6 +22,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/accounts/{account}', 'accounts.show')]
+#[PageRequest(AccountShowRequest::class)]
 final class AccountShowPage extends AccountsPageLayout
 {
     #[Hidden, FromContainer(AccountRequest::class)]

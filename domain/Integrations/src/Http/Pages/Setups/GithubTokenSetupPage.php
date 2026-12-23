@@ -8,8 +8,10 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Data\NextStepData;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Integrations\Data\GithubTokenData;
+use Domain\Integrations\Http\Requests\SetupConnectGithubTokenRequest;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Lazy;
@@ -21,6 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/github/token', 'setup.connect.github.token')]
+#[PageRequest(SetupConnectGithubTokenRequest::class)]
 final class GithubTokenSetupPage extends SetupStepPageLayout
 {
     /**

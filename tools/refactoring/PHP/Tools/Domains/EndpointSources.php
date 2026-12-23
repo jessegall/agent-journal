@@ -29,6 +29,9 @@ final class EndpointSources
     /** @var array<string, array{TreeFile, Class_}> */
     private array $classes = [];
 
+    /** @var array<string, true> */
+    private array $parents = [];
+
     public function __construct(CodebaseTree $tree)
     {
         $words = ['Request', 'Controller', 'Page', 'Card', 'NotFoundResponder'];
@@ -39,8 +42,20 @@ final class EndpointSources
             }
 
             if ($class->namespacedName instanceof Name) {
-                $this->classes[$class->namespacedName->toString()] = [$file, $class];
+                $this->remember($class->namespacedName->toString(), $file, $class);
             }
+        }
+    }
+
+    /**
+     * Adds a declaration so later edits use its current ancestry.
+     */
+    public function remember(string $name, TreeFile $file, Class_ $class): void
+    {
+        $this->classes[$name] = [$file, $class];
+
+        if ($class->extends instanceof Name) {
+            $this->parents[CodebaseTree::resolvedNameOf($class->extends)] = true;
         }
     }
 
@@ -62,6 +77,14 @@ final class EndpointSources
     public function classes(): array
     {
         return $this->classes;
+    }
+
+    /**
+     * Whether another class inherits the request's behavior.
+     */
+    public function isBase(string $class): bool
+    {
+        return isset($this->parents[$class]);
     }
 
     /**

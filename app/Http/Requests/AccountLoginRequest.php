@@ -12,7 +12,7 @@ use Override;
  * A request about one provider login, such as the code pasted back to it.
  */
 #[Scoped]
-class AccountLoginRequest extends RecordRequest
+class AccountLoginRequest extends AccountRequest
 {
     /**
      * The login the address names, read once for the visit; not found when it does not exist.

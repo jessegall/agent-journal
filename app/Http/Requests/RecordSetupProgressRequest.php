@@ -7,14 +7,13 @@ namespace App\Http\Requests;
 use App\Engine\Setups\Data\RecordSetupProgressData;
 use App\Engine\Setups\Enums\SetupRunChange;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * A change to the signed-in actor's run through the setup the address names: skip, complete or restart.
  */
 #[Scoped]
-final class RecordSetupProgressRequest extends FormRequest
+final class RecordSetupProgressRequest extends SetupProgressRequest
 {
     /**
      * The change must be a skip, a completion or a restart.

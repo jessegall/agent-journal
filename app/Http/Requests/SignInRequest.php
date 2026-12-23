@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * An email and a password to sign in with, and whether to stay signed in.
  */
 #[Scoped]
-final class SignInRequest extends FormRequest
+final class SignInRequest extends LoginRequest
 {
     /**
      * The rules the sign-in's email and password follow.

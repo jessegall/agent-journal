@@ -9,6 +9,8 @@ use App\Http\Middleware\SendToSetupWithoutUser;
 use App\Http\Pages\PageObject;
 use App\Http\Pages\Setups\Data\SetupHeaderData;
 use App\Http\Pages\Setups\Data\SetupStepLayoutData;
+use App\Http\Requests\LoginPageRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use Override;
@@ -22,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/login', 'login', ['guest', SendToSetupWithoutUser::class])]
+#[PageRequest(LoginPageRequest::class)]
 final class LoginPage extends PageObject implements Screen
 {
     #[DataResolver(LoginFormDataResolver::class)]

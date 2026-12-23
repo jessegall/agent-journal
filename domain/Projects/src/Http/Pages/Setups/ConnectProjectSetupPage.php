@@ -6,8 +6,10 @@ namespace Domain\Projects\Http\Pages\Setups;
 
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\RecordSetupStep;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Contracts\SetupOptionReader;
+use Domain\Projects\Http\Requests\SetupConnectRequest;
 use Domain\Projects\Models\Project;
 use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -19,6 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/connect', 'setup.connect', [RecordSetupStep::class])]
+#[PageRequest(SetupConnectRequest::class)]
 final class ConnectProjectSetupPage extends SetupStepPageLayout
 {
     #[Hidden, FromContainer(SetupOptionReader::class)]

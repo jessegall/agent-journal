@@ -9,6 +9,8 @@ use App\Engine\Options\Some;
 use App\Http\Layouts\Setups\SetupStepPageLayout;
 use App\Http\Middleware\FirstAccountGuard;
 use App\Http\Pages\Setups\Data\SetupActionData;
+use App\Http\Requests\SetupCodeRequest;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -22,6 +24,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[Route('/setup/code', 'setup.code', ['guest', FirstAccountGuard::class])]
+#[PageRequest(SetupCodeRequest::class)]
 final class CodeSetupPage extends SetupStepPageLayout
 {
     #[Computed]

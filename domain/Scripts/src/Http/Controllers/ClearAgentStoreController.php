@@ -8,8 +8,8 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Http\Requests\AgentRequest;
 use Domain\Scripts\Commands\DeleteActorScriptStoreValues\DeleteActorScriptStoreValuesCommand;
+use Domain\Scripts\Http\Requests\AgentStoreClearRequest;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -26,7 +26,7 @@ final readonly class ClearAgentStoreController
     /**
      * Clears the store of the agent.
      */
-    public function __invoke(AgentRequest $request): RedirectResponse
+    public function __invoke(AgentStoreClearRequest $request): RedirectResponse
     {
         $this->clearStoreOf($this->agents->findOrFailById($request->recordId()));
 
