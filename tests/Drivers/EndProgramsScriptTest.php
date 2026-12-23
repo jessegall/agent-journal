@@ -158,18 +158,18 @@ final class EndProgramsScriptTest extends EngineTestCase
         $newerId = (string) Str::ulid();
         $newer = $this->leaveRunning("journal-command-executor {$newerId} sleep 63");
         $mention = $this->start(['sh', '-c', "sleep 60; : JOURNAL_SEGMENT={$this->segmentId}"]);
-        $newerCommand = array_last($this->programsUnder($newer, 1));
+        $ofNewer = [$newer, ...$this->programsAbove($newer, 'sleep 63')];
 
         $this->assertTrue(self::runs($left));
         $this->assertTrue($this->stopSegment($this->segmentId)->successful());
 
         $this->assertFalse(self::runs($left));
-        $this->assertTrue(self::runs($newerCommand));
+        $this->assertSame($ofNewer, array_values(array_filter($ofNewer, self::runs(...))));
         $this->assertTrue($mention->running());
 
         $mention->signal(SIGKILL);
         $this->assertTrue($this->stopSegment($newerId)->successful());
-        $this->assertFalse(self::runs($newerCommand));
+        $this->assertSame([], array_filter($ofNewer, self::runs(...)));
     }
 
     public function test_nothing_a_command_left_ends_while_an_agent_it_started_works(): void
@@ -263,6 +263,52 @@ final class EndProgramsScriptTest extends EngineTestCase
         } while (count($found) < $count);
 
         return $found;
+    }
+
+    /**
+     * The programs between the process and the one with the command line, and that one, once it runs. The others the
+     * process starts, such as those that report its start, may end at any time.
+     *
+     * @param  int  $processId
+     * @param  string  $commandLine
+     * @return list<int>
+     */
+    private function programsAbove(int $processId, string $commandLine): array
+    {
+        do {
+            Sleep::for(20)->milliseconds();
+
+            $program = array_find(
+                $this->childrenOf($processId),
+                static fn (int $id): bool => self::commandLineOf($id) === $commandLine,
+            );
+        } while ($program === null);
+
+        $found = [];
+
+        for ($above = $program; $above !== $processId; $above = self::parentOf($above)) {
+            array_unshift($found, $above);
+        }
+
+        return $found;
+    }
+
+    /**
+     * The words the process was started with.
+     */
+    private static function commandLineOf(int $processId): string
+    {
+        return str_replace("\0", ' ', rtrim((string) @file_get_contents("/proc/{$processId}/cmdline"), "\0"));
+    }
+
+    /**
+     * The process that started the process.
+     */
+    private static function parentOf(int $processId): int
+    {
+        $status = (string) @file_get_contents("/proc/{$processId}/status");
+
+        return (int) Str::match('/^PPid:\s+(\d+)$/m', $status);
     }
 
     /**
