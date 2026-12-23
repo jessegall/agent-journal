@@ -37,6 +37,11 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
     public int $tries = 3;
 
     /**
+     * How long, in seconds, the job of a killed worker holds back the next one.
+     */
+    public int $uniqueFor = 600;
+
+    /**
      * The live turn and attempt when a state resumes the run.
      *
      * @var array{origin?: Option<RunOrigin>, version?: Option<int>}

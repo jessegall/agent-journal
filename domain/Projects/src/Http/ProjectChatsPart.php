@@ -6,16 +6,21 @@ namespace Domain\Projects\Http;
 
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Records\RecordReference;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxMembershipEvent;
 use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\Projects\Contracts\ProjectPagePart;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Projects\Contracts\PlacedProjectPagePart;
 use Domain\Projects\Data\ProjectPageData;
 use Domain\Projects\Data\ProjectRowData;
 use Domain\Projects\Data\ProjectSectionData;
+use Domain\Projects\Dto\WorkingAgent;
 use Domain\Projects\Http\Support\WorkingAgentReader;
 use Domain\Projects\Models\Project;
 use Override;
@@ -24,12 +29,17 @@ use Override;
  * The viewer's chats with the agents that work in a project, on its page.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class ProjectChatsPart implements ProjectPagePart
+final readonly class ProjectChatsPart implements PlacedProjectPagePart
 {
     /**
      * The most chats shown.
      */
     private const int SHOWN_MAXIMUM = 5;
+
+    /**
+     * The most chats whose changes reload the page, more than those shown, as a hidden one can come back.
+     */
+    private const int FOLLOWED_MAXIMUM = 100;
 
     public function __construct(
         private InboxesApi $inboxes,
@@ -76,7 +86,49 @@ final readonly class ProjectChatsPart implements ProjectPagePart
     #[Override]
     public function reloadSignals(): array
     {
-        return [InboxEvent::class];
+        return [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reloadEvents(string $projectId): array
+    {
+        $project = Project::query()->findOrFail($projectId);
+        $agentIds = self::actorIdsOf($this->agents->agentsOf($project));
+
+        if ($agentIds === []) {
+            return [];
+        }
+
+        $filters = InboxFilters::forActor($this->current->actor())->withAnyOf($agentIds)->limit(self::FOLLOWED_MAXIMUM);
+        $events = [];
+
+        foreach ($this->inboxes->findMany($filters) as $chat) {
+            $events[] = DataResolver::broadcastNameAt(InboxEvent::class, RecordReference::to(Inbox::class, $chat->id));
+        }
+
+        foreach ($agentIds as $agentId) {
+            $agent = new RecordReference('actor', $agentId);
+
+            $events[] = DataResolver::broadcastNameAt(InboxMembershipEvent::class, $agent);
+        }
+
+        return $events;
+    }
+
+    /**
+     * The actor of each agent, once.
+     *
+     * @param  list<WorkingAgent>  $agents
+     * @return list<string>
+     */
+    private static function actorIdsOf(array $agents): array
+    {
+        $actorIds = array_column($agents, 'actorId');
+
+        return array_values(array_unique($actorIds));
     }
 
     /**

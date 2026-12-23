@@ -41,6 +41,7 @@ use Tests\Architecture\Validators\Architecture\StatusNamedStateScan;
 use Tests\Architecture\Validators\Architecture\TableScan;
 use Tests\Architecture\Validators\Architecture\TransactionSqlScan;
 use Tests\Architecture\Validators\Architecture\UndocumentedMutationScan;
+use Tests\Architecture\Validators\Architecture\UniqueJobValidator;
 use Tests\Architecture\Validators\CodeStyle\ArrayLineValidator;
 use Tests\Architecture\Validators\CodeStyle\AttributeOrderValidator;
 use Tests\Architecture\Validators\CodeStyle\BindingRulesValidator;
@@ -660,6 +661,7 @@ final class CodeValidatorRegistry
         ChildPageRouteValidator::class,
         PagePathValidator::class,
         QueuedListenerValidator::class,
+        UniqueJobValidator::class,
         PageRouteValidator::class,
         DomainCycleValidator::class,
         ForeignCreationValidator::class,

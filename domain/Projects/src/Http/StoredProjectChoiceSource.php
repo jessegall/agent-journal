@@ -28,6 +28,7 @@ use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectLink;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
+use Domain\Projects\Support\FolderAgentReader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Override;
@@ -42,6 +43,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     public function __construct(
         private SetupOptionReader $setupOptions,
         private LocalChatStart $localChat,
+        private FolderAgentReader $folderAgents,
     ) {}
 
     /**
@@ -86,7 +88,7 @@ final readonly class StoredProjectChoiceSource implements ProjectChoiceSource
     {
         $checkout = ProjectCheckout::query()->activeOf($actorId)->option();
 
-        $machineAgent = ProjectFolderAgent::queryUnder(Project::query())->forActorId($actorId)->option();
+        $machineAgent = $this->folderAgents->findOfActor($actorId);
 
         return $checkout->map(self::projectOfCheckout(...))
             ->orElse($machineAgent->map(static fn (ProjectFolderAgent $agent): Project => $agent->root))

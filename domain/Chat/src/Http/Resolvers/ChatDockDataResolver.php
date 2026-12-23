@@ -44,14 +44,14 @@ final readonly class ChatDockDataResolver implements PageResolver
             ->values()
             ->all();
 
-        $items = array_slice($openItems, -DockItem::OPEN_CARD_LIMIT);
-        $shownItems = $this->itemCards->itemsOf($items);
+        $itemsWithCard = $this->itemCards->itemsOf($openItems);
+        $shownItems = array_slice($itemsWithCard, -DockItem::OPEN_CARD_LIMIT);
 
         return ChatDockData::from([
             'chatKey' => $this->request->recordId(),
             'items' => $shownItems,
             'label' => __('chat.dock.label'),
-            'closeFinished' => $this->closeFinishedOf($items, $shownItems),
+            'closeFinished' => $this->closeFinishedOf($openItems, $shownItems),
         ]);
     }
 

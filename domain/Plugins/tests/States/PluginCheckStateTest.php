@@ -6,6 +6,7 @@ namespace Domain\Plugins\Tests\States;
 
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Options\None;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Models\User;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Plugins\Commands\RevokePluginRelease\RevokePluginReleaseCommand;
@@ -204,6 +205,18 @@ final class PluginCheckStateTest extends EngineTestCase
         $this->edit('src/Models/Project.php');
 
         $this->assertCount(1, $this->scheduledRuns($this->release->pluginId));
+    }
+
+    public function test_an_edit_reads_no_changes_while_no_plugin_checks_after_edits(): void
+    {
+        $this->changeSettings([], CheckRuns::Manual, $this->choice->grantRevision);
+
+        $runs = $this->createMock(DriverRunStore::class);
+        $runs->expects($this->never())->method('fileChangesOfRun');
+        $runs->expects($this->never())->method('fileChangesOf');
+        $this->app->instance(DriverRunStore::class, $runs);
+
+        $this->edit('src/One.php');
     }
 
     /**

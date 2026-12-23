@@ -22,6 +22,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
+use App\Engine\Pruning\Contracts\PrunedByCommand;
 use App\Engine\Records\Contracts\NumberedReference;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Records\RecordReference;
@@ -31,6 +32,7 @@ use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
+use App\Engine\Shell\Commands\PruneProcesses\PruneProcessesCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\ProcessActivityData;
@@ -150,6 +152,7 @@ final class Process extends RootModel implements
     NumberedReference,
     PrivateRecord,
     Prunable,
+    PrunedByCommand,
     SearchableRecord
 {
     use BelongsToOneActor;
@@ -315,6 +318,21 @@ final class Process extends RootModel implements
     }
 
     // ----------[ Mutations ]----------
+
+    /**
+     * Deletes those of the processes that ended, and gives the ids of the ones that went.
+     *
+     * @param  list<string>  $ids
+     * @return list<string>
+     */
+    public static function prune(array $ids): array
+    {
+        $endedIds = self::query()->ended()->whereKey($ids)->lockForUpdate()->pluck('id')->values()->all();
+
+        self::query()->whereKey($endedIds)->delete();
+
+        return $endedIds;
+    }
 
     /**
      * Reserves a running slot for the queued process.
@@ -630,6 +648,15 @@ final class Process extends RootModel implements
     public function prunable(): ModelQuery
     {
         return self::query()->ended()->endedLastFirst();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function pruneCommand(array $ids): PruneProcessesCommand
+    {
+        return new PruneProcessesCommand($ids);
     }
 
     /**

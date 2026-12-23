@@ -20,6 +20,7 @@ use App\Engine\Sessions\Events\SessionReplyPrepared;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\ProcessCreated;
+use App\Engine\Shell\Events\ProcessesPruned;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ShellSegmentStarted;
 use App\Enums\Icon;
@@ -125,6 +126,7 @@ use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Listeners\ShowSubagentStep;
 use Domain\Chat\Listeners\ShowSubagentWork;
+use Domain\Chat\Listeners\UndockPrunedProcess;
 use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
@@ -320,6 +322,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
+            ProcessesPruned::class => [UndockPrunedProcess::class],
             AutomationRunEnded::class => [ShowAutomationRun::class],
             AutomationHistoryPruned::class => [RemovePrunedAutomationRuns::class],
             InboxDeleted::class => [ForgetChatMembership::class],

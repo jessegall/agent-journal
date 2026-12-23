@@ -127,6 +127,29 @@ final class PrepareProjectVolumeTest extends EngineTestCase
         );
     }
 
+    public function test_work_that_waits_is_queued_once_and_again_five_minutes_after_its_worker_was_killed(): void
+    {
+        $this->preparing();
+
+        Queue::fake([PrepareProjectVolume::class]);
+
+        $this->resumeWork();
+        $this->resumeWork();
+        Queue::assertPushedTimes(PrepareProjectVolume::class, 1);
+
+        $this->travel(5)->minutes();
+        $this->resumeWork();
+        Queue::assertPushedTimes(PrepareProjectVolume::class, 2);
+    }
+
+    /**
+     * Runs the minute's round that queues the work still to be done.
+     */
+    private function resumeWork(): void
+    {
+        $this->app->make(Dispatcher::class)->dispatchSync(new ResumeStorageWork());
+    }
+
     /**
      * A project whose volume is written down and not made yet.
      */

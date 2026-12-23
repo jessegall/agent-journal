@@ -56,6 +56,11 @@ final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 
     public int $tries = 30;
 
+    /**
+     * How long, in seconds, the job of a killed worker holds back the next one.
+     */
+    public int $uniqueFor = 300;
+
     public function __construct(public readonly string $importId) {}
 
     /**

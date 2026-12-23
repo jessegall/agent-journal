@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { usePoll } from "@inertiajs/vue3";
+import { router, usePoll } from "@inertiajs/vue3";
 import { computed, watch } from "vue";
 import WayCards from "@components/list/WayCards.vue";
 import RecordReader from "@components/reader/RecordReader.vue";
@@ -18,7 +18,7 @@ import type { ProjectShowPage } from "@generated/types/projects";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Pick<ProjectShowPage, "reader" | "sections">>();
+const props = defineProps<Pick<ProjectShowPage, "reader" | "sections" | "isMachineOnline">>();
 
 defineOptions({
     inheritAttrs: false,
@@ -28,7 +28,7 @@ const PRESENCE_INTERVAL = 15_000;
 
 // ----------[ Composables ]----------
 
-const presence = usePoll(PRESENCE_INTERVAL, { only: ["sections"] }, { autoStart: false, background: "pause" });
+const presence = usePoll(PRESENCE_INTERVAL, { only: ["isMachineOnline"] }, { autoStart: false, background: "pause" });
 
 // ----------[ Computed ]----------
 
@@ -56,12 +56,17 @@ const hasMain = computed(() => props.sections.files !== undefined || mainSection
 // ----------[ Watchers ]----------
 
 watch(() => props.sections.hasWatchedComputer, watchPresence, { immediate: true });
+watch(() => props.isMachineOnline, showPresence);
 
 // ----------[ Methods ]----------
 
 function watchPresence(isWatched: boolean): void {
     if (isWatched) presence.start();
     else presence.stop();
+}
+
+function showPresence(): void {
+    router.reload({ only: ["sections"] });
 }
 </script>
 

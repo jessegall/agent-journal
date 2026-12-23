@@ -51,6 +51,11 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
      */
     public int $timeout = 80;
 
+    /**
+     * How long, in seconds, the job of a killed worker holds back the next one.
+     */
+    public int $uniqueFor = 1800;
+
     public function __construct(
         public readonly string $inboxId,
         public readonly string $messageId,

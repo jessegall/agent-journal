@@ -5,15 +5,16 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Support;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\WayData;
 use App\Http\Enums\StateTone;
+use Domain\Projects\Contracts\PlacedProjectPagePart;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectPageData;
@@ -85,19 +86,35 @@ final readonly class ProjectPageReader
     }
 
     /**
-     * The event groups that change what the page shows.
+     * The broadcasts that change what the page shows of the project.
      *
-     * @return list<class-string<BusMessage>>
+     * @param  Project  $project
+     * @return list<string>
      */
-    public function reloadSignals(): array
+    public function reloadEvents(Project $project): array
     {
         $groups = $this->agents->reloadSignals();
+        $placed = [];
 
         foreach ($this->parts() as $part) {
             array_push($groups, ...$part->reloadSignals());
+
+            if ($part instanceof PlacedProjectPagePart) {
+                array_push($placed, ...$part->reloadEvents($project->id));
+            }
         }
 
-        return array_values(array_unique($groups));
+        $names = array_map(DataResolver::broadcastNameOf(...), $groups);
+
+        return array_values(array_unique([...$names, ...$placed]));
+    }
+
+    /**
+     * Whether no machine the project waits for is offline.
+     */
+    public function isMachineOnline(Project $project): bool
+    {
+        return $this->notices->offlineLinkOf($project)->isEmpty();
     }
 
     /**

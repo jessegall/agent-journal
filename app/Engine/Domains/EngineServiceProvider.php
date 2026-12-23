@@ -53,6 +53,7 @@ use App\Engine\Publishing\Listeners\CompareChange;
 use App\Engine\Publishing\Listeners\PublishChange;
 use App\Engine\Publishing\Listeners\UpdateFilesAtStart;
 use App\Engine\Queue\RecordWorkerHeartbeat;
+use App\Engine\Queue\UniqueJobDispatcher;
 use App\Engine\Records;
 use App\Engine\Reflection;
 use App\Engine\Reflection\ReflectorCache;
@@ -461,11 +462,13 @@ final class EngineServiceProvider extends ServiceProvider
     }
 
     /**
-     * Binds the command bus, the map of its handlers built once per worker, its middleware, and the actor each request acts
-     * as.
+     * Binds the dispatcher of the jobs, the command bus, the map of its handlers built once per worker, its middleware,
+     * and the actor each request acts as.
      */
     private function registerBus(): void
     {
+        UniqueJobDispatcher::bindIn($this->app);
+
         $this->app->singleton(HandlerRegistry::class);
         $this->app->singleton(ResolveBindingsMiddleware::class);
 

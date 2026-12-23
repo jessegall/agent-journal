@@ -22,8 +22,7 @@ use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Http\Dialogs\GithubProjectDialog;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\GithubClient;
-use Domain\Integrations\Support\IntegrationSecretReader;
+use Domain\Integrations\Support\GithubRepositoryReader;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -44,7 +43,7 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
      */
     public const string SUBJECT = 'own';
 
-    public function __construct(private IntegrationSecretReader $credentials, private GithubClient $github) {}
+    public function __construct(private GithubRepositoryReader $repositories) {}
 
     /**
      * {@inheritDoc}
@@ -102,8 +101,10 @@ final readonly class GithubRepositoriesMenu implements LazyMenu
     private function groupOf(IntegrationAccount $account): Option
     {
         try {
-            $token = $this->credentials->open($account->githubReference(), $account->secretOwner());
-            $repositories = $this->github->repositoriesOf($token);
+            $repositories = $this->repositories->repositoriesOf(
+                $account->githubReference(),
+                $account->secretOwner(),
+            );
         } catch (RepositoryImportRefused|SecretUnreadable $refused) {
             report($refused);
 

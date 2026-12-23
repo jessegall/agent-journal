@@ -6,7 +6,10 @@ namespace Domain\Projects\Tests\Pages;
 
 use App\Http\Data\DialogReferenceData;
 use App\Http\Enums\StateTone;
+use App\Http\Live\LiveGroup;
+use Closure;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\InboxMemberAdded;
 use Domain\Projects\Commands\AddProjectFolderAgent\AddProjectFolderAgentCommand;
 use Domain\Projects\Commands\ChangeProjectDocker\ChangeProjectDockerCommand;
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
@@ -34,6 +37,7 @@ use Domain\Projects\Tests\Support\SeedsDockerWriters;
 use Domain\Projects\Tests\Support\SeedsTransfers;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
@@ -285,6 +289,98 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
             ->where('sections.chats.rows.0.text', 'Bike shop')
             ->where('sections.chats.rows.0.note', $agent->name())
             ->where('sections.chats.rows.0.href', route('chats.show', $chat->id)));
+    }
+
+    public function test_the_page_works_out_once_who_works_in_the_project(): void
+    {
+        $project = $this->projectWithFolderAgents($this->actor());
+
+        $this->asActor($this->newActor(), fn () => $this->dispatch(new AddProjectFolderAgentCommand($project->id)));
+
+        $queries = $this->queriesOf(fn () => $this->get("/projects/{$project->id}")->assertOk());
+
+        $this->assertCount(1, self::readsOf($queries, 'storage_locks'));
+    }
+
+    public function test_the_page_follows_the_chats_of_the_agents_of_the_project_and_no_others(): void
+    {
+        $viewer = $this->actor();
+        $project = $this->projectWithFolderAgents($viewer);
+        $agent = $this->newActor();
+
+        $this->asActor($agent, fn () => $this->dispatch(new AddProjectFolderAgentCommand($project->id)));
+
+        $inboxes = $this->app->make(InboxesApi::class);
+        $chat = $inboxes->create('Bike shop', $viewer, $agent);
+        $other = $inboxes->create('Something else', $viewer, $this->newActor());
+
+        $page = $this->get("/projects/{$project->id}")->viewData('page');
+        $events = $page['liveProps']['sections']['listeners'][0]['events'];
+
+        $this->assertContains(".InboxEvent@inbox:{$chat->id}", $events);
+        $this->assertContains(".InboxMembershipEvent@actor:{$agent->actorId()}", $events);
+        $this->assertContains(
+            "InboxMembershipEvent@actor:{$agent->actorId()}",
+            LiveGroup::broadcastNamesOf(new InboxMemberAdded($chat->id, $agent->actorId())),
+        );
+        $this->assertNotContains(".InboxEvent@inbox:{$other->id}", $events);
+        $this->assertNotContains('.InboxEvent', $events);
+        $this->assertContains('.ProjectEvent', $events);
+    }
+
+    public function test_the_presence_of_the_machine_is_read_without_the_sections(): void
+    {
+        $project = $this->projectWithFolderAgents($this->actor());
+
+        $this->get("/projects/{$project->id}")->assertInertia(function (AssertableInertia $page): void {
+            $page->where('isMachineOnline', false);
+
+            $queries = $this->queriesOf(fn () => $page->reloadOnly(
+                'isMachineOnline',
+                fn (AssertableInertia $reload) => $reload->where('isMachineOnline', false)->missing('sections'),
+            ));
+
+            foreach (['project_storage', 'project_backups', 'project_docker_stores', 'storage_locks'] as $table) {
+                $this->assertSame([], self::readsOf($queries, $table));
+            }
+        });
+
+        $this->app->make(FolderWorkQueue::class)->take(ProjectLink::digestOf($this->agentsKeyOf($project)));
+
+        $this->get("/projects/{$project->id}")
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('isMachineOnline', true));
+    }
+
+    /**
+     * The queries the work runs.
+     *
+     * @param  Closure(): mixed  $work
+     * @return list<string>
+     */
+    private function queriesOf(Closure $work): array
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        $work();
+
+        DB::disableQueryLog();
+
+        return array_column(DB::getQueryLog(), 'query');
+    }
+
+    /**
+     * Those of the queries that name the table.
+     *
+     * @param  list<string>  $queries
+     * @param  string  $table
+     * @return list<string>
+     */
+    private static function readsOf(array $queries, string $table): array
+    {
+        $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, "\"{$table}\""));
+
+        return array_values($reads);
     }
 
     /**
