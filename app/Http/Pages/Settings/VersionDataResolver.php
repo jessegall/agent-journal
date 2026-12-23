@@ -6,6 +6,7 @@ namespace App\Http\Pages\Settings;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Settings\AppEnvironment;
 use App\Engine\Updates\CommitFormatter;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use App\Engine\Updates\Enums\VersionStatus;
@@ -14,6 +15,7 @@ use App\Http\Data\VersionData;
 use App\Http\Dialogs\UpdateLogDialog;
 use App\Http\Pages\Contracts\PageResolver;
 use Carbon\CarbonImmutable;
+use Illuminate\Container\Attributes\Config;
 use Override;
 
 /**
@@ -23,11 +25,16 @@ use Override;
  */
 final readonly class VersionDataResolver implements PageResolver
 {
-    public function __construct(private UpdateFolder $folder) {}
+    public function __construct(
+        private UpdateFolder $folder,
+        private AppEnvironment $environment,
+        #[Config('journal.developer.source_folder')]
+        private string $sourceFolder,
+    ) {}
 
     /**
      * The version with where it stands, the version that runs, the newest one, Show log, and Update now, which is
-     * off while the newest version runs.
+     * off while the newest version runs. In development it also says where the code comes from.
      */
     #[Override]
     public function resolve(): VersionData
@@ -50,10 +57,34 @@ final readonly class VersionDataResolver implements PageResolver
                     'label' => __('core.pages.settings.version.newest_label'),
                     'value' => CommitFormatter::shownOf($status->newest),
                 ],
+                ...$this->sourceFields(),
             ],
             'updateAction' => $this->updateAction($isUpToDate),
             'logAction' => $this->logAction(),
         ]);
+    }
+
+    /**
+     * Whether a journal in development runs a checkout of its own or the files of the project; nothing elsewhere.
+     *
+     * @return list<array{label: string, value: string}>
+     */
+    private function sourceFields(): array
+    {
+        if (! $this->environment->isDevelopment()) {
+            return [];
+        }
+
+        $source = $this->sourceFolder === ''
+            ? __('core.pages.settings.version.project_files')
+            : __('core.pages.settings.version.own_copy');
+
+        return [
+            [
+                'label' => __('core.pages.settings.version.runs_from_label'),
+                'value' => $source,
+            ],
+        ];
     }
 
     /**

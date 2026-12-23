@@ -103,6 +103,23 @@ final class SettingsPageTest extends EngineTestCase
             ->etc());
     }
 
+    public function test_only_in_development_the_version_says_where_the_code_comes_from(): void
+    {
+        $this->actor();
+
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page->has('version.fields', 3));
+
+        config(['app.env' => 'local']);
+
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.fields.3.value', __('core.pages.settings.version.project_files')));
+
+        config(['journal.developer.source_folder' => '/checkouts/journal']);
+
+        $this->get(route('settings'))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('version.fields.3.value', __('core.pages.settings.version.own_copy')));
+    }
+
     public function test_update_now_is_off_while_the_newest_version_runs(): void
     {
         $this->writeStatus('installed='.self::INSTALLED."\nnewest=".self::INSTALLED."\nrunning=no\nresult=updated\n");

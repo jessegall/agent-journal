@@ -313,11 +313,14 @@ return [
     | Whether the development stack restarts its services on each change of
     | the code: off unless JOURNAL_HOT_RELOAD=yes, as an agent may work in it.
     | The Developer section of the settings changes it while the journal runs.
+    | The source folder is the checkout the services take the code from, and
+    | empty when they take the project's own files (.docker/dev/run-from.sh).
     |
     */
 
     'developer' => [
         'hot_reload' => env('JOURNAL_HOT_RELOAD', 'no') === 'yes',
+        'source_folder' => (string) env('JOURNAL_SOURCE_FOLDER', ''),
     ],
 
 ];
