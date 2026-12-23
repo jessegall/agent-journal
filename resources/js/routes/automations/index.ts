@@ -3,7 +3,7 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 * @see \Domain\Automation\Http\Controllers\ShowAutomationHistoryController::__invoke
 * @route '/automations/{automation}/history'
 */
-export const history = (args: { automation: string | { id: string } } | [automation: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const history = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: history.url(args, options),
     method: 'get',
 })
@@ -17,13 +17,9 @@ history.definition = {
 * @see \Domain\Automation\Http\Controllers\ShowAutomationHistoryController::__invoke
 * @route '/automations/{automation}/history'
 */
-history.url = (args: { automation: string | { id: string } } | [automation: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions) => {
+history.url = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { automation: args }
-    }
-
-    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-        args = { automation: args.id }
     }
 
     if (Array.isArray(args)) {
@@ -35,9 +31,7 @@ history.url = (args: { automation: string | { id: string } } | [automation: stri
     args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        automation: typeof args.automation === 'object'
-        ? args.automation.id
-        : args.automation,
+        automation: args.automation,
     }
 
     return history.definition.url
@@ -49,7 +43,7 @@ history.url = (args: { automation: string | { id: string } } | [automation: stri
 * @see \Domain\Automation\Http\Controllers\ShowAutomationHistoryController::__invoke
 * @route '/automations/{automation}/history'
 */
-history.get = (args: { automation: string | { id: string } } | [automation: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+history.get = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: history.url(args, options),
     method: 'get',
 })
@@ -58,7 +52,7 @@ history.get = (args: { automation: string | { id: string } } | [automation: stri
 * @see \Domain\Automation\Http\Controllers\ShowAutomationHistoryController::__invoke
 * @route '/automations/{automation}/history'
 */
-history.head = (args: { automation: string | { id: string } } | [automation: string | { id: string } ] | string | { id: string }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+history.head = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: history.url(args, options),
     method: 'head',
 })
