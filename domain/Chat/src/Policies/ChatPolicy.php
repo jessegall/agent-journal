@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Policies;
 
-use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\JournalOwners;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -31,6 +31,10 @@ final readonly class ChatPolicy
     {
         $memberIds = $this->inboxes->memberActorIds($chatId);
         $viewer = $this->current->actor();
+
+        if ($memberIds === []) {
+            return $this->inboxes->findById($chatId)->isDefined();
+        }
 
         if (in_array($viewer->actorId(), $memberIds, true) || $this->owners->includes($viewer)) {
             return true;
