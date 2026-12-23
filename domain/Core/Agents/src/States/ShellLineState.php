@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\States;
 use App\Engine\Actors\Contracts\ActorDriverReader;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\ShellCall;
@@ -62,6 +63,7 @@ final class ShellLineState extends ActorState
         private readonly ActorDriverReader $drivers,
         private readonly ActorResolver $actors,
         private readonly DriverRunStore $runs,
+        private readonly AccountProviderRegistry $providers,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -147,7 +149,18 @@ final class ShellLineState extends ActorState
         return Agent::query()->forActorId($machineActorId)->option()
             ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
             ->flatMap(static fn (): Option => $call->workingFolder())
-            ->map(fn (string $folder): FolderReach => FolderReach::from($folder, $this->startFolder()));
+            ->map($this->folderReach(...));
+    }
+
+    /**
+     * The folders a local subagent may use from its working folder.
+     */
+    private function folderReach(string $folder): FolderReach
+    {
+        $startFolder = $this->startFolder();
+        $caches = $this->providers->homeCacheFolders();
+
+        return FolderReach::from($folder, $startFolder, $caches);
     }
 
     /**

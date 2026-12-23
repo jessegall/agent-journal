@@ -188,46 +188,17 @@ make_subagent_copy() {
     else
         git -C "$JOURNAL_PROJECT_ROOT" worktree add -b "$1" "$2" HEAD
     fi
-    copy_agent_guides "$JOURNAL_PROJECT_ROOT" "$2"
+    copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$2"
 }
 
-# The project's instructions and skills for agents that git leaves out (AGENTS.md that CLAUDE.md names, and the folders
-# .claude, .agents and .codex), but not the worktrees, the local approvals or locks of this computer; a worktree or copy
-# lacks them otherwise, and its agent would work without the user's instructions.
-copy_agent_guides() {
-    local item
-    remove_journal_skills "$1"
-    for item in AGENTS.md CLAUDE.md CLAUDE.local.md .agents .codex; do
-        copy_missing "$1" "$item" "$2"
-    done
-    [ -d "$1/.claude" ] || return 0
-    mkdir -p "$2/.claude"
-    for item in "$1"/.claude/*; do
-        case "${item##*/}" in
-            worktrees | settings.local.json | *.lock) ;;
-            *) copy_missing "$1" ".claude/${item##*/}" "$2" ;;
-        esac
-    done
-    return 0
+# Copies the ignored instructions and skills declared by the drivers in this terminal bundle.
+copy_terminal_guides() {
+    copy_agent_guides "$1" "$2" "$(read_project_guides)" terminal
 }
 
-# Takes away the skill folders named journal-* that git ignores, which an earlier journal left in the project: the journal
-# owns that prefix and gives each agent its own skills, so an old copy never shows beside them.
-remove_journal_skills() {
-    local folder
-    for folder in "$1"/.claude/skills/journal-* "$1"/.agents/skills/journal-*; do
-        [ -d "$folder" ] || continue
-        git -C "$1" check-ignore -q "${folder#"$1"/}" && rm -rf "$folder"
-    done
-    return 0
-}
-
-# Copies a file or folder of the project that git ignores to where none stands yet; one git does not ignore is the user's
-# own work, which an agent could commit.
-copy_missing() {
-    if [ -e "$1/$2" ] && [ ! -e "$3/$2" ] && git -C "$1" check-ignore -q "$2"; then
-        cp -R "$1/$2" "$3/$2"
-    fi
+# The guide rules shipped with the installed drivers.
+read_project_guides() {
+    cat "$JOURNAL_BUNDLE"/lib/project-guides/*.txt
 }
 
 # Ends the commands the journal ran beside the chat, each with everything it started; fails when one still runs.

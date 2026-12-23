@@ -51,7 +51,7 @@ final readonly class FolderReach
     /**
      * Folders in the user's home a subagent's tools keep their caches and settings in.
      */
-    private const array HOME_CACHES = ['.cache', '.codex', '.claude', '.npm', '.composer', '.config'];
+    private const array HOME_CACHES = ['.cache', '.npm', '.composer', '.config'];
 
     /**
      * The folder in the user's home that holds the copies of a project, each at <branch>/<project>.
@@ -61,8 +61,13 @@ final readonly class FolderReach
     /**
      * @param  string  $folder  the subagent's own folder
      * @param  string  $currentFolder  the folder its shell stands in now, from which a path such as ../src is read
+     * @param  list<string>  $driverCaches  home folders contributed by the installed drivers
      */
-    public function __construct(public string $folder, private string $currentFolder) {}
+    public function __construct(
+        public string $folder,
+        private string $currentFolder,
+        private array $driverCaches = [],
+    ) {}
 
     /**
      * The reach of a subagent whose shell stands in the folder: its copy of the project, or else the folder its run
@@ -70,15 +75,16 @@ final readonly class FolderReach
      *
      * @param  string  $currentFolder
      * @param  Option<string>  $startFolder
+     * @param  list<string>  $driverCaches
      * @return self
      */
-    public static function from(string $currentFolder, Option $startFolder): self
+    public static function from(string $currentFolder, Option $startFolder, array $driverCaches = []): self
     {
         $isAbove = static fn (string $folder): bool => str_starts_with("{$currentFolder}/", rtrim($folder, '/').'/');
 
         $own = self::copyAround($currentFolder)->orElse($startFolder->filter($isAbove))->getOrElse($currentFolder);
 
-        return new self($own, $currentFolder);
+        return new self($own, $currentFolder, $driverCaches);
     }
 
     /**
@@ -176,7 +182,8 @@ final readonly class FolderReach
      */
     private function mayReach(string $path): bool
     {
-        $caches = array_map(fn (string $cache): string => "{$this->home()}/{$cache}", self::HOME_CACHES);
+        $folders = [...self::HOME_CACHES, ...$this->driverCaches];
+        $caches = array_map(fn (string $cache): string => "{$this->home()}/{$cache}", $folders);
 
         foreach ([rtrim($this->folder, '/'), ...self::SHARED_FOLDERS, ...$caches] as $allowed) {
             if ($path === $allowed || str_starts_with($path, "{$allowed}/")) {

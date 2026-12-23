@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Tests\Unit;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Enums\ShellDialect;
@@ -48,6 +49,7 @@ final class FolderReachTest extends EngineTestCase
             'a pattern that looks like a path' => ['rg -n "/hooks/journal/terminal-wake" domain'],
             'a temporary file' => ['sort /private/tmp/claude-501/out.txt > /tmp/sorted.txt'],
             'a tool cache in the home folder' => ['ls ~/.codex/sessions'],
+            'another driver cache in the home folder' => ['ls ~/.claude/projects'],
             'a program by its full path' => ['/usr/bin/env php -v'],
         ];
     }
@@ -109,6 +111,8 @@ final class FolderReachTest extends EngineTestCase
     {
         $line = $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash);
 
-        return new FolderReach(self::FOLDER, self::FOLDER)->outsideOf($line);
+        $caches = $this->app->make(AccountProviderRegistry::class)->homeCacheFolders();
+
+        return new FolderReach(self::FOLDER, self::FOLDER, $caches)->outsideOf($line);
     }
 }

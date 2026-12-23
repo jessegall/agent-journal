@@ -50,6 +50,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
 
         $this->assertSame('copy', $copy->environment->valueOf('MODE')->get());
         $this->assertSame($branch, $copy->environment->valueOf('BRANCH')->get());
+        $this->assertStringContainsString('copy AGENTS.md', $copy->environment->valueOf('PROJECT_GUIDES')->get());
         $this->assertSame('/projects/atlas', $copy->mounts[0]->source->get());
         $this->assertTrue($copy->mounts[0]->isReadOnly);
         $this->assertSame($storage->location, $copy->mounts[1]->source->get());
@@ -74,6 +75,7 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $folder = WorktreeLayout::folderOf($storage->id);
 
         $this->assertSame('read', $read->environment->valueOf('MODE')->get());
+        $this->assertStringContainsString('copy CLAUDE.md', $added->environment->valueOf('PROJECT_GUIDES')->get());
 
         $this->assertSame(['worktree', $folder, $branch, self::COMMIT, WorktreeLayout::lockReasonOf($storage->id)], [
             $added->environment->valueOf('MODE')->get(),

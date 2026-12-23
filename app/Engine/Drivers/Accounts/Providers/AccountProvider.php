@@ -111,6 +111,21 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
     abstract public function terminalFolder(): string;
 
     /**
+     * The guide paths and copy rules this driver contributes to project copies.
+     */
+    public function projectGuidesFile(): string
+    {
+        return $this->resourceFolder().'/project-guides.txt';
+    }
+
+    /**
+     * The home folders this driver's tools need when working in local copies.
+     *
+     * @return list<string>
+     */
+    abstract public function homeCacheFolders(): array;
+
+    /**
      * The files of the image that a terminal uses too, by their name in the terminal's bundle.
      *
      * @return array<string, string>

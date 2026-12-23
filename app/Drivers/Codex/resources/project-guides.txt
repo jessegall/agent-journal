@@ -1,0 +1,4 @@
+copy AGENTS.md
+copy .agents
+copy .codex
+skills .agents/skills
