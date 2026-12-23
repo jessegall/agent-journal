@@ -1069,6 +1069,7 @@ final class ChatShowPageTest extends EngineTestCase
                 'subagents',
                 'automations',
                 'integrations',
+                'settings',
             ])
             ->missing('items'));
     }
