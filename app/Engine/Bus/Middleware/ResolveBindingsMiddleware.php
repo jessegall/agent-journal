@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus\Middleware;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\Attributes\AuthenticatedActor;
 use App\Engine\Bus\Attributes\Child;
@@ -55,7 +56,7 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
      */
     private function argumentsFor(CommandCall $call): array
     {
-        $values = $this->valuesOf($call->command);
+        $values = $this->valuesOf($call);
         $handler = $this->reflectors->make($call->handler);
         $parameters = $handler->method('handle')->parameters();
         $arguments = [];
@@ -70,11 +71,12 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
     /**
      * Every bound value of the command by the handle() parameter name it fills.
      *
-     * @param  Command  $command
+     * @param  CommandCall  $call
      * @return array<string, mixed>
      */
-    private function valuesOf(Command $command): array
+    private function valuesOf(CommandCall $call): array
     {
+        $command = $call->command;
         $values = [];
         $children = [];
         $targets = [];
@@ -83,7 +85,9 @@ final readonly class ResolveBindingsMiddleware implements Contracts\CommandMiddl
 
         foreach ($this->publicPropertiesOf($command) as $property) {
             foreach ($property->findAttribute(AuthenticatedActor::class) as $authenticated) {
-                $values['actor'] = $authenticated->actorIn($command, $this->actors);
+                $values['actor'] = $call->actor->getOrCall(
+                    fn (): Actor => $authenticated->actorIn($command, $this->actors),
+                );
             }
 
             foreach ($property->findAttribute(Target::class) as $target) {

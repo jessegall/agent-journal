@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+
 /**
- * A command on its way through the bus's middleware: the command, its handler and the arguments for the handler's
- * handle(), which the middleware fills in.
+ * A command on its way through the bus's middleware: the command, its handler, and what the middleware fills in: the
+ * arguments for the handler's handle() and the actor an authenticated command runs as, read once for the whole way.
  */
 final readonly class CommandCall
 {
@@ -14,8 +19,14 @@ final readonly class CommandCall
      * @param  Command  $command
      * @param  class-string<CommandHandler>  $handler
      * @param  list<mixed>  $arguments
+     * @param  Option<Actor>  $actor
      */
-    public function __construct(public Command $command, public string $handler, public array $arguments = []) {}
+    public function __construct(
+        public Command $command,
+        public string $handler,
+        public array $arguments = [],
+        public Option $actor = new None(),
+    ) {}
 
     /**
      * Gives the same envelope with another command in it.
@@ -23,6 +34,14 @@ final readonly class CommandCall
     public function withCommand(Command $command): self
     {
         return clone ($this, ['command' => $command]);
+    }
+
+    /**
+     * Gives the same envelope with the actor its command runs as.
+     */
+    public function withActor(Actor $actor): self
+    {
+        return clone ($this, ['actor' => new Some($actor)]);
     }
 
     /**
