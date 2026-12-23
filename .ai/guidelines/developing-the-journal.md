@@ -263,17 +263,24 @@ final class ReadSkillsState extends ActorState implements ToolUseCounter
 
 ## 10. Give each endpoint a request
 
-**Do all of these.** An older endpoint that shares its request gets its own when you change it.
+Give every routed page, floating card and controller action a distinct form request, even when it takes no input.
+Mark the request and its extendable family base with `#[Scoped]`. Keep shared reads on the base and let
+each subclass supply validation for its endpoint.
 
-1. List every page and controller method under the same first path segment. Include every HTTP verb, even when two verbs share a URL or an endpoint has no inputs.
-2. Find or create the family base in `Http/Requests`. Make it extendable first if it is final. For `/rules`, make `RuleRequest` extendable. Give the index `RuleIndexRequest` and the show page `RuleShowRequest`. Both extend `RuleRequest`.
-3. Give each endpoint its own subclass. A page and a POST must never share one. Read route values and input in the request. Keep only common reads on the base. Put validation for one endpoint on its subclass. An index must work without a record id.
-4. Import `Illuminate\Container\Attributes\Scoped`. Mark the base and each subclass `#[Scoped]`. Bind the family base and any intermediate base to the active endpoint request. Check the resolution path near `AuthorizeRequest`. Assert that the page, layout and resolver receive the same instance. Verify that validation and record lookup each run once.
-5. Test each verb separately, including denied requests. Use section 14 for repeated edits. The `scoped-requests` tool adds only the attribute.
+Declare a screen’s request with `#[PageRequest]` and type a controller action’s parameter with its request.
+`ShareEndpointRequest` gives layouts and resolvers the same scoped instance through the family or intermediate base.
 
-**Example.** `PluginUpdatePage` and `UpdateProjectPluginController` share the final `ProjectPluginRequest` at one URL. Give GET and POST different subclasses. Both inherit from the same `/plugins` base.
+```php
+#[Scoped]
+final class RuleIndexRequest extends RuleRequest {}
 
-Check the return types before changing the parents. `PluginRequest::record()` returns `Plugin`. `ProjectPluginRequest::record()` returns `ProjectPlugin`. Make `PluginRequest` an extendable family base with only shared behaviour. Move the two specific methods onto separate branches. Make `ProjectPluginRequest` extendable on the project branch so GET and POST can each extend it.
+#[Route('/rules', 'rules.index')]
+#[PageRequest(RuleIndexRequest::class)]
+final class RulesIndexPage extends RulesPageLayout {}
+```
+
+Preview repeated edits with `php tools/refactor endpoint-requests rules`. Test each affected verb and denied request.
+Check that validation and record lookup run once when the page, layout and resolver use the same request.
 
 ## 11. Build a page or tab
 
