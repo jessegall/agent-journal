@@ -7,7 +7,6 @@ namespace Domain\Terminals\States;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\HookCall;
-use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -37,11 +36,6 @@ use Generator;
 #[State(AgentActorType::class, 'terminals.closing_words', uniqueBy: new Some([]))]
 final class ClosingWordsState extends ActorState
 {
-    /**
-     * The tool an agent sends a message with.
-     */
-    private const string MESSAGE_TOOL = 'messages_create';
-
     /**
      * How many of the newest messages of the chat are searched for words the agent closed with before.
      */
@@ -95,7 +89,7 @@ final class ClosingWordsState extends ActorState
         $this->writtenWords = new None();
         $this->hasJustAnswered = false;
         $this->isTyped = $this->prompts->isTyped(trim((string) $call->promptText()), $this->actorId);
-        $this->givenMessageIds = $this->isTyped ? [] : MessageTextWriter::messageIdsIn((string) $call->promptText());
+        $this->givenMessageIds = $this->messageIdsGivenBy($call);
 
         return [];
     }
@@ -123,7 +117,7 @@ final class ClosingWordsState extends ActorState
      * of its turn when the agent may stop. Words that only close an answer sent with a tool stay in the terminal.
      *
      * @param  HookCall  $call
-     * @return Generator<mixed, OnDelivery>
+     * @return Generator<mixed, OnDelivery|AtomicCommandBatch>
      */
     #[Hook(HookType::StopRequested)]
     public function onStopRequested(HookCall $call): Generator
@@ -163,6 +157,21 @@ final class ClosingWordsState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The messages the prompt gives the agent; none for a prompt a user typed.
+     *
+     * @param  HookCall  $call
+     * @return list<string>
+     */
+    private function messageIdsGivenBy(HookCall $call): array
+    {
+        if ($this->isTyped) {
+            return [];
+        }
+
+        return MessageTextWriter::messageIdsIn((string) $call->promptText());
+    }
 
     /**
      * The words the agent closes its turn with: those of a stop the journal refused before, when it stops again without
@@ -217,20 +226,13 @@ final class ClosingWordsState extends ActorState
     }
 
     /**
-     * Whether the agent sent a message in this chat with its tool; one to another agent is none.
+     * Whether the agent sent a message in this chat with its tool; one to another agent is none, nor is one that failed.
      */
     private function isAnswerInChat(HookCall $call): bool
     {
-        $isMessage = $call->toolName->filter(
-            JournalTool::isNamed(...),
-        )->map(JournalTool::nameOf(...))->select(self::MESSAGE_TOOL);
-        $target = $call->payload['tool_input']['to'] ?? null;
-
-        return $isMessage->isDefined()
-            && is_string($target)
-            && TerminalChat::query()->forAgent($this->actorId)->option()
-                ->filter(static fn (TerminalChat $chat): bool => str_contains($target, $chat->inbox_id))
-                ->isDefined();
+        return TerminalChat::query()->forAgent($this->actorId)->option()
+            ->filter(static fn (TerminalChat $chat): bool => $call->isMessageTo($chat->inbox_id))
+            ->isDefined();
     }
 
     /**
@@ -246,17 +248,26 @@ final class ClosingWordsState extends ActorState
             return new None();
         }
 
-        $filters = MessageFilters::acrossInboxes()->withQuoteAndFiles();
-        $filters = $this->givenMessageIds === []
-            ? $filters->seenBy($this->actors->actorOf($this->actorId))->last(1)
-            : $filters->only($this->givenMessageIds);
-
-        $questions = $this->inboxes->findMessages($filters)->values()
+        $questions = $this->inboxes->findMessages($this->startingMessages())->values()
             ->filter(fn (MessageContract $message): bool => $message->actorId !== $this->actorId
                 && $message->inboxId !== $chat->inbox_id
                 && $message->quotedMessage()->isEmpty());
 
         return Option::fromValue($questions->last());
+    }
+
+    /**
+     * The messages the journal gave the agent to start this turn; the last it read when it gave none.
+     */
+    private function startingMessages(): MessageFilters
+    {
+        $filters = MessageFilters::acrossInboxes()->withQuoteAndFiles();
+
+        if ($this->givenMessageIds !== []) {
+            return $filters->only($this->givenMessageIds);
+        }
+
+        return $filters->seenBy($this->actors->actorOf($this->actorId))->last(1);
     }
 
     /**
@@ -301,10 +312,12 @@ final class ClosingWordsState extends ActorState
 
         $lost = $this->lostWordsOf($chat, [...$texts, $closing]);
 
-        return implode("\n\n", array_filter(
+        $filled = array_filter(
             [$lost, ...$texts, $closing],
             static fn (string $text): bool => Option::fromValue($text)->isDefined(),
-        ));
+        );
+
+        return implode("\n\n", $filled);
     }
 
     /**

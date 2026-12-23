@@ -107,6 +107,11 @@ final readonly class HookPayload
     private const string SUCCESS = 'success';
 
     /**
+     * The field a tool of a server sets when its response says why it failed.
+     */
+    private const string IS_ERROR = 'isError';
+
+    /**
      * The stdout.
      */
     private const string STDOUT = 'stdout';
@@ -185,6 +190,14 @@ final readonly class HookPayload
     public function isToolFailure(): bool
     {
         return $this->line->isTextAt(self::TOOL_FAILURE_EVENT, self::EVENT);
+    }
+
+    /**
+     * Whether the hook reports a tool that failed, or one whose response says it did.
+     */
+    public function isFailedTool(): bool
+    {
+        return $this->isToolFailure() || $this->line->isTrue(self::TOOL_RESPONSE, self::IS_ERROR);
     }
 
     /**

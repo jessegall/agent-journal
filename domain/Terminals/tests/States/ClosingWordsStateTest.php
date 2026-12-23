@@ -315,6 +315,19 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
     }
 
+    public function test_an_answer_that_could_not_be_sent_leaves_the_closing_words(): void
+    {
+        $chat = $this->chat();
+        $payload = ['tool_input' => ['to' => $chat->inbox_id]];
+        $toolName = new Some('mcp__journal__messages_create');
+        $call = new HookCall('PostToolUse', $payload, ToolType::Journal, toolName: $toolName, isFailedTool: true);
+
+        $this->dispatch(new ListenHookCommand($chat->agent_actor_id, $call));
+        $this->hook($chat, 'Stop', ['last_assistant_message' => self::SAMPLE_CLOSING_WORDS]);
+
+        $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+    }
+
     public function test_what_an_agent_closes_with_after_a_question_of_another_agent_answers_that_agent(): void
     {
         Queue::fake([ReplyToMessage::class]);
