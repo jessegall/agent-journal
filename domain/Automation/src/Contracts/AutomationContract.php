@@ -17,6 +17,11 @@ use Domain\Automation\Enums\Limit;
 interface AutomationContract extends ApiRecord
 {
     /**
+     * The actor who made the automation.
+     */
+    public string $actorId { get; }
+
+    /**
      * What it is called.
      */
     public string $title { get; }

@@ -1,4 +1,4 @@
-import { PageActionData, ChainData } from '../core';
+import { PageActionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ChainData } from '../core';
 export type ActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
@@ -65,7 +65,44 @@ readonly reason: string | null,
 readonly href: string | null,
 readonly tryAgain: PageActionData | null,
 };
+export type AutomationShowPage = {
+automationReader: Record<string, any>,
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type AutomationStatus = 'on' | 'off' | 'needs_you' | 'done';
+export type AutomationsIndexPage = {
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
+export type AutomationsPageLayout = {
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
+};
 export type CatchUp = 'only-last' | 'every-one';
 export type ChosenActionData = {
 readonly key: string,

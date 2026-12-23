@@ -1041,6 +1041,20 @@ final class Automation extends RootModel implements ApiRecordProvider
     // ----------[ Scopes ]----------
 
     /**
+     * Keeps automations whose name or watched phrase contains the search words.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function containingDefinition(Builder $query, string $words): void
+    {
+        $escaped = addcslashes($words, '%_\\');
+        $pattern = "%{$escaped}%";
+        $query->where(static fn (Builder $matching) => $matching->whereLike('title', $pattern)
+            ->orWhereLike('trigger->phrase', $pattern));
+    }
+
+    /**
      * Keeps the automations that stand in the record.
      *
      * @param  Builder<self>  $query

@@ -27,6 +27,7 @@ const props = defineProps<{
     automations: ChatAutomationsData;
     automation?: ChatAutomationData;
     draft?: AutomationDraft;
+    only?: string[];
 }>();
 
 const emit = defineEmits<{
@@ -101,6 +102,7 @@ function save(): void {
         },
         version: VERSION,
     })).post(props.automation?.updateHref ?? props.automations.createHref, {
+        only: props.only,
         preserveScroll: true,
         preserveState: true,
         onSuccess: () => emit("done"),

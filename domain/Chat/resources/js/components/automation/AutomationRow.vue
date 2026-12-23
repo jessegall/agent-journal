@@ -12,9 +12,7 @@ import { useNow } from "@shared/useNow";
 import AutomationRuns from "./AutomationRuns.vue";
 
 /**
- * An automation in the card of a chat: its name with when it runs next or what it waits for, and its switch. It opens in
- * place, on what it says and how its last runs ended, with Edit and Delete. One whose time is over is switched on by
- * giving it another.
+ * The automation's trigger, switch, actions and history in its card or reader.
  */
 
 // ----------[ Setup ]----------
@@ -23,6 +21,7 @@ const props = defineProps<{
     automation: ChatAutomationData;
     canChange: boolean;
     isOpen: boolean;
+    inReader?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -93,8 +92,15 @@ function flip(): void {
 
 <template>
     <li :data-automation="automation.id">
-        <div class="flex min-h-12 items-center gap-3 px-4 hover:bg-hover pointer-coarse:min-h-14">
+        <div
+            class="flex min-h-12 items-center gap-3 px-4 pointer-coarse:min-h-14"
+            :class="{ 'hover:bg-hover': !inReader }"
+        >
+            <span v-if="inReader" class="min-w-0 flex-1 wrap-anywhere text-small text-text-2">
+                {{ line }}
+            </span>
             <BaseButton
+                v-else
                 class="min-w-0 flex-1 py-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-focus"
                 :aria-expanded="isOpen"
                 @click="emit('toggle')"
@@ -133,12 +139,17 @@ function flip(): void {
                 <template v-if="automation.text">
                     <p class="m-0 wrap-anywhere whitespace-pre-line text-text-2" v-text="automation.text" />
                 </template>
-                <AutomationRuns v-if="!automation.restricted" :automation="automation" />
                 <div v-if="automation.approve || automation.decline" class="flex gap-2">
                     <PageActionButton v-if="automation.approve" :action="automation.approve" data-automation-approve />
                     <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
                 </div>
-                <template v-if="canChange">
+                <template v-if="!automation.restricted">
+                    <h2 v-if="inReader" class="m-0 pt-3 font-medium text-text">
+                        {{ translate("automation.frontend.history.label") }}
+                    </h2>
+                    <AutomationRuns :automation="automation" />
+                </template>
+                <template v-if="canChange && !inReader">
                     <div class="flex gap-2">
                         <SecondaryButton size="touch" data-automation-edit @click="emit('edit')">
                             {{ translate("chat.frontend.automations.edit") }}
