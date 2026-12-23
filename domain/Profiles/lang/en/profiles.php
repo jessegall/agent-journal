@@ -138,7 +138,7 @@ return [
 
     // ----------[ Mcp ]----------
 
-    'mcp.schema.access.description' => 'What an agent of the profile may use.',
+    'mcp.schema.access.description' => 'What an agent of the profile may use. What a user chose of connected services stays: only a user changes that, on the page of the profile.',
     'mcp.schema.access.folders.description' => 'The folders whose files it may change, from the root of the project; empty for all.',
     'mcp.schema.access.journal_dispatch.description' => 'Whether agents on the profile may start a journal subagent with agents_dispatch. Off when left out.',
     'mcp.schema.access.journal_tools.description' => 'Names of the journal\'s tools it may use, such as scripts_update; empty for every one.',
