@@ -8,12 +8,15 @@ use App\Mcp\JournalServer;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Mcp\Tools\IndexMessagesTool;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Laravel\Mcp\Request;
 use Tests\Support\Attributes\ToolTest;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 
 #[ToolTest(IndexMessagesTool::class)]
 final class IndexMessagesToolTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use SeedsInbox;
 
     public function test_the_messages_you_have_not_read_come_first_a_page_at_a_time(): void
@@ -41,6 +44,45 @@ final class IndexMessagesToolTest extends EngineTestCase
             ->assertSee('"total":0');
     }
 
+    public function test_the_unread_messages_go_on_into_the_read_ones_from_page_to_page(): void
+    {
+        $viewer = $this->actor();
+        $writer = $this->newActor();
+        $inbox = $this->inboxWith($viewer, $writer);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->send($inbox->id, 'Read 1');
+        $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'Unread 2'));
+        $inboxes->send($inbox->id, 'Read 3');
+
+        foreach ([4, 5] as $number) {
+            $this->travel(1)->seconds();
+            $this->asActor($writer, fn () => $inboxes->send($inbox->id, "Unread {$number}"));
+        }
+
+        $inboxes->send($inbox->id, 'Read 6');
+
+        $pages = array_map(fn (int $page): array => $this->numbersOn($inbox->id, $page, 2), [1, 2, 3, 4]);
+
+        $this->assertSame([[2, 4], [5, 6], [3, 1], []], $pages);
+    }
+
+    public function test_a_page_reads_each_message_no_more_than_to_count_it_and_to_see_whether_it_is_unread(): void
+    {
+        $viewer = $this->actor();
+        $writer = $this->newActor();
+        $inbox = $this->inboxWith($viewer, $writer);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $this->fillInbox($inbox->id, $viewer, 30);
+        $this->asActor($writer, fn () => $inboxes->send($inbox->id, 'Waiting'));
+
+        $read = $this->recordsReadFrom('messages', fn () => $this->numbersOn($inbox->id, 1, 5));
+
+        // The 31 messages twice, the unread one of the page and the read ones after it, past the unread one.
+        $this->assertLessThanOrEqual(2 * 31 + 1 + 6, $read);
+    }
+
     public function test_the_messages_of_an_inbox_you_are_not_a_member_of_are_listed(): void
     {
         $this->actor();
@@ -51,5 +93,26 @@ final class IndexMessagesToolTest extends EngineTestCase
         $this->asActor($writer, fn () => $this->domain(InboxesApi::class)->send($inbox->id, 'Open'));
 
         JournalServer::tool(IndexMessagesTool::class, ['inbox' => $inbox->id])->assertSee('"body":"Open"');
+    }
+
+    /**
+     * The numbers of the messages the tool gives on the page, in their order.
+     *
+     * @param  string  $inboxId
+     * @param  int  $page
+     * @param  int  $size
+     * @return list<int>
+     */
+    private function numbersOn(string $inboxId, int $page, int $size): array
+    {
+        $request = new Request([
+            'inbox' => $inboxId,
+            'page' => $page,
+            'page_size' => $size,
+        ]);
+
+        $response = $this->app->make(IndexMessagesTool::class)->handle($request);
+
+        return array_column(json_decode((string) $response->content(), true)['items'], 'number');
     }
 }
