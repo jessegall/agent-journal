@@ -64,7 +64,9 @@ final readonly class ChatPinReader
      */
     public function itemOf(ChatPin $pin): Option
     {
-        return Option::fromValue(array_first($this->itemsOf($pin->inbox_id, Collection::make([$pin->loadMissing('openings')]))));
+        return Option::fromValue(array_first($this->itemsOf($pin->inbox_id, Collection::make([
+            $pin->loadMissing('openings'),
+        ]))));
     }
 
     /**

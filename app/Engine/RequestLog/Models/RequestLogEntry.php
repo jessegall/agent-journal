@@ -44,8 +44,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('request_log_entries')]
 #[KeepsNewest(self::KEPT)]
+#[Table('request_log_entries')]
 final class RequestLogEntry extends RootModel implements Prunable
 {
     use BelongsToOneActor;

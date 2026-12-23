@@ -22,10 +22,11 @@ final readonly class BuildToolkitImageHandler extends CommandHandler
      * Freezes the image's toolkits and requests their build on the drivers of the records that picked it, or on every
      * driver while none did; a selection built before ends the build at once, a usable build of it first.
      *
+     * @param  BuildToolkitImageCommand  $command
      * @param  ToolkitImage  $image
      * @return Generator<int, RequestToolkitImageBuild, mixed, ToolkitImage>
      */
-    public function handle(ToolkitImage $image): Generator
+    public function handle(BuildToolkitImageCommand $command, ToolkitImage $image): Generator
     {
         $manifest = $this->manifests->manifestOf($image->toolkits);
 
@@ -39,7 +40,7 @@ final readonly class BuildToolkitImageHandler extends CommandHandler
             $image->takeBuildOutcome($build->status, $manifest->keys());
         }
 
-        foreach ($this->choices->driversOfImage($image->id) as $providerKey) {
+        foreach ($this->choices->driversOfImage($command->imageId) as $providerKey) {
             yield new RequestToolkitImageBuild($manifest->pins(), $providerKey);
         }
 

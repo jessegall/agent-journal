@@ -68,6 +68,7 @@ final class AwaitProcessTool extends CommandTool
      * What the agent does now: end its turn, or read a process that ended already.
      *
      * @param  AwaitOutcome  $result
+     * @return string
      */
     #[Override]
     protected function outputOf(mixed $result): string

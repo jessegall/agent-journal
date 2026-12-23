@@ -91,6 +91,7 @@ final readonly class DockCardMenu implements LazyMenu
 
         foreach ($this->itemCards->itemsOf([$item]) as $shown) {
             $open = PageActionData::visit($label, $shown->card->href)->withIcon(Icon::Continue);
+
             $items[] = MenuItemData::fromPageActionData($open);
         }
 
@@ -102,8 +103,6 @@ final readonly class DockCardMenu implements LazyMenu
      */
     private static function closeGroupOf(DockItem $item): MenuGroupData
     {
-        return MenuGroupData::items('close', [
-            MenuItemData::fromPageActionData(DockItemData::ofActions($item)->close),
-        ]);
+        return MenuGroupData::items('close', [MenuItemData::fromPageActionData(DockItemData::ofActions($item)->close)]);
     }
 }

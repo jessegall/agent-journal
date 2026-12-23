@@ -57,6 +57,7 @@ final readonly class AutomationMessageMenuExtension implements MenuExtension
     /**
      * The opening words of the author's text when they can be used as a phrase.
      *
+     * @param  MessageContract  $message
      * @return Option<string>
      */
     private static function wordsOf(MessageContract $message): Option

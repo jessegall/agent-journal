@@ -136,6 +136,7 @@ final readonly class ReplacedImageCleaner
         }
 
         $forgotten = array_flip($this->resolver->forgottenImages(array_keys($byName)));
+
         $newest = array_map(
             static fn (array $ids): array => array_slice($ids, 0, $kept),
             array_diff_key($byName, $forgotten),

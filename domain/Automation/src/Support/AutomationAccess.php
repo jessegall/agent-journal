@@ -111,7 +111,11 @@ final readonly class AutomationAccess
     /** Whether the responsible user can give the requested answer. */
     public function mayDecide(Actor $actor, Automation $automation, bool $approved): bool
     {
-        return $approved ? $this->mayApprove($actor, $automation) : $this->mayDecline($actor, $automation);
+        if ($approved) {
+            return $this->mayApprove($actor, $automation);
+        }
+
+        return $this->mayDecline($actor, $automation);
     }
 
     /** Whether the original actors and any approver can still do the work. */
@@ -189,6 +193,7 @@ final readonly class AutomationAccess
      *
      * @param  Option<string>  $caller
      * @param  Automation  $automation
+     * @return bool
      */
     public function callerHasAccess(Option $caller, Automation $automation): bool
     {

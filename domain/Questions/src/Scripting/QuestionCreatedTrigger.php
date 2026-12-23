@@ -23,8 +23,8 @@ use Override;
  * A question that was created, with the chat it was created in, for agents and users alike.
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
-#[TriggeredBy(QuestionCreated::class, 'Agent', 'User')]
 #[SourceOf(QuestionCreated::class, hasWords: false)]
+#[TriggeredBy(QuestionCreated::class, 'Agent', 'User')]
 #[WordOf(QuestionsDomain::class, 'QuestionCreated', QuestionCreatedPayload::class)]
 final readonly class QuestionCreatedTrigger implements EventValues, ScriptTrigger
 {

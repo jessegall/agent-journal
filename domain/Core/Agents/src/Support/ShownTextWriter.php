@@ -152,9 +152,11 @@ final readonly class ShownTextWriter
     {
         $filters = InboxFilters::all()->withMembers()->only($inboxId);
         $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+
         $members = Option::fromValue($inbox)
             ->map(static fn (InboxContract $record): array => $record->memberActorIds())
             ->getOrElse([]);
+
         $otherIds = array_values(array_diff($members, [$actorId]));
 
         return Agent::query()->forActorIds($otherIds)->doesntExist();

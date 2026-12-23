@@ -10,8 +10,8 @@ use Domain\Core\Inboxes\Commands\RemoveMessageReaction\RemoveMessageReactionComm
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
-#[Name('message_reactions_remove')]
 #[WritesMessage]
+#[Name('message_reactions_remove')]
 #[UseWords('inboxes.mcp.tools.remove_message_reaction.done')]
 #[Description('inboxes.mcp.tools.remove_message_reaction.description')]
 final class RemoveMessageReactionTool extends MessageReactionTool

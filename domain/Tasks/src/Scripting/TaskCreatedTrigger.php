@@ -23,8 +23,8 @@ use Override;
  * A task that was created, for agents and users alike.
  */
 #[RequiresOptionalDomain(ScriptsDomain::class)]
-#[TriggeredBy(TaskCreated::class, 'Agent', 'User')]
 #[SourceOf(TaskCreated::class, hasWords: false)]
+#[TriggeredBy(TaskCreated::class, 'Agent', 'User')]
 #[WordOf(TasksDomain::class, 'TaskCreated', TaskCreatedPayload::class)]
 final readonly class TaskCreatedTrigger implements EventValues, ScriptTrigger
 {

@@ -49,6 +49,7 @@ final readonly class WithdrawTaskNotice implements Job
     public function handle(AgentsApi $agents): void
     {
         $record = RecordReference::to(Task::class, $this->taskId);
+
         $agents->withdrawNotice($this->holderId, $record->toText());
     }
 }

@@ -68,7 +68,11 @@ final readonly class PlanPanelItemSource implements PanelItemSource
      */
     private static function entryOf(Plan $plan): PanelListEntry
     {
-        $facts = [...$plan->getAttributes(), 'progress' => $plan->progressLine()];
+        $facts = [
+            ...$plan->getAttributes(),
+            'progress' => $plan->progressLine(),
+        ];
+
         $group = PlanPanelItemData::groupOf($plan->status);
 
         return new PanelListEntry($plan->id, $facts, new Some($group));

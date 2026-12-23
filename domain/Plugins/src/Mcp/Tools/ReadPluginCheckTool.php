@@ -35,6 +35,7 @@ final class ReadPluginCheckTool extends JournalTool
     ): Response {
         $actorId = $current->actor()->actorId();
         $runId = $request->string('run')->toString();
+
         $found = Plugin::query()->whereKey($request->string('plugin')->toString())->option()
             ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option())
             ->filter(static fn (PluginCheckRun $run): bool => $recipients->mayRead($actorId, $run));
@@ -52,7 +53,9 @@ final class ReadPluginCheckTool extends JournalTool
      * What is read of the run, with which checkout it checked and its result panels; a shared checkout names no one's
      * edits.
      *
+     * @param  PluginCheckRun  $run
      * @param  list<CheckPanelData>  $panels
+     * @return Response
      */
     private static function factsOf(PluginCheckRun $run, array $panels): Response
     {

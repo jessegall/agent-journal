@@ -19,6 +19,8 @@ final class UpdateProjectPluginSettingsData extends CommandData
     /**
      * @param  array<string, mixed>  $settings  by the key the release declares
      * @param  list<string>  $eligiblePaths  empty for every file the release's checks read
+     * @param  CheckRuns  $checkRuns
+     * @param  int  $seenRevision
      */
     public function __construct(
         #[Present]
@@ -37,6 +39,9 @@ final class UpdateProjectPluginSettingsData extends CommandData
      *
      * @param  array<string, mixed>  $settings
      * @param  list<string>  $eligiblePaths
+     * @param  CheckRuns  $checkRuns
+     * @param  int  $seenRevision
+     * @return static
      */
     public static function new(array $settings, array $eligiblePaths, CheckRuns $checkRuns, int $seenRevision): static
     {

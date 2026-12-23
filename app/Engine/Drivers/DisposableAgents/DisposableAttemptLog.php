@@ -90,6 +90,7 @@ final readonly class DisposableAttemptLog
     /**
      * The accounts that were tried for the question, by their ids.
      *
+     * @param  string  $requestKey
      * @return list<string>
      */
     public function triedAccountIds(string $requestKey): array

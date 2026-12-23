@@ -202,6 +202,7 @@ final class PluginCheckState extends ActorState
     /**
      * Ends the wait when the plugin is switched off or moved to another release for the project.
      *
+     * @param  ProjectPluginSwitched  $event
      * @return iterable<never>
      */
     public function onProjectPluginSwitched(ProjectPluginSwitched $event): iterable
@@ -216,6 +217,7 @@ final class PluginCheckState extends ActorState
     /**
      * Ends the wait when the project's choice of the plugin changed, as its grant did.
      *
+     * @param  ProjectPluginUpdated  $event
      * @return iterable<never>
      */
     public function onProjectPluginUpdated(ProjectPluginUpdated $event): iterable
@@ -229,6 +231,7 @@ final class PluginCheckState extends ActorState
      * Ends the wait when a release of the plugin is revoked; a check of a release still in use is planned again by the
      * next edit.
      *
+     * @param  PluginReleaseRevoked  $event
      * @return iterable<never>
      */
     public function onPluginReleaseRevoked(PluginReleaseRevoked $event): iterable
@@ -262,13 +265,16 @@ final class PluginCheckState extends ActorState
      * Tells the report while the agent may still read the run; one that lost that access is told nothing, and the wait
      * ends.
      *
+     * @param  string  $report
      * @return Generator<mixed, ContextLine|OnDelivery>
      */
     private function tell(string $report): Generator
     {
         $runId = $this->reportedRunId->getOrElse('');
+
         $run = Plugin::query()->whereKey($this->pluginId)->option()
             ->flatMap(static fn (Plugin $plugin): Option => $plugin->checkRuns()->whereKey($runId)->option());
+
         $mayRead = $run->filter(fn (PluginCheckRun $ended): bool => $this->recipients->mayRead($this->actorId, $ended));
 
         if ($mayRead->isEmpty()) {
@@ -292,6 +298,7 @@ final class PluginCheckState extends ActorState
         $this->isDue = false;
 
         $scope = $this->scope();
+
         $data = ScheduleAdvisoryCheckData::new(
             $runId,
             $this->projectId,
@@ -359,6 +366,10 @@ final class PluginCheckState extends ActorState
      */
     private function scope(): CheckoutScope
     {
-        return $this->isShared ? CheckoutScope::Shared : CheckoutScope::Own;
+        if ($this->isShared) {
+            return CheckoutScope::Shared;
+        }
+
+        return CheckoutScope::Own;
     }
 }

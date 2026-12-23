@@ -28,6 +28,7 @@ final class MemoryPanelItemData extends PanelItemData
     public static function fromMemory(Memory $memory): PanelItemData
     {
         $status = $memory->status;
+
         $item = self::atRoute($memory->id, $memory->text, Icon::Bulb, 'memories.show')
             ->withContextMenu(RecordMenu::referenceTo(RecordReference::of($memory)))
             ->inGroup(self::groupOf($status))

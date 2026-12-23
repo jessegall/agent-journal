@@ -26,11 +26,11 @@ final readonly class CreateDriverRunHandler extends CommandHandler
      */
     public function handle(CreateDriverRunCommand $command, Actor $actor): DriverRun
     {
-        TransactionLock::named($this->database, "driver-runs:{$actor->actorId()}")->acquire();
+        TransactionLock::named($this->database, "driver-runs:{$command->actorId}")->acquire();
 
         $subject = $this->subjects->subjectOf($command->recordId);
 
-        $this->endOpenRunsOn($subject, $actor);
+        $this->endOpenRunsOn($subject, $command->actorId);
 
         $data = new CreateDriverRunData(
             subject: $subject,
@@ -48,9 +48,9 @@ final readonly class CreateDriverRunHandler extends CommandHandler
     /**
      * Ends the open runs of the actor on the subject, so their drivers may no longer act for it.
      */
-    private function endOpenRunsOn(string $subject, Actor $actor): void
+    private function endOpenRunsOn(string $subject, string $actorId): void
     {
-        $open = DriverRun::query()->forOrigin($actor->actorId(), $subject)->notEnded();
+        $open = DriverRun::query()->forOrigin($actorId, $subject)->notEnded();
 
         foreach ($open->lockForUpdate()->get() as $run) {
             $run->end();

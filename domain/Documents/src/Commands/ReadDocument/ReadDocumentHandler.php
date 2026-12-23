@@ -24,7 +24,7 @@ final readonly class ReadDocumentHandler extends CommandHandler
     public function handle(ReadDocumentCommand $command, Document $document, Actor $actor): DocumentReadingData
     {
         if ($document->isDraft()) {
-            throw new ModelNotFoundException()->setModel(Document::class, [$document->id]);
+            throw new ModelNotFoundException()->setModel(Document::class, [$command->documentId]);
         }
 
         $reading = $this->scopes->read($document->asResource(), $command->data);

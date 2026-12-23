@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Moments\Contracts\RecordMoments;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\AutomationsApi;
+use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Chat\Data\AutomationRunMomentData;
 use Domain\Chat\Data\ChatAutomationRunData;
@@ -21,7 +21,7 @@ use Override;
 final readonly class AutomationRunMoments implements RecordMoments
 {
     public function __construct(
-        private AutomationsApi $automations,
+        private AutomationApi $automations,
         private CurrentActor $current,
     ) {}
 

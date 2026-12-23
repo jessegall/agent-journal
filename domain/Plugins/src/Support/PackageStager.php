@@ -122,6 +122,7 @@ final readonly class PackageStager
         }
 
         $this->disk->ensureDirectoryExists(dirname("{$staging}/{$path}"));
+
         $this->disk->copy("{$folder}/{$path}", "{$staging}/{$path}");
     }
 

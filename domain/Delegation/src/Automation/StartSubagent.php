@@ -140,12 +140,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
     {
         $data = $this->checkedFor($execution);
 
-        return new RequestChildStart(
-            $data->parent,
-            $execution->home->id,
-            $execution->runId,
-            $version,
-        );
+        return new RequestChildStart($data->parent, $execution->home->id, $execution->runId, $version);
     }
 
     #[Override]

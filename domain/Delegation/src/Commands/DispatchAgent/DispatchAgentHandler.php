@@ -24,13 +24,13 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\SubagentRunner;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\SubagentStartOptions;
-use Domain\Core\Agents\Support\SubagentRunnerResolver;
 use Domain\Delegation\Contracts\DispatchedTaskSource;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Dto\AgentChoice;
 use Domain\Delegation\Dto\DispatchRequest;
 use Domain\Delegation\Exceptions\DelegationRefused;
+use Domain\Delegation\Support\SubagentRunnerResolver;
 use Domain\Profiles\Contracts\ProfileContract;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Projects\Contracts\ProjectCheckoutContract;
@@ -136,7 +136,14 @@ final readonly class DispatchAgentHandler extends CommandHandler
             $mode,
         );
 
-        return DispatchedAgentData::of($child, $parent, $checkout, $mode, $conversation->inbox->id, $choice);
+        return DispatchedAgentData::of(
+            $child,
+            $parent,
+            $checkout,
+            $mode,
+            $conversation->inbox->id,
+            $choice,
+        );
     }
 
     /**
@@ -187,6 +194,7 @@ final readonly class DispatchAgentHandler extends CommandHandler
     ): StartedConversationData {
         $accountId = $this->agents->newestUsableAccountId($parent->actorId, $choice->driver)
             ->getOrThrow(DelegationRefused::noAccount());
+
         $role = Option::fromValue($data->role);
 
         return $this->agents->startConversation(

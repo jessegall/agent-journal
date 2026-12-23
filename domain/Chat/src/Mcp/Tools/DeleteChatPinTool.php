@@ -18,8 +18,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[Name('chat_pins_delete')]
 #[KeptByEveryProfile]
+#[Name('chat_pins_delete')]
 #[UseWords('chat.mcp.tools.delete_pin.done')]
 #[Description('chat.mcp.tools.delete_pin.description')]
 final class DeleteChatPinTool extends CommandTool

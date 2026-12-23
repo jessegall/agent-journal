@@ -57,9 +57,11 @@ final readonly class WriteQuestionAnswer implements Job
             $writerId = $current->actor()->actorId();
             $filters = InboxFilters::all()->withMembers()->only($inboxId);
             $inbox = $inboxes->findMany($filters)->get($inboxId);
+
             $access = Option::fromValue($inbox)->flatMap(
                 static fn (InboxContract $found): Option => $found->memberAccessOf($writerId),
             );
+
             $isMember = $access->isDefined();
             $writer = $this->writerFor($chats, $inboxId, $writerId, $isMember);
 

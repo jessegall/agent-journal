@@ -73,6 +73,7 @@ final readonly class ChatChangeCursor
     /**
      * The cursor its text says; none for a text that is no whole cursor.
      *
+     * @param  string  $text
      * @return Option<self>
      */
     public static function fromText(string $text): Option

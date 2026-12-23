@@ -23,8 +23,8 @@ use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachComman
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
+use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Contracts\AutomationContract;
-use Domain\Automation\Contracts\AutomationsApi;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ReachReview;
 use Domain\Automation\Data\SaidTriggerData;
@@ -54,7 +54,7 @@ use Illuminate\Support\Collection;
 final readonly class ChatAutomationReader
 {
     public function __construct(
-        private AutomationsApi $automations,
+        private AutomationApi $automations,
         private ChatPolicy $policy,
         private InboxesApi $inboxes,
         private ActorNameReader $names,
@@ -64,7 +64,9 @@ final readonly class ChatAutomationReader
     /**
      * The selected automations and the form choices for their chat.
      *
+     * @param  RecordReference  $place
      * @param  Collection<string, covariant AutomationContract>  $automations
+     * @return ChatAutomationsData
      */
     public function dataFor(RecordReference $place, Collection $automations): ChatAutomationsData
     {
@@ -93,6 +95,7 @@ final readonly class ChatAutomationReader
 
             $details = self::detailsOf($automation, $fields[$automation->action->key]['fields'] ?? [], $names);
             $review = Option::fromArraysValue($reviews, $automation->id);
+
             $items[] = $this->itemOf($automation, $names, $events, $details, $places, $action, $review);
         }
 
@@ -112,6 +115,7 @@ final readonly class ChatAutomationReader
     /**
      * The draft choices for the viewer who may write in the chat.
      *
+     * @param  string  $inboxId
      * @return Option<ChatAutomationChoicesData>
      */
     public function draftChoices(string $inboxId): Option
@@ -242,6 +246,8 @@ final readonly class ChatAutomationReader
     /**
      * The viewer's eligible chats besides the home.
      *
+     * @param  InboxFilters  $filters
+     * @param  string  $home
      * @return list<ChatAutomationPlaceData>
      */
     private function placeChoices(InboxFilters $filters, string $home): array
@@ -258,6 +264,7 @@ final readonly class ChatAutomationReader
     /**
      * The additional chats named by the definitions that the viewer can read.
      *
+     * @param  Actor  $viewer
      * @param  Collection<string, covariant AutomationContract>  $automations
      * @return array<string, ChatAutomationPlaceData>
      */
@@ -267,6 +274,7 @@ final readonly class ChatAutomationReader
 
         foreach ($automations as $automation) {
             $destination = Option::fromArraysValue($automation->action->input, 'to');
+
             array_push($ids, ...$automation->trigger->sourceInbox(), ...$destination);
         }
 
@@ -361,17 +369,23 @@ final readonly class ChatAutomationReader
         $destinationId = Option::fromArraysValue($automation->action->input, 'to');
         $source = $sourceId->flatMap(Option::fromArraysValue($places, ?));
         $destination = $destinationId->flatMap(Option::fromArraysValue($places, ?));
+
         $restricted = ($sourceId->isDefined() && $source->isEmpty())
             || ($destinationId->isDefined() && $destination->isEmpty());
+
         $title = $restricted ? __('automation.restricted') : $automation->title;
+
         $trigger = $restricted
             ? new ChatAutomationTriggerData(TriggerType::Time)
             : self::triggerOf($automation, $names, $events);
+
         $label = $action->map(static fn (ActionDescriptionData $one): string => $one->label)
             ->getOrElse(__('chat.automations.action_gone'));
+
         $text = $restricted ? new None() : Option::fromArraysValue($automation->action->input, 'text');
         $actionLabel = $restricted ? '' : $label;
         $actionKey = $restricted ? '' : $automation->action->key;
+
         $recipient = $action
             ->filter(static fn (ActionDescriptionData $one): bool => $one->namesRecipient)
             ->flatMap(static fn (): Option => Option::fromArraysValue($names, $automation->action->recipientId));
@@ -379,6 +393,7 @@ final readonly class ChatAutomationReader
         $isOver = $automation->trigger->time()
             ->filter(static fn (TimeTriggerData $time): bool => ! $time->isRepeating() && $time->moment()->isPast())
             ->isDefined();
+
         $hasUsedOnce = $automation->limit->is(Limit::Once) && $automation->lastRunAt->isDefined();
 
         return new ChatAutomationData(
@@ -431,7 +446,10 @@ final readonly class ChatAutomationReader
             $label,
             DecideAutomationReachCommand::class,
             $automation->id,
-            ['version' => $automation->version, 'approved' => (int) $approved],
+            [
+                'version' => $automation->version,
+                'approved' => (int) $approved,
+            ],
         );
     }
 

@@ -19,6 +19,7 @@ final readonly class PluginManifest
     private const string CHECK_PATTERN = '/^[a-z][a-z0-9-]{0,63}$/';
 
     /**
+     * @param  int  $protocolVersion
      * @param  list<string>  $files
      * @param  array<string, list<string>>  $checks  the file patterns of each check, by its id
      * @param  array<string, PluginSettingField>  $settings  by their key
@@ -34,6 +35,7 @@ final readonly class PluginManifest
      * The manifest as written; refused for a check or a setting of an unknown shape.
      *
      * @param  array<array-key, mixed>  $manifest
+     * @return self
      */
     public static function of(array $manifest): self
     {
@@ -43,6 +45,7 @@ final readonly class PluginManifest
 
         foreach ((array) ($manifest['checks'] ?? []) as $check) {
             [$id, $paths] = self::checkOf($check);
+
             $checks[$id] = $paths;
         }
 
@@ -132,6 +135,7 @@ final readonly class PluginManifest
     /**
      * The id and file patterns of one check as the manifest declares it.
      *
+     * @param  mixed  $check
      * @return array{string, list<string>}
      */
     private static function checkOf(mixed $check): array

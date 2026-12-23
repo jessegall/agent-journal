@@ -14,8 +14,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('plugin_releases_approve')]
-#[Description('plugins.mcp.tools.approve_release.description')]
 #[UseWords('plugins.mcp.tools.approve_release.done')]
+#[Description('plugins.mcp.tools.approve_release.description')]
 final class ApprovePluginReleaseTool extends CommandTool
 {
     protected string $command = ApprovePluginReleaseCommand::class;

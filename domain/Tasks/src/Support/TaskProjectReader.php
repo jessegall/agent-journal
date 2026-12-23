@@ -21,6 +21,7 @@ final readonly class TaskProjectReader
     /**
      * The names of one project, if it still exists.
      *
+     * @param  string  $id
      * @return Option<ProjectName>
      */
     public function findName(string $id): Option

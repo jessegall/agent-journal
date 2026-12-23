@@ -85,7 +85,10 @@ final class ChatPinData extends JournalData
             __('chat.pin.open'),
             OpenChatPinCommand::class,
             $pin->id,
-            ['chat' => $pin->inbox_id, ...ReaderActionAddress::QUIET],
+            [
+                'chat' => $pin->inbox_id,
+                ...ReaderActionAddress::QUIET,
+            ],
         );
     }
 }

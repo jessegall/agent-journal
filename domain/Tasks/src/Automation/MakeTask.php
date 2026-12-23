@@ -89,10 +89,12 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
             $this->choices->holders(),
             static fn (CreationOptionData $choice): bool => $choice->value !== TaskReceivers::ANYONE,
         ));
+
         $projects = array_values(array_filter(
             $this->choices->projects(),
             static fn (CreationOptionData $choice): bool => $choice->value !== ProjectRecords::NO_PROJECT,
         ));
+
         $title = CreationFieldData::text('title', __('tasks.creation_forms.label.title'), new None());
         $brief = CreationFieldData::multiline('brief', __('tasks.creation_forms.label.brief'), '');
         $holder = CreationFieldData::choice('holder', __('tasks.creation_forms.label.holder'), $holders);
@@ -116,7 +118,9 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
 
         $data = MakeTaskData::read($input);
         $holder = $this->receivers->named($data->holder)->getOrThrow(TaskRefused::receiverGone());
+
         $this->receivers->assertMayGet($holder, $actor);
+
         $projectId = $this->projects->named($data->project)->getOrThrow(TaskRefused::projectGone());
 
         return $data->withIds($holder->actorId(), $projectId);
@@ -135,11 +139,14 @@ final readonly class MakeTask implements ChecksActionReach, ConfiguresAction, Li
         }
 
         $data = MakeTaskData::read($execution->action->input);
+
         $this->projects->named($data->project)->select($data->project)->getOrThrow(TaskRefused::projectGone());
+
         $taskData = CreateTaskData::new($data->title, $data->brief, holder: $data->holder, project: $data->project);
         $home = new Some($execution->home->id);
         $task = $this->commands->dispatch(new CreateTaskCommand($taskData, $home));
         $receipt = RecordReference::to(Task::class, $task->id);
+
         $this->commands->dispatch(new CreateLinkCommand($receipt->toText(), $run->toText()));
 
         return OutcomeData::completed($receipt);

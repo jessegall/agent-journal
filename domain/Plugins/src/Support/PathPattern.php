@@ -26,6 +26,7 @@ final readonly class PathPattern
     private function expression(): string
     {
         $quoted = preg_quote($this->pattern, '#');
+
         $expression = strtr($quoted, [
             '\*\*/' => '(?:.*/)?',
             '\*\*' => '.*',

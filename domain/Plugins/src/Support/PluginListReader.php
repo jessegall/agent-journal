@@ -53,6 +53,7 @@ final readonly class PluginListReader
     /**
      * The entries of the list at the address.
      *
+     * @param  string  $url
      * @return list<PluginListEntryData>
      */
     public function entriesOf(string $url): array

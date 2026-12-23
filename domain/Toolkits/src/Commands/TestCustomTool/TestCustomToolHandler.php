@@ -32,18 +32,19 @@ final readonly class TestCustomToolHandler extends CommandHandler
      * Saves the tool to the catalogue, freezes the image's toolkits with its toolkit and requests their build on the
      * drivers the image is built on, as the image's test.
      *
+     * @param  TestCustomToolCommand  $command
      * @param  ToolkitImage  $image
      * @param  CustomToolData  $data
      * @return Generator<int, RequestToolkitImageBuild, mixed, ToolkitImage>
      */
-    public function handle(ToolkitImage $image, CustomToolData $data): Generator
+    public function handle(TestCustomToolCommand $command, ToolkitImage $image, CustomToolData $data): Generator
     {
         $toolkit = $this->writeTool($data, $this->drafter, $this->reviewer);
         $manifest = $this->manifests->manifestOf($image->toolkitsWith($toolkit));
 
         $image->startTest($manifest, $toolkit);
 
-        foreach ($this->choices->driversOfImage($image->id) as $providerKey) {
+        foreach ($this->choices->driversOfImage($command->imageId) as $providerKey) {
             yield new RequestToolkitImageBuild($manifest->pins(), $providerKey);
         }
 

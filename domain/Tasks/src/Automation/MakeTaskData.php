@@ -26,6 +26,7 @@ final class MakeTaskData extends JournalDto
     public static function read(array $input): self
     {
         $values = ['action' => ['input' => $input]];
+
         Validator::make($values, [
             'action.input' => ['required', 'array:title,brief,holder,project'],
             'action.input.title' => ['required', 'string', 'max:200'],
@@ -40,6 +41,8 @@ final class MakeTaskData extends JournalDto
     /**
      * The saved values with the holder and project fixed by id.
      *
+     * @param  string  $holder
+     * @param  string  $project
      * @return array{title: string, brief: string, holder: string, project: string}
      */
     public function withIds(string $holder, string $project): array

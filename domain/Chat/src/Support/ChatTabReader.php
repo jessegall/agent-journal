@@ -81,6 +81,7 @@ final readonly class ChatTabReader
             $preference = $preferences->get($inbox->id);
             $isPinned = $preference?->isPinned() ?? false;
             $openedRank = $ranks[$inbox->id];
+
             $position = ChatPreferences::defaultPositionOf($inbox, $actor)
                 ->map(static fn (float $default): float => $preference?->position($default) ?? $default);
 

@@ -47,8 +47,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('script_test_runs')]
 #[KeepsNewest(self::KEPT)]
+#[Table('script_test_runs')]
 final class ScriptTestRun extends ChildModel implements Prunable
 {
     use BelongsToOneActor;

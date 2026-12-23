@@ -26,6 +26,7 @@ final readonly class CheckPanels
     /**
      * The findings panel, then the coverage panel, of the run.
      *
+     * @param  PluginCheckRun  $run
      * @return list<CheckPanelData>
      */
     public function of(PluginCheckRun $run): array
@@ -91,7 +92,10 @@ final readonly class CheckPanels
     {
         $label = $this->labelOf($group, $code);
 
-        return CheckPanelRowData::from(['label' => $label, 'detail' => $detail]);
+        return CheckPanelRowData::from([
+            'label' => $label,
+            'detail' => $detail,
+        ]);
     }
 
     /**
@@ -102,6 +106,10 @@ final readonly class CheckPanels
         $key = "plugins.{$group}.{$code}";
         $isKnown = preg_match(self::CODE_PATTERN, $code) === 1 && $this->translator->has($key);
 
-        return $isKnown ? (string) $this->translator->get($key) : $code;
+        if ($isKnown) {
+            return (string) $this->translator->get($key);
+        }
+
+        return $code;
     }
 }

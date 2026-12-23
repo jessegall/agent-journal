@@ -107,7 +107,11 @@ final class StopTurnState extends ActorState
     #[Hook(HookType::InterruptRequested)]
     public function onInterruptRequested(HookCall $call): array
     {
-        return $this->isInterruptDue ? $this->stop($call) : [];
+        if ($this->isInterruptDue) {
+            return $this->stop($call);
+        }
+
+        return [];
     }
 
     /**

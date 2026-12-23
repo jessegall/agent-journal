@@ -49,9 +49,11 @@ final readonly class UserChats implements Contracts\UserChats
     {
         $filters = InboxFilters::all()->withMembers()->only($inboxId);
         $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+
         $memberIds = Option::fromValue($inbox)
             ->map(static fn (InboxContract $record): array => $record->memberActorIds())
             ->getOrElse([]);
+
         $members = array_map($this->actors->actorOf(...), $memberIds);
 
         return Option::fromValue(array_find($members, new UserActorType()->includes(...)))

@@ -49,7 +49,7 @@ final readonly class UpdateTaskHandler extends CommandHandler
 
             $task->handTo(new Some($actor));
 
-            yield new TellWorkerOfComments($task->id);
+            yield new TellWorkerOfComments($command->taskId);
         }
 
         $this->access->assertMayWork($actor, $task);
@@ -63,9 +63,10 @@ final readonly class UpdateTaskHandler extends CommandHandler
             $inboxIds = $this->links->idsLinkedTo($subject, Inbox::class);
             $chain = $this->inboxes->causeOf($actor);
             $origin = EventOrigin::capture($actor, $chain);
+
             $task->recordEnd($origin, $inboxIds);
 
-            yield from WithdrawTaskNotice::forHolder($task->id, $task->holder_actor_id);
+            yield from WithdrawTaskNotice::forHolder($command->taskId, $task->holder_actor_id);
         } else {
             yield from WithdrawTaskNotice::whenStarted($task);
         }

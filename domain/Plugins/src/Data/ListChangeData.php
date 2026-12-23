@@ -22,13 +22,17 @@ final class ListChangeData extends JournalData
      *
      * @param  list<string>  $before
      * @param  list<string>  $after
+     * @return self
      */
     public static function between(array $before, array $after): self
     {
         $added = array_values(array_diff($after, $before));
         $removed = array_values(array_diff($before, $after));
 
-        return self::from(['added' => $added, 'removed' => $removed]);
+        return self::from([
+            'added' => $added,
+            'removed' => $removed,
+        ]);
     }
 
     /**

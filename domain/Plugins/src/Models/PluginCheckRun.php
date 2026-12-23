@@ -73,8 +73,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('plugin_check_runs')]
 #[KeepsNewest(self::KEPT)]
+#[Table('plugin_check_runs')]
 final class PluginCheckRun extends ChildModel implements Prunable
 {
     use PluginCheckRunRelationApi;
@@ -177,6 +177,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * Claims the queued run, or one whose claim ran out, for the seconds given; the claim, or none when another
      * holds it or it ended.
      *
+     * @param  int  $seconds
      * @return Option<string>
      */
     public function claimFor(int $seconds): Option
@@ -202,8 +203,12 @@ final class PluginCheckRun extends ChildModel implements Prunable
      * Ends the run held by the claim with its one outcome from the snapshot it read, only while the plugin is still on
      * for the project under the grant revision the run started with; whether it ended.
      *
+     * @param  string  $claim
+     * @param  CheckRunState  $state
+     * @param  CheckoutSnapshot  $snapshot
      * @param  list<array{rule: string, path: string, line: int}>  $findings
      * @param  array<string, mixed>  $coverage
+     * @return bool
      */
     public function endWith(
         string $claim,
@@ -227,7 +232,10 @@ final class PluginCheckRun extends ChildModel implements Prunable
      */
     public function failWith(string $claim, string $reason): bool
     {
-        return $this->endHeld($claim, ['state' => CheckRunState::Failed, 'reason' => $reason]);
+        return $this->endHeld($claim, [
+            'state' => CheckRunState::Failed,
+            'reason' => $reason,
+        ]);
     }
 
     /**
@@ -467,13 +475,19 @@ final class PluginCheckRun extends ChildModel implements Prunable
     /**
      * Ends the running run the claim holds with the values; whether it did.
      *
+     * @param  string  $claim
      * @param  array<string, mixed>  $values
+     * @return bool
      */
     private function endHeld(string $claim, array $values): bool
     {
         return self::queryUnder(Plugin::query())->whereKey($this->id)
             ->where('state', CheckRunState::Running)
             ->where('claim', $claim)
-            ->update([...$values, 'claim' => null, 'ended_at' => CarbonImmutable::now()]) === 1;
+            ->update([
+                ...$values,
+                'claim' => null,
+                'ended_at' => CarbonImmutable::now(),
+            ]) === 1;
     }
 }

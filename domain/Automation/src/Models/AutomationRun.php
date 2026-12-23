@@ -62,8 +62,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> historiesOver(int $kept)
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> withAutomation()
  *
  * @mixin \Eloquent
  */
@@ -359,6 +361,29 @@ final class AutomationRun extends RootModel
     protected function ended(Builder $query): void
     {
         $query->whereNot('status', RunStatus::Waiting);
+    }
+
+    /**
+     * Groups ended runs by automation id and selects the groups that exceed the history count.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $kept
+     */
+    #[Scope]
+    protected function historiesOver(Builder $query, int $kept): void
+    {
+        $query->ended()->groupBy('automation_id')->havingRaw('count(*) > ?', [$kept])->orderBy('automation_id');
+    }
+
+    /**
+     * Loads the automation that owns each run.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withAutomation(Builder $query): void
+    {
+        $query->with('automation');
     }
 
     /**

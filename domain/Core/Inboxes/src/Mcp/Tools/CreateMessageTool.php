@@ -22,9 +22,9 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[Name('messages_create')]
-#[KeptByEveryProfile]
 #[WritesMessage]
+#[KeptByEveryProfile]
+#[Name('messages_create')]
 #[UseWords('inboxes.mcp.tools.create_message.done')]
 #[Description('inboxes.mcp.tools.create_message.description')]
 final class CreateMessageTool extends CommandTool

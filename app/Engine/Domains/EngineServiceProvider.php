@@ -240,7 +240,10 @@ final class EngineServiceProvider extends ServiceProvider
 
         $types = self::recordTypesOf($journal);
 
-        Relation::enforceMorphMap([...$types, 'command' => $types['process']]);
+        Relation::enforceMorphMap([
+            ...$types,
+            'command' => $types['process'],
+        ]);
     }
 
     /**
@@ -340,10 +343,12 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(HookReceiptLog::class.'@deleteOld')->hourly()->name('delete-old-hook-receipts');
         $schedule->call(UsageReceiptLog::class.'@deleteOld')->daily()->name('delete-old-usage-receipts');
         $schedule->call(DisposableAttemptLog::class.'@deleteOld')->daily()->name('delete-old-disposable-attempts');
+
         $schedule->call(DisposableUsageRecorder::class)
             ->everyFiveMinutes()
             ->name('count-disposable-usage')
             ->withoutOverlapping();
+
         $schedule->call(ReplacedImageCleaner::class)->everyTenMinutes()->name('remove-old-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 

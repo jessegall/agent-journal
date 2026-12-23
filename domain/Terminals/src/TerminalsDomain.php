@@ -137,9 +137,7 @@ final readonly class TerminalsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [
-            DriverRunEnded::class => [DisconnectChatOfEndedRun::class],
-        ];
+        return [DriverRunEnded::class => [DisconnectChatOfEndedRun::class]];
     }
 
     #[Override]

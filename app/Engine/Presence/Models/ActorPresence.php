@@ -29,6 +29,7 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> exceptActors(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
@@ -149,6 +150,18 @@ final class ActorPresence extends RootModel
     protected function forActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Leaves out the actors in the list.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function exceptActors(Builder $query, array $actorIds): void
+    {
+        $query->whereNotIn('actor_id', $actorIds);
     }
 
     /**

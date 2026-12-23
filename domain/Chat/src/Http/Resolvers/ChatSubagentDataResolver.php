@@ -200,6 +200,8 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      */
     private static function originOf(Option $parent): Option
     {
-        return $parent->map(static fn (string $name): string => __('chat.pages.subagents.started_by', ['parent' => $name]));
+        return $parent->map(static fn (string $name): string => __('chat.pages.subagents.started_by', [
+            'parent' => $name,
+        ]));
     }
 }

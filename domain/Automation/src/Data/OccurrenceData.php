@@ -58,7 +58,14 @@ final class OccurrenceData extends JournalData
      */
     public static function ofEvent(EventRouteData $route, int $version, RunCause $cause = RunCause::Said): self
     {
-        return new self($route->key, $route->happenedAt, $version, $cause, $route->chain, $route->subject);
+        return new self(
+            $route->key,
+            $route->happenedAt,
+            $version,
+            $cause,
+            $route->chain,
+            $route->subject,
+        );
     }
 
     /**

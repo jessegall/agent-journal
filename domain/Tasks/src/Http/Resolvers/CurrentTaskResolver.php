@@ -168,6 +168,7 @@ final readonly class CurrentTaskResolver implements PageResolver
     /**
      * When the task was started, as the page reads it; none for one started before the journal kept it.
      *
+     * @param  Task  $task
      * @return Option<string>
      */
     private static function startedAtOf(Task $task): Option
@@ -180,6 +181,9 @@ final readonly class CurrentTaskResolver implements PageResolver
      */
     private function addressOf(Task $task): string
     {
-        return route('chats.tasks.show', ['inbox' => $this->request->recordId(), 'record' => $task->id]);
+        return route('chats.tasks.show', [
+            'inbox' => $this->request->recordId(),
+            'record' => $task->id,
+        ]);
     }
 }

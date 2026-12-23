@@ -53,6 +53,7 @@ final class PhaseTask extends ChildModel
         $location = new self();
 
         $location->setPhase($phase);
+
         $location->task_id = $task->id;
 
         $location->plan_id = $phase->plan_id;

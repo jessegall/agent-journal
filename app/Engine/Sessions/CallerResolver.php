@@ -100,7 +100,11 @@ final readonly class CallerResolver
             ->map(static fn (DriverRunHookCall $call): DriverRun => $call->root)
             ->unique('id');
 
-        return $runs->isEmpty() ? new Some($host) : Option::when($runs->count() === 1, $runs->first());
+        if ($runs->isEmpty()) {
+            return new Some($host);
+        }
+
+        return Option::when($runs->count() === 1, $runs->first());
     }
 
     /**
@@ -131,7 +135,11 @@ final readonly class CallerResolver
         $givers = DriverRun::query()->inHostRun($host->id)->notEnded()->get()
             ->filter(static fn (DriverRun $run): bool => $run->hasLaunchWaiting());
 
-        return $seen->isStarted && $givers->count() === 1 ? $givers->firstOrFail() : $host;
+        if ($seen->isStarted && $givers->count() === 1) {
+            return $givers->firstOrFail();
+        }
+
+        return $host;
     }
 
     /**

@@ -76,6 +76,7 @@ final class PluginRelease extends ChildModel
         $release->capabilities = $package->permissions;
 
         $release->save();
+
         $release->raise(new PluginReleaseStaged($plugin->id, $release->id));
 
         return $release;

@@ -61,6 +61,7 @@ final readonly class StopProcessHandler extends CommandHandler
 
             if ($isReachable && $segments->isRunning()) {
                 $process->requestStop();
+
                 $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
 
                 return $process;

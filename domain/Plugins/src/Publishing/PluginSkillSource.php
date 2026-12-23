@@ -98,6 +98,10 @@ final readonly class PluginSkillSource implements YieldingFileSource
     {
         $name = Str::slug(basename($path, '.md'));
 
-        return str_starts_with("{$name}-", "{$key}-") ? $name : "{$key}-{$name}";
+        if (str_starts_with("{$name}-", "{$key}-")) {
+            return $name;
+        }
+
+        return "{$key}-{$name}";
     }
 }

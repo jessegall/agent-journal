@@ -53,6 +53,7 @@ abstract class IndexTool extends JournalTool
         } catch (DomainRefusal $refusal) {
             return Response::error($refusal->getMessage());
         }
+
         $page = max(1, $request->integer('page', 1));
 
         $this->filterOf($request->string('filter')->toString())->filter($query);

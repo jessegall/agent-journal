@@ -43,6 +43,7 @@ final readonly class ShowAgentTurn
             }
 
             $stop = $this->runs->workingRunOf($event->subject)->map(ChatStopData::ofRun(...));
+
             $this->events->dispatch(new ChatAgentTurnShown($viewers, $event->subject, $stop));
         }
     }

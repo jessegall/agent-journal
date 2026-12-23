@@ -11,8 +11,8 @@ use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\AutomationFilters;
+use Domain\Automation\Contracts\AutomationApi;
 use Domain\Automation\Contracts\AutomationContract;
-use Domain\Automation\Contracts\AutomationsApi;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Chat\Contracts\AutomationDraftChoices;
 use Domain\Chat\Data\ChatAutomationsData;
@@ -36,7 +36,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
 
     public function __construct(
         private ChatRequest $request,
-        private AutomationsApi $automations,
+        private AutomationApi $automations,
         private ChatPolicy $policy,
         private ChatAutomationReader $reader,
         private CurrentActor $current,
@@ -70,6 +70,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         $attention = $automations->filter($needsSomeone);
         $ids = array_values($attention->keys()->all());
         $reviews = $this->automations->reviewsFor($this->current->actor(), $ids);
+
         $needsViewer = $attention->contains(
             static fn (AutomationContract $one): bool => $reviews[$one->id]->mayDecline ?? true,
         );

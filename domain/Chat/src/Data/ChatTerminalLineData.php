@@ -105,7 +105,14 @@ final class ChatTerminalLineData extends JournalData implements Contextual
             static fn (int $number): string => __('core.process.number', ['number' => $number]),
         );
 
-        return new self($process->id, ChatTerminalPrompt::Shell, $text, $output, None::create(), processLabel: $label);
+        return new self(
+            $process->id,
+            ChatTerminalPrompt::Shell,
+            $text,
+            $output,
+            None::create(),
+            processLabel: $label,
+        );
     }
 
     /**

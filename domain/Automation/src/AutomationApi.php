@@ -31,7 +31,7 @@ use Override;
 /**
  * The reads of the automations and their runs for other domains.
  */
-final readonly class AutomationsApi implements Contracts\AutomationsApi, DomainApi
+final readonly class AutomationApi implements Contracts\AutomationApi, DomainApi
 {
     /**
      * @use AccessesResources<Automation, AutomationResource, AutomationFilters>
@@ -79,7 +79,7 @@ final readonly class AutomationsApi implements Contracts\AutomationsApi, DomainA
     public function runsOfIds(Actor $viewer, array $runIds): array
     {
         return AutomationRun::query()
-            ->with('automation')
+            ->withAutomation()
             ->findMany($runIds)
             ->filter($this->mayReadRun($viewer, ?))
             ->keyBy('id')

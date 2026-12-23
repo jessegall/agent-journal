@@ -117,6 +117,7 @@ final readonly class KeptDriverLauncher
     {
         $name = strtolower((string) Str::ulid());
         $token = $start->environment->valueOf(DriverStartOptions::TOKEN_VARIABLE)->getOrElse('');
+
         $driver = KeptDriverData::from([
             'folder' => $name,
             'digest' => $digest,

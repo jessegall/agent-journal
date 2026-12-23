@@ -36,9 +36,11 @@ final class PromptOutcome extends JournalDto
      */
     public static function answered(Option $values, Option $usedTokens): self
     {
-        return $values->isDefined()
-            ? new self($values, $usedTokens, new None())
-            : self::failed(PromptFailure::NoAnswer, $usedTokens);
+        if ($values->isDefined()) {
+            return new self($values, $usedTokens, new None());
+        }
+
+        return self::failed(PromptFailure::NoAnswer, $usedTokens);
     }
 
     /**

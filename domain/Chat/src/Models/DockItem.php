@@ -63,8 +63,8 @@ use Spatie\LaravelData\Optional;
  *
  * @mixin \Eloquent
  */
-#[Table('chat_dock_items')]
 #[KeepsNewest(self::KEPT)]
+#[Table('chat_dock_items')]
 final class DockItem extends RootModel implements Prunable
 {
     use DockItemRelationApi;

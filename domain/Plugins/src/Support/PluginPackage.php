@@ -66,6 +66,7 @@ final readonly class PluginPackage
     private const string KEY_PATTERN = '/^[a-z0-9][a-z0-9-]{0,119}$/';
 
     /**
+     * @param  string  $folder
      * @param  list<string>  $files  the paths the manifest names, relative to the folder
      * @param  list<string>  $permissions
      * @param  array<string, mixed>  $manifest  the manifest as written
@@ -97,6 +98,7 @@ final readonly class PluginPackage
      * The name a manifest gives its plugin, cut to a short line of text, or else its key.
      *
      * @param  array<array-key, mixed>  $manifest
+     * @return string
      */
     public static function nameIn(array $manifest): string
     {
@@ -144,6 +146,7 @@ final readonly class PluginPackage
 
         self::assertManifest($manifest);
         self::assertFiles($folder, $files, $disk);
+
         PluginManifest::of($manifest);
 
         foreach ($permissions as $permission) {
@@ -216,7 +219,9 @@ final readonly class PluginPackage
     /**
      * Refuses a file that is unsafe, named twice, missing or too large, and a package with too many files or bytes.
      *
+     * @param  string  $folder
      * @param  list<string>  $files
+     * @param  Filesystem  $disk
      */
     private static function assertFiles(string $folder, array $files, Filesystem $disk): void
     {

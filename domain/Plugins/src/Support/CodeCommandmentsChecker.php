@@ -85,6 +85,7 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
         $environment = new EnvironmentVariableBag()
             ->with('FOLDER', "/snapshots/{$folder}")
             ->with('CHANGES', $changes);
+
         $snapshots = MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots');
         $limit = ContainerLimit::of(cores: 2, memory: 1);
         $start = ContainerStart::shortLived(self::IMAGE, $environment, [$snapshots])->isolatedWithin($limit);
@@ -101,8 +102,10 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
             return CheckReport::incomplete('checker-timeout');
         }
 
-        return array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...))
-            ? CheckReport::fromPrinted($result->output)
-            : CheckReport::incomplete('checker-failed');
+        if (array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...))) {
+            return CheckReport::fromPrinted($result->output);
+        }
+
+        return CheckReport::incomplete('checker-failed');
     }
 }

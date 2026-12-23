@@ -12,8 +12,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[Name('messages_update')]
 #[WritesMessage]
+#[Name('messages_update')]
 #[Description('inboxes.mcp.tools.update_message.description.changes_the_text')]
 final class UpdateMessageTool extends CommandTool
 {

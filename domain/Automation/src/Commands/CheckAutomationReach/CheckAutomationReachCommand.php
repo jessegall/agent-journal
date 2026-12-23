@@ -9,7 +9,11 @@ use App\Engine\Bus\Attributes\Target;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Models\Automation;
 
-/** Stops an automation whose places are no longer available. */
+/**
+ * Stops an automation whose places are no longer available.
+ *
+ * @extends AutomationCommand<null>
+ */
 #[InternalCommand]
 final readonly class CheckAutomationReachCommand extends AutomationCommand
 {

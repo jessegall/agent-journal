@@ -25,8 +25,8 @@ use Domain\Profiles\ProfilesDomain;
 /**
  * Does an action for an agent: sends a read at once, and prepares anything its owner allows first.
  */
-#[RequiresOptionalDomain(ProfilesDomain::class)]
 #[Handles(CallIntegrationActionCommand::class)]
+#[RequiresOptionalDomain(ProfilesDomain::class)]
 final readonly class CallIntegrationActionHandler extends CommandHandler
 {
     public function __construct(

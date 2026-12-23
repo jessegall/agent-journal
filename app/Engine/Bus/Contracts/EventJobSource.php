@@ -14,6 +14,7 @@ interface EventJobSource
     /**
      * The job to send independently of the event, if this source handles it.
      *
+     * @param  BusMessage  $event
      * @return Option<RecoverableJob>
      */
     public function jobFor(BusMessage $event): Option;

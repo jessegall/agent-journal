@@ -20,8 +20,8 @@ use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
-#[Name('dock_items_close')]
 #[KeptByEveryProfile]
+#[Name('dock_items_close')]
 #[UseWords('chat.mcp.tools.close_dock_item.done')]
 #[Description('chat.mcp.tools.close_dock_item.description')]
 final class UndockItemTool extends CommandTool

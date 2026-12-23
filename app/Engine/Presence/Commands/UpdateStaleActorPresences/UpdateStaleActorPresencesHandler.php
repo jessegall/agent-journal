@@ -21,7 +21,7 @@ final readonly class UpdateStaleActorPresencesHandler extends CommandHandler
         $since = Carbon::now()->subMinutes($command->offlineAfterMinutes);
 
         $stale = ActorPresence::query()->onlineWithoutSignSince($since)
-            ->whereNotIn('actor_id', $command->workingActorIds)
+            ->exceptActors($command->workingActorIds)
             ->lockForUpdate()
             ->get();
 

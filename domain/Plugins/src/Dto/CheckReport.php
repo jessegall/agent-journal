@@ -19,6 +19,7 @@ final readonly class CheckReport
     private const int VERSION = 1;
 
     /**
+     * @param  CheckRunState  $state
      * @param  list<array{rule: string, path: string, line: int, text?: string}>  $findings
      * @param  array<string, mixed>  $coverage
      */
@@ -29,7 +30,11 @@ final readonly class CheckReport
      */
     public static function incomplete(string $reason): self
     {
-        return new self(CheckRunState::Incomplete, [], ['checked' => [], 'skipped' => [], 'reason' => $reason]);
+        return new self(CheckRunState::Incomplete, [], [
+            'checked' => [],
+            'skipped' => [],
+            'reason' => $reason,
+        ]);
     }
 
     /**
@@ -102,7 +107,11 @@ final readonly class CheckReport
      */
     private static function uncheckedOf(array $row): array
     {
-        return ['file' => self::textOf($row, 'path'), 'rule' => '', 'reason' => self::textOf($row, 'reason')];
+        return [
+            'file' => self::textOf($row, 'path'),
+            'rule' => '',
+            'reason' => self::textOf($row, 'reason'),
+        ];
     }
 
     /**
@@ -113,7 +122,11 @@ final readonly class CheckReport
      */
     private static function skippedOf(array $row): array
     {
-        return ['file' => '', 'rule' => self::textOf($row, 'rule'), 'reason' => self::textOf($row, 'reason')];
+        return [
+            'file' => '',
+            'rule' => self::textOf($row, 'rule'),
+            'reason' => self::textOf($row, 'reason'),
+        ];
     }
 
     /**
@@ -145,9 +158,14 @@ final readonly class CheckReport
      *
      * @param  array<array-key, mixed>  $row
      * @param  string  $key
+     * @return string
      */
     private static function textOf(array $row, string $key): string
     {
-        return is_string($row[$key] ?? null) ? $row[$key] : '';
+        if (is_string($row[$key] ?? null)) {
+            return $row[$key];
+        }
+
+        return '';
     }
 }

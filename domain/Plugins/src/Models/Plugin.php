@@ -79,9 +79,7 @@ final class Plugin extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'status' => PluginStatus::class,
-        ];
+        return ['status' => PluginStatus::class];
     }
 
     // ----------[ Constructors ]----------
@@ -114,7 +112,11 @@ final class Plugin extends RootModel
         $known = $this->releases()->where('version', $package->version())->first();
 
         if ($known !== null) {
-            return $known->digest === $digest ? $known : throw PluginRefused::digestChanged($package->version());
+            if ($known->digest === $digest) {
+                return $known;
+            }
+
+            throw PluginRefused::digestChanged($package->version());
         }
 
         return PluginRelease::stagedFor($this, $source, $package, $digest);

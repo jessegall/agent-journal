@@ -63,12 +63,16 @@ final readonly class AutomationHistoryReader
             $outcome = self::outcomeOf($run, $action);
             $address = self::addressOf($automation, $run, $action);
             $tryAgain = Option::when($isTriable, static fn (): PageActionData => self::tryAgain($run));
+
             $items[] = AutomationRunItemData::ofRun($run, $outcome, $address, $tryAgain);
         }
 
         $runNow = Option::when($canChange, static fn (): PageActionData => self::runNow($automation));
 
-        return AutomationHistoryData::from(['runs' => $items, 'runNow' => $runNow]);
+        return AutomationHistoryData::from([
+            'runs' => $items,
+            'runNow' => $runNow,
+        ]);
     }
 
     /**

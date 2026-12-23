@@ -44,10 +44,7 @@ final class DriverServiceProvider extends ServiceProvider
     /**
      * What answers one prompt with a provider's driver, without an agent.
      */
-    private const array DISPOSABLE_DRIVERS = [
-        Claude\DisposableDriver::class,
-        Codex\DisposableDriver::class,
-    ];
+    private const array DISPOSABLE_DRIVERS = [Claude\DisposableDriver::class, Codex\DisposableDriver::class];
 
     /**
      * The class that fills each contract of the drivers.

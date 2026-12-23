@@ -23,6 +23,11 @@ final readonly class UpdateProjectPluginHandler extends CommandHandler
     public function __construct(private PluginUpdateAccess $access) {}
 
     /**
+     * @param  UpdateProjectPluginCommand  $command
+     * @param  Plugin  $plugin
+     * @param  ProjectPlugin  $projectPlugin
+     * @param  PluginRelease  $release
+     * @param  Actor  $actor
      * @return Generator<int, ForgetRetiredReleases, mixed, ProjectPlugin>
      */
     public function handle(
@@ -36,7 +41,7 @@ final readonly class UpdateProjectPluginHandler extends CommandHandler
 
         $plugin->updateProject($projectPlugin, $release, $command->data);
 
-        yield new ForgetRetiredReleases($plugin->id);
+        yield new ForgetRetiredReleases($command->pluginId);
 
         return $projectPlugin;
     }

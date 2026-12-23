@@ -64,8 +64,8 @@ use Override;
  *
  * @mixin \Eloquent
  */
-#[Table('turn_deliveries')]
 #[KeepsNewest(self::KEPT)]
+#[Table('turn_deliveries')]
 final class TurnDelivery extends RootModel implements Prunable
 {
     use BelongsToOneActor;

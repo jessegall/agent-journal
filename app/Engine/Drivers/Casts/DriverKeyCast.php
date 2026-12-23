@@ -33,6 +33,10 @@ final readonly class DriverKeyCast implements Cast
 
         $drivers = Container::getInstance()->make(DriverRegistry::class);
 
-        return $drivers->has($name) ? $name : $drivers->classOf($name);
+        if ($drivers->has($name)) {
+            return $name;
+        }
+
+        return $drivers->classOf($name);
     }
 }

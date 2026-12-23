@@ -15,6 +15,9 @@ use Illuminate\Support\Str;
 final readonly class CheckoutSnapshot
 {
     /**
+     * @param  string  $folder
+     * @param  SnapshotResult  $result
+     * @param  string  $head
      * @param  list<string>  $changes  each changed path after its Git status, such as "M  edited.php"
      * @param  array<string, list<array{int, int}>>  $lines  the first and last line of each changed part, by path
      * @param  array<string, string>  $files  the sha256 of each file copied, by its path
@@ -58,7 +61,15 @@ final readonly class CheckoutSnapshot
 
         $copied = $result === SnapshotResult::Captured ? $files : [];
 
-        return new self($folder, $result, $head, $changes, $lines, $copied, $denied);
+        return new self(
+            $folder,
+            $result,
+            $head,
+            $changes,
+            $lines,
+            $copied,
+            $denied,
+        );
     }
 
     /**
@@ -66,7 +77,15 @@ final readonly class CheckoutSnapshot
      */
     public static function unavailable(string $folder): self
     {
-        return new self($folder, SnapshotResult::Unavailable, 'none', [], [], [], []);
+        return new self(
+            $folder,
+            SnapshotResult::Unavailable,
+            'none',
+            [],
+            [],
+            [],
+            [],
+        );
     }
 
     /**
@@ -96,7 +115,10 @@ final readonly class CheckoutSnapshot
 
         foreach ($paths as $path) {
             if (self::isPhpWithin((string) $path, $patterns)) {
-                $files[] = ['path' => (string) $path, ...$this->linesOf((string) $path)];
+                $files[] = [
+                    'path' => (string) $path,
+                    ...$this->linesOf((string) $path),
+                ];
             }
         }
 
@@ -140,7 +162,11 @@ final readonly class CheckoutSnapshot
      */
     private function linesOf(string $path): array
     {
-        return isset($this->lines[$path]) ? ['lines' => $this->lines[$path]] : [];
+        if (isset($this->lines[$path])) {
+            return ['lines' => $this->lines[$path]];
+        }
+
+        return [];
     }
 
     /**
@@ -148,6 +174,7 @@ final readonly class CheckoutSnapshot
      *
      * @param  string  $path
      * @param  list<string>  $patterns
+     * @return bool
      */
     private static function isPhpWithin(string $path, array $patterns): bool
     {

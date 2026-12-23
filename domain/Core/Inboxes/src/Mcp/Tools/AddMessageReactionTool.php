@@ -11,9 +11,9 @@ use Domain\Core\Inboxes\Commands\AddMessageReaction\AddMessageReactionCommand;
 use Laravel\Mcp\Server\Attributes\Description;
 use Laravel\Mcp\Server\Attributes\Name;
 
-#[Name('message_reactions_add')]
-#[KeptByEveryProfile]
 #[WritesMessage]
+#[KeptByEveryProfile]
+#[Name('message_reactions_add')]
 #[UseWords('inboxes.mcp.tools.add_message_reaction.done')]
 #[Description('inboxes.mcp.tools.add_message_reaction.description')]
 final class AddMessageReactionTool extends MessageReactionTool
