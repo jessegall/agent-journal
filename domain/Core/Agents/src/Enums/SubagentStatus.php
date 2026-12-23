@@ -68,26 +68,27 @@ enum SubagentStatus: string
     }
 
     /**
-     * The state the subagent's icon shows.
+     * The state the subagent's icon shows, for a wait that needs nobody.
      */
     public function iconStatus(): IconStatus
     {
         return match ($this) {
             self::Running => IconStatus::Working,
-            self::Starting, self::Waiting => IconStatus::Waiting,
+            self::Starting => IconStatus::Open,
+            self::Waiting => IconStatus::Resting,
             self::Interrupted, self::Stopped => IconStatus::Failed,
             self::Finished => IconStatus::Done,
         };
     }
 
     /**
-     * The tone the subagent's state badge shows in.
+     * The tone the subagent's state badge shows in, for a wait that needs nobody.
      */
     public function tone(): StateTone
     {
         return match ($this) {
             self::Running => StateTone::Busy,
-            self::Starting, self::Waiting => StateTone::Warn,
+            self::Starting, self::Waiting => StateTone::Waiting,
             self::Interrupted, self::Stopped => StateTone::Danger,
             self::Finished => StateTone::Good,
         };

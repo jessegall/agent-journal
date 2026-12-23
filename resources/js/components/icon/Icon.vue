@@ -33,6 +33,7 @@ const props = withDefaults(
 const COLOURS: Record<IconStatus, string> = {
     open: "",
     waiting: "",
+    resting: "",
     failed: "",
     loading: "",
     working: "text-tone-work",

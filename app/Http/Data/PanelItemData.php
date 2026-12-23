@@ -43,8 +43,8 @@ class PanelItemData extends ListPageItemData
      * @param  list<PanelItemSettingData>  $settings  the settings to choose on the line itself, such as a priority
      * @param  Option<int>  $number  the number of its record, in front of the title
      * @param  Option<PanelItemMarkData>  $mark  the product mark it leads with instead of its icon
-     * @param  Option<string>  $aside  quiet words behind the title, such as the role of an agent
-     * @param  Option<string>  $noteLine  a quiet line with the note that always shows, such as what an agent runs on
+     * @param  Option<string>  $aside  quiet words with the title of an item with a mark, such as the role of an agent
+     * @param  Option<string>  $noteLine  the quietest words of such an item, such as what an agent runs on
      * @param  Option<string>  $version  what the panel sends back to say it holds this item; none outside such a list
      * @param  Option<CarbonImmutable>  $wordsHoldUntil  when its words about an age change; none without such words
      */
@@ -105,7 +105,7 @@ class PanelItemData extends ListPageItemData
     }
 
     /**
-     * The item with a line at its right end that always shows, whatever the user leaves out of the list.
+     * The item with a last, quiet line, whatever the user leaves out of the list.
      */
     public function withNoteLine(string $noteLine): static
     {
@@ -121,7 +121,7 @@ class PanelItemData extends ListPageItemData
     }
 
     /**
-     * The item with quiet words behind its title; without them when there are none.
+     * The item with quiet words with its title; without them when there are none.
      *
      * @param  Option<string>  $aside
      * @return static
@@ -136,7 +136,9 @@ class PanelItemData extends ListPageItemData
      */
     public function withSettings(PanelItemSettingData ...$settings): static
     {
-        return clone ($this, ['settings' => $settings]);
+        $inOrder = array_values($settings);
+
+        return clone ($this, ['settings' => $inOrder]);
     }
 
     /**
@@ -150,17 +152,17 @@ class PanelItemData extends ListPageItemData
     /**
      * The item, whose words say how long ago the moment was.
      */
-    public function sayingAgeOf(CarbonInterface $moment): static
+    public function sayingAgeOf(CarbonInterface $time): static
     {
-        return clone ($this, ['wordsHoldUntil' => new Some(AgeWords::agoHoldsUntil($moment))]);
+        return clone ($this, ['wordsHoldUntil' => new Some(AgeWords::agoHoldsUntil($time))]);
     }
 
     /**
      * The item, whose words count the minutes since the moment.
      */
-    public function countingMinutesSince(CarbonInterface $moment): static
+    public function countingMinutesSince(CarbonInterface $time): static
     {
-        return clone ($this, ['wordsHoldUntil' => new Some(AgeWords::minutesHoldUntil($moment))]);
+        return clone ($this, ['wordsHoldUntil' => new Some(AgeWords::minutesHoldUntil($time))]);
     }
 
     /**

@@ -180,6 +180,20 @@ it("draws every list in the size the user chose, with the parts chosen for that 
     expect(localStorage.getItem("panel-list-size")).toBe("compact");
 });
 
+it("starts a compact list of items with a mark with what happens now, until the user hides it", async () => {
+    localStorage.setItem("panel-list-size", "compact");
+    const driver = { label: "Claude Code", markUrl: "/claude.svg", hasBrandColours: true };
+    const item = { ...itemIn(STARTED, "one"), line: "Runs a command", mark: { driver, isDashed: false } };
+    const view = mount(panelHosted(PanelList), { props: { items: [item], olderCounts: {} }, attachTo: document.body });
+    await nextTick();
+
+    expect(view.text()).toContain("Runs a command");
+
+    panelViewOptions()[1].choose("off");
+    await nextTick();
+    expect(view.text()).not.toContain("Runs a command");
+});
+
 it("offers the priority and the complexity only where an item has them, and hides what is switched off", async () => {
     const item = { ...itemIn(STARTED, "one"), note: "7", settings: [settingOf("complexity"), settingOf("priority")] };
     const view = mount(panelHosted(PanelList), { props: { items: [item], olderCounts: {} }, attachTo: document.body });

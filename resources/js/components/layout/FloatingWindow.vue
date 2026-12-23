@@ -172,7 +172,7 @@ defineExpose({
         role="region"
         popover="manual"
         :aria-label="props.title"
-        class="fixed inset-auto m-0 flex flex-col overflow-hidden border border-line bg-bg-2 p-0 text-text shadow-(--shadow-window)"
+        class="fixed inset-auto m-0 flex flex-col overflow-hidden border border-line bg-bg-2 p-0 [--icon-ground:var(--bg-2)] text-text shadow-(--shadow-window)"
         :class="{
             'select-none': gesture,
             'inset-x-0 bottom-0 max-h-[50dvh]': isAtBottom,

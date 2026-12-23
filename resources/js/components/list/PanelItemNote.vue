@@ -1,33 +1,42 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import type { PanelItemData } from "@/generated/types/core";
 import type { PanelListSize } from "@shared/usePanelListView";
 
 /**
- * What stands at the right end of an item in a panel: its note, and the quiet line below it, or beside it on a compact
- * item.
+ * The note at the right end of an item in a panel, which makes way for the dots of the item's menu.
  */
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     item: PanelItemData;
     size: PanelListSize;
     selected?: boolean;
 }>();
+
+const UNDER_MENU =
+    "group-focus-within/item:opacity-0 group-hover/item:opacity-0 group-has-aria-expanded/item:opacity-0 pointer-coarse:opacity-100!";
+
+// ----------[ Computed ]----------
+
+const whileMenuShows = computed(() => {
+    if (!props.item.contextMenu) return undefined;
+
+    return [UNDER_MENU, props.size !== "compact" && "pointer-coarse:mr-8"];
+});
 </script>
 
 <template>
     <span
-        class="flex min-w-7 flex-none text-right tabular-nums"
+        class="min-w-7 flex-none text-right tabular-nums"
         :class="[
             size === 'large' ? 'text-small' : 'text-meta',
-            size === 'compact' ? 'flex-row-reverse gap-2' : 'flex-col',
             selected ? 'text-text-3' : 'text-text-4',
+            whileMenuShows,
         ]"
+        data-panel-item-note
     >
-        <span data-panel-item-note>{{ item.note }}</span>
-        <template v-if="item.noteLine">
-            <span data-panel-item-note-line>{{ item.noteLine }}</span>
-        </template>
+        {{ item.note }}
     </span>
 </template>

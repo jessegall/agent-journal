@@ -34,12 +34,11 @@ final class SubagentReaderData extends RecordReaderData
         Option $origin,
         string $runsOn,
     ): RecordReaderData {
-        $status = $progress->status;
         $meta = __('chat.pages.subagents.numbered', ['number' => $agent->number]);
 
-        $reader = self::ofStatus($agent->name, Icon::Agents, $status->iconStatus(), $meta)
+        $reader = self::ofStatus($agent->name, Icon::Agents, $progress->iconStatus(), $meta)
             ->withContextMenu(SubagentMenu::reference($agent->id), SubagentMenu::ofSubagent($agent, $progress))
-            ->withState(ReaderStateData::of($progress->label(), $status->tone()))
+            ->withState(ReaderStateData::of($progress->label(), $progress->tone()))
             ->withFact(WorkingTime::of($progress->minutes()))
             ->withFact($runsOn);
 
