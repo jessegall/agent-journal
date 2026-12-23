@@ -16,6 +16,7 @@ use Carbon\CarbonImmutable;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Http\Response;
 use Illuminate\Testing\TestResponse;
 use Override;
 use RuntimeException;
@@ -72,6 +73,31 @@ final class RunTextControllerTest extends EngineTestCase
 
         $this->assertSame([], $texts->textsOf($this->origin));
         $this->assertCount(0, $this->shown());
+    }
+
+    public function test_the_line_shown_while_the_agent_writes_goes_away_with_its_reply_and_a_late_one_never_shows(): void
+    {
+        $texts = $this->app->make(RunTextLog::class);
+
+        $this->report('first', 0, 'I look at the folder.')->assertNoContent();
+
+        $this->assertCount(1, $this->shown());
+
+        $writtenAt = now()->toIso8601String();
+
+        $texts->noteReply($this->origin, []);
+
+        $this->assertCount(0, $this->shown());
+
+        $this->withToken(self::TOKEN)->postJson('/run-texts', [
+            'textId' => 'late',
+            'index' => 0,
+            'words' => 'Then I send it.',
+            'writtenAt' => $writtenAt,
+        ])->assertNoContent();
+
+        $this->assertCount(0, $this->shown());
+        $this->assertSame([], $texts->textsOf($this->origin));
     }
 
     public function test_a_piece_sent_twice_counts_once_and_one_that_comes_late_stands_where_it_belongs(): void
@@ -149,6 +175,8 @@ final class RunTextControllerTest extends EngineTestCase
 
     /**
      * Reports the next lines of a text, as the hook relay does.
+     *
+     * @return TestResponse<Response>
      */
     private function report(string $textId, int $index, string $words): TestResponse
     {
