@@ -5,16 +5,16 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { useAgentActivity } from "./useAgentActivity";
 import type { ChatAgentActivityData } from "@generated/types/chat";
 
-const channel = vi.hoisted(() => ({ take: (_: unknown): void => undefined, reload: vi.fn() }));
+const channel = vi.hoisted(() => ({ take: (_: unknown): void => undefined, gather: vi.fn() }));
 
-vi.mock("@inertiajs/vue3", () => ({ router: { reload: channel.reload } }));
+vi.mock("@shared/liveReloadQueue", () => ({ gatherLiveProps: channel.gather }));
 vi.mock("@shared/useViewerEvent", () => ({
     useViewerEvent: (_event: string, listener: (payload: unknown) => void) => {
         channel.take = listener;
     },
 }));
 
-beforeEach(() => channel.reload.mockReset());
+beforeEach(() => channel.gather.mockReset());
 
 function activityOf(key: string): ChatAgentActivityData {
     return { key, actorId: "01AGENT0000000000000000000", title: `Runs ${key}`, subject: null };
@@ -41,7 +41,7 @@ test("shows the activities a broadcast brings, without asking for them", () => {
     channel.take({ inboxId: "chat", activities: [activityOf("one"), activityOf("two")] });
 
     expect(activity.value.map(({ key }) => key)).toEqual(["one", "two"]);
-    expect(channel.reload).not.toHaveBeenCalled();
+    expect(channel.gather).not.toHaveBeenCalled();
 });
 
 test("reads the activities again when a broadcast brings none", () => {
@@ -49,7 +49,7 @@ test("reads the activities again when a broadcast brings none", () => {
 
     channel.take({ inboxId: "chat" });
 
-    expect(channel.reload).toHaveBeenCalledWith(expect.objectContaining({ only: ["agentActivity"] }));
+    expect(channel.gather).toHaveBeenCalledWith(["agentActivity"]);
 });
 
 test("leaves a broadcast of another chat alone", () => {

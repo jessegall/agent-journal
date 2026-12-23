@@ -5,16 +5,16 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { useAgentText } from "./useAgentText";
 import type { ChatAgentTextData } from "@generated/types/chat";
 
-const channel = vi.hoisted(() => ({ take: (_: unknown): void => undefined, reload: vi.fn() }));
+const channel = vi.hoisted(() => ({ take: (_: unknown): void => undefined, gather: vi.fn() }));
 
-vi.mock("@inertiajs/vue3", () => ({ router: { reload: channel.reload } }));
+vi.mock("@shared/liveReloadQueue", () => ({ gatherLiveProps: channel.gather }));
 vi.mock("@shared/useViewerEvent", () => ({
     useViewerEvent: (_event: string, listener: (payload: unknown) => void) => {
         channel.take = listener;
     },
 }));
 
-beforeEach(() => channel.reload.mockReset());
+beforeEach(() => channel.gather.mockReset());
 
 function think(runId: string, position: number, thought: string, from = 0): void {
     channel.take({ inboxId: "chat", words: { runId, position, thought, from, blocks: [] } });
@@ -89,13 +89,13 @@ test("words that come late or twice change nothing", () => {
     expect(htmlOf(text)).toEqual(["<p>One two</p>"]);
 });
 
-test("a page that missed words reads the text once and adds what came in meanwhile", async () => {
+test("a page that missed words queues a read and adds what came in meanwhile", async () => {
     const { props, text } = shown();
 
     write("run", 4, 1, ["<p>two</p>"]);
     write("run", 5, 1, ["<p>two three</p>"]);
 
-    expect(channel.reload).toHaveBeenCalledOnce();
+    expect(channel.gather).toHaveBeenCalledWith(["agentText"]);
 
     props.agentText = {
         runId: "run",
@@ -105,10 +105,8 @@ test("a page that missed words reads the text once and adds what came in meanwhi
         blocks: ["<p>one</p>", "<p>two</p>"].map(blockOf),
     } as never;
     await nextTick();
-    channel.reload.mock.calls[0][0].onFinish();
 
     expect(htmlOf(text)).toEqual(["<p>one</p>\n<p>two three</p>"]);
-    expect(channel.reload).toHaveBeenCalledOnce();
 });
 
 test("words of another chat change nothing", () => {
