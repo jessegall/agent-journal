@@ -1,5 +1,6 @@
 export * from "./agents";
 export * from "./autofill";
+export * from "./automation";
 export * from "./chat";
 export * from "./comments";
 export * from "./core";
@@ -11,6 +12,7 @@ export * from "./integrations";
 export * from "./memory";
 export * from "./notifications";
 export * from "./plans";
+export * from "./plugins";
 export * from "./profiles";
 export * from "./projects";
 export * from "./questions";
