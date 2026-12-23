@@ -127,7 +127,7 @@ final class ParsedTreeCache
         $isParsedBefore = isset(self::$parsed[$digest]) || FactCache::repository()->has($parsedMark);
 
         if ($isParsedBefore) {
-            throw ParsedTwice::for($path);
+            return self::treeStoredSince($key) ?? throw ParsedTwice::for($path);
         }
 
         self::$parseCount++;
@@ -140,15 +140,44 @@ final class ParsedTreeCache
         // A file counts as read only once it parsed: one that failed may be read again after it is fixed.
         self::$parsed[$digest] = true;
 
-        FactCache::repository()->put($parsedMark, true, self::TREE_SECONDS);
-
         $treeWrite = microtime(true);
 
         FactCache::repository()->put($key, $statements, self::TREE_SECONDS);
 
+        // The mark follows the tree, so another process that sees the mark finds the tree.
+        FactCache::repository()->put($parsedMark, true, self::TREE_SECONDS);
+        FactCache::useFileVersion($digest);
+
         WalkTimer::add('cached tree writes', $treeWrite);
 
         return $statements;
+    }
+
+    /**
+     * The keys of what is kept of a version of a file: its tree and the mark of its parse.
+     *
+     * @return list<string>
+     */
+    public static function keysOf(string $digest): array
+    {
+        return [self::KEY_PREFIX.$digest, self::PARSED_PREFIX.$digest];
+    }
+
+    /**
+     * The tree another process, such as a run of another checkout, stored after this one looked for it.
+     *
+     * @return list<Stmt>|null
+     */
+    private static function treeStoredSince(string $key): array|null
+    {
+        $tree = FactCache::repository()->get($key);
+
+        if (! is_array($tree)) {
+            return null;
+        }
+
+        /** @var list<Stmt> $tree */
+        return $tree;
     }
 
     /**
