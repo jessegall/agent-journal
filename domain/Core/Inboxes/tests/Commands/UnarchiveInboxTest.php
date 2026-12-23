@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
+use App\Http\Live\LiveGroup;
 use Domain\Core\Inboxes\Commands\UnarchiveInbox\UnarchiveInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxUnarchived;
@@ -28,6 +29,14 @@ final class UnarchiveInboxTest extends EngineTestCase
 
         $this->assertFalse($active->isArchived);
         $this->assertTrue($inboxes->findMany(InboxFilters::shownTo($actor)->only($inbox->id))->isNotEmpty());
-        $this->assertRaised(InboxUnarchived::class);
+
+        $this->assertRaised(
+            InboxUnarchived::class,
+            static fn (InboxUnarchived $event): bool => in_array(
+                "InboxEvent@actor:{$actor->actorId()}",
+                LiveGroup::broadcastNamesOf($event),
+                true,
+            ),
+        );
     }
 }

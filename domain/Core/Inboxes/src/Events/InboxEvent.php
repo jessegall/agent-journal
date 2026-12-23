@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Models\Inbox;
  */
 #[PlacedIn(Inbox::class, 'inboxId')]
 #[PlacedIn(property: 'memberId', type: 'actor')]
-#[PlacedIn(property: 'memberIds', type: 'actor')]
+#[PlacedIn(property: 'memberActorIds', type: 'actor')]
 interface InboxEvent extends BusMessage
 {
     /**
