@@ -60,8 +60,8 @@ interface ShortLivedContainerRunner
     public function answerOfStart(ContainerStart $start, int $secondsLimit): ContainerResult;
 
     /**
-     * How a container ended within the seconds, with all it printed; its image is built first from its Dockerfile, a path
-     * from the project's root, when it changed.
+     * How a container ended within the seconds, with its answer, the errors it printed apart and whether it ran out of
+     * memory; its image is built first from its Dockerfile, a path from the project's root, when it changed.
      */
     public function resultOfBuild(string $dockerfile, ContainerStart $start, int $secondsLimit): ContainerResult;
 

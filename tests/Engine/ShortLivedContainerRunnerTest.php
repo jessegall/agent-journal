@@ -40,6 +40,24 @@ final class ShortLivedContainerRunnerTest extends EngineTestCase
         $this->assertSame('compared', $result->output);
     }
 
+    public function test_a_built_start_gives_its_errors_apart_and_whether_it_ran_out_of_memory(): void
+    {
+        $docker = $this->seenDocker();
+
+        $docker->exitCode = 137;
+        $docker->output = 'answer';
+        $docker->errors = 'error';
+        $docker->containersOutOfMemory = [0];
+
+        $runner = $this->app->make(ShortLivedContainerRunner::class);
+        $result = $runner->resultOfBuild(self::DOCKERFILE, $this->probeStart(), 60);
+        $next = $runner->resultOfBuild(self::DOCKERFILE, $this->probeStart(), 60);
+
+        $this->assertSame(['answer', 'error', true], [$result->output, $result->errors->get(), $result->isOutOfMemory]);
+        $this->assertTrue($result->hasExitedWith(137));
+        $this->assertFalse($next->isOutOfMemory);
+    }
+
     public function test_a_container_that_still_runs_when_its_time_is_up_is_not_a_failure(): void
     {
         $docker = $this->seenDocker();

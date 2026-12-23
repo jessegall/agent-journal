@@ -36,17 +36,6 @@ final class HostConfigData extends JournalData
     private const array DOCKER_DAEMON_SECURITY = ['seccomp=unconfined', 'apparmor=unconfined'];
 
     /**
-     * A log of at most one file of one megabyte, for a container whose output is only read once.
-     */
-    private const array BOUNDED_LOG = [
-        'Type' => 'json-file',
-        'Config' => [
-            'max-size' => '1m',
-            'max-file' => '1',
-        ],
-    ];
-
-    /**
      * The protection that keeps a program from gaining rights its user does not have.
      */
     private const array NO_NEW_RIGHTS = ['no-new-privileges'];
@@ -123,13 +112,38 @@ final class HostConfigData extends JournalData
             'hasInit' => true,
             'extraHosts' => $start->hostEntries(),
             'mounts' => $start->mounts,
-            'logConfig' => $start->hasBoundedLogs ? self::BOUNDED_LOG : Optional::create(),
             'groups' => $start->groups === [] ? Optional::create() : $start->groups,
+            ...self::logOf($start),
             ...self::limitsOf($start),
             ...self::networkOf($start),
             ...self::daemonAccessOf($start),
             ...self::isolationOf($start),
         ]);
+    }
+
+    /**
+     * A log of at most one file, for a container whose output is only read once; Docker's own choice for any other.
+     *
+     * @param  ContainerStart  $start
+     * @return array<string, array<string, mixed>>
+     */
+    private static function logOf(ContainerStart $start): array
+    {
+        if (! $start->hasBoundedLogs) {
+            return [];
+        }
+
+        $config = [
+            'max-size' => "{$start->logMegabytesLimit}m",
+            'max-file' => '1',
+        ];
+
+        return [
+            'logConfig' => [
+                'Type' => 'json-file',
+                'Config' => $config,
+            ],
+        ];
     }
 
     /**

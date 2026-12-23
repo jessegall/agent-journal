@@ -22,6 +22,7 @@ final class ContainerState extends JournalDto
      * @param  string  $status
      * @param  string  $startedAt
      * @param  Option<string>  $finishedAt  none when Docker reports no end
+     * @param  bool  $isOutOfMemory  whether a program in it was ended for going beyond its memory
      */
     public function __construct(
         #[MapInputName('Running')]
@@ -34,6 +35,8 @@ final class ContainerState extends JournalDto
         public readonly string $startedAt,
         #[MapInputName('FinishedAt')]
         public readonly Option $finishedAt = new None(),
+        #[MapInputName('OOMKilled')]
+        public readonly bool $isOutOfMemory = false,
     ) {}
 
     /**

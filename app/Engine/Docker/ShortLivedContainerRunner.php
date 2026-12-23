@@ -6,6 +6,7 @@ namespace App\Engine\Docker;
 
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\Container;
+use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\DockerImage;
@@ -86,7 +87,7 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
     #[Override]
     public function resultOfBuild(string $dockerfile, ContainerStart $start, int $secondsLimit): ContainerResult
     {
-        return $this->runStart($dockerfile, $start, $this->resultWithin($secondsLimit));
+        return $this->runStart($dockerfile, $start, $this->detailedResultOf(?, $secondsLimit));
     }
 
     /**
@@ -154,6 +155,22 @@ final readonly class ShortLivedContainerRunner implements Contracts\ShortLivedCo
         $output = $this->docker->outputOf($container->id);
 
         return new ContainerResult($exitCode, $output);
+    }
+
+    /**
+     * How the container ended, with its answer and its errors apart and whether it ran out of memory.
+     */
+    private function detailedResultOf(Container $container, int $secondsLimit): ContainerResult
+    {
+        $exitCode = $this->exitCodeWithin($container->id, $secondsLimit);
+        $output = $this->docker->answerOf($container->id);
+        $errors = $this->docker->errorsOf($container->id);
+
+        $isOutOfMemory = $this->docker->inspectNamed($container->name)
+            ->filter(static fn (ContainerInspection $inspection): bool => $inspection->state->isOutOfMemory)
+            ->isDefined();
+
+        return new ContainerResult($exitCode, $output, new Some($errors), $isOutOfMemory);
     }
 
     /**
