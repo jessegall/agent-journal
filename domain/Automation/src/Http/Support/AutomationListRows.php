@@ -9,10 +9,9 @@ use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Enums\Icon;
-use App\Http\Data\ListPageItemData;
 use App\Http\Enums\IconStatus;
-use Carbon\CarbonImmutable;
 use Domain\Automation\Contracts\Action;
+use Domain\Automation\Data\AutomationListItemData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CheckStatus;
 use Domain\Automation\Enums\TriggerType;
@@ -38,7 +37,7 @@ final readonly class AutomationListRows
      *
      * @param  Actor  $viewer
      * @param  list<Automation>  $records
-     * @return list<ListPageItemData>
+     * @return list<AutomationListItemData>
      */
     public function items(Actor $viewer, array $records): array
     {
@@ -69,7 +68,7 @@ final readonly class AutomationListRows
      * @param  array<string, string>  $visible
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
-     * @return ListPageItemData
+     * @return AutomationListItemData
      */
     private function itemOf(
         Actor $viewer,
@@ -77,7 +76,7 @@ final readonly class AutomationListRows
         array $visible,
         array $names,
         array $events,
-    ): ListPageItemData {
+    ): AutomationListItemData {
         $reach = $record->reach();
         $restricted = false;
 
@@ -96,13 +95,10 @@ final readonly class AutomationListRows
                 CheckStatus::Waiting => IconStatus::Waiting,
                 CheckStatus::Failing, CheckStatus::CouldNotRun => IconStatus::Failed,
             };
-            $label = $display->at->map(static fn (string $at): string => CarbonImmutable::parse($at)->isoFormat('LT'))
-                ->map(static fn (string $at): string => "{$display->label} · {$at}")
-                ->getOrElse($display->label);
-            $item = $item->withIconStatus($state, $label)->withActions([...$display->run]);
+            $item = $item->withIconStatus($state, $display->label)->withActions([...$display->run]);
 
             if ($record->status->is(AutomationStatus::On) || $record->status->is(AutomationStatus::Off)) {
-                return $item;
+                return $item->withCheckTime($display->at);
             }
         }
 
@@ -120,9 +116,9 @@ final readonly class AutomationListRows
      * @param  Automation  $record
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
-     * @return ListPageItemData
+     * @return AutomationListItemData
      */
-    private function definitionItem(Automation $record, array $names, array $events): ListPageItemData
+    private function definitionItem(Automation $record, array $names, array $events): AutomationListItemData
     {
         $icon = match ($record->trigger->type) {
             TriggerType::Time => Icon::Clock,
@@ -147,7 +143,7 @@ final readonly class AutomationListRows
 
         $href = route('automations.show', $record->id);
 
-        return new ListPageItemData(
+        return new AutomationListItemData(
             key: $record->id,
             label: $label,
             line: new Some($line),
@@ -160,11 +156,11 @@ final readonly class AutomationListRows
     /**
      * The row shown when the viewer cannot read a chat named in a definition.
      */
-    private function restrictedItem(Automation $record): ListPageItemData
+    private function restrictedItem(Automation $record): AutomationListItemData
     {
         $href = route('automations.show', $record->id);
 
-        return new ListPageItemData(
+        return new AutomationListItemData(
             key: $record->id,
             label: __('automation.restricted'),
             line: new None(),

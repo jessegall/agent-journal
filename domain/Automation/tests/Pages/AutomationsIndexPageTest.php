@@ -6,6 +6,7 @@ namespace Domain\Automation\Tests\Pages;
 
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\RunCheck\RunCheckCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\ChosenActionData;
@@ -15,12 +16,14 @@ use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Http\Pages\AutomationsIndexPage;
+use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -143,6 +146,7 @@ final class AutomationsIndexPageTest extends EngineTestCase
 
     public function test_search_only_matches_a_check_title_for_someone_allowed_to_run_it(): void
     {
+        Queue::fake([PerformCheck::class]);
         $maker = $this->actor();
         $viewer = $this->newActor();
         $home = $this->domain(InboxesApi::class)->create('Release', [$maker, $viewer]);
@@ -151,9 +155,12 @@ final class AutomationsIndexPageTest extends EngineTestCase
         $action = ChosenActionData::from(['key' => 'chat.send_message', 'input' => ['text' => '{output}']]);
         $data = CreateAutomationData::new('', "inbox:{$home->id}", $trigger, $action);
         $check = $this->dispatch(new CreateAutomationCommand($data));
+        $this->dispatch(new RunCheckCommand($check->id, $check->version));
 
         $this->get('/automations?search=check-release')->assertInertia(static fn (AssertableInertia $page) => $page
-            ->where('results.items.0.key', $check->id));
+            ->where('results.items.0.key', $check->id)
+            ->where('results.items.0.checkedAt', static fn (mixed $at): bool => is_string($at))
+            ->where('results.items.0.iconStatusLabel', __('automation.check.status.running')));
 
         $this->actingAs($viewer);
         $this->current()->actAs($viewer);

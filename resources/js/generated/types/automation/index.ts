@@ -1,4 +1,4 @@
-import { PageActionData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ChainData } from '../core';
+import { PageActionData, Icon, IconStatus, MenuReferenceData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, BreadcrumbData, ChainData } from '../core';
 export type ActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
@@ -16,6 +16,21 @@ readonly runs: AutomationRunItemData[],
 readonly runNow: PageActionData | null,
 };
 export type AutomationListFilter = 'all' | 'on' | 'off' | 'done' | 'needs_you';
+export type AutomationListItemData = {
+readonly checkedAt: string | null,
+readonly key: string,
+readonly label: string,
+readonly line: string | null,
+readonly icon: Icon,
+readonly iconStatus: IconStatus | null,
+readonly iconStatusLabel: string | null,
+readonly contextMenu: MenuReferenceData | null,
+readonly actions: PageActionData[],
+readonly href: string | null,
+readonly isUnread: boolean,
+readonly lineType: string | null,
+readonly section: string | null,
+};
 export type AutomationResource = {
 readonly id: string,
 readonly actorId: string,
