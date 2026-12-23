@@ -22,8 +22,8 @@ use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
 use Domain\Core\Agents\Dto\DeliveryObservation;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Models\TurnDelivery;
 use Domain\Core\Agents\States\MessagesState;
@@ -92,7 +92,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->queue = Queue::getFacadeRoot();
 
-        Queue::fake([ReplyToMessage::class, ReplyToNotice::class]);
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
 
         $user = $this->actor();
 
@@ -224,7 +224,7 @@ final class MessagesStateTest extends EngineTestCase
         }
 
         Queue::assertPushed(ReplyToMessage::class, 2);
-        Queue::assertNotPushed(ReplyToNotice::class);
+        Queue::assertNotPushed(DeliverNotice::class);
         $this->assertFalse(ActorFrame::query()->forActor(JournalActor::ID)->exists());
     }
 
@@ -280,7 +280,7 @@ final class MessagesStateTest extends EngineTestCase
         $this->assertStringContainsString(__('agents.messages.text.answer_requested'), $prompt);
         $this->assertStringNotContainsString(__('agents.messages.text.for_your_user'), $prompt);
 
-        Queue::fake([ReplyToMessage::class, ReplyToNotice::class]);
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
 
         $answerId = $this->asActor(
             $this->agent,
@@ -315,7 +315,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $this->inboxes()->addReaction($this->inboxId, $userMessageId, Reaction::Heart);
 
-        Queue::assertNotPushed(ReplyToNotice::class);
+        Queue::assertNotPushed(DeliverNotice::class);
 
         $this->inboxes()->addReaction($this->inboxId, $agentMessageId, Reaction::ThumbsUp);
 
@@ -328,8 +328,8 @@ final class MessagesStateTest extends EngineTestCase
         $notice = __('agents.prompts.reacted', $values);
 
         Queue::assertPushed(
-            ReplyToNotice::class,
-            fn (ReplyToNotice $job): bool => $job->notice === $notice && $job->inboxId === $this->inboxId,
+            DeliverNotice::class,
+            fn (DeliverNotice $job): bool => $job->notice === $notice && $job->inboxId === $this->inboxId,
         );
     }
 

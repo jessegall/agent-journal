@@ -34,7 +34,7 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Segments\ShellSegmentCache;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\AgentContainerTestCase;
@@ -88,7 +88,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
     public function test_one_shared_slot_preserves_waiting_order_after_the_queue_sequence_is_added(): void
     {
-        Queue::fake([ReplyToNotice::class]);
+        Queue::fake([DeliverNotice::class]);
 
         $this->workingAgent();
         $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));

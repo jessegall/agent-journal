@@ -35,7 +35,7 @@ use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Events\SubagentProgressReported;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
@@ -275,7 +275,7 @@ final class AgentsRootState extends ActorState
      * child of it is the child's own to follow.
      *
      * @param  BackgroundProcessEnded  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     #[ForActor('actorId')]
     public function onBackgroundProcessEnded(BackgroundProcessEnded $event): Generator
@@ -307,7 +307,7 @@ final class AgentsRootState extends ActorState
      * Sends the agent the request to review a running background command, and starts it for that when it is idle.
      *
      * @param  ProcessReviewRequested  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     #[ForActor('actorId')]
     public function onProcessReviewRequested(ProcessReviewRequested $event): Generator
@@ -323,7 +323,7 @@ final class AgentsRootState extends ActorState
      * Notifies the agent that a command of it still runs after its end was requested.
      *
      * @param  ProcessStopFailed  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     #[ForActor('actorId')]
     public function onProcessStopFailed(ProcessStopFailed $event): Generator
@@ -363,12 +363,12 @@ final class AgentsRootState extends ActorState
      *
      * @param  string  $subject
      * @param  string  $notice
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     private function noticesIn(string $subject, string $notice): Generator
     {
         foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
-            yield new ReplyToNotice($this->actorId, $inboxId, $notice);
+            yield new DeliverNotice($this->actorId, $inboxId, $notice);
         }
     }
 

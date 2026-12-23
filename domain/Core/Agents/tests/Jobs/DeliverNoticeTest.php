@@ -1,0 +1,77 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Jobs;
+
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
+use App\Engine\States\Models\ActorFrame;
+use Domain\Core\Agents\Jobs\DeliverNotice;
+use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Support\Facades\Queue;
+use Override;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+
+#[Tests(DeliverNotice::class)]
+final class DeliverNoticeTest extends EngineTestCase
+{
+    private Actor $agent;
+
+    private string $inboxId;
+
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $user = $this->actor();
+
+        $this->agent = $this->agentActor();
+        $this->inboxId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $this->agent])->id;
+
+        Queue::fake([ReplyToNotice::class]);
+    }
+
+    public function test_an_agent_the_journal_runs_gets_one_turn_on_the_notice(): void
+    {
+        $this->deliver('The tests ended.');
+
+        Queue::assertPushedTimes(ReplyToNotice::class, 1);
+
+        Queue::assertPushed(
+            ReplyToNotice::class,
+            fn (ReplyToNotice $turn): bool => $turn->actorId === $this->agent->actorId()
+                && $turn->inboxId === $this->inboxId
+                && $turn->notice === 'The tests ended.',
+        );
+    }
+
+    public function test_a_notice_for_an_agent_whose_turn_was_stopped_is_held_without_a_turn(): void
+    {
+        $run = $this->workInRun($this->agent, $this->inboxId);
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $this->deliver('The tests ended.');
+
+        $held = ActorFrame::query()
+            ->where('actor_id', $this->agent->actorId())
+            ->where('type', 'agents.held_notices')
+            ->firstOrFail();
+
+        Queue::assertNotPushed(ReplyToNotice::class);
+
+        $this->assertContains('The tests ended.', $held->data['heldNotices']);
+    }
+
+    /**
+     * Runs the job of one notice for the agent.
+     */
+    private function deliver(string $notice): void
+    {
+        $this->app->call([new DeliverNotice($this->agent->actorId(), $this->inboxId, $notice), 'handle']);
+    }
+}
