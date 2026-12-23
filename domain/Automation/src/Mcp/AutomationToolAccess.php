@@ -7,6 +7,7 @@ namespace Domain\Automation\Mcp;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ActsInHome;
@@ -24,9 +25,10 @@ use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Automation\Support\Reach;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 
-/** Limits automation tools to the verified home of the acting agent. */
+/** Limits automation tools to the verified home of the acting agent and the other chats of its user. */
 final readonly class AutomationToolAccess
 {
     public function __construct(
@@ -39,55 +41,84 @@ final readonly class AutomationToolAccess
     ) {}
 
     /**
-     * The verified home, which a caller may also name explicitly.
+     * The verified home, or the other chat of its user the caller names.
      *
-     * @param  Option<string>  $requestedHome
+     * @param  Option<string>  $chat
      * @return RecordReference
      */
-    public function home(Option $requestedHome = new None()): RecordReference
+    public function home(Option $chat = new None()): RecordReference
     {
         $inboxId = $this->inbox->id()->getOrThrow(AutomationRefused::withoutHome());
         $home = RecordReference::to(Inbox::class, $inboxId);
 
-        if ($requestedHome->reject($home->toText())->isDefined()) {
-            throw AutomationRefused::outsideHome();
+        foreach ($chat as $text) {
+            $named = self::inboxNamed($text)->getOrThrow(AutomationRefused::notYourUsersChat());
+
+            if (! $home->equals($named)) {
+                $this->access->assertChatOfItsUser($this->current->actor(), $named);
+            }
+
+            return $named;
         }
 
         return $home;
     }
 
     /**
-     * The verified home when the actor can read it.
+     * The home whose automations the actor can read, which a caller may also name as its place.
      *
-     * @param  Option<string>  $requestedHome
+     * @param  Option<string>  $chat
+     * @param  Option<string>  $place
      * @return RecordReference
      */
-    public function readableHome(Option $requestedHome = new None()): RecordReference
+    public function readableHome(Option $chat = new None(), Option $place = new None()): RecordReference
     {
-        $home = $this->home($requestedHome);
+        $home = $this->home($chat);
 
-        if (! $this->places->mayRead($this->current->actor(), $home)) {
+        if ($place->reject($home->toText())->isDefined()) {
+            throw AutomationRefused::outsideHome();
+        }
+
+        if (! $this->isElsewhere($home) && ! $this->places->mayRead($this->current->actor(), $home)) {
             throw AutomationRefused::outsideHome();
         }
 
         return $home;
     }
 
-    /** The automation in the verified home, without exposing records from elsewhere. */
+    /**
+     * The automations of the home; in another chat the actor does not take part in only those it made.
+     *
+     * @param  RecordReference  $home
+     * @return Builder<Automation>
+     */
+    public function automationsIn(RecordReference $home): Builder
+    {
+        $actor = $this->current->actor();
+        $automations = Automation::query()->in($home);
+
+        if ($this->isElsewhere($home) && ! $this->places->mayWrite($actor, $home)) {
+            return $automations->forActor($actor);
+        }
+
+        return $automations;
+    }
+
+    /** The automation in the home, without exposing records from elsewhere. */
     public function automationIn(RecordReference $home, string $automationId): Automation
     {
-        return Automation::query()->in($home)->whereKey($automationId)->firstOrFail();
+        return $this->automationsIn($home)->whereKey($automationId)->firstOrFail();
     }
 
     /**
-     * Keeps the verified home and interprets an additional inbox as part of the definition.
+     * Keeps the home, which `chat` may name, and interprets an additional inbox as part of the definition.
      *
      * @param  array<string, mixed>  $arguments
      * @return array<string, mixed>
      */
     public function definitionInHome(array $arguments): array
     {
-        $home = $this->home();
+        $home = $this->home(Option::fromArraysValue($arguments, 'chat'));
         $homeText = $home->toText();
         $given = $arguments['place'] ?? $homeText;
 
@@ -97,19 +128,13 @@ final readonly class AutomationToolAccess
 
         $arguments['place'] = $homeText;
 
+        unset($arguments['chat']);
+
         if ($given === $homeText || $given === $home->id) {
             return $arguments;
         }
 
-        if (Str::isUlid($given)) {
-            $other = RecordReference::to(Inbox::class, $given);
-        } else {
-            $other = RecordReference::findInText($given)->getOrThrow(AutomationRefused::outsideHome());
-        }
-
-        if (! $other->isOf(Inbox::class)) {
-            throw AutomationRefused::outsideHome();
-        }
+        $other = self::inboxNamed($given)->getOrThrow(AutomationRefused::outsideHome());
 
         if (in_array($arguments['trigger']['type'] ?? null, ['said', 'event'], true)) {
             $arguments['trigger']['source'] ??= $other->id;
@@ -171,10 +196,33 @@ final readonly class AutomationToolAccess
         $automation->assertDecisionAllowsWork();
 
         if ($automation->decision->is(ReachDecision::None)
-            && ($automation->reach()->leavesHome()
+            && ($this->isElsewhere($automation->homeReference())
+                || $automation->reach()->leavesHome()
                 || $this->access->isOutsideHome($automation->action, $automation->actor_id))) {
             throw AutomationRefused::outsideHome();
         }
+    }
+
+    /** Whether the actor works in another chat than this one. */
+    private function isElsewhere(RecordReference $home): bool
+    {
+        return $this->access->otherChatOf($this->current->actor(), $home)->isDefined();
+    }
+
+    /**
+     * The inbox a caller names by its id or its reference; none for any other record.
+     *
+     * @param  string  $text
+     * @return Option<RecordReference>
+     */
+    private static function inboxNamed(string $text): Option
+    {
+        if (Str::isUlid($text)) {
+            return new Some(RecordReference::to(Inbox::class, $text));
+        }
+
+        return RecordReference::findInText($text)
+            ->filter(static fn (RecordReference $record): bool => $record->isOf(Inbox::class));
     }
 
     /** Whether the action is available and stays in the home. */

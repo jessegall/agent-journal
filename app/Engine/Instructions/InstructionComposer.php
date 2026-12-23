@@ -115,7 +115,7 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
     #[Override]
     public function shippedPieces(Actor $actor): array
     {
-        return $this->sortedPiecesFor($actor, self::isShipped(...));
+        return $this->sortedPiecesFor($actor, static fn (Instruction $piece): bool => $piece->isShipped());
     }
 
     /**
@@ -238,14 +238,6 @@ final readonly class InstructionComposer implements Contracts\InstructionCompose
     private static function isSwitchable(Instruction $piece): bool
     {
         return $piece->section->value <= InstructionSection::User->value;
-    }
-
-    /**
-     * Whether the journal or a domain ships the piece.
-     */
-    private static function isShipped(Instruction $piece): bool
-    {
-        return $piece->section->value <= InstructionSection::Domain->value;
     }
 
     /**

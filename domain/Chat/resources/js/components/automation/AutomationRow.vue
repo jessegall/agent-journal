@@ -64,17 +64,19 @@ const schedule = computed(() => {
 
     const { repeat } = trigger;
     const interval = frequency(repeat);
-    const missed = repeat.type !== "once"
-        ? translate(repeat.missedTimes === "only-last"
-            ? "automation.frontend.repeat.missed_times_only_last"
-            : "automation.frontend.repeat.missed_times_every_one")
-        : null;
-    const end = repeat.until === null
-        ? null
-        : `${translate("automation.frontend.repeat.until")} ${repeat.until}`;
+    const missed =
+        repeat.type !== "once"
+            ? translate(
+                  repeat.missedTimes === "only-last"
+                      ? "automation.frontend.repeat.missed_times_only_last"
+                      : "automation.frontend.repeat.missed_times_every_one",
+              )
+            : null;
+    const end = repeat.until === null ? null : `${translate("automation.frontend.repeat.until")} ${repeat.until}`;
 
     return [trigger.localTime.replace("T", " "), trigger.timezone, interval, end, missed]
-        .filter((part) => part !== null).join(" · ");
+        .filter((part) => part !== null)
+        .join(" · ");
 });
 
 // ----------[ Methods ]----------
@@ -118,7 +120,11 @@ function flip(): void {
                 <span class="block truncate text-field font-medium text-text">{{ automation.title }}</span>
                 <span
                     class="block truncate text-meta"
-                    :class="automation.needsSomeone || ['failing', 'could_not_run'].includes(automation.check?.status ?? '') ? 'text-tone-warn' : 'text-text-3'"
+                    :class="
+                        automation.needsSomeone || ['failing', 'could_not_run'].includes(automation.check?.status ?? '')
+                            ? 'text-tone-warn'
+                            : 'text-text-3'
+                    "
                     data-automation-line
                 >
                     {{ line }}
@@ -134,7 +140,11 @@ function flip(): void {
             </template>
         </div>
         <div v-if="automation.trigger.command && (isOpen || automation.hasReview)" class="grid min-w-0 gap-2 px-4 pb-3">
-            <pre class="m-0 rounded-md bg-hover p-3 font-mono text-meta wrap-anywhere whitespace-pre-wrap text-text" data-saved-check-command>{{ automation.trigger.command }}</pre>
+            <pre
+                class="m-0 rounded-md bg-hover p-3 font-mono text-meta wrap-anywhere whitespace-pre-wrap text-text"
+                data-saved-check-command
+                >{{ automation.trigger.command }}</pre
+            >
             <div v-if="automation.approve || automation.decline" class="flex flex-wrap gap-2">
                 <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
                 <PageActionButton v-if="automation.approve" :action="automation.approve" data-automation-approve />
@@ -142,6 +152,9 @@ function flip(): void {
         </div>
         <template v-if="isOpen">
             <div class="grid gap-3 px-4 pt-1 pb-4 text-small" data-automation-details>
+                <p v-if="automation.madeBy && !inReader" class="m-0 text-text-2" data-automation-maker>
+                    {{ automation.madeBy }}
+                </p>
                 <p v-if="schedule" class="m-0 text-text-2">{{ schedule }}</p>
                 <template v-if="automation.check">
                     <CheckOutput :output="automation.check.output" :reason="automation.check.reason" />
@@ -172,7 +185,10 @@ function flip(): void {
                         <dd class="m-0 wrap-anywhere whitespace-pre-line text-text-2">{{ value }}</dd>
                     </div>
                 </dl>
-                <div v-if="!automation.trigger.command && (automation.approve || automation.decline)" class="flex gap-2">
+                <div
+                    v-if="!automation.trigger.command && (automation.approve || automation.decline)"
+                    class="flex gap-2"
+                >
                     <PageActionButton v-if="automation.approve" :action="automation.approve" data-automation-approve />
                     <PageActionButton v-if="automation.decline" :action="automation.decline" data-automation-decline />
                 </div>

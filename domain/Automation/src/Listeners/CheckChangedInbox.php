@@ -21,7 +21,7 @@ final readonly class CheckChangedInbox
 {
     public function __construct(private CommandBus $bus) {}
 
-    /** Stops affected automations with reach outside their home. */
+    /** Stops affected automations with reach outside their home, or set from another chat. */
     public function handle(InboxDeleted|InboxMemberRemoved|InboxMemberUpdated $event): void
     {
         $place = RecordReference::to(Inbox::class, $event->inboxId)->toText();
@@ -29,7 +29,8 @@ final readonly class CheckChangedInbox
         $affected = Automation::query()->whereIn('status', [AutomationStatus::On, AutomationStatus::Off])
             ->where(static fn (Builder $query) => $query->where('destination', $place)->orWhere('said_place', $place)
                 ->orWhere(static fn (Builder $home) => $home->where('place', $place)->where(
-                    static fn (Builder $reach) => $reach->whereNotNull('destination')->orWhereNotNull('said_place'),
+                    static fn (Builder $reach) => $reach->whereNotNull('destination')->orWhereNotNull('said_place')
+                        ->orWhereNotNull('set_from'),
                 )));
 
         foreach ($affected->lazyById(100) as $automation) {

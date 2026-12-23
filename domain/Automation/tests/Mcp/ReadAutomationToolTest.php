@@ -40,4 +40,18 @@ final class ReadAutomationToolTest extends EngineTestCase
                 ->assertHasErrors([__('core.policy.unavailable')]);
         });
     }
+
+    public function test_an_automation_in_another_chat_says_who_made_it(): void
+    {
+        [$agent, , $user] = $this->workingHome();
+        $chat = $this->chatOf($user);
+        $automation = $this->createdIn($chat, $agent);
+
+        $this->asActor($agent, static function () use ($agent, $automation, $chat): void {
+            JournalServer::tool(ReadAutomationTool::class, [
+                'automation' => $automation->id,
+                'chat' => $chat,
+            ])->assertHasNoErrors()->assertSee([$agent->name(), "inbox:{$chat}", '"status":"needs_you"']);
+        });
+    }
 }

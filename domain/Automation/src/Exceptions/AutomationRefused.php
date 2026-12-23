@@ -48,6 +48,12 @@ final class AutomationRefused extends DomainRefusal
         return new self('automation.outside_home', __('automation.refused.outside_home'));
     }
 
+    /** A tool names a chat the agent's own user does not take part in. */
+    public static function notYourUsersChat(): self
+    {
+        return new self('automation.not_your_users_chat', __('automation.refused.not_your_users_chat'));
+    }
+
     /**
      * The refusal for a change made on another version of the automation than it has now.
      */

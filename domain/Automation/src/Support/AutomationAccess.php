@@ -82,7 +82,7 @@ final readonly class AutomationAccess
         return true;
     }
 
-    /** Ensures an agent creates the rule in the verified inbox of its turn. */
+    /** Ensures an agent creates the rule in the verified inbox of its turn, or in another chat of its user. */
     public function assertMayCreate(Actor $actor, RecordReference $home): void
     {
         if (! $this->agentActors->includes($actor)) {
@@ -92,9 +92,53 @@ final readonly class AutomationAccess
         $inbox = $this->currentInbox->id()->getOrThrow(AutomationRefused::withoutHome());
         $verified = RecordReference::to(Inbox::class, $inbox);
 
-        if (! $verified->equals($home) || ! $this->places->mayWrite($actor, $home)) {
+        if (! $this->places->mayWrite($actor, $verified)) {
             throw AutomationRefused::outsideHome();
         }
+
+        if (! $verified->equals($home)) {
+            $this->assertChatOfItsUser($actor, $home);
+        }
+    }
+
+    /** Refuses a chat the agent's own user cannot write in. */
+    public function assertChatOfItsUser(Actor $agent, RecordReference $chat): void
+    {
+        if (! $this->mayWriteThroughUser($agent, $chat)) {
+            throw AutomationRefused::notYourUsersChat();
+        }
+    }
+
+    /**
+     * The chat the agent works in while it sets something in another one; none for a user, or in the home itself.
+     *
+     * @param  Actor  $editor
+     * @param  RecordReference  $home
+     * @return Option<RecordReference>
+     */
+    public function otherChatOf(Actor $editor, RecordReference $home): Option
+    {
+        return $this->currentInbox->id()
+            ->filter(fn (): bool => $this->agentActors->includes($editor))
+            ->map(RecordReference::to(Inbox::class, ?))
+            ->filterNot($home->equals(...));
+    }
+
+    /**
+     * Whether the actor may change the automation and have it work in its home: who may write there, and the agent that
+     * set it from another chat for its user who may.
+     */
+    public function mayWriteInHome(Actor $actor, Automation $automation): bool
+    {
+        $home = $automation->homeReference();
+
+        if ($this->places->mayWrite($actor, $home)) {
+            return true;
+        }
+
+        return $automation->isSetFromElsewhere()
+            && in_array($actor->actorId(), $this->agentIds($automation), true)
+            && $this->mayWriteThroughUser($actor, $home);
     }
 
     /** Whether the action extends beyond what its provider declares local. */
@@ -116,7 +160,8 @@ final readonly class AutomationAccess
             return false;
         }
 
-        return $automation->reach()->leavesHome()
+        return $automation->isSetFromElsewhere()
+            || $automation->reach()->leavesHome()
             || $automation->trigger->check()->isDefined()
             || $this->isOutsideHome($automation->action, $automation->actor_id);
     }
@@ -156,8 +201,6 @@ final readonly class AutomationAccess
             return false;
         }
 
-        $reach = $automation->reach();
-
         $ids = array_unique([
             $automation->actor_id,
             ...$automation->editor_actor_id,
@@ -173,7 +216,7 @@ final readonly class AutomationAccess
         }
 
         foreach ($ids as $id) {
-            $allowed = $this->actors->findActor($id)->filter($reach->isAllowedFor(?, $this->places));
+            $allowed = $this->actors->findActor($id)->filter($this->hasAccess(?, $automation));
 
             if ($allowed->filter($this->mayRunCheck(?, $automation))->isEmpty()) {
                 return false;
@@ -237,6 +280,24 @@ final readonly class AutomationAccess
         }
 
         return true;
+    }
+
+    /** Whether the actor can use every place of the definition. */
+    private function hasAccess(Actor $actor, Automation $automation): bool
+    {
+        $reach = $automation->reach();
+
+        if ($reach->leavesHome()) {
+            return $reach->isAllowedFor($actor, $this->places);
+        }
+
+        return $this->mayWriteInHome($actor, $automation);
+    }
+
+    /** Whether the user the agent works for may write in the chat. */
+    private function mayWriteThroughUser(Actor $agent, RecordReference $chat): bool
+    {
+        return array_any($this->usersOf($agent), fn (Actor $user): bool => $this->places->mayWrite($user, $chat));
     }
 
     /**

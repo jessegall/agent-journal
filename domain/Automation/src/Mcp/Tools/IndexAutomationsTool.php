@@ -9,6 +9,7 @@ use App\Mcp\IndexTool;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Mcp\AutomationListFilter;
 use Domain\Automation\Mcp\AutomationToolAccess;
+use Domain\Automation\Mcp\AutomationToolFields;
 use Domain\Automation\Models\Automation;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +20,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
- * Lists automations in the verified home.
+ * Lists automations in the verified home or another chat of the user.
  *
  * @extends IndexTool<Automation>
  */
@@ -32,16 +33,20 @@ final class IndexAutomationsTool extends IndexTool
     #[Override]
     protected function arguments(JsonSchema $schema): array
     {
-        return ['place' => $schema->string()->description(__('automation.mcp.place'))];
+        return [
+            'chat' => AutomationToolFields::chat($schema),
+            'place' => $schema->string()->description(__('automation.mcp.place')),
+        ];
     }
 
     #[Override]
     protected function query(Request $request): Builder
     {
-        $requestedHome = Option::fromValue($request->string('place')->toString());
-        $home = $this->access->readableHome($requestedHome);
+        $chat = Option::fromValue($request->string('chat')->toString());
+        $place = Option::fromValue($request->string('place')->toString());
+        $home = $this->access->readableHome($chat, $place);
 
-        return Automation::query()->in($home)->newestNumberFirst();
+        return $this->access->automationsIn($home)->newestNumberFirst();
     }
 
     #[Override]
@@ -51,6 +56,7 @@ final class IndexAutomationsTool extends IndexTool
 
         return [
             'title' => $visible ? $record->title : __('automation.restricted'),
+            'makerId' => $record->actor_id,
             'version' => $record->version,
             'status' => $record->status->value,
             'nextAt' => $visible ? $record->next_at->getOrElse(null) : null,

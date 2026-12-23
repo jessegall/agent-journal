@@ -133,6 +133,12 @@ final class AutomationToolFields
         return $schema->anyOf($choices);
     }
 
+    /** The other chat of the user a tool works in instead of the agent's own. */
+    public static function chat(JsonSchema $schema): StringType
+    {
+        return $schema->string()->description(__('automation.mcp.chat'));
+    }
+
     /** The automation a tool is about, by its id. */
     public static function target(JsonSchema $schema): StringType
     {
@@ -144,6 +150,7 @@ final class AutomationToolFields
     {
         return [
             'automation' => self::target($schema),
+            'chat' => self::chat($schema),
             'version' => $schema->integer()->min(1)->description(__('automation.mcp.version'))->required(),
         ];
     }

@@ -18,6 +18,7 @@ use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Tests\Support\UsesAutomationTools;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
@@ -303,5 +304,99 @@ final class CreateAutomationToolTest extends EngineTestCase
         });
 
         $this->assertDatabaseCount('automations', 0);
+    }
+
+    public function test_one_for_another_chat_of_the_user_stands_there_and_runs_there_once_the_user_approved_it(): void
+    {
+        [$agent, $home, $user] = $this->workingHome();
+        $chat = $this->chatOf($user, $this->agentActor());
+
+        Queue::fake([ReplyToMessage::class]);
+
+        $automation = $this->createdIn($chat, $agent);
+
+        $this->assertSame(["inbox:{$chat}", $agent->actorId()], [$automation->place, $automation->actor_id]);
+        $this->assertSame(AutomationStatus::NeedsYou, $automation->status);
+
+        $this->travel(61)->minutes();
+        $this->app->call([new StartDueAutomations(), 'handle']);
+
+        $this->assertDatabaseCount('messages', 0);
+
+        $this->travelTo('2027-02-01T08:00:00Z');
+        $this->decided($automation, $user, true);
+        $this->travel(61)->minutes();
+        $this->app->call([new StartDueAutomations(), 'handle']);
+
+        $this->assertDatabaseHas('messages', [
+            'inbox_id' => $chat,
+            'body' => 'Check the release.',
+        ]);
+        $this->assertDatabaseMissing('messages', ['inbox_id' => $home]);
+        $this->assertSame(AutomationStatus::Done, $automation->refresh()->status);
+    }
+
+    public function test_the_chat_of_another_user_is_refused_also_when_the_agent_takes_part_in_it(): void
+    {
+        [$agent] = $this->workingHome();
+        $stranger = $this->newActor();
+        $chats = [$this->chatOf($stranger), $this->chatOf($stranger, $agent), 'inbox:unknown'];
+
+        $this->asActor($agent, static function () use ($chats): void {
+            foreach ($chats as $chat) {
+                JournalServer::tool(CreateAutomationTool::class, [
+                    ...self::creation(),
+                    'chat' => $chat,
+                ])->assertHasErrors([__('automation.refused.not_your_users_chat')]);
+            }
+        });
+
+        $this->assertDatabaseCount('automations', 0);
+    }
+
+    public function test_a_chat_the_agent_is_not_in_is_no_way_to_listen_there_and_send_elsewhere(): void
+    {
+        [$agent, $home, $user] = $this->workingHome();
+        $chat = $this->chatOf($user);
+
+        $this->asActor($agent, static function () use ($chat, $home): void {
+            JournalServer::tool(CreateAutomationTool::class, [
+                ...self::creation(),
+                'chat' => $chat,
+                'trigger' => [
+                    'type' => 'said',
+                    'phrase' => 'blocked',
+                ],
+                'action' => [
+                    'key' => 'chat.send_message',
+                    'input' => [
+                        'text' => 'Somebody is blocked.',
+                        'to' => $home,
+                    ],
+                ],
+            ])->assertHasErrors([__('automation.refused.unavailable_to_agent')]);
+        });
+
+        $this->assertDatabaseCount('automations', 0);
+    }
+
+    public function test_the_automation_stops_once_the_user_leaves_the_other_chat(): void
+    {
+        [$agent, , $user] = $this->workingHome();
+        $chat = $this->chatOf($user, $this->agentActor());
+        $automation = $this->decided($this->createdIn($chat, $agent), $user, true);
+
+        $this->assertSame(AutomationStatus::On, $automation->status);
+
+        $this->dispatch(new RemoveInboxMemberCommand($chat, $user->actorId()));
+
+        $this->assertSame(AutomationStatus::NeedsYou, $automation->refresh()->status);
+    }
+
+    public function test_naming_its_own_chat_asks_no_approval(): void
+    {
+        [$agent, $home] = $this->workingHome();
+
+        $this->assertSame(AutomationStatus::On, $this->createdIn($home, $agent)->status);
     }
 }

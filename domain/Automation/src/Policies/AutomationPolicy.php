@@ -7,16 +7,22 @@ namespace Domain\Automation\Policies;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Support\AutomationAccess;
 use Domain\Automation\Support\PlaceAccessRegistry;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * An automation is seen by who may read the record it stands in, and changed by who may write there.
+ * An automation is seen by who may read the record it stands in, and changed by who may write there. The agent that set
+ * it from another chat of its user may do both.
  */
 final readonly class AutomationPolicy
 {
-    public function __construct(private PlaceAccessRegistry $places, private CurrentInbox $inbox) {}
+    public function __construct(
+        private PlaceAccessRegistry $places,
+        private CurrentInbox $inbox,
+        private AutomationAccess $access,
+    ) {}
 
     /** A creation can name a home the actor may write in. */
     public function create(Actor $actor): bool
@@ -32,7 +38,7 @@ final readonly class AutomationPolicy
      */
     public function view(Actor $actor, Automation $automation): bool
     {
-        return $this->places->mayRead($actor, $automation->homeReference());
+        return $this->places->mayRead($actor, $automation->homeReference()) || $this->update($actor, $automation);
     }
 
     /**
@@ -40,7 +46,7 @@ final readonly class AutomationPolicy
      */
     public function update(Actor $actor, Automation $automation): bool
     {
-        return $this->places->mayWrite($actor, $automation->homeReference());
+        return $this->access->mayWriteInHome($actor, $automation);
     }
 
     /**

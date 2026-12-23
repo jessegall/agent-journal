@@ -6,6 +6,7 @@ namespace Domain\Automation\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
+use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -64,5 +65,34 @@ trait UsesAutomationTools
         });
 
         return Automation::query()->sole();
+    }
+
+    /** Another chat with only these members. */
+    private function chatOf(Actor ...$members): string
+    {
+        return $this->domain(InboxesApi::class)->create(label: 'Other', members: array_values($members))->id;
+    }
+
+    /** The automation the agent made through the tool in another chat than its own. */
+    private function createdIn(string $chat, Actor $agent): Automation
+    {
+        $this->asActor($agent, static function () use ($chat): void {
+            JournalServer::tool(CreateAutomationTool::class, [
+                ...self::creation(),
+                'chat' => $chat,
+            ])->assertHasNoErrors();
+        });
+
+        return Automation::query()->sole();
+    }
+
+    /** The automation after its user gave the answer. */
+    private function decided(Automation $automation, Actor $user, bool $approved): Automation
+    {
+        $decision = new DecideAutomationReachCommand($automation->id, $automation->version, $approved);
+
+        $this->asActor($user, fn () => $this->dispatch($decision));
+
+        return $automation->refresh();
     }
 }

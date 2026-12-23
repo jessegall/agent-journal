@@ -99,6 +99,7 @@ use Override;
  * @property ClearableOption<string> $approver_actor_id
  * @property ClearableOption<string> $said_place
  * @property ClearableOption<string> $destination
+ * @property ClearableOption<string> $set_from
  * @property ClearableOption<string> $check_at
  * @property ClearableOption<string> $check_attempt
  * @property ClearableOption<CheckStateData> $check_state
@@ -159,6 +160,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         'approver_actor_id',
         'said_place',
         'destination',
+        'set_from',
         'check_at',
         'check_attempt',
         'check_state',
@@ -180,6 +182,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @column approver_actor_id \App\Engine\Options\ClearableOption<string>
      * @column said_place \App\Engine\Options\ClearableOption<string>
      * @column destination \App\Engine\Options\ClearableOption<string>
+     * @column set_from \App\Engine\Options\ClearableOption<string>
      * @column check_at \App\Engine\Options\ClearableOption<string>
      * @column check_attempt \App\Engine\Options\ClearableOption<string>
      * @column check_state \App\Engine\Options\ClearableOption<\Domain\Automation\Data\CheckStateData>
@@ -209,6 +212,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             'approver_actor_id' => ClearableOption::class,
             'said_place' => ClearableOption::class,
             'destination' => ClearableOption::class,
+            'set_from' => ClearableOption::class,
             'check_at' => ClearableOption::class,
             'check_attempt' => ClearableOption::class,
             'check_state' => ClearableOption::asCast(CheckStateData::class),
@@ -299,6 +303,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $changed = $this->trigger->toArray() !== $data->trigger->toArray()
             || $this->limit !== $data->limit
             || ! $this->action->isSameAs($action)
+            || $this->isNewlySetFromElsewhere($editor, $access)
             || ($this->title !== $data->title && $access->isOutsideHome($action, $this->actor_id));
 
         $keepsTime = $this->waitsForTimeOf($data->trigger);
@@ -740,6 +745,12 @@ final class Automation extends RootModel implements ApiRecordProvider
         return $this->decision->is(ReachDecision::Pending);
     }
 
+    /** Whether an agent set it while it worked in another chat, which leaves its user responsible for it. */
+    public function isSetFromElsewhere(): bool
+    {
+        return $this->set_from->isDefined();
+    }
+
     /**
      * Whether the one allowed admission has been used.
      */
@@ -870,6 +881,13 @@ final class Automation extends RootModel implements ApiRecordProvider
 
     // ----------[ Internals ]----------
 
+    /** Whether an agent changes it from another chat while no user decided on it yet. */
+    private function isNewlySetFromElsewhere(Actor $editor, AutomationAccess $access): bool
+    {
+        return $this->decision->is(ReachDecision::None)
+            && $access->otherChatOf($editor, $this->homeReference())->isDefined();
+    }
+
     /** Stores the places and asks again when the new definition needs permission. */
     private function keepReach(Actor $editor, AutomationAccess $access): void
     {
@@ -880,6 +898,10 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->editor_actor_id = $editor->actorId();
         $this->said_place = $reach->source->map(static fn (RecordReference $place): string => $place->toText());
         $this->destination = $reach->destination->map(static fn (RecordReference $place): string => $place->toText());
+
+        foreach ($access->otherChatOf($editor, $this->homeReference()) as $chat) {
+            $this->set_from = $chat->toText();
+        }
 
         $this->approver_actor_id->clear();
 

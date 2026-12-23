@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Cards;
 
-use App\Engine\Records\RecordReference;
-use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Options\Some;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
+use App\Engine\Records\RecordReference;
 use App\Mcp\JournalServer;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\ReachDecision;
@@ -92,6 +92,44 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertNotContains($destination, array_column($shown['destinations'], 'value'));
         $history = $this->getJson(route('automations.history', $pending['id']))->assertSuccessful();
         $history->assertJsonPath('runs', [])->assertJsonPath('runNow', null);
+    }
+
+    public function test_the_user_sees_which_agent_made_one_from_another_chat_and_can_stop_it(): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $home = $this->inboxWith($user, $agent);
+        $chat = $this->inboxWith($user, $this->agentActor());
+        $this->workInRun($agent, $home->id);
+
+        $this->asActor($agent, static function () use ($chat): void {
+            JournalServer::tool(CreateAutomationTool::class, [
+                'title' => 'Release watch',
+                'requestKey' => 'watch-elsewhere',
+                'chat' => $chat->id,
+                'trigger' => ['type' => 'said', 'phrase' => 'Ready'],
+                'action' => ['key' => SendMessage::KEY, 'input' => ['text' => 'It is ready']],
+            ])->assertHasNoErrors();
+        });
+
+        $this->assertSame([], $this->reachCardIn($home->id)['items']);
+
+        $pending = $this->reachCardIn($chat->id)['items'][0];
+
+        $this->assertSame(__('automation.page.made_by', ['name' => $agent->name()]), $pending['madeBy']);
+        $this->assertSame(AutomationStatus::NeedsYou->label(), $pending['status']);
+
+        $this->fromChat($chat->id)->post($pending['approve']['href'])->assertSessionHasNoErrors();
+
+        $running = $this->reachCardIn($chat->id)['items'][0];
+
+        $this->assertTrue($running['isOn']);
+
+        $this->fromChat($chat->id)
+            ->post($running['switch']['href'], $running['switch']['data'] ?? [])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(AutomationStatus::Off, Automation::query()->sole()->status);
     }
 
     public function test_declining_keeps_the_automation_off(): void
