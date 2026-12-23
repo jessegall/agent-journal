@@ -5,7 +5,7 @@
 # Builds the downloaded release, gives the cluster its images and puts it in place of the one that runs, once no work runs
 # and the database is backed up; the old release goes on when any step fails.
 run_cluster_update() {
-    local folder=$1 work=$2 lock=$3 installed=$4 release commit context namespace registry address values
+    local folder=$1 work=$2 lock=$3 installed=$4 release commit context namespace registry address values key
     local private=$2 INSTALL_WORK=$2
     release=$work/candidate
     commit=$(cat "$work/target")
@@ -18,7 +18,8 @@ run_cluster_update() {
     make_build_space "$work"
     mark_phase "$lock" "build $commit"
     print_text update.building
-    build_cluster_images "$release" "$registry" "$commit" "$context" || fail "$(print_text update.image_not_built)"
+    key=$(read_github_key) || key=
+    build_cluster_images "$release" "$registry" "$commit" "$context" "$key" || fail "$(print_text update.image_not_built)"
     deliver_cluster_images "$registry" "$commit" "$context" || fail "$(print_text install.cluster_images_unloaded)"
     values=$(prepare_cluster_values)
     ensure_idle "${JOURNAL_UPDATE_WORK_WAIT:-1800}" || fail "$(print_text update.work_started)"

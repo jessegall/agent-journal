@@ -10,6 +10,8 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Options\Option;
+use App\Engine\Updates\Contracts\GithubKeySource;
 use App\Enums\Icon;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Agents\AgentsDomain;
@@ -71,10 +73,12 @@ use Domain\Integrations\Mcp\Tools\ReadIntegrationChangeTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationChange;
+use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
+use Illuminate\Container\Container;
 use Override;
 
 /**
@@ -152,7 +156,7 @@ use Override;
         DeleteOldIntegrationChange::class,
     ],
 )]
-final readonly class IntegrationsDomain implements Domain
+final readonly class IntegrationsDomain implements Domain, GithubKeySource
 {
     #[Override]
     public function title(): string
@@ -211,5 +215,11 @@ final readonly class IntegrationsDomain implements Domain
                 position: 30,
             ),
         );
+    }
+
+    #[Override]
+    public function githubKey(): Option
+    {
+        return Container::getInstance()->make(OwnerGithubKeyReader::class)->read();
     }
 }

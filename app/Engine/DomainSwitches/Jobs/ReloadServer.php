@@ -6,6 +6,7 @@ namespace App\Engine\DomainSwitches\Jobs;
 
 use App\Engine\Bus\Contracts\Job;
 use Illuminate\Contracts\Console\Kernel;
+use Illuminate\Process\Factory;
 
 /**
  * Restarts the queue workers and reloads the app's workers, so each runs with the domains as they are switched now.
@@ -13,13 +14,21 @@ use Illuminate\Contracts\Console\Kernel;
 final readonly class ReloadServer implements Job
 {
     /**
+     * Reloads the app server from a process of its own, which nothing waits for: the server first lets each worker end
+     * its request, so a worker that waits for the reload itself would hang them all.
+     */
+    private const string RELOAD_COMMAND = 'php artisan octane:reload > /dev/null 2>&1 &';
+
+    /**
      * Has the queue workers restart after their current job, and the app server reload its workers once the response
      * of the switch is sent, so the reload never waits on the request that caused it.
      */
-    public function handle(Kernel $artisan): void
+    public function handle(Kernel $artisan, Factory $processes): void
     {
         $artisan->call('queue:restart');
 
-        defer(static fn (): int => $artisan->call('octane:reload'));
+        $reload = $processes->newPendingProcess()->path(base_path());
+
+        defer(static fn (): mixed => $reload->run(self::RELOAD_COMMAND));
     }
 }

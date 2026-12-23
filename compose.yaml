@@ -38,6 +38,8 @@ services:
             target: app
             args:
                 VITE_REVERB_APP_KEY: ${VITE_REVERB_APP_KEY:-}
+            secrets:
+                - github_key
         environment: *journal-environment
         # Healthy once the journal itself answers, not only its web server: an install switches to a new app container
         # only then.
@@ -291,6 +293,8 @@ services:
             context: .
             dockerfile: .docker/app/Dockerfile
             target: credentials
+            secrets:
+                - github_key
         environment:
             <<: *journal-environment
             INTEGRATION_CREDENTIAL_SERVICE: "1"
@@ -433,6 +437,11 @@ services:
             interval: 5s
             timeout: 5s
             retries: 30
+
+secrets:
+    # The GitHub key for private packages, there only while the images are built; empty without a connected account.
+    github_key:
+        environment: JOURNAL_GITHUB_KEY
 
 volumes:
     project-docker-data:

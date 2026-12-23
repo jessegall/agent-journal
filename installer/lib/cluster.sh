@@ -261,14 +261,16 @@ builds_without_docker() {
 # Builds the journal's three images of the release on this machine, named by the registry and the commit; without Docker
 # they go straight into the k3s of this machine.
 build_cluster_images() {
-    local release=$1 registry=$2 commit=$3 context=$4
+    local release=$1 registry=$2 commit=$3 context=$4 key=$5
     if builds_without_docker "$context"; then
-        run_k3s_build "$release" "$release" "$registry" "$commit"
+        printf '%s' "$key" | run_k3s_build "$release" "$release" "$registry" "$commit"
         return
     fi
-    docker build -f "$release/.docker/app/Dockerfile" --target app --build-arg VITE_REVERB_APP_KEY=journal6 \
+    JOURNAL_GITHUB_KEY=$key docker build -f "$release/.docker/app/Dockerfile" --target app \
+        --secret id=github_key,env=JOURNAL_GITHUB_KEY --build-arg VITE_REVERB_APP_KEY=journal6 \
         -t "$registry/app:$commit" "$release" &&
-        docker build -f "$release/.docker/app/Dockerfile" --target credentials -t "$registry/credentials:$commit" "$release" &&
+        JOURNAL_GITHUB_KEY=$key docker build -f "$release/.docker/app/Dockerfile" --target credentials \
+            --secret id=github_key,env=JOURNAL_GITHUB_KEY -t "$registry/credentials:$commit" "$release" &&
         docker build -f "$release/.docker/web/Dockerfile" -t "$registry/web:$commit" "$release"
 }
 

@@ -42,6 +42,8 @@ services:
             context: .
             dockerfile: .docker/app/Dockerfile
             target: development
+            secrets:
+                - github_key
         # Installs the packages again whenever an update brings a new package-lock.json, then serves.
         command: ["sh", ".docker/dev/vite.sh"]
         environment:

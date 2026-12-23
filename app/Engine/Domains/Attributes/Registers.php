@@ -23,6 +23,7 @@ final readonly class Registers
      * @param  list<class-string<ActorState>>  $states  the roots among them
      * @param  list<class-string>  $pages  the pages and the child screens it adds to other pages
      * @param  list<class-string>  $extensions  the classes it adds to the parts of others, whatever their interface
+     * @param  list<class-string>  $disables  what it takes out of the journal while it runs: a domain, with those that require it, or one page, tool, listener or extension of another
      */
     public function __construct(
         public array $models = [],
@@ -31,5 +32,6 @@ final readonly class Registers
         public array $states = [],
         public array $pages = [],
         public array $extensions = [],
+        public array $disables = [],
     ) {}
 }

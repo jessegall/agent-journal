@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds the journal's three images on a machine without Docker and gives them to its k3s. BuildKit, which Docker builds
-# with too, runs only while this script does. Runs as root:
+# with too, runs only while this script does. Reads the GitHub key for private packages, which may be empty, from its
+# standard input. Runs as root:
 #   sh build-in-k3s.sh <release folder> <registry> <commit>
 #   sh build-in-k3s.sh clear
 set -eu
@@ -18,6 +19,7 @@ main() {
         return 0
     fi
     release=$1 registry=$2 commit=$3
+    JOURNAL_GITHUB_KEY=$(cat)
     # shellcheck disable=SC1091
     . "$scripts/scripts/lib/jq.sh"
     umask 077
@@ -80,7 +82,7 @@ build_image() {
     shift 2
     image=$registry/$name:$commit
     run_buildctl build --progress=plain --frontend dockerfile.v0 --local "context=$release" --local "dockerfile=$recipe" \
-        "$@" --output "type=docker,name=$image,dest=$WORK/$name.tar"
+        --secret id=github_key,env=JOURNAL_GITHUB_KEY "$@" --output "type=docker,name=$image,dest=$WORK/$name.tar"
     hand_over_image "$WORK/$name.tar" "$image"
     rm -f -- "$WORK/$name.tar"
 }
@@ -112,7 +114,7 @@ protect_image() {
 }
 
 run_buildctl() {
-    buildctl --addr "unix://$WORK/buildkit.sock" "$@"
+    JOURNAL_GITHUB_KEY=$JOURNAL_GITHUB_KEY buildctl --addr "unix://$WORK/buildkit.sock" "$@"
 }
 
 stop_builder() {

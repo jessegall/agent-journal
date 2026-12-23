@@ -11,10 +11,12 @@ const placed: Record<SectionLocation, Record<string, () => Promise<ComponentModu
     frame: {
         ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/FrameSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../domain/Core/*/resources/js/layouts/FrameSection.vue"),
+        ...import.meta.glob<ComponentModule>("../../../vendor/*/*/resources/js/layouts/FrameSection.vue"),
     },
     shell: {
         ...import.meta.glob<ComponentModule>("../../../domain/*/resources/js/layouts/ShellSection.vue"),
         ...import.meta.glob<ComponentModule>("../../../domain/Core/*/resources/js/layouts/ShellSection.vue"),
+        ...import.meta.glob<ComponentModule>("../../../vendor/*/*/resources/js/layouts/ShellSection.vue"),
     },
 };
 

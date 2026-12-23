@@ -69,12 +69,14 @@ read_newest_commit() {
 # Puts the checkout on the commit, with the PHP packages it asks for; Vite's service installs its own. A checkout that
 # does not follow the project is on its commit already.
 move_checkout() {
-    local before
+    local before key=
     follows_project || return 0
     before=$(git rev-parse HEAD) || return 1
     git cat-file -e "$1^{commit}" 2> /dev/null || git fetch --quiet "$JOURNAL_PROJECT_REPOSITORY" "$1" || return 1
+    git diff --quiet "$before" "$1" -- composer.lock || key=$(php artisan journal:github-key 2> /dev/null) || :
     git checkout --quiet --force --detach "$1" || return 1
-    git diff --quiet "$before" "$1" -- composer.lock || composer install --no-interaction --quiet
+    git diff --quiet "$before" "$1" -- composer.lock ||
+        printf '%s' "$key" | sh .docker/app/install-packages.sh /dev/stdin --no-interaction --quiet
 }
 
 # Moves a checkout of its own to the commit, refreshes the class map and migrates the database, with what it prints kept
