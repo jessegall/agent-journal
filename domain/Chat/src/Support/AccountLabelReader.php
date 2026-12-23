@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Support;
+
+use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\Option;
+use Domain\Core\Agents\Contracts\AgentContract;
+use Illuminate\Support\Collection;
+
+/**
+ * Reads what the accounts that agents work on are called.
+ */
+final readonly class AccountLabelReader
+{
+    /**
+     * The name of the account of each agent, by the id of the agent; an agent whose account is gone is left out.
+     *
+     * @param  Collection<array-key, AgentContract>  $agents
+     * @return array<string, string>
+     */
+    public function labelsOf(Collection $agents): array
+    {
+        $accountIds = $agents->pluck('accountId')->unique()->values()->all();
+        $labels = Account::query()->whereKey($accountIds)->pluck('label', 'id')->all();
+        $labelsByAgent = [];
+
+        foreach ($agents as $agent) {
+            foreach (Option::fromArraysValue($labels, $agent->accountId) as $label) {
+                $labelsByAgent[$agent->id] = $label;
+            }
+        }
+
+        return $labelsByAgent;
+    }
+}

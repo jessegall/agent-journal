@@ -18,16 +18,17 @@ use Domain\Chat\Data\ChatSubagentData;
 use Domain\Chat\Data\SubagentNowData;
 use Domain\Chat\Data\SubagentReaderData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
+use Domain\Chat\Support\AccountLabelReader;
 use Domain\Chat\Support\SubagentActivityReader;
 use Domain\Chat\Support\SubagentFacts;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
-use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\SubagentMessageFilters;
+use Illuminate\Support\Collection;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -44,6 +45,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         private DriverRegistry $drivers,
         private DriverRunStore $runs,
         private SubagentActivityReader $activities,
+        private AccountLabelReader $accounts,
     ) {}
 
     /**
@@ -54,19 +56,18 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     {
         $agent = $this->request->record();
         $progress = $this->agents->subagentProgressOf([$agent->id])[$agent->id] ?? throw new NotFoundHttpException();
-        $activity = $this->agents->subagentActivityOf($agent->id);
-        $messages = $this->agents->findSubagentMessages(SubagentMessageFilters::withSubagent($agent->id));
-        $inboxId = (string) $this->request->route('inbox');
-        $parent = $this->parentNameOf($agent);
+        $parentName = $this->parentNameOf($agent);
         $run = $this->runOf($agent, $progress);
+        $runsOn = $this->runsOn($agent);
+        $origin = self::originOf($parentName);
 
         return new ChatSubagentData(
             key: $agent->id,
             name: $agent->name,
-            parentName: $parent,
-            reader: SubagentReaderData::ofSubagent($agent, $progress, self::originOf($parent), $this->runsOn($agent)),
+            parentName: $parentName,
+            reader: SubagentReaderData::ofSubagent($agent, $progress, $origin, $runsOn),
             stop: $this->stopOf($run),
-            now: $this->nowOf($agent, $progress, $activity, $messages, $run, $inboxId),
+            now: $this->nowOf($agent, $progress, $run),
         );
     }
 
@@ -75,23 +76,20 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      *
      * @param  AgentContract  $agent
      * @param  SubagentProgress  $progress
-     * @param  SubagentActivity  $activity
-     * @param  array<string, SubagentMessageContent>  $messages
      * @param  Option<DriverRun>  $run
-     * @param  string  $inboxId
      * @return Option<SubagentNowData>
      */
     private function nowOf(
         AgentContract $agent,
         SubagentProgress $progress,
-        SubagentActivity $activity,
-        array $messages,
-        Option $run,
-        string $inboxId,
+        Option $run = new None(),
     ): Option {
         if ($progress->isFinished()) {
             return new None();
         }
+
+        $activity = $this->agents->subagentActivityOf($agent->id);
+        $messages = $this->agents->findSubagentMessages(SubagentMessageFilters::withSubagent($agent->id));
 
         $text = Option::fromValue(array_last($messages))
             ->filter(static fn (SubagentMessageContent $message): bool => $message->isBySubagent)
@@ -100,20 +98,20 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         $newest = Option::fromArraysValue($activity->toolCalls, 0);
 
         if (! $progress->isRunning()) {
-            $last = match (true) {
+            $line = match (true) {
                 $agent->isNative && $progress->status->is(SubagentStatus::Interrupted) => new Some(__('chat.pages.subagents.interrupted_reason')),
                 $progress->status->is(SubagentStatus::Waiting) => $this->agents->statusIn(
                     $agent->actorId,
-                    $inboxId,
+                    (string) $this->request->route('inbox'),
                 )->awaited,
                 default => $newest->map($this->activities->pastWordsOf(...)),
             };
 
-            return new Some(new SubagentNowData($progress->status, $progress->label(), $last, $text));
+            return new Some(new SubagentNowData($progress->status, $progress->label(), $line, $text));
         }
 
-        return $newest->filter(static fn (DriverRunToolCall $call): bool => self::isCurrentTool($call, $agent, $run))
-            ->map(fn (DriverRunToolCall $call): SubagentNowData => $this->activities->nowOf($call, $text))
+        return $newest->filter(self::isCurrentTool(?, $agent, $run))
+            ->map($this->activities->nowOf(?, $text))
             ->orElse(new Some(new SubagentNowData(
                 $progress->status,
                 __('chat.agent_bar.thinking_label'),
@@ -129,7 +127,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      * @param  Option<DriverRun>  $run
      * @return bool
      */
-    private static function isCurrentTool(DriverRunToolCall $call, AgentContract $agent, Option $run): bool
+    private static function isCurrentTool(DriverRunToolCall $call, AgentContract $agent, Option $run = new None()): bool
     {
         if ($call->finishedAt->isDefined() || $call->request->refusal->isDefined()) {
             return false;
@@ -161,7 +159,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      * @param  Option<DriverRun>  $run
      * @return Option<PageActionData>
      */
-    private function stopOf(Option $run): Option
+    private function stopOf(Option $run = new None()): Option
     {
         return $run
             ->filterNot(static fn (DriverRun $run): bool => $run->is_stop_requested)
@@ -185,11 +183,14 @@ final readonly class ChatSubagentDataResolver implements PageResolver
     }
 
     /**
-     * What it runs on: its driver, its model and how hard that thinks.
+     * What it runs on: its driver, its account, its model and how hard that thinks.
      */
     private function runsOn(AgentContract $agent): string
     {
-        return SubagentFacts::withPlace($agent, $this->drivers->markOf($agent->driver)->label);
+        $accounts = $this->accounts->labelsOf(new Collection([$agent]));
+        $account = Option::fromArraysValue($accounts, $agent->id);
+
+        return SubagentFacts::withPlace($agent, $this->drivers->markOf($agent->driver)->label, $account);
     }
 
     /**
@@ -198,7 +199,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
      * @param  Option<string>  $parent
      * @return Option<string>
      */
-    private static function originOf(Option $parent): Option
+    private static function originOf(Option $parent = new None()): Option
     {
         return $parent->map(static fn (string $name): string => __('chat.pages.subagents.started_by', [
             'parent' => $name,

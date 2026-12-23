@@ -21,7 +21,7 @@ final class SubagentStateData extends JournalData
      * @param  string  $agentId
      * @param  SubagentStatus  $status
      * @param  string  $label  that it starts or works, or how it ended
-     * @param  string  $facts  its driver, its model and how hard that thinks
+     * @param  string  $facts  its driver, its account, its model and how hard that thinks
      * @param  Option<string>  $title  a few words for its work
      * @param  Option<string>  $workingSince  when it started, for one that works now
      * @param  MenuReferenceData  $menu
