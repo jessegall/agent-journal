@@ -61,7 +61,9 @@ final class MessagesState extends ActorState
             return;
         }
 
-        if ($this->worksIn($event->inboxId)) {
+        $isWorking = $this->worksIn($event->inboxId);
+
+        if ($isWorking) {
             yield $this->turnMessageOf($event);
         }
 
@@ -74,7 +76,7 @@ final class MessagesState extends ActorState
         }
 
         if ($this->triggers->isTrigger($event->messageId, $this->actors->actorOf($this->actorId))) {
-            yield $this->replyOwedFor($event);
+            yield $this->replyOwedFor($event, $isWorking);
             yield new ReplyToMessage($this->actorId, $event->inboxId, $event->messageId);
         }
     }
@@ -175,13 +177,13 @@ final class MessagesState extends ActorState
     /**
      * The reply the agent owes for the message.
      */
-    private function replyOwedFor(MessageCreated $event): ReplyToMessageState
+    private function replyOwedFor(MessageCreated $event, bool $isWorking): ReplyToMessageState
     {
         return $this->states->build(ReplyToMessageState::class, [
             'inboxId' => $event->inboxId,
             'messageId' => $event->messageId,
             'number' => $event->number,
-            'isUrgent' => $this->isUrgent($event),
+            'isUrgent' => $isWorking && $this->isUrgent($event),
         ], $this->actorId);
     }
 
@@ -249,12 +251,12 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * Whether a user wrote the message in the chat while the agent works there. One the agent has read already is the
+     * Whether a message written while the agent works there comes from a user. One the agent has read already is the
      * prompt the user typed in the agent's terminal, which the end of the turn answers.
      */
     private function isUrgent(MessageCreated $event): bool
     {
-        if (! $this->worksIn($event->inboxId) || ! $this->triggers->isUser($event->writerId)) {
+        if (! $this->triggers->isUser($event->writerId)) {
             return false;
         }
 

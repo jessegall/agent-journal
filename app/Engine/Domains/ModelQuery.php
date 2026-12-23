@@ -7,6 +7,7 @@ namespace App\Engine\Domains;
 use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Query;
 
 /**
  * The query of a domain model: Eloquent's builder with reads that give back an Option.
@@ -63,5 +64,18 @@ final class ModelQuery extends Builder
             ->whereRaw("{$similarity} >= ?", [$text, self::LEAST_SIMILARITY])
             ->orderByRaw("{$similarity} desc", [$text])
             ->limit($limit);
+    }
+
+    /**
+     * The id of each record and what it holds in the column, as texts under a label that says where they came from, so the
+     * queries of several models can be read as one.
+     *
+     * @param  literal-string  $column
+     * @param  string  $label
+     * @return Query\Builder
+     */
+    public function labelledTextsOf(string $column, string $label): Query\Builder
+    {
+        return $this->toBase()->selectRaw("?::text as label, id::text as id, {$column}::text as text", [$label]);
     }
 }

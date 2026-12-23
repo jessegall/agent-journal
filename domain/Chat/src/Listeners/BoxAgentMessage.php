@@ -44,7 +44,7 @@ final readonly class BoxAgentMessage
     {
         $memberIds = $this->inboxes->memberActorIds($created->inboxId);
 
-        if (count($memberIds) < 2 || $this->hasUser($memberIds) || $this->isShownAsSubagent($created->inboxId)) {
+        if (count($memberIds) < 2 || new UserActorType()->includesAnyOf($memberIds) || $this->isShownAsSubagent($created->inboxId)) {
             return;
         }
 
@@ -114,7 +114,7 @@ final readonly class BoxAgentMessage
 
         $working = $this->currentInbox->id()
             ->filter(
-                fn (string $inboxId): bool => $isWriter && $this->hasUser($this->inboxes->memberActorIds($inboxId)),
+                fn (string $inboxId): bool => $isWriter && new UserActorType()->includesAnyOf($this->inboxes->memberActorIds($inboxId)),
             );
 
         if ($working->isDefined()) {
@@ -145,16 +145,5 @@ final readonly class BoxAgentMessage
             ->latest('id')
             ->option()
             ->map(static fn (ChatMark $box): string => $box->inbox_id);
-    }
-
-    /**
-     * Whether one of the actors is a user.
-     *
-     * @param  list<string>  $actorIds
-     * @return bool
-     */
-    private function hasUser(array $actorIds): bool
-    {
-        return array_any(array_map($this->actors->actorOf(...), $actorIds), new UserActorType()->includes(...));
     }
 }

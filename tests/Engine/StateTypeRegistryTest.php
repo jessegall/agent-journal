@@ -45,6 +45,17 @@ final class StateTypeRegistryTest extends EngineTestCase
         $this->assertSame('boxes.root', $registry->nameOf($this->app->make(BoxRootState::class)));
     }
 
+    public function test_only_a_state_that_says_when_it_is_done_can_finish(): void
+    {
+        $registry = new StateTypeRegistry(
+            $this->journalOf(TestDomain::class),
+            $this->app->make(ReflectorFactory::class),
+        );
+
+        $this->assertTrue($registry->canFinish('boxes.check'));
+        $this->assertFalse($registry->canFinish('boxes.root'));
+    }
+
     public function test_a_domain_with_two_roots_for_one_actor_type_is_refused(): void
     {
         $registry = new StateTypeRegistry(

@@ -46,11 +46,11 @@ final readonly class PinMessageLinks
      */
     public function handle(MessageCreated $created): void
     {
-        $writer = $this->actors->actorOf($created->writerId);
-
-        if (! new AgentActorType()->includes($writer) || ! $this->hasUser($created->inboxId)) {
+        if (! new AgentActorType()->includesId($created->writerId) || ! $this->hasUser($created->inboxId)) {
             return;
         }
+
+        $writer = $this->actors->actorOf($created->writerId);
 
         foreach ($this->inboxes->findMessageById($created->messageId) as $message) {
             $isNew = $this->isNew(?, $created->inboxId, $message);
@@ -68,9 +68,7 @@ final readonly class PinMessageLinks
      */
     private function hasUser(string $inboxId): bool
     {
-        $members = array_map($this->actors->actorOf(...), $this->inboxes->memberActorIds($inboxId));
-
-        return array_any($members, new UserActorType()->includes(...));
+        return new UserActorType()->includesAnyOf($this->inboxes->memberActorIds($inboxId));
     }
 
     /**

@@ -37,7 +37,9 @@ final readonly class RefuseByStackMiddleware implements Contracts\CommandMiddlew
     public function handle(CommandCall $call, Closure $next): mixed
     {
         if ($this->refusable->isRefusable($call->command)) {
-            foreach ($this->current->acting() as $actor) {
+            $acting = $call->actor->isDefined() ? $call->actor : $this->current->acting();
+
+            foreach ($acting as $actor) {
                 $this->assertAllowedBy($actor, $call);
             }
         }
