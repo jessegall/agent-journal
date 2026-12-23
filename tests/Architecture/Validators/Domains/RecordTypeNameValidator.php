@@ -36,9 +36,10 @@ final readonly class RecordTypeNameValidator extends CodeValidator
     private const string REGISTERING_ARGUMENT = 'models';
 
     /**
-     * A text that starts with a record type's name and a colon, with the name as its first group.
+     * A text that starts with a record type's name and a colon, also after signs such as [[, with the name as its first
+     * group.
      */
-    private const string NAME_BEFORE_COLON = '/^([a-z][a-z_]+):/';
+    private const string NAME_BEFORE_COLON = '/^[^A-Za-z\s]*([a-z][a-z_]+):/';
 
     /**
      * The end of the name of a constant that holds a record type.
@@ -58,7 +59,7 @@ final readonly class RecordTypeNameValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'record-type-name:2';
+        return 'record-type-name:3';
     }
 
     /**
@@ -206,11 +207,12 @@ final readonly class RecordTypeNameValidator extends CodeValidator
             {
                 return [
                     new FixtureCase(
-                        'a name before a colon, in a constant and given to a reference are found; the registration, a word no domain registers and a reference by class are not',
+                        'a name before a colon, also after signs, in a constant and given to a reference are found; the registration, a word no domain registers and a reference by class are not',
                         ['tests/Fixtures/RecordTypeNames'],
                         [
                             "tests/Fixtures/RecordTypeNames/ShelfLock.php:36\tshelf",
                             "tests/Fixtures/RecordTypeNames/ShelfLock.php:31\tshelf",
+                            "tests/Fixtures/RecordTypeNames/ShelfLock.php:51\tshelf",
                             "tests/Fixtures/RecordTypeNames/ShelfLock.php:14\tshelf",
                             "tests/Fixtures/RecordTypeNames/ShelfLock.php:41\tshelf",
                         ],

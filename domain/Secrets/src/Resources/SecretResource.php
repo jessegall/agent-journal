@@ -6,7 +6,9 @@ namespace Domain\Secrets\Resources;
 
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\CreatedNotice;
+use Domain\Secrets\Models\Secret;
 use Illuminate\Support\Carbon;
 use Override;
 use Spatie\LaravelData\Attributes\Hidden;
@@ -45,7 +47,9 @@ final class SecretResource extends JournalResource implements CreatedNotice
      */
     public function token(): string
     {
-        return "[[secret:{$this->id}]]";
+        $reference = RecordReference::to(Secret::class, $this->id);
+
+        return "[[{$reference->toText()}]]";
     }
 
     /**
