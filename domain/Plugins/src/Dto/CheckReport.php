@@ -29,7 +29,11 @@ final readonly class CheckReport
      */
     public static function incomplete(string $reason): self
     {
-        return new self(CheckRunState::Incomplete, [], ['checked' => [], 'skipped' => [], 'reason' => $reason]);
+        return new self(CheckRunState::Incomplete, [], [
+            'checked' => [],
+            'skipped' => [],
+            'reason' => $reason,
+        ]);
     }
 
     /**
@@ -102,7 +106,11 @@ final readonly class CheckReport
      */
     private static function uncheckedOf(array $row): array
     {
-        return ['file' => self::textOf($row, 'path'), 'rule' => '', 'reason' => self::textOf($row, 'reason')];
+        return [
+            'file' => self::textOf($row, 'path'),
+            'rule' => '',
+            'reason' => self::textOf($row, 'reason'),
+        ];
     }
 
     /**
@@ -113,7 +121,11 @@ final readonly class CheckReport
      */
     private static function skippedOf(array $row): array
     {
-        return ['file' => '', 'rule' => self::textOf($row, 'rule'), 'reason' => self::textOf($row, 'reason')];
+        return [
+            'file' => '',
+            'rule' => self::textOf($row, 'rule'),
+            'reason' => self::textOf($row, 'reason'),
+        ];
     }
 
     /**

@@ -48,7 +48,9 @@ final class StartProcessTool extends CommandTool
     protected function commandFor(Request $request): Command
     {
         // An agent that started before the type existed does not see it in the tool: the refusal tells it what to add.
-        $request->validate(['type' => ['required']], ['type.required' => __('core.mcp.tools.start_process.type.missing')]);
+        $request->validate(['type' => ['required']], [
+            'type.required' => __('core.mcp.tools.start_process.type.missing'),
+        ]);
 
         return new CreateBackgroundProcessCommand(CreateBackgroundProcessData::from($request));
     }

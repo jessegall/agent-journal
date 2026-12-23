@@ -112,7 +112,10 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     {
         // Most polls find nothing: they read one index and take no lock.
         if (! $this->hasWork($runId)) {
-            return TerminalProcessWorkData::from(['starts' => [], 'stops' => []]);
+            return TerminalProcessWorkData::from([
+                'starts' => [],
+                'stops' => [],
+            ]);
         }
 
         return $this->database->transaction(

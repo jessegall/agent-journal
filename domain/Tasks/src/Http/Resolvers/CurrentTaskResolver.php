@@ -180,6 +180,9 @@ final readonly class CurrentTaskResolver implements PageResolver
      */
     private function addressOf(Task $task): string
     {
-        return route('chats.tasks.show', ['inbox' => $this->request->recordId(), 'record' => $task->id]);
+        return route('chats.tasks.show', [
+            'inbox' => $this->request->recordId(),
+            'record' => $task->id,
+        ]);
     }
 }

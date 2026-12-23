@@ -91,7 +91,10 @@ final readonly class CheckPanels
     {
         $label = $this->labelOf($group, $code);
 
-        return CheckPanelRowData::from(['label' => $label, 'detail' => $detail]);
+        return CheckPanelRowData::from([
+            'label' => $label,
+            'detail' => $detail,
+        ]);
     }
 
     /**

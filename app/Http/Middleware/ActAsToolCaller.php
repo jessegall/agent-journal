@@ -57,7 +57,10 @@ final readonly class ActAsToolCaller
             'jsonrpc' => '2.0',
             'id' => $request->json('id'),
             'result' => [
-                'content' => [['type' => 'text', 'text' => __('core.act_as_tool_caller.unknown_caller')]],
+                'content' => [[
+                    'type' => 'text',
+                    'text' => __('core.act_as_tool_caller.unknown_caller'),
+                ]],
                 'isError' => true,
             ],
         ]);

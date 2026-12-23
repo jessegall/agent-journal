@@ -191,7 +191,10 @@ final readonly class ChatEntryFactory
             $this->authorOf($newest->actorId),
             ChatReplyData::startOf($newest->body, self::BOX_CHARACTERS),
             $newest->createdAt->toIso8601String(),
-            route('chats.agent-messages.show', ['inbox' => $mark->inbox_id, 'record' => $newest->inboxId]),
+            route('chats.agent-messages.show', [
+                'inbox' => $mark->inbox_id,
+                'record' => $newest->inboxId,
+            ]),
             new AgentMessageData(
                 $newest->inboxId,
                 $recipients,
@@ -221,7 +224,10 @@ final readonly class ChatEntryFactory
             $text,
             $this->shownTexts[$mark->id],
             $mark->created_at->toIso8601String(),
-            route('chats.subagents.show', ['inbox' => $mark->inbox_id, 'record' => $content->agentId]),
+            route('chats.subagents.show', [
+                'inbox' => $mark->inbox_id,
+                'record' => $content->agentId,
+            ]),
             new SubagentMessageData(
                 $content->agentId,
                 $talk->subagent->name,

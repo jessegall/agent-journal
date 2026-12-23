@@ -49,7 +49,10 @@ final class ToolkitEntryActionsData extends RecordActionsData
     private static function removal(ToolkitEntry $entry): PageActionData
     {
         $label = __('toolkits.actions.remove');
-        $values = ['version' => $entry->version, 'notice' => __('toolkits.actions.removed')];
+        $values = [
+            'version' => $entry->version,
+            'notice' => __('toolkits.actions.removed'),
+        ];
 
         return PageActionData::ofCommand($label, ArchiveToolkitEntryCommand::class, $entry->id, $values)
             ->withConfirm(__('toolkits.actions.remove_question', ['name' => $entry->name]));

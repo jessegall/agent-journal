@@ -23,8 +23,6 @@ final class DeleteToolkitImageTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'image' => $schema->string()->description(__('toolkits.mcp.tools.images_delete.image'))->required(),
-        ];
+        return ['image' => $schema->string()->description(__('toolkits.mcp.tools.images_delete.image'))->required()];
     }
 }

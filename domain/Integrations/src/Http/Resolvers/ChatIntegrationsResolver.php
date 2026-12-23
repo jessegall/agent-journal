@@ -107,7 +107,10 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         bool $isOwner,
     ): PageActionData {
         $route = $allowsAll ? 'chats.integrations.stop' : 'chats.integrations.allow';
-        $href = route($route, ['inbox' => $chatId, 'integration' => $account->id]);
+        $href = route($route, [
+            'inbox' => $chatId,
+            'integration' => $account->id,
+        ]);
         $reloaded = [IntegrationsCard::valueName('integrations')];
         $action = PageActionData::post(__('integrations.frontend.chat_panel.allow_all'), $href, $reloaded);
 

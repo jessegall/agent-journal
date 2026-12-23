@@ -96,7 +96,10 @@ final readonly class CheckoutSnapshot
 
         foreach ($paths as $path) {
             if (self::isPhpWithin((string) $path, $patterns)) {
-                $files[] = ['path' => (string) $path, ...$this->linesOf((string) $path)];
+                $files[] = [
+                    'path' => (string) $path,
+                    ...$this->linesOf((string) $path),
+                ];
             }
         }
 

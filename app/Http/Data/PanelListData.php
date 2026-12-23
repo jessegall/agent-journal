@@ -43,6 +43,9 @@ final class PanelListData extends JournalData implements ProvidesInertiaProperty
     {
         $list = $this->toArray();
 
-        return [...$list, 'items' => new MergeProp($list['items'])->matchOn('key')];
+        return [
+            ...$list,
+            'items' => new MergeProp($list['items'])->matchOn('key'),
+        ];
     }
 }

@@ -53,7 +53,10 @@ final class ChildCardData extends JournalData
      */
     public function placedAt(CardPlace $place, string $placeHref): self
     {
-        return clone ($this, ['place' => $place, 'placeHref' => $placeHref]);
+        return clone ($this, [
+            'place' => $place,
+            'placeHref' => $placeHref,
+        ]);
     }
 
     /**

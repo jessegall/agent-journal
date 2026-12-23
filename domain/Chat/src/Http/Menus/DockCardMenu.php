@@ -102,8 +102,6 @@ final readonly class DockCardMenu implements LazyMenu
      */
     private static function closeGroupOf(DockItem $item): MenuGroupData
     {
-        return MenuGroupData::items('close', [
-            MenuItemData::fromPageActionData(DockItemData::ofActions($item)->close),
-        ]);
+        return MenuGroupData::items('close', [MenuItemData::fromPageActionData(DockItemData::ofActions($item)->close)]);
     }
 }

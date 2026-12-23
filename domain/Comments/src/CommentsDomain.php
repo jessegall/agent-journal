@@ -78,9 +78,7 @@ final readonly class CommentsDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [
-            AgentNoticesShown::class => [MarkCommentsRead::class],
-        ];
+        return [AgentNoticesShown::class => [MarkCommentsRead::class]];
     }
 
     #[Override]

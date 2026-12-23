@@ -54,8 +54,14 @@ final class ReleaseComparisonData extends JournalData
         $declared = ListChangeData::between($before->settingKeys(), $after->settingKeys());
 
         return self::from([
-            'from' => ['version' => $current->version, 'digest' => $current->digest],
-            'to' => ['version' => $candidate->version, 'digest' => $candidate->digest],
+            'from' => [
+                'version' => $current->version,
+                'digest' => $current->digest,
+            ],
+            'to' => [
+                'version' => $candidate->version,
+                'digest' => $candidate->digest,
+            ],
             'skills' => $skills,
             'permissions' => ListChangeData::between($grant, $permissions),
             'checks' => $checks,

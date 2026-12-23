@@ -227,7 +227,10 @@ final class PluginCheckRun extends ChildModel implements Prunable
      */
     public function failWith(string $claim, string $reason): bool
     {
-        return $this->endHeld($claim, ['state' => CheckRunState::Failed, 'reason' => $reason]);
+        return $this->endHeld($claim, [
+            'state' => CheckRunState::Failed,
+            'reason' => $reason,
+        ]);
     }
 
     /**
@@ -474,6 +477,10 @@ final class PluginCheckRun extends ChildModel implements Prunable
         return self::queryUnder(Plugin::query())->whereKey($this->id)
             ->where('state', CheckRunState::Running)
             ->where('claim', $claim)
-            ->update([...$values, 'claim' => null, 'ended_at' => CarbonImmutable::now()]) === 1;
+            ->update([
+                ...$values,
+                'claim' => null,
+                'ended_at' => CarbonImmutable::now(),
+            ]) === 1;
     }
 }

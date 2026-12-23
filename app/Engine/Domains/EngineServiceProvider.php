@@ -240,7 +240,10 @@ final class EngineServiceProvider extends ServiceProvider
 
         $types = self::recordTypesOf($journal);
 
-        Relation::enforceMorphMap([...$types, 'command' => $types['process']]);
+        Relation::enforceMorphMap([
+            ...$types,
+            'command' => $types['process'],
+        ]);
     }
 
     /**

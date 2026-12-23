@@ -63,7 +63,10 @@ final readonly class TaskMessagesResolver implements PageResolver
         return ReaderLineData::linkingToWithTime(
             Str::limit(Str::squish($message->body), self::SHOWN_CHARACTERS),
             $message->createdAt->toImmutable(),
-            route('chats.show', ['inbox' => $message->inboxId, 'message' => $message->id]),
+            route('chats.show', [
+                'inbox' => $message->inboxId,
+                'message' => $message->id,
+            ]),
         );
     }
 }

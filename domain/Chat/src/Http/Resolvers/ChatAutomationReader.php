@@ -431,7 +431,10 @@ final readonly class ChatAutomationReader
             $label,
             DecideAutomationReachCommand::class,
             $automation->id,
-            ['version' => $automation->version, 'approved' => (int) $approved],
+            [
+                'version' => $automation->version,
+                'approved' => (int) $approved,
+            ],
         );
     }
 

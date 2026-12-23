@@ -79,9 +79,7 @@ final class Plugin extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return [
-            'status' => PluginStatus::class,
-        ];
+        return ['status' => PluginStatus::class];
     }
 
     // ----------[ Constructors ]----------

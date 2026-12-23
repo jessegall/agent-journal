@@ -28,7 +28,10 @@ final class ListChangeData extends JournalData
         $added = array_values(array_diff($after, $before));
         $removed = array_values(array_diff($before, $after));
 
-        return self::from(['added' => $added, 'removed' => $removed]);
+        return self::from([
+            'added' => $added,
+            'removed' => $removed,
+        ]);
     }
 
     /**

@@ -68,7 +68,10 @@ final readonly class AutomationHistoryReader
 
         $runNow = Option::when($canChange, static fn (): PageActionData => self::runNow($automation));
 
-        return AutomationHistoryData::from(['runs' => $items, 'runNow' => $runNow]);
+        return AutomationHistoryData::from([
+            'runs' => $items,
+            'runNow' => $runNow,
+        ]);
     }
 
     /**
