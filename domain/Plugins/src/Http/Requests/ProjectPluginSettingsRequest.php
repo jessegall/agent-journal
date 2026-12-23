@@ -9,22 +9,23 @@ use Domain\Plugins\Data\UpdateProjectPluginSettingsData;
 use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
+use Override;
 
 /**
  * One change made in place on the page of a project's plugin: when its checks run, the files they are narrowed to, or
  * the value of one of its settings. A cleared setting has its default again; what is not sent stays as it is.
  */
 #[Scoped]
-final class ProjectPluginSettingsRequest extends FormRequest
+final class ProjectPluginSettingsRequest extends ProjectPluginRequest
 {
     /**
      * Only the shape is checked here; the release says which values fit.
      *
      * @return array<string, mixed>
      */
+    #[Override]
     public function rules(): array
     {
         return [

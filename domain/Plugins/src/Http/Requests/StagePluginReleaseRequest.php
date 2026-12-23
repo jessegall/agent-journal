@@ -10,7 +10,6 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Enums\PluginSourceType;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Override;
 
@@ -18,7 +17,7 @@ use Override;
  * Where the release to review comes from, as the page that adds a plugin sends it.
  */
 #[Scoped]
-final class StagePluginReleaseRequest extends FormRequest
+final class StagePluginReleaseRequest extends PluginRequest
 {
     use ParsesOptionalInput;
 

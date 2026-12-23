@@ -8,7 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Plugins\Commands\RetryPluginCheck\RetryPluginCheckCommand;
-use Domain\Plugins\Http\Requests\PluginCheckRunRequest;
+use Domain\Plugins\Http\Requests\PluginCheckRetryRequest;
 use Domain\Plugins\Models\PluginCheckRun;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -24,7 +24,7 @@ final readonly class RetryPluginCheckController
     /**
      * Opens the new run.
      */
-    public function __invoke(PluginCheckRunRequest $request): RedirectResponse
+    public function __invoke(PluginCheckRetryRequest $request): RedirectResponse
     {
         $ended = $request->record();
         $run = $this->commands->dispatch(new RetryPluginCheckCommand($ended->plugin_id, $ended->id));

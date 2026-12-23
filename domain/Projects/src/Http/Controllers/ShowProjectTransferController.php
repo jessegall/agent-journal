@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Controllers;
 
 use Domain\Projects\Enums\ProjectTransferStatus;
-use Domain\Projects\Http\Requests\LinkedFolderRequest;
+use Domain\Projects\Http\Requests\ProjectTransferShowRequest;
 use Domain\Projects\Models\ProjectTransfer;
 use Illuminate\Http\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -19,7 +19,7 @@ final readonly class ShowProjectTransferController
     /**
      * The transfer's status and preview.
      */
-    public function __invoke(LinkedFolderRequest $request, string $transfer): Response
+    public function __invoke(ProjectTransferShowRequest $request, string $transfer): Response
     {
         $project = $request->project();
 

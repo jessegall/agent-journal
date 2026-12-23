@@ -8,7 +8,6 @@ use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\HasNextStep;
 use Domain\Projects\Data\CreateProjectData;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Spatie\LaravelData\Optional;
 
 /**
@@ -16,7 +15,7 @@ use Spatie\LaravelData\Optional;
  * where to go once it is created.
  */
 #[Scoped]
-final class CreateNewProjectRequest extends FormRequest
+final class CreateNewProjectRequest extends ProjectRequest
 {
     use HasNextStep;
 

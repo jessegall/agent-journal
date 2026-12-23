@@ -11,12 +11,14 @@ use App\Http\Attributes\RecordReader;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Projects\Data\ProjectPageData;
 use Domain\Projects\Http\Dialogs\CheckoutChangesDialog;
 use Domain\Projects\Http\Dialogs\DeleteStorageDialog;
 use Domain\Projects\Http\Layouts\ProjectsPageLayout;
 use Domain\Projects\Http\Requests\ProjectRequest;
+use Domain\Projects\Http\Requests\ProjectShowRequest;
 use Domain\Projects\Http\Support\ProjectPageReader;
 use Inertia\LiveProp;
 use Override;
@@ -31,6 +33,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Route('/projects/{project}', 'projects.show')]
 #[Dialog(CheckoutChangesDialog::class, DeleteStorageDialog::class)]
+#[PageRequest(ProjectShowRequest::class)]
 final class ProjectShowPage extends ProjectsPageLayout
 {
     use HasRecordReader;
@@ -68,6 +71,6 @@ final class ProjectShowPage extends ProjectsPageLayout
      */
     private function readSections(): ProjectPageData
     {
-        return $this->pages->read($this->request->record());
+        return $this->pages->read($this->request->project());
     }
 }

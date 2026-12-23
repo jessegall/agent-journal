@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Attributes\DataResolver;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use Domain\Plugins\Data\PluginListingData;
 use Domain\Plugins\Data\PluginRefusalData;
@@ -32,6 +33,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[Policy(Plugin::class, Authorize::Create)]
 #[Route('/plugins/add/list', 'plugins.add.list')]
+#[PageRequest(PluginListRequest::class)]
 final class PluginAddListPage extends PluginAddPageLayout
 {
     #[Hidden, FromContainer(PluginListRequest::class)]

@@ -7,13 +7,13 @@ namespace Domain\Plugins\Http\Requests;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
+use Override;
 
 /**
  * The visit of the page that reads a list of plugins, with the address of the list.
  */
 #[Scoped]
-final class PluginListRequest extends FormRequest
+final class PluginListRequest extends PluginRequest
 {
     use ParsesOptionalInput;
 
@@ -22,6 +22,7 @@ final class PluginListRequest extends FormRequest
      *
      * @return array<string, mixed>
      */
+    #[Override]
     public function rules(): array
     {
         return [];

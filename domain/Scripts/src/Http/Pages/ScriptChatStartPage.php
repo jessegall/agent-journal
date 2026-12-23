@@ -7,12 +7,14 @@ namespace Domain\Scripts\Http\Pages;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildAddress;
+use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\SharedTab;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ChatStartData;
 use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Scripts\Http\Layouts\ScriptPanelPageLayout;
+use Domain\Scripts\Http\Requests\ScriptChatStartRequest;
 use Domain\Scripts\Http\Resolvers\ScriptChatStartDataResolver;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -25,6 +27,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[ChildAddress('chat/start', 'scripts.chat.start')]
 #[PanelComponent('exports/ChatStart', ChatPageLayout::class)]
+#[PageRequest(ScriptChatStartRequest::class)]
 final class ScriptChatStartPage extends ScriptPanelPageLayout
 {
     /**

@@ -8,7 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Plugins\Commands\StartPluginCheck\StartPluginCheckCommand;
-use Domain\Plugins\Http\Requests\PluginRequest;
+use Domain\Plugins\Http\Requests\PluginCheckStoreRequest;
 use Domain\Plugins\Models\Plugin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Redirector;
@@ -24,7 +24,7 @@ final readonly class StartPluginCheckController
     /**
      * Opens the run that was queued.
      */
-    public function __invoke(PluginRequest $request): RedirectResponse
+    public function __invoke(PluginCheckStoreRequest $request): RedirectResponse
     {
         $command = new StartPluginCheckCommand($request->recordId(), $request->chosenProjectId());
 

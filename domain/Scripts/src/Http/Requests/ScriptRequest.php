@@ -13,7 +13,7 @@ use Override;
  * The request of a page about one script.
  */
 #[Scoped]
-final class ScriptRequest extends RecordRequest
+class ScriptRequest extends RecordRequest
 {
     /**
      * The script the address names; not found when it does not exist.

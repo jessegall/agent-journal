@@ -12,7 +12,7 @@ use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Plugins\Commands\ApprovePluginRelease\ApprovePluginReleaseCommand;
 use Domain\Plugins\Commands\UpdateProjectPlugin\UpdateProjectPluginCommand;
 use Domain\Plugins\Data\UpdateProjectPluginData;
-use Domain\Plugins\Http\Requests\ProjectPluginRequest;
+use Domain\Plugins\Http\Requests\PluginProjectApplyRequest;
 use Domain\Plugins\Http\Support\PluginRefusals;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -34,7 +34,7 @@ final readonly class UpdateProjectPluginController
     /**
      * Approves the exact copy when nobody did yet and gives it to the project.
      */
-    public function __invoke(ProjectPluginRequest $request): RedirectResponse
+    public function __invoke(PluginProjectApplyRequest $request): RedirectResponse
     {
         $choice = $request->record();
         $release = $request->candidate();

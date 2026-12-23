@@ -6,7 +6,9 @@ namespace Domain\Plugins\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Plugins\Models\Plugin;
+use Domain\Plugins\Models\PluginCheckRun;
 use Domain\Plugins\Models\PluginRelease;
+use Domain\Plugins\Models\ProjectPlugin;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -15,15 +17,25 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The request of a page or an action about one plugin, or about one of its releases.
  */
 #[Scoped]
-final class PluginRequest extends RecordRequest
+class PluginRequest extends RecordRequest
 {
     /**
      * The plugin the address names, read once for the visit; not found when it does not exist.
      */
     #[Override]
-    public function record(): Plugin
+    public function record(): Plugin|PluginCheckRun|ProjectPlugin
     {
-        return once(fn (): Plugin => Plugin::query()->findOrFail($this->recordId()));
+        return $this->plugin();
+    }
+
+    /**
+     * The plugin selected by the address, read once for the visit.
+     */
+    public function plugin(): Plugin
+    {
+        $plugin = (string) $this->route('plugin', $this->route('record'));
+
+        return once(fn (): Plugin => Plugin::query()->findOrFail($plugin));
     }
 
     /**
@@ -33,7 +45,7 @@ final class PluginRequest extends RecordRequest
     {
         $releaseId = (string) $this->route('release');
 
-        return once(fn (): PluginRelease => $this->record()->getRelease($releaseId));
+        return once(fn (): PluginRelease => $this->plugin()->getRelease($releaseId));
     }
 
     /**
@@ -41,7 +53,7 @@ final class PluginRequest extends RecordRequest
      */
     public function chosenProjectId(): string
     {
-        return $this->record()->projectPlugins()->forProject((string) $this->route('project'))->option()
+        return $this->plugin()->projectPlugins()->forProject((string) $this->route('project'))->option()
             ->getOrCall(static fn (): never => throw new NotFoundHttpException())
             ->project_id;
     }

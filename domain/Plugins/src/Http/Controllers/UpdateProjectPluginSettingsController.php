@@ -10,7 +10,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Plugins\Commands\UpdateProjectPluginSettings\UpdateProjectPluginSettingsCommand;
-use Domain\Plugins\Http\Requests\ProjectPluginRequest;
 use Domain\Plugins\Http\Requests\ProjectPluginSettingsRequest;
 use Domain\Plugins\Http\Support\PluginRefusals;
 use Domain\Plugins\Models\ProjectPlugin;
@@ -31,10 +30,10 @@ final readonly class UpdateProjectPluginSettingsController
     /**
      * Saves the project's settings with the change in them and goes back.
      */
-    public function __invoke(ProjectPluginRequest $request, ProjectPluginSettingsRequest $change): RedirectResponse
+    public function __invoke(ProjectPluginSettingsRequest $request): RedirectResponse
     {
         $choice = $request->record();
-        $data = $change->changed($choice);
+        $data = $request->changed($choice);
         $command = new UpdateProjectPluginSettingsCommand($choice->plugin_id, $choice->id, $data);
 
         return $this->refusals->answerOf(function () use ($command): RedirectResponse {

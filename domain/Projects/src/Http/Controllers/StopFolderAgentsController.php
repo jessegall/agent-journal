@@ -6,7 +6,7 @@ namespace Domain\Projects\Http\Controllers;
 
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Projects\Commands\StopFolderAgents\StopFolderAgentsCommand;
-use Domain\Projects\Http\Requests\LinkedFolderRequest;
+use Domain\Projects\Http\Requests\ProjectLinkAgentEndRequest;
 use Illuminate\Http\Response;
 
 /**
@@ -19,7 +19,7 @@ final readonly class StopFolderAgentsController
     /**
      * No content, once the key of the agents works no more.
      */
-    public function __invoke(LinkedFolderRequest $request): Response
+    public function __invoke(ProjectLinkAgentEndRequest $request): Response
     {
         $project = $request->project();
 

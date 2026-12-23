@@ -9,7 +9,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
 use Domain\Projects\Http\Requests\AddAgentProjectRequest;
-use Domain\Projects\Http\Requests\AgentProjectsRequest;
 use Domain\Projects\Resources\ProjectCheckoutResource;
 use Illuminate\Http\RedirectResponse;
 
@@ -27,12 +26,12 @@ final readonly class AddAgentProjectController
     /**
      * Creates the checkout as that agent.
      */
-    public function __invoke(AddAgentProjectRequest $request, AgentProjectsRequest $agentRequest): RedirectResponse
+    public function __invoke(AddAgentProjectRequest $request): RedirectResponse
     {
         $command = new CreateProjectCheckoutCommand($request->projectId(), $request->checkoutData());
 
         $this->current->actingAs(
-            $agentRequest->record()->actorId,
+            $request->agent()->actorId,
             fn (): ProjectCheckoutResource => $this->commands->dispatch($command),
         );
 
