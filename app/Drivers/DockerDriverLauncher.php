@@ -454,8 +454,8 @@ final readonly class DockerDriverLauncher implements DriverLauncher
     }
 
     /**
-     * Refuses to replace the actor's running container while commands it started there in the background still run,
-     * so none is cut off; a container that does not run or stays as it is may go on.
+     * Refuses to replace the actor's running container while commands that began there in the background still run, so
+     * none is cut off; a container that does not run or stays as it is may go on.
      *
      * @param  string  $actorId
      * @param  Option<ContainerInspection>  $existing
@@ -470,7 +470,7 @@ final readonly class DockerDriverLauncher implements DriverLauncher
             return;
         }
 
-        $running = $this->processes->runningInBackgroundOf($actorId);
+        $running = $this->processes->startedInBackgroundOf($actorId);
 
         if ($running !== []) {
             throw CommandsStillRunning::named(array_map(self::commandOf(...), $running));

@@ -75,6 +75,7 @@ use App\Engine\Shell\Commands\RecordShellSegmentRuns\RecordShellSegmentRunsComma
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
+use App\Engine\Shell\Commands\StopIdleProcess\StopIdleProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Models\Process;
@@ -249,6 +250,7 @@ final class CoreClassRegistry
         CreateSubagentProcessCommand::class,
         FillProcessLineCommand::class,
         MeasureProcessLineCommand::class,
+        StopIdleProcessCommand::class,
         StopProcessCommand::class,
         UpdateProcessCommand::class,
         RequestProcessReviewCommand::class,

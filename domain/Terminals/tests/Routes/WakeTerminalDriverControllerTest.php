@@ -20,13 +20,21 @@ use App\Engine\Sessions\Commands\StopDriverRun\StopDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessorUse;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessorTimeCache;
+use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessStartOptions;
+use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -38,6 +46,7 @@ use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -212,6 +221,29 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($live->id)->status);
     }
 
+    public function test_a_process_that_waited_long_stays_while_its_start_is_on_its_way_to_the_terminal(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $run = $this->startedChat(self::TOKEN);
+        $this->domain(CurrentRun::class)->enter(DriverRun::query()->findOrFail($run->id)->asResource());
+
+        $data = CreateBackgroundProcessData::new('tests', 'npm test');
+        [$first, $waiting] = $this->asActor($run->actorId, fn (): array => [
+            $this->dispatch(new CreateBackgroundProcessCommand($data)),
+            $this->dispatch(new CreateBackgroundProcessCommand($data)),
+        ]);
+
+        // It gets its place, and the terminal asks for work before the start of it is there.
+        $this->travel(1)->minutes();
+        Process::query()->findOrFail($waiting->id)->reserve();
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::LIVE_HEADER, "ids={$first->id}")
+            ->post(route('terminals.processes'))
+            ->assertSuccessful();
+
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
+    }
+
     public function test_what_the_waiter_says_lives_is_seen_running_until_it_no_longer_says_so(): void
     {
         $run = $this->startedChat(self::TOKEN);
@@ -258,6 +290,42 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
             ->post(route('terminals.processes'));
 
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
+    }
+
+    public function test_a_command_the_driver_moved_ends_once_the_waiter_that_named_it_has_nothing_of_it_left(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $moved = $this->moveCommandToBackground($run->id);
+        $segmentId = $this->startSegmentOf($moved);
+
+        $statusAfter = function (string $ids) use ($moved): ProcessStatus {
+            $this->withToken(self::TOKEN)->withHeader(LostProcesses::COMMANDS_HEADER, "ids={$ids}")
+                ->post(route('terminals.processes'));
+
+            return $moved->refresh()->status;
+        };
+
+        $this->travel(1)->minutes();
+
+        // One the waiter never named may run without a file.
+        $this->assertSame(ProcessStatus::Running, $statusAfter(''));
+        $this->assertSame(ProcessStatus::Running, $statusAfter("another,{$segmentId}"));
+        $this->assertSame(ProcessStatus::Finished, $statusAfter('another'));
+    }
+
+    public function test_a_segment_the_waiter_names_whose_start_never_arrived_is_known_to_run(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $moved = $this->moveCommandToBackground($run->id);
+        $segmentId = $this->recordSegmentOf($moved);
+        $segments = $this->domain(ShellSegmentReader::class);
+
+        $this->assertFalse($segments->segmentsOfCall($moved->tool_call_id)->isRunning());
+
+        $this->withToken(self::TOKEN)->withHeader(LostProcesses::COMMANDS_HEADER, "ids={$segmentId}")
+            ->post(route('terminals.processes'));
+
+        $this->assertTrue($segments->segmentsOfCall($moved->tool_call_id)->isRunning());
     }
 
     public function test_a_process_whose_start_never_arrived_is_sent_again_and_ended_only_once_the_sends_run_out(): void
@@ -506,6 +574,38 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->assertSame($revision, File::get($signal));
 
         return $signal;
+    }
+
+    /**
+     * Records the only segment of the command and its start, and gives its id.
+     */
+    private function startSegmentOf(Process $process): string
+    {
+        $id = $this->recordSegmentOf($process);
+        $start = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
+
+        $this->dispatch(new RecordShellSegmentSignalCommand($id, $start));
+
+        return $id;
+    }
+
+    /**
+     * Records the only segment of the command, which nobody reported to have started, and gives its id.
+     */
+    private function recordSegmentOf(Process $process): string
+    {
+        $id = (string) Str::ulid();
+        $segments = [WrappedSegmentData::from(['id' => $id, 'text' => $process->command])];
+
+        $this->dispatch(new RecordShellSegmentsCommand(
+            $process->actor_id,
+            $process->tool_call_id,
+            $process->command,
+            $process->command,
+            $segments,
+        ));
+
+        return $id;
     }
 
     /**

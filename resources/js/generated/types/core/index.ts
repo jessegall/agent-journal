@@ -1762,7 +1762,7 @@ readonly type: ProcessType,
 readonly number: number | null,
 };
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
-export type ProcessType = 'test' | 'build' | 'server' | 'command';
+export type ProcessType = 'test' | 'build' | 'server' | 'wait' | 'command';
 export type ProcessorUse = 'working' | 'idle' | 'unknown';
 export type ProgramRuleSet = {
 readonly spellings: string[],

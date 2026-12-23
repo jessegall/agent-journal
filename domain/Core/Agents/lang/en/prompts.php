@@ -83,6 +83,10 @@ return [
 
     'process_stopped' => 'Your process ":name" (process :process) was stopped.',
 
+    // ----------[ Process Idle ]----------
+
+    'process_idle' => 'Your process ":name" (process :process) used no processor time and printed nothing for :minutes min, so the journal stopped it as stuck. Read what it printed with processes_read. When it has to wait that long, start it again with the type wait.',
+
     // ----------[ Process Stop Failed ]----------
 
     'process_stop_failed' => 'Your command ":name" (process :process) could not be stopped. Check whether it still runs and end it yourself in your shell.',

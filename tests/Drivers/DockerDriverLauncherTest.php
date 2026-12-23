@@ -307,6 +307,7 @@ final class DockerDriverLauncherTest extends EngineTestCase
 
         $processes->shouldReceive('refusalFor')->andReturn(None::create());
         $processes->shouldReceive('start')->andReturnTrue();
+        $isStarted = $processes->shouldReceive('isHandedOver')->andReturnTrue();
 
         $data = CreateBackgroundProcessData::new('server', 'npm start');
 
@@ -325,6 +326,11 @@ final class DockerDriverLauncherTest extends EngineTestCase
         $this->assertThrows(fn () => $launcher->start($siteStart), CommandsStillRunning::class);
         $this->assertCount(1, $docker->startedContainers);
         $this->assertSame([], $docker->removedContainers);
+
+        $isStarted->andReturnFalse();
+        $launcher->start($siteStart);
+
+        $this->assertCount(2, $docker->startedContainers);
     }
 
     public function test_an_agent_container_runs_on_its_image_by_id_and_names_it_so_a_changed_image_replaces_it(): void

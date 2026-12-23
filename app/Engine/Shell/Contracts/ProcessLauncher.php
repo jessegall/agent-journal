@@ -26,6 +26,11 @@ interface ProcessLauncher
     public function start(ProcessStartOptions $start): bool;
 
     /**
+     * Whether the machine of the process got its start, or has it waiting, so that it runs without another one.
+     */
+    public function isHandedOver(string $actorId, string $processId): bool;
+
+    /**
      * The end of what the process printed so far; none when it printed nothing.
      *
      * @param  string  $actorId
@@ -42,6 +47,16 @@ interface ProcessLauncher
      * @return Option<int>
      */
     public function lastPrintedAt(string $actorId, string $processId): Option;
+
+    /**
+     * The processor seconds the process used until a moment ago; none when that is not known here, as of a process at a
+     * terminal, whose waiter reports them.
+     *
+     * @param  string  $actorId
+     * @param  string  $processId
+     * @return Option<float>
+     */
+    public function usedSecondsOf(string $actorId, string $processId): Option;
 
     /**
      * Ends the process with everything it started, also in the containers it reached, and gives whether it is certain

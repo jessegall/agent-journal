@@ -8,10 +8,10 @@ declare(strict_types=1);
  * as well when STOP_AT_ONCE is set and with the end of the part of a shell line STOPPED_PART names. It gives the
  * subagent SUBAGENT_SESSION names, interrupts the driver with each answer about process work when INTERRUPT is set, and
  * has no work to wake the driver with, or answers its ask for that work with the status WAKE_STATUS names, and answers
- * every report of a process with the status SEGMENT_STATUS names when it is set. A waiter that can take a line gets
- * WAKE_LINE alongside its first start. With one place for a process, it gives
- * the start of QUEUED_COMMAND once process-1 reported its end, and twice, as when the first answer was lost. Every
- * secret is the-value.
+ * every report of a process with the status SEGMENT_STATUS names when it is set; with IS_BUSY it takes no first report.
+ * A waiter that can take a line gets WAKE_LINE alongside its first start. With one place for a process, it gives the
+ * start of QUEUED_COMMAND once process-1 reported its end, and twice, as when the first answer was lost. Every secret
+ * is the-value.
  */
 $path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $line = [
@@ -20,6 +20,7 @@ $line = [
     'body' => file_get_contents('php://input'),
     'takesWake' => $_SERVER['HTTP_JOURNAL_TAKES_WAKE'] ?? '',
     'live' => $_SERVER['HTTP_JOURNAL_LIVE_PROCESSES'] ?? '',
+    'commands' => $_SERVER['HTTP_JOURNAL_LIVE_COMMANDS'] ?? '',
 ];
 
 file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_APPEND);
@@ -126,6 +127,14 @@ if ($path === '/hooks/journal/wake') {
     } else {
         usleep(250_000);
     }
+}
+
+$isFirstReport = getenv('IS_BUSY') !== false && ! file_exists("{$given}-report");
+if ($isFirstReport && str_starts_with((string) $path, '/shell-segments/')) {
+    touch("{$given}-report");
+    http_response_code(503);
+
+    return;
 }
 
 if (getenv('SEGMENT_STATUS') !== false && str_starts_with((string) $path, '/shell-segments/')) {

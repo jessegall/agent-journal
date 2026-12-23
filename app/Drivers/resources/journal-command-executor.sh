@@ -260,10 +260,11 @@ post_signals() {
     read -r code && post_signal "$1" stopped "$code"
 }
 
-# The bearer reaches curl on its standard input.
+# The bearer reaches curl on its standard input. A journal that is slow or away for a moment gets the signal again, as a
+# command without a start in the journal runs unseen.
 post_signal() {
     printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
-        --max-time 5 --connect-timeout 2 --max-redirs 0 --output /dev/null \
+        --max-time 5 --connect-timeout 2 --retry 3 --retry-connrefused --max-redirs 0 --output /dev/null \
         --data "signal=$2&exitCode=$3&at=$(date +%s)" "$1"
 }
 

@@ -7,8 +7,12 @@ namespace Tests\Drivers;
 use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Sleep;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MockServer;
+use Tests\Support\Terminal\KeepsRecordedRequests;
 
 /**
  * The script in the agent image that runs one command of a shell line, run for real beside mock programs.
@@ -16,6 +20,7 @@ use Tests\Support\EngineTestCase;
 #[ScriptTest('app/Drivers/resources/journal-command-executor.sh')]
 final class CommandExecutorScriptTest extends EngineTestCase
 {
+    use KeepsRecordedRequests;
     use RunsAgentScripts;
 
     /**
@@ -126,6 +131,32 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $this->assertLessThan(1, $seconds);
         $this->assertStringContainsString('/shell-segments/segment-1', $calls);
         $this->assertLessThan(strpos($calls, 'signal=stopped'), strpos($calls, 'signal=started'));
+    }
+
+    public function test_a_start_a_busy_journal_did_not_take_is_sent_again_and_before_the_end(): void
+    {
+        $folder = $this->scriptFolder();
+        $report = "{$folder}/report.jsonl";
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'IS_BUSY' => 'yes',
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+        File::delete("{$folder}/bin/curl");
+
+        Process::env($this->environmentIn($folder))->run(['journal-command-executor', 'segment-1', 'true'])->throw();
+
+        while (! str_contains(File::exists($report) ? File::get($report) : '', 'signal=stopped')) {
+            Sleep::for(20)->milliseconds();
+        }
+
+        $journal->stop();
+
+        $signals = $this->requestsTo($report, '/shell-segments/segment-1')
+            ->map(static fn (array $request): string => Str::before($request['body'], '&'));
+
+        $this->assertSame(['signal=started', 'signal=started', 'signal=stopped'], $signals->all());
     }
 
     public function test_a_detached_segment_runs_in_a_session_of_its_own_and_still_reports_its_end(): void

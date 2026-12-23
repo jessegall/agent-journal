@@ -48,6 +48,19 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
 
     /**
      * {@inheritDoc}
+     *
+     * A start waits until the terminal shows the process, which it does as long as it runs.
+     */
+    #[Override]
+    public function isHandedOver(string $actorId, string $processId): bool
+    {
+        $waiting = $this->queue->waitingStartsOf(self::runIdOf($processId));
+
+        return in_array($processId, $waiting, strict: true) || $this->queue->isSeenRunning($processId);
+    }
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     public function outputOf(string $actorId, string $processId): Option
@@ -89,6 +102,17 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
      */
     #[Override]
     public function unreportedEndOf(string $actorId, string $processId): Option
+    {
+        return None::create();
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @return None
+     */
+    #[Override]
+    public function usedSecondsOf(string $actorId, string $processId): Option
     {
         return None::create();
     }

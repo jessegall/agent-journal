@@ -28,7 +28,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
      */
     private const int LINES_LIMIT = 200;
 
-    public function __construct(private DriverRegistry $drivers) {}
+    public function __construct(private DriverRegistry $drivers, private ProcessStartReader $starts) {}
 
     /**
      * {@inheritDoc}
@@ -118,6 +118,16 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     public function runningInBackgroundOf(string $actorId): array
     {
         return Process::query()->forActor($actorId)->pendingInBackground()->get()->map->asResource()->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startedInBackgroundOf(string $actorId): array
+    {
+        return Process::query()->forActor($actorId)->pendingInBackground()->get()
+            ->filter($this->starts->isHandedOver(...))->map->asResource()->values()->all();
     }
 
     /**

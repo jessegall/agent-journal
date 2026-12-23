@@ -24,10 +24,13 @@ case "$way" in
         if [ "$*" = 'sh -s' ]; then
             # The machine cannot read the marks of the container's programs, as root has no right to trace others here.
             [ ! -e "${DOCKER_BLIND:-/nowhere}" ] || exec env -u JOURNAL_SEGMENT sh -s
-            # The programs of the machine are in the list as well here; in a real container every mark can be read.
-            sed -e '$i\' -e 'reads_every_mark() { :; }' |
-                env -u JOURNAL_SEGMENT setpriv --reuid=65534 --clear-groups sh -s
-            exit
+            # The programs of the machine are in the list as well here; in a real container every mark can be read. The
+            # client is none of them there, so the shell takes its place.
+            script=$(mktemp)
+            sed -e '$i\' -e 'reads_every_mark() { :; }' > "$script"
+            exec 3< "$script"
+            rm -- "$script"
+            exec env -u JOURNAL_SEGMENT setpriv --reuid=65534 --clear-groups sh -s <&3 3<&-
         fi
         ended=$(mktemp)
         chmod 666 "$ended"

@@ -18,10 +18,12 @@ use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCom
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
+use App\Engine\Shell\Commands\StopIdleProcess\StopIdleProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Data\StopIdleProcessData;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
@@ -157,6 +159,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
         $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('usedSecondsOf')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnTrue();
         $launcher->shouldReceive('stop')->andReturnTrue();
 
@@ -187,6 +190,42 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $stopped = __('agents.prompts.process_stopped', ['name' => 'the server', 'process' => $server->number->get()]);
         Queue::assertPushed(DeliverNotice::class, static fn (DeliverNotice $job): bool => $job->notice === $stopped);
+    }
+
+    public function test_an_agent_is_told_why_the_journal_stopped_a_process_that_did_nothing(): void
+    {
+        Queue::fake([DeliverNotice::class]);
+
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
+        $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('start')->andReturnTrue();
+        $launcher->shouldReceive('stop')->andReturnTrue();
+
+        $agent = $this->agentActor();
+
+        $this->toolRequestOf($agent->actorId());
+
+        $process = $this->asActor($agent, function () use ($agent) {
+            $this->workInRun($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB');
+
+            $data = CreateBackgroundProcessData::new('tests', 'npm test');
+
+            return $this->dispatch(new CreateBackgroundProcessCommand($data));
+        });
+
+        $this->dispatch(new StopIdleProcessCommand($process->id, StopIdleProcessData::new(3)));
+
+        $notices = Queue::pushed(DeliverNotice::class)
+            ->map(static fn (DeliverNotice $job): string => $job->notice)
+            ->all();
+
+        $this->assertSame([__('agents.prompts.process_idle', [
+            'name' => 'tests',
+            'process' => $process->number->get(),
+            'minutes' => 3,
+        ])], $notices);
     }
 
     public function test_an_agent_is_asked_about_a_command_that_runs_for_long_and_told_of_a_failed_stop(): void

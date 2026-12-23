@@ -5,16 +5,15 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
-use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
-use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
-use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
-use App\Engine\Shell\Resources\ProcessResource;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\CommandTest;
 
@@ -42,6 +41,44 @@ final class StopProcessTest extends AgentContainerTestCase
 
         $this->assertSame(ProcessStatus::Stopped, $process->status);
         $this->assertSame('listening', $process->output->get());
+    }
+
+    public function test_a_stopped_process_whose_program_says_it_went_well_never_counts_as_one_that_did(): void
+    {
+        $this->workingAgent();
+
+        $started = $this->startProcess();
+
+        $this->dispatch(new StopProcessCommand($started->id));
+        $this->recordEnd($started, exitCode: 0);
+
+        $process = Process::query()->findOrFail($started->id);
+
+        $this->assertSame([ProcessStatus::Stopped, 143], [$process->status, $process->exit_code->get()]);
+
+        $this->recordEvents();
+        $this->recordEnd($started, exitCode: 0);
+
+        $this->assertRaised(
+            ShellSegmentStopped::class,
+            static fn (ShellSegmentStopped $stopped): bool => $stopped->exitCode === 143,
+        );
+    }
+
+    public function test_the_end_of_a_stopped_process_names_no_exit_code(): void
+    {
+        $this->workingAgent();
+
+        $started = $this->startProcess();
+
+        $this->dispatch(new StopProcessCommand($started->id));
+        $this->recordEvents();
+        $this->dispatch(new FinishProcessCommand($started->id, FinishProcessData::new(143)));
+
+        $this->assertRaised(
+            BackgroundProcessEnded::class,
+            static fn (BackgroundProcessEnded $ended): bool => $ended->exitCode->isEmpty() && ! $ended->isEndUnknown,
+        );
     }
 
     public function test_a_process_that_ended_is_not_stopped(): void
@@ -76,15 +113,5 @@ final class StopProcessTest extends AgentContainerTestCase
         $this->assertNotRaised(ShellSegmentStopped::class);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($first->id)->status);
         $this->assertSame(1, Process::query()->findOrFail($remaining->id)->queuePosition());
-    }
-
-    /**
-     * Records the end of the process, as its container does once nothing of it runs.
-     */
-    private function recordEnd(ProcessResource $process): void
-    {
-        $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, now()->getTimestamp(), 143);
-
-        $this->dispatch(new RecordShellSegmentSignalCommand($process->id, $data));
     }
 }

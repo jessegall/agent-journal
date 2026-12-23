@@ -56,6 +56,17 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     private const int CODE_BYTES_LIMIT = 16;
 
     /**
+     * The most a file with the processor time of a process holds.
+     */
+    private const int USED_BYTES_LIMIT = 24;
+
+    /**
+     * The seconds within which a file with a processor time still counts for now; the program beside the process writes
+     * it every minute.
+     */
+    private const int USED_SECONDS_LIMIT = 110;
+
+    /**
      * The code of a program that was killed.
      */
     private const int KILLED_EXIT_CODE = 137;
@@ -103,6 +114,19 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
 
     /**
      * {@inheritDoc}
+     *
+     * The program beside the process first writes the file of its group.
+     */
+    #[Override]
+    public function isHandedOver(string $actorId, string $processId): bool
+    {
+        $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
+
+        return $this->files->writtenAtIn($folder, "{$processId}.group")->isDefined();
+    }
+
+    /**
+     * {@inheritDoc}
      */
     #[Override]
     public function outputOf(string $actorId, string $processId): Option
@@ -122,6 +146,24 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
 
         return $this->files->writtenAtIn($folder, "{$processId}.log");
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * The program beside the process keeps the time in a file, in hundredths of a second.
+     */
+    #[Override]
+    public function usedSecondsOf(string $actorId, string $processId): Option
+    {
+        $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
+        $file = "{$processId}.used";
+        $recentFrom = now()->getTimestamp() - self::USED_SECONDS_LIMIT;
+
+        return $this->files->writtenAtIn($folder, $file)
+            ->filter(static fn (int $at): bool => $at >= $recentFrom)
+            ->flatMap(fn (): Option => $this->files->textEndIn($folder, $file, self::USED_BYTES_LIMIT))
+            ->map(static fn (string $used): float => (int) $used / 100);
     }
 
     /**

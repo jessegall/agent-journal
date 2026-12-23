@@ -7,6 +7,9 @@ namespace App\Engine\Shell\Jobs;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
@@ -14,23 +17,37 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Carbon\CarbonImmutable;
+use Closure;
 use Illuminate\Contracts\Encryption\Encrypter;
+use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Database\ConnectionInterface;
+use Throwable;
 
 /**
- * Gives a reserved background process to its driver and records a start that failed.
+ * Gives a reserved background process to its driver. A start that fails is tried again on the queue, and the last one
+ * ends the process with the reason.
  */
 final readonly class StartProcess implements Job
 {
     /**
      * The exit code of a command its shell could not start.
      */
-    private const int NOT_STARTED = 127;
-
-    public function __construct(public string $processId) {}
+    public const int NOT_STARTED = 127;
 
     /**
-     * Starts the process, or writes that it did not start.
+     * How often a start is tried.
+     */
+    private const int TRIES_LIMIT = 3;
+
+    /**
+     * The seconds between two tries, in which a container that is being replaced comes back.
+     */
+    private const int RETRY_SECONDS = 5;
+
+    public function __construct(public string $processId, public int $attempt = 1) {}
+
+    /**
+     * Starts the process, tries it again later, or writes that it did not start.
      */
     public function handle(
         ShellSegmentCache $segments,
@@ -38,14 +55,46 @@ final readonly class StartProcess implements Job
         CommandBus $commands,
         ConnectionInterface $database,
         Encrypter $encrypter,
+        Queue $queue,
     ): void {
-        if ($database->transaction(fn (): bool => $this->start($segments, $drivers, $encrypter))) {
+        $reason = self::failureOf(fn (): bool => $database->transaction(
+            fn (): bool => $this->start($segments, $drivers, $encrypter),
+        ));
+
+        if ($reason->isEmpty()) {
             return;
         }
 
-        $data = FinishProcessData::new(self::NOT_STARTED, __('core.engine.shell.jobs.start_process.not_started'));
+        if ($this->attempt < self::TRIES_LIMIT) {
+            $queue->later(self::RETRY_SECONDS, new self($this->processId, $this->attempt + 1));
+
+            return;
+        }
+
+        $data = FinishProcessData::new(self::NOT_STARTED, $reason);
 
         $commands->dispatch(new FinishProcessCommand($this->processId, $data));
+    }
+
+    /**
+     * Why the start failed; none when the machine of the process took it.
+     *
+     * @param  Closure(): bool  $start
+     * @return Option<string>
+     */
+    private static function failureOf(Closure $start): Option
+    {
+        try {
+            if ($start()) {
+                return new None();
+            }
+
+            return new Some(__('core.engine.shell.jobs.start_process.not_started'));
+        } catch (Throwable $failure) {
+            report($failure);
+
+            return new Some(__('core.engine.shell.start_lost'));
+        }
     }
 
     /**
@@ -63,6 +112,13 @@ final readonly class StartProcess implements Job
             return false;
         }
 
+        $launcher = $drivers->processLauncherFor($process->processDriver());
+
+        // A start that failed late may have reached the machine, and the command may not run twice.
+        if ($this->attempt > 1 && $launcher->isHandedOver($process->machineActorId(), $this->processId)) {
+            return true;
+        }
+
         $token = $this->tokenFor($encrypter);
 
         $start = new ProcessStartOptions(
@@ -77,7 +133,7 @@ final readonly class StartProcess implements Job
 
         $segments->start($this->processId, CarbonImmutable::now()->getTimestampMs() / 1000);
 
-        return $drivers->processLauncherFor($process->processDriver())->start($start);
+        return $launcher->start($start);
     }
 
     /**

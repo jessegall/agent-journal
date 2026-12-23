@@ -14,6 +14,7 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\ExitCodeReader;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
@@ -22,11 +23,6 @@ use Generator;
 #[Handles(StopProcessCommand::class)]
 final readonly class StopProcessHandler extends CommandHandler
 {
-    /**
-     * The exit code of a program that was stopped.
-     */
-    private const int STOPPED_EXIT_CODE = 143;
-
     public function __construct(
         private DriverRegistry $drivers,
         private ProcessQueue $queue,
@@ -34,11 +30,9 @@ final readonly class StopProcessHandler extends CommandHandler
     ) {}
 
     /**
-     * Stops the process, keeps what it printed, and reports its end when nobody else does. It is asked to end and keeps
-     * its place until its machine reports that nothing of it runs any more. When no word of that came in the time a
-     * stop takes, and nothing of it is seen running, it ends as one whose end is unknown. A command its driver moved to
-     * the background is asked to end while a segment of it runs, and stops once none does; what it left running after
-     * its own end is ended too.
+     * Stops the process with all it left running and keeps what it printed; it has its place until its machine reports
+     * the end, of each segment for a command its driver moved. Without that report in the time a stop takes, and with
+     * nothing of it seen running, it ends as one whose end is unknown.
      *
      * @param  StopProcessCommand  $command
      * @param  Process  $process
@@ -61,7 +55,7 @@ final readonly class StopProcessHandler extends CommandHandler
         if ($this->isLost($process, [$command->processId, ...$segments->ids()], $launcher)) {
             $output = $launcher->outputOf($process->machineActorId(), $command->processId);
 
-            $process->stop(StopProcessData::from(['output' => $output]), isEndUnknown: true);
+            $process->stop(StopProcessData::fromUnseenEnd($output), isEndUnknown: true);
 
             yield from $this->queue->fill();
 
@@ -71,7 +65,7 @@ final readonly class StopProcessHandler extends CommandHandler
         if ($process->isMovedByDriver()) {
             $isReachable = $this->isReachable($process, $launcher);
 
-            if ($isReachable && $segments->isRunning()) {
+            if ($isReachable && ! $segments->isEachStopped()) {
                 $process->requestStop();
 
                 $launcher->stopSegments($process->machineActorId(), $process->id, $segments->ids());
@@ -86,7 +80,11 @@ final readonly class StopProcessHandler extends CommandHandler
             $isContainerGone = $process->worksInAgentContainer() && ! $isReachable;
             $isEndUnknown = ! $isContainerGone && ! $segments->hasEnded();
 
-            $process->stop($withoutOutput, $isEndUnknown);
+            if ($isEndUnknown) {
+                $process->stop(StopProcessData::fromUnseenEnd($process->output), $isEndUnknown);
+            } else {
+                $process->stop($withoutOutput);
+            }
 
             yield from $this->queue->fill();
 
@@ -105,7 +103,7 @@ final readonly class StopProcessHandler extends CommandHandler
 
         yield new RecordShellSegmentSignalCommand(
             $command->processId,
-            RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), self::STOPPED_EXIT_CODE),
+            RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), ExitCodeReader::STOPPED),
         );
 
         yield from $this->queue->fill();

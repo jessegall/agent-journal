@@ -25,6 +25,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunFileChange;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Models\Process;
 use App\Engine\SystemLog\Commands\RecordSystemLogEntry\RecordSystemLogEntryCommand;
@@ -112,6 +113,32 @@ final class RecordPrunerTest extends EngineTestCase
         $kept = Process::query()->pluck('id')->all();
 
         $this->assertEqualsCanonicalizing([$processIds['running'], $processIds['long']], $kept);
+    }
+
+    public function test_the_many_shell_lines_never_push_out_the_commands_with_a_name(): void
+    {
+        $this->actor();
+
+        $processIds = [];
+
+        foreach (['background', 'first', 'second', 'third'] as $token) {
+            $process = Process::query()->where('run_id', $this->runWithCommand($token))->sole();
+            $processIds[$token] = $process->id;
+
+            if ($token === 'background') {
+                $this->dispatch(new MoveProcessToBackgroundCommand($process->id));
+            }
+
+            $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, 'done')));
+
+            $this->travel(1)->seconds();
+        }
+
+        $this->pruneKeeping(Process::KEPT, 2);
+
+        $kept = Process::query()->pluck('id')->all();
+
+        $this->assertEqualsCanonicalizing([$processIds['background'], $processIds['third']], $kept);
     }
 
     public function test_the_oldest_file_edits_of_a_run_that_goes_on_are_deleted_too(): void

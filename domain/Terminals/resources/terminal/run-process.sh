@@ -33,18 +33,17 @@ main() {
     [ ! -e "$log" ] && [ ! -e "$log.runner" ] && mkdir "$log.claim" 2> /dev/null || return 0
     # The waiter tells the journal this process lives for as long as this runner does, until its end is reported.
     printf '%s\n' "$$" > "$log.runner"
-    post_signal "$origin" "$process" "$key" "{\"signal\":\"started\",\"at\":$(now)}"
+    start_report="{\"signal\":\"started\",\"at\":$(now)}"
+    post_start "$origin" "$process" "$key"
     if [ -f "$log.stop" ]; then
         : > "$log"
-        post_end "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":143,\"at\":$(now)}"
-        rm -f -- "$log.stop" "$log.runner"
+        post_end "$origin" "$process" "$key" "$log" 143
+        rm -f -- "$log.end" "$log.stop" "$log.runner"
         return 0
     fi
     if ! is_real_folder "$root"; then
         print_text launcher.project_folder_missing > "$log"
-        post_output "$origin" "$process" "$key" "$log"
-        post_end "$origin" "$process" "$key" \
-            "{\"signal\":\"stopped\",\"exitCode\":$MISSING_FOLDER_CODE,\"at\":$(now)}"
+        post_end "$origin" "$process" "$key" "$log" "$MISSING_FOLDER_CODE"
         rm -f -- "$log.end" "$log.runner"
         return 0
     fi
@@ -59,8 +58,7 @@ main() {
     end_group "$pid"
     end_until_gone "$JOURNAL_COMMANDS_FOLDER" "$process"
     rm -f -- "$JOURNAL_COMMANDS_FOLDER/$process"
-    post_output "$origin" "$process" "$key" "$log"
-    post_end "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":$code,\"at\":$(now)}"
+    post_end "$origin" "$process" "$key" "$log" "$code"
     rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner" "$log.stop"
 }
 
@@ -121,6 +119,7 @@ post_output_while_running() {
     local sent size
     sent=-1
     while kill -0 "$4" 2> /dev/null; do
+        post_start "$1" "$2" "$3"
         size=$(wc -c < "$5" 2> /dev/null | tr -d ' ')
         if [ "${size:-0}" != "$sent" ]; then
             post_output "$1" "$2" "$3" "$5" && sent=${size:-0}
@@ -138,46 +137,59 @@ wait_two_seconds() {
     done
 }
 
+# The start goes again with each look at the output until the journal took it, as it may be away for an update.
+post_start() {
+    [ -n "$start_report" ] || return 0
+    ! is_taken "$(post_status "$1/shell-segments/$2" "$3" "$start_report" 'application/json')" || start_report=
+}
+
 post_output() {
     tail -c "$OUTPUT_BYTES_LIMIT" "$4" > "$4.end" 2> /dev/null || return 0
-    post_with_key "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain'
+    is_taken "$(post_status "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain')"
 }
 
-post_signal() {
-    post_with_key "$1/shell-segments/$2" "$3" "$4" 'application/json'
-}
-
-# The end is reported again until the journal takes it, for some ten minutes, as it may be away for an update. A refusal
-# that will not pass, such as a process the journal does not know, is not tried again. An end nobody took stays in the
-# chat's folder with its key, and the waiter reports it once the journal is back.
+# The end of the output goes before the report of the end, which closes it. Each goes again until the journal takes it,
+# for some ten minutes. An end nobody took stays in the folder of the chat, where the waiter finds it later.
+#   post_end <journal address> <process id> <key> <file of the output> <exit code>
 post_end() {
-    local attempt status kept
-    attempt=0
-    kept="$folder/processes/$2.log.exit"
-    (umask 077 && printf '%s\n%s\n' "$3" "$4" > "$kept")
+    local report
+    report="{\"signal\":\"stopped\",\"exitCode\":$5,\"at\":$(now)}"
+    (umask 077 && printf '%s\n%s\n' "$3" "$report" > "$4.exit")
+    tail -c "$OUTPUT_BYTES_LIMIT" "$4" > "$4.end" 2> /dev/null
+    # A start that is still owed goes once the journal is back, which it is when it took the output.
+    post_until_taken "$1/shell-segments/$2/output" "$3" "@$4.end" 'text/plain' &&
+        post_start "$1" "$2" "$3" &&
+        post_until_taken "$1/shell-segments/$2" "$3" "$report" 'application/json' &&
+        rm -f -- "$4.exit"
+    return 0
+}
+
+post_until_taken() {
+    local attempt=0
     while [ "$attempt" -lt 120 ]; do
-        status=$(post_status "$1/shell-segments/$2" "$3" "$4")
-        case "$status" in
-            408 | 429) ;;
-            2?? | 4??) rm -f -- "$kept"; return 0 ;;
-        esac
+        ! is_taken "$(post_status "$@")" || return 0
         attempt=$((attempt + 1))
         sleep 5
     done
+    return 1
+}
+
+# Whether the journal took the report with this status. A refusal that will not pass, such as of a process the journal
+# does not know, counts as taken: it is not tried again.
+is_taken() {
+    case "$1" in
+        408 | 429) return 1 ;;
+        2?? | 4??) return 0 ;;
+    esac
+    return 1
 }
 
 # The status code of a report, or 000 when the journal was not reached; the key reaches curl on its standard input.
+#   post_status <address> <key> <body> <type of the body>
 post_status() {
     printf 'header = "Authorization: Bearer %s"\n' "$2" | curl -q --config - --silent --max-time 10 \
-        --connect-timeout 5 --max-redirs 0 --header 'Content-Type: application/json' --data-binary "$3" \
-        --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null
-}
-
-# A report that fails never stops the process; the key reaches curl on its standard input.
-post_with_key() {
-    printf 'header = "Authorization: Bearer %s"\n' "$2" | curl -q --config - --silent --fail --max-time 10 \
         --connect-timeout 5 --max-redirs 0 --header "Content-Type: $4" --data-binary "$3" \
-        --output /dev/null "$1" 2> /dev/null
+        --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null
 }
 
 main "$@"

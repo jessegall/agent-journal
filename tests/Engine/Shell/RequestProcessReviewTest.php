@@ -32,8 +32,9 @@ final class RequestProcessReviewTest extends AgentContainerTestCase
         $start = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
 
         $this->dispatch(new RecordShellSegmentSignalCommand($process->id, $start));
+        $this->travel(4)->minutes();
         $times->record($actorId, [$process->id => 1.0]);
-        $this->travel(5)->minutes();
+        $this->travel(1)->minutes();
         $times->record($actorId, [$process->id => 2.0]);
         $this->recordEvents();
         $this->dispatch(new RequestProcessReviewCommand($process->id));

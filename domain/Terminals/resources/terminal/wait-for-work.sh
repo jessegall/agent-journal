@@ -8,11 +8,16 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 
 . "$(dirname "$0")/lib/end-programs.sh"
 . "$(dirname "$0")/lib/container-programs.sh"
+. "$(dirname "$0")/lib/command-times.sh"
 . "$(dirname "$0")/lib/processor-times.sh"
 
 STOPPED_CODE=143
+# The most the journal keeps of what a command printed, as in run-process.sh.
+OUTPUT_BYTES_LIMIT=262144
 # The seconds between two readings of the processor time that the agent's programs use.
 TIMES_SECONDS=60
+# The most ids of commands one request holds, as they go in a header.
+COMMANDS_LIMIT=100
 # A missed file change is picked up by the next full check.
 FULL_POLL_SECONDS=30
 # The journal can retry a line that did not start a turn after sixty seconds.
@@ -20,7 +25,7 @@ WAKE_RETRY_SECONDS=61
 
 main() {
     local driver folder root driver_pid origin response status delay takes_wake last_sign last_times times now
-    local signal revision next_probe poll_fast last_poll wake_retry live interval
+    local signal revision next_probe poll_fast last_poll wake_retry live interval times_reader
     driver=$1
     folder=$2
     root=$(real_folder "${3:-}")
@@ -34,6 +39,7 @@ main() {
     delay=2
     last_sign=0
     last_times=0
+    times_reader=
     signal=
     last_poll=0
     wake_retry=0
@@ -64,16 +70,19 @@ main() {
             fi
         fi
 
-        times=
         if [ $(( now - last_times )) -ge "$TIMES_SECONDS" ]; then
-            times=$(processor_times "$folder" "$driver_pid")
+            if [ -z "$times_reader" ] || ! kill -0 "$times_reader" 2> /dev/null; then
+                keep_times "$folder" "$driver_pid" &
+                times_reader=$!
+            fi
             last_times=$now
             report_left_ends "$origin" "$folder"
             check_commands "$origin" "$folder"
         fi
+        times=$(take_times "$folder")
         last_poll=$now
         status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
-            "$live" "$times" "$takes_wake") || status=000
+            "$live" "$times" "$takes_wake" "$(live_commands "$folder")") || status=000
         case "$status" in
             200|204)
                 signal=$(signal_offer "$response.headers")
@@ -152,7 +161,8 @@ acquire_wake_lock() {
 }
 
 release_lock() {
-    rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers" "$1/wake.response.line"
+    rm -rf "$1/wake.lock" "$1/wake.response" "$1/wake.response.headers" "$1/wake.response.line" \
+        "$1/processor-times" "$1/processor-times.next"
 }
 
 # The journal refused the chat's token while the driver runs, so it ended the chat's run: the journal command shows
@@ -186,6 +196,34 @@ live_processes() {
     printf 'ids=%s\n' "${ids#,}"
 }
 
+# The commands of the chat of which something may still run, as ids=<id>,<id>: each has its file until the look of every
+# minute found nothing of it. Nothing when they are too many for a header.
+live_commands() {
+    local file ids='' count=0
+    [ -d "$1/commands" ] || return 0
+    for file in "$1"/commands/*; do
+        [ -f "$file" ] || continue
+        # The records of a command have more behind its id.
+        case "${file##*/}" in *.*) continue ;; esac
+        ids="$ids,${file##*/}"
+        count=$((count + 1))
+    done
+    [ "$count" -gt "$COMMANDS_LIMIT" ] || printf 'ids=%s\n' "${ids#,}"
+}
+
+# Reads the processor times beside the waiter, as Docker may take long to answer: keep_times <chat folder> <driver id>
+keep_times() {
+    processor_times "$1" "$2" > "$1/processor-times.next" 2> /dev/null
+    mv -f "$1/processor-times.next" "$1/processor-times" 2> /dev/null
+}
+
+# Prints the times that were read since the last request, once.
+take_times() {
+    [ -f "$1/processor-times" ] || return 0
+    cat "$1/processor-times"
+    rm -f -- "$1/processor-times"
+}
+
 # Looks beside the waiter whether a command that ended left something running, and tries again to end the parts of shell
 # lines that still ran after their stop: check_commands <origin> <chat folder>
 check_commands() {
@@ -210,23 +248,35 @@ forget_lost_runners() {
     done
 }
 
-# Reports the ends the journal did not take from their runner, which gave up: report_left_ends <origin> <chat folder>
+# Reports the ends the journal did not take from their runner, which gave up, each after what the command printed.
+#   report_left_ends <origin> <chat folder>
 report_left_ends() {
-    local file process runner status
+    local file process runner
     for file in "$2"/processes/*.log.exit; do
         [ -f "$file" ] || continue
         process=$(basename "$file" .log.exit)
         runner=$(cat "${file%.exit}.runner" 2> /dev/null)
         [ -z "$runner" ] || ! kill -0 "$runner" 2> /dev/null || continue
-        status=$(printf 'header = "Authorization: Bearer %s"\n' "$(sed -n 1p "$file")" | curl -q --config - --silent \
-            --max-time 10 --connect-timeout 5 --max-redirs 0 --header 'Content-Type: application/json' \
-            --data-binary "$(sed -n 2p "$file")" --output /dev/null --write-out '%{http_code}' \
-            "$1/shell-segments/$process" 2> /dev/null)
-        case "$status" in
-            408 | 429) ;;
-            2?? | 4??) rm -f -- "$file" ;;
-        esac
+        tail -c "$OUTPUT_BYTES_LIMIT" "${file%.exit}" > "${file%.exit}.end" 2> /dev/null
+        post_left "$1/shell-segments/$process/output" "$file" "@${file%.exit}.end" 'text/plain' &&
+            post_left "$1/shell-segments/$process" "$file" "$(sed -n 2p "$file")" 'application/json' &&
+            rm -f -- "$file" "${file%.exit}.end"
     done
+    return 0
+}
+
+# Sends a report with the key of the process from the file; 0 once the journal took it or refused it for good.
+#   post_left <address> <file> <body> <type of the body>
+post_left() {
+    local status
+    status=$(printf 'header = "Authorization: Bearer %s"\n' "$(sed -n 1p "$2")" | curl -q --config - --silent \
+        --max-time 10 --connect-timeout 5 --max-redirs 0 --header "Content-Type: $4" --data-binary "$3" \
+        --output /dev/null --write-out '%{http_code}' "$1" 2> /dev/null)
+    case "$status" in
+        408 | 429) return 1 ;;
+        2?? | 4??) return 0 ;;
+    esac
+    return 1
 }
 
 # The folder without links in its path; nothing for one that is not there.
@@ -317,6 +367,7 @@ post_with_token() {
             printf 'header = "Journal-Takes-Wake: %s"\n' "$6"
             printf 'header = "Journal-Work-Signal: yes"\n'
         fi
+        [ -z "${7:-}" ] || printf 'header = "Journal-Live-Commands: %s"\n' "$7"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
     } | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \

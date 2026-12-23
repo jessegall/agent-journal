@@ -11,8 +11,11 @@ use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Listeners\StopProcessesOfContainer;
 use App\Engine\Shell\Models\Process;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Queue;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\ListenerTest;
 
@@ -25,6 +28,9 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
         $first = $this->startProcess();
         $second = $this->startProcess('npm run dev');
 
+        $this->markStarted($first);
+        $this->markStarted($second);
+
         $this->app->make(DriverLauncher::class)->stopAgentContainer($actorId);
 
         $this->assertSame(
@@ -33,10 +39,29 @@ final class StopProcessesOfContainerTest extends AgentContainerTestCase
         );
     }
 
+    public function test_a_command_that_did_not_begin_yet_starts_in_the_next_container(): void
+    {
+        $actorId = $this->workingAgent();
+
+        Queue::fake([StartProcess::class]);
+        $this->docker->detachedRunner = static fn (): never => throw new ConnectionException('cURL error 7');
+        $process = $this->startProcess();
+        $this->docker->detachedRunner = null;
+
+        $this->app->make(DriverLauncher::class)->stopAgentContainer($actorId);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status);
+
+        $this->startContainerOf($actorId);
+        $this->app->call(new StartProcess($process->id, attempt: 2)->handle(...));
+
+        $this->assertContains($process->id, $this->lastExec()->command);
+    }
+
     public function test_a_process_the_agent_runs_on_the_users_machine_goes_on_when_its_container_stops(): void
     {
         $actorId = $this->workingAgent();
         $inContainer = $this->startProcess();
+        $this->markStarted($inContainer);
 
         $terminalRun = new CreateDriverRunCommand(
             $actorId,
