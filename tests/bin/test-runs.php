@@ -241,3 +241,88 @@ function processesFor(array $options): int
 
     return DEFAULT_PROCESSES;
 }
+
+/**
+ * The run's --filter pattern, matched against each test's name as PHPUnit matches it; none runs every test.
+ *
+ * @param  list<string>  $options
+ */
+function filterOf(array $options): string|null
+{
+    foreach ($options as $option) {
+        if (str_starts_with($option, '--filter=')) {
+            return substr($option, strlen('--filter='));
+        }
+    }
+
+    return null;
+}
+
+/**
+ * The test methods the paths hold that the filter lets through.
+ *
+ * @param  list<string>  $paths
+ */
+function testCount(string $root, array $paths, string|null $filter = null): int
+{
+    $count = 0;
+
+    foreach (testFilesOf($root, $paths) as $file) {
+        preg_match_all('/function (test_\w+)\(/', (string) file_get_contents($file), $methods);
+
+        $kept = array_filter(
+            $methods[1],
+            fn (string $method) => $filter === null || preg_match("/{$filter}/", $method) === 1,
+        );
+
+        $count += count($kept);
+    }
+
+    return $count;
+}
+
+/**
+ * The test files the paths name or hold.
+ *
+ * @param  list<string>  $paths
+ * @return list<string>
+ */
+function testFilesOf(string $root, array $paths): array
+{
+    $files = [];
+
+    foreach ($paths as $path) {
+        if (is_file("{$root}/{$path}")) {
+            $files[] = "{$root}/{$path}";
+
+            continue;
+        }
+
+        $folder = new RecursiveDirectoryIterator("{$root}/{$path}", FilesystemIterator::SKIP_DOTS);
+
+        foreach (new RecursiveIteratorIterator($folder) as $file) {
+            if (str_ends_with($file->getFilename(), 'Test.php')) {
+                $files[] = $file->getPathname();
+            }
+        }
+    }
+
+    return $files;
+}
+
+/**
+ * A connection to the test Postgres server itself, outside any test database.
+ */
+function testServer(string $root): PDO
+{
+    $settings = Dotenv\Dotenv::parse((string) file_get_contents("{$root}/.env"));
+
+    $dsn = sprintf('pgsql:host=%s;port=%s;dbname=postgres', $settings['DB_HOST'], $settings['DB_PORT']);
+
+    return new PDO(
+        $dsn,
+        $settings['DB_USERNAME'],
+        $settings['DB_PASSWORD'],
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+    );
+}
