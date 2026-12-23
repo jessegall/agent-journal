@@ -49,7 +49,10 @@ final class CreateMessageToolTest extends EngineTestCase
             'body' => 'Yes',
             'repliesToMessage' => $question->id,
             'requestsAnswer' => true,
-        ])->assertHasNoErrors();
+        ])
+            ->assertHasNoErrors()
+            ->assertSee(["\"inboxId\":\"{$inbox->id}\"", '"number":2'])
+            ->assertDontSee(['Yes', 'Ready?', '"body"', '"repliesToMessage"', '"root"']);
 
         $this->assertDatabaseHas('messages', [
             'body' => 'Yes',

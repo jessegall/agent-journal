@@ -7,16 +7,21 @@ namespace Tests\Mcp;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Mcp\CommandTool;
 use App\Mcp\JournalServer;
+use App\Mcp\ToolReceipt;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Mcp\Tools\CreateTaskLogTool;
+use Domain\Tasks\Mcp\Tools\CreateTaskTool;
 use Domain\Tasks\Mcp\Tools\DeleteTaskTool;
 use Domain\Tasks\Mcp\Tools\IndexTasksTool;
 use Domain\Tasks\Mcp\Tools\UpdateTaskTool;
+use Domain\Tasks\Models\Task;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(CommandTool::class)]
+#[Tests(ToolReceipt::class)]
 final class CommandToolTest extends EngineTestCase
 {
     public function test_a_tool_fills_its_command_from_its_arguments(): void
@@ -80,5 +85,36 @@ final class CommandToolTest extends EngineTestCase
 
         JournalServer::tool(DeleteTaskTool::class, ['task' => 404])
             ->assertHasErrors([RecordNamedByNumber::for('task', '404')->getMessage()]);
+    }
+
+    public function test_a_change_answers_with_what_is_new_and_not_with_the_texts_of_the_agent(): void
+    {
+        $this->actor();
+
+        $response = JournalServer::tool(CreateTaskTool::class, [
+            'title' => 'Fix the socket',
+            'brief' => 'It drops.',
+            'priority' => 30,
+        ]);
+
+        $task = Task::query()->sole();
+
+        $response
+            ->assertSee(["\"id\":\"{$task->id}\"", "\"number\":{$task->number}", '"status":"open"'])
+            ->assertDontSee(['Fix the socket', 'It drops.', 'priority', 'createdAt', 'null']);
+
+        JournalServer::tool(UpdateTaskTool::class, [
+            'task' => $task->id,
+            'status' => TaskStatus::Testing->value,
+        ])
+            ->assertSee('"status":"testing"')
+            ->assertDontSee(['Fix the socket', 'It drops.']);
+
+        JournalServer::tool(CreateTaskLogTool::class, [
+            'task' => $task->id,
+            'text' => 'Looked at the port.',
+        ])
+            ->assertSee("\"taskId\":\"{$task->id}\"")
+            ->assertDontSee(['Looked at the port.', 'It drops.', 'root']);
     }
 }

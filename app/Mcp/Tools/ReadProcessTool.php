@@ -23,7 +23,7 @@ final class ReadProcessTool extends JournalTool
     /**
      * The default lines.
      */
-    private const int DEFAULT_LINES = 200;
+    private const int DEFAULT_LINES = 60;
 
     /**
      * The lines limit.

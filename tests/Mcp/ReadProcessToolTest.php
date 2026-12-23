@@ -143,16 +143,18 @@ final class ReadProcessToolTest extends AgentContainerTestCase
         JournalServer::tool(ReadProcessTool::class, ['process' => $running->id])->assertDontSee('runningNow');
     }
 
-    public function test_only_the_first_line_of_the_command_is_shown(): void
+    public function test_the_answer_holds_only_how_far_the_process_is_and_what_it_printed(): void
     {
         $this->workingAgent();
 
-        $process = $this->startProcess("cd /srv\nnpm run second-line");
+        $process = $this->startProcess('npm run long-command');
+        $this->recordStart($process);
+        $this->writeOutput($process, implode("\n", array_map(static fn (int $line): string => "line-{$line}.", range(1, 61))));
 
         JournalServer::tool(ReadProcessTool::class, ['process' => $process->id])
             ->assertHasNoErrors()
-            ->assertSee('cd /srv …')
-            ->assertDontSee('second-line');
+            ->assertSee(['"number"', '"statusLabel"', 'line-2.', 'line-61.'])
+            ->assertDontSee(['long-command', 'workingFolder', 'createdAt', 'null', 'line-1.']);
     }
 
     /**
