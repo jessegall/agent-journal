@@ -7,7 +7,7 @@ namespace App\Http\Controllers\Hooks;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Http\Middleware\ActAsDriverRun;
-use Illuminate\Http\Request;
+use App\Http\Requests\RunTextStoreRequest;
 use Illuminate\Http\Response;
 
 /**
@@ -20,7 +20,7 @@ final readonly class RunTextController
     /**
      * Adds the lines to the texts of the run that reports them.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(RunTextStoreRequest $request): Response
     {
         $origin = ActAsDriverRun::runOf($request)->origin();
         $piece = RunTextPieceData::validateAndCreate($request->json()->all());

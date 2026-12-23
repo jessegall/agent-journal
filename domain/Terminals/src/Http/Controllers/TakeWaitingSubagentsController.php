@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Controllers;
 
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Http\Requests\TerminalSubagentsRequest;
 use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 final readonly class TakeWaitingSubagentsController
 {
@@ -18,7 +18,7 @@ final readonly class TakeWaitingSubagentsController
      * The subagents that wait for the run's terminal, each given once. A terminal that cannot start them says so, and
      * then each ends with the reason for its parent.
      */
-    public function __invoke(Request $request): JsonResponse
+    public function __invoke(TerminalSubagentsRequest $request): JsonResponse
     {
         $parentActorId = ActAsDriverRun::runOf($request)->actor_id;
 

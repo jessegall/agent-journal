@@ -8,7 +8,7 @@ use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Segments\ShellSegmentTokenValidator;
-use Illuminate\Http\Request;
+use App\Http\Requests\ShellSegmentStoreRequest;
 use Illuminate\Http\Response;
 
 /**
@@ -25,7 +25,7 @@ final readonly class ShellSegmentController
      * Records the report for a segment of the run the token names, or of the background process it was made for,
      * refusing an unknown token or another actor's segment.
      */
-    public function __invoke(Request $request, string $segment): Response
+    public function __invoke(ShellSegmentStoreRequest $request, string $segment): Response
     {
         $token = (string) $request->bearerToken();
 

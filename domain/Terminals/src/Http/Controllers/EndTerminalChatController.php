@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Http\Controllers;
 
+use Domain\Terminals\Http\Requests\TerminalEndRequest;
 use Domain\Terminals\Support\TerminalRunEnder;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
@@ -24,7 +24,7 @@ final readonly class EndTerminalChatController
     /**
      * No content once the run has ended; an unknown token is refused.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(TerminalEndRequest $request): Response
     {
         $failure = $request->string('failure')->limit(self::FAILURE_LENGTH)->toString();
         $isEnded = $this->runs->end((string) $request->bearerToken(), $failure);

@@ -356,7 +356,8 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         }
 
         $words = explode('.', $endpoint->name);
-        $last = array_pop($words);
+        $last = count($words) === 1 ? Str::singular($words[0]) : $words[array_key_last($words)];
+        array_pop($words);
         $words = array_map(Str::singular(...), $words);
         $words[] = $last;
         $words = array_map(Str::studly(...), $words);
@@ -366,7 +367,18 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
             return $name;
         }
 
-        return $entry.'Request' === $base ? $entry.'ShowRequest' : $entry.'Request';
+        if (Str::singular($entry).'Request' !== $base) {
+            return $entry.'Request';
+        }
+
+        $action = match ($endpoint->verb) {
+            'post' => 'Store',
+            'put', 'patch' => 'Update',
+            'delete' => 'Delete',
+            default => 'Show',
+        };
+
+        return Str::singular($entry).$action.'Request';
     }
 
     /**

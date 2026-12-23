@@ -6,6 +6,8 @@ namespace Domain\Terminals\Http\Controllers;
 
 use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Http\Middleware\ActAsDriverRun;
+use Domain\Terminals\Http\Requests\TakeTerminalProcessWorkLegacyRequest;
+use Domain\Terminals\Http\Requests\TerminalProcessesRequest;
 use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
@@ -43,7 +45,25 @@ final readonly class TakeTerminalProcessWorkController
     /**
      * The process starts and stops due for the run's waiter, lent until its terminal has them, or no content.
      */
-    public function __invoke(Request $request): Response|JsonResponse
+    public function __invoke(TerminalProcessesRequest $request): Response|JsonResponse
+    {
+        return $this->takeWork($request);
+    }
+
+    /**
+     * The process work requested by an older terminal bundle.
+     *
+     * @deprecated New terminal bundles use the renamed route.
+     */
+    public function legacy(TakeTerminalProcessWorkLegacyRequest $request): Response|JsonResponse
+    {
+        return $this->takeWork($request);
+    }
+
+    /**
+     * The work due for the caller's run and the signals to return with it.
+     */
+    private function takeWork(Request $request): Response|JsonResponse
     {
         $run = ActAsDriverRun::runOf($request);
 
@@ -70,18 +90,5 @@ final readonly class TakeTerminalProcessWorkController
         }
 
         return new JsonResponse($work, headers: $headers);
-    }
-
-    /**
-     * The process work requested by an older terminal bundle.
-     *
-     * @param  Request  $request
-     * @return Response|JsonResponse
-     *
-     * @deprecated New terminal bundles use the renamed route.
-     */
-    public function legacy(Request $request): Response|JsonResponse
-    {
-        return $this($request);
     }
 }

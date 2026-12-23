@@ -18,5 +18,6 @@ final readonly class EndpointSource
         public string $path,
         public string $name,
         public string $method = '',
+        public string $verb = 'get',
     ) {}
 }

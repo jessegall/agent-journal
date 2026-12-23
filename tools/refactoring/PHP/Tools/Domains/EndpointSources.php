@@ -128,7 +128,14 @@ final class EndpointSources
 
             foreach (EndpointSyntax::controllers($file->statements) as $route) {
                 foreach ($this->find($route['class']) as [$source, $class]) {
-                    yield new EndpointSource($source, $class, $route['path'], $route['name'], $route['method']);
+                    yield new EndpointSource(
+                        $source,
+                        $class,
+                        $route['path'],
+                        $route['name'],
+                        $route['method'],
+                        $route['verb'],
+                    );
                 }
             }
         }

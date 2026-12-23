@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
-use Domain\Projects\Http\Requests\FolderWorkRequest;
+use Domain\Projects\Http\Requests\FolderWorkEndRequest;
 use Domain\Projects\Support\FolderWorkQueue;
 use Illuminate\Http\Response;
 
@@ -18,7 +18,7 @@ final readonly class EndFolderWorkController
     /**
      * No content, once the end is kept.
      */
-    public function __invoke(FolderWorkRequest $request, string $work): Response
+    public function __invoke(FolderWorkEndRequest $request, string $work): Response
     {
         $this->queue->end($request->keyDigest(), $work, $request->integer('exitCode'));
 

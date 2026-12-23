@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Http\Controllers;
 
 use Domain\Projects\Data\FolderWorkData;
-use Domain\Projects\Http\Requests\FolderWorkRequest;
+use Domain\Projects\Http\Requests\FolderWorkNextRequest;
 use Domain\Projects\Support\FolderWorkQueue;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
@@ -20,7 +20,7 @@ final readonly class TakeFolderWorkController
     /**
      * The command with its input, given once, or no content.
      */
-    public function __invoke(FolderWorkRequest $request): JsonResponse|Response
+    public function __invoke(FolderWorkNextRequest $request): JsonResponse|Response
     {
         $keyDigest = $request->keyDigest();
         $work = $this->queue->take($keyDigest);

@@ -101,7 +101,7 @@ final class EndpointSyntax
      * The controller endpoints in a route file, including those declared inside groups.
      *
      * @param  list<Node>  $nodes
-     * @return list<array{class: string, method: string, path: string, name: string, line: int}>
+     * @return list<array{class: string, method: string, path: string, name: string, line: int, verb: string}>
      */
     public static function controllers(array $nodes): array
     {
@@ -133,7 +133,7 @@ final class EndpointSyntax
     /**
      * One controller and method, with the path and route name used to place its request.
      *
-     * @return Option<array{class: string, method: string, path: string, name: string, line: int}>
+     * @return Option<array{class: string, method: string, path: string, name: string, line: int, verb: string}>
      */
     private static function controller(StaticCall $call): Option
     {
@@ -156,6 +156,7 @@ final class EndpointSyntax
             'path' => self::prefixedPath($call, $uri->value),
             'name' => self::routeName($call),
             'line' => $call->getStartLine(),
+            'verb' => $verb,
         ]);
     }
 

@@ -27,6 +27,7 @@ use App\Engine\Sessions\RunEntrance;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
+use App\Http\Requests\HookStoreRequest;
 use App\Mcp\ToolUseReader;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\JsonResponse;
@@ -63,7 +64,7 @@ final readonly class HookController
     /**
      * Answers a hook call of the run that makes it.
      */
-    public function __invoke(Request $request, string $provider): JsonResponse
+    public function __invoke(HookStoreRequest $request, string $provider): JsonResponse
     {
         return new JsonResponse($this->replyTo($request, $provider, ActAsDriverRun::runOf($request)));
     }

@@ -16,7 +16,7 @@ use Illuminate\Container\Attributes\Scoped;
  * out for a first screen.
  */
 #[Scoped]
-final class StartMenuRequest extends TerminalRequest
+class StartMenuRequest extends TerminalRequest
 {
     use ParsesOptionalInput;
     use ParsesTypingSupport;
