@@ -8,7 +8,6 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Toolkits\Models\ToolkitImage;
-use Domain\Toolkits\Models\ToolkitImageChoice;
 
 #[Handles(ChooseAgentImageCommand::class)]
 final readonly class ChooseAgentImageHandler extends CommandHandler
@@ -18,7 +17,9 @@ final readonly class ChooseAgentImageHandler extends CommandHandler
      */
     public function handle(ChooseAgentImageCommand $command, ToolkitImage $image, Actor $agentActor): ToolkitImage
     {
-        ToolkitImageChoice::query()->forActor($agentActor)->delete();
+        foreach (ToolkitImage::query()->chosenFor($command->agentActorId)->get() as $previous) {
+            $previous->forgetChoiceOf($agentActor);
+        }
 
         $image->chooseFor($agentActor);
 

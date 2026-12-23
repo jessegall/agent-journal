@@ -2,6 +2,7 @@
 import { mount, type VueWrapper } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ImagePageData, ImageToolkitData } from "@generated/types/toolkits";
+import { menuHosted } from "@shared/testing/pageActionHost";
 import ImageEditor from "./ImageEditor.vue";
 
 const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
@@ -56,7 +57,7 @@ function catalogueClasses(wrapper: VueWrapper): string[] {
 beforeEach(() => post.mockClear());
 
 it("puts the toolkits of the last Build back with Undo", async () => {
-    const wrapper = mount(ImageEditor, { props: { image: imageWith({}) } });
+    const wrapper = mount(menuHosted(ImageEditor), { props: { image: imageWith({}) } });
 
     await wrapper.get("[data-image-undo]").trigger("click");
 
@@ -64,7 +65,7 @@ it("puts the toolkits of the last Build back with Undo", async () => {
 });
 
 it("opens the catalogue in place of the image with Add toolkit, and goes back", async () => {
-    const wrapper = mount(ImageEditor, { props: { image: imageWith({}) } });
+    const wrapper = mount(menuHosted(ImageEditor), { props: { image: imageWith({}) } });
 
     expect(catalogueClasses(wrapper)).toContain("hidden");
 
@@ -81,7 +82,7 @@ it("edits the custom tool of a failed build in the catalogue", async () => {
     const lines = "RUN apt-get install -y duckdb";
     const failedTool = { name: "DuckDB", lines, check: "duckdb --version", toolkit: "duckdb-toolkit" };
     const image = imageWith({ failure: "E: Unable to locate package duckdb", failedTool, changes: [] });
-    const wrapper = mount(ImageEditor, { props: { image } });
+    const wrapper = mount(menuHosted(ImageEditor), { props: { image } });
 
     expect(wrapper.find("[data-custom-tool]").exists()).toBe(false);
 

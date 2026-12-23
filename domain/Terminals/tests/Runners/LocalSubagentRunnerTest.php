@@ -16,6 +16,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -24,6 +25,7 @@ use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
 use Domain\Profiles\Data\ProfileAccessData;
+use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
 use Domain\Terminals\Data\TerminalSubagentStartData;
@@ -43,6 +45,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 {
     use ReadsOverview;
     use ResolvesMessages;
+    use SeedsAccounts;
     use SeedsToolkitImages;
     use StartsTerminalChats;
 
@@ -71,20 +74,21 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertSame([], $this->startsOf($parent));
     }
 
-    public function test_a_subagent_with_an_image_runs_in_a_container_although_its_parent_works_in_a_terminal(): void
+    public function test_a_subagent_with_an_image_goes_to_a_container_which_needs_a_folder_the_journal_reaches(): void
     {
         $parent = $this->startedParent();
+
+        $this->codexAccount('Work');
+
         $image = $this->storedImage($this->createImage('Web tools'));
 
         $image->live_digest = str_repeat('a', 64);
         $image->save();
 
-        $receipt = $this->dispatchedBy($parent, imageId: $image->id);
-        $child = Agent::query()->findOrFail($receipt->agentId);
+        $this->assertThrows(fn () => $this->dispatchedBy($parent, imageId: $image->id), ProjectRefused::class);
 
-        $this->assertTrue($child->worksInAgentContainer());
-        $this->assertTrue(TerminalChat::query()->forAgent($child->actor_id)->doesntExist());
         $this->assertSame([], $this->startsOf($parent));
+        $this->assertDatabaseCount('toolkit_image_choices', 0);
     }
 
     public function test_a_subagent_runs_headless_on_the_users_machine_and_runs_its_processes_there(): void

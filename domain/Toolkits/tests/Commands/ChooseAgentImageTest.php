@@ -9,7 +9,6 @@ use Domain\Toolkits\Commands\DeleteToolkitImage\DeleteToolkitImageCommand;
 use Domain\Toolkits\Enums\ImageStatus;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
 use Domain\Toolkits\Models\ToolkitImage;
-use Domain\Toolkits\Models\ToolkitImageChoice;
 use Domain\Toolkits\Support\ToolkitChoiceReader;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Tests\Support\Attributes\CommandTest;
@@ -32,7 +31,7 @@ final class ChooseAgentImageTest extends EngineTestCase
         $this->dispatch(new ChooseAgentImageCommand($data->id, $agentId));
 
         $this->assertSame($data->id, $this->choices()->imageOfActor($agentId)->get()->id);
-        $this->assertSame(1, ToolkitImageChoice::query()->count());
+        $this->assertDatabaseCount('toolkit_image_choices', 1);
 
         $this->dispatch(new DeleteToolkitImageCommand($data->id));
 
@@ -52,7 +51,7 @@ final class ChooseAgentImageTest extends EngineTestCase
             'Web tools',
         );
 
-        $this->assertSame(0, ToolkitImageChoice::query()->count());
+        $this->assertDatabaseCount('toolkit_image_choices', 0);
     }
 
     /**

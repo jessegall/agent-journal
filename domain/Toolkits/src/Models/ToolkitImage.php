@@ -241,6 +241,14 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         $this->createChoice($agent);
     }
 
+    /**
+     * Lets the agent start on its profile's image again.
+     */
+    public function forgetChoiceOf(Actor $agent): void
+    {
+        $this->choices()->forActor($agent)->delete();
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -441,6 +449,18 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
                 $users->orWhereJsonContains('toolkits', $key)->orWhereJsonContains('live_keys', $key);
             }
         });
+    }
+
+    /**
+     * Limits the images to the one the agent was started on in place of its profile's.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $agentActorId
+     */
+    #[Scope]
+    protected function chosenFor(Builder $query, string $agentActorId): void
+    {
+        $query->whereHas('choices', static fn (Builder $choices): Builder => $choices->where('actor_id', $agentActorId));
     }
 
     /**
