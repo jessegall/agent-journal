@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Messages;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\MessageBatch;
@@ -71,12 +72,7 @@ final readonly class MessageTextWriter
         $subject = $this->records->referencesOf($inboxId);
         $files = $this->filesOf($messages, $reader);
         $writerIds = $messages->pluck('actorId')->unique()->values()->all();
-        $names = $this->names->namesOf($writerIds);
-        $agentIds = Agent::query()->forActorIds($writerIds)->pluck('actor_id')->all();
-
-        foreach (array_diff($writerIds, $agentIds) as $userId) {
-            $names[$userId] = __('agents.messages.text.user', ['name' => $names[$userId]]);
-        }
+        $names = $this->writerNamesOf($writerIds);
 
         $texts = $messages->map(static function (MessageContract $message) use ($names, $files, $subject): string {
             return self::textOf($message, $names[$message->actorId], $files, $subject);
@@ -90,6 +86,36 @@ final readonly class MessageTextWriter
         }
 
         return new MessageBatch($texts->implode("\n\n"), $messages->pluck('version', 'id')->all());
+    }
+
+    /**
+     * The name each writer has above its messages: an agent its own, a user as the agent's user, the journal as itself.
+     *
+     * @param  list<string>  $writerIds
+     * @return array<string, string>
+     */
+    private function writerNamesOf(array $writerIds): array
+    {
+        $names = $this->names->namesOf($writerIds);
+        $agentIds = Agent::query()->forActorIds($writerIds)->pluck('actor_id')->all();
+
+        foreach (array_diff($writerIds, $agentIds) as $writerId) {
+            $names[$writerId] = self::labelOf($writerId, $names[$writerId]);
+        }
+
+        return $names;
+    }
+
+    /**
+     * The name of a writer that is no agent, with what it is behind it.
+     */
+    private static function labelOf(string $writerId, string $name): string
+    {
+        if (JournalActor::hasId($writerId)) {
+            return __('agents.messages.text.journal', ['name' => $name]);
+        }
+
+        return __('agents.messages.text.user', ['name' => $name]);
     }
 
     /**

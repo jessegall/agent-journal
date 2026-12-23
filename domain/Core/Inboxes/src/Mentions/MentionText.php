@@ -49,6 +49,17 @@ final readonly class MentionText
     }
 
     /**
+     * Whether a name can stand in one of its sentences.
+     *
+     * @param  list<string>  $words  what users call such a record, such as document and doc
+     * @return bool
+     */
+    public function canHoldName(array $words): bool
+    {
+        return array_any($this->sentences, static fn (Sentence $sentence): bool => $sentence->canHoldName($words));
+    }
+
+    /**
      * The whole text in plain words.
      */
     public function plain(): string

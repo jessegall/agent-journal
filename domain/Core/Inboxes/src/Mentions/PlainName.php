@@ -15,9 +15,9 @@ final readonly class PlainName
     private const int LETTERS_FOR_MISTAKE = 5;
 
     /**
-     * The fewest letters of a name that is recognised with nothing beside it.
+     * The fewest letters of a name that is recognised with nothing beside it; the words for one that short miss none.
      */
-    private const int LETTER_MINIMUM = 8;
+    public const int LETTER_MINIMUM = 8;
 
     private string $text;
 

@@ -29,9 +29,8 @@ final readonly class BindAuthenticatedActorMiddleware implements Contracts\Comma
         }
 
         $actor = $this->current->actor();
-
         $command = $call->command->withAuthenticatedActor($actor);
 
-        return $next($call->withCommand($command));
+        return $next($call->withCommand($command)->withActor($actor));
     }
 }

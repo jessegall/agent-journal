@@ -44,6 +44,7 @@ use Domain\Core\Inboxes\Data\MessageReactionData;
 use Domain\Core\Inboxes\Data\RenameInboxData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxResource;
@@ -87,9 +88,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function memberActorIds(string $inboxId): array
     {
-        return Inbox::findById($inboxId)
-            ->map(static fn (Inbox $inbox): array => $inbox->memberActorIds())
-            ->getOrElse([]);
+        return InboxMember::queryUnder(Inbox::query()->whereKey($inboxId))->pluck('actor_id')->values()->all();
     }
 
     /**

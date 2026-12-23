@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Turns;
 
-use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Contracts\ProviderImageDescriber;
 use App\Engine\Drivers\Data\DriverImageData;
@@ -26,20 +25,20 @@ final readonly class StartCauseReader
      * The first time an agent starts for the inbox when it never read a message there and never ran, an update when the
      * image it ran on last is one of an earlier version, and else just again.
      *
-     * @param  Actor  $agent
+     * @param  string  $actorId
      * @param  string  $inboxId
      * @param  list<StartStep>  $steps  the steps that run now
      * @return StartCause
      */
-    public function causeOf(Actor $agent, string $inboxId, array $steps): StartCause
+    public function causeOf(string $actorId, string $inboxId, array $steps): StartCause
     {
-        $hasRead = TurnDelivery::query()->forActor($agent)->inInbox($inboxId)->accepted()->exists();
+        $hasRead = TurnDelivery::query()->forActorId($actorId)->inInbox($inboxId)->accepted()->exists();
 
-        if (! $hasRead && AgentSession::query()->forActor($agent)->doesntExist()) {
+        if (! $hasRead && AgentSession::query()->forActorId($actorId)->doesntExist()) {
             return StartCause::First;
         }
 
-        if (in_array(StartStep::BuildImage, $steps, true) && $this->isOnOldImage($agent)) {
+        if (in_array(StartStep::BuildImage, $steps, true) && $this->isOnOldImage($actorId)) {
             return StartCause::Update;
         }
 
@@ -49,10 +48,10 @@ final readonly class StartCauseReader
     /**
      * Whether the agent ran last on an image of its driver that has another version now.
      */
-    private function isOnOldImage(Actor $agent): bool
+    private function isOnOldImage(string $actorId): bool
     {
-        $driver = Agent::query()->forActorId($agent->actorId())->firstOrFail()->driver;
-        $session = AgentSession::query()->forActor($agent)->onDriver($driver)->option();
+        $driver = Agent::query()->forActorId($actorId)->firstOrFail()->driver;
+        $session = AgentSession::query()->forActorId($actorId)->onDriver($driver)->option();
         $digest = $this->images->definition($this->providers->ofDriver($driver))->key;
 
         return $session
