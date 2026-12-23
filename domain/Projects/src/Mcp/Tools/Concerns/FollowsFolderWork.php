@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Mcp\Tools\Concerns;
 
 use App\Engine\Actors\CurrentActor;
+use Domain\Projects\Data\FolderWorkData;
 use Domain\Projects\Support\MachineFolder;
 use Illuminate\Container\Container;
 use Override;
@@ -19,6 +20,7 @@ trait FollowsFolderWork
     /**
      * {@inheritDoc}
      *
+     * @param  FolderWorkData  $result
      * @return array{id: string, status: string, exit_code?: int, output?: string}
      */
     #[Override]
@@ -28,6 +30,6 @@ trait FollowsFolderWork
         $actor = $container->make(CurrentActor::class)->actor();
         $folder = $container->make(MachineFolder::class);
 
-        return $folder->reportOf($folder->follow($actor, (string) $result));
+        return $folder->reportOf($folder->follow($actor, $result->id));
     }
 }

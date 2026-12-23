@@ -41,22 +41,24 @@ final readonly class MachineFolder
      */
     public function run(Actor $actor, string $command, Option $input = new None()): FolderWorkData
     {
-        $workId = $this->start($actor, $command, $input);
+        $work = $this->start($actor, $command, $input);
 
-        return $this->waitFor($this->keyDigestOf($actor), $workId);
+        return $this->waitFor($this->keyDigestOf($actor), $work->id);
     }
 
     /**
-     * Hands the command to the machine with the text as its input, and gives its id at once.
+     * Hands the command to the machine with the text as its input, and gives it back at once.
      *
      * @param  Actor  $actor
      * @param  string  $command
      * @param  Option<string>  $input
-     * @return string
+     * @return FolderWorkData
      */
-    public function start(Actor $actor, string $command, Option $input = new None()): string
+    public function start(Actor $actor, string $command, Option $input = new None()): FolderWorkData
     {
-        return $this->queue->add($this->keyDigestOf($actor), $actor->actorId(), $command, $input);
+        $keyDigest = $this->keyDigestOf($actor);
+
+        return $this->workOf($keyDigest, $this->queue->add($keyDigest, $actor->actorId(), $command, $input));
     }
 
     /**
@@ -66,7 +68,7 @@ final readonly class MachineFolder
     {
         $keyDigest = $this->keyDigestOf($actor);
 
-        $this->assertOwn($actor, $keyDigest, $workId);
+        $this->assertStartedBy($actor, $keyDigest, $workId);
 
         return $this->waitFor($keyDigest, $workId);
     }
@@ -74,13 +76,15 @@ final readonly class MachineFolder
     /**
      * Marks the agent's command to be ended; refused when it is not the agent's.
      */
-    public function stop(Actor $actor, string $workId): void
+    public function stop(Actor $actor, string $workId): FolderWorkData
     {
         $keyDigest = $this->keyDigestOf($actor);
 
-        $this->assertOwn($actor, $keyDigest, $workId);
+        $this->assertStartedBy($actor, $keyDigest, $workId);
 
         $this->queue->stop($keyDigest, $workId);
+
+        return $this->workOf($keyDigest, $workId);
     }
 
     /**
@@ -116,7 +120,7 @@ final readonly class MachineFolder
     /**
      * Refuses a command that is not the agent's as one that is not there.
      */
-    private function assertOwn(Actor $actor, string $keyDigest, string $workId): void
+    private function assertStartedBy(Actor $actor, string $keyDigest, string $workId): void
     {
         $this->queue->find($keyDigest, $workId)
             ->filter(static fn (FolderWorkData $work): bool => $work->actorId === $actor->actorId())

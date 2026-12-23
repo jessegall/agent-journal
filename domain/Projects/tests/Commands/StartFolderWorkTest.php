@@ -21,9 +21,9 @@ final class StartFolderWorkTest extends EngineTestCase
     {
         [$project, $agent] = $this->agentOnMachine();
 
-        $workId = $this->asActor($agent, fn () => $this->dispatch(new StartFolderWorkCommand('ls')));
+        $started = $this->asActor($agent, fn () => $this->dispatch(new StartFolderWorkCommand('ls')));
         $digest = ProjectLink::digestOf($this->agentsKeyOf($project));
-        $work = $this->app->make(FolderWorkQueue::class)->find($digest, $workId)->get();
+        $work = $this->app->make(FolderWorkQueue::class)->find($digest, $started->id)->get();
 
         $this->assertSame($agent->actorId(), $work->actorId);
         $this->assertSame('ls', $work->command);

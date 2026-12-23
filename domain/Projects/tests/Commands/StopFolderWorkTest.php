@@ -23,17 +23,17 @@ final class StopFolderWorkTest extends EngineTestCase
 
         $queue = $this->app->make(FolderWorkQueue::class);
         $digest = ProjectLink::digestOf($this->agentsKeyOf($project));
-        $own = $queue->add($digest, $agent->actorId(), 'sleep 60');
-        $others = $queue->add($digest, $this->newActor()->actorId(), 'sleep 60');
+        $workId = $queue->add($digest, $agent->actorId(), 'sleep 60');
+        $foreignId = $queue->add($digest, $this->newActor()->actorId(), 'sleep 60');
 
-        $this->asActor($agent, fn () => $this->dispatch(new StopFolderWorkCommand($own)));
+        $this->asActor($agent, fn () => $this->dispatch(new StopFolderWorkCommand($workId)));
 
         $this->assertThrows(
-            fn () => $this->asActor($agent, fn () => $this->dispatch(new StopFolderWorkCommand($others))),
+            fn () => $this->asActor($agent, fn () => $this->dispatch(new StopFolderWorkCommand($foreignId))),
             ProjectRefused::class,
         );
 
-        $this->assertTrue($queue->find($digest, $own)->get()->isStopped);
-        $this->assertFalse($queue->find($digest, $others)->get()->isStopped);
+        $this->assertTrue($queue->find($digest, $workId)->get()->isStopped);
+        $this->assertFalse($queue->find($digest, $foreignId)->get()->isStopped);
     }
 }

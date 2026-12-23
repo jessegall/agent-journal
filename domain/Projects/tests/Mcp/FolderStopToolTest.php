@@ -25,18 +25,18 @@ final class FolderStopToolTest extends EngineTestCase
 
         $queue = $this->app->make(FolderWorkQueue::class);
         $digest = ProjectLink::digestOf($this->agentsKeyOf($project));
-        $own = $queue->add($digest, $agent->actorId(), 'sleep 60');
-        $others = $queue->add($digest, $this->newActor()->actorId(), 'sleep 60');
+        $workId = $queue->add($digest, $agent->actorId(), 'sleep 60');
+        $foreignId = $queue->add($digest, $this->newActor()->actorId(), 'sleep 60');
 
         $queue->take($digest);
-        $queue->keepOutput($digest, $own, 'so far');
+        $queue->keepOutput($digest, $workId, 'so far');
 
-        $this->asActor($agent, fn () => JournalServer::tool(FolderStopTool::class, ['id' => $own]))
+        $this->asActor($agent, fn () => JournalServer::tool(FolderStopTool::class, ['id' => $workId]))
             ->assertOk()
             ->assertSee('so far');
-        $this->asActor($agent, fn () => JournalServer::tool(FolderStopTool::class, ['id' => $others]))
+        $this->asActor($agent, fn () => JournalServer::tool(FolderStopTool::class, ['id' => $foreignId]))
             ->assertHasErrors([__('projects.refused.unknown_folder_work')]);
 
-        $this->assertFalse($queue->keepOutput($digest, $own, 'so far'));
+        $this->assertFalse($queue->keepOutput($digest, $workId, 'so far'));
     }
 }
