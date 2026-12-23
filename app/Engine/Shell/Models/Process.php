@@ -99,8 +99,11 @@ use Override;
  * @property ClearableOption<int> $idle_minutes
  * @property ClearableOption<StopReason> $stop_reason
  * @property ClearableOption<string> $stopper_actor_id
+ * @property bool $is_short
+ * @property ClearableOption<string> $without_reply_since
  * @property-read DriverRun $run
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> aheadOf(\App\Engine\Shell\Models\Process $process)
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
@@ -128,6 +131,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> ofToolCalls(list<string> $toolCallIds)
  * @method static \App\Engine\Domains\ModelQuery<static> onMachineOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> pendingWithRunsOf(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> reportedStarted()
@@ -138,6 +142,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> runningInForegroundOf(string $runId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningUnseenBy(string $runId, list<string> $liveIds, \Illuminate\Support\Carbon $before)
  * @method static \App\Engine\Domains\ModelQuery<static> servers()
+ * @method static \App\Engine\Domains\ModelQuery<static> short()
  * @method static \App\Engine\Domains\ModelQuery<static> startedByTool()
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingInCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> stoppingOrStoppedInCall(string $toolCallId)
@@ -213,17 +218,20 @@ final class Process extends RootModel implements
         'status' => ProcessStatus::Running,
         'type' => ProcessType::Command,
         'queue_order' => 0,
+        'is_short' => false,
     ];
 
     /**
-     * The queue order, the times of its reviews and the native subagent key are internal to the engine.
+     * Its place in the queue, the times of its reviews and the native subagent key are internal to the engine.
      *
      * @var list<string>
      */
     protected $hidden = [
         'queue_order',
+        'is_short',
         'asked_at',
         'kept_at',
+        'without_reply_since',
         'stop_failed_at',
         'native_subagent_key',
     ];
@@ -248,6 +256,8 @@ final class Process extends RootModel implements
             'native_subagent_key' => ClearableOption::class,
             'asked_at' => ClearableOption::class,
             'kept_at' => ClearableOption::class,
+            'without_reply_since' => ClearableOption::class,
+            'is_short' => 'boolean',
             'stop_requested_at' => ClearableOption::class,
             'stop_failed_at' => ClearableOption::class,
             'idle_minutes' => ClearableOption::class,
@@ -286,7 +296,7 @@ final class Process extends RootModel implements
 
         $process->tool_call_id = $request->id;
         $process->command = $request->shellCommand()->get();
-        $process->name = self::nameOf($process->command);
+        $process->name = self::nameOf($request->shellPurpose()->getOrElse($process->command));
         $process->started_at = $request->created_at;
 
         if (! $run->isObserved()) {
@@ -391,8 +401,8 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Marks the running shell command as background work named by its command, as its driver moved it there; a process
-     * that is background work already, or ended, stays as it is.
+     * Marks the running shell command as background work, as its driver moved it there, named by the description its
+     * agent gave, or else by its command; a process that is background work already, or ended, stays as it is.
      */
     public function moveToBackground(): void
     {
@@ -400,7 +410,7 @@ final class Process extends RootModel implements
             return;
         }
 
-        $this->name = self::nameOf($this->command);
+        $this->name = self::nameOf($this->purpose()->getOrElse($this->command));
 
         $this->assignNumber();
         $this->save();
@@ -441,13 +451,20 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Requests a review of the process from its agent. Without a reply it is stopped after the minutes.
+     * Requests a review of the process from its agent. Without a reply it is stopped the minutes after the first of the
+     * reviews that wait for one.
      */
-    public function requestReview(ProcessActivityData $activity, int $stopsAfterMinutes): void
+    public function requestReview(ProcessActivityData $activity, int $replyMinutes): void
     {
         $this->assertRunning();
 
+        $stopsAfterMinutes = max(1, $replyMinutes - $this->minutesWithoutReply());
+
         $this->asked_at = now();
+
+        if (! $this->isWaitingForReply()) {
+            $this->without_reply_since = now()->toIso8601String();
+        }
 
         $this->save();
 
@@ -473,6 +490,8 @@ final class Process extends RootModel implements
         $this->assertRunning();
 
         $this->kept_at = now();
+
+        $this->without_reply_since->clear();
 
         $this->save();
 
@@ -631,6 +650,15 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Whether the driver itself notifies the agent of the end of the process, as it does for a command it moved while
+     * its run works.
+     */
+    public function isEndReportedByDriver(): bool
+    {
+        return $this->isMovedByDriver() && ! $this->run->is_ended;
+    }
+
+    /**
      * Whether the run that reports the end of the process has ended, as it does for a command its driver moved.
      */
     public function isEndedWithRun(): bool
@@ -701,11 +729,11 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whether the command ran for the minutes without a reply of its agent to a requested review.
+     * Whether a review that was requested the minutes ago still waits for a reply of its agent.
      */
     public function hasRunUnansweredFor(int $minutes): bool
     {
-        return $this->asked_at->isDefined() && $this->hasRunFor($minutes);
+        return self::isPast(now()->subMinutes($minutes), $this->without_reply_since);
     }
 
     /**
@@ -873,7 +901,8 @@ final class Process extends RootModel implements
     }
 
     /**
-     * The place in the shared queue, or zero once the process leaves it.
+     * The place in the shared queue, or zero once the process leaves it. A short one only waits for the short ones, as
+     * they have a slot of their own.
      */
     public function queuePosition(): int
     {
@@ -881,7 +910,7 @@ final class Process extends RootModel implements
             return 0;
         }
 
-        return self::query()->queuedInBackground()->where('queue_order', '<', $this->queue_order)->count() + 1;
+        return self::query()->queuedInBackground()->aheadOf($this)->count() + 1;
     }
 
     // ----------[ Asserts ]----------
@@ -919,11 +948,22 @@ final class Process extends RootModel implements
     // ----------[ Internals ]----------
 
     /**
-     * The name of a process that got none: the start of its command.
+     * The name of a process that got none: the start of its description, or of its command.
      */
-    private static function nameOf(string $command): string
+    private static function nameOf(string $words): string
     {
-        return mb_strimwidth($command, 0, self::NAME_CHARACTERS_LIMIT, '…');
+        return mb_strimwidth($words, 0, self::NAME_CHARACTERS_LIMIT, '…');
+    }
+
+    /**
+     * The description the agent gave its shell command, in the request the process came from.
+     *
+     * @return Option<string>
+     */
+    private function purpose(): Option
+    {
+        return $this->run->hookCalls()->whereKey($this->tool_call_id)->option()
+            ->flatMap(static fn (DriverRunHookCall $request): Option => $request->shellPurpose());
     }
 
     /**
@@ -948,6 +988,24 @@ final class Process extends RootModel implements
         return $this->kept_at
             ->filter(static fn (string $at): bool => Carbon::parse($at)->greaterThanOrEqualTo(Carbon::parse($time)))
             ->isDefined();
+    }
+
+    /**
+     * Whether a requested review waits for a reply of its agent.
+     */
+    private function isWaitingForReply(): bool
+    {
+        return $this->without_reply_since->isDefined();
+    }
+
+    /**
+     * The whole minutes a requested review waits for a reply of its agent; zero while none does.
+     */
+    private function minutesWithoutReply(): int
+    {
+        return $this->without_reply_since
+            ->map(static fn (string $since): int => (int) Carbon::parse($since)->diffInMinutes(now()))
+            ->getOrElse(0);
     }
 
     /**
@@ -1044,6 +1102,7 @@ final class Process extends RootModel implements
                 $this->idle_minutes,
                 $this->stop_reason,
                 $this->stopper_actor_id,
+                $this->isEndReportedByDriver(),
             );
 
             $this->raise($event);
@@ -1246,6 +1305,7 @@ final class Process extends RootModel implements
             'idle_minutes',
             'stop_reason',
             'stopper_actor_id',
+            'is_short',
             'created_at',
             'updated_at',
             ProcessOutputColumn::end(),
@@ -1323,6 +1383,21 @@ final class Process extends RootModel implements
     protected function runningInBackground(Builder $query): void
     {
         $query->whereNotNull('name')->where('status', ProcessStatus::Running);
+    }
+
+    /**
+     * Limits the processes to those of the actor that run or wait in the line, each with its run: first those that wait.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function pendingWithRunsOf(Builder $query, string $actorId): void
+    {
+        $query->forActor($actorId)->pendingInBackground()
+            ->with('run')
+            ->oldest('status')
+            ->oldest('id');
     }
 
     /**
@@ -1496,6 +1571,33 @@ final class Process extends RootModel implements
     protected function queuedInBackground(Builder $query): void
     {
         $query->where('status', ProcessStatus::Queued);
+    }
+
+    /**
+     * Limits the processes to those their agent called short.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function short(Builder $query): void
+    {
+        $query->where('is_short', true);
+    }
+
+    /**
+     * Limits the processes to those the process waits for in the line: the short ones for a short one, else all.
+     *
+     * @param  Builder<self>  $query
+     * @param  Process  $process
+     */
+    #[Scope]
+    protected function aheadOf(Builder $query, self $process): void
+    {
+        $query->where('queue_order', '<', $process->queue_order);
+
+        if ($process->is_short) {
+            $query->short();
+        }
     }
 
     /**

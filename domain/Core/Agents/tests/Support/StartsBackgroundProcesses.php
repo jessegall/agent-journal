@@ -11,6 +11,7 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
+use Mockery\MockInterface;
 
 /**
  * Starts background processes of an agent, as processes_start does, on a launcher that runs nothing.
@@ -23,12 +24,7 @@ trait StartsBackgroundProcesses
      */
     private function backgroundProcessOf(Actor $agent, string $inboxId, string $name, string $command): string
     {
-        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
-
-        $launcher->shouldReceive('refusalFor')->andReturn(None::create());
-        $launcher->shouldReceive('outputOf')->andReturn(None::create());
-        $launcher->shouldReceive('lastPrintedAt')->andReturn(None::create());
-        $launcher->shouldReceive('start')->andReturnTrue();
+        $this->mockLauncher()->shouldReceive('start')->andReturnTrue();
 
         $data = CreateBackgroundProcessData::new($name, $command);
 
@@ -37,6 +33,22 @@ trait StartsBackgroundProcesses
 
             return $this->dispatch(new CreateBackgroundProcessCommand($data))->id;
         });
+    }
+
+    /**
+     * A launcher that runs nothing and ends each process at once.
+     */
+    private function mockLauncher(): MockInterface
+    {
+        $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
+
+        foreach (['refusalFor', 'outputOf', 'lastPrintedAt', 'usedSecondsOf', 'unreportedEndOf'] as $reader) {
+            $launcher->shouldReceive($reader)->andReturn(None::create());
+        }
+
+        $launcher->shouldReceive('stop')->andReturnTrue();
+
+        return $launcher;
     }
 
     /**

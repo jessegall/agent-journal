@@ -11,7 +11,8 @@ use Generator;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * Gives running slots to waiting processes in the order they were added.
+ * Gives running slots to waiting processes in the order they were added. One slot beside those of the limit is only for
+ * a short one, so it need not wait for the long ones.
  */
 final readonly class ProcessQueue
 {
@@ -38,8 +39,8 @@ final readonly class ProcessQueue
     public function __construct(private Settings $settings) {}
 
     /**
-     * Starts every server that waits, as one needs no slot, and fills the free slots with the others, inside a
-     * transaction serialized by Process.
+     * Starts every server that waits, as one needs no slot, fills the slot for a short one and then the free slots with
+     * the others, inside a transaction serialized by Process.
      *
      * @return Generator<int, StartProcess>
      */
@@ -47,16 +48,53 @@ final readonly class ProcessQueue
     {
         yield from $this->startAll(Process::query()->queuedInBackground()->servers()->get());
 
-        $limit = max(1, $this->settings->numberOf(self::LIMIT));
-        $free = $limit - Process::query()->usingQueueSlot()->count();
+        yield from $this->fillShortSlot();
+
+        yield from $this->fillFreeSlots();
+    }
+
+    /**
+     * Starts the short process that waits longest, unless a short one runs.
+     *
+     * @return Generator<int, StartProcess>
+     */
+    private function fillShortSlot(): Generator
+    {
+        if (Process::query()->usingQueueSlot()->short()->exists()) {
+            return;
+        }
+
+        $waiting = Process::query()->queuedInBackground()->short()->oldest('queue_order')->limit(1)->get();
+
+        yield from $this->startAll($waiting);
+    }
+
+    /**
+     * Starts the processes that wait longest, as many as there are free slots.
+     *
+     * @return Generator<int, StartProcess>
+     */
+    private function fillFreeSlots(): Generator
+    {
+        $free = max(1, $this->settings->numberOf(self::LIMIT)) - self::usedSlotCount();
 
         if ($free < 1) {
             return;
         }
 
-        yield from $this->startAll(
-            Process::query()->queuedInBackground()->oldest('queue_order')->limit($free)->get(),
-        );
+        $waiting = Process::query()->queuedInBackground()->oldest('queue_order')->limit($free)->get();
+
+        yield from $this->startAll($waiting);
+    }
+
+    /**
+     * How many slots of the limit are used; the first short process that runs has the slot beside them.
+     */
+    private static function usedSlotCount(): int
+    {
+        $shortCount = Process::query()->usingQueueSlot()->short()->count();
+
+        return Process::query()->usingQueueSlot()->count() - min(1, $shortCount);
     }
 
     /**

@@ -46,6 +46,11 @@ final readonly class StopProcessHandler extends CommandHandler
      */
     public function handle(StopProcessCommand $command, Process $process): Generator
     {
+        // Of all processes of an agent, one may end by itself while the others are stopped.
+        if ($command->reason->is(StopReason::AllRequested) && ! $process->status->isPending()) {
+            return $process;
+        }
+
         $process->keepStopReason($command->reason, $this->stopperFor($command->reason));
         $process->keepOutput($command->output);
 
@@ -131,7 +136,7 @@ final readonly class StopProcessHandler extends CommandHandler
      */
     private function stopperFor(StopReason $reason): Option
     {
-        if ($reason->isNot(StopReason::Requested)) {
+        if (! $reason->isRequested()) {
             return new None();
         }
 

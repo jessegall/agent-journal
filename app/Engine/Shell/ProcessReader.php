@@ -9,6 +9,7 @@ use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Records\Exceptions\RecordMissing;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Models\Support\ProcessOutputColumn;
@@ -34,6 +35,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         private ActorNameReader $names,
         private DriverRegistry $drivers,
         private ProcessStartReader $starts,
+        private QueueSlotReader $slots,
     ) {}
 
     /**
@@ -182,13 +184,35 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     }
 
     /**
-     * The process in this form, with its place in the line and the name of who stopped it.
+     * The process in this form, with its place in the line, what runs before it and the name of who stopped it.
      */
     private function seenAs(Process $process, ProcessResource $resource): ProcessObservation
     {
+        $queuePosition = $process->queuePosition();
         $stopperName = $process->stopper_actor_id->map($this->names->nameOf(...));
 
-        return new ProcessObservation($resource, $process->tool_call_id, $process->queuePosition(), $stopperName);
+        return new ProcessObservation(
+            $resource,
+            $process->tool_call_id,
+            $queuePosition,
+            $this->holdersBefore($queuePosition),
+            $stopperName,
+        );
+    }
+
+    /**
+     * What runs while a process waits at the place in the line; nothing for one that left it.
+     *
+     * @param  int  $queuePosition
+     * @return list<QueueSlotHolder>
+     */
+    private function holdersBefore(int $queuePosition): array
+    {
+        if ($queuePosition === 0) {
+            return [];
+        }
+
+        return $this->slots->holders();
     }
 
     /**

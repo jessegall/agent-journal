@@ -45,6 +45,7 @@ use Domain\Core\Agents\Commands\RecordTurnDelivery\RecordTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
 use Domain\Core\Agents\Commands\ResumeTurnDelivery\ResumeTurnDeliveryCommand;
 use Domain\Core\Agents\Commands\StartConversation\StartConversationCommand;
+use Domain\Core\Agents\Commands\StopAgentProcesses\StopAgentProcessesCommand;
 use Domain\Core\Agents\Commands\SwitchAgentAccount\SwitchAgentAccountCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Commands\WithdrawAgentNotice\WithdrawAgentNoticeCommand;
@@ -88,6 +89,7 @@ use Domain\Core\Agents\Mcp\Tools\CreateAgentTool;
 use Domain\Core\Agents\Mcp\Tools\DeleteAgentTool;
 use Domain\Core\Agents\Mcp\Tools\IndexAgentsTool;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
+use Domain\Core\Agents\Mcp\Tools\StopAgentProcessesTool;
 use Domain\Core\Agents\Mcp\Tools\UpdateAgentTool;
 use Domain\Core\Agents\Messages\AssignmentAnswer;
 use Domain\Core\Agents\Models\Agent;
@@ -148,6 +150,7 @@ use Override;
         ResumeTurnDeliveryCommand::class,
         WriteShownTextCommand::class,
         AwaitProcessCommand::class,
+        StopAgentProcessesCommand::class,
         NoticeProcessLineCommand::class,
     ],
     tools: [
@@ -157,6 +160,7 @@ use Override;
         DeleteAgentTool::class,
         ReadOverviewTool::class,
         AwaitProcessTool::class,
+        StopAgentProcessesTool::class,
     ],
     states: [
         AgentsRootState::class,

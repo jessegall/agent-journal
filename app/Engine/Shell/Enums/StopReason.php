@@ -16,12 +16,21 @@ enum StopReason: string
     use ComparesSelf;
 
     case Requested = 'requested';
+    case AllRequested = 'all-requested';
     case Unanswered = 'unanswered';
     case Idle = 'idle';
     case RunEnded = 'run-ended';
     case ContainerGone = 'container-gone';
     case AgentDeleted = 'agent-deleted';
     case Driver = 'driver';
+
+    /**
+     * Whether somebody requested the stop, of this process or of all of its agent.
+     */
+    public function isRequested(): bool
+    {
+        return in_array($this, [self::Requested, self::AllRequested], strict: true);
+    }
 
     /**
      * The reason in a few words.
@@ -33,7 +42,7 @@ enum StopReason: string
     public function label(int $idleMinutes, Option $stopperName = new None()): string
     {
         return match ($this) {
-            self::Requested => self::requestedLabel($stopperName),
+            self::Requested, self::AllRequested => self::requestedLabel($stopperName),
             self::Unanswered => __('core.engine.shell.stop_reason.unanswered'),
             self::Idle => __('core.engine.shell.stop_reason.idle', ['minutes' => $idleMinutes]),
             self::RunEnded => __('core.engine.shell.stop_reason.run_ended'),

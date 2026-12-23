@@ -301,6 +301,19 @@ final class DriverRunHookCall extends ChildModel implements Prunable
     }
 
     /**
+     * The description the agent gave the shell command of the call; none when it gave none, as with a driver that takes
+     * none.
+     *
+     * @return Option<string>
+     */
+    public function shellPurpose(): Option
+    {
+        return $this->shellCommand()
+            ->flatMap(fn (): Option => Option::fromValue($this->payload['tool_input']['description'] ?? null))
+            ->filter(static fn (mixed $purpose): bool => is_string($purpose) && filled($purpose));
+    }
+
+    /**
      * The shell command the call starts: one the agent itself requested to run and the states let through; none for any
      * other, such as a command of a subagent, which shows at that subagent and gets a process once it runs for long.
      *
