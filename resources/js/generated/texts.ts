@@ -66,6 +66,7 @@ export const texts = {
     "chat.frontend.dock.resize": "Resize",
     "chat.frontend.dock.waiting": "{1} 1 needs you|[2,*] :count need you",
     "chat.frontend.exports.conversation.drop_files": "Drop the files here",
+    "chat.frontend.exports.conversation.new_messages": "New messages",
     "chat.frontend.exports.conversation.to_newest": "Newest message",
     "chat.frontend.exports.conversation.too_large": "Files too large to send together",
     "chat.frontend.exports.process_mark.exit": "Exit :code",

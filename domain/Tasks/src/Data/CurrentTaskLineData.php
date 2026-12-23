@@ -15,6 +15,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 final class CurrentTaskLineData extends JournalData
 {
     /**
+     * @param  string  $key
+     * @param  string  $agentName
+     * @param  int  $number
+     * @param  string  $title
+     * @param  string  $href
      * @param  Option<string>  $startedAt  none for one started before the journal kept it
      */
     public function __construct(

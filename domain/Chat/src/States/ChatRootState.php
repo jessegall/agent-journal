@@ -52,7 +52,7 @@ final class ChatRootState extends ActorState
             yield StateResponse::deny(__('chat.prompts.subagent_starts_no_chat'));
         }
 
-        if ($tool->filter(static fn (string $name): bool => in_array($name, self::TOOLS_THAT_WRITE, true))->isDefined()) {
+        if ($tool->filter(in_array(?, self::TOOLS_THAT_WRITE, true))->isDefined()) {
             yield StateResponse::deny(__('chat.prompts.subagent_writes_no_message'));
         }
     }

@@ -47,13 +47,16 @@ final readonly class SubagentMessageReader
             $linked = $message->message_id->flatMap(
                 static fn (string $id): Option => Option::fromValue($inboxMessages->get($id)),
             );
+
             $isDeleted = $message->message_id->isDefined() && $linked->isEmpty();
 
             if (! $isDeleted) {
                 $text = $linked->map(
                     static fn (MessageContract $original): string => $original->body,
                 )->orElse($message->body);
+
                 $requestsAnswer = $linked->map(static fn (MessageContract $original): bool => $original->requestsAnswer)->getOrElse(false);
+
                 $contents[$message->id] = SubagentMessageContent::of($message, $text, $requestsAnswer);
             }
         }

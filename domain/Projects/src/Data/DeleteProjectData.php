@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\CommandData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -20,7 +19,7 @@ final class DeleteProjectData extends CommandData
      */
     public function __construct(
         public readonly Option $agreedDigest,
-        public readonly Option $destination = new None(),
+        public readonly Option $destination,
     ) {}
 
     /**

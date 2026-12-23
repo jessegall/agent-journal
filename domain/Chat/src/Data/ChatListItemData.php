@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
@@ -35,7 +34,7 @@ final class ChatListItemData extends ListPageItemData
         Option $href,
         public readonly bool $isFavorite,
         public readonly string $favoriteHref,
-        Option $lineType = new None(),
+        Option $lineType,
     ) {
         $line = $agent->map(static fn (ChatAgentMarkData $mark): string => $mark->line);
 

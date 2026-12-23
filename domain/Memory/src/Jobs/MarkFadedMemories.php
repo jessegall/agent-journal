@@ -31,6 +31,7 @@ final readonly class MarkFadedMemories implements Job
     {
         foreach ($this->origin as $origin) {
             [$removed, $lowered] = collect($this->memories)->partition('isRemoved');
+
             $counts = [
                 'lowered' => $lowered->count(),
                 'removed' => $removed->count(),

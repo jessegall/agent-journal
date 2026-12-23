@@ -13,8 +13,8 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('toolkit_images_build')]
-#[Description('toolkits.mcp.tools.images_build.description')]
 #[UseWords('toolkits.mcp.tools.images_build.done')]
+#[Description('toolkits.mcp.tools.images_build.description')]
 final class BuildToolkitImageTool extends CommandTool
 {
     protected string $command = BuildToolkitImageCommand::class;
@@ -25,8 +25,6 @@ final class BuildToolkitImageTool extends CommandTool
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [
-            'image' => $schema->string()->description(__('toolkits.mcp.tools.images_build.image'))->required(),
-        ];
+        return ['image' => $schema->string()->description(__('toolkits.mcp.tools.images_build.image'))->required()];
     }
 }

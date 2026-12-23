@@ -41,6 +41,7 @@ final readonly class CommentTalks
             $startId = $comment->startIdAmong($startIds);
 
             $startIds[$comment->id] = $startId;
+
             $talks[$startId][] = $comment;
         }
 

@@ -9,8 +9,9 @@ use App\Http\Data\PageComponentData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What a conversation shows of a record where it came up: the component of its domain that draws it, and what it is about.
- * Those about one thing that follow each other are drawn together. A domain extends it with the values its component draws.
+ * What a conversation shows of a record where it came up: the component of its domain that draws it, and its subject;
+ * those with the same subject that follow each other are drawn together. A domain extends it with the values its
+ * component draws.
  */
 #[TypeScript]
 class RecordMomentData extends JournalData

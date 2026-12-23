@@ -37,7 +37,7 @@ final class OfferedAction extends JournalDto
     ) {}
 
     /**
-     * The same action with nothing to ask: its owner allowed all of it where the agent works.
+     * The same action without a request for approval: its owner allowed all of it where the agent works.
      */
     public function withoutApproval(): self
     {

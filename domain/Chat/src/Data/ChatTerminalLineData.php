@@ -82,7 +82,10 @@ final class ChatTerminalLineData extends JournalData implements Contextual
      */
     public function withoutOutput(): self
     {
-        return clone ($this, ['output' => None::create(), 'isOutputLeftOut' => $this->output->isDefined()]);
+        return clone ($this, [
+            'output' => None::create(),
+            'isOutputLeftOut' => $this->output->isDefined(),
+        ]);
     }
 
     /**

@@ -71,7 +71,7 @@ final class BoxRootState extends ActorState implements CommandRequestReceiver
     }
 
     /**
-     * Starts packing for the actor who signed, the only one whose stack hears it.
+     * Starts packing for the actor who signed, the only one whose stack gets it.
      *
      * @param  BoxSigned  $event
      * @return Generator<mixed, BoxPackingState>

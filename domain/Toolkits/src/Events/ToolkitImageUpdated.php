@@ -7,7 +7,7 @@ namespace Domain\Toolkits\Events;
 use Domain\Toolkits\Enums\ImageStatus;
 
 /**
- * An image was renamed, its toolkits changed, or its build started or ended, at its version and status.
+ * An image got another name or other toolkits, or its build started or ended, at its version and status.
  */
 final readonly class ToolkitImageUpdated implements ToolkitImageEvent
 {

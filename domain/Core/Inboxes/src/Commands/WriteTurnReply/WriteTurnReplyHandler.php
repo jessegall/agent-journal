@@ -133,6 +133,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
     private function turnBodyOf(TaggedReplyText $tagged, array $named, array $writtenReplies): string
     {
         $unwritten = array_diff_key($tagged->replies, $writtenReplies);
+
         $words = array_map(
             static fn (TaggedReplyBody $reply, int|string $position): string => $named[$position]->isDefined()
                 ? $reply->body
@@ -186,6 +187,7 @@ final readonly class WriteTurnReplyHandler extends CommandHandler
         $inboxIds = array_values(
             array_unique(array_map(static fn (TaggedReplyBody $reply): string => $reply->inboxId, $replies)),
         );
+
         $inboxes = $inboxIds === [] ? collect() : Inbox::query()->whereKey($inboxIds)->get()->keyBy('id');
 
         return array_map(static fn (TaggedReplyBody $reply): Option => Option::fromValue(

@@ -67,9 +67,9 @@ final class ShellLineState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Refuses a line that waits, or that belongs in a process. Any other line it rewrites so each segment that runs a command runs inside the wrapper, keeps those
-     * segments, and gives the agent each segment without a rule to classify. A subagent's tests, checks and builds
-     * also belong in a process.
+     * Refuses a line that waits, or that belongs in a process, as a subagent's tests, checks and builds do. Any other
+     * line is rewritten so its commands run inside the wrapper, and the agent gets each segment without a rule to
+     * classify.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ShellLineRewrite|RecordShellSegmentsCommand|StartWithHook|StateResponse>
@@ -80,6 +80,7 @@ final class ShellLineState extends ActorState
         foreach ($call->shellCall as $shell) {
             $line = $this->reader->read($shell->command, ShellDialect::Bash);
             $classification = $this->classifier->classify($line);
+
             $refusal = $call->isSubagentTool()
                 ? ShellLineRefusal::processReasonFor($classification)
                 : ShellLineRefusal::reasonFor($line, $classification);
@@ -127,6 +128,7 @@ final class ShellLineState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
     /**
      * What a local subagent's shell lines may reach; none for any other agent.
      *

@@ -82,7 +82,8 @@ use Override;
     ],
     states: [ProfileRootState::class, ValidateChangesState::class],
     pages: [ProfilesIndexPage::class, ProfileNewPage::class, ProfileShowPage::class, ProfileAgentsPage::class],
-    extensions: [WriteShippedProfiles::class,
+    extensions: [
+        WriteShippedProfiles::class,
         ProfileBriefSource::class,
         ProfileDockerAccess::class,
         ProfileNamePlaceholder::class,

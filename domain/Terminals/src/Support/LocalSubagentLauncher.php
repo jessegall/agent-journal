@@ -85,17 +85,17 @@ final readonly class LocalSubagentLauncher
     ): void {
         $agent = $this->agents->findMany(AgentFilters::forActors($chat->agent_actor_id))->sole();
 
-        $values = new TerminalSubagentStartData(
-            strtolower($start->run->id),
-            $start->token,
-            $provider->key(),
-            $provider->label(),
-            $agent->model->value,
-            $agent->effort->value,
-            $provider->skipFlagWhen($chat->skips_permissions)->getOrElse(''),
-            $chat->copy_branch->getOrElse(''),
-            $previousRunId->map(strtolower(...))->getOrElse(''),
-        );
+        $values = TerminalSubagentStartData::from([
+            'session' => strtolower($start->run->id),
+            'token' => $start->token,
+            'driver' => $provider->key(),
+            'driverLabel' => $provider->label(),
+            'model' => $agent->model->value,
+            'effort' => $agent->effort->value,
+            'skipFlag' => $provider->skipFlagWhen($chat->skips_permissions)->getOrElse(''),
+            'branch' => $chat->copy_branch->getOrElse(''),
+            'previousRun' => $previousRunId->map(strtolower(...))->getOrElse(''),
+        ]);
 
         $chat->getConnection()->afterCommit(fn () => $chat->parent_actor_id->forAll(
             fn (string $parentActorId) => $this->queue->add($parentActorId, $values),

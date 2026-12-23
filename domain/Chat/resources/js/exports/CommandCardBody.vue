@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import CardTerminal from "@components/terminal/CardTerminal.vue";
-import { useShownPaths } from "@shared/shownPath";
 import { translate } from "@shared/translate";
 import type { CommandCardData } from "@generated/types/chat";
+import PrintedCommand from "../components/display/PrintedCommand.vue";
 
 /**
  * What stands under a command's title on its card: a small terminal from edge to edge with the command and the end of
@@ -20,10 +20,6 @@ defineOptions({
 });
 
 const OUTPUT_LABEL = translate("chat.frontend.dock.output");
-
-// ----------[ Composables ]----------
-
-const { shown } = useShownPaths();
 </script>
 
 <template>
@@ -32,14 +28,6 @@ const { shown } = useShownPaths();
         :content="card.output"
         :label="OUTPUT_LABEL"
     >
-        <div class="px-3 pt-2 pb-2.5 text-[11.5px] leading-[1.6] wrap-anywhere whitespace-pre-wrap">
-            <p class="text-term-dim" data-command-line>$ {{ shown(card.command) }}</p>
-            <pre
-                class="font-[inherit] whitespace-pre-wrap"
-                :class="card.output ? 'text-term-out' : 'text-term-dim'"
-                data-command-output
-                v-text="shown(card.output || card.emptyText)"
-            />
-        </div>
+        <PrintedCommand :card="card" />
     </CardTerminal>
 </template>

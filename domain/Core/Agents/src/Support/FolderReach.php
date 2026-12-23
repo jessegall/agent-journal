@@ -16,18 +16,36 @@ use App\Engine\Shell\Parsing\Dto\ShellLine;
 final readonly class FolderReach
 {
     /**
-     * The first folders of a path on the user's computer; an argument that starts elsewhere, such as a search pattern
-     * like /hooks/journal, is no path.
+     * The first folders of a path on the user's own machine; an argument that starts elsewhere, such as a search
+     * pattern like /hooks/journal, is no path.
      */
     private const array COMPUTER_ROOTS = [
-        'Users', 'home', 'private', 'tmp', 'var', 'etc', 'opt', 'Volumes', 'usr', 'System', 'Library', 'Applications',
+        'Users',
+        'home',
+        'private',
+        'tmp',
+        'var',
+        'etc',
+        'opt',
+        'Volumes',
+        'usr',
+        'System',
+        'Library',
+        'Applications',
     ];
 
     /**
      * Folders outside its own that a subagent may always reach: temporary files, programs and devices.
      */
     private const array SHARED_FOLDERS = [
-        '/tmp', '/private/tmp', '/var/folders', '/private/var/folders', '/usr', '/bin', '/opt/homebrew', '/dev',
+        '/tmp',
+        '/private/tmp',
+        '/var/folders',
+        '/private/var/folders',
+        '/usr',
+        '/bin',
+        '/opt/homebrew',
+        '/dev',
     ];
 
     /**
@@ -113,6 +131,7 @@ final readonly class FolderReach
     private static function wordsOf(CommandSegment $segment): array
     {
         $targets = array_map(static fn (Redirect $redirect): Argument => $redirect->target, $segment->redirects);
+
         $literals = array_map(
             static fn (Argument $argument): Option => $argument->literal(),
             [...$segment->arguments, ...$targets],
@@ -179,7 +198,7 @@ final readonly class FolderReach
     }
 
     /**
-     * The path with . and .. taken out.
+     * The path with each step to the same folder or to the one above it worked out.
      */
     private static function normalized(string $path): string
     {

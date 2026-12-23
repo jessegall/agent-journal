@@ -45,15 +45,22 @@ final readonly class ProjectTasks implements ProjectRecords
     public function leave(string $projectId, Option $destination, Actor $actor): void
     {
         $count = self::unfinishedIn($projectId);
-        $isAnswered = $destination->isDefined() && $this->users->includes($actor);
 
-        if ($count > 0 && ! $isAnswered) {
+        if ($count > 0 && ! $this->isDestinationChosen($actor, $destination)) {
             throw TaskRefused::projectInUse($count);
         }
 
         $this->commands->dispatch(
             new MoveTasksOfProjectCommand($projectId, $destination->getOrElse(self::NO_PROJECT)),
         );
+    }
+
+    /**
+     * Whether a user chose where the tasks go.
+     */
+    private function isDestinationChosen(Actor $actor, Option $destination = new None()): bool
+    {
+        return $destination->isDefined() && $this->users->includes($actor);
     }
 
     /**

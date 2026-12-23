@@ -31,7 +31,7 @@ final class RunTextPieceData extends CommandData
         public readonly int $index,
         #[Present, Max(100_000)]
         public readonly string $words,
-        public readonly Option $writtenAt = new None(),
+        public readonly Option $writtenAt,
     ) {}
 
     /**
@@ -43,7 +43,7 @@ final class RunTextPieceData extends CommandData
     }
 
     /**
-     * When the driver wrote the text; none when it did not say, or said it in a form that is no time.
+     * When the driver wrote the text; none when it gave no time, or one in a form that is no time.
      *
      * @return Option<CarbonImmutable>
      */

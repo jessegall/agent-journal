@@ -6,7 +6,6 @@ namespace App\Engine\Sessions\Data;
 
 use App\Engine\Data\CommandData;
 use App\Engine\Drivers\Data\FileChangeData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Max;
@@ -24,7 +23,7 @@ final class RecordFileChangesData extends CommandData
         #[DataCollectionOf(FileChangeData::class)]
         public readonly array $changes,
         #[Max(128)]
-        public readonly Option $call = new None(),
+        public readonly Option $call,
     ) {}
 
     /**

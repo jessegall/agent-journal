@@ -100,7 +100,7 @@ final readonly class ProjectPageReader
     }
 
     /**
-     * The page with what the project itself knows, and the agents that work in it.
+     * The page with what the project itself holds, and the agents that work in it.
      *
      * @param  Project  $project
      * @param  list<WorkingAgent>  $agents
@@ -114,7 +114,7 @@ final readonly class ProjectPageReader
         $hasAgentSection = $files->isDefined() || $agents !== [];
         $isEmpty = $project->storages->isEmpty() && ! $project->isLinked();
 
-        return ProjectPageData::builder()->state($this->stateOf($project))->facts($isWorkedIn ? self::factsOf($project, $agents) : [])->notices($this->notices->noticesOf($project))->waysTitle(__('projects.page.ways.title'))->ways($isEmpty ? self::waysOf($project) : [])->files($files->getOrCall(Optional::create(...)))->agents($hasAgentSection ? self::agentSectionOf($agents) : Optional::create())->chats(Optional::create())->docker($hasFiles ? $this->dockerSectionOf($project) : Optional::create())->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))->momentsTitle(__('projects.page.moments.title'))->moments([])->factsTitle(__('projects.page.about.title'))->fields($this->fieldsOf($project))->removal(self::removalSectionOf($project))->hasWatchedComputer(Option::fromValue($project->link)
+        return ProjectPageData::builder()->state($this->stateOf($project))->facts($isWorkedIn ? self::factsOf($project, $agents) : [])->notices($this->notices->noticesOf($project))->waysTitle(__('projects.page.ways.title'))->ways($isEmpty ? self::waysOf($project) : [])->files($files->getOrCall(Optional::create(...)))->agents($hasAgentSection ? self::agentSectionOf($agents) : Optional::create())->chats(Optional::create())->docker($hasFiles ? $this->dockerSectionOf($project) : Optional::create())->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))->momentsTitle(__('projects.page.moments.title'))->factsTitle(__('projects.page.about.title'))->fields($this->fieldsOf($project))->removal(self::removalSectionOf($project))->hasWatchedComputer(Option::fromValue($project->link)
             ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents())
             ->isDefined())->build();
     }
@@ -158,7 +158,8 @@ final readonly class ProjectPageReader
     }
 
     /**
-     * A project whose files are only on a computer: ready when agents work there, else without files on this server.
+     * A project whose files are only on a user's own machine: ready when agents work there, else without files on this
+     * server.
      */
     private static function linkedStateOf(Project $project): ReaderStateData
     {
@@ -283,7 +284,9 @@ final readonly class ProjectPageReader
         return ProjectRowData::from([
             'key' => $store->id,
             'text' => $store->folderLabel(),
-            'line' => $state->line()->getOrElse(__('projects.page.docker.last_used', ['time' => $store->used_at->ago()])),
+            'line' => $state->line()->getOrElse(__('projects.page.docker.last_used', [
+                'time' => $store->used_at->ago(),
+            ])),
             'state' => ReaderStateData::of($state->shortLabel(), $state->tone()),
         ]);
     }
@@ -297,6 +300,7 @@ final readonly class ProjectPageReader
     private static function backupSectionOf(Project $project): Option
     {
         $hasFiles = $project->readySources->isNotEmpty();
+
         $rows = [
             ...Option::fromValue($project->runningBackup)->map(self::runningBackupRowOf(...)),
             ...Option::fromValue($project->lastBackup)->map(self::lastBackupRowOf(...)),
@@ -346,15 +350,23 @@ final readonly class ProjectPageReader
     private function fieldsOf(Project $project): array
     {
         return [
-            new ReaderFieldData(__('projects.page.about.number'), (string) $project->number, false, false),
-            new ReaderFieldData(__('projects.page.about.letters'), $project->short_name, false, false),
-            ...Option::fromValue($project->created_at)->map(static fn ($time): ReaderFieldData => new ReaderFieldData(
-                __('projects.page.about.added'),
-                $time->toIso8601String(),
-                false,
-                true,
-            )),
-            new ReaderFieldData(__('projects.page.about.added_by'), $this->names->nameOf($project->actor_id), false, false),
+            ReaderFieldData::from([
+                'label' => __('projects.page.about.number'),
+                'value' => (string) $project->number,
+            ]),
+            ReaderFieldData::from([
+                'label' => __('projects.page.about.letters'),
+                'value' => $project->short_name,
+            ]),
+            ...Option::fromValue($project->created_at)->map(static fn ($time): ReaderFieldData => ReaderFieldData::from([
+                'label' => __('projects.page.about.added'),
+                'value' => $time->toIso8601String(),
+                'isTime' => true,
+            ])),
+            ReaderFieldData::from([
+                'label' => __('projects.page.about.added_by'),
+                'value' => $this->names->nameOf($project->actor_id),
+            ]),
         ];
     }
 

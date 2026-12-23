@@ -62,7 +62,10 @@ final readonly class TaskOverviewSection implements OverviewSection
             }
 
             if ($leftOut > 0) {
-                $lines[] = __('tasks.overview.left_out', ['count' => $leftOut, 'status' => $status->label()]);
+                $lines[] = __('tasks.overview.left_out', [
+                    'count' => $leftOut,
+                    'status' => $status->label(),
+                ]);
             }
         }
 

@@ -74,7 +74,7 @@ final readonly class HandWrittenFindByIdValidator extends CodeValidator
         return 'Find a root model by one id with Model::findById($id), not query()->whereKey($id)->option().';
     }
 
-    // ----------[ Helpers ]----------
+    // ----------[ Internals ]----------
 
     /**
      * Whether the call is option() on whereKey(one id) on Model::query().

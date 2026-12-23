@@ -10,8 +10,8 @@ use App\Http\Menus\Data\MenuData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One code block of a text in the language its fence names, blank for none, with the menu that copies it; its key
- * names where the text stands and its place in it.
+ * One code block of a text in the language its opening line names, blank for none, with the menu that copies it; its
+ * key names where the text stands and its place in it.
  */
 #[TypeScript]
 final class CodeBlockData extends JournalData
@@ -24,7 +24,7 @@ final class CodeBlockData extends JournalData
     ) {}
 
     /**
-     * The code block of the id, in the language its fence names, with its menu.
+     * The code block of the id, in the language its opening line names, with its menu.
      */
     public static function of(string $key, string $code, string $language = ''): self
     {

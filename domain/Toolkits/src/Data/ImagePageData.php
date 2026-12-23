@@ -4,22 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderStateData;
+use Domain\Toolkits\Data\Builders\ImagePageDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * What the page of an image shows and changes in place: its name and build state with a line of facts, the records
- * that use it, its toolkits and what changed since its last Build, why its last build failed and the custom tool to
- * edit for it, its last test of a tool, the catalogue to add from, and where each change, the Build, a retry, a test
- * and a saved tool are sent.
+ * What the page of an image shows and changes in place: its state, the records that use it, its toolkits and what
+ * changed since its last Build, its last test of a tool, the catalogue to add from, and where each change is sent.
  */
 #[TypeScript]
+#[Buildable]
 final class ImagePageData extends JournalData
 {
+    use ImagePageDataBuilder;
+
     /**
      * @param  string  $name
      * @param  ReaderStateData  $state
@@ -57,9 +59,9 @@ final class ImagePageData extends JournalData
         public readonly string $buildHref,
         public readonly string $saveToolHref,
         public readonly string $testToolHref,
-        public readonly Option $failure = new None(),
-        public readonly Option $retryHref = new None(),
-        public readonly Option $failedTool = new None(),
-        public readonly Option $test = new None(),
+        public readonly Option $failure,
+        public readonly Option $retryHref,
+        public readonly Option $failedTool,
+        public readonly Option $test,
     ) {}
 }

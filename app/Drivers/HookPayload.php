@@ -102,9 +102,14 @@ final readonly class HookPayload
     private const string RESUME_SOURCE = 'resume';
 
     /**
-     * The field that says whether the tool did what it was asked.
+     * The field that says whether the tool succeeded.
      */
     private const string SUCCESS = 'success';
+
+    /**
+     * The field a tool of a server sets when its response says why it failed.
+     */
+    private const string IS_ERROR = 'isError';
 
     /**
      * The stdout.
@@ -188,6 +193,14 @@ final readonly class HookPayload
     }
 
     /**
+     * Whether the hook reports a tool that failed, or one whose response says it did.
+     */
+    public function isFailedTool(): bool
+    {
+        return $this->isToolFailure() || $this->line->isTrue(self::TOOL_RESPONSE, self::IS_ERROR);
+    }
+
+    /**
      * Whether the hook reports a tool that finished and did what it was asked.
      */
     public function isToolSuccess(): bool
@@ -225,7 +238,7 @@ final readonly class HookPayload
     public function agentType(): Option
     {
         return $this->line->text(self::AGENT_TYPE)
-            ->filterNot(static fn (string $type): bool => in_array($type, self::GENERAL_AGENT_TYPES, true));
+            ->filterNot(in_array(?, self::GENERAL_AGENT_TYPES, true));
     }
 
     /**

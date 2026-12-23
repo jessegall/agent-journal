@@ -20,6 +20,7 @@ use PhpParser\NodeTraverser;
 use PhpParser\NodeVisitor\CloningVisitor;
 use PhpParser\NodeVisitor\NameResolver;
 use PhpParser\NodeVisitor\ParentConnectingVisitor;
+use Tests\Architecture\Support\ShippedMigrationList;
 use Tests\Support\ScanCache\DeprecatedFile;
 use Tests\Support\ScanCache\DomainFileReader;
 use Tests\Support\ScanCache\ParsedFile;
@@ -266,6 +267,28 @@ final class CodebaseTree
     }
 
     /**
+     * The file of the codebase whose path ends in the given one, such as app/Shelf.php; none when no file does, or
+     * more than one.
+     *
+     * @param  string  $path
+     * @return Option<TreeFile>
+     */
+    public function fileAt(string $path): Option
+    {
+        $found = array_values(array_filter($this->paths, static fn (string $known): bool => str_ends_with($known, "/{$path}")));
+
+        if (count($found) !== 1) {
+            return new None();
+        }
+
+        [$known] = $found;
+
+        $file = $this->touched[$known] ?? ($this->lookedUp[$known] ??= self::read($known, ParsedFile::fromPath($known)->code));
+
+        return new Some($file);
+    }
+
+    /**
      * Whether the path is a file of the codebase the tree holds, walked or generated.
      */
     private function holds(string|null $path = null): bool
@@ -350,6 +373,16 @@ final class CodebaseTree
         $this->lookedUp[$path] = $file;
 
         return $file;
+    }
+
+    /**
+     * The migrations of the codebase that were shipped; none when it has no list of them.
+     */
+    public function shippedMigrations(): ShippedMigrationList
+    {
+        $list = $this->textFile($this->root().'/'.ShippedMigrationList::PATH);
+
+        return $list->codeAsRead()->map(ShippedMigrationList::fromText(...))->getOrCall(ShippedMigrationList::empty(...));
     }
 
     /**

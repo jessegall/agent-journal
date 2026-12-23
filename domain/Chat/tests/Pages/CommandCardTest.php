@@ -19,13 +19,11 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
-use App\Http\Screens\Attributes\ChildScreen;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Http\CommandCard;
-use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Str;
@@ -37,7 +35,7 @@ final class CommandCardTest extends EngineTestCase
 {
     use SeedsDockItems;
 
-    public function test_a_command_shows_the_end_of_its_output_and_opens_the_terminal_of_its_chat(): void
+    public function test_a_command_shows_the_end_of_its_output_and_opens_beside_its_chat(): void
     {
         $chatId = $this->workingChat();
         $run = $this->workInRun($this->current()->actor(), $chatId);
@@ -52,7 +50,7 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame('make', $card->title);
         $this->assertSame('<b>ok</b>', $card->output->get());
         $this->assertSame(RecordCardStatus::Ended, $card->status);
-        $this->assertSame(route(ChildScreen::of(ChatTerminalPage::class)->route, ['inbox' => $chatId]), $card->href);
+        $this->assertSame(CommandCard::addressOf($chatId, $process->id), $card->href);
 
         $this->assertSame([IconStatus::Done, ProcessOutcome::Success->label()], [
             $card->iconStatus->get(),

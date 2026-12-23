@@ -7,7 +7,8 @@ namespace Domain\Comments\Commands\TellAgentsOfComments;
 use Domain\Comments\Commands\CommentCommand;
 
 /**
- * Tells the agents that work on the record of the comments on it that wait for an answer and that they do not know of.
+ * Notifies the agents that work on the record of the comments on it that wait for an answer and that they were not
+ * notified of.
  *
  * @extends CommentCommand<null>
  */

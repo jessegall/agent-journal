@@ -12,7 +12,7 @@ use Domain\Comments\Models\Comment;
 use Override;
 
 /**
- * An agent was told of a comment.
+ * An agent was notified of a comment, which its chat shows as a moment.
  */
 final readonly class CommentTold implements ActorChatMomentEvent, CommentEvent
 {

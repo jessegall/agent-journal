@@ -18,15 +18,15 @@ use Domain\Reminders\Models\Reminder;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Tells the one who set a reminder that it is due: an agent in its chat, which starts it when it is idle, and a user as
- * a notification.
+ * Notifies the one who set a reminder that it is due: an agent in its chat, which starts it when it is idle, and a user
+ * as a notification.
  */
 final readonly class TellOfReminder implements Job
 {
     public function __construct(public string $reminderId) {}
 
     /**
-     * Tells it; nothing for a reminder that is gone.
+     * Sends the notice; nothing for a reminder that is gone.
      */
     public function handle(
         AgentsApi $agents,
@@ -63,6 +63,9 @@ final readonly class TellOfReminder implements Job
      */
     private static function noticeOf(Reminder $reminder): string
     {
-        return __('reminders.prompts.due', ['number' => $reminder->number, 'title' => $reminder->title]);
+        return __('reminders.prompts.due', [
+            'number' => $reminder->number,
+            'title' => $reminder->title,
+        ]);
     }
 }

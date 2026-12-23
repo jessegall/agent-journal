@@ -70,7 +70,7 @@ final readonly class JournalToolWords
     }
 
     /**
-     * The words of a name that puts one thing in another or takes it out, such as inboxes_add_member; none for any
+     * The words of a name that puts one record in another or takes it out, such as inboxes_add_member; none for any
      * other.
      *
      * @param  string  $name
@@ -78,7 +78,11 @@ final readonly class JournalToolWords
      */
     private static function membershipWordsOf(string $name): Option
     {
-        $directions = ['add' => 'to', 'remove' => 'from'];
+        $directions = [
+            'add' => 'to',
+            'remove' => 'from',
+        ];
+
         $parts = explode('_', $name);
         $action = $parts[count($parts) - 2] ?? '';
 

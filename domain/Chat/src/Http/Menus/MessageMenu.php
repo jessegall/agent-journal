@@ -136,6 +136,7 @@ final readonly class MessageMenu implements LazyMenu
 
         foreach ($words as $text) {
             $pin = ChatActionsData::pinOf($message->inboxId, $destination, $text);
+
             $groups[] = MenuGroupData::ofActions('pin', [$pin]);
         }
 
@@ -171,7 +172,11 @@ final readonly class MessageMenu implements LazyMenu
             Icon::Lines,
         );
 
-        $address = route('chats.messages.delete', ['inbox' => $message->inboxId, 'message' => $message->id]);
+        $address = route('chats.messages.delete', [
+            'inbox' => $message->inboxId,
+            'message' => $message->id,
+        ]);
+
         $delete = PageActionData::post(__('core.page_action.delete'), $address)
             ->withConfirm(__('chat.message_menu.delete_question'))
             ->withConfirmLine(__('chat.message_menu.delete_line'));

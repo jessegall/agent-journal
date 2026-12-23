@@ -272,7 +272,7 @@ final readonly class InboxTurnRunner
         $messageIds = array_keys($versions);
         $sendingObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Sending);
         $acceptedObservation = self::observationOf($inboxId, $messageIds, TurnDeliveryStatus::Accepted);
-        $failure = new StartFailureData(__('agents.turns.inbox_turn_runner.prompt_refused'));
+        $failure = StartFailureData::from(['reason' => __('agents.turns.inbox_turn_runner.prompt_refused')]);
 
         return new PromptDelivery(
             function () use ($actorId, $inboxId, $sendingObservation): void {

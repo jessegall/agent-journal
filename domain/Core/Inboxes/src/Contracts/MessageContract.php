@@ -18,9 +18,6 @@ interface MessageContract extends MessageHeader
      */
     public string $body { get; }
 
-    /**
-     * Whether the writer asked for an answer.
-     */
     public bool $requestsAnswer { get; }
 
     /**

@@ -21,8 +21,9 @@ final readonly class MoveTaskHandler extends CommandHandler
     public function __construct(private TaskAccess $access, private TaskProjects $projects) {}
 
     /**
-     * Moves the task, and tells its holder when it was working on it, as it would go on in the wrong folder.
+     * Moves the task, and notifies its holder when it was working on it, as it would go on in the wrong folder.
      *
+     * @param  MoveTaskCommand  $command
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  MoveTaskData  $data

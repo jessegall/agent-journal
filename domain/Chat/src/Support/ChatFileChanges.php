@@ -56,7 +56,12 @@ final readonly class ChatFileChanges
             }
 
             $edits = array_values(ChatFileEditData::collect($changes->all()));
-            $details[] = new ChatFileEditDetailsData($newest->path, $newest->id, $edits);
+
+            $details[] = ChatFileEditDetailsData::from([
+                'path' => $newest->path,
+                'editKey' => $newest->id,
+                'edits' => $edits,
+            ]);
         }
 
         return $details;

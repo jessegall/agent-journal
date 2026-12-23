@@ -94,7 +94,7 @@ final readonly class NativeSubagentReader implements Contracts\NativeSubagentRea
     }
 
     /**
-     * What the calls about one native child tell of it.
+     * What the calls about one native child report of it.
      *
      * @param  Option<DriverRunHookCall>  $dispatch  the call that started it
      * @param  Option<ToolType>  $currentTool

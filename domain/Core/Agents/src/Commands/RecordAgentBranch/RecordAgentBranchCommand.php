@@ -10,7 +10,7 @@ use Domain\Core\Agents\Commands\AgentCommand;
 use Domain\Core\Agents\Models\Agent;
 
 /**
- * Records the Git branch the agent works on now; only what its driver tells sends it.
+ * Records the Git branch the agent works on now; only a report of its driver sends it.
  *
  * @extends AgentCommand<null>
  */

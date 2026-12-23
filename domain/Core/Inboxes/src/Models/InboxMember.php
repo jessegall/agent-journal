@@ -58,7 +58,7 @@ final class InboxMember extends ChildModel
 
     /** @var array<string, mixed> */
     protected $attributes = [
-        'access' => InboxAccess::Full->value,
+        'access' => InboxAccess::Full,
         'is_hidden' => false,
     ];
 
@@ -104,6 +104,7 @@ final class InboxMember extends ChildModel
     public function changeAccess(InboxAccess $access): void
     {
         $this->access = $access;
+
         $this->save();
     }
 
@@ -159,6 +160,17 @@ final class InboxMember extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the members who take part, and do not only read along.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withFullAccess(Builder $query): void
+    {
+        $query->where('access', InboxAccess::Full);
+    }
 
     /**
      * Keeps, in a query about messages, the members who have not read the message, apart from its writer and the viewer.

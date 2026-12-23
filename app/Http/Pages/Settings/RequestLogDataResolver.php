@@ -45,6 +45,7 @@ final readonly class RequestLogDataResolver implements PageResolver
 
         $actorIds = array_values(array_unique($actorIds));
         $names = $this->names->namesOf($actorIds);
+
         $items = $entries->map(
             fn (RequestLogEntry $entry): RequestLogItemData => $this->itemOf($entry->asResource(), $names),
         );
@@ -68,7 +69,7 @@ final readonly class RequestLogDataResolver implements PageResolver
      */
     private function itemOf(RequestLogEntryResource $entry, array $names): RequestLogItemData
     {
-        $actorName = $entry->actorId->flatMap(static fn (string $id): Option => Option::fromArraysValue($names, $id));
+        $actorName = $entry->actorId->flatMap(Option::fromArraysValue($names, ?));
 
         return RequestLogItemData::from([
             'entry' => $entry,

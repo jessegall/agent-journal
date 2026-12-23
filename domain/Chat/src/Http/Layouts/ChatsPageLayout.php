@@ -91,6 +91,7 @@ abstract class ChatsPageLayout extends ListPageLayout
 
         $chats = new Collection($page->items());
         $inboxIds = $chats->pluck('id')->all();
+
         $this->agents = $this->agentMarks->marksOf($chats);
         $this->favorites = ChatPreferences::ofChats($actor, $inboxIds)->pluck('is_favorite', 'inbox_id')->all();
 

@@ -11,8 +11,8 @@ use App\Http\TerminalMenus\Menu;
 use Override;
 
 /**
- * Says where the domain points when that is not this server, with the record to make, and asks to check again or to go
- * on anyway, as for a server behind a proxy.
+ * Says where the domain points when that is not this server, with the record to make, and offers to check again or to
+ * go on anyway, as for a server behind a proxy.
  */
 #[TerminalKey('install-domain-check')]
 #[Pregenerated('installer/menus/install-domain-check.json')]

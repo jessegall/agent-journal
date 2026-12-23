@@ -11,7 +11,7 @@ use Domain\Projects\Support\ProjectDockerRunner;
 use Illuminate\Http\Client\ConnectionException;
 
 /**
- * Asks how the Docker of a project's folder stands now.
+ * Reads the state of a project's containers from the server's Docker itself, for the dialog of that project.
  */
 final readonly class DockerStateReader
 {

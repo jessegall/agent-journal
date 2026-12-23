@@ -39,12 +39,18 @@ final class CreateUploadData extends CommandData implements StagedBeforeLock
         return self::validateAndCreate(get_defined_vars());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function stage(): void
     {
         $this->stagedFile();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function dropStaged(): void
     {
@@ -59,6 +65,7 @@ final class CreateUploadData extends CommandData implements StagedBeforeLock
     public function stagedFile(): StagedFile
     {
         $staged = $this->staged->getOrCall(fn (): StagedFile => StagedFile::of($this->file));
+
         $this->staged = new Some($staged);
 
         return $staged;

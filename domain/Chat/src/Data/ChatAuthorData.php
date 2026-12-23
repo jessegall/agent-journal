@@ -22,6 +22,7 @@ final class ChatAuthorData extends JournalData
      * @param  string  $name
      * @param  string  $initials
      * @param  Option<DriverMarkData>  $mark
+     * @param  bool  $isPerson
      */
     public function __construct(
         public readonly string $name,

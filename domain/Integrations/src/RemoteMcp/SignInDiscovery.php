@@ -46,6 +46,10 @@ final class SignInDiscovery extends AuthServerDiscovery
 
         $bare = rtrim($named, '/');
 
-        return $this->fetchMetadata($named)->issuer === $bare ? $bare : $named;
+        if ($this->fetchMetadata($named)->issuer === $bare) {
+            return $bare;
+        }
+
+        return $named;
     }
 }

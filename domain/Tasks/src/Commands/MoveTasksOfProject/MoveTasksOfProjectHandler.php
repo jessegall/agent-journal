@@ -21,7 +21,7 @@ final readonly class MoveTasksOfProjectHandler extends CommandHandler
     public function __construct(private TaskProjects $projects) {}
 
     /**
-     * Moves each task, so no agent takes one of nobody unseen, and tells those that worked on one.
+     * Moves each task, so no agent takes one of nobody unseen, and notifies those that worked on one.
      *
      * @param  MoveTasksOfProjectCommand  $command
      * @param  Actor  $actor

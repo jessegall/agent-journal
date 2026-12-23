@@ -276,7 +276,6 @@ final readonly class ToolkitDrafter
                     'version' => $toolVersion,
                 ],
             ],
-            'includes' => [],
             'group' => ToolkitGroup::Custom,
         ]);
 

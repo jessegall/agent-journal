@@ -257,7 +257,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
      */
     public function removeShipped(): void
     {
-        if ($this->agents()->exists()) {
+        if ($this->hasAgents()) {
             return;
         }
 
@@ -273,6 +273,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     {
         $this->assertOffered();
         $this->assertNotShipped();
+
         $this->fillFromData($data, self::columnValueOf(...));
         $this->saveWhenValid();
         $this->raise(new ProfileUpdated($this->id, $this->number));
@@ -399,6 +400,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     public function differsFromShipped(CreateProfileData $data): bool
     {
         $shipped = clone $this;
+
         $shipped->fillFromData(UpdateProfileData::fromCreateProfileData($data));
 
         return $shipped->isDirty();
@@ -573,7 +575,11 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
      */
     private static function columnValueOf(mixed $value, string $property): mixed
     {
-        return $property === 'toolkitImageId' ? Option::fromValue($value) : null;
+        if ($property === 'toolkitImageId') {
+            return Option::fromValue($value);
+        }
+
+        return null;
     }
 
     /**

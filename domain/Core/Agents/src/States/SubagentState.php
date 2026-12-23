@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -123,10 +124,12 @@ final class SubagentState extends ActorState implements ReplyOwingState
     {
         $run = $this->runs->openRunOfActor($this->actorId)->filter($this->isInInbox(...));
         $words = trim((string) $call->closingWords());
-        $hasWords = Option::fromValue($words)->isDefined()
-            || $run->flatMap($this->wordsOfRefusedStop(...))->isDefined();
 
-        if ($this->isDone || ! $this->isTaken || $run->isEmpty() || $hasWords || $this->hasWorkingSubagent()) {
+        if ($this->isDone || ! $this->isTaken || $run->isEmpty()) {
+            return;
+        }
+
+        if ($this->hasClosingWords($words, $run) || $this->hasWorkingSubagent()) {
             return;
         }
 
@@ -171,6 +174,20 @@ final class SubagentState extends ActorState implements ReplyOwingState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the subagent closed with words, at this stop or at one the journal refused before.
+     *
+     * @param  string  $words
+     * @param  Option<DriverRun>  $run
+     * @return bool
+     */
+    private function hasClosingWords(string $words, Option $run = new None()): bool
+    {
+        return Option::fromValue($words)->isDefined()
+            || $run->flatMap($this->wordsOfRefusedStop(...))->isDefined();
+    }
+
     /**
      * What the subagent wrote at a stop the journal refused before, in the run.
      *

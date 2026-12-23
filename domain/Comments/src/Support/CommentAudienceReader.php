@@ -19,7 +19,8 @@ use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 
 /**
- * Finds the agents that are told of the comments on a record.
+ * Finds the agents a comment on a record is for: those that work on the record, and those in a chat with a user it is
+ * linked to.
  */
 final readonly class CommentAudienceReader
 {

@@ -48,6 +48,13 @@ final class TreeFile
      */
     private Option $committedCode;
 
+    /**
+     * The code of the last commit, which a dropped change goes back to; none before the first commit.
+     *
+     * @var Option<string>
+     */
+    private Option $codeOfLastCommit;
+
     private bool $isChanged = false;
 
     private bool $isTextRewritten = false;
@@ -70,6 +77,7 @@ final class TreeFile
     ) {
         $this->readPath = $path;
         $this->committedCode = new None();
+        $this->codeOfLastCommit = new None();
     }
 
     /**
@@ -375,10 +383,12 @@ final class TreeFile
     }
 
     /**
-     * Forgets a change the step could not print as valid code: the file keeps the code it had before the step.
+     * Forgets what the step changed, a rewritten text too: the file keeps the code it had before the step.
      */
     public function dropChange(): void
     {
+        $this->committedCode = $this->codeOfLastCommit;
+        $this->isTextRewritten = $this->isTextRewritten && $this->codeOfLastCommit->isDefined();
         $this->isChanged = false;
     }
 
@@ -440,6 +450,7 @@ final class TreeFile
     public function commit(string $code): void
     {
         $this->committedCode = new Some($code);
+        $this->codeOfLastCommit = $this->committedCode;
         $this->isChanged = false;
     }
 

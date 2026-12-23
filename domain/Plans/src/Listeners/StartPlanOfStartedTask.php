@@ -19,6 +19,9 @@ final readonly class StartPlanOfStartedTask
 {
     public function __construct(private CommandBus $commands) {}
 
+    /**
+     * Starts the approved plans that hold the task, once it is started.
+     */
     public function handle(TaskUpdated $event): void
     {
         if ($event->status->isNot(TaskStatus::Started)) {

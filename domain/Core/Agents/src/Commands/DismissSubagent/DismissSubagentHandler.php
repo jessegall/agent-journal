@@ -25,6 +25,7 @@ final readonly class DismissSubagentHandler extends CommandHandler
     public function handle(DismissSubagentCommand $command, Agent $agent): Agent
     {
         $progress = $this->subagents->progressOf(new Collection([$agent]));
+
         $agent->dismiss(Option::fromArraysValue($progress, $command->agentId));
 
         return $agent;

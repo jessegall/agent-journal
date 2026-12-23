@@ -12,8 +12,8 @@ use App\Engine\Actors\Exceptions\UserRefused;
 use App\Engine\Bus\Concerns\RaisesEvents;
 use App\Engine\Bus\Contracts\EventRaiser;
 use App\Engine\Options\Option;
-use App\Events\UserCreated;
 use App\Events\ActorLeft;
+use App\Events\UserCreated;
 use App\Events\UserTwoStepConfirmed;
 use App\Events\UserUpdated;
 use Carbon\CarbonImmutable;
@@ -98,8 +98,8 @@ final class User extends Auth\User implements Actor, EventRaiser
         $user->last_name = $data->lastName;
         $user->email = $data->email;
         $user->password = $data->password;
-        $user->name = trim("{$data->firstName} {$data->lastName}");
         $user->is_owner = true;
+        $user->name = trim("{$data->firstName} {$data->lastName}");
         $user->joined_at = CarbonImmutable::now();
 
         $user->save();
@@ -124,11 +124,11 @@ final class User extends Auth\User implements Actor, EventRaiser
 
         $user->first_name = $firstName;
         $user->last_name = $lastName;
-        $user->name = trim("{$firstName} {$lastName}");
         $user->email = $email;
+        $user->is_owner = false;
+        $user->name = trim("{$firstName} {$lastName}");
         // Nobody knows it, so the user signs in only after choosing their own.
         $user->password = Str::random(64);
-        $user->is_owner = false;
 
         $user->save();
 
@@ -239,6 +239,14 @@ final class User extends Auth\User implements Actor, EventRaiser
         return Option::fromValue($this->joined_at)->isDefined();
     }
 
+    /**
+     * Whether the actor is a user and an owner of the journal.
+     */
+    public static function ownsJournal(string $actorId): bool
+    {
+        return self::query()->whereKey($actorId)->where('is_owner', true)->exists();
+    }
+
     // ----------[ Asserts ]----------
 
     /**
@@ -251,14 +259,6 @@ final class User extends Auth\User implements Actor, EventRaiser
         if (self::query()->exists()) {
             throw SetupClosed::firstUserExists();
         }
-    }
-
-    /**
-     * Whether the actor is a user who owns the journal.
-     */
-    public static function ownsJournal(string $actorId): bool
-    {
-        return self::query()->whereKey($actorId)->where('is_owner', true)->exists();
     }
 
     /**

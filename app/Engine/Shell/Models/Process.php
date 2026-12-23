@@ -75,6 +75,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> inRunsFor(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -158,6 +159,7 @@ final class Process extends RootModel
         $process = new self();
 
         $process->fillFromData($data);
+
         $process->started_at = now();
 
         $process->saveIn($actor, $run);
@@ -173,6 +175,7 @@ final class Process extends RootModel
      * @param  ProcessReadiness  $readiness
      * @param  Option<string>  $nativeSubagentKey  the native child that started it; none for the agent itself
      * @param  CreateBackgroundProcessData  $data
+     * @return self
      */
     public static function createInBackground(
         Actor $actor,
@@ -208,6 +211,7 @@ final class Process extends RootModel
     public function reserve(): void
     {
         $this->status = ProcessStatus::Running;
+
         $this->save();
     }
 
@@ -217,6 +221,7 @@ final class Process extends RootModel
     public function recordStart(): void
     {
         $this->started_at = now();
+
         $this->save();
 
         $this->raise(new ProcessStarted($this->id, $this->actor_id));
@@ -239,7 +244,7 @@ final class Process extends RootModel
      */
     public function moveToBackground(): void
     {
-        if ($this->name->isDefined() || $this->status !== ProcessStatus::Running) {
+        if ($this->name->isDefined() || $this->status->isNot(ProcessStatus::Running)) {
             return;
         }
 
@@ -742,8 +747,7 @@ final class Process extends RootModel
             ->where('driver_call_id', $driverCallId)
             ->select('id');
 
-        $query->whereNotNull('name')->where('run_id', $runId)->where('status', ProcessStatus::Running)
-            ->whereIn('tool_call_id', $requests);
+        $query->runningInBackground()->where('run_id', $runId)->whereIn('tool_call_id', $requests);
     }
 
     /**
@@ -771,8 +775,8 @@ final class Process extends RootModel
     }
 
     /**
-     * Limits the processes to the background processes the actor started that began before the moment and are not among
-     * the ones still alive on its computer. A command its driver moved there is never among them.
+     * Limits the processes to the actor's running background processes that began before the moment and are not among
+     * the ones still alive on its machine. A command its driver moved there is never among them.
      *
      * @param  Builder<self>  $query
      * @param  string  $actorId
@@ -831,7 +835,19 @@ final class Process extends RootModel
     #[Scope]
     protected function inBackgroundOf(Builder $query, string $subject): void
     {
-        $query->whereNotNull('name')->whereExists(
+        $query->whereNotNull('name')->inRunsFor($subject);
+    }
+
+    /**
+     * Limits the processes to those of the runs for the subject.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     */
+    #[Scope]
+    protected function inRunsFor(Builder $query, string $subject): void
+    {
+        $query->whereExists(
             static fn (Query\Builder $runs) => $runs->from('driver_runs')
                 ->whereColumn('driver_runs.id', 'processes.run_id')
                 ->where('driver_runs.subject', $subject),

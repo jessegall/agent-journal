@@ -419,6 +419,7 @@ final class EngineServiceProvider extends ServiceProvider
         $this->app->when(DomainRegistry::class)->needs('$coreFolder')->give(base_path('domain/Core'));
 
         $this->app->bind(HookLog::class, Sessions\DriverRunStore::class);
+
         $this->app->scoped(PreparedStartRegistry::class);
         $this->app->scoped(Settings\StoredSettingValues::class);
         $this->app->scoped(Settings\SettingDeclarationRegistry::class);

@@ -354,7 +354,8 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Makes the agents of the chat ask the owner again before anything that does more than read; only the owner may.
+     * Makes the agents of the chat request the owner's approval again before anything that does more than read; only
+     * the owner may.
      */
     public function stopAllowingAllIn(string $inboxId, Actor $actor): void
     {
@@ -365,16 +366,6 @@ final class IntegrationAccount extends RootModel implements
         $this->save();
 
         $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
-    }
-
-    /**
-     * Whether the agents of one of the chats may do everything with the account without asking.
-     *
-     * @param  list<string>  $inboxIds
-     */
-    public function allowsAllIn(array $inboxIds): bool
-    {
-        return array_intersect($this->allowed_chats, $inboxIds) !== [];
     }
 
     /**
@@ -490,6 +481,15 @@ final class IntegrationAccount extends RootModel implements
         return $deleted;
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
+    {
+        $query->visibleTo($viewer);
+    }
+
     // ----------[ Relations ]----------
 
     /**
@@ -546,6 +546,17 @@ final class IntegrationAccount extends RootModel implements
     // ----------[ Predicates ]----------
 
     /**
+     * Whether the agents of one of the chats may do everything with the account without asking.
+     *
+     * @param  list<string>  $inboxIds
+     * @return bool
+     */
+    public function allowsAllIn(array $inboxIds): bool
+    {
+        return array_intersect($this->allowed_chats, $inboxIds) !== [];
+    }
+
+    /**
      * Whether the actor manages the account, and so may change and remove it.
      */
     public function isOwnedBy(Actor $actor): bool
@@ -587,15 +598,6 @@ final class IntegrationAccount extends RootModel implements
     public function searchHit(): SearchHit
     {
         return SearchHit::of($this, 'integrations.show', $this->title());
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public static function limitToViewer(ModelQuery $query, Actor $viewer): void
-    {
-        $query->visibleTo($viewer);
     }
 
     /**
@@ -693,7 +695,7 @@ final class IntegrationAccount extends RootModel implements
     public function offer(ActionReference $reference, bool $needsApproval): Option
     {
         return $this->describedDefinition()->find($reference->key, $reference->version)->map(
-            fn (IntegrationActionData $action): OfferedAction => $this->offerOf($action, $needsApproval),
+            $this->offerOf(?, $needsApproval),
         );
     }
 
@@ -712,7 +714,8 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
-     * Every action of the described service with nothing to ask: the owner allowed all of it in a chat of the agent.
+     * Every action of the described service without a request for approval: the owner allowed all of it in a chat of
+     * the agent.
      *
      * @return list<OfferedAction>
      */

@@ -83,8 +83,8 @@ final readonly class ObserveNativeSubagentHandler extends CommandHandler
     }
 
     /**
-     * What the child is there for, the model it was asked to run on when its driver has that, and else the model, with the driver and
-     * effort of its host, whose driver started it.
+     * What the child is there for, the model that was requested for it when its driver has that, and else the model,
+     * with the driver and effort of its host, whose driver started it.
      */
     private function settingsOf(Agent $host, NativeSubagentData $report): CreateAgentData
     {
