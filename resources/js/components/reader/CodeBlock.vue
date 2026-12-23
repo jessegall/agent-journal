@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { useTemplateRef } from "vue";
+import { computed, useTemplateRef } from "vue";
+import CopyButton from "@components/button/CopyButton.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import Select from "@components/form/Select.vue";
 import type { CodeBlockData } from "@/generated/types/core";
@@ -8,8 +9,8 @@ import { COLOR_SCHEME_CHOICES, useCodeColoring, useCodeScheme } from "@shared/us
 import { useMenuTarget } from "@shared/useContextMenu";
 
 /**
- * One code block of a text, coloured by the language it names, with the colour scheme and the dots of the menu that
- * copies it on hover; its code stays selectable.
+ * One code block of a text, coloured by the language it names, under a bar with that language, the colour scheme and
+ * Copy; the dots stand there once its menu holds more than Copy.
  */
 
 // ----------[ Setup ]----------
@@ -34,30 +35,45 @@ const blockTarget = useMenuTarget(() => ({
     subject: props.block.key,
     menu: props.block.menu,
 }));
+
+// ----------[ Computed ]----------
+
+const hasMoreActions = computed(() => props.block.menu.groups.flatMap((group) => group.items).length > 1);
 </script>
 
 <template>
-    <div ref="element" class="group/code relative my-2" :data-context-menu="blockTarget.mark" data-code-block>
+    <div
+        ref="element"
+        class="my-2 rounded-md bg-(--scheme-code-bg,var(--color-bg-2)) text-(--scheme-code-text,inherit)"
+        :data-context-menu="blockTarget.mark"
+        data-code-block
+    >
+        <div class="flex h-8 items-center gap-1 border-b border-current/10 pr-1 pl-3" data-code-bar>
+            <span class="min-w-0 truncate font-mono text-[11px] uppercase opacity-60" v-text="block.language" />
+            <span class="ml-auto inline-flex flex-none items-center gap-1">
+                <Select
+                    v-if="block.language"
+                    v-model="schemeKey"
+                    class="w-36"
+                    :options="COLOR_SCHEME_CHOICES"
+                    :aria-label="translate('core.frontend.text.code_text.code_colors')"
+                    narrow
+                    size="small"
+                />
+                <CopyButton :text="block.code" />
+                <ItemMenuButton
+                    v-if="hasMoreActions"
+                    :mark="blockTarget.mark"
+                    :subject="block.language || block.key"
+                    :menu="block.menu"
+                />
+            </span>
+        </div>
         <pre
-            class="overflow-x-auto rounded-md bg-(--scheme-code-bg,var(--color-bg-2)) px-3 py-2 font-mono text-[12px] leading-[1.6] text-(--scheme-code-text,inherit)"
-        ><code :class="block.language ? `language-${block.language}` : undefined" v-text="block.code" /></pre>
-        <span
-            class="absolute top-1 right-1 hidden items-center gap-1 group-focus-within/code:inline-flex group-hover/code:inline-flex pointer-coarse:inline-flex"
-        >
-            <Select
-                v-if="block.language"
-                v-model="schemeKey"
-                class="w-36"
-                :options="COLOR_SCHEME_CHOICES"
-                :aria-label="translate('core.frontend.text.code_text.code_colors')"
-                narrow
-                size="small"
-            />
-            <ItemMenuButton
-                :mark="blockTarget.mark"
-                :subject="block.menu.groups[0]?.items[0]?.label ?? block.key"
-                :menu="block.menu"
-            />
-        </span>
+            class="overflow-x-auto border-0 bg-transparent px-3 py-2 font-mono text-[12px] leading-[1.6] text-inherit"
+        ><code
+            :class="block.language ? `language-${block.language}` : undefined"
+            v-text="block.code"
+        /></pre>
     </div>
 </template>

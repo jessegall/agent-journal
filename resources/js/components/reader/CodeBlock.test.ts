@@ -48,8 +48,26 @@ const BLOCK: CodeBlockData = {
 };
 
 describe("CodeBlock", () => {
-    it("draws its code as it stands, marks itself and opens its ready menu from its dots without a read", async () => {
+    it("copies its code from the bar, without dots while its menu holds only Copy", async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText } });
         const view = mount(menuHosted(CodeBlock), { attachTo: document.body, props: { block: BLOCK } });
+
+        await view.get("[data-code-bar] [data-copy-button]").trigger("click");
+
+        expect(writeText).toHaveBeenCalledWith(CODE);
+        expect(view.find("[data-item-menu]").exists()).toBe(false);
+        view.unmount();
+        vi.unstubAllGlobals();
+    });
+
+    it("draws its code as it stands, marks itself and opens its ready menu from its dots without a read", async () => {
+        const [clipboard] = BLOCK.menu.groups;
+        const menu = { ...BLOCK.menu, groups: [clipboard, { ...clipboard, key: "more" }] };
+        const view = mount(menuHosted(CodeBlock), {
+            attachTo: document.body,
+            props: { block: { ...BLOCK, menu } },
+        });
 
         expect(view.get("code").element.textContent).toBe(CODE);
         expect(view.get("[data-code-block]").attributes("data-context-menu")).toMatch(/^instance\//);
