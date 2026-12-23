@@ -120,13 +120,16 @@ final readonly class SubagentActivityReader
     {
         $newest = $calls[0];
         $request = $newest->request;
+        $names = [];
 
         if (self::isFileCall($newest)) {
             $names = self::fileNamesOf($calls);
-            $words = self::wordsOfFiles($newest, $names);
-        } else {
-            $names = [];
+        }
+
+        if ($names === []) {
             $words = $this->wordsOfOne($newest);
+        } else {
+            $words = self::wordsOfFiles($newest, $names);
         }
 
         $shortWords = Str::limit($words, self::WORDS_LIMIT, '…');
