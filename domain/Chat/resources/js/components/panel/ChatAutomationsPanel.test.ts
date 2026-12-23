@@ -1,0 +1,165 @@
+// @vitest-environment happy-dom
+import { mount } from "@vue/test-utils";
+import { reactive } from "vue";
+import { beforeEach, expect, it, vi } from "vitest";
+import type { ChatAutomationData, ChatAutomationsData, ChatPanelData } from "@generated/types/chat";
+
+const choose = vi.fn();
+const post = vi.fn();
+let sentValues: () => unknown = () => null;
+let refusal: Record<string, string> = {};
+
+vi.mock("@inertiajs/vue3", async (original) => ({
+    ...(await original<typeof import("@inertiajs/vue3")>()),
+    useForm: (values: Record<string, unknown>) => {
+        const form = reactive({
+            ...values,
+            errors: {} as Record<string, string>,
+            processing: false,
+            transform(change: (values: Record<string, unknown>) => unknown) {
+                sentValues = () => change(form);
+
+                return form;
+            },
+            post(href: string, options: { onSuccess: () => void }) {
+                post(href, sentValues());
+                form.errors = refusal;
+
+                if (Object.keys(refusal).length === 0) options.onSuccess();
+            },
+        });
+
+        return form;
+    },
+}));
+
+vi.mock("@shared/usePageActions", () => ({ useHostedActions: () => ({ choose, linkOf: () => undefined }) }));
+
+const { default: ChatAutomationsPanel } = await import("./ChatAutomationsPanel.vue");
+const { openAutomationId } = await import("../../openAutomation");
+
+const PANEL = {
+    key: "automations",
+    emptyNotice: { icon: "bolt", title: "No automations", text: "Let the journal send a message." },
+    endedNotice: null,
+} as unknown as ChatPanelData;
+
+const SWITCH = { label: "Turn off", disabledReason: null };
+
+function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationData {
+    return {
+        id: "a1",
+        title: "Release watch",
+        status: "On",
+        isOn: true,
+        needsSomeone: false,
+        nextAt: "2027-02-01T09:30:00+00:00",
+        localTime: "2027-02-01T10:30",
+        timezone: "Europe/Amsterdam",
+        actionKey: "chat.send_message",
+        actionLabel: "Send a message",
+        text: "What is missing?",
+        version: 3,
+        runs: [],
+        updateHref: "/actions/UpdateAutomationCommand/a1",
+        switch: SWITCH as never,
+        delete: { label: "Delete", isDangerous: true, icon: null, disabledReason: null } as never,
+        ...values,
+    };
+}
+
+function draw(items: ChatAutomationData[], canChange = true) {
+    const automations: ChatAutomationsData = {
+        items,
+        actions: [
+            { value: "chat.send_message", label: "Send a message", needsText: true },
+            { value: "notifications.create", label: "Notify me", needsText: false },
+        ],
+        canChange,
+        place: "inbox:c1",
+        createHref: "/actions/CreateAutomationCommand",
+    };
+
+    return mount(ChatAutomationsPanel, { props: { panel: PANEL, automations } });
+}
+
+beforeEach(() => {
+    choose.mockClear();
+    post.mockClear();
+    refusal = {};
+    openAutomationId.value = null;
+});
+
+it("makes a new automation from the time, the action and the name", async () => {
+    const shown = draw([]);
+
+    expect(shown.text()).toContain("No automations");
+    await shown.get("[data-automation-new]").trigger("click");
+    await shown.get("input[data-automation-time]").setValue("2027-02-01T10:30");
+    await shown.get('[data-automation-action="notifications.create"]').trigger("click");
+    expect(shown.get("[data-automation-save]").attributes("disabled")).toBeDefined();
+    await shown.get("[data-automation-name] input").setValue("Release watch");
+    await shown.get("form").trigger("submit");
+
+    expect(post).toHaveBeenCalledWith(
+        "/actions/CreateAutomationCommand",
+        expect.objectContaining({
+            title: "Release watch",
+            place: "inbox:c1",
+            trigger: expect.objectContaining({ localTime: "2027-02-01T10:30" }),
+            action: { key: "notifications.create", input: { text: "" } },
+        }),
+    );
+    expect(shown.find("form").exists()).toBe(false);
+});
+
+it("opens a row in place and changes it in the same form, from the version it was opened on", async () => {
+    const failed = { id: "r1", at: "2027-01-01T09:30:00+00:00", outcome: "Failed", hasFailed: true, reason: "No access" };
+    const shown = draw([automationOf({ runs: [failed] })]);
+
+    expect(shown.find("[data-automation-details]").exists()).toBe(false);
+    await shown.get("[aria-expanded]").trigger("click");
+    expect(shown.get("[data-automation-run]").text()).toContain("Failed: No access");
+
+    await shown.get("[data-automation-edit]").trigger("click");
+    await shown.setProps({ automations: { ...shown.props("automations"), items: [automationOf({ version: 4 })] } });
+    await shown.get("[data-automation-name] input").setValue("Morning check");
+    await shown.get("form").trigger("submit");
+
+    expect(post).toHaveBeenCalledWith(
+        "/actions/UpdateAutomationCommand/a1",
+        expect.objectContaining({ title: "Morning check", version: 3, action: expect.objectContaining({ input: { text: "What is missing?" } }) }),
+    );
+});
+
+it("keeps what was typed when the automation changed meanwhile", async () => {
+    refusal = { form: "Release watch changed since you opened it." };
+    const shown = draw([automationOf()]);
+
+    await shown.get("[aria-expanded]").trigger("click");
+    await shown.get("[data-automation-edit]").trigger("click");
+    await shown.get("[data-automation-name] input").setValue("Morning check");
+    await shown.get("form").trigger("submit");
+
+    expect(shown.get("[role=alert]").text()).toContain("changed since you opened it");
+    expect(shown.get<HTMLInputElement>("[data-automation-name] input").element.value).toBe("Morning check");
+});
+
+it("switches one off at once, and asks for another time when its time is over", async () => {
+    const shown = draw([automationOf(), automationOf({ id: "a2", isOn: false, nextAt: null, status: "Done", switch: null })]);
+    const switches = shown.findAll("[data-automation-switch]");
+
+    await switches[0].trigger("click");
+    expect(choose).toHaveBeenCalledWith(SWITCH);
+
+    await switches[1].trigger("click");
+    expect(choose).toHaveBeenCalledTimes(1);
+    expect(shown.find("form").exists()).toBe(true);
+});
+
+it("shows who may only read the chat no way to change anything", () => {
+    const shown = draw([automationOf()], false);
+
+    expect(shown.find("[data-automation-switch]").exists()).toBe(false);
+    expect(shown.find("[data-automation-new]").exists()).toBe(false);
+});

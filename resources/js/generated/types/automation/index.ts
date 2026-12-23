@@ -1,6 +1,12 @@
 export type ActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
+readonly recipientId: string,
+};
+export type ActionDescriptionData = {
+readonly label: string,
+readonly doneLabel: string,
+readonly needsText: boolean,
 };
 export type AutomationResource = {
 readonly id: string,
@@ -34,18 +40,22 @@ readonly scheduledUntil: string | null,
 };
 export type AutomationStatus = 'on' | 'off' | 'needs_you' | 'done';
 export type CatchUp = 'only-last' | 'every-one';
+export type ChosenActionData = {
+readonly key: string,
+readonly input: Record<string, string>,
+};
 export type CreateAutomationData = {
 readonly title: string,
 readonly place: string,
 readonly trigger: TimeTriggerData,
-readonly action: ActionData,
+readonly action: ChosenActionData,
 };
 export type Execution = {
 readonly runId: string,
 readonly title: string,
 readonly makerId: string,
 readonly place: undefined,
-readonly input: Record<string, string>,
+readonly action: ActionData,
 };
 export type FailureData = {
 readonly reason: string,
@@ -91,6 +101,6 @@ readonly repeat: RepeatData,
 export type UpdateAutomationData = {
 readonly title: string,
 readonly trigger: TimeTriggerData,
-readonly action: ActionData,
+readonly action: ChosenActionData,
 readonly version: number,
 };

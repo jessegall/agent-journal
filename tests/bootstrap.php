@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Tests\Support\LeftPrograms\LeftPrograms;
 use Tests\Support\Storage\TestStorage;
 
 /*
@@ -17,3 +18,6 @@ require __DIR__.'/../vendor/autoload.php';
 
 // A run removes the kept trees, scan caches and leftover files no run touched for a while, at most every six hours.
 TestStorage::pruneWhenDue(dirname(__DIR__));
+
+// What a test starts carries a mark of this run, so what is left of it can be ended.
+LeftPrograms::mark();

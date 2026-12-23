@@ -65,6 +65,19 @@ return [
     'agent_message.names_between' => ' and ',
     'agent_message.working' => ':name is working',
 
+    // ----------[ Automations ]----------
+
+    'automations.action_gone' => 'Not available now',
+    'automations.delete_question' => 'Delete :title? Its runs go too.',
+    'automations.deleted' => 'Automation deleted',
+    'automations.empty_notice.text' => 'Let the journal send a message or notify you at a time.',
+    'automations.empty_notice.title' => 'No automations',
+    'automations.label' => 'Automations',
+    'automations.send_message.done' => 'Sent',
+    'automations.send_message.label' => 'Send a message',
+    'automations.turn_off' => 'Turn off',
+    'automations.turn_on' => 'Turn on',
+
     // ----------[ Users ]----------
 
     'users.close_label' => 'Close',
@@ -76,6 +89,25 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.automations.cancel' => 'Cancel',
+    'frontend.automations.create' => 'Create',
+    'frontend.automations.delete' => 'Delete',
+    'frontend.automations.do' => 'Do',
+    'frontend.automations.edit' => 'Edit',
+    'frontend.automations.edit_title' => 'Edit automation',
+    'frontend.automations.find_zone' => 'Find a time zone',
+    'frontend.automations.name' => 'Name',
+    'frontend.automations.name_placeholder' => 'Release watch',
+    'frontend.automations.new' => 'New',
+    'frontend.automations.new_title' => 'New automation',
+    'frontend.automations.no_runs' => 'Has not run yet',
+    'frontend.automations.note' => 'Text (optional)',
+    'frontend.automations.runs' => 'Runs',
+    'frontend.automations.save' => 'Save',
+    'frontend.automations.text' => 'Message',
+    'frontend.automations.turn_on_again' => 'Choose a new time',
+    'frontend.automations.when' => 'When',
+    'frontend.automations.zone' => 'Time zone',
     'frontend.conversation.answer.picture' => 'Picture',
     'frontend.conversation.answer.to' => 'To :name',
     'frontend.conversation.answer.to_you' => 'To you',

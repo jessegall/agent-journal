@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
+use Domain\Automation\Contracts\AutomationRunContract;
 use Domain\Automation\Enums\RunStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -18,7 +19,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class AutomationRunResource extends JournalResource
+final class AutomationRunResource extends JournalResource implements AutomationRunContract
 {
     /**
      * @param  string  $id

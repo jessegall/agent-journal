@@ -30,6 +30,16 @@ final class AutomationRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for the work of someone who may no longer write where the automation stands.
+     */
+    public static function makerMayNotWrite(string $maker): self
+    {
+        $message = __('automation.refused.maker_may_not_write', ['maker' => $maker]);
+
+        return new self('automation.maker_may_not_write', $message);
+    }
+
+    /**
      * The refusal for a time that is over.
      */
     public static function timePassed(): self

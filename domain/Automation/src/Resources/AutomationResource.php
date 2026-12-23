@@ -7,6 +7,7 @@ namespace Domain\Automation\Resources;
 use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
@@ -19,7 +20,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class AutomationResource extends JournalResource
+final class AutomationResource extends JournalResource implements AutomationContract
 {
     /**
      * @param  string  $id

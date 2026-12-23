@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Bus\Attributes\RemovesRecord;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
@@ -129,14 +130,21 @@ final readonly class RunReaderActionController
     }
 
     /**
-     * Whether the command deletes the record it targets, such as a project, and not a part of it, such as one of its copies.
+     * Whether the command deletes the record it targets, such as a project, and not a part of it, such as one of its
+     * copies, or takes it away while its row stays.
      *
      * @param  class-string<Command>  $command
      * @return bool
      */
     private static function deletesItsTarget(string $command): bool
     {
-        foreach (Reflector::of($command)->properties() as $property) {
+        $reflector = Reflector::of($command);
+
+        if ($reflector->inheritedAttributes(RemovesRecord::class) !== []) {
+            return true;
+        }
+
+        foreach ($reflector->properties() as $property) {
             foreach ($property->findAttribute(Target::class) as $target) {
                 return class_basename($command) === self::DELETE.class_basename($target->class).'Command';
             }

@@ -79,14 +79,20 @@ final class DockerServiceTest extends EngineTestCase
 
     public function test_a_build_that_fails_inside_a_successful_response_fails(): void
     {
-        Http::fake(['docker/build*' => Http::response($this->recording('build-failed-inside.jsonl'))]);
+        Http::fake([
+            'docker/build*' => Http::response($this->recording('build-failed-inside.jsonl')),
+            'docker/images/*' => Http::response($this->recording('image-missing.json'), 404),
+        ]);
 
         $this->assertThrows(fn () => $this->docker()->buildImage($this->image()), ImageBuildFailed::class);
     }
 
     public function test_a_build_whose_response_stops_inside_a_line_fails(): void
     {
-        Http::fake(['docker/build*' => Http::response($this->recording('build-cut.jsonl'))]);
+        Http::fake([
+            'docker/build*' => Http::response($this->recording('build-cut.jsonl')),
+            'docker/images/*' => Http::response($this->recording('image-missing.json'), 404),
+        ]);
 
         $this->assertThrows(fn () => $this->docker()->buildImage($this->image()), ImageBuildFailed::class);
     }
@@ -99,6 +105,28 @@ final class DockerServiceTest extends EngineTestCase
         ]);
 
         $this->assertThrows(fn () => $this->docker()->buildImage($this->image()), ImageBuildFailed::class);
+    }
+
+    public function test_a_new_build_removes_the_one_it_took_the_name_of(): void
+    {
+        $older = $this->inspectionNamed('sha256:older', []);
+
+        $this->fakeBuildReplacing($older);
+
+        $this->docker()->buildImage($this->image());
+
+        Http::assertSent(static fn (Request $request): bool => self::isRemovalOf($request, 'sha256:older'));
+    }
+
+    public function test_a_replaced_build_that_has_another_name_stays(): void
+    {
+        $older = $this->inspectionNamed('sha256:older', ['alpine:3.20']);
+
+        $this->fakeBuildReplacing($older);
+
+        $this->docker()->buildImage($this->image());
+
+        Http::assertNotSent(static fn (Request $request): bool => $request->method() === 'DELETE');
     }
 
     public function test_a_wait_gives_the_exit_code_docker_reported(): void
@@ -121,6 +149,47 @@ final class DockerServiceTest extends EngineTestCase
     private function docker(): DockerService
     {
         return $this->app->make(DockerService::class);
+    }
+
+    /**
+     * Answers a build whose name the older image had, whose removal Docker refuses because it is still in use.
+     *
+     * @param  array<string, mixed>  $older
+     */
+    private function fakeBuildReplacing(array $older): void
+    {
+        $found = Http::response($this->recording('image-found.json'));
+
+        Http::fake([
+            'docker/build*' => Http::response($this->recording('build-succeeded.jsonl')),
+            'docker/images/sha256%3Aolder/json' => Http::response($older),
+            'docker/images/sha256%3Aolder' => Http::response(['message' => 'conflict'], 409),
+            'docker/images/*' => Http::sequence([$older])->whenEmpty($found),
+        ]);
+    }
+
+    /**
+     * What Docker reports of an image of the id under the names.
+     *
+     * @param  string  $id
+     * @param  list<string>  $names
+     * @return array<string, mixed>
+     */
+    private function inspectionNamed(string $id, array $names): array
+    {
+        return [
+            ...json_decode($this->recording('image-found.json'), true, flags: JSON_THROW_ON_ERROR),
+            'Id' => $id,
+            'RepoTags' => $names,
+        ];
+    }
+
+    /**
+     * Whether the request removes the image of the id.
+     */
+    private static function isRemovalOf(Request $request, string $id): bool
+    {
+        return $request->method() === 'DELETE' && str_ends_with($request->url(), rawurlencode($id));
     }
 
     /**

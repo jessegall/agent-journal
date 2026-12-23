@@ -76,6 +76,15 @@ final readonly class LoggingDockerService implements Contracts\DockerService
      * {@inheritDoc}
      */
     #[Override]
+    public function imagesOf(string $repository): array
+    {
+        return $this->logged('list images', $repository, fn (): array => $this->docker->imagesOf($repository));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function imageMachine(): ImageMachine
     {
         return $this->docker->imageMachine();

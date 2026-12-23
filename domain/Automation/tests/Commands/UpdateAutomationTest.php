@@ -79,6 +79,19 @@ final class UpdateAutomationTest extends EngineTestCase
         $this->assertTrue($changed->nextAt->isEmpty());
     }
 
+    public function test_the_action_stays_for_who_chose_it_whoever_changes_the_automation(): void
+    {
+        $maker = $this->actor();
+        $automation = $this->automationAt('2027-02-01T10:30');
+
+        $this->actor();
+
+        $changed = $this->change($automation->id, 'Weekly check', '2027-02-02T08:00', 1);
+
+        $this->assertSame($maker->actorId(), $changed->action->recipientId);
+        $this->assertSame($maker->actorId(), $changed->actorId);
+    }
+
     public function test_another_name_leaves_the_times_it_waits_for_as_they_are(): void
     {
         $this->actor();

@@ -1,0 +1,168 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Cards;
+
+use App\Engine\Records\RecordReference;
+use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Models\Automation;
+use Domain\Chat\Automation\SendMessage;
+use Domain\Chat\Http\Cards\AutomationsCard;
+use Domain\Chat\Tests\Support\AutomatesChats;
+use Domain\Chat\Tests\Support\OpensCards;
+use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
+use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
+
+#[PageTest(AutomationsCard::class)]
+final class AutomationsCardTest extends EngineTestCase
+{
+    use AutomatesChats;
+    use OpensCards;
+    use SeedsInbox;
+
+    public function test_the_form_of_the_card_makes_changes_switches_and_deletes_an_automation(): void
+    {
+        $this->withExceptionHandling();
+
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+        $empty = $this->automationsIn($chat->id);
+
+        $this->assertSame([], $empty['items']);
+        $this->assertTrue($empty['canChange']);
+        $this->assertContains(SendMessage::KEY, array_column($empty['actions'], 'value'));
+
+        $sent = [
+            'title' => 'Release watch',
+            'place' => $empty['place'],
+            'trigger' => [
+                'localTime' => now('Europe/Amsterdam')->addDay()->format('Y-m-d\TH:i'),
+                'timezone' => 'Europe/Amsterdam',
+            ],
+            'action' => [
+                'key' => SendMessage::KEY,
+                'input' => ['text' => 'What is missing?'],
+            ],
+        ];
+
+        $this->fromChat($chat->id)->post($empty['createHref'], $sent)->assertSessionHasNoErrors();
+
+        $made = $this->automationsIn($chat->id)['items'][0];
+
+        $this->assertSame('Release watch', $made['title']);
+        $this->assertSame('What is missing?', $made['text']);
+        $this->assertSame($sent['trigger']['localTime'], $made['localTime']);
+        $this->assertTrue($made['isOn']);
+        $this->assertSame(1, $this->badgeIn($chat->id, AutomationsCard::class)['count']);
+
+        $this->fromChat($chat->id)
+            ->post($made['updateHref'], [...$sent, 'title' => 'Morning check', 'version' => $made['version']])
+            ->assertSessionHasNoErrors();
+
+        $changed = $this->automationsIn($chat->id)['items'][0];
+
+        $this->assertSame('Morning check', $changed['title']);
+
+        $this->fromChat($chat->id)
+            ->post($made['updateHref'], [...$sent, 'title' => 'Too late', 'version' => $made['version']])
+            ->assertSessionHasErrors('form');
+
+        $this->fromChat($chat->id)->post($changed['switch']['href'])->assertSessionHasNoErrors();
+
+        $off = $this->automationsIn($chat->id)['items'][0];
+
+        $this->assertFalse($off['isOn']);
+        $this->assertSame('Morning check', $off['title']);
+
+        $this->fromChat($chat->id)->post($off['delete']['href'])->assertRedirect(route('chats.show', $chat->id));
+
+        $this->assertSame([], $this->automationsIn($chat->id)['items']);
+    }
+
+    public function test_an_automation_that_ran_shows_its_run_and_has_to_get_another_time_to_run_again(): void
+    {
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+        $this->saying('What is missing?', $chat->id);
+
+        $this->runWhatIsDue();
+
+        $shown = $this->automationsIn($chat->id)['items'][0];
+
+        $this->assertSame(AutomationStatus::Done->label(), $shown['status']);
+        $this->assertNull($shown['switch']);
+        $this->assertCount(1, $shown['runs']);
+        $this->assertFalse($shown['runs'][0]['hasFailed']);
+        $this->assertSame(0, $this->badgeIn($chat->id, AutomationsCard::class)['count']);
+    }
+
+    public function test_the_button_is_marked_while_one_failed_and_only_for_who_may_change_it(): void
+    {
+        $owner = $this->newActor();
+        $maker = $this->actor();
+        $chat = $this->inboxWith($owner, $maker);
+        $automation = $this->saying('Hello', $chat->id);
+
+        $this->dispatch(new ChangeInboxAccessCommand($chat->id, $maker->actorId(), InboxAccess::Read));
+        $this->runWhatIsDue();
+
+        $this->assertSame(AutomationStatus::NeedsYou, Automation::query()->findOrFail($automation->id)->status);
+
+        $forReader = $this->badgeIn($chat->id, AutomationsCard::class);
+
+        $this->assertFalse($forReader['needsViewer']);
+        $this->assertFalse($this->automationsIn($chat->id)['canChange']);
+
+        $this->dispatch(new ChangeInboxAccessCommand($chat->id, $maker->actorId(), InboxAccess::Full));
+
+        $this->assertTrue($this->badgeIn($chat->id, AutomationsCard::class)['needsViewer']);
+    }
+
+    public function test_who_may_only_read_a_chat_without_automations_has_no_button_and_cannot_make_one(): void
+    {
+        $reader = $this->actor();
+        $chat = $this->inboxWith($this->newActor(), $reader);
+
+        $this->dispatch(new ChangeInboxAccessCommand($chat->id, $reader->actorId(), InboxAccess::Read));
+
+        $this->assertTrue($this->badgeIn($chat->id, AutomationsCard::class)['isHidden']);
+
+        $address = $this->automationsIn($chat->id)['createHref'];
+
+        $this->withExceptionHandling()->fromChat($chat->id)->post($address, [
+            'title' => 'Release watch',
+            'place' => RecordReference::to(Inbox::class, $chat->id)->toText(),
+            'trigger' => [
+                'localTime' => now()->addDay()->format('Y-m-d\TH:i'),
+                'timezone' => 'UTC',
+            ],
+            'action' => [
+                'key' => SendMessage::KEY,
+                'input' => ['text' => 'Hello'],
+            ],
+        ])->assertNotFound();
+
+        $this->assertDatabaseCount('automations', 0);
+    }
+
+    /**
+     * What the open card shows.
+     *
+     * @return array<string, mixed>
+     */
+    private function automationsIn(string $chatId): array
+    {
+        return $this->cardIn($chatId, AutomationsCard::class)['automations'];
+    }
+
+    /**
+     * A request sent from the page of the chat.
+     */
+    private function fromChat(string $chatId): static
+    {
+        return $this->from(route('chats.show', $chatId));
+    }
+}

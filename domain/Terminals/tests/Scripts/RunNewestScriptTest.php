@@ -1,0 +1,111 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Terminals\Tests\Scripts;
+
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
+use Illuminate\Support\Str;
+use Override;
+use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\Attributes\ScriptTest;
+use Tests\Support\EngineTestCase;
+
+#[ScriptTest('domain/Terminals/resources/terminal/run-newest.sh')]
+final class RunNewestScriptTest extends EngineTestCase
+{
+    /**
+     * The folder with the clients of the machine.
+     */
+    private string $clients;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->clients = sys_get_temp_dir()."/journal's clients ".Str::random(8);
+
+        File::ensureDirectoryExists($this->clients);
+        File::copy(base_path('domain/Terminals/resources/terminal/run-newest.sh'), "{$this->clients}/run-newest.sh");
+
+        $this->install('old');
+
+        $this->beforeApplicationDestroyed(fn () => File::deleteDirectory($this->clients));
+    }
+
+    #[TestWith(['bash'])]
+    #[TestWith(['dash'])]
+    public function test_a_terminal_that_runs_takes_the_hook_of_a_later_client(string $shell): void
+    {
+        $command = $this->commandOf('hook.sh');
+
+        $this->assertSame("old {$this->clients}/old one two\n", $this->outputOf($shell, $command));
+
+        $this->install('new');
+
+        $this->assertSame("new {$this->clients}/new one two\n", $this->outputOf($shell, $command));
+    }
+
+    public function test_it_goes_on_with_its_own_client_when_the_newest_is_gone_or_lacks_the_script(): void
+    {
+        File::put("{$this->clients}/current", "gone\n");
+
+        $this->assertSame("old {$this->clients}/old one two\n", $this->outputOf('sh', $this->commandOf('hook.sh')));
+
+        File::delete("{$this->clients}/current");
+
+        $this->assertSame("old {$this->clients}/old one two\n", $this->outputOf('sh', $this->commandOf('hook.sh')));
+    }
+
+    public function test_a_client_that_lies_elsewhere_names_its_own_script(): void
+    {
+        File::delete("{$this->clients}/run-newest.sh");
+
+        $this->assertStringNotContainsString('run-newest.sh', $this->commandOf('hook.sh'));
+        $this->assertSame("old  one two\n", $this->outputOf('sh', $this->commandOf('hook.sh'), []));
+    }
+
+    /**
+     * Puts a client on the machine whose hook prints its name, its folder and what it was given, and makes it the newest.
+     */
+    private function install(string $name): void
+    {
+        File::ensureDirectoryExists("{$this->clients}/{$name}");
+        File::put("{$this->clients}/{$name}/hook.sh", "echo {$name} \"\${JOURNAL_BUNDLE:-}\" \"\$@\"\n");
+        File::put("{$this->clients}/current", "{$name}\n");
+    }
+
+    /**
+     * The command the settings of a driver get for the script, in a terminal of the old client.
+     */
+    private function commandOf(string $script): string
+    {
+        $library = base_path('domain/Terminals/resources/terminal/lib/newest-script.sh');
+
+        return Process::env(['JOURNAL_BUNDLE' => "{$this->clients}/old"])
+            ->run(['sh', '-c', '. "$1"; print_script_command "$2"', 'sh', $library, $script])
+            ->throw()
+            ->output();
+    }
+
+    /**
+     * Runs the command as the driver does and gives what it printed.
+     *
+     * @param  string  $shell
+     * @param  string  $command
+     * @param  array<string, string>|null  $environment
+     * @return string
+     */
+    private function outputOf(string $shell, string $command, array|null $environment = null): string
+    {
+        return Process::env($environment ?? ['JOURNAL_BUNDLE' => "{$this->clients}/old"])
+            ->run([$shell, '-c', "{$shell} {$command} one two"])
+            ->throw()
+            ->output();
+    }
+}

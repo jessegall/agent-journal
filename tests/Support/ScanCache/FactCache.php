@@ -49,17 +49,28 @@ final class FactCache
     private const string CHECKOUT_MARK = '@checkout@';
 
     /**
-     * The start of each scan's hash of facts: one Redis hash per scan, one field per file, named by the file's path
-     * from the checkout and holding the file's fingerprint with its facts.
+     * The start of each scan's hash of facts: one Redis hash per version of a scan, one field per version of a file,
+     * named by the file's fingerprint, so checkouts with another version of a file each keep their own facts.
      */
-    private const string HASH_PREFIX = 'scan-facts:by-file:';
+    private const string HASH_PREFIX = 'scan-facts:by-version:';
 
     /**
-     * What parts a field's fingerprint from its facts.
+     * How many versions of files keep their tree and facts: one checkout uses about 12,500, and the others share all
+     * but the files they changed. Keep it well above that: a run that needs more than the limit lets go of files it is
+     * about to read.
      */
-    private const string FINGERPRINT_END = "\n";
+    private const int FILE_VERSIONS = 24000;
+
+    /**
+     * How many versions of scans keep their facts: about three of each scan.
+     */
+    private const int SCAN_VERSIONS = 1500;
 
     private static Repository|null $repository = null;
+
+    private static VersionLimit|null $fileVersions = null;
+
+    private static VersionLimit|null $scanVersions = null;
 
     /**
      * The fields of each scan's hash when the cache lives in memory.
@@ -69,14 +80,19 @@ final class FactCache
     private static array $memory = [];
 
     /**
-     * The facts of each file for each scan, or null for a file whose stored facts are missing or of another
-     * fingerprint; one HMGET per scan, all sent in one pipeline.
+     * The facts of each file for each scan, or null for a file whose version has none stored; one HMGET per scan, all
+     * sent in one pipeline.
      *
      * @param  array<string, array<string, string>>  $fingerprints  by scan identity, then by the file's checkout path
      * @return array<string, array<string, list<mixed>|null>> by scan identity, then by the file's checkout path
      */
     public static function many(array $fingerprints): array
     {
+        self::useVersions(
+            array_keys($fingerprints),
+            array_values(array_unique(array_merge(...array_map(array_values(...), array_values($fingerprints))))),
+        );
+
         $fieldsByScan = self::fieldsOf($fingerprints);
         $facts = [];
 
@@ -84,8 +100,8 @@ final class FactCache
             $paths = array_keys($fingerprintsOfFiles);
             $fields = array_combine($paths, $fieldsByScan[$identity]);
 
-            foreach ($fingerprintsOfFiles as $path => $fingerprint) {
-                $facts[$identity][$path] = self::factsOf($fields[$path], $fingerprint);
+            foreach ($fields as $path => $field) {
+                $facts[$identity][$path] = self::factsOf($field);
             }
         }
 
@@ -114,9 +130,9 @@ final class FactCache
     }
 
     /**
-     * How many files the scan with this identity has facts of.
+     * How many versions of files the scan with this identity has facts of.
      */
-    public static function countFilesOf(string $identity): int
+    public static function countVersionsOf(string $identity): int
     {
         if (! self::isShared()) {
             return count(self::$memory[self::HASH_PREFIX.$identity] ?? []);
@@ -137,18 +153,16 @@ final class FactCache
         $values = [];
 
         foreach ($entries as $identity => $entriesOfFiles) {
-            foreach ($entriesOfFiles as $path => [$fingerprint, $facts]) {
-                $stored = self::storedFormOf($facts);
-
-                $values[self::HASH_PREFIX.$identity][$path] = $fingerprint.self::FINGERPRINT_END.$stored;
+            foreach ($entriesOfFiles as [$fingerprint, $facts]) {
+                $values[self::HASH_PREFIX.$identity][$fingerprint] = self::storedFormOf($facts);
             }
         }
 
         if (! self::isShared()) {
             // Field by field: a copy of the hash for each file would take longer with every file kept.
             foreach ($values as $hash => $fields) {
-                foreach ($fields as $path => $field) {
-                    self::$memory[$hash][$path] = $field;
+                foreach ($fields as $fingerprint => $field) {
+                    self::$memory[$hash][$fingerprint] = $field;
                 }
             }
 
@@ -179,7 +193,24 @@ final class FactCache
     }
 
     /**
-     * The lock the walker holds while it judges one batch of files, shared by every parallel worker.
+     * What names this checkout alone in the shared store: every container may hold its checkout in the same folder.
+     */
+    public static function checkoutKey(): string
+    {
+        return FileFingerprint::of(gethostname()."\n".self::checkoutFolder());
+    }
+
+    /**
+     * Counts a version of a file as used now, such as one whose tree is kept before any scan judged it.
+     */
+    public static function useFileVersion(string $fingerprint): void
+    {
+        self::useVersions([], [$fingerprint]);
+    }
+
+    /**
+     * The lock a worker holds while it makes the facts of one file, shared by the workers of this checkout alone: a
+     * run of another checkout never waits for it.
      */
     public static function lock(string $name, int $seconds): Lock
     {
@@ -189,7 +220,7 @@ final class FactCache
             throw new LogicException('The fact cache keeps no locks.');
         }
 
-        return $store->lock($name, $seconds);
+        return $store->lock(self::checkoutKey().':'.$name, $seconds);
     }
 
     /**
@@ -210,22 +241,69 @@ final class FactCache
     }
 
     /**
-     * The facts of a stored entry, with the checkout's folder put back into every path; null when there are none.
+     * Counts these versions of scans and files as used now, and lets go of those the limits leave out: a scan's with
+     * all its facts, a file's with its tree and every scan's facts of it.
+     *
+     * @param  list<string>  $identities
+     * @param  list<string>  $fingerprints
+     */
+    private static function useVersions(array $identities, array $fingerprints): void
+    {
+        if (! self::isShared()) {
+            return;
+        }
+
+        $redis = self::redis();
+
+        self::$scanVersions ??= new VersionLimit($redis, self::PREFIX.'used-scans', self::SCAN_VERSIONS);
+        self::$fileVersions ??= new VersionLimit($redis, self::PREFIX.'used-files', self::FILE_VERSIONS);
+
+        $oldScans = self::$scanVersions->use($identities);
+        $oldFiles = self::$fileVersions->use($fingerprints);
+
+        if ($oldScans !== []) {
+            $redis->command('unlink', [array_map(static fn (string $old): string => self::HASH_PREFIX.$old, $oldScans)]);
+        }
+
+        if ($oldFiles !== []) {
+            self::forgetFiles($redis, self::$scanVersions->kept(), $oldFiles);
+        }
+    }
+
+    /**
+     * Takes away the trees of these versions of files and every scan's facts of them.
+     *
+     * @param  PhpRedisConnection  $redis
+     * @param  list<string>  $identities
+     * @param  non-empty-list<string>  $fingerprints
+     */
+    private static function forgetFiles(PhpRedisConnection $redis, array $identities, array $fingerprints): void
+    {
+        $treeKeys = array_merge(...array_map(ParsedTreeCache::keysOf(...), $fingerprints));
+        $keys = array_map(static fn (string $key): string => self::PREFIX.$key, $treeKeys);
+
+        $redis->pipeline(static function ($pipe) use ($identities, $fingerprints, $keys): void {
+            $pipe->unlink($keys);
+
+            foreach ($identities as $identity) {
+                $pipe->hDel(self::HASH_PREFIX.$identity, ...$fingerprints);
+            }
+        });
+    }
+
+    /**
+     * The facts of a stored field, with the checkout's folder put back into every path; null when there are none.
      *
      * @param  mixed  $field
-     * @param  string  $fingerprint
      * @return list<mixed>|null
      */
-    private static function factsOf(mixed $field, string $fingerprint): array|null
+    private static function factsOf(mixed $field): array|null
     {
-        $start = $fingerprint.self::FINGERPRINT_END;
-
-        if (! is_string($field) || ! str_starts_with($field, $start)) {
+        if (! is_string($field)) {
             return null;
         }
 
-        $stored = substr($field, strlen($start));
-        $serialized = self::withFolderOf($stored, self::CHECKOUT_MARK, self::checkoutFolder());
+        $serialized = self::withFolderOf($field, self::CHECKOUT_MARK, self::checkoutFolder());
         $facts = unserialize($serialized);
 
         if (is_array($facts)) {
@@ -244,15 +322,15 @@ final class FactCache
     private static function fieldsOf(array $fingerprints): array
     {
         $identities = array_keys($fingerprints);
-        $pathsByScan = array_map(array_keys(...), array_values($fingerprints));
+        $versionsByScan = array_map(array_values(...), array_values($fingerprints));
 
         if (! self::isShared()) {
-            return array_combine($identities, array_map(self::memoryFieldsOf(...), $identities, $pathsByScan));
+            return array_combine($identities, array_map(self::memoryFieldsOf(...), $identities, $versionsByScan));
         }
 
-        $results = self::redis()->pipeline(static function ($pipe) use ($identities, $pathsByScan): void {
+        $results = self::redis()->pipeline(static function ($pipe) use ($identities, $versionsByScan): void {
             foreach ($identities as $location => $identity) {
-                $pipe->hMGet(self::HASH_PREFIX.$identity, $pathsByScan[$location]);
+                $pipe->hMGet(self::HASH_PREFIX.$identity, $versionsByScan[$location]);
             }
         });
 
@@ -261,14 +339,14 @@ final class FactCache
 
     /**
      * @param  string  $identity
-     * @param  list<string>  $paths
+     * @param  list<string>  $fingerprints
      * @return list<string|false>
      */
-    private static function memoryFieldsOf(string $identity, array $paths): array
+    private static function memoryFieldsOf(string $identity, array $fingerprints): array
     {
         $fields = self::$memory[self::HASH_PREFIX.$identity] ?? [];
 
-        return array_map(static fn (string $path): string|false => $fields[$path] ?? false, $paths);
+        return array_map(static fn (string $each): string|false => $fields[$each] ?? false, $fingerprints);
     }
 
     /**

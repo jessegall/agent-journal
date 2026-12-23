@@ -46,7 +46,7 @@ return [
     'process_check.idle' => 'not in use',
     'process_check.minutes_ago' => ':minutes min ago',
     'process_check.nothing' => 'none yet',
-    'process_check.subagent' => 'Check the command ":name" (:process) of a subagent of yours. It has run for :minutes min; last output: :output; processor: :processor. Is it still doing useful work that will end, or is it stuck or in an endless loop? Look with processes_read.',
+    'process_check.subagent' => 'Check the command ":name" (:process) of a subagent of yours. It has run for :minutes min; last output: :output; processor: :processor. Is it still doing useful work that will end, or is it stuck? Look with processes_read.',
     'process_check.unknown' => 'unknown',
     'process_check.working' => 'in use',
 
@@ -69,7 +69,7 @@ return [
 
     // ----------[ Process Stop Failed ]----------
 
-    'process_stop_failed' => 'Your command ":name" (:process) could not be stopped: it still runs and keeps its place in the queue. End it yourself in your shell.',
+    'process_stop_failed' => 'Your command ":name" (:process) could not be stopped: the journal does not know its end. Look whether it still runs and end it yourself in your shell.',
 
     // ----------[ Process Unreachable ]----------
 

@@ -50,7 +50,8 @@ final readonly class ImagePageReader
     public function read(ToolkitImage $image): ImagePageData
     {
         $entries = ToolkitEntry::query()->available()->forType(EntryType::Toolkit)->orderedByName()->get();
-        $tree = $this->catalogue->treeOf($entries->all());
+        $listed = array_values($entries->all());
+        $tree = $this->catalogue->treeOf($listed);
         $toolkits = [];
 
         foreach ($entries as $entry) {
@@ -65,7 +66,7 @@ final readonly class ImagePageReader
             'tone' => $image->status->tone(),
         ]);
 
-        $pins = self::pinsOf($image, $entries->all());
+        $pins = self::pinsOf($image, $listed);
 
         return ImagePageData::builder()
             ->name($image->name)
@@ -77,7 +78,7 @@ final readonly class ImagePageReader
             ->builtKeys($image->builtKeys())
             ->canBuild($image->toolkits !== [] && $image->status->isNot(ImageStatus::Building))
             ->isBuilding($image->status->is(ImageStatus::Building))
-            ->catalogue(self::groupsOf($toolkits, $entries->all()))
+            ->catalogue(self::groupsOf($toolkits, $listed))
             ->updateHref(ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id))
             ->buildHref(ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id))
             ->saveToolHref(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id))
@@ -85,7 +86,7 @@ final readonly class ImagePageReader
             ->contextMenu(RecordMenu::referenceTo(RecordReference::of($image)))
             ->failure($failed->map(self::problemTextOf(...)))
             ->retryHref($failed->map(self::retryHrefOf(?, $image, $pins)))
-            ->failedTool(self::failedToolOf($failed, $image, $entries->all(), $tree))
+            ->failedTool(self::failedToolOf($failed, $image, $listed, $tree))
             ->test(self::testOf($image))
             ->build();
     }

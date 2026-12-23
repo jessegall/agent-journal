@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support\LeftPrograms;
+
+/**
+ * The programs tests started that still run. Each test run puts a mark with its own process id in its environment, and
+ * every program started from a test inherits it, also one that leaves its parent behind.
+ */
+final class LeftPrograms
+{
+    /**
+     * The name of the mark in the environment.
+     */
+    public const string MARK = 'JOURNAL_TEST_RUN';
+
+    /**
+     * How often, and how many microseconds apart, it looks whether an ended program is gone.
+     */
+    private const int MOST_LOOKS = 200;
+
+    private const int LOOK_MICROSECONDS = 2_000;
+
+    /**
+     * Marks everything this run starts from now on, and ends what a run left that was cut off itself.
+     */
+    public static function mark(): void
+    {
+        self::endWhere(static fn (string $run): bool => $run !== '' && ! is_dir("/proc/{$run}"));
+
+        $run = (string) getmypid();
+
+        putenv(self::MARK."={$run}");
+        $_ENV[self::MARK] = $run;
+        $_SERVER[self::MARK] = $run;
+    }
+
+    /**
+     * Ends every program this run started that still runs, and gives how many there were.
+     */
+    public static function end(): int
+    {
+        $own = (string) getmypid();
+
+        return self::endWhere(static fn (string $run): bool => $run === $own);
+    }
+
+    /**
+     * Ends the programs whose mark names a run the check accepts; this process itself never goes.
+     *
+     * @param  callable(string): bool  $isEnded
+     * @return int
+     */
+    private static function endWhere(callable $isEnded): int
+    {
+        $ended = [];
+
+        foreach (glob('/proc/[0-9]*', GLOB_ONLYDIR) ?: [] as $folder) {
+            $id = (int) basename($folder);
+
+            if ($id !== getmypid() && $isEnded(self::runOf($folder)) && posix_kill($id, SIGKILL)) {
+                $ended[] = $folder;
+            }
+        }
+
+        self::awaitEndOf($ended);
+
+        return count($ended);
+    }
+
+    /**
+     * Waits until the programs are gone, which takes a kill a moment; one that ended has no environment any more.
+     *
+     * @param  list<string>  $folders
+     */
+    private static function awaitEndOf(array $folders): void
+    {
+        for ($looks = 0; $looks < self::MOST_LOOKS; $looks++) {
+            if (array_all($folders, static fn (string $folder): bool => self::runOf($folder) === '')) {
+                return;
+            }
+
+            usleep(self::LOOK_MICROSECONDS);
+        }
+    }
+
+    /**
+     * The run that started the program, from its mark; blank for a program without one, or one that just ended.
+     */
+    private static function runOf(string $folder): string
+    {
+        $environment = (string) @file_get_contents("{$folder}/environ");
+
+        if (preg_match('/(?:^|\0)'.self::MARK.'=(\d+)/', $environment, $match) !== 1) {
+            return '';
+        }
+
+        return $match[1];
+    }
+}

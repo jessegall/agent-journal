@@ -18,6 +18,7 @@ use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
 use App\Engine\Docker\Dto\ImageInspection;
 use App\Engine\Docker\Dto\ImageMachine;
+use App\Engine\Docker\Dto\ImageSummary;
 use App\Engine\Docker\Dto\Mount;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeRemoval;
@@ -192,6 +193,23 @@ final class SeenDocker implements DockerService
     public function removeImageTag(string $tag): void
     {
         unset($this->heldImages[$tag]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function imagesOf(string $repository): array
+    {
+        $images = [];
+
+        foreach ($this->heldImages as $tag => $id) {
+            if (str_starts_with($tag, "{$repository}:")) {
+                $images[] = new ImageSummary($id, [$tag]);
+            }
+        }
+
+        return $images;
     }
 
     /**

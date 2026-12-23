@@ -6,7 +6,7 @@ namespace Domain\Automation\Tests\Commands;
 
 use App\Engine\Options\Some;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
-use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\TimeTriggerData;
@@ -41,6 +41,7 @@ final class CreateAutomationTest extends EngineTestCase
         $this->assertSame(1, $first->version);
         $this->assertSame('desks.note', $first->action->key);
         $this->assertSame(['text' => 'What is missing?'], $first->action->input);
+        $this->assertSame($actor->actorId(), $first->action->recipientId);
         $this->assertSame($first->number + 1, $second->number);
 
         $winter = self::moment($first->nextAt->get());
@@ -141,6 +142,27 @@ final class CreateAutomationTest extends EngineTestCase
         );
     }
 
+    public function test_values_the_action_cannot_work_with_are_refused(): void
+    {
+        $this->actor();
+
+        $this->assertThrows(fn () => $this->automationAt('2027-02-01T10:30', ''), ValidationException::class);
+        $this->assertDatabaseCount('automations', 0);
+    }
+
+    public function test_an_action_no_domain_supplies_is_refused(): void
+    {
+        $values = CreateAutomationData::new(
+            title: 'Release watch',
+            place: $this->deskOf($this->actor()),
+            trigger: self::timeIn('2027-02-01T10:30'),
+            action: new ChosenActionData('nowhere.nothing'),
+        );
+
+        $this->assertThrows(fn () => $this->dispatch(new CreateAutomationCommand($values)), AutomationRefused::class);
+        $this->assertDatabaseCount('automations', 0);
+    }
+
     /**
      * One wrong value each.
      *
@@ -165,7 +187,7 @@ final class CreateAutomationTest extends EngineTestCase
                     new RepeatData(RepeatType::EveryDay, until: new Some('one day')),
                 ),
             ]],
-            'no action' => [['action' => new ActionData('')]],
+            'no action' => [['action' => new ChosenActionData('')]],
         ];
     }
 }

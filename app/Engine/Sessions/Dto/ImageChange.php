@@ -35,6 +35,7 @@ final class ImageChange extends JournalDto
      * @param  Option<string>  $useKey  the use a hold is for
      * @param  Option<string>  $ownerHash  the hash of the secret of whoever reserved it; none for a change by no owner
      * @param  Option<string>  $tag  the private tag Docker holds the image under; none for a key lookup
+     * @param  Option<string>  $name  what the image is a build of; none for a change that leaves the name as it is
      */
     public function __construct(
         public readonly ImageOperation $operation,
@@ -48,14 +49,23 @@ final class ImageChange extends JournalDto
         public readonly Option $useKey = new None(),
         public readonly Option $ownerHash = new None(),
         public readonly Option $tag = new None(),
+        public readonly Option $name = new None(),
     ) {}
 
     /**
-     * The change that holds the image for the use until the time.
+     * The change that holds the image, as a build of the name, for the use until the time.
      */
-    public static function holdOf(DriverImageResource $image, string $useKey, CarbonImmutable $expiresAt): self
-    {
-        return self::changeTo($image, ImageOperation::Hold)->useKey($useKey)->expiresAt($expiresAt)->build();
+    public static function holdOf(
+        DriverImageResource $image,
+        string $name,
+        string $useKey,
+        CarbonImmutable $expiresAt,
+    ): self {
+        return self::changeTo($image, ImageOperation::Hold)
+            ->name($name)
+            ->useKey($useKey)
+            ->expiresAt($expiresAt)
+            ->build();
     }
 
     /**

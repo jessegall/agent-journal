@@ -1,5 +1,6 @@
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
+. "$JOURNAL_BUNDLE/lib/newest-script.sh"
 
 # The project's tools as Codex skills: each command file a skill folder that Codex runs only when asked by name.
 write_project_tool_skills() {
@@ -34,9 +35,9 @@ prepare_driver() {
     jq -Rr --arg url "$mcp_url" --arg project "$JOURNAL_PROJECT_ROOT" '
         sub("__MCP_URL__"; ($url | @json)) | sub("__PROJECT_ROOT__"; ($project | @json))
     ' "$JOURNAL_BUNDLE/codex-config.toml" > "$config/config.toml" || return 1
-    jq --arg hook "$JOURNAL_BUNDLE/journal-hook.sh" '
+    jq --arg hook "$(print_script_command journal-hook.sh)" '
         walk(if type == "object" and has("command")
-            then .command |= sub("^journal-hook "; ("sh " + ($hook | @sh) + " ")) else . end)
+            then .command |= sub("^journal-hook "; ("sh " + $hook + " ")) else . end)
     ' "$JOURNAL_BUNDLE/codex-hooks.json" > "$config/hooks.json" || return 1
 
     authentication="${CODEX_HOME:-$HOME/.codex}/auth.json"
