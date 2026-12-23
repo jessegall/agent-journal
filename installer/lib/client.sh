@@ -24,6 +24,8 @@ install_client() {
         rm -rf -- "${clients:?}/$commit"
         mv "$staged" "$clients/$commit" || return 1
     fi
+    cp "$clients/$commit/run-newest.sh" "$clients/run-newest.sh.new" &&
+        mv "$clients/run-newest.sh.new" "$clients/run-newest.sh" || return 1
     printf '%s\n' "$commit" > "$clients/current.new" && mv "$clients/current.new" "$clients/current" || return 1
     renew_journal_command "$clients/$commit"
 }

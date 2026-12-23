@@ -1,6 +1,7 @@
 . "$JOURNAL_BUNDLE/lib/claude-login.sh"
 . "$JOURNAL_BUNDLE/lib/project-tools-commands.sh"
 . "$JOURNAL_BUNDLE/lib/project-skills.sh"
+. "$JOURNAL_BUNDLE/lib/newest-script.sh"
 
 # The reader of how full the driver's context is, which the hook relay runs.
 print_usage_reader() {
@@ -12,11 +13,10 @@ prepare_driver() {
     copy_project_skills "$JOURNAL_PROJECT_ROOT/.claude/skills" "$config/skills" || return 1
     write_project_commands "$config/commands" || return 1
     cp "$JOURNAL_BUNDLE/claude-journal-command.md" "$config/commands/journal.md" || return 1
-    jq --arg hook "$JOURNAL_BUNDLE/journal-hook.sh" --arg wake "$JOURNAL_BUNDLE/wait-for-work.sh" \
-        --arg status "$JOURNAL_BUNDLE/claude-status-line.sh" '
+    jq --arg hook "$(print_script_command journal-hook.sh)" --arg wake "$(print_script_command wait-for-work.sh)" \
+        --arg status "$(print_script_command claude-status-line.sh)" '
         walk(if type == "object" and has("command")
-            then .command |= (sub("__HOOK__"; ($hook | @sh)) | sub("__WAKE__"; ($wake | @sh))
-                | sub("__STATUS__"; ($status | @sh))) else . end)
+            then .command |= (sub("__HOOK__"; $hook) | sub("__WAKE__"; $wake) | sub("__STATUS__"; $status)) else . end)
     ' "$JOURNAL_BUNDLE/claude-settings.json" > "$config/settings.json" || return 1
     jq --arg origin "$origin" '.mcpServers.journal.url |= sub("^__ORIGIN__"; $origin)' \
         "$JOURNAL_BUNDLE/claude-mcp.json" > "$config/journal-mcp.json" || return 1

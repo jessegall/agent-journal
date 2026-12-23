@@ -37,6 +37,10 @@ final class ClientRenewalScriptTest extends EngineTestCase
         $this->assertSame($this->written($home, 'new-commit'), $this->written($home, 'data/journal/current'));
         $this->assertSame("{$home}/data/journal/".$this->written($home, 'new-commit').' one two', $this->written($home, 'ran'));
         $this->assertFileDoesNotExist("{$home}/continued");
+        $this->assertFileEquals(
+            base_path('domain/Terminals/resources/terminal/run-newest.sh'),
+            "{$home}/data/journal/run-newest.sh",
+        );
     }
 
     #[TestWith(['older'])]
