@@ -65,28 +65,26 @@ final readonly class ImagePageReader
 
         $pins = self::pinsOf($image, $entries->all());
 
-        return ImagePageData::from([
-            'name' => $image->name,
-            'state' => $state,
-            'facts' => self::factsOf($image),
-            'usedBy' => $this->choices->usersOfImage($image->id),
-            'toolkits' => $held,
-            'changes' => self::changesOf($image, $toolkits),
-            'builtKeys' => $image->builtKeys(),
-            'canBuild' => $image->toolkits !== [] && $image->status->isNot(ImageStatus::Building),
-            'isBuilding' => $image->status->is(ImageStatus::Building),
-            'catalogue' => self::groupsOf($toolkits, $entries->all()),
-            'updateHref' => ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id),
-            'buildHref' => ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id),
-            'saveToolHref' => ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id),
-            'testToolHref' => ReaderActionAddress::of(TestCustomToolCommand::class, $image->id),
-            'failure' => $failed->map(self::problemTextOf(...)),
-            'retryHref' => $failed->map(
-                self::retryHrefOf(?, $image, $pins),
-            ),
-            'failedTool' => self::failedToolOf($failed, $image, $entries->all(), $tree),
-            'test' => self::testOf($image),
-        ]);
+        return ImagePageData::builder()
+            ->name($image->name)
+            ->state($state)
+            ->facts(self::factsOf($image))
+            ->usedBy($this->choices->usersOfImage($image->id))
+            ->toolkits($held)
+            ->changes(self::changesOf($image, $toolkits))
+            ->builtKeys($image->builtKeys())
+            ->canBuild($image->toolkits !== [] && $image->status->isNot(ImageStatus::Building))
+            ->isBuilding($image->status->is(ImageStatus::Building))
+            ->catalogue(self::groupsOf($toolkits, $entries->all()))
+            ->updateHref(ReaderActionAddress::of(UpdateToolkitImageCommand::class, $image->id))
+            ->buildHref(ReaderActionAddress::of(BuildToolkitImageCommand::class, $image->id))
+            ->saveToolHref(ReaderActionAddress::of(SaveCustomToolCommand::class, $image->id))
+            ->testToolHref(ReaderActionAddress::of(TestCustomToolCommand::class, $image->id))
+            ->failure($failed->map(self::problemTextOf(...)))
+            ->retryHref($failed->map(self::retryHrefOf(?, $image, $pins)))
+            ->failedTool(self::failedToolOf($failed, $image, $entries->all(), $tree))
+            ->test(self::testOf($image))
+            ->build();
     }
 
     /**

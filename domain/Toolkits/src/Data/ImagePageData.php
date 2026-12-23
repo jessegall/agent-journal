@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\ReaderStateData;
+use Domain\Toolkits\Data\Builders\ImagePageDataBuilder;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -15,8 +17,11 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * changed since its last Build, its last test of a tool, the catalogue to add from, and where each change is sent.
  */
 #[TypeScript]
+#[Buildable]
 final class ImagePageData extends JournalData
 {
+    use ImagePageDataBuilder;
+
     /**
      * @param  string  $name
      * @param  ReaderStateData  $state
