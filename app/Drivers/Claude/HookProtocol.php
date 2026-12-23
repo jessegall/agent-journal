@@ -56,6 +56,11 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string NOTICE_MARK = '<system-reminder>';
 
     /**
+     * The payload key of the notices the hook relay found in the agent's transcript.
+     */
+    private const string BACKGROUND_ENDS = 'journal_background_ends';
+
+    /**
      * The tool that runs a command.
      */
     private const string SHELL_TOOL = 'Bash';
@@ -134,19 +139,14 @@ final readonly class HookProtocol extends JsonHookProtocol
     ];
 
     /**
-     * The call with Claude's reports of background commands.
+     * The call with Claude's reports of background commands, in a prompt or found in the transcript of an agent at work.
      */
     #[Override]
     public function callOf(array $payload, Option $projectFolder = new None()): HookCall
     {
         $call = parent::callOf($payload, $projectFolder);
-        $prompt = $call->promptText();
-        $ends = [];
-
-        if (is_string($prompt)) {
-            $ends = BackgroundNotice::endsIn($prompt);
-        }
-
+        $notices = [$call->promptText(), ...(array) ($payload[self::BACKGROUND_ENDS] ?? [])];
+        $ends = BackgroundNotice::endsIn(implode(PHP_EOL, array_filter($notices, is_string(...))));
         $isMoved = $this->isMovedToBackground($call);
         $stoppedId = $this->stoppedBackgroundId($call);
 

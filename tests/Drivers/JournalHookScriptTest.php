@@ -373,6 +373,41 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertSame([$text], $received['journal_texts']);
     }
 
+    #[TestWith([null, 'session.jsonl'])]
+    #[TestWith(['a1b2', 'session/subagents/agent-a1b2.jsonl'])]
+    public function test_the_end_of_a_background_command_in_the_agents_own_transcript_is_sent_along(string|null $agentId, string $file): void
+    {
+        $folder = sys_get_temp_dir().'/journal-ends-'.Str::random(8);
+        $notice = "<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>toolu_1</tool-use-id>\n<status>completed</status>\n"
+            .'<summary>Background command "'.str_repeat('x', 500).'" completed (exit code 3)</summary>'."\n</task-notification>";
+
+        $lines = [
+            ['type' => 'user', 'message' => ['content' => $notice]],
+            ['type' => 'attachment', 'attachment' => ['type' => 'queued_command', 'prompt' => $notice]],
+        ];
+
+        File::ensureDirectoryExists(dirname("{$folder}/{$file}"));
+        File::put("{$folder}/session.jsonl", '');
+        File::put("{$folder}/{$file}", implode("\n", array_map(json_encode(...), $lines))."\n");
+
+        $payload = json_encode(array_filter([
+            'hook_event_name' => 'PostToolUse',
+            'agent_id' => $agentId,
+            'transcript_path' => "{$folder}/session.jsonl",
+        ]), JSON_THROW_ON_ERROR);
+
+        $this->relay(['exitCode' => 0], 'PostToolUse', $payload, "{$folder}/received.json");
+
+        $ends = File::json("{$folder}/received.json")['journal_background_ends'];
+
+        File::deleteDirectory($folder);
+
+        $this->assertCount(1, $ends);
+        $this->assertStringContainsString('<tool-use-id>toolu_1</tool-use-id><status>completed</status>', $ends[0]);
+        $this->assertStringEndsWith('completed (exit code 3)</summary></task-notification>', $ends[0]);
+        $this->assertLessThan(400, strlen($ends[0]));
+    }
+
     public function test_the_context_size_an_earlier_turn_reported_is_passed_on(): void
     {
         $received = sys_get_temp_dir().'/journal-sized-'.Str::random(8).'.json';

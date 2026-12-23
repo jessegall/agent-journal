@@ -61,6 +61,22 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertTrue($second->isStopped);
     }
 
+    public function test_an_end_from_the_transcript_of_an_agent_at_work_is_reported_with_its_next_tool(): void
+    {
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PreToolUse',
+            'tool_name' => 'Read',
+            'journal_background_ends' => [
+                '<task-notification><tool-use-id>first</tool-use-id><status>completed</status>'
+                    .'<summary>ended (exit code 0)</summary></task-notification>',
+            ],
+        ]);
+
+        $this->assertCount(1, $call->backgroundEnds);
+        $this->assertSame('first', $call->backgroundEnds[0]->driverCallId);
+        $this->assertSame(0, $call->backgroundEnds[0]->exitCode->get());
+    }
+
     public function test_a_background_answer_can_be_in_text_blocks(): void
     {
         $call = new HookProtocol()->callOf([

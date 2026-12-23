@@ -54,6 +54,7 @@ main() {
     origin=$(read_origin) || fail "the journal's address is not set" "$failure"
     start_file_scan "$hook_type" "$folder/payload"
     add_context_usage "$folder/payload"
+    add_background_ends "$folder/payload"
     add_known_window "$folder/payload"
     add_reported_window "$folder/payload"
     add_branch "$folder/payload"
@@ -228,6 +229,24 @@ add_context_usage() {
     tokens=$(tail -c 262144 "$transcript" | tail -n 100 | jq -cR 'fromjson? // empty' | jq -s -f "$reader" 2> /dev/null) || return 0
     [ -n "$tokens" ] || return 0
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
+}
+
+# Claude tells an agent at work that a command in the background ended by a line in the agent's transcript, and no hook
+# tells of it. The notices among the last 100 lines ride along with the hook, each with the end of its summary, where the
+# exit code stands. A subagent has a transcript of its own beside that of its session.
+add_background_ends() {
+    local transcript ends
+    transcript=$(jq -r '(.transcript_path // "") as $path | (.agent_id // "" | gsub("[^A-Za-z0-9_-]"; "")) as $agent
+        | if $path == "" or $agent == "" then $path
+          else ($path | rtrimstr(".jsonl")) + "/subagents/agent-" + $agent + ".jsonl" end' "$1" 2> /dev/null) || return 0
+    [ -n "$transcript" ] && [ -f "$transcript" ] || return 0
+    tail -c 262144 "$transcript" | tail -n 100 | grep -F '<task-notification>' > "$1.notices" || return 0
+    ends=$(jq -cR 'fromjson? // empty | .attachment? | select(.type? == "queued_command") | .prompt | strings
+        | capture("<tool-use-id>(?<call>[^<]+)</tool-use-id>.*?<status>(?<status>[^<]*)</status>.*?<summary>(?<summary>[^<]*)"; "p")
+        | "<task-notification><tool-use-id>\(.call)</tool-use-id><status>\(.status)</status>"
+            + "<summary>\(.summary[-200:])</summary></task-notification>"' "$1.notices" 2> /dev/null | jq -cs .) || return 0
+    [ -n "$ends" ] && [ "$ends" != '[]' ] || return 0
+    jq --argjson ends "$ends" '. + {journal_background_ends: $ends}' "$1" > "$1.ended" && mv "$1.ended" "$1"
 }
 
 # Claude writes the line of a tool in its transcript about when it asks for the tool, after what the agent wrote before
