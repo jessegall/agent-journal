@@ -76,6 +76,9 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.conversation.answer.picture' => 'Picture',
+    'frontend.conversation.answer.to' => 'To :name',
+    'frontend.conversation.answer.to_you' => 'To you',
     'frontend.list.agent_message.and_more' => ':name and :count more',
     'frontend.list.agent_message.count' => ':count messages',
     'frontend.list.agent_message.to' => 'to',
@@ -99,6 +102,8 @@ return [
     'frontend.pins.close' => 'Close: :text',
     'frontend.pins.label' => 'Pinned at the top',
     'frontend.pins.more' => ':count more pinned',
+    'frontend.pins.new' => 'New',
+    'frontend.pins.new_count' => ':count new',
     'frontend.pins.new_tab' => 'opens in a new tab',
     'frontend.pins.pinned' => 'Pinned: :text',
     'frontend.dialog.mark.close' => 'Close',
@@ -148,6 +153,7 @@ return [
     'frontend.dock.waiting' => '{1} 1 needs you|[2,*] :count need you',
     'frontend.dock.resize' => 'Resize',
     'frontend.exports.conversation.drop_files' => 'Drop the files here',
+    'frontend.exports.conversation.new_messages' => 'New messages',
     'frontend.exports.conversation.to_newest' => 'Newest message',
     'frontend.exports.conversation.too_large' => 'Files too large to send together',
     'frontend.exports.process_mark.exit' => 'Exit :code',
@@ -292,6 +298,7 @@ return [
     'command_card.output_when_ended' => 'Output available when finished',
     'command_card.passed' => 'Passed · :time',
     'command_card.running' => 'Running · :time',
+    'command_card.server' => 'Server',
     'command_card.stop' => 'Stop',
     'command_card.stopped' => 'Stopped · :time',
     'command_card.test' => 'Test',

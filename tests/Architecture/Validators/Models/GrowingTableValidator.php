@@ -67,6 +67,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'Account',
             'AgentProfile',
             'ChatPin',
+            'ChatPinOpening',
             'ChatPreference',
             'DomainSwitch',
             'IntegrationAccount',

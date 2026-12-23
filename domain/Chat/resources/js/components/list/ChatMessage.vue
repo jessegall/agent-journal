@@ -5,6 +5,7 @@ import { useCopy } from "@shared/useCopy";
 import AnswerRequested from "../display/AnswerRequested.vue";
 import ChatAvatar from "../display/ChatAvatar.vue";
 import { messageTime } from "@shared/format";
+import AnswerLine from "../conversation/AnswerLine.vue";
 import MessageControls from "../conversation/MessageControls.vue";
 import ChatMessageBody from "./ChatMessageBody.vue";
 import MessageRecords from "./MessageRecords.vue";
@@ -17,8 +18,8 @@ import { chatMessage } from "../../menuActions";
 
 /**
  * One message of a chat as the design draws it: your own on the right in its bubble, as you typed it; anyone else's on
- * the left, drawn from its Markdown, under its author's name where the page asks for it. What can be done with it
- * stands in a line below, always shown on the newest message.
+ * the left, drawn from its Markdown, under its author's name where the page asks for it, with whom it answers above it.
+ * What can be done with it stands in a line below, always shown on the newest message.
  */
 
 // ----------[ Types ]----------
@@ -101,11 +102,14 @@ function run(item: MenuItemData): void {
             </span>
         </template>
         <ChatBubble :is-own="message.isByViewer" :is-person="message.author.isPerson" class="flex flex-col gap-0.5">
+            <template v-if="message.replyTo && !message.isByViewer">
+                <AnswerLine :message="message.replyTo" :shows-quote="showsReplyTo" />
+            </template>
             <ChatMessageBody
                 :text="message.text"
                 :html="message.html"
                 :blocks="message.textBlocks"
-                :reply-to="showsReplyTo ? message.replyTo : null"
+                :reply-to="message.isByViewer ? message.replyTo : null"
                 :attachments="message.attachments"
                 :is-written="message.isByViewer"
                 removes-file-margin

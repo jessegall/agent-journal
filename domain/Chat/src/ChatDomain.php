@@ -36,6 +36,7 @@ use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
+use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
@@ -51,6 +52,7 @@ use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Data\ComposerPropsData;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
 use Domain\Chat\Http\AgentCompactionSetting;
+use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\ChatAgentCommandGuard;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
@@ -79,7 +81,6 @@ use Domain\Chat\Http\Pages\ChatSubagentChatPage;
 use Domain\Chat\Http\Pages\ChatSubagentFilesPage;
 use Domain\Chat\Http\Pages\ChatSubagentOverviewPage;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
-use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Http\Pages\ChatSubagentTerminalPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FileShowPage;
@@ -160,6 +161,7 @@ use Override;
         WriteChatMarkCommand::class,
         CreateChatPinCommand::class,
         DeleteChatPinCommand::class,
+        OpenChatPinCommand::class,
     ],
     tools: [
         StartChatTool::class,
@@ -178,7 +180,7 @@ use Override;
         ChatNewPage::class,
         ChatShowPage::class,
         ChatActivityPage::class,
-        ChatSubagentsPage::class,
+        SubagentsCard::class,
         ChatSubagentPage::class,
         ChatSubagentOverviewPage::class,
         ChatSubagentChatPage::class,

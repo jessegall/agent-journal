@@ -12,6 +12,7 @@ use Domain\Chat\Dto\PinDestination;
 use Domain\Chat\Dto\PinSpace;
 use Domain\Chat\Events\ChatPinCreated;
 use Domain\Chat\Events\ChatPinDeleted;
+use Domain\Chat\Events\ChatPinOpened;
 use Domain\Chat\Events\ChatPinUpdated;
 use Domain\Chat\Exceptions\ChatPinRefused;
 use Domain\Chat\Models\Concerns\Api\ChatPinRelationApi;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -105,6 +107,28 @@ final class ChatPin extends RootModel
     }
 
     /**
+     * Records that the actor opened the pin of the inbox; one it already opened since it was pinned stays as it is.
+     */
+    public function openFor(InboxContract $inbox, Actor $actor): void
+    {
+        $this->assertIn($inbox);
+
+        if (! $this->isNewFor($actor)) {
+            return;
+        }
+
+        $opening = $this->openings()->forActor($actor)->option();
+
+        if ($opening->isDefined()) {
+            $opening->get()->openAgain();
+        } else {
+            $this->createOpening($actor);
+        }
+
+        $this->raise(new ChatPinOpened($this->inbox_id, $this->id));
+    }
+
+    /**
      * Closes the pin of the inbox, for everyone in it.
      */
     public function deleteFrom(InboxContract $inbox): void
@@ -126,6 +150,29 @@ final class ChatPin extends RootModel
     public function inbox(): BelongsTo
     {
         return $this->belongsTo(Inbox::class);
+    }
+
+    /**
+     * When each actor last opened the pin.
+     *
+     * @return HasMany<ChatPinOpening, $this>
+     */
+    public function openings(): HasMany
+    {
+        return $this->hasMany(ChatPinOpening::class);
+    }
+
+    // ----------[ Predicates ]----------
+
+    /**
+     * Whether the actor did not open the pin since it was pinned; never for who pinned it.
+     */
+    public function isNewFor(Actor $actor): bool
+    {
+        $isOpened = $this->openings->contains(fn (ChatPinOpening $opening): bool => $opening->actor_id === $actor->actorId()
+            && $opening->opened_at->gte($this->pinned_at));
+
+        return ! $isOpened && $this->actor_id !== $actor->actorId();
     }
 
     // ----------[ Getters ]----------

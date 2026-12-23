@@ -8,8 +8,8 @@ import ChatPanelButton from "./ChatPanelButton.vue";
 import ChatTabs from "./ChatTabs.vue";
 
 /**
- * The one line on top of a chat: the chats you have open, and at the right the menu of the one you look at and the button
- * of the panel.
+ * The one line on top of a chat: the chats you have open, and at the right the buttons of its floating cards, the menu of the
+ * one you look at and the button of the panel.
  */
 
 // ----------[ Setup ]----------
@@ -35,6 +35,7 @@ const emit = defineEmits<{
             @move-tab="(key, before) => emit('moveTab', key, before)"
             @open-switcher="emit('openSwitcher', $event)"
         />
+        <slot />
         <template v-if="layout.contextMenu">
             <ItemMenuButton :mark="layout.contextMenu.mark" :subject="layout.menuSubject" data-chat-toolbar-menu />
         </template>

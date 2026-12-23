@@ -46,6 +46,7 @@ RUN chmod 0755 /usr/local/bin/journal-command-executor
 # Runs a process an agent started with the journal's tool, beside its turns.
 COPY journal-process.sh /usr/local/bin/journal-process
 RUN chmod 0755 /usr/local/bin/journal-process
+COPY end-programs.sh /usr/local/share/journal/lib/end-programs.sh
 COPY journal-process-stop.sh /usr/local/bin/journal-process-stop
 RUN chmod 0755 /usr/local/bin/journal-process-stop
 # Proves that a program of the image is found under its name and runs.

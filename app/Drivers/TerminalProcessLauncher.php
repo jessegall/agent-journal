@@ -58,9 +58,27 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
      * {@inheritDoc}
      */
     #[Override]
+    public function lastPrintedAt(string $actorId, string $processId): Option
+    {
+        return $this->queue->lastPrintedAt($processId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function stop(string $actorId, string $processId): void
     {
         $this->queue->addStop($actorId, $processId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function stopSegments(string $actorId, array $segmentIds): void
+    {
+        $this->queue->addSegmentStops($actorId, $segmentIds);
     }
 
     /**

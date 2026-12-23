@@ -1,0 +1,142 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Cards;
+
+use App\Drivers\Codex\AppServerDriver;
+use App\Drivers\Codex\Model;
+use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Http\Enums\IconStatus;
+use App\Http\Screens\Attributes\ChildPlace;
+use Domain\Chat\Http\Cards\SubagentsCard;
+use Domain\Chat\Tests\Support\OpensCards;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\Enums\SubagentStatus;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Inertia\Testing\AssertableInertia;
+use Tests\Support\Attributes\PageTest;
+use Tests\Support\EngineTestCase;
+
+#[PageTest(SubagentsCard::class)]
+final class SubagentsCardTest extends EngineTestCase
+{
+    use OpensCards;
+    use RecordsNativeChildren;
+    use SeedsToolCalls;
+
+    public function test_a_chat_without_subagents_has_no_button_and_an_empty_list(): void
+    {
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+
+        $this->assertTrue($this->badgeIn($chat->id, SubagentsCard::class)['isHidden']);
+
+        $card = $this->cardIn($chat->id, SubagentsCard::class);
+
+        $this->assertSame([], $card['items']['items']);
+        $this->assertSame(['items'], array_keys($this->cardIn($chat->id, SubagentsCard::class, 'items')));
+        $this->assertSame(__('chat.pages.subagents.empty_notice.title'), $card['panel']['emptyNotice']['title']);
+    }
+
+    public function test_the_address_of_the_card_opens_the_chat_with_the_card_open(): void
+    {
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
+        $key = ChildPlace::of(SubagentsCard::class)->key;
+        $address = route('chats.show', ['inbox' => $chat->id, 'card' => $key]);
+
+        $this->get(route('chats.subagents', $chat->id))->assertRedirect($address);
+
+        $this->get($address)->assertInertia(fn (AssertableInertia $page) => $page
+            ->missing('panel.openKey')
+            ->where('cards.0.key', $key)
+            ->where('cards.0.href', route('chats.subagents', $chat->id))
+            ->where('cards.0.opensWithPage', true)
+            ->where('cards.1.opensWithPage', false));
+    }
+
+    public function test_the_button_counts_the_subagents_at_work_and_stays_once_they_are_done(): void
+    {
+        [$chatId, $runId] = $this->hostInChat();
+
+        $this->play($runId, 'claude', 'subagent start', 'done');
+        $this->play($runId, 'claude', 'subagent start', 'busy');
+
+        $this->assertSame(2, $this->badgeIn($chatId, SubagentsCard::class)['count']);
+
+        $this->play($runId, 'claude', 'subagent stop', 'done');
+        $this->play($runId, 'claude', 'subagent stop', 'busy');
+
+        $badge = $this->badgeIn($chatId, SubagentsCard::class);
+
+        $this->assertSame(0, $badge['count']);
+        $this->assertFalse($badge['isHidden']);
+    }
+
+    public function test_the_native_children_stand_in_the_group_of_their_status_with_the_sort_of_tool_they_use_now(): void
+    {
+        [$chatId, $runId] = $this->hostInChat();
+
+        $this->play($runId, 'claude', 'subagent start', 'done');
+        $this->play($runId, 'claude', 'subagent stop', 'done');
+        $this->play($runId, 'claude', 'subagent launch');
+        $this->play($runId, 'claude', 'subagent start', 'busy');
+        $this->play($runId, 'claude', 'subagent tool call', 'busy');
+
+        [$busy, $done] = $this->cardIn($chatId, SubagentsCard::class)['items']['items'];
+
+        $this->assertNotSame(self::RECORDED_TITLE, $busy['label']);
+        $this->assertSame(self::RECORDED_TITLE, $busy['aside']);
+        $this->assertSame(__('chat.pages.subagents.now.read'), $busy['line']);
+        $this->assertSame(IconStatus::Working->value, $busy['iconStatus']);
+        $this->assertFalse($busy['mark']['isDashed']);
+        $this->assertSame(SubagentStatus::Running->value, $busy['group']['key']);
+        $this->assertSame(SubagentStatus::Finished->label(), $done['line']);
+        $this->assertSame(SubagentStatus::Finished->value, $done['group']['key']);
+        $this->assertTrue($done['group']['isFolded']);
+    }
+
+    public function test_a_child_shows_the_mark_of_its_driver_and_the_model_it_was_asked_to_run_on(): void
+    {
+        [$chatId, $runId] = $this->hostInChat();
+
+        $this->play($runId, 'claude', 'subagent launch', changes: ['tool_input' => ['model' => Model::Luna->value]]);
+        $this->play($runId, 'claude', 'subagent start');
+
+        [$child] = $this->cardIn($chatId, SubagentsCard::class)['items']['items'];
+        $driver = $this->app->make(DriverRegistry::class)->markOf(AppServerDriver::class)->label;
+
+        $this->assertSame($driver, $child['mark']['driver']['label']);
+        $this->assertSame(__('chat.agent_bar.thinking_label'), $child['line']);
+        $this->assertStringContainsString(Model::Luna->label(), $child['noteLine']);
+    }
+
+    public function test_a_child_whose_session_ended_first_is_interrupted(): void
+    {
+        [$chatId, $runId] = $this->hostInChat();
+
+        $this->play($runId, 'claude', 'subagent start');
+
+        $this->dispatch(new EndDriverRunCommand($runId));
+
+        [$child] = $this->cardIn($chatId, SubagentsCard::class)['items']['items'];
+
+        $this->assertTrue($child['mark']['isDashed']);
+        $this->assertSame(SubagentStatus::Interrupted->value, $child['group']['key']);
+    }
+
+    /**
+     * A chat of the signed-in user and a host agent, with a run of the host's driver about the chat.
+     *
+     * @return array{string, string}
+     */
+    private function hostInChat(): array
+    {
+        $actor = $this->actor();
+        $host = $this->host();
+        $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor, $host]);
+
+        return [$chat->id, $this->startChatRun($host, $chat->id)];
+    }
+}

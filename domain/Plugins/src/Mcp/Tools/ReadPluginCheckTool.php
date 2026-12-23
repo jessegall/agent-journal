@@ -59,7 +59,7 @@ final class ReadPluginCheckTool extends JournalTool
         return Response::json([
             'state' => $run->state->value,
             'project' => $run->project_id,
-            'checkout' => $run->checkout_id,
+            'checkout' => $run->checkout_id->getOrElse(null),
             'checkoutLabel' => $run->checkout_scope->labelFor($run->checkout_id),
             'baseline' => $run->head,
             'snapshot' => $run->snapshot_digest,

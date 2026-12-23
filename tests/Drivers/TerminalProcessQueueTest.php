@@ -78,6 +78,35 @@ final class TerminalProcessQueueTest extends EngineTestCase
         $this->assertFalse($queue->hasWork(self::ACTOR));
     }
 
+    public function test_the_parts_of_a_shell_line_to_end_go_once(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+
+        $queue->addSegmentStops(self::ACTOR, ['segment-1', 'segment-2']);
+
+        $this->assertSame(['segment-1', 'segment-2'], $queue->take(self::ACTOR, [], [])->segments);
+        $this->assertTrue($queue->take(self::ACTOR, [], [])->isEmpty());
+    }
+
+    public function test_the_time_of_the_output_is_the_last_time_it_grew(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+
+        $queue->keepOutput('process-1', '');
+        $this->assertTrue($queue->lastPrintedAt('process-1')->isEmpty());
+
+        $queue->keepOutput('process-1', 'one');
+
+        $printedAt = now()->getTimestamp();
+
+        $this->travel(5)->minutes();
+        $queue->keepOutput('process-1', 'one');
+        $this->assertSame($printedAt, $queue->lastPrintedAt('process-1')->get());
+
+        $queue->keepOutput('process-1', 'one two');
+        $this->assertSame(now()->getTimestamp(), $queue->lastPrintedAt('process-1')->get());
+    }
+
     /**
      * The processes the work starts.
      *

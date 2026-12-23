@@ -135,7 +135,7 @@ final class CommandCardTest extends EngineTestCase
         $card = CommandCardData::ofObservation($queued, '/chats', CarbonImmutable::now());
 
         $this->assertSame(RecordCardStatus::Open, $card->status);
-        $this->assertSame(ProcessOutcome::Queued->label(), $card->value?->text->get());
+        $this->assertSame('Queued · 2nd', $card->value?->text->get());
         $this->assertFalse($card->value?->isCounting);
         $this->assertTrue($card->action->isDefined());
     }

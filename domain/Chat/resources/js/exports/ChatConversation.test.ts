@@ -666,7 +666,11 @@ it.each([
 
 it("draws the message a sent one answers above it from the start", async () => {
     submit.mockClear();
-    const answered = entry("m1", "message", { author: { name: "Ada" }, text: "Which one?" } as Partial<ChatEntryData>);
+    const answered = entry("m1", "message", {
+        author: { name: "Ada" },
+        text: "Which one?",
+        isByViewer: false,
+    } as Partial<ChatEntryData>);
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list([answered]) },
         global,
@@ -681,6 +685,7 @@ it("draws the message a sent one answers above it from the start", async () => {
         id: "m1",
         authorName: "Ada",
         text: "Which one?",
+        isByViewer: false,
     });
 });
 
@@ -719,6 +724,37 @@ it("offers the way back to the newest message only while the reader scrolled up"
     await nextTick();
 
     expect(page.find("[data-to-newest]").exists()).toBe(true);
+});
+
+it("stays where the reader is when a message is sent from higher up, and tells of what came in below", async () => {
+    const page = shallowMount(ChatConversation, {
+        props: { ...chat, entries: list([entry("m1", "message"), entry("m2", "message")]) },
+        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
+    });
+    const log = page.get("[role=log]").element as HTMLElement;
+
+    await nextTick();
+    Object.defineProperty(log, "scrollHeight", { value: 2000, configurable: true });
+    log.scrollTop = 900;
+    log.dispatchEvent(new Event("scroll"));
+    log.scrollTop = 100;
+    log.dispatchEvent(new Event("scroll"));
+    await nextTick();
+    log.scrollTo = vi.fn();
+
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "An answer");
+    await composer.vm.$emit("send");
+    await nextTick();
+
+    expect(log.scrollTo).not.toHaveBeenCalled();
+    expect(log.scrollTop).toBe(100);
+
+    await page.setProps({ entries: list([entry("m1", "message"), entry("m2", "message"), entry("m3", "message")]) });
+    await nextTick();
+
+    expect(page.get("[data-to-newest]").html()).toContain("New messages");
 });
 
 it("sends messages written quickly after each other one by one, in their order, and shows them all", async () => {

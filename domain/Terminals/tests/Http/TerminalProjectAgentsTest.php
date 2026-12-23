@@ -24,6 +24,7 @@ use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Collection;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(TerminalProjectAgents::class, ContinuationPagePart::class)]
@@ -84,6 +85,19 @@ final class TerminalProjectAgentsTest extends EngineTestCase
         $this->assertTrue($working->projectOf($chat->agent_actor_id)->isEmpty());
     }
 
+    public function test_an_agent_works_in_the_linked_folder_unless_its_terminal_made_a_copy(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $working = $this->app->make(WorkingProjectReader::class);
+
+        $this->assertTrue($working->isInLinkedFolder($chat->agent_actor_id));
+
+        $this->moveToCopy($chat);
+
+        $this->assertFalse($working->isInLinkedFolder($chat->agent_actor_id));
+    }
+
     public function test_a_terminal_that_waits_to_go_on_with_a_chat_can_be_allowed_on_the_page_of_its_project(): void
     {
         $run = $this->startedChat();
@@ -110,5 +124,14 @@ final class TerminalProjectAgentsTest extends EngineTestCase
     private function showsProjectOf(TerminalChat $chat, callable $check): void
     {
         $this->get(route('projects.show', $chat->project_id))->assertInertia($check);
+    }
+
+    /**
+     * The terminal of the chat works in a copy it made of the folder.
+     */
+    #[WritesRecords('a copy only a terminal on a machine makes')]
+    private function moveToCopy(TerminalChat $chat): void
+    {
+        $this->seedAsCommand(static fn (): bool => $chat->forceFill(['is_in_copy' => true])->save());
     }
 }

@@ -207,11 +207,26 @@ ID?: string,
 } | string | null,
 readonly id: string | null,
 };
+export type CardObject = object;
 export type CheckoutFileOutput = {
 readonly status: CheckoutFileStatus,
 readonly body: string,
 };
 export type CheckoutFileStatus = 'file' | 'missing' | 'too_large' | 'too_many' | 'outside' | 'written' | 'changed' | 'private';
+export type ChildCardBadgeData = {
+readonly count: number,
+readonly needsViewer: boolean,
+readonly isHidden: boolean,
+};
+export type ChildCardData = {
+readonly key: string,
+readonly label: string,
+readonly icon: Icon,
+readonly href: string,
+readonly component: PageComponentData,
+readonly staysOnPhone: boolean,
+readonly opensWithPage: boolean,
+};
 export type ChildPageData = {
 readonly from: string,
 readonly kept: string[],
@@ -1671,6 +1686,12 @@ export type PipelineNode = {
 readonly items: NodeSequence,
 readonly isNegated: boolean,
 };
+export type ProcessActivityData = {
+readonly minutesRunning: number,
+readonly isOutputKnown: boolean,
+readonly processorUse: ProcessorUse,
+readonly minutesSilent: number | null,
+};
 export type ProcessReadiness = {
 readonly refusal: string | null,
 };
@@ -1692,7 +1713,8 @@ readonly startedAt: string | null,
 readonly type: ProcessType,
 };
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
-export type ProcessType = 'test' | 'build' | 'command';
+export type ProcessType = 'test' | 'build' | 'server' | 'command';
+export type ProcessorUse = 'working' | 'idle' | 'unknown';
 export type ProgramRuleSet = {
 readonly spellings: string[],
 readonly rules: ClassificationRule[],
@@ -2362,6 +2384,9 @@ readonly title: string,
 readonly note: string,
 readonly items: ListPageItemData[],
 };
+export type ShellCallProgress = {
+readonly segments: ShellSegmentTime[],
+};
 export type ShellData = {
 readonly actionsLabel: string,
 readonly searchLabel: string,
@@ -2584,6 +2609,7 @@ readonly key: string,
 export type TerminalProcessWorkData = {
 readonly starts: TerminalProcessStartData[],
 readonly stops: string[],
+readonly segments: string[],
 };
 export type TextBlockData = {
 readonly html: string | null,
@@ -2637,6 +2663,9 @@ readonly isOn: boolean,
 };
 export type UpdateLogData = {
 readonly log: string | null,
+};
+export type UpdateProcessData = {
+readonly type: ProcessType,
 };
 export type UpdateResult = 'updated' | 'failed' | 'running';
 export type UpdateStatus = {
@@ -2730,6 +2759,16 @@ readonly purpose: string,
 export type WaitingHereDocument = {
 readonly hereDocument: HereDocument,
 readonly redirectPosition: number,
+};
+export type WaitingTextsData = {
+readonly reported: Record<string, string>,
+readonly staying: string[],
+readonly stayingSince: string | null,
+readonly waiting: string[],
+readonly waitingSince: string | null,
+readonly workedAt: string | null,
+readonly workedBeforeReply: string | null,
+readonly repliedAt: string | null,
 };
 export type WayData = {
 readonly icon: Icon,

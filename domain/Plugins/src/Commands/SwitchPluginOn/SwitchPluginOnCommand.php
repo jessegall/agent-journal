@@ -9,13 +9,15 @@ use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Command;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\PluginRelease;
 use Domain\Plugins\Resources\ProjectPluginResource;
 
 /**
- * An owner switches a plugin on for one project, with an approved release, in a checkout of that project, on the grant
- * revision they saw.
+ * An owner switches a plugin on for one project, with an approved release, in a checkout of that project or in
+ * the folder on a machine it is linked to, on the grant revision they saw.
  *
  * @extends Command<ProjectPluginResource>
  */
@@ -23,13 +25,20 @@ final readonly class SwitchPluginOnCommand extends Command implements Authentica
 {
     use HasAuthenticatedActor;
 
+    /**
+     * @param  string  $pluginId
+     * @param  string  $releaseId
+     * @param  string  $projectId
+     * @param  int  $seenRevision
+     * @param  Option<string>  $checkoutId  none for the linked folder
+     */
     public function __construct(
         #[Target(Plugin::class)]
         public string $pluginId,
         #[Child(PluginRelease::class)]
         public string $releaseId,
         public string $projectId,
-        public string $checkoutId,
         public int $seenRevision,
+        public Option $checkoutId = new None(),
     ) {}
 }

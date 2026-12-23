@@ -166,14 +166,39 @@ describe("ChatMessage", () => {
         expect(newest.get("[data-chat-message-actions]").classes()).toContain("opacity-100");
     });
 
+    it("marks an answer to the viewer, also when the answered message stands right above and is not repeated", () => {
+        const replyTo = {
+            id: "01JCCCCCCCCCCCCCCCCCCCCCCC",
+            authorName: "Grace",
+            text: "Run the tests",
+            isByViewer: true,
+        };
+        const answer = { ...agentMessage, replyTo };
+        const apart = draw({ message: answer, showsName: false });
+        const below = draw({ message: answer, showsName: false, showsReplyTo: false });
+        const picture = draw({ message: { ...answer, replyTo: { ...replyTo, text: "" } }, showsName: false });
+
+        expect(apart.get("[data-to-viewer]").text()).toBe("To you");
+        expect(apart.get("[data-chat-reply-to]").text()).toContain("Run the tests");
+        expect(below.get("[data-to-viewer]").text()).toBe("To you");
+        expect(below.get("[data-chat-reply-to]").text()).not.toContain("Run the tests");
+        expect(picture.get("[data-chat-reply-to]").text()).toContain("Picture");
+    });
+
     it("shows the message it answers above its text, and asks to reply or quote from its actions", async () => {
         const reply = {
             ...agentMessage,
-            replyTo: { id: "01JCCCCCCCCCCCCCCCCCCCCCCC", authorName: "Grace", text: "Run the tests" },
+            replyTo: {
+                id: "01JCCCCCCCCCCCCCCCCCCCCCCC",
+                authorName: "Grace",
+                text: "Run the tests",
+                isByViewer: false,
+            },
         };
         const message = draw({ message: reply, showsName: false });
 
-        expect(message.get("[data-chat-reply-to]").text()).toContain("Grace");
+        expect(message.get("[data-chat-reply-to]").text()).toContain("To Grace");
+        expect(message.find("[data-to-viewer]").exists()).toBe(false);
         expect(message.get("[data-chat-reply-to]").text()).toContain("Run the tests");
 
         await message.get("[data-chat-control='reply']").trigger("click");

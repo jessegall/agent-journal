@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
 use Override;
 
 /**
- * Reads one page of the subagents started in the chat, in the groups of their status.
+ * Reads one page of the subagents started in the chat and those they started themselves, in the groups of their status.
  *
  * @implements PageResolver<PanelListData>
  */
@@ -45,7 +45,7 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
     #[Override]
     public function resolve(): PanelListData
     {
-        $filters = AgentFilters::startedIn($this->request->runSubject())->undismissed();
+        $filters = AgentFilters::startedUnder($this->request->runSubject())->undismissed();
         $page = $this->agents->findMany($filters, new Paginated(self::PAGE_SIZE_LIMIT));
         $items = $this->itemsOf(new Collection($page->items()));
 

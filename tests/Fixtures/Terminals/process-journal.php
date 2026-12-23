@@ -3,11 +3,12 @@
 declare(strict_types=1);
 
 /*
- * A journal answering the waiter beside a terminal chat and its process runner: it adds one line per request to the file
- * REPORT_FILE names, answers the first ask for process work with the start of PROCESS_COMMAND, with its stop as well when
- * STOP_AT_ONCE is set, gives the subagent SUBAGENT_SESSION names, and has no work to wake
- * the driver with, or answers its ask for that work with the status WAKE_STATUS names, and answers every report of a
- * process with the status SEGMENT_STATUS names when it is set. Every secret is the-value.
+ * A journal answering the waiter beside a terminal chat and its process runner: it adds one line per request to the
+ * file REPORT_FILE names, and answers the first ask for process work with the start of PROCESS_COMMAND, with its stop as
+ * well when STOP_AT_ONCE is set and with the end of the part of a shell line STOPPED_PART names. It gives the subagent
+ * SUBAGENT_SESSION names, and has no work to wake the driver with, or answers its ask for that work with the status
+ * WAKE_STATUS names, and answers every report of a process with the status SEGMENT_STATUS names when it is set. Every
+ * secret is the-value.
  */
 $path = parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $line = [
@@ -28,6 +29,7 @@ if ($path === '/hooks/journal/processes' && ! file_exists($given)) {
     echo json_encode([
         'starts' => [['process' => 'process-1', 'command' => getenv('PROCESS_COMMAND'), 'key' => 'key-of-process-1']],
         'stops' => getenv('STOP_AT_ONCE') !== false ? ['process-1'] : [],
+        'segments' => getenv('STOPPED_PART') !== false ? [getenv('STOPPED_PART')] : [],
     ]);
 
     return;

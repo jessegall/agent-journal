@@ -3,34 +3,141 @@
 declare(strict_types=1);
 
 return [
+    // ----------[ Classify Commands ]----------
+
     'classify_commands' => 'Classify with :tool within :limit tool uses, each as shown and with every action it takes: :commands',
+
+    // ----------[ Classify Commands First ]----------
+
     'classify_commands_first' => 'Classify these shell commands with :tool first, each as shown: :commands.',
+
+    // ----------[ Instructions Changed ]----------
+
     'instructions_changed' => 'Your instructions in the journal changed. Read them again with :tool.',
+
+    // ----------[ Message At A Stop ]----------
+
     'message_at_a_stop' => 'A new message came in; work on it before you stop. What you just wrote was sent, so do not repeat it.',
+
+    // ----------[ Message Waiting ]----------
+
     'message_waiting' => 'A message waits for you in the journal and comes with this line. Answer it.',
+
+    // ----------[ Message While Working ]----------
+
     'message_while_working' => 'A new message came in; take it into account from here on.',
+
+    // ----------[ New Message ]----------
+
     'new_message' => "New message:\n\n:message",
+
+    // ----------[ News Waiting ]----------
+
     'news_waiting' => 'The journal has news for you, which comes with this line. Go on with it.',
+
+    // ----------[ No Waiting ]----------
+
     'no_waiting' => 'Do not wait in the shell. A process you started with processes_start tells you when it ends: go on with other work, or wait for it with processes_await, end your turn and you are started again.',
+
+    // ----------[ Process Check ]----------
+
+    'process_check' => 'Check your command ":name" (:process). It has run for :minutes min; last output: :output; processor: :processor. Is it still doing useful work that will end, or is it stuck or in an endless loop? Look with processes_read.',
+    'process_check.choices' => 'Stuck: processes_stop. Fine: processes_await; without an answer it is stopped after :minutes min. A server that has to stay on: give it the type server with processes_update, and you are not asked again.',
+    'process_check.idle' => 'not in use',
+    'process_check.minutes_ago' => ':minutes min ago',
+    'process_check.nothing' => 'none yet',
+    'process_check.unknown' => 'unknown',
+    'process_check.working' => 'in use',
+
+    // ----------[ Process Ended ]----------
+
     'process_ended' => 'Your process ":name" ended with code :code. Read what it printed with processes_read, process :process.',
+
+    // ----------[ Process Stopped ]----------
+
     'process_stopped' => 'Your process ":name" (:process) was stopped.',
+
+    // ----------[ Process Stop Failed ]----------
+
+    'process_stop_failed' => 'Your command ":name" (:process) could not be stopped: it still runs and keeps its place in the queue. End it yourself in your shell.',
+
+    // ----------[ Process Unreachable ]----------
+
+    'process_unreachable' => 'Your command ":name" (:process) was let go: the journal cannot see whether it still runs. When it does, end it yourself in your shell.',
+
+    // ----------[ Reacted ]----------
+
     'reacted' => ':name reacted :reaction to your message :message. Does it say yes to something you asked or offered? Do that. Otherwise it needs no answer: go on, or end with a few words to :name.',
+
+    // ----------[ Read Overview ]----------
+
     'read_overview' => 'Read your overview with :tool before anything else: it holds what you need to go on.',
+
+    // ----------[ Read Overview First ]----------
+
     'read_overview_first' => 'Read your overview with :tool first.',
+
+    // ----------[ Outside Own Folder ]----------
+
     'outside_own_folder' => 'Refused: :paths lies outside your own folder :folder. Search and read only inside it, with paths in it.',
+
+    // ----------[ Subagent Silent ]----------
+
     'subagent_silent' => ':name has done nothing for :minutes minutes on its work in inbox :inbox. Read its chat, then send it on or stop it.',
+
+    // ----------[ Subagent Stopped Unreported ]----------
+
     'subagent_stopped_unreported' => ':name stopped without its report in inbox :inbox. Read its chat, then ask it to report or take the work over.',
+
+    // ----------[ Report Before Stop ]----------
+
     'report_before_stop' => 'Report to your parent first: answer message :message in inbox :inbox with messages_create, with what you found or changed. Then stop.',
+
+    // ----------[ Reply Before Stop ]----------
+
     'reply_before_stop' => 'Message :number has no answer yet. Answer it with messages_create, repliesToMessage :message; when what you just wrote answers it, a reaction is enough. Then stop without a word about it.',
+
+    // ----------[ Reply Covered ]----------
+
     'reply_covered' => 'Your answer also counts for message :number. Did you never see that one? Read it with messages_read, message :message, and answer it.',
+
+    // ----------[ Reply Dropped ]----------
+
     'reply_dropped' => 'You had already answered message :message, so this second answer was not sent.',
+
+    // ----------[ Reply First ]----------
+
     'reply_first' => 'First answer message :number: messages_create, repliesToMessage :message, or a reaction.',
+
+    // ----------[ Reply Uses Left ]----------
+
     'reply_uses_left' => 'Message :number still waits: :left tool uses left to answer it.',
+
+    // ----------[ Reply Within ]----------
+
     'reply_within' => 'Answer message :number within :limit tool uses: messages_create, repliesToMessage :message, or a reaction.',
+
+    // ----------[ Secret In Process ]----------
+
     'secret_in_process' => 'Run a command with a secret through processes_start, the token in quotes: there the program gets the value.',
+
+    // ----------[ Start As Process ]----------
+
     'start_as_process' => 'Run a test, a check or a build with processes_start, in a line of its own, so the user can follow it. It tells you when it ends.',
+
+    // ----------[ Subagent Answer ]----------
+
     'subagent_answer' => "This is the answer of your subagent :name; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
+
+    // ----------[ Subagent Brief ]----------
+
     'subagent_brief' => 'You work as a subagent. Your work is in inbox :inbox, its newest part in message :message. When it is done, answer there with what you found or changed.',
+
+    // ----------[ Turn Stopped ]----------
+
     'turn_stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
+
+    // ----------[ Unnamed Subagent Answer ]----------
+
     'unnamed_subagent_answer' => "This is the answer of your subagent; no other comes, so use it or tell it now [inbox=:inbox, message=:message]:\n\n:body",
 ];

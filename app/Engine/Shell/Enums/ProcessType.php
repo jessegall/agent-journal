@@ -14,5 +14,6 @@ enum ProcessType: string
     use ComparesSelf;
     case Test = 'test';
     case Build = 'build';
+    case Server = 'server';
     case Command = 'command';
 }

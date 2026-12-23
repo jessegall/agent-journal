@@ -212,7 +212,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $first = $this->listRead($chatId);
 
         $this->assertSame([$startedId, ...array_slice($openIds, 0, 10)], array_column($first['items'], 'key'));
-        $this->assertSame([TaskStatus::Open->value => 2], $first['olderCounts']);
+        $this->assertSame([TaskStatus::Started->value => 0, TaskStatus::Open->value => 2], $first['olderCounts']);
 
         $renamed = array_last($openIds);
         $this->dispatch(new UpdateTaskCommand($renamed, UpdateTaskData::new(title: 'Renamed')));
@@ -221,7 +221,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->assertSame([$startedId, ...$openIds], array_column($read['items'], 'key'));
         $this->assertSame('Renamed', array_last($read['items'])['label']);
-        $this->assertSame([], $read['olderCounts']);
+        $this->assertSame([TaskStatus::Started->value => 0, TaskStatus::Open->value => 0], $read['olderCounts']);
     }
 
     public function test_the_tab_is_empty_for_a_chat_without_tasks(): void

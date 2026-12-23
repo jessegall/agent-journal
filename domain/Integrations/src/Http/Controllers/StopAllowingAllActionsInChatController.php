@@ -20,12 +20,14 @@ final readonly class StopAllowingAllActionsInChatController
     ) {}
 
     /**
-     * Makes the chat's agents ask the owner again, and goes back to the tab.
+     * Makes the chat's agents ask the owner again, and goes back to the chat.
      */
     public function __invoke(string $inbox, string $integration): RedirectResponse
     {
         $this->commands->dispatch(new StopAllowingAllActionsInChatCommand($integration, $inbox));
 
-        return $this->redirect->route('chats.integrations', ['inbox' => $inbox]);
+        $cardHref = route('chats.integrations', ['inbox' => $inbox]);
+
+        return $this->redirect->back(fallback: $cardHref);
     }
 }

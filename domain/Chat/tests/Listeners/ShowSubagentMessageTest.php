@@ -15,8 +15,10 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Support\SafeMarkdown;
 use App\Mcp\JournalServer;
+use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Models\ChatMark;
+use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Commands\DismissSubagent\DismissSubagentCommand;
 use Domain\Core\Agents\Commands\RecordSubagentMessage\RecordSubagentMessageCommand;
@@ -40,6 +42,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(ShowSubagentMessage::class)]
 final class ShowSubagentMessageTest extends EngineTestCase
 {
+    use OpensCards;
     use SeedsAccounts;
 
     private AgentResource $parent;
@@ -156,9 +159,10 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($run->id));
         $label = __('agents.subagent_status.wait.agent', ['name' => $user->name()]);
 
-        $this->get(route('chats.subagents', ['inbox' => $this->chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('subagentStates.0.label', $label)
-            ->where('items.items.0.line', $label));
+        $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagentStates.0.label', $label));
+        $this->assertSame($label, $this->cardIn($this->chatId, SubagentsCard::class)['items']['items'][0]['line']);
+        $this->assertTrue($this->badgeIn($this->chatId, SubagentsCard::class)['needsViewer']);
         $this->get(route('chats.subagents.show', [$this->chatId, $this->child->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page->where('subagent.reader.state.label', $label));
     }
@@ -166,7 +170,6 @@ final class ShowSubagentMessageTest extends EngineTestCase
     public function test_dismissal_hides_the_subagent_in_the_lists_and_keeps_its_view_and_messages(): void
     {
         $this->write($this->child, 'All five are ready.');
-        $panel = route('chats.subagents', ['inbox' => $this->chatId]);
         $detail = route('chats.subagents.show', [$this->chatId, $this->child->id]);
         $action = ReaderActionAddress::of(DismissSubagentCommand::class, $this->child->id);
 
@@ -175,8 +178,9 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
         $this->from($detail)->post($action)->assertRedirect($detail);
 
-        $this->get($panel)->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items.items', 0)
+        $this->assertSame([], $this->cardIn($this->chatId, SubagentsCard::class)['items']['items']);
+
+        $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentStates.0.isDismissed', true)
             ->where('entries.items.1.subagentMessage.type', 'report'));
 
@@ -185,7 +189,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
                 ->where('subagentOverview.reportHtml', SafeMarkdown::htmlOf('All five are ready.')));
     }
 
-    public function test_a_subagent_of_an_agent_without_a_chat_shows_in_no_chat(): void
+    public function test_a_subagent_of_a_subagent_shows_on_the_card_of_the_chat_and_nowhere_in_it(): void
     {
         $lonely = $this->agentOn($this->codexAccount('Other'));
         $marks = ChatMark::query()->count();
@@ -200,6 +204,14 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $this->asActor($this->child, fn (): mixed => $this->dispatch($assign));
 
         $this->assertSame($marks, ChatMark::query()->count());
+
+        $listed = $this->cardIn($this->chatId, SubagentsCard::class)['items']['items'];
+
+        $this->assertEqualsCanonicalizing([$this->child->id, $lonely->id], array_column($listed, 'key'));
+        $this->assertSame(2, $this->badgeIn($this->chatId, SubagentsCard::class)['count']);
+
+        $this->get(route('chats.subagents.show', [$this->chatId, $lonely->id]))
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('subagent.key', $lonely->id));
     }
 
     /**

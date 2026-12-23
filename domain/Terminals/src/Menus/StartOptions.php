@@ -28,6 +28,11 @@ final readonly class StartOptions
     public const array ITEMS = ['driver', 'account', 'model', 'effort', 'wake', 'skip', 'folder'];
 
     /**
+     * The folder choice that gives the agent a copy of the project's folder to work in.
+     */
+    public const string COPY = 'copy';
+
+    /**
      * Whether the driver skips its permission questions: on first, as on is recommended and starts every chat.
      */
     private const array SKIP_CHOICES = ['on', 'off'];
@@ -330,7 +335,7 @@ final readonly class StartOptions
     private static function folderKeysOf(bool $isGit): array
     {
         if ($isGit) {
-            return ['here', 'copy'];
+            return ['here', self::COPY];
         }
 
         return ['here'];
@@ -393,7 +398,7 @@ final readonly class StartOptions
     private static function folderLineOf(string $folder): string
     {
         return match ($folder) {
-            'copy' => __('terminals.menus.start.folder_copy_line'),
+            self::COPY => __('terminals.menus.start.folder_copy_line'),
             default => __('terminals.menus.start.folder_here_line'),
         };
     }
@@ -412,7 +417,7 @@ final readonly class StartOptions
     private static function folderLabelOf(string $folder): string
     {
         return match ($folder) {
-            'copy' => __('terminals.menus.start.folder_copy'),
+            self::COPY => __('terminals.menus.start.folder_copy'),
             default => __('terminals.menus.start.folder_here'),
         };
     }

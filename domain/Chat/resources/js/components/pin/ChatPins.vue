@@ -8,11 +8,13 @@ import { useHostedActions } from "@shared/usePageActions";
 import { translate } from "@shared/translate";
 import ChatPin from "./ChatPin.vue";
 import ChatPinList from "./ChatPinList.vue";
+import NewLabel from "./NewLabel.vue";
+import { isNewPin } from "./pinWords";
 import type { ChatPinData } from "@generated/types/chat";
 
 /**
  * What is pinned at the top of a chat, on one line, the one pinned last at the left. Each has room for a few words; what
- * does not fit goes behind a number that opens the list of all of them. A new one is said aloud. For a moment after one
+ * does not fit goes behind a number that opens the list of all of them, and says how many of those are new. A new one is said aloud. For a moment after one
  * was closed the line takes no press, as the next one moves under the pointer.
  */
 
@@ -56,14 +58,19 @@ const openPins = computed(() => props.pins.filter((pin) => !isAsked(pin.close)))
 /** The pins on their way: shown at once, as the server has not made them yet. */
 const pendingPins = computed(() => askedAdditions(`pins:${props.chatKey}`));
 const shownPins = computed(() => openPins.value.slice(0, capacityFor(openPins.value.length)));
-const hiddenCount = computed(() => openPins.value.length - shownPins.value.length);
+const hiddenPins = computed(() => openPins.value.slice(shownPins.value.length));
+const hiddenCount = computed(() => hiddenPins.value.length);
+const hiddenNewCount = computed(() => hiddenPins.value.filter(isNewPin).length);
+const newCountLabel = computed(() => translate("chat.frontend.pins.new_count", { count: hiddenNewCount.value }));
 const hasNumber = computed(() => hiddenCount.value > 0 || isListOpen.value);
 
-const numberLabel = computed(() =>
-    hiddenCount.value > 0
-        ? translate("chat.frontend.pins.more", { count: hiddenCount.value })
-        : translate("chat.frontend.pins.label"),
-);
+const numberLabel = computed(() => {
+    if (hiddenCount.value === 0) return translate("chat.frontend.pins.label");
+
+    const more = translate("chat.frontend.pins.more", { count: hiddenCount.value });
+
+    return hiddenNewCount.value > 0 ? `${more}, ${newCountLabel.value}` : more;
+});
 
 // ----------[ Watchers ]----------
 
@@ -189,7 +196,10 @@ function settleAfterClose(position: number): void {
                                 data-pins-number
                                 @click="toggle"
                             >
-                                <template v-if="hiddenCount > 0">
+                                <template v-if="hiddenNewCount > 0">
+                                    <NewLabel>{{ newCountLabel }}</NewLabel>
+                                </template>
+                                <template v-else-if="hiddenCount > 0">
                                     <span>+{{ hiddenCount }}</span>
                                 </template>
                                 <Icon name="chevron-down" :size="12" />

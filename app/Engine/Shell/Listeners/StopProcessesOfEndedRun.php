@@ -10,6 +10,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\UnreportedShellCallFinisher;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -18,11 +19,15 @@ use Illuminate\Database\Eloquent\Collection;
  */
 final readonly class StopProcessesOfEndedRun
 {
-    public function __construct(private CommandBus $commands, private UnreportedShellCallFinisher $unreported) {}
+    public function __construct(
+        private CommandBus $commands,
+        private UnreportedShellCallFinisher $unreported,
+        private ProcessSupervisor $supervisor,
+    ) {}
 
     /**
      * Stops what ends with the run, queued work first so ending the running work cannot start it, and finishes the shell
-     * calls whose end a killed driver never reported.
+     * calls whose end a killed driver never reported and the commands in its background of which nothing runs.
      */
     public function handle(DriverRunEnded $ended): void
     {
@@ -39,6 +44,7 @@ final readonly class StopProcessesOfEndedRun
         }
 
         $this->unreported->finishAllOf($ended->runId);
+        $this->supervisor->superviseAllOf($ended->runId);
     }
 
     /**

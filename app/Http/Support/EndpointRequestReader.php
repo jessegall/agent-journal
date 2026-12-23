@@ -34,7 +34,7 @@ final readonly class EndpointRequestReader
                     ->map(static fn (PageRequest $request): string => $request->class);
             }
 
-            return $this->requestTakenBy($entry, $route->getActionMethod());
+            return $this->requestTakenBy($route->getControllerClass(), $route->getActionMethod());
         }
 
         return None::create();

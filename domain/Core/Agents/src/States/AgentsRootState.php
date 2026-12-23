@@ -12,6 +12,8 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
+use App\Engine\Shell\Events\ProcessReviewRequested;
+use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\States\ActorState;
 use App\Engine\States\Attributes\ForActor;
 use App\Engine\States\Attributes\Hook;
@@ -32,6 +34,7 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
+use Domain\Core\Agents\Support\ProcessReviewPrompt;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
@@ -245,19 +248,70 @@ final class AgentsRootState extends ActorState
             'process' => $event->processId,
         ];
 
+        $unfinished = $event->isEndUnknown
+            ? __('agents.prompts.process_unreachable', $values)
+            : __('agents.prompts.process_stopped', $values);
+
         $notice = $event->exitCode
             ->map(static fn (int $code): string => __('agents.prompts.process_ended', [
                 ...$values,
                 'code' => $code,
             ]))
-            ->getOrElse(__('agents.prompts.process_stopped', $values));
+            ->getOrElse($unfinished);
 
-        foreach (InboxSubject::inboxIdOf($event->subject) as $inboxId) {
-            yield new ReplyToNotice($this->actorId, $inboxId, $notice);
+        yield from $this->noticesIn($event->subject, $notice);
+    }
+
+    /**
+     * Sends the agent the request to review a running background command, and starts it for that when it is idle.
+     *
+     * @param  ProcessReviewRequested  $event
+     * @return Generator<mixed, ReplyToNotice>
+     */
+    #[ForActor('actorId')]
+    public function onProcessReviewRequested(ProcessReviewRequested $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
         }
+
+        yield from $this->noticesIn($event->subject, ProcessReviewPrompt::promptOf($event));
+    }
+
+    /**
+     * Notifies the agent that a command of it still runs after its end was requested.
+     *
+     * @param  ProcessStopFailed  $event
+     * @return Generator<mixed, ReplyToNotice>
+     */
+    #[ForActor('actorId')]
+    public function onProcessStopFailed(ProcessStopFailed $event): Generator
+    {
+        if ($event->actorId !== $this->actorId) {
+            return;
+        }
+
+        yield from $this->noticesIn($event->subject, __('agents.prompts.process_stop_failed', [
+            'name' => $event->name,
+            'process' => $event->processId,
+        ]));
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The notice to the agent in the inbox the subject names; none for a subject that is no inbox.
+     *
+     * @param  string  $subject
+     * @param  string  $notice
+     * @return Generator<mixed, ReplyToNotice>
+     */
+    private function noticesIn(string $subject, string $notice): Generator
+    {
+        foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
+            yield new ReplyToNotice($this->actorId, $inboxId, $notice);
+        }
+    }
 
     /**
      * The change to the model the driver reports, for an agent that works outside a container and has another;

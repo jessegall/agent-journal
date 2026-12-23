@@ -7,14 +7,17 @@ namespace Domain\Chat\Data;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
+use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageActionData;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
+use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Dto\ShownDestination;
 use Domain\Chat\Models\ChatPin;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * Something pinned at the top of a chat, as its bar shows it: its words, where they go, who pinned it and when.
+ * Something pinned at the top of a chat, as its bar shows it: its words, where they go, who pinned it and when,
+ * and whether the viewer still has to open it.
  */
 #[TypeScript]
 final class ChatPinData extends JournalData
@@ -28,6 +31,7 @@ final class ChatPinData extends JournalData
      * @param  string  $authorName
      * @param  string  $pinnedAt
      * @param  Option<PageActionData>  $close  none for someone who reads along
+     * @param  Option<PageActionData>  $open  records that the viewer opened a new pin; none for one that is not new
      */
     public function __construct(
         public readonly string $key,
@@ -38,12 +42,13 @@ final class ChatPinData extends JournalData
         public readonly string $authorName,
         public readonly string $pinnedAt,
         public readonly Option $close,
+        public readonly Option $open,
     ) {}
 
     /**
      * The pin with how its destination shows.
      */
-    public static function ofPin(ChatPin $pin, ShownDestination $shown, string $authorName, bool $mayClose): self
+    public static function ofPin(ChatPin $pin, ShownDestination $shown, string $authorName, bool $mayClose, bool $isNew): self
     {
         return new self(
             $pin->id,
@@ -54,6 +59,7 @@ final class ChatPinData extends JournalData
             $authorName,
             $pin->pinned_at->toIso8601String(),
             Option::when($mayClose, static fn (): PageActionData => self::closeOf($pin)),
+            Option::when($isNew, static fn (): PageActionData => self::openOf($pin)),
         );
     }
 
@@ -67,6 +73,19 @@ final class ChatPinData extends JournalData
             DeleteChatPinCommand::class,
             $pin->id,
             ['inbox' => $pin->inbox_id],
+        );
+    }
+
+    /**
+     * The action that records that the viewer opened the pin.
+     */
+    private static function openOf(ChatPin $pin): PageActionData
+    {
+        return PageActionData::ofCommand(
+            __('chat.pin.open'),
+            OpenChatPinCommand::class,
+            $pin->id,
+            ['chat' => $pin->inbox_id, ...ReaderActionAddress::QUIET],
         );
     }
 }

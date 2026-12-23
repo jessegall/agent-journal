@@ -6,6 +6,7 @@ namespace Domain\Plugins\Models;
 
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Pruning\Attributes\KeepsNewest;
 use App\Engine\Pruning\Contracts\Prunable;
@@ -15,12 +16,13 @@ use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Enums\SnapshotResult;
+use Domain\Plugins\Enums\WaitReason;
 use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Events\PluginCheckQueued;
 use Domain\Plugins\Jobs\RunPluginCheck;
 use Domain\Plugins\Models\Concerns\Api\PluginCheckRunRelationApi;
+use Domain\Plugins\Models\Concerns\WorksInFolder;
 use Domain\Plugins\Resources\PluginCheckRunResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -32,14 +34,14 @@ use Illuminate\Support\Str;
 use Override;
 
 /**
- * A manual check of a plugin on one project's checkout. Each change of state is one conditional update, so a job
+ * A manual check of a plugin in one folder of a project. Each change of state is one conditional update, so a job
  * delivered twice or a claim that ran out never gives a run a second outcome.
  *
  * @property string $id
  * @property string $plugin_id
  * @property string $release_id
  * @property string $project_id
- * @property string $checkout_id
+ * @property ClearableOption<string> $checkout_id
  * @property string $actor_id
  * @property int $grant_revision
  * @property CheckRunState $state
@@ -60,11 +62,14 @@ use Override;
  * @property-read PluginRelease $release
  * @property-read Plugin $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfEachProject()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> queued()
+ * @method static \App\Engine\Domains\ModelQuery<static> waitingForFolder()
  *
  * @mixin \Eloquent
  */
@@ -73,6 +78,12 @@ use Override;
 final class PluginCheckRun extends ChildModel implements Prunable
 {
     use PluginCheckRunRelationApi;
+    use WorksInFolder;
+
+    /**
+     * The reason of a run whose plugin was switched off or given other access before it ended.
+     */
+    public const string GRANT_CHANGED = 'grant-changed';
 
     /**
      * The key of the setting that holds how many check runs of plugins are kept.
@@ -85,6 +96,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     public const int KEPT_DEFAULT = 1000;
 
     protected $attributes = [
+        'checkout_id' => Option::NONE,
         'state' => CheckRunState::Queued,
         'trigger' => CheckTrigger::Manual,
         'check_key' => '',
@@ -99,6 +111,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     {
         return [
             'state' => CheckRunState::class,
+            'checkout_id' => ClearableOption::class,
             'grant_revision' => 'integer',
             'claimed_until' => 'immutable_datetime',
             'ended_at' => 'immutable_datetime',
@@ -112,7 +125,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
     // ----------[ Constructors ]----------
 
     /**
-     * A queued run of the choice's release on its project and checkout, under its current grant revision.
+     * A queued run of the choice's release in the folder it works in, under its current grant revision.
      */
     public static function queuedFor(ProjectPlugin $choice, string $actorId): self
     {
@@ -177,6 +190,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
                     ->where('claimed_until', '<', $now)))
             ->update([
                 'state' => CheckRunState::Running,
+                'reason' => null,
                 'claim' => $claim,
                 'claimed_until' => $now->addSeconds($seconds),
             ]);
@@ -198,14 +212,7 @@ final class PluginCheckRun extends ChildModel implements Prunable
         array $findings,
         array $coverage,
     ): bool {
-        $stillGranted = ProjectPlugin::queryUnder(Plugin::query())
-            ->where('plugin_id', $this->plugin_id)
-            ->where('project_id', $this->project_id)
-            ->where('grant_revision', $this->grant_revision)
-            ->where('state', ProjectPluginState::On)
-            ->exists();
-
-        return $stillGranted && $this->endHeld($claim, [
+        return $this->isStillGranted() && $this->endHeld($claim, [
             'state' => $state,
             'snapshot_folder' => $snapshot->folder,
             'snapshot_digest' => $snapshot->digest(),
@@ -224,12 +231,20 @@ final class PluginCheckRun extends ChildModel implements Prunable
     }
 
     /**
+     * Says what the queued run waits for.
+     */
+    public function waitFor(WaitReason $wait): void
+    {
+        self::queryUnder(Plugin::query())->whereKey($this->id)->queued()->update(['reason' => $wait]);
+    }
+
+    /**
      * Ends the queued run as failed for the reason, such as a queue that refused its job; whether it ended.
      */
     public function failQueued(string $reason): bool
     {
         return self::queryUnder(Plugin::query())->whereKey($this->id)
-            ->where('state', CheckRunState::Queued)
+            ->queued()
             ->update([
                 'state' => CheckRunState::Failed,
                 'reason' => $reason,
@@ -341,7 +356,47 @@ final class PluginCheckRun extends ChildModel implements Prunable
         $query->where('project_id', $projectId)->latest('id');
     }
 
+    /**
+     * Keeps the runs no worker took yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function queued(Builder $query): void
+    {
+        $query->where('state', CheckRunState::Queued);
+    }
+
+    /**
+     * Keeps the queued runs that wait for the files of a linked folder.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function waitingForFolder(Builder $query): void
+    {
+        $query->queued()->whereNull('checkout_id')->whereNotNull('reason');
+    }
+
     // ----------[ Predicates ]----------
+
+    /**
+     * Whether the run is queued and reads the linked folder, whose files have to come from a machine.
+     */
+    public function isWaitingForFolder(): bool
+    {
+        return $this->state->is(CheckRunState::Queued) && $this->checkout_id->isEmpty();
+    }
+
+    /**
+     * Whether the plugin is still on for the project under the grant revision the run started with.
+     */
+    public function isStillGranted(): bool
+    {
+        return ProjectPlugin::queryUnder(Plugin::query())
+            ->onUnderGrant($this->plugin_id, $this->project_id, $this->grant_revision)
+            ->exists();
+    }
 
     /**
      * Whether the run failed because its checkout could not be read at all, such as one without Git.
@@ -390,10 +445,10 @@ final class PluginCheckRun extends ChildModel implements Prunable
             $this->plugin_id,
             $this->id,
             $this->actor_id,
-            $this->checkout_id,
             $this->grant_revision,
             $this->state,
             $findings,
+            $this->checkout_id,
             $snapshotDigest,
         );
     }

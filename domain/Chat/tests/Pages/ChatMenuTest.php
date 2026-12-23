@@ -22,7 +22,7 @@ final class ChatMenuTest extends EngineTestCase
     {
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()]);
 
-        [$related, $tab, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
+        [$related, $tab, $cards, $delete] = $this->open($chat->id)->get()->toArray()['groups'];
 
         $page = $delete['items'][0]['action']['page'];
         $expected = [
@@ -51,6 +51,7 @@ final class ChatMenuTest extends EngineTestCase
             array_column($tab['items'], 'label'),
         );
 
+        $this->assertSame([route('chats.integrations', $chat->id)], array_column($cards['items'], 'key'));
         $this->assertSame(route('chats.pin', $chat->id), $tab['items'][0]['action']['page']['href']);
         $this->assertSame('chat.set-tab-pin', $tab['items'][0]['action']['type']);
         $this->assertTrue($tab['items'][0]['action']['isPinned']);

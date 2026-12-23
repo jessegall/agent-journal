@@ -87,8 +87,8 @@ enum ProcessOutcome: string
     }
 
     /**
-     * The outcome with how long the process ran, as its card shows it: counted on while it runs, and red with its exit
-     * code once it failed.
+     * The outcome with how long the process ran, as its card shows it: with its place in the line while it waits, counted
+     * on while it runs, and red with its exit code once it failed.
      */
     public function valueOf(ProcessObservation $observation, CarbonInterface $now): RecordCardValueData
     {
@@ -99,7 +99,7 @@ enum ProcessOutcome: string
         $elapsedMs = $observation->elapsedMs($now);
 
         return match ($this) {
-            self::Queued => RecordCardValueData::text($this->label()),
+            self::Queued => RecordCardValueData::text($observation->queuedLabel()),
             self::Running => RecordCardValueData::running($elapsedMs, __('chat.command_card.running')),
             self::Success => RecordCardValueData::ended($elapsedMs, __('chat.command_card.passed')),
             self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.finished')),

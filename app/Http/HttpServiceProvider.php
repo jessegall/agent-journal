@@ -17,6 +17,8 @@ use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Middleware\AuthorizeRequest;
 use App\Http\Middleware\ShareEndpointRequest;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\CardObject;
+use App\Http\Screens\ChildCardRegistry;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\PageRouteRegistrar;
 use App\Http\Support\AgentFilesDeletionReader;
@@ -50,6 +52,7 @@ final class HttpServiceProvider extends ServiceProvider
         Menus\Contracts\ContextMenuRegistry::class => Menus\ContextMenuRegistry::class,
         Publishing\Contracts\PublicationReviewReader::class => Publishing\PublicationReviewReader::class,
         Responses\Contracts\PageActionResponder::class => Responses\PageActionResponder::class,
+        Screens\Contracts\ChildCardRegistry::class => ChildCardRegistry::class,
         Screens\Contracts\ChildScreenRegistry::class => ChildScreenRegistry::class,
     ];
 
@@ -102,6 +105,7 @@ final class HttpServiceProvider extends ServiceProvider
         PageRouteRegistrar $pages,
     ): void {
         $pages->register($journal->pages()->implementing(PageObject::class));
+        $pages->registerCards($journal->pages()->implementing(CardObject::class));
 
         $router->setRoutes($this->loadedRoutesOf($router, $domains));
     }

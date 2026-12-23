@@ -293,9 +293,9 @@ return [
                 'recipeDigest' => '656277eba3e15b9d25b0ebce4adc2196cc66d7f68628b574fb22bb70f9dfa659',
                 'inputs' => [
                     'lines' => "RUN apt-get update \\\n"
-                        . " && apt-get install -y --no-install-recommends php-cli php-mbstring php-xml"
-                        . " php-curl php-zip unzip \\\n"
-                        . " && rm -rf /var/lib/apt/lists/*",
+                        .' && apt-get install -y --no-install-recommends php-cli php-mbstring php-xml'
+                        ." php-curl php-zip unzip \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
                     'exports' => ['php' => 'php'],
                 ],
             ],
@@ -318,6 +318,47 @@ return [
         ],
     ],
     [
+        'key' => 'php-8-6-install',
+        'name' => 'PHP 8.6',
+        'definition' => [
+            'type' => 'step',
+            'value' => [
+                'requires' => [],
+                'platforms' => ['linux/amd64', 'linux/arm64'],
+                'source' => 'lines',
+                'recipeDigest' => '09aec3b3ec7c1b968a94ea780b7b0fecb3268a8667cc1893d1c345f69b527c9d',
+                'inputs' => [
+                    'lines' => "RUN curl -fsSLo /usr/share/keyrings/sury-php.gpg https://packages.sury.org/php/apt.gpg \\\n"
+                        ." && . /etc/os-release \\\n"
+                        .' && echo "deb [signed-by=/usr/share/keyrings/sury-php.gpg] https://packages.sury.org/php/'
+                        ." \${VERSION_CODENAME} main\" > /etc/apt/sources.list.d/sury-php.list \\\n"
+                        ." && apt-get update \\\n"
+                        .' && apt-get install -y --no-install-recommends php8.6-cli php8.6-bcmath php8.6-curl'
+                        .' php8.6-intl php8.6-mbstring php8.6-pgsql php8.6-redis php8.6-sqlite3 php8.6-xml php8.6-zip'
+                        ." unzip \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
+                    'exports' => ['php' => 'php'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'key' => 'php-8-6',
+        'name' => 'php 8.6',
+        'definition' => [
+            'type' => 'tool',
+            'value' => [
+                'step' => [
+                    'key' => 'php-8-6-install',
+                    'version' => 1,
+                ],
+                'programs' => ['php' => 'php'],
+                'arguments' => ['--version'],
+                'group' => 'PHP',
+            ],
+        ],
+    ],
+    [
         'key' => 'composer-install',
         'name' => 'Composer',
         'definition' => [
@@ -328,7 +369,7 @@ return [
                 'source' => 'lines',
                 'recipeDigest' => 'dca97eb500e54874d791bcb5878caf70a145b3a3cc848fabaa436fd6bd650565',
                 'inputs' => [
-                    'lines' => "COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer",
+                    'lines' => 'COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer',
                     'exports' => ['composer' => 'composer'],
                 ],
             ],
@@ -361,7 +402,7 @@ return [
                 'source' => 'lines',
                 'recipeDigest' => '599d10209d3224af0d952f04ad68eef196e027f500e327fa3480222950daff27',
                 'inputs' => [
-                    'lines' => "RUN npm install -g pnpm@10",
+                    'lines' => 'RUN npm install -g pnpm@10',
                     'exports' => ['pnpm' => 'pnpm'],
                 ],
             ],
@@ -395,7 +436,7 @@ return [
                 'recipeDigest' => '12d25b8a40f1a9af75ef5c4198fa8cd887696a4ed3c49a5824a1980e8e091280',
                 'inputs' => [
                     'lines' => "COPY --from=golang:1.25 /usr/local/go /usr/local/go\n"
-                        . "ENV PATH=\$PATH:/usr/local/go/bin",
+                        .'ENV PATH=$PATH:/usr/local/go/bin',
                     'exports' => ['go' => 'go'],
                 ],
             ],
@@ -428,11 +469,11 @@ return [
                 'source' => 'lines',
                 'recipeDigest' => 'd4731456d9478008a6689b2df8928ed4f824d51e71916826986e3804bdd3afc4',
                 'inputs' => [
-                    'lines' => "ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo"
-                        . " PATH=\$PATH:/usr/local/cargo/bin\n"
-                        . "RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile"
-                        . " minimal \\\n"
-                        . " && chmod -R a+w /usr/local/rustup /usr/local/cargo",
+                    'lines' => 'ENV RUSTUP_HOME=/usr/local/rustup CARGO_HOME=/usr/local/cargo'
+                        ." PATH=\$PATH:/usr/local/cargo/bin\n"
+                        .'RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --no-modify-path --profile'
+                        ." minimal \\\n"
+                        .' && chmod -R a+w /usr/local/rustup /usr/local/cargo',
                     'exports' => [
                         'cargo' => 'cargo',
                         'rustc' => 'rustc',
@@ -472,8 +513,8 @@ return [
                 'recipeDigest' => '3a9759e4d4d1e928f969449c2af312993a292ac1bdb7cae15a62e88cc61abac7',
                 'inputs' => [
                     'lines' => "RUN apt-get update \\\n"
-                        . " && apt-get install -y --no-install-recommends postgresql-client \\\n"
-                        . " && rm -rf /var/lib/apt/lists/*",
+                        ." && apt-get install -y --no-install-recommends postgresql-client \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
                     'exports' => [
                         'psql' => 'psql',
                         'pg_restore' => 'pg_restore',
@@ -526,8 +567,8 @@ return [
                 'recipeDigest' => 'fd96f5843d88b754e452e2e13561447ffb801b374681cd7d0ea961033c154712',
                 'inputs' => [
                     'lines' => "RUN apt-get update \\\n"
-                        . " && apt-get install -y --no-install-recommends default-mysql-client \\\n"
-                        . " && rm -rf /var/lib/apt/lists/*",
+                        ." && apt-get install -y --no-install-recommends default-mysql-client \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
                     'exports' => ['mysql' => 'mysql'],
                 ],
             ],
@@ -561,8 +602,8 @@ return [
                 'recipeDigest' => '5e8fb1aed7555f252898a40907496f88c1a2f31b6258b2dee236c5c868b71f73',
                 'inputs' => [
                     'lines' => "RUN apt-get update \\\n"
-                        . " && apt-get install -y --no-install-recommends redis-tools \\\n"
-                        . " && rm -rf /var/lib/apt/lists/*",
+                        ." && apt-get install -y --no-install-recommends redis-tools \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
                     'exports' => ['redis-cli' => 'redis-cli'],
                 ],
             ],
@@ -596,10 +637,10 @@ return [
                 'recipeDigest' => 'f61c4db22798aa4b75ddf9576ef3926ce8d5fb20e02e97f0ece2c620c2b2831a',
                 'inputs' => [
                     'lines' => "RUN apt-get update && apt-get install -y --no-install-recommends unzip \\\n"
-                        . " && curl -fsSL \"https://awscli.amazonaws.com/awscli-exe-linux-\$(uname -m).zip\""
-                        . " -o /tmp/aws.zip \\\n"
-                        . " && unzip -q /tmp/aws.zip -d /tmp && /tmp/aws/install \\\n"
-                        . " && rm -rf /tmp/aws /tmp/aws.zip /var/lib/apt/lists/*",
+                        .' && curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip"'
+                        ." -o /tmp/aws.zip \\\n"
+                        ." && unzip -q /tmp/aws.zip -d /tmp && /tmp/aws/install \\\n"
+                        .' && rm -rf /tmp/aws /tmp/aws.zip /var/lib/apt/lists/*',
                     'exports' => ['aws' => 'aws'],
                 ],
             ],
@@ -633,14 +674,14 @@ return [
                 'recipeDigest' => '89d41bcc59cd9b2a2068fc68a585a8ce6666adf9035831641898aa0c95549605',
                 'inputs' => [
                     'lines' => "RUN apt-get update && apt-get install -y --no-install-recommends gnupg \\\n"
-                        . " && curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg"
-                        . " --dearmor -o /usr/share/keyrings/google-cloud.gpg \\\n"
-                        . " && echo \"deb [signed-by=/usr/share/keyrings/google-cloud.gpg]"
-                        . " https://packages.cloud.google.com/apt cloud-sdk main\" >"
-                        . " /etc/apt/sources.list.d/google-cloud.list \\\n"
-                        . " && apt-get update && apt-get install -y --no-install-recommends"
-                        . " google-cloud-cli \\\n"
-                        . " && rm -rf /var/lib/apt/lists/*",
+                        .' && curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg | gpg'
+                        ." --dearmor -o /usr/share/keyrings/google-cloud.gpg \\\n"
+                        .' && echo "deb [signed-by=/usr/share/keyrings/google-cloud.gpg]'
+                        .' https://packages.cloud.google.com/apt cloud-sdk main" >'
+                        ." /etc/apt/sources.list.d/google-cloud.list \\\n"
+                        .' && apt-get update && apt-get install -y --no-install-recommends'
+                        ." google-cloud-cli \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
                     'exports' => ['gcloud' => 'gcloud'],
                 ],
             ],
@@ -674,7 +715,7 @@ return [
                 'recipeDigest' => '5e6a7d2f0f82d8ab64e4fa87a27bd53a5ea6e47525fea27d73f74eddfb47dd76',
                 'inputs' => [
                     'lines' => "RUN curl -fsSL https://aka.ms/InstallAzureCLIDeb | bash \\\n"
-                        . " && rm -rf /var/lib/apt/lists/*",
+                        .' && rm -rf /var/lib/apt/lists/*',
                     'exports' => ['az' => 'az'],
                 ],
             ],
@@ -708,13 +749,13 @@ return [
                 'recipeDigest' => '67454c6ad44da5de5b4f38a0fa8fbc324749d6b110772b8ab8868092fe448493',
                 'inputs' => [
                     'lines' => "RUN apt-get update && apt-get install -y --no-install-recommends gnupg \\\n"
-                        . " && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg |"
-                        . " gpg --dearmor -o /usr/share/keyrings/github-cli.gpg \\\n"
-                        . " && echo \"deb [signed-by=/usr/share/keyrings/github-cli.gpg]"
-                        . " https://cli.github.com/packages stable main\" >"
-                        . " /etc/apt/sources.list.d/github-cli.list \\\n"
-                        . " && apt-get update && apt-get install -y --no-install-recommends gh \\\n"
-                        . " && rm -rf /var/lib/apt/lists/*",
+                        .' && curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg |'
+                        ." gpg --dearmor -o /usr/share/keyrings/github-cli.gpg \\\n"
+                        .' && echo "deb [signed-by=/usr/share/keyrings/github-cli.gpg]'
+                        .' https://cli.github.com/packages stable main" >'
+                        ." /etc/apt/sources.list.d/github-cli.list \\\n"
+                        ." && apt-get update && apt-get install -y --no-install-recommends gh \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
                     'exports' => ['gh' => 'gh'],
                 ],
             ],
@@ -748,13 +789,13 @@ return [
                 'recipeDigest' => '45c01fc7efcc3c92ca042cdd396b0373da885be8fc7e7b312295348c5e3e18e3',
                 'inputs' => [
                     'lines' => "RUN apt-get update && apt-get install -y --no-install-recommends gnupg \\\n"
-                        . " && curl -fsSL https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o"
-                        . " /usr/share/keyrings/hashicorp.gpg \\\n"
-                        . " && echo \"deb [signed-by=/usr/share/keyrings/hashicorp.gpg]"
-                        . " https://apt.releases.hashicorp.com \$(. /etc/os-release && echo"
-                        . " \$VERSION_CODENAME) main\" > /etc/apt/sources.list.d/hashicorp.list \\\n"
-                        . " && apt-get update && apt-get install -y --no-install-recommends terraform \\\n"
-                        . " && rm -rf /var/lib/apt/lists/*",
+                        .' && curl -fsSL https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o'
+                        ." /usr/share/keyrings/hashicorp.gpg \\\n"
+                        .' && echo "deb [signed-by=/usr/share/keyrings/hashicorp.gpg]'
+                        .' https://apt.releases.hashicorp.com $(. /etc/os-release && echo'
+                        ." \$VERSION_CODENAME) main\" > /etc/apt/sources.list.d/hashicorp.list \\\n"
+                        ." && apt-get update && apt-get install -y --no-install-recommends terraform \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
                     'exports' => ['terraform' => 'terraform'],
                 ],
             ],
@@ -787,10 +828,10 @@ return [
                 'source' => 'lines',
                 'recipeDigest' => 'd3baa199efc07b210862b39fcdb1c83d8d335ddde203f325141218e99097f49c',
                 'inputs' => [
-                    'lines' => "RUN curl -fsSL"
-                        . " \"https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_\$(dpkg"
-                        . " --print-architecture)\" \\\n"
-                        . " -o /usr/local/bin/yq && chmod 0755 /usr/local/bin/yq",
+                    'lines' => 'RUN curl -fsSL'
+                        .' "https://github.com/mikefarah/yq/releases/download/v4.44.3/yq_linux_$(dpkg'
+                        ." --print-architecture)\" \\\n"
+                        .' -o /usr/local/bin/yq && chmod 0755 /usr/local/bin/yq',
                     'exports' => ['yq' => 'yq'],
                 ],
             ],
@@ -824,8 +865,8 @@ return [
                 'recipeDigest' => '06a3d6733311efbf40603f650072ba55d745770b887416773b5021c203ee0bdb',
                 'inputs' => [
                     'lines' => "RUN apt-get update \\\n"
-                        . " && apt-get install -y --no-install-recommends git-lfs \\\n"
-                        . " && rm -rf /var/lib/apt/lists/*",
+                        ." && apt-get install -y --no-install-recommends git-lfs \\\n"
+                        .' && rm -rf /var/lib/apt/lists/*',
                     'exports' => ['git-lfs' => 'git-lfs'],
                 ],
             ],
@@ -858,9 +899,9 @@ return [
                 'source' => 'lines',
                 'recipeDigest' => '2e6b306167519f4541911d060ebd55fe60bc5d05686dd8f70a4e8d2313f0b785',
                 'inputs' => [
-                    'lines' => "RUN curl -fsSL \"https://dl.k8s.io/release/v1.31.0/bin/linux/\$(dpkg"
-                        . " --print-architecture)/kubectl\" \\\n"
-                        . " -o /usr/local/bin/kubectl && chmod 0755 /usr/local/bin/kubectl",
+                    'lines' => 'RUN curl -fsSL "https://dl.k8s.io/release/v1.31.0/bin/linux/$(dpkg'
+                        ." --print-architecture)/kubectl\" \\\n"
+                        .' -o /usr/local/bin/kubectl && chmod 0755 /usr/local/bin/kubectl',
                     'exports' => ['kubectl' => 'kubectl'],
                 ],
             ],
@@ -893,8 +934,8 @@ return [
                 'source' => 'lines',
                 'recipeDigest' => '187c5d902a07dc54a18ab41bc9c66612ddf99f0ac904bf537ae63f6db27cf9f4',
                 'inputs' => [
-                    'lines' => "RUN curl -fsSL"
-                        . " https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash",
+                    'lines' => 'RUN curl -fsSL'
+                        .' https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash',
                     'exports' => ['helm' => 'helm'],
                 ],
             ],
@@ -1032,6 +1073,27 @@ return [
                 'tools' => [
                     [
                         'key' => 'php',
+                        'version' => 1,
+                    ],
+                    [
+                        'key' => 'composer',
+                        'version' => 1,
+                    ],
+                ],
+                'includes' => [],
+                'group' => 'languages',
+            ],
+        ],
+    ],
+    [
+        'key' => 'php-8-6-toolkit',
+        'name' => 'PHP 8.6',
+        'definition' => [
+            'type' => 'toolkit',
+            'value' => [
+                'tools' => [
+                    [
+                        'key' => 'php-8-6',
                         'version' => 1,
                     ],
                     [

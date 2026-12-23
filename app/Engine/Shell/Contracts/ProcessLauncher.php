@@ -35,12 +35,30 @@ interface ProcessLauncher
     public function outputOf(string $actorId, string $processId): Option;
 
     /**
+     * When the process last printed something, as a Unix timestamp; none when it printed nothing.
+     *
+     * @param  string  $actorId
+     * @param  string  $processId
+     * @return Option<int>
+     */
+    public function lastPrintedAt(string $actorId, string $processId): Option;
+
+    /**
      * Ends the process with everything it started; nothing when it runs no more.
      */
     public function stop(string $actorId, string $processId): void;
 
     /**
-     * The code of a process that ended without its report reaching the journal; none while it may still run.
+     * Ends the segments of a shell line of the agent, each with everything it started and with the shell of its line.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $segmentIds
+     */
+    public function stopSegments(string $actorId, array $segmentIds): void;
+
+    /**
+     * The code of a process, or of a segment that was stopped, that ended without its report reaching the journal; none
+     * while it may still run.
      *
      * @param  string  $actorId
      * @param  string  $processId

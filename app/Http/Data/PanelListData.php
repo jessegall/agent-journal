@@ -19,7 +19,7 @@ final class PanelListData extends JournalData
 {
     /**
      * @param  list<PanelItemData>  $items  group by group
-     * @param  array<string, int>  $olderCounts  how many items each cut group leaves out, by its key
+     * @param  array<string, int>  $olderCounts  how many items each group leaves out, by its key; 0 for one shown whole
      * @param  Option<ListPagePagerData>  $pager  the way to the other pages; none for a list of one page
      */
     public function __construct(

@@ -235,10 +235,19 @@ final class SubagentProgressReaderTest extends EngineTestCase
     }
 
     /**
-     * How far the subagent is.
+     * How far the subagent is, which also says whether it counts as one at work.
      */
     private function progressOf(AgentResource $child): SubagentProgress
     {
-        return $this->domain(AgentsApi::class)->subagentProgressOf([$child->id])[$child->id];
+        $agents = $this->domain(AgentsApi::class);
+        $progress = $agents->subagentProgressOf([$child->id])[$child->id];
+        $subject = $agents->findOrFailById($child->id)->originSubject->get();
+
+        $this->assertSame(
+            ! $progress->status->isOver(),
+            array_key_exists($child->id, $agents->subagentsAtWorkUnder($subject)),
+        );
+
+        return $progress;
     }
 }

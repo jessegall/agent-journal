@@ -14,8 +14,8 @@ use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Support\SafeMarkdown;
+use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
-use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -61,7 +61,7 @@ final class ChatSubagentPageTest extends EngineTestCase
         $child = $this->newestSubagentIn($chatId);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
+            ->where('panel.openKey', ChildScreen::of(SubagentsCard::class)->key)
             ->where('panel.backHref', route('chats.subagents', ['inbox' => $chatId]))
             ->where('subagentTab', 'overview')
             ->has('subagentTabs', 5)
@@ -131,7 +131,7 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->open($chatId, $child, $routeName)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentTab', $tab)
             ->where('subagent.key', $child->id)
-            ->where('panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key));
+            ->where('panel.openKey', ChildScreen::of(SubagentsCard::class)->key));
     }
 
     #[TimeLimit(seconds: 5, reason: 'Records a Codex hook and renders the subagent page before and after the command.')]
@@ -204,7 +204,7 @@ final class ChatSubagentPageTest extends EngineTestCase
 
         $this->open($chatId, $child, 'chats.subagents.chat')->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentTab', 'chat')
-            ->where('panel.openKey', ChildScreen::of(ChatSubagentsPage::class)->key)
+            ->where('panel.openKey', ChildScreen::of(SubagentsCard::class)->key)
             ->where('subagent.parentName', $parent->name)
             ->has('subagentMessages', 2)
             ->where('subagentMessages.0.subagentMessage.isBySubagent', false)

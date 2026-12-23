@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Mcp\Tools;
+
+use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
+use App\Engine\Shell\Enums\ProcessType;
+use App\Mcp\CommandTool;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+#[Name('processes_update')]
+#[Description('core.mcp.tools.update_process.description')]
+final class UpdateProcessTool extends CommandTool
+{
+    protected string $command = UpdateProcessCommand::class;
+
+    /**
+     * The arguments of the tool.
+     */
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            'process' => $schema->string()
+                ->description(__('core.mcp.tools.update_process.process.description'))
+                ->required(),
+            'type' => $schema->string()
+                ->enum(ProcessType::class)
+                ->description(__('core.mcp.tools.start_process.type.description'))
+                ->required(),
+        ];
+    }
+}

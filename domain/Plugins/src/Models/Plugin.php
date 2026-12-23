@@ -12,6 +12,7 @@ use Domain\Plugins\Data\ScheduleAdvisoryCheckData;
 use Domain\Plugins\Data\StagePluginReleaseData;
 use Domain\Plugins\Data\UpdateProjectPluginData;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Dto\WorkingFolder;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\PluginStatus;
 use Domain\Plugins\Enums\ProjectPluginState;
@@ -23,13 +24,41 @@ use Domain\Plugins\Support\ReleaseStanding;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * A plugin the journal knows: its stable key, where it comes from and who installed it. Its releases and the projects
  * it is switched on for are read through it.
+ *
+ * @property string $id
+ * @property string $actor_id
+ * @property string $key
+ * @property string $source
+ * @property PluginStatus $status
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, PluginCheckRun> $checkRuns
+ * @property-read int|null $check_runs_count
+ * @property-read PluginCheckRun|null $newestCheckRun
+ * @property-read Collection<int, ProjectPlugin> $projectPlugins
+ * @property-read int|null $project_plugins_count
+ * @property-read Collection<int, PluginRelease> $releases
+ * @property-read int|null $releases_count
+ *
+ * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> listed()
+ * @method static \App\Engine\Domains\ModelQuery<static> named(string $keys)
+ * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> withReleaseToReview()
+ *
+ * @mixin \Eloquent
  */
 #[Table('plugins')]
 final class Plugin extends RootModel
@@ -92,23 +121,22 @@ final class Plugin extends RootModel
     }
 
     /**
-     * Switches the plugin on for one project with an approved release of its own, in a checkout of that project; the
+     * Switches the plugin on for one project with an approved release of its own, in a folder of that project; the
      * grant revision the owner saw must still be the project's.
      */
     public function switchOnFor(
         PluginRelease $release,
-        string $projectId,
-        string $checkoutId,
+        WorkingFolder $workingFolder,
         int $seenRevision,
     ): ProjectPlugin {
         if (! $release->isUsable()) {
             throw PluginRefused::notApproved($release->version);
         }
 
-        $choice = $this->projectPlugins()->where('project_id', $projectId)->lockForUpdate()->first()
-            ?? ProjectPlugin::chosenFor($this, $projectId);
+        $choice = $this->projectPlugins()->forProject($workingFolder->projectId)->lockForUpdate()->first()
+            ?? ProjectPlugin::chosenFor($this, $workingFolder->projectId);
 
-        $choice->switchOn($release, $checkoutId, $seenRevision);
+        $choice->switchOn($release, $workingFolder, $seenRevision);
 
         return $choice;
     }
@@ -166,8 +194,7 @@ final class Plugin extends RootModel
     public function scheduleCheck(ScheduleAdvisoryCheckData $data, Actor $actor): PluginCheckRun
     {
         $choice = $this->projectPlugins()
-            ->where('project_id', $data->projectId)
-            ->where('checkout_id', $data->checkoutId)
+            ->forWorkingFolder($data->workingFolder())
             ->where('state', ProjectPluginState::On)
             ->where('grant_revision', $data->grantRevision)
             ->with('release')
@@ -181,8 +208,7 @@ final class Plugin extends RootModel
         }
 
         $earlier = $this->checkRuns()
-            ->where('project_id', $data->projectId)
-            ->where('checkout_id', $data->checkoutId)
+            ->forWorkingFolder($data->workingFolder())
             ->where('check_key', $data->checkKey)
             ->where('actor_id', $actor->actorId())
             ->whereIn('state', [CheckRunState::Queued, CheckRunState::Running])

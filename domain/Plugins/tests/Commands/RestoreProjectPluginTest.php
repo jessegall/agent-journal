@@ -97,7 +97,7 @@ final class RestoreProjectPluginTest extends EngineTestCase
         $stored = Plugin::query()->findOrFail($choice->pluginId)->checkRuns()->findOrFail($run->id);
 
         $this->assertSame(CheckRunState::Cancelled, $stored->state);
-        $this->assertSame($choice->checkoutId, $stored->checkout_id);
+        $this->assertTrue($stored->checkout_id->isSameAs($choice->checkoutId));
     }
 
     public function test_a_revoked_earlier_release_or_a_stale_revision_is_not_restored_and_its_files_stay(): void

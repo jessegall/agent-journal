@@ -44,3 +44,16 @@ it("names the pages shown of each group in every read of the list, until the pan
 
     expect(pageCountsOfRead("items")).toBeUndefined();
 });
+
+it("names them for a list inside a card, also when the whole card is read", () => {
+    const scope = effectScope();
+    const { showOlder } = scope.run(() => usePanelListPages("cardContents.guests.items"))!;
+
+    showOlder("open");
+
+    expect(reload.mock.lastCall?.[0].only).toEqual(["cardContents.guests.items"]);
+    expect(pageCountsOfRead("cardContents.guests")).toBe('{"open":2}');
+    expect(pageCountsOfRead("items,cardContents.guest")).toBeUndefined();
+
+    scope.stop();
+});

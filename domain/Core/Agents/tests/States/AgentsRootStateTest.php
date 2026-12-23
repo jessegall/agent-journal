@@ -15,6 +15,8 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
+use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -34,10 +36,12 @@ use Illuminate\Support\Facades\Queue;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\MovesCommandsToBackground;
 
 #[StateTest(AgentsRootState::class)]
 final class AgentsRootStateTest extends EngineTestCase
 {
+    use MovesCommandsToBackground;
     use SeedsAccounts;
 
     public function test_an_agent_starts_with_its_shell_line_messages_and_published_text_states(): void
@@ -173,6 +177,36 @@ final class AgentsRootStateTest extends EngineTestCase
 
         Queue::assertPushed(ReplyToNotice::class, static fn (ReplyToNotice $job): bool => $job->notice
             === __('agents.prompts.process_stopped', ['name' => 'the server', 'process' => $server->id]));
+    }
+
+    public function test_an_agent_is_asked_about_a_command_that_runs_for_long_and_told_of_a_failed_stop(): void
+    {
+        Queue::fake([ReplyToNotice::class]);
+
+        $agent = $this->agentActor();
+
+        $this->toolRequestOf($agent->actorId());
+
+        $run = $this->workInRun($agent, '01JBBBBBBBBBBBBBBBBBBBBBBB');
+        $moved = $this->moveCommandToBackground($run->id, 'make all');
+        $values = ['name' => 'make all', 'process' => $moved->id];
+
+        $this->dispatch(new RequestProcessReviewCommand($moved->id));
+        $this->dispatch(new RecordFailedStopCommand($moved->id));
+
+        $notices = Queue::pushed(ReplyToNotice::class)
+            ->map(static fn (ReplyToNotice $job): string => $job->notice)
+            ->all();
+
+        $this->assertSame([
+            __('agents.prompts.process_check', [
+                ...$values,
+                'minutes' => 0,
+                'output' => __('agents.prompts.process_check.unknown'),
+                'processor' => __('agents.prompts.process_check.unknown'),
+            ])."\n".__('agents.prompts.process_check.choices', ['minutes' => 60]),
+            __('agents.prompts.process_stop_failed', $values),
+        ], $notices);
     }
 
     public function test_only_the_end_of_a_process_of_its_own_is_told_to_an_agent_and_not_one_of_a_native_child(): void
