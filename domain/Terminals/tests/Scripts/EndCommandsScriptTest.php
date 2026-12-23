@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
-use Tests\Support\Terminal\RunsContainerPrograms;
+use Tests\Support\Terminal\RunsContainerCommands;
 
 /**
  * The check of every minute for what commands of terminal chats left running, with real programs on this machine and in
@@ -20,7 +20,7 @@ use Tests\Support\Terminal\RunsContainerPrograms;
 #[ScriptTest('resources/terminal/end-commands.sh')]
 final class EndCommandsScriptTest extends EngineTestCase
 {
-    use RunsContainerPrograms;
+    use RunsContainerCommands;
 
     /**
      * The folder with the bundle, the stand-in for Docker and the chats.
@@ -37,7 +37,7 @@ final class EndCommandsScriptTest extends EngineTestCase
     /**
      * The program the commands of a test run, told from those of other tests by its seconds.
      */
-    private string $program;
+    private string $commandLine;
 
     /**
      * {@inheritDoc}
@@ -51,11 +51,11 @@ final class EndCommandsScriptTest extends EngineTestCase
 
         $this->folder = sys_get_temp_dir().'/end-commands-'.Str::random(8);
         $this->environment = $this->containerEnvironmentIn($this->folder, "{$this->folder}/chats/one");
-        $this->program = "sleep {$seconds}";
+        $this->commandLine = "sleep {$seconds}";
 
         $this->beforeApplicationDestroyed(function (): void {
-            $this->killPrograms($this->program);
-            $this->killPrograms("{$this->program}0");
+            $this->killCommands($this->commandLine);
+            $this->killCommands("{$this->commandLine}0");
 
             File::deleteDirectory($this->folder);
         });
@@ -66,19 +66,21 @@ final class EndCommandsScriptTest extends EngineTestCase
         $launcher = $this->openChat();
         $endedId = (string) Str::ulid();
 
-        $this->startPart($endedId, "setsid {$this->program} & docker exec app sh -c '{$this->program} &'")->wait();
-        $running = $this->startPart((string) Str::ulid(), "docker exec app {$this->program}0");
+        $leaving = "setsid {$this->commandLine} & docker exec app sh -c '{$this->commandLine} &'";
+
+        $this->startSegment($endedId, $leaving)->wait();
+        $running = $this->startSegment((string) Str::ulid(), "docker exec app {$this->commandLine}0");
 
         // A program with the mark of a command that is none of this chat's.
-        Process::env(['JOURNAL_SEGMENT' => (string) Str::ulid()])->start("exec {$this->program}0");
+        Process::env(['JOURNAL_SEGMENT' => (string) Str::ulid()])->start("exec {$this->commandLine}0");
 
-        $this->awaitPrograms($this->program, 2);
-        $this->awaitPrograms("{$this->program}0", 2);
+        $this->awaitCommands($this->commandLine, 2);
+        $this->awaitCommands("{$this->commandLine}0", 2);
 
-        $this->check();
+        $this->look();
 
-        $this->assertSame([], $this->programsOf($this->program));
-        $this->assertCount(2, $this->programsOf("{$this->program}0"));
+        $this->assertSame([], $this->runningCommands($this->commandLine));
+        $this->assertCount(2, $this->runningCommands("{$this->commandLine}0"));
         $this->assertTrue($running->running());
         $this->assertSame([], File::glob("{$this->folder}/chats/one/commands/{$endedId}*"));
 
@@ -88,17 +90,17 @@ final class EndCommandsScriptTest extends EngineTestCase
     public function test_every_command_ends_of_a_chat_whose_journal_command_was_killed(): void
     {
         $launcher = $this->openChat();
-        $command = $this->startPart((string) Str::ulid(), "docker exec app {$this->program}");
+        $command = $this->startSegment((string) Str::ulid(), "docker exec app {$this->commandLine}");
 
-        $this->awaitPrograms($this->program, 1);
+        $this->awaitCommands($this->commandLine, 1);
 
         $launcher->signal(SIGKILL);
         $launcher->wait();
 
-        $this->check();
+        $this->look();
 
         $this->assertFalse($command->running());
-        $this->assertSame([], $this->programsOf($this->program));
+        $this->assertSame([], $this->runningCommands($this->commandLine));
         $this->assertDirectoryDoesNotExist("{$this->folder}/chats/one/commands");
     }
 
@@ -106,17 +108,17 @@ final class EndCommandsScriptTest extends EngineTestCase
     {
         $launcher = $this->openChat();
 
-        $this->check();
+        $this->look();
 
-        $this->startPart((string) Str::ulid(), "setsid {$this->program} &")->wait();
-        $this->awaitPrograms($this->program, 1);
+        $this->startSegment((string) Str::ulid(), "setsid {$this->commandLine} &")->wait();
+        $this->awaitCommands($this->commandLine, 1);
 
-        $this->check();
-        $this->assertCount(1, $this->programsOf($this->program));
+        $this->look();
+        $this->assertCount(1, $this->runningCommands($this->commandLine));
 
         touch("{$this->folder}/chats/.commands-checked", time() - 120);
-        $this->check();
-        $this->assertSame([], $this->programsOf($this->program));
+        $this->look();
+        $this->assertSame([], $this->runningCommands($this->commandLine));
 
         $launcher->signal(SIGKILL);
     }
@@ -140,15 +142,15 @@ final class EndCommandsScriptTest extends EngineTestCase
     /**
      * Runs the line as a part of a shell line of the chat's agent.
      */
-    private function startPart(string $partId, string $line): InvokedProcess
+    private function startSegment(string $segmentId, string $line): InvokedProcess
     {
-        return Process::env($this->environment)->start(['journal-command-executor', $partId, 'sh', '-c', $line]);
+        return Process::env($this->environment)->start(['journal-command-executor', $segmentId, 'sh', '-c', $line]);
     }
 
     /**
      * Looks at the chats as a waiter does every minute.
      */
-    private function check(): void
+    private function look(): void
     {
         $script = "{$this->folder}/bundle/end-commands.sh";
 

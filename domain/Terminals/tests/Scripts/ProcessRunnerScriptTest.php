@@ -13,14 +13,14 @@ use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MockServer;
 use Tests\Support\Terminal\KeepsRecordedRequests;
-use Tests\Support\Terminal\RunsContainerPrograms;
+use Tests\Support\Terminal\RunsContainerCommands;
 
 #[ScriptTest('domain/Terminals/resources/terminal/run-process.sh')]
 final class ProcessRunnerScriptTest extends EngineTestCase
 {
     use BundlesWaiter;
     use KeepsRecordedRequests;
-    use RunsContainerPrograms;
+    use RunsContainerCommands;
 
     private const string KEY = 'key-of-process-1';
 
@@ -75,7 +75,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);
         $processId = (string) Str::ulid();
-        $program = 'sleep '.random_int(100_000, 999_999);
+        $commandLine = 'sleep '.random_int(100_000, 999_999);
 
         File::ensureDirectoryExists("{$folder}/my project");
 
@@ -85,7 +85,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         ]);
 
         // The container goes on with one program after its command ended, and this machine with two.
-        $command = "{$program} & setsid {$program} & docker exec app sh -c '{$program} &'; exit 4";
+        $command = "{$commandLine} & setsid {$commandLine} & docker exec app sh -c '{$commandLine} &'; exit 4";
 
         $result = Process::env($environment)->timeout(30)->input(self::KEY."\n")->run([
             'sh',
@@ -100,9 +100,9 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $journal->stop();
 
         $end = $this->requestsTo("{$folder}/report.jsonl", "/shell-segments/{$processId}")->pluck('body')->last();
-        $left = $this->programsOf($program);
+        $left = $this->runningCommands($commandLine);
 
-        $this->killPrograms($program);
+        $this->killCommands($commandLine);
 
         $this->assertTrue($result->successful(), $result->errorOutput());
         $this->assertSame([], $left);

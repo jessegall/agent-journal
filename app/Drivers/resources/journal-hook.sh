@@ -233,7 +233,7 @@ add_context_usage() {
     jq --argjson usage "$tokens" "$CONTEXT_MERGE" "$1" > "$1.measured" && mv "$1.measured" "$1"
 }
 
-# The last lines of the agent's transcript stand beside the payload for what no hook tells of; a subagent has one of its
+# The last lines of the agent's transcript stand beside the payload for what no hook reports; a subagent has one of its
 # own beside that of its session.
 keep_transcript_end() {
     local transcript
@@ -244,8 +244,8 @@ keep_transcript_end() {
     tail -c 262144 "$transcript" | tail -n 100 > "$1.transcript"
 }
 
-# Claude tells an agent at work that a command in the background ended by a line in the agent's transcript, and no hook
-# tells of it. The notices ride along with the hook, each with the end of its summary, where the exit code stands.
+# Claude notifies an agent at work that a command in the background ended by a line in the agent's transcript, and no
+# hook reports it. The notices ride along with the hook, each with the end of its summary, where the exit code stands.
 add_background_ends() {
     local ends
     grep -F '<task-notification>' "$1.transcript" > "$1.notices" 2> /dev/null || return 0
@@ -256,7 +256,7 @@ add_background_ends() {
     add_list journal_background_ends "$ends" "$1"
 }
 
-# Claude looks at a call itself after the journal allowed it, and no hook tells that it refused to run it, or that the
+# Claude looks at a call itself after the journal allowed it, and no hook reports that it refused to run it, or that the
 # user did. Their ids ride along with the hook; the answer of a command that ran and failed opens with its exit code.
 add_refused_calls() {
     local calls

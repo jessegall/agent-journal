@@ -450,6 +450,18 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Records that the end of the command was requested, unless it was before; refuses one that ended.
+     */
+    public function requestStopOnce(): void
+    {
+        $this->assertRunning();
+
+        if (! $this->isStopRequested()) {
+            $this->requestStop();
+        }
+    }
+
+    /**
      * Records that the command still runs after its end was requested.
      */
     public function failStop(): void
@@ -1155,7 +1167,7 @@ final class Process extends RootModel implements
     #[Scope]
     protected function movedToBackgroundBy(Builder $query, string $runId, string $driverCallId): void
     {
-        $query->runningInBackground()->ofDriverCalls($runId, [$driverCallId]);
+        $query->runningInBackground()->forDriverCalls($runId, [$driverCallId]);
     }
 
     /**
@@ -1166,7 +1178,7 @@ final class Process extends RootModel implements
      * @param  list<string>  $driverCallIds
      */
     #[Scope]
-    protected function ofDriverCalls(Builder $query, string $runId, array $driverCallIds): void
+    protected function forDriverCalls(Builder $query, string $runId, array $driverCallIds): void
     {
         $requests = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId))
             ->whereIn('driver_call_id', $driverCallIds)

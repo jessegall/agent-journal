@@ -14,7 +14,7 @@ use Override;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\ScriptTest;
 use Tests\Support\EngineTestCase;
-use Tests\Support\Terminal\RunsContainerPrograms;
+use Tests\Support\Terminal\RunsContainerCommands;
 
 /**
  * The end of what a command started in a container, run for real through the stop script of the agent image, beside
@@ -23,7 +23,7 @@ use Tests\Support\Terminal\RunsContainerPrograms;
 #[ScriptTest('resources/terminal/lib/container-programs.sh')]
 final class ContainerProgramsScriptTest extends EngineTestCase
 {
-    use RunsContainerPrograms;
+    use RunsContainerCommands;
 
     /**
      * The folder with the bundle, the stand-in for Docker and the chat.
@@ -40,12 +40,12 @@ final class ContainerProgramsScriptTest extends EngineTestCase
     /**
      * The id of the part each test stops.
      */
-    private string $partId;
+    private string $segmentId;
 
     /**
      * The program the part runs in the container, told from those of other tests by its seconds.
      */
-    private string $program;
+    private string $commandLine;
 
     /**
      * {@inheritDoc}
@@ -59,12 +59,12 @@ final class ContainerProgramsScriptTest extends EngineTestCase
 
         $this->folder = sys_get_temp_dir().'/container-programs-'.Str::random(8);
         $this->environment = $this->containerEnvironmentIn($this->folder, "{$this->folder}/chat");
-        $this->partId = (string) Str::ulid();
-        $this->program = "sleep {$seconds}";
+        $this->segmentId = (string) Str::ulid();
+        $this->commandLine = "sleep {$seconds}";
 
         $this->beforeApplicationDestroyed(function (): void {
-            $this->killPrograms($this->program);
-            $this->killPrograms("{$this->program}0");
+            $this->killCommands($this->commandLine);
+            $this->killCommands("{$this->commandLine}0");
 
             File::deleteDirectory($this->folder);
         });
@@ -72,36 +72,36 @@ final class ContainerProgramsScriptTest extends EngineTestCase
 
     public function test_a_stop_ends_what_the_command_runs_in_a_container_and_nothing_else_there(): void
     {
-        $line = "{$this->program} & setsid {$this->program} & env -i {$this->program}";
+        $line = "{$this->commandLine} & setsid {$this->commandLine} & env -i {$this->commandLine}";
 
-        Process::env($this->environment)->start("docker exec app {$this->program}0");
+        Process::env($this->environment)->start("docker exec app {$this->commandLine}0");
 
         $command = $this->start("docker exec app sh -c '{$line}'");
 
-        $this->awaitPrograms($this->program, 3);
-        $this->awaitPrograms("{$this->program}0", 1);
+        $this->awaitCommands($this->commandLine, 3);
+        $this->awaitCommands("{$this->commandLine}0", 1);
 
         $this->assertTrue($this->stop()->successful());
 
         $this->assertFalse($command->running());
-        $this->assertSame([], $this->programsOf($this->program));
-        $this->assertCount(1, $this->programsOf("{$this->program}0"));
-        $this->assertSame("143\n", File::get("{$this->folder}/chat/{$this->partId}.code"));
+        $this->assertSame([], $this->runningCommands($this->commandLine));
+        $this->assertCount(1, $this->runningCommands("{$this->commandLine}0"));
+        $this->assertSame("143\n", File::get("{$this->folder}/chat/{$this->segmentId}.code"));
         $this->assertSame([], $this->records());
     }
 
     public function test_what_a_killed_client_left_in_a_container_ends_with_the_stop(): void
     {
-        $command = $this->start("docker exec app {$this->program}");
+        $command = $this->start("docker exec app {$this->commandLine}");
 
-        $this->awaitPrograms($this->program, 1);
-        $this->killPrograms("/bin/sh {$this->folder}/machine/docker exec -e JOURNAL_SEGMENT app {$this->program}");
+        $this->awaitCommands($this->commandLine, 1);
+        $this->killCommands("/bin/sh {$this->folder}/machine/docker exec -e JOURNAL_SEGMENT app {$this->commandLine}");
 
         $command->wait();
 
-        $this->assertCount(1, $this->programsOf($this->program));
+        $this->assertCount(1, $this->runningCommands($this->commandLine));
         $this->assertTrue($this->stop()->successful());
-        $this->assertSame([], $this->programsOf($this->program));
+        $this->assertSame([], $this->runningCommands($this->commandLine));
     }
 
     /**
@@ -111,30 +111,30 @@ final class ContainerProgramsScriptTest extends EngineTestCase
     #[TestWith(['docker-blind'])]
     public function test_a_stop_is_not_done_while_nobody_can_say_what_runs_in_the_container(string $file): void
     {
-        $this->start("docker exec app {$this->program}");
-        $this->awaitPrograms($this->program, 1);
+        $this->start("docker exec app {$this->commandLine}");
+        $this->awaitCommands($this->commandLine, 1);
 
         File::put("{$this->folder}/{$file}", '');
 
         $this->assertTrue($this->stop()->failed());
-        $this->assertFileDoesNotExist("{$this->folder}/chat/{$this->partId}.code");
+        $this->assertFileDoesNotExist("{$this->folder}/chat/{$this->segmentId}.code");
         $this->assertCount(1, $this->records());
 
         File::delete("{$this->folder}/{$file}");
 
         $this->assertTrue($this->stop()->successful());
-        $this->assertSame([], $this->programsOf($this->program));
-        $this->assertFileExists("{$this->folder}/chat/{$this->partId}.code");
+        $this->assertSame([], $this->runningCommands($this->commandLine));
+        $this->assertFileExists("{$this->folder}/chat/{$this->segmentId}.code");
     }
 
     public function test_a_command_that_still_runs_after_its_stop_is_kept_as_one_until_it_is_gone(): void
     {
-        $files = "{$this->folder}/chat/{$this->partId}";
+        $files = "{$this->folder}/chat/{$this->segmentId}";
 
         // Stands for a container that says whether something of the command is left there.
         File::put("{$this->folder}/container", "cat > /dev/null; echo journal-left=yes\n");
         File::put(
-            "{$this->folder}/chat/commands/{$this->partId}.1",
+            "{$this->folder}/chat/commands/{$this->segmentId}.1",
             "shell\n/\n--\nsh\n{$this->folder}/container\n",
         );
 
@@ -170,7 +170,7 @@ final class ContainerProgramsScriptTest extends EngineTestCase
 
         $left = array_map(File::get(...), File::glob("{$this->folder}/containers/*"));
 
-        $this->assertSame(["journal.segment={$this->partId} false\n"], $left);
+        $this->assertSame(["journal.segment={$this->segmentId} false\n"], $left);
     }
 
     /**
@@ -178,7 +178,7 @@ final class ContainerProgramsScriptTest extends EngineTestCase
      */
     private function start(string $command): InvokedProcess
     {
-        return Process::env($this->environment)->start("exec journal-command-executor {$this->partId} {$command}");
+        return Process::env($this->environment)->start("exec journal-command-executor {$this->segmentId} {$command}");
     }
 
     /**
@@ -188,7 +188,8 @@ final class ContainerProgramsScriptTest extends EngineTestCase
     {
         $script = base_path('app/Drivers/resources/journal-process-stop.sh');
 
-        return Process::env($this->environment)->run(['sh', $script, '--part', $this->partId, "{$this->folder}/chat"]);
+        return Process::env($this->environment)
+            ->run(['sh', $script, '--part', $this->segmentId, "{$this->folder}/chat"]);
     }
 
     /**
@@ -198,6 +199,6 @@ final class ContainerProgramsScriptTest extends EngineTestCase
      */
     private function records(): array
     {
-        return File::glob("{$this->folder}/chat/commands/{$this->partId}.*");
+        return File::glob("{$this->folder}/chat/commands/{$this->segmentId}.*");
     }
 }

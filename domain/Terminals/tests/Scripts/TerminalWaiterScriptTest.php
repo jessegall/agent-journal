@@ -327,6 +327,9 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $waiter = 'sh "$0" codex "$1" "$2" &';
         $untilStarted = "while [ ! -e {$folder}/started ]; do sleep 0.1; done; kill -9 \$!;";
+        $isGivenTwice = "[ \"\$(cat {$report}.given-queued 2> /dev/null)\" = .. ]";
+        $isEndReported = "grep -q 'process-2\".*exitCode' {$report}";
+        $untilEnded = "until {$isGivenTwice} && {$isEndReported}; do sleep 0.1; done";
 
         $result = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
@@ -336,7 +339,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
             ->run([
                 'sh',
                 '-c',
-                "{$waiter} {$untilStarted} {$waiter} sleep ".self::DRIVER_SECONDS,
+                "{$waiter} {$untilStarted} {$waiter} {$untilEnded}",
                 $this->waiterIn($folder, 'codex'),
                 "{$folder}/chat",
                 "{$folder}/copy",

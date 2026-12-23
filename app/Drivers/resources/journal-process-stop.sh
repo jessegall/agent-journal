@@ -1,10 +1,7 @@
 #!/bin/sh
-# Ends a process the journal started, or a part of a shell line of the agent, with everything it started itself, also in
-# the containers it reached.
+# Ends a process or a part of a shell line with everything it started itself, also in the containers it reached.
 #   journal-process-stop <process id> <folder>
 #   journal-process-stop --part <part id> <folder>
-# <id>.code in the folder shows the journal that nothing of it runs any more, and <id>.left that something still does; it
-# writes neither when Docker does not say.
 set -eu
 
 WAIT_SECONDS=2
@@ -53,7 +50,9 @@ stop_part() {
     end_rest end_part "$1" "$2"
 }
 
-# Ends what is left here and in containers, and writes how that went: end_rest <function for this machine> <id> <folder>
+# Ends what is left here and in containers: end_rest <function for this machine> <id> <folder>
+# Then <id>.code in the folder shows that nothing of it runs any more, and <id>.left that something does; neither when
+# Docker does not answer.
 end_rest() {
     local outcome=1
     mkdir -p "$3"

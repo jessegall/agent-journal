@@ -97,7 +97,7 @@ final readonly class LostProcesses
         }
 
         $processes = Process::query()->whereKey($processIds);
-        $started = $processes->clone()->reportedStarted()->pluck('id')->map(strval(...))->all();
+        $started = $processes->clone()->reportedStarted()->pluck('id')->map(strval(...))->values()->all();
         $others = array_diff($processIds, $processes->pluck('id')->map(strval(...))->all());
 
         return [...$started, ...array_filter($others, $this->hasReportedStart(...))];

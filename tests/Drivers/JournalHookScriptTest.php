@@ -411,7 +411,7 @@ final class JournalHookScriptTest extends EngineTestCase
     public function test_a_call_claude_refused_after_the_journal_allowed_it_is_sent_along_but_no_failed_one(): void
     {
         $folder = sys_get_temp_dir().'/journal-refused-'.Str::random(8);
-        $answer = static fn (string $id, mixed $content, bool $isError = true): array => [
+        $result = static fn (string $id, mixed $content, bool $isError = true): array => [
             'type' => 'user',
             'message' => ['content' => [
                 ['type' => 'tool_result', 'content' => $content, 'is_error' => $isError, 'tool_use_id' => $id],
@@ -419,10 +419,10 @@ final class JournalHookScriptTest extends EngineTestCase
         ];
 
         $lines = [
-            $answer('toolu_refused', 'Dangerous rm operation detected in `rm -f $FOLDER/*`.'),
-            $answer('toolu_denied', [['type' => 'text', 'text' => 'The user does not want to run this.']]),
-            $answer('toolu_failed', "Exit code 1\nnot found"),
-            $answer('toolu_fine', 'done', isError: false),
+            $result('toolu_refused', 'Dangerous rm operation detected in `rm -f $FOLDER/*`.'),
+            $result('toolu_denied', [['type' => 'text', 'text' => 'The user does not want to run this.']]),
+            $result('toolu_failed', "Exit code 1\nnot found"),
+            $result('toolu_fine', 'done', isError: false),
         ];
 
         File::ensureDirectoryExists($folder);

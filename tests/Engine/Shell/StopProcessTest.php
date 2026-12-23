@@ -36,7 +36,7 @@ final class StopProcessTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertTrue($process->isStopRequested());
 
-        $this->reportEnd($started);
+        $this->recordEnd($started);
 
         $process->refresh();
 
@@ -51,7 +51,7 @@ final class StopProcessTest extends AgentContainerTestCase
         $started = $this->startProcess();
 
         $this->dispatch(new StopProcessCommand($started->id));
-        $this->reportEnd($started);
+        $this->recordEnd($started);
 
         $this->expectException(ProcessRefused::class);
 
@@ -79,9 +79,9 @@ final class StopProcessTest extends AgentContainerTestCase
     }
 
     /**
-     * Reports the end of the process, as its container does once nothing of it runs.
+     * Records the end of the process, as its container does once nothing of it runs.
      */
-    private function reportEnd(ProcessResource $process): void
+    private function recordEnd(ProcessResource $process): void
     {
         $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, now()->getTimestamp(), 143);
 

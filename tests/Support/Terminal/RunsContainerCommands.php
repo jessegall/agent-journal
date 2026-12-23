@@ -11,7 +11,7 @@ use Illuminate\Support\Sleep;
  * Lays out the scripts that end what commands leave running, with a stand-in for Docker whose containers run real
  * programs, and follows those programs.
  */
-trait RunsContainerPrograms
+trait RunsContainerCommands
 {
     /**
      * The files of the bundle and the stand-in, by where each stands in the folder of a test.
@@ -63,7 +63,7 @@ trait RunsContainerPrograms
      * @param  string  $line
      * @return list<int>
      */
-    private function programsOf(string $line): array
+    private function runningCommands(string $line): array
     {
         $found = [];
 
@@ -85,22 +85,22 @@ trait RunsContainerPrograms
      * @param  int  $count
      * @return list<int>
      */
-    private function awaitPrograms(string $line, int $count): array
+    private function awaitCommands(string $line, int $count): array
     {
-        while (count($this->programsOf($line)) !== $count) {
+        while (count($this->runningCommands($line)) !== $count) {
             Sleep::for(20)->milliseconds();
         }
 
-        return $this->programsOf($line);
+        return $this->runningCommands($line);
     }
 
     /**
      * Ends every program with exactly this command line at once.
      */
-    private function killPrograms(string $line): void
+    private function killCommands(string $line): void
     {
-        foreach ($this->programsOf($line) as $program) {
-            posix_kill($program, SIGKILL);
+        foreach ($this->runningCommands($line) as $commandLine) {
+            posix_kill($commandLine, SIGKILL);
         }
     }
 }

@@ -38,7 +38,7 @@ final readonly class UnreportedShellCallFinisher
             return;
         }
 
-        $refused = Process::query()->runningInForegroundOf($runId)->ofDriverCalls($runId, $driverCallIds);
+        $refused = Process::query()->runningInForegroundOf($runId)->forDriverCalls($runId, $driverCallIds);
 
         $this->finish($refused, __('core.engine.shell.refused_call'));
     }

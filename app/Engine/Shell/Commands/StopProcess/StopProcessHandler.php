@@ -14,11 +14,9 @@ use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
-use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
-use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use Generator;
 
 #[Handles(StopProcessCommand::class)]
@@ -48,10 +46,6 @@ final readonly class StopProcessHandler extends CommandHandler
      */
     public function handle(StopProcessCommand $command, Process $process): Generator
     {
-        if (! $process->status->isPending()) {
-            throw ProcessRefused::finished($process->id);
-        }
-
         $withoutOutput = StopProcessData::from([]);
 
         if ($process->status->is(ProcessStatus::Queued)) {
@@ -64,7 +58,7 @@ final readonly class StopProcessHandler extends CommandHandler
 
         $segments = $this->segments->segmentsOfCall($process->tool_call_id);
 
-        if ($this->isLost($process, $segments, $launcher)) {
+        if ($this->isLost($process, [$command->processId, ...$segments->ids()], $launcher)) {
             $output = $launcher->outputOf($process->machineActorId(), $command->processId);
 
             $process->stop(StopProcessData::from(['output' => $output]), isEndUnknown: true);
@@ -102,9 +96,7 @@ final readonly class StopProcessHandler extends CommandHandler
         $output = $launcher->outputOf($process->machineActorId(), $command->processId);
 
         if (! $launcher->stop($process->machineActorId(), $command->processId)) {
-            if (! $process->isStopRequested()) {
-                $process->requestStop();
-            }
+            $process->requestStopOnce();
 
             return $process;
         }
@@ -123,11 +115,15 @@ final readonly class StopProcessHandler extends CommandHandler
 
     /**
      * Whether the stop of the process is overdue while nothing of it is seen running.
+     *
+     * @param  Process  $process
+     * @param  list<string>  $ids  of the process and its segments
+     * @param  ProcessLauncher  $launcher
+     * @return bool
      */
-    private function isLost(Process $process, ShellCallProgress $segments, ProcessLauncher $launcher): bool
+    private function isLost(Process $process, array $ids, ProcessLauncher $launcher): bool
     {
-        return $process->isStopOverdue()
-            && ! $launcher->isSeenRunning($process->machineActorId(), [$process->id, ...$segments->ids()]);
+        return $process->isStopOverdue() && ! $launcher->isSeenRunning($process->machineActorId(), $ids);
     }
 
     /**

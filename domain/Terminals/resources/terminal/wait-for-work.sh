@@ -203,7 +203,7 @@ forget_lost_runners() {
     for file in "$1"/processes/*.log.runner; do
         [ -f "$file" ] || continue
         [ -n "$processes" ] || processes=$(list_processes)
-        # A list without this script itself is not whole, so it cannot tell that a runner is gone.
+        # A list without this script itself is not whole, so it does not show that a runner is gone.
         [ -n "$(parent_of "$processes" "$$")" ] || return 0
         printf '%s\n' "$processes" | grep -q "^$(cat "$file") .*run-process\.sh" ||
             rm -f -- "$file" "${file%.runner}.pid"
@@ -280,8 +280,8 @@ stop_processes() {
 }
 
 # Ends the parts of the agent's own shell lines the journal names, also in the containers they reached. Once nothing of a
-# part runs, its end is reported in its place. One that still runs is kept among the live processes and tried again; of
-# one Docker does not speak of nothing is said. stop_parts <origin> <parts> <chat folder>
+# part runs, its end is reported in its place. One that still runs is kept among the live processes and tried again;
+# the journal gets nothing of one Docker does not answer for. stop_parts <origin> <parts> <chat folder>
 stop_parts() {
     local part outcome
     mkdir -p "$3/processes"

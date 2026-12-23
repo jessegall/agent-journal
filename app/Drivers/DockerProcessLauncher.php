@@ -179,10 +179,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     {
         $folder = new AgentContainer($actorId)->processesFolderIn($this->sharedRoot);
 
-        return array_any(
-            $ids,
-            fn (string $id): bool => $this->files->writtenAtIn($folder, "{$id}.left")->isDefined(),
-        );
+        return array_any($ids, fn (string $id): bool => $this->files->writtenAtIn($folder, "{$id}.left")->isDefined());
     }
 
     /**
