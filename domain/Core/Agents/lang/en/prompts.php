@@ -42,7 +42,7 @@ return [
     // ----------[ Process Check ]----------
 
     'process_check' => 'Check your command ":name" (:process). It has run for :minutes min; last output: :output; processor: :processor. Is it still doing useful work that will end, or is it stuck or in an endless loop? Look with processes_read.',
-    'process_check.choices' => 'Stuck: stop it with processes_stop. Fine: wait on with processes_await; without an answer it is stopped once it has run for :minutes min. A server that has to stay on: set its type to server with processes_update and you are not asked again.',
+    'process_check.choices' => 'Stuck: processes_stop. Fine: processes_await; without an answer it is stopped after :minutes min. A server that has to stay on: give it the type server with processes_update, and you are not asked again.',
     'process_check.idle' => 'not in use',
     'process_check.minutes_ago' => ':minutes min ago',
     'process_check.nothing' => 'none yet',
