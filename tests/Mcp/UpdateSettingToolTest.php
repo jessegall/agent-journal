@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Mcp;
 
-use App\Engine\Publishing\Jobs\PublishAgentFilesAutomatically;
+use App\Engine\Publishing\AutomaticPublishing;
 use App\Engine\Settings\Exceptions\SettingRefused;
 use App\Engine\Settings\Models\SettingValue;
 use App\Mcp\JournalServer;
@@ -20,10 +20,10 @@ final class UpdateSettingToolTest extends EngineTestCase
     {
         $this->actor();
 
-        $refusal = SettingRefused::forUsers(PublishAgentFilesAutomatically::AUTOMATIC);
+        $refusal = SettingRefused::forUsers(AutomaticPublishing::SETTING);
 
         JournalServer::tool(UpdateSettingTool::class, [
-            'key' => PublishAgentFilesAutomatically::AUTOMATIC,
+            'key' => AutomaticPublishing::SETTING,
             'value' => 'true',
         ])
             ->assertHasErrors([$refusal->getMessage()]);

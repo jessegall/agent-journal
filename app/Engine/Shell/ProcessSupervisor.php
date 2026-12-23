@@ -87,7 +87,10 @@ final readonly class ProcessSupervisor
     {
         $this->followLongCommandsOfSubagents();
 
-        $running = Process::query()->runningInBackground()->oldest('id')->limit(self::ROUND_LIMIT)->get();
+        $running = Process::query()->runningInBackground()->withMachineRuns()
+            ->oldest('id')
+            ->limit(self::ROUND_LIMIT)
+            ->get();
 
         foreach ($running as $process) {
             try {
@@ -106,7 +109,7 @@ final readonly class ProcessSupervisor
      */
     public function superviseAllOf(string $runId): void
     {
-        foreach (Process::query()->runningInBackgroundIn($runId)->get() as $process) {
+        foreach (Process::query()->runningInBackgroundIn($runId)->withMachineRuns()->get() as $process) {
             $this->supervise($process);
         }
     }

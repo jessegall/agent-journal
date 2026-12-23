@@ -28,8 +28,8 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
@@ -149,7 +149,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
     public function test_an_agent_is_told_when_a_process_it_started_ends_or_is_stopped(): void
     {
-        Queue::fake([ReplyToNotice::class]);
+        Queue::fake([DeliverNotice::class]);
 
         $this->actor();
 
@@ -181,17 +181,17 @@ final class AgentsRootStateTest extends EngineTestCase
             'code' => 3,
             'process' => $tests->number->get(),
         ]);
-        Queue::assertPushed(ReplyToNotice::class, static fn (ReplyToNotice $job): bool => $job->actorId === $agent->actorId()
+        Queue::assertPushed(DeliverNotice::class, static fn (DeliverNotice $job): bool => $job->actorId === $agent->actorId()
             && $job->inboxId === '01JBBBBBBBBBBBBBBBBBBBBBBB'
             && $job->notice === $ended);
 
         $stopped = __('agents.prompts.process_stopped', ['name' => 'the server', 'process' => $server->number->get()]);
-        Queue::assertPushed(ReplyToNotice::class, static fn (ReplyToNotice $job): bool => $job->notice === $stopped);
+        Queue::assertPushed(DeliverNotice::class, static fn (DeliverNotice $job): bool => $job->notice === $stopped);
     }
 
     public function test_an_agent_is_asked_about_a_command_that_runs_for_long_and_told_of_a_failed_stop(): void
     {
-        Queue::fake([ReplyToNotice::class]);
+        Queue::fake([DeliverNotice::class]);
 
         $agent = $this->agentActor();
 
@@ -204,8 +204,8 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->dispatch(new RequestProcessReviewCommand($moved->id));
         $this->dispatch(new RecordFailedStopCommand($moved->id));
 
-        $notices = Queue::pushed(ReplyToNotice::class)
-            ->map(static fn (ReplyToNotice $job): string => $job->notice)
+        $notices = Queue::pushed(DeliverNotice::class)
+            ->map(static fn (DeliverNotice $job): string => $job->notice)
             ->all();
 
         $this->assertSame([
@@ -221,7 +221,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
     public function test_the_end_of_a_process_is_told_to_the_agent_that_started_it_also_to_a_native_child(): void
     {
-        Queue::fake([ReplyToNotice::class]);
+        Queue::fake([DeliverNotice::class]);
 
         $launcher = $this->mock(ProcessLauncher::class)->shouldIgnoreMissing();
 
@@ -254,7 +254,7 @@ final class AgentsRootStateTest extends EngineTestCase
 
         $notices = [];
 
-        foreach (Queue::pushed(ReplyToNotice::class) as $job) {
+        foreach (Queue::pushed(DeliverNotice::class) as $job) {
             $notices[$job->actorId] = str_contains($job->notice, '"own"') ? 'own' : 'of the child';
         }
 

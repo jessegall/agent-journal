@@ -30,7 +30,7 @@ use Domain\Core\Agents\Dto\SubagentProgress;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
@@ -149,9 +149,9 @@ final class SubagentProgressReaderTest extends EngineTestCase
             SubagentStatus::Stopped,
         ], $statuses);
 
-        $isForParent = static fn (ReplyToNotice $job): bool => $job->actorId === $parent->actorId();
+        $isForParent = static fn (DeliverNotice $job): bool => $job->actorId === $parent->actorId();
 
-        Queue::assertNotPushed(ReplyToNotice::class, $isForParent);
+        Queue::assertNotPushed(DeliverNotice::class, $isForParent);
     }
 
     public function test_the_activity_of_a_subagent_leaves_out_its_other_work_and_finds_one_tool_by_its_request(): void

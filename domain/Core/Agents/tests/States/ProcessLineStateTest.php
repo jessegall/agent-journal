@@ -8,7 +8,7 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
@@ -34,7 +34,7 @@ final class ProcessLineStateTest extends EngineTestCase
     {
         parent::setUp();
 
-        Queue::fake([ReplyToNotice::class]);
+        Queue::fake([DeliverNotice::class]);
 
         $this->actorId = $this->agentActor()->actorId();
     }
@@ -81,8 +81,8 @@ final class ProcessLineStateTest extends EngineTestCase
             $this->dispatch(new ListenEventCommand($this->actorId, $event));
         }
 
-        return Queue::pushed(ReplyToNotice::class)
-            ->map(static fn (ReplyToNotice $job): string => $job->notice)
+        return Queue::pushed(DeliverNotice::class)
+            ->map(static fn (DeliverNotice $job): string => $job->notice)
             ->values()
             ->all();
     }

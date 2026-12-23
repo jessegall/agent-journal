@@ -48,6 +48,8 @@ write_environment() {
     sed -e 's/^DB_HOST=.*/DB_HOST=127.0.0.1/' -e 's/^DB_USERNAME=.*/DB_USERNAME=journal/' \
         -e "s/^DB_DATABASE=.*/DB_DATABASE=$DATABASE/" -e 's/^DB_PASSWORD=.*/DB_PASSWORD=/' \
         -e 's/^REDIS_HOST=.*/REDIS_HOST=127.0.0.1/' .env.example > .env
+    # Only a Redis named for it keeps the facts of the rule checks from run to run.
+    echo "REDIS_SCAN_CACHE_HOST=127.0.0.1" >> .env
     # The journal keeps its uploads in /srv, where an agent may not write.
     echo "JOURNAL_UPLOADS_ROOT=$UPLOADS" >> .env
 }

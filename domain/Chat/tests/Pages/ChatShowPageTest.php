@@ -75,7 +75,7 @@ use Domain\Core\Agents\Dto\StartObservation;
 use Domain\Core\Agents\Enums\StartCause;
 use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\InboxSubject;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Agents\Tests\Support\SeedsStarts;
 use Domain\Core\Agents\Tests\Support\StartsBackgroundProcesses;
@@ -374,7 +374,7 @@ final class ChatShowPageTest extends EngineTestCase
 
     public function test_the_bar_shows_what_the_agent_waits_for_until_the_wait_ends(): void
     {
-        Queue::fake([ReplyToNotice::class]);
+        Queue::fake([DeliverNotice::class]);
 
         $actor = $this->actor();
 

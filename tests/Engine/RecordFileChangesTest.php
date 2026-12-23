@@ -9,7 +9,7 @@ use App\Engine\Drivers\Data\FileChangeData;
 use App\Engine\Drivers\Data\FileChangeEntryData;
 use App\Engine\Drivers\Enums\FileChangeType;
 use App\Engine\Options\None;
-use App\Engine\Publishing\Jobs\CompareEachPublication;
+use App\Engine\Publishing\Jobs\CompareAgentPublication;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordFileChanges\RecordFileChangesCommand;
 use App\Engine\Sessions\Data\RecordFileChangesData;
@@ -65,9 +65,9 @@ final class RecordFileChangesTest extends EngineTestCase
         $this->assertRaised(FileChangesRecorded::class);
     }
 
-    public function test_changed_files_start_a_comparison_of_each_agent_with_its_version_in_use(): void
+    public function test_changed_files_start_a_comparison_of_the_agent_that_changed_them(): void
     {
-        Queue::fake([CompareEachPublication::class]);
+        Queue::fake([CompareAgentPublication::class]);
 
         $actorId = $this->actor()->actorId();
 
@@ -85,6 +85,6 @@ final class RecordFileChangesTest extends EngineTestCase
 
         $this->dispatch(new RecordFileChangesCommand($run->id, RecordFileChangesData::new($changes)));
 
-        Queue::assertPushed(CompareEachPublication::class);
+        Queue::assertPushed(CompareAgentPublication::class);
     }
 }

@@ -11,22 +11,33 @@ use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\RedisManager;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Facade;
 use LogicException;
 use Throwable;
 
 /**
- * Where the scans' facts are kept between runs: Laravel's cache on Redis, in a database of its own so no test that
- * clears the application's cache clears it, and shared by every parallel worker. Code that runs without the
- * application, such as a refactoring tool on the host, keeps them in memory for its own run.
+ * Where the scans' facts are kept between runs: Laravel's cache on the Redis named for them, shared by every parallel
+ * worker. The application's own Redis never holds them, as it saves all it has to disk. Without a Redis named for them
+ * they stay in the memory of one run.
  */
 final class FactCache
 {
     /**
-     * The Redis connection of the facts, a copy of the application's cache connection on another database.
+     * The environment variable with the host of the Redis that keeps the facts.
+     */
+    public const string HOST_VARIABLE = 'REDIS_SCAN_CACHE_HOST';
+
+    /**
+     * The Redis connection of the facts.
      */
     private const string CONNECTION = 'scan-facts';
+
+    /**
+     * The port that Redis answers on.
+     */
+    private const int PORT = 6379;
 
     /**
      * The Redis database the facts live in.
@@ -224,12 +235,12 @@ final class FactCache
     }
 
     /**
-     * The one store every scan cache shares: Redis under one prefix for every worker, checkout and container, or memory
-     * when Redis cannot be reached.
+     * The one store every scan cache shares: the Redis named for the facts, under one prefix for every worker, checkout
+     * and container, or memory.
      */
     public static function repository(): Repository
     {
-        return self::$repository ??= self::redisOrMemory();
+        return self::$repository ??= self::storeOn((string) Env::get(self::HOST_VARIABLE));
     }
 
     /**
@@ -413,22 +424,17 @@ final class FactCache
     }
 
     /**
-     * @return Repository
+     * The store on the Redis at the host; memory without a host or an application, or when that Redis does not answer.
      */
-    private static function redisOrMemory(): Repository
+    public static function storeOn(string $host): Repository
     {
-        if (Facade::getFacadeApplication() === null) {
+        if ($host === '' || Facade::getFacadeApplication() === null) {
             return new Repository(new ArrayStore());
         }
 
         try {
-            $connection = config('database.redis.cache');
-
             $connections = [
-                self::CONNECTION => [
-                    ...$connection,
-                    'database' => self::DATABASE,
-                ],
+                self::CONNECTION => self::connectionTo($host),
                 'options' => config('database.redis.options', []),
             ];
 
@@ -448,5 +454,24 @@ final class FactCache
         } catch (Throwable) {
             return new Repository(new ArrayStore());
         }
+    }
+
+    /**
+     * The connection to the Redis at the host, with the application's wait times and none of its address or sign-in.
+     *
+     * @param  string  $host
+     * @return array<string, mixed>
+     */
+    private static function connectionTo(string $host): array
+    {
+        return [
+            ...config('database.redis.cache'),
+            'url' => null,
+            'host' => $host,
+            'port' => self::PORT,
+            'username' => null,
+            'password' => null,
+            'database' => self::DATABASE,
+        ];
     }
 }

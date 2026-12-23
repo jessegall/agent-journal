@@ -16,8 +16,8 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Contracts\StateBuilder;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Messages\AssignmentReader;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Agents\Models\AgentAssignment;
@@ -125,7 +125,7 @@ final class MessagesState extends ActorState
      * Starts a turn on a reaction to one of the agent's messages, given by someone whose message would start one too.
      *
      * @param  MessageReactionAdded  $event
-     * @return Generator<mixed, ReplyToNotice>
+     * @return Generator<mixed, DeliverNotice>
      */
     #[ForActor('writerId')]
     public function onMessageReactionAdded(MessageReactionAdded $event): Generator
@@ -139,7 +139,7 @@ final class MessagesState extends ActorState
                 'message' => $message->id,
             ];
 
-            yield new ReplyToNotice($this->actorId, $event->inboxId, __('agents.prompts.reacted', $values));
+            yield new DeliverNotice($this->actorId, $event->inboxId, __('agents.prompts.reacted', $values));
         }
     }
 

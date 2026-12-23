@@ -27,8 +27,8 @@ use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
-use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Models\AgentAssignment;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -56,7 +56,7 @@ final class StartChildStateTest extends EngineTestCase
     {
         parent::setUp();
 
-        Queue::fake([ReplyToMessage::class, ReplyToNotice::class]);
+        Queue::fake([ReplyToMessage::class, DeliverNotice::class]);
     }
 
     public function test_only_the_chosen_parent_in_the_home_turn_starts_the_saved_child(): void
@@ -77,10 +77,10 @@ final class StartChildStateTest extends EngineTestCase
         $this->assertSame($first->id, $again->id);
         $this->assertSame(RunStatus::Waiting, $this->runStatus($first->id));
         $this->assertDatabaseCount('agent_assignments', 0);
-        Queue::assertPushed(ReplyToNotice::class, 1);
+        Queue::assertPushed(DeliverNotice::class, 1);
         Queue::assertPushed(
-            ReplyToNotice::class,
-            static fn (ReplyToNotice $job): bool => $job->actorId === $parent->actorId() && $job->inboxId === $home->id,
+            DeliverNotice::class,
+            static fn (DeliverNotice $job): bool => $job->actorId === $parent->actorId() && $job->inboxId === $home->id,
         );
 
         $otherInbox = $this->inboxWith($owner, $parent);
@@ -91,7 +91,7 @@ final class StartChildStateTest extends EngineTestCase
 
         $this->travel(11)->minutes();
         $this->app->call([new PerformAutomationRun($first->id), 'handle']);
-        Queue::assertPushed(ReplyToNotice::class, 2);
+        Queue::assertPushed(DeliverNotice::class, 2);
 
         $turn = $this->workInRun($parent, $home->id);
         $this->prompt($parent, $turn);
@@ -203,7 +203,7 @@ final class StartChildStateTest extends EngineTestCase
 
         $this->assertSame(AutomationStatus::NeedsYou, $rule->status);
         $this->assertThrows(fn () => $this->dispatch($now), AutomationRefused::class);
-        Queue::assertNotPushed(ReplyToNotice::class);
+        Queue::assertNotPushed(DeliverNotice::class);
 
         $this->dispatch(new DecideAutomationReachCommand($rule->id, $rule->version, true));
         $first = $this->dispatch($now);

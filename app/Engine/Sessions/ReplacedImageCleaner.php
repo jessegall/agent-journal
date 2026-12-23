@@ -82,18 +82,21 @@ final readonly class ReplacedImageCleaner
      */
     private function unrecordedTags(): array
     {
-        $containerDigests = $this->containerDigests();
-        $tags = [];
+        $digestByTag = [];
 
         foreach ($this->docker->imagesOf(DriverImageResolver::REPOSITORY) as $image) {
-            if (! in_array($image->id, $containerDigests, true)) {
-                $tags = [...$tags, ...$image->repoTags];
-            }
+            $digestByTag += array_fill_keys($image->repoTags, $image->id);
         }
 
+        $tags = array_keys($digestByTag);
         $recorded = DriverImage::query()->notRemoved()->withTags($tags)->pluck('private_tag')->all();
+        $unrecorded = array_diff_key($digestByTag, array_flip($recorded));
 
-        return array_values(array_diff($tags, $recorded));
+        if ($unrecorded === []) {
+            return [];
+        }
+
+        return array_keys(array_diff($unrecorded, $this->containerDigests()));
     }
 
     /**
@@ -154,6 +157,10 @@ final readonly class ReplacedImageCleaner
      */
     private function withoutNeeded(Collection $images): Collection
     {
+        if ($images->isEmpty()) {
+            return $images;
+        }
+
         $digests = $images->flatMap(self::digestsOf(...))->values()->all();
 
         $needed = [

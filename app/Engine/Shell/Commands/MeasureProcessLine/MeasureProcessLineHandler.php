@@ -36,7 +36,10 @@ final readonly class MeasureProcessLineHandler extends CommandHandler
             return;
         }
 
-        $running = Process::query()->usingQueueSlot()->oldest('id')->limit(self::RUNNING_LIMIT)->get();
+        $running = Process::query()->usingQueueSlot()->withMachineRuns()
+            ->oldest('id')
+            ->limit(self::RUNNING_LIMIT)
+            ->get();
 
         yield new ProcessLineMeasured($waiting, $running->map($this->runningOf(...))->values()->all());
     }
