@@ -51,12 +51,13 @@ const count = computed(() => (isAll.value ? translate("profiles.frontend.profile
 
 // ----------[ Methods ]----------
 
-function change(values: string[]): void {
-    save(props.changeOf(values));
+function change(values: string[], done?: () => void): void {
+    save(props.changeOf(values), done);
 }
 
-function add(value: string): void {
-    if (!props.chosen.includes(value)) change([...props.chosen, value]);
+function add(value: string, done: () => void = () => undefined): void {
+    if (props.chosen.includes(value)) done();
+    else change([...props.chosen, value], done);
 }
 
 function remove(value: string): void {

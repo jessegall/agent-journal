@@ -54,11 +54,24 @@ describe("a save of a profile's page", () => {
         expect(saver.status.value).toBe("idle");
     });
 
-    it("gives the first refusal back as its error", () => {
+    it("does what comes after it once the change is saved", () => {
         const { saver } = hostedSave();
+        const done = vi.fn();
 
-        saver.save({ name: "" });
+        saver.save({ name: "Reviewer" }, done);
+        expect(done).not.toHaveBeenCalled();
+
+        posts[0]!.visit.onSuccess();
+        expect(done).toHaveBeenCalledOnce();
+    });
+
+    it("gives the first refusal back as its error, and does nothing after it", () => {
+        const { saver } = hostedSave();
+        const done = vi.fn();
+
+        saver.save({ name: "" }, done);
         posts[0]!.visit.onError({ name: "The name field is required." });
+        expect(done).not.toHaveBeenCalled();
 
         expect(saver.status.value).toBe("idle");
         expect(saver.error.value).toBe("The name field is required.");
