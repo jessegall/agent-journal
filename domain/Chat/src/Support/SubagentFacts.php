@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
-use App\Engine\Options\Option;
-use App\Http\Data\BadgeData;
 use Domain\Core\Agents\Contracts\AgentContract;
+use Domain\Core\Agents\Support\AgentFacts;
 
 /**
  * What a subagent runs on, in one line.
@@ -27,7 +26,7 @@ final class SubagentFacts
     }
 
     /**
-     * The same, with behind the driver that it runs on the user's own machine when it does.
+     * The same, with behind the driver where and how it runs.
      */
     public static function withPlace(AgentContract $agent, string $driver): string
     {
@@ -35,7 +34,7 @@ final class SubagentFacts
     }
 
     /**
-     * The model and how hard that thinks, in front of them that it runs on the user's own machine when it does.
+     * The model and how hard that thinks, with where and how the agent runs in front of them.
      */
     public static function ofModel(AgentContract $agent): string
     {
@@ -43,14 +42,14 @@ final class SubagentFacts
     }
 
     /**
-     * That the agent runs on the user's own machine; none for one that does not.
+     * Where and how the agent runs.
      *
      * @param  AgentContract  $agent
-     * @return Option<string>
+     * @return list<string>
      */
-    private static function placeOf(AgentContract $agent): Option
+    private static function placeOf(AgentContract $agent): array
     {
-        return AgentPlaceBadge::of($agent)->map(static fn (BadgeData $badge): string => $badge->label);
+        return [AgentFacts::placeOf($agent), AgentFacts::wayOf($agent)];
     }
 
     /**

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
-use App\Engine\Options\Option;
+use App\Engine\Drivers\Contracts\TerminalDriver;
 use Domain\Core\Agents\Contracts\AgentContract;
 
 /**
- * What an agent runs on, in the words every page shows: its program, where that works, its model and how hard that
- * thinks.
+ * What an agent runs on, in the words every page shows: its program, where and how that runs, its model and how
+ * hard that thinks.
  */
 final class AgentFacts
 {
@@ -25,33 +25,31 @@ final class AgentFacts
     {
         return implode(self::SEPARATOR, [
             self::programOf($agent),
-            ...self::placeOf($agent),
-            ...self::startOf($agent),
+            self::placeOf($agent),
+            self::wayOf($agent),
             $agent->model->label(),
             $agent->effort->label(),
         ]);
     }
 
     /**
-     * That the agent works on the user's own machine; none for one in the journal's containers.
-     *
-     * @param  AgentContract  $agent
-     * @return Option<string>
+     * Where the agent works: on the user's own machine or in a container of the journal.
      */
-    public static function placeOf(AgentContract $agent): Option
+    public static function placeOf(AgentContract $agent): string
     {
-        return Option::when(! $agent->worksInAgentContainer, static fn (): string => __('agents.facts.local'));
+        return $agent->worksInAgentContainer ? __('agents.facts.container') : __('agents.facts.local');
     }
 
     /**
-     * That the program of its parent started the agent and runs it; none for one the journal started.
-     *
-     * @param  AgentContract  $agent
-     * @return Option<string>
+     * How the agent runs: inside the program of its parent, in a terminal the user can type in, or without one.
      */
-    private static function startOf(AgentContract $agent): Option
+    public static function wayOf(AgentContract $agent): string
     {
-        return Option::when($agent->isNative, static fn (): string => __('agents.facts.native'));
+        return match (true) {
+            $agent->isNative => __('agents.facts.native'),
+            is_a($agent->driver, TerminalDriver::class, true) => __('agents.facts.terminal'),
+            default => __('agents.facts.headless'),
+        };
     }
 
     /**

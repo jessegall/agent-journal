@@ -51,6 +51,7 @@ return [
 
     // ----------[ Agent Place ]----------
 
+    'agent_place.container_hint' => 'Runs in a container of the journal',
     'agent_place.local_hint' => 'Runs on your own computer',
 
     // ----------[ Archived Notice ]----------
