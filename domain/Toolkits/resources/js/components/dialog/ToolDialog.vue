@@ -85,7 +85,7 @@ function showTools(toolsHref: string): void {
         <template #secondary>
             <p
                 class="line-clamp-2 text-small"
-                :class="isBad ? 'text-danger' : 'text-text-2'"
+                :class="isBad ? 'text-danger-text' : 'text-text-2'"
                 aria-live="polite"
                 data-tool-summary
             >

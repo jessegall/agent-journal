@@ -91,3 +91,15 @@ it("shows the way out of a form together with its action", async () => {
     expect(document.body.querySelectorAll("footer button")).toHaveLength(2);
     view.unmount();
 });
+
+it("puts the cursor in its first field once it is read", async () => {
+    const view = openNote({ default: "<input data-first>" });
+    await nextTick();
+    await nextTick();
+
+    await bringNote();
+    await nextTick();
+
+    expect(document.activeElement).toBe(shown("[data-first]"));
+    view.unmount();
+});

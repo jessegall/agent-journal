@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, nextTick, useTemplateRef, watch } from "vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import Dialog from "@components/dialog/Dialog.vue";
@@ -38,8 +38,13 @@ const slots = defineSlots<{
 
 const WAITING = translate("core.frontend.dialog.reading.waiting");
 const TRY_AGAIN = translate("core.frontend.dialog.reading.try_again");
+const FIELD = "input:not([disabled]), select:not([disabled]), textarea:not([disabled])";
 const OPENING_MILLISECONDS = 180;
 const OPENED_AT = performance.now();
+
+// ----------[ State ]----------
+
+const body = useTemplateRef<HTMLElement>("body");
 
 // ----------[ Composables ]----------
 
@@ -51,11 +56,23 @@ const isRead = computed(() => status.value === "read");
 const isWayOutShown = computed(() => isRead.value || !slots.actions);
 const restOfOpening = computed(() => (isRead.value ? openingLeft() : 0));
 
+// ----------[ Watchers ]----------
+
+watch(isRead, focusFirstField);
+
 // ----------[ Lifecycle ]----------
 
 provideDialogValues();
 
 // ----------[ Methods ]----------
+
+async function focusFirstField(): Promise<void> {
+    await nextTick();
+
+    if (document.activeElement?.getAttribute("role") !== "dialog") return;
+
+    body.value?.querySelector<HTMLElement>(FIELD)?.focus();
+}
 
 function openingLeft(): number {
     return Math.max(0, Math.round(OPENED_AT + OPENING_MILLISECONDS - performance.now()));
@@ -80,7 +97,9 @@ function openingLeft(): number {
                         <SecondaryButton data-reading-retry @click="reload()">{{ TRY_AGAIN }}</SecondaryButton>
                     </div>
                 </template>
-                <template #read><slot :is-reading="isReading" /></template>
+                <template #read>
+                    <div ref="body" class="h-full"><slot :is-reading="isReading" /></div>
+                </template>
             </SwitchCase>
         </FadeSwap>
         <template v-if="$slots.secondary && isRead" #secondary><slot name="secondary" /></template>

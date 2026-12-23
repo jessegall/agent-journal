@@ -9,7 +9,7 @@ import { translate } from "@shared/translate";
 const props = withDefaults(
     defineProps<{
         open: boolean;
-        position?: "top-64" | "top-72" | "top-180" | "bottom" | "pane";
+        position?: "top" | "bottom" | "pane";
         initialFocus?: string;
         returnFocus?: HTMLElement;
         isSheetOnPhone?: boolean;
@@ -17,7 +17,7 @@ const props = withDefaults(
         raised?: boolean;
     }>(),
     {
-        position: "top-64",
+        position: "top",
         initialFocus: undefined,
         returnFocus: undefined,
         isSheetOnPhone: false,
@@ -145,7 +145,7 @@ function keepFocusInside(event: KeyboardEvent): void {
             appear
             :duration="MOTION"
             enter-active-class="transition-opacity duration-(--duration-hover) motion-reduce:transition-none [&>[aria-modal]]:transition-transform [&>[aria-modal]]:duration-(--duration-pop) [&>[aria-modal]]:ease-journal motion-reduce:[&>[aria-modal]]:transition-none"
-            enter-from-class="opacity-0 [&>[aria-modal]]:translate-y-2 motion-reduce:[&>[aria-modal]]:translate-y-0"
+            enter-from-class="opacity-0 [&>[aria-modal]]:translate-y-1 motion-reduce:[&>[aria-modal]]:translate-y-0"
             leave-active-class="transition-opacity duration-(--duration-hover) ease-linear motion-reduce:transition-none"
             leave-to-class="opacity-0"
         >
@@ -154,13 +154,14 @@ function keepFocusInside(event: KeyboardEvent): void {
                 class="inset-0 flex justify-center"
                 :class="[
                     {
-                        'top-64': 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-16',
-                        'top-72': 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-18',
-                        'top-180': 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-[min(180px,30vh)]',
+                        top: 'fixed z-(--z-dialog) items-start [&>[aria-modal]]:mt-24',
                         bottom: 'fixed z-(--z-dialog) items-end',
                         pane: 'absolute z-5 items-center',
                     }[position],
-                    { 'max-[759px]:items-end max-[759px]:[&>[aria-modal]]:mt-0': isSheetOnPhone },
+                    {
+                        'max-[759px]:items-end max-[759px]:[&>[aria-modal]]:mx-2 max-[759px]:[&>[aria-modal]]:mt-0 max-[759px]:[&>[aria-modal]]:mb-[max(8px,env(safe-area-inset-bottom))]':
+                            isSheetOnPhone,
+                    },
                 ]"
                 :style="raised ? { zIndex: 'var(--z-dialog-menu)' } : undefined"
                 :inert="suspended"

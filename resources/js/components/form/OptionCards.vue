@@ -55,7 +55,7 @@ function isTabStop(value: TValue, index: number): boolean {
 </script>
 
 <template>
-    <div ref="group" role="radiogroup" :aria-label="label" class="flex flex-col gap-2" @keydown="moveBy">
+    <div ref="group" role="radiogroup" :aria-label="label" class="-mx-2 flex flex-col" @keydown="moveBy">
         <template v-for="(option, index) in options" :key="option.value">
             <OptionCard
                 :title="option.title"

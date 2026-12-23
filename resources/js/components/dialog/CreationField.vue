@@ -11,7 +11,7 @@ import { pageComponent } from "@layouts/pageComponents";
 import type { CreationFieldData } from "@/generated/types/core";
 
 /**
- * One field of a creation form, drawn by its type.
+ * One field of a creation form, drawn by its type. A typed field can hide its label, as the only one under a title.
  */
 
 // ----------[ Setup ]----------
@@ -21,6 +21,7 @@ defineProps<{
     options: CreationFieldData["options"];
     error: string | undefined;
     isDrafting?: boolean;
+    isLabelHidden?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -114,6 +115,7 @@ const value = defineModel<CreationValue>({ required: true });
             <Field
                 v-model="value as string"
                 :label="field.label"
+                :is-label-hidden="isLabelHidden"
                 :multiline="field.type === 'multiline'"
                 :is-awaited="isDrafting && value === ''"
                 :secret="field.type === 'password'"

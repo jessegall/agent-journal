@@ -251,7 +251,7 @@ function save(): void {
         <template #secondary>
             <p
                 class="line-clamp-2 text-small"
-                :class="isLineBad ? 'text-danger' : 'text-text-2'"
+                :class="isLineBad ? 'text-danger-text' : 'text-text-2'"
                 aria-live="polite"
                 data-toolkit-summary
             >
