@@ -1233,6 +1233,7 @@ export type PinSpace = {
 readonly isDestinationShown: boolean,
 readonly isPinnedByAgent: boolean,
 readonly agentDestinations: string[],
+readonly ownDestinations: string[],
 };
 export type ProcessMarkData = {
 readonly command: string,

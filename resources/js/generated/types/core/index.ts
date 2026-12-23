@@ -577,6 +577,13 @@ export type DiskSpace = {
 readonly totalBytes: number,
 readonly freeBytes: number,
 };
+export type DisposableAttempt = {
+readonly id: string,
+readonly accountId: string,
+readonly usedTokens: number,
+readonly endedAt: string,
+};
+export type DisposableAttemptStatus = 'started' | 'answered' | 'unusable';
 export type DockerImage = object;
 export type DomainSettingsPage = {
 domainSwitch: DomainSwitchData,
@@ -741,6 +748,7 @@ export type DriverRunResource = {
 readonly id: string,
 readonly actorId: string,
 readonly currentTurnId: string | null,
+readonly workScopeId: string | null,
 readonly subject: string,
 readonly tokenHash: string,
 readonly reusedTokenHash: string | null,
@@ -773,7 +781,7 @@ readonly purpose: string | null,
 readonly isAboutFile: boolean,
 readonly hasFailed: boolean,
 };
-export type DriverRunType = 'turn' | 'terminal';
+export type DriverRunType = 'turn' | 'terminal' | 'observed';
 export type DriverTextType = 'thinking' | 'reply';
 export type EditedText = {
 readonly text: string,
@@ -946,7 +954,7 @@ readonly purpose: string | null,
 readonly isAboutFile: boolean,
 readonly hasFailed: boolean,
 };
-export type HookType = 'SessionStart' | 'SessionResume' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake' | 'SubagentStart' | 'SubagentStop';
+export type HookType = 'SessionStart' | 'SessionResume' | 'UserPromptSubmit' | 'PreToolUse' | 'PostToolUse' | 'Stop' | 'SessionEnd' | 'Wake' | 'Interrupt' | 'SubagentStart' | 'SubagentStop';
 export type HostConfigData = {
 readonly Init: boolean,
 readonly ExtraHosts: string[],
@@ -1733,6 +1741,12 @@ readonly rules: ClassificationRule[],
 readonly leadingOptions: KnownOption[],
 readonly groups: CommandGroup[],
 };
+export type PromptFailure = 'cut_off' | 'failed' | 'no_answer' | 'invalid_answer' | 'timed_out' | 'container_failed';
+export type PromptOutcome = {
+readonly values: Record<string | number, any> | null,
+readonly usedTokens: number | null,
+readonly failure: PromptFailure | null,
+};
 export type PublicationDelivery = {
 readonly requestNumber: number,
 readonly mode: PublicationMode,
@@ -2078,6 +2092,10 @@ emptyText: string,
 panel: PagePanelData,
 breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
+};
+export type RunParticipant = {
+readonly actorId: string,
+readonly inboxId: string,
 };
 export type RunTextPieceData = {
 readonly textId: string,
@@ -2637,6 +2655,7 @@ readonly starts: TerminalProcessStartData[],
 readonly stops: string[],
 readonly segments: string[],
 };
+export type TerminalWorkType = 'start' | 'stop' | 'segment-stop';
 export type TextBlockData = {
 readonly html: string | null,
 readonly code: CodeBlockData | null,
@@ -2717,6 +2736,10 @@ readonly windowMinutes: number,
 readonly usedPercent: number,
 readonly resetsAt: string,
 readonly reportedAt: string,
+};
+export type UsageReceipt = {
+readonly key: string,
+readonly measuredAt: string,
 };
 export type UserItemData = {
 readonly id: string,
@@ -2814,6 +2837,14 @@ breadcrumbs: BreadcrumbData[],
 hasTopBar: boolean,
 };
 export type WireType = 0 | 1 | 2 | 5;
+export type WorkScopeResource = {
+readonly id: string,
+readonly actorId: string,
+readonly subject: string,
+readonly closedAt: string | null,
+readonly createdAt: string,
+readonly updatedAt: string,
+};
 export type WorkingFolder = {
 readonly path: string,
 readonly mounts: Mount[],
