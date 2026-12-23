@@ -9,7 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Tasks\Data\MoveTaskData;
 use Domain\Tasks\Enums\TaskNews;
-use Domain\Tasks\Jobs\TellHolder;
+use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskProjects;
@@ -27,7 +27,7 @@ final readonly class MoveTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  MoveTaskData  $data
-     * @return Generator<int, TellHolder, mixed, Task>
+     * @return Generator<int, NotifyTaskChange, mixed, Task>
      */
     public function handle(MoveTaskCommand $command, Task $task, Actor $actor, MoveTaskData $data): Generator
     {
@@ -42,7 +42,7 @@ final readonly class MoveTaskHandler extends CommandHandler
         }
 
         foreach ($task->holder_actor_id as $holderId) {
-            yield new TellHolder($command->taskId, $holderId, $actor->actorId(), TaskNews::Moved);
+            yield new NotifyTaskChange($command->taskId, $holderId, $actor->actorId(), TaskNews::Moved);
         }
 
         return $task;

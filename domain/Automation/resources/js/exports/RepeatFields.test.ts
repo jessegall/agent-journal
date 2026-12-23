@@ -61,6 +61,7 @@ it("shows the next times the server gives, with the one the clock moves", async 
     await showTimes();
 
     expect(asked).toHaveBeenCalledWith({
+        type: "time",
         localTime: "2027-02-01T02:30",
         timezone: "Europe/Amsterdam",
         repeat: { ...ONCE, type: "every_day" },

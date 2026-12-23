@@ -10,7 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Exceptions\TaskRefused;
-use Domain\Tasks\Jobs\TellHolder;
+use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskProjects;
 use Generator;
@@ -25,7 +25,7 @@ final readonly class MoveTasksOfProjectHandler extends CommandHandler
      *
      * @param  MoveTasksOfProjectCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, TellHolder>
+     * @return Generator<int, NotifyTaskChange>
      */
     public function handle(MoveTasksOfProjectCommand $command, Actor $actor): Generator
     {
@@ -45,7 +45,7 @@ final readonly class MoveTasksOfProjectHandler extends CommandHandler
             }
 
             foreach ($task->holder_actor_id->filter(static fn (): bool => $wasInHand) as $holderId) {
-                yield new TellHolder($task->id, $holderId, $actor->actorId(), TaskNews::Moved);
+                yield new NotifyTaskChange($task->id, $holderId, $actor->actorId(), TaskNews::Moved);
             }
         }
     }

@@ -23,6 +23,7 @@ use App\Engine\States\Contracts\KnownFrameReader;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
+use App\Engine\States\StartWithHook;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
@@ -32,11 +33,13 @@ use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Events\AgentWaitStarted;
+use Domain\Core\Agents\Events\SubagentProgressReported;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
+use Domain\Core\Agents\Support\ManifestCommandReader;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
@@ -57,6 +60,7 @@ final class AgentsRootState extends ActorState
         private readonly ActorResolver $actors,
         private readonly ShownTextWriter $shownTexts,
         private readonly KnownFrameReader $frames,
+        private readonly ManifestCommandReader $manifestCommands,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -77,7 +81,7 @@ final class AgentsRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Has the agent read its overview first when it holds anything for it, also after a compaction.
+     * Starts the script prompt state and refreshes the overview after a session start or compaction.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ActorState|ContextLine>
@@ -85,6 +89,19 @@ final class AgentsRootState extends ActorState
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
+        if (! $call->isSubagentStart()) {
+            $startedAt = Option::when(! $call->isAfterCompaction(), CarbonImmutable::now()->toIso8601String());
+            $manifests = $call->projectManifests();
+            $commands = $this->manifestCommands->commandsIn($manifests);
+
+            $values = [
+                'manifestCommands' => $commands,
+                'sessionStartedAt' => $startedAt,
+            ];
+
+            yield $this->states->build(ScriptPromptState::class, $values, $this->actorId);
+        }
+
         $actor = $this->actors->actorOf($this->actorId);
 
         if ($this->overview->textsFor($actor, $this->inbox->id()) !== []) {
@@ -157,6 +174,26 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Events ]----------
+
+    /**
+     * Starts the notice state for a parent that has yet to record a subagent warning.
+     *
+     * @param  SubagentProgressReported  $event
+     * @return Generator<mixed, StartWithHook>
+     */
+    #[ForActor('parentActorId')]
+    public function onSubagentProgressReported(SubagentProgressReported $event): Generator
+    {
+        if ($event->parentActorId !== $this->actorId) {
+            return;
+        }
+
+        $holders = $this->frames->holdersOf(SubagentNoticeState::class, [$this->actorId]);
+
+        if ($holders === []) {
+            yield new StartWithHook($this->states->build(SubagentNoticeState::class, [], $this->actorId));
+        }
+    }
 
     /**
      * Pushes the held notices state with a notice held for the agent.

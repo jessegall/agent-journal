@@ -5,11 +5,24 @@ declare(strict_types=1);
 return [
     // ----------[ Domain ]----------
 
-    'domain.description' => 'What the journal does by itself at a time you choose, such as sending a message.',
+    'domain.description' => 'What the journal does by itself at a time you choose or when someone says a word, such as sending a message.',
     'domain.title' => 'Automations',
 
     // ----------[ Frontend ]----------
 
+    'frontend.history.empty' => 'No runs yet',
+    'frontend.history.failed' => 'History unavailable',
+    'frontend.history.label' => 'Runs',
+    'frontend.history.more' => 'Show all :count',
+    'frontend.history.open' => 'Open',
+    'frontend.history.started_at' => 'Ran :time',
+    'frontend.history.until' => 'to :time',
+    'frontend.limit.daily' => 'Daily',
+    'frontend.limit.hint_once' => 'Ends after the first run',
+    'frontend.limit.hourly' => 'Hourly',
+    'frontend.limit.label' => 'At most',
+    'frontend.limit.none' => 'No limit',
+    'frontend.limit.once' => 'Once',
     'frontend.repeat.days' => 'On these days',
     'frontend.repeat.hours' => 'Hours between',
     'frontend.repeat.hours_unit' => 'hours',
@@ -35,24 +48,76 @@ return [
 
     'refused.action_unavailable' => 'What it does is switched off in the journal. Choose something else.',
     'refused.changed_meanwhile' => ':title changed since you opened it. Open it again to see how it is now.',
+    'refused.limit_reached' => 'Its limit lets it run again at :time.',
     'refused.maker_may_not_write' => ':maker made this and may no longer write here. Make a new one.',
+    'refused.nothing_to_say' => 'Choose at least one word.',
+    'refused.trigger_type' => 'Choose Time or Said.',
+    'refused.still_running' => 'It is still running. Try again in a moment.',
     'refused.time_passed' => 'Choose a time that is still ahead.',
     'refused.time_skipped' => 'The clock in :timezone skips this time. Choose another.',
+    'refused.used_once' => 'It ran the one time its limit allows. Change the limit to run it again.',
+    'refused.outside_home' => 'This needs approval outside your current chat. Choose an action in this chat.',
+    'refused.without_home' => 'Open a chat before using its automations.',
+    'refused.unexpected_tool_fields' => 'Use the tool’s fields. The journal sets the actor and permissions.',
+
+    // ----------[ Mcp ]----------
+
+    'mcp.tools.index.description' => 'Lists automations in your chat.',
+    'mcp.tools.read.description' => 'Reads an automation and its latest result.',
+    'mcp.tools.create.description' => 'Creates an automation in your chat.',
+    'mcp.tools.update.description' => 'Changes an automation in your chat.',
+    'mcp.tools.switch.done' => 'Switched an automation',
+    'mcp.tools.switch.description' => 'Turns an automation on or off.',
+    'mcp.tools.run.done' => 'Ran an automation',
+    'mcp.tools.run.description' => 'Runs an automation now, within its limit.',
+    'mcp.tools.delete.description' => 'Deletes an automation in your chat.',
+    'mcp.place' => 'The current chat reference. Leave empty to use your current chat.',
+    'mcp.target' => 'The automation ID returned by automations_index.',
+    'mcp.version' => 'The version returned by the automation tools.',
+    'mcp.request_key' => 'A unique key for this request. Reuse it if the answer is lost.',
+    'mcp.local_time' => 'Local time as YYYY-MM-DDTHH:mm.',
+    'mcp.timezone' => 'Time zone, such as Europe/Amsterdam.',
+    'mcp.phrase' => 'The whole word or phrase to match.',
+    'mcp.speaker' => 'The actor who must say the words. Omit for anyone in this chat.',
+    'mcp.days' => 'Days of the week, from 1 for Monday to 7 for Sunday.',
+    'mcp.until' => 'Last local date as YYYY-MM-DD.',
+    'mcp.action_key' => 'Use chat.send_message to send text in this chat.',
+    'mcp.switch_on' => 'Whether the automation should be on.',
+    'mcp.all' => 'All',
 
     // ----------[ Run ]----------
 
+    'run.chain_too_long' => ':count automations and scripts already followed each other.',
     'run.failed' => 'Something went wrong. Try it again at another time.',
+    'run.own_doing' => 'It led to this message itself.',
+    'run.changed' => 'Automation changed',
+    'run.missed_time' => 'Missed schedule',
+    'run.now' => 'Run now',
+    'run.now_uses_once' => 'Use the only run?',
+    'run.skipped' => ':count time skipped|:count times skipped',
+    'run.try_again' => 'Try again',
+    'run.word_limit' => 'Run limit',
+
+    // ----------[ Run Cause ]----------
+
+    'run_cause.run_now' => 'Run now',
+    'run_cause.time' => 'At its time',
+    'run_cause.said' => 'Word said',
 
     // ----------[ Run Status ]----------
 
     'run_status.cancelled' => 'Did not run',
     'run_status.failed' => 'Failed',
+    'run_status.stopped' => 'Did not go off again',
     'run_status.skipped' => 'Skipped',
     'run_status.succeeded' => 'Done',
     'run_status.waiting' => 'Running',
 
     // ----------[ Settings ]----------
 
+    'settings.kept_runs.description' => 'How many runs each automation keeps in its history. Older ones are deleted.',
+    'settings.kept_runs.label' => 'Runs an automation keeps',
+    'settings.kept_runs.unit' => 'runs',
     'settings.minutes_between.description' => 'How long an automation waits between two times it missed.',
     'settings.minutes_between.label' => 'Between missed times',
     'settings.minutes_between.unit' => 'minutes',

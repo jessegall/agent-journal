@@ -21,6 +21,7 @@ where it came from: the message, task or report number, such as "user message 24
 A standing wish of the user ("no more", "always", "from now on") is always a memory, also when you follow it right away.
 
 When you promise something you cannot do yet, make the memory at once, weighed 9, naming who asked and what it waits on.
+When available, use `automations_create` with `chat.send_message` to have the current chat bring you back at a set time.
 
 ## Weigh them: the ladder
 

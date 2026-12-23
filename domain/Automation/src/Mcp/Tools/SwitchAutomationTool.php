@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Mcp\Tools;
+
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use App\Mcp\Attributes\UseWords;
+use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Mcp\AutomationCommandTool;
+use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Models\Automation;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+/** Turns an automation in the verified home on or off. */
+#[Name('automations_switch')]
+#[UseWords('automation.mcp.tools.switch.done')]
+#[Description('automation.mcp.tools.switch.description')]
+#[Policy(Automation::class, Authorize::Update)]
+final class SwitchAutomationTool extends AutomationCommandTool
+{
+    protected string $command = SwitchAutomationCommand::class;
+
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [
+            ...AutomationToolFields::versionedTarget($schema),
+            'isOn' => $schema->boolean()->description(__('automation.mcp.switch_on'))->required(),
+        ];
+    }
+}

@@ -1,0 +1,24 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Commands\TryAutomationRunAgain;
+
+use App\Engine\Bus\Attributes\Target;
+use Domain\Automation\Commands\AutomationCommand;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Resources\AutomationRunResource;
+
+/**
+ * Has a failed run of an automation do its work after all. A run that did not fail is given back as it is.
+ *
+ * @extends AutomationCommand<AutomationRunResource>
+ */
+final readonly class TryAutomationRunAgainCommand extends AutomationCommand
+{
+    public function __construct(
+        #[Target(Automation::class)]
+        public string $automationId,
+        public string $runId,
+    ) {}
+}

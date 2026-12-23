@@ -6,6 +6,8 @@ namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Data\ChainData;
+use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\HasChronologicalOrder;
@@ -14,6 +16,8 @@ use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -54,8 +58,10 @@ use Override;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property int $version
+ * @property bool $requests_answer
  * @property string|null $send_key
  * @property int $send_revision
+ * @property ClearableOption<ChainData> $chain
  * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -72,9 +78,10 @@ use Override;
  * @property-read int|null $uploads_count
  * @property-read int $replies_by_others_count
  * @property-read int $awaited_readers_count
- * @property-read bool $requests_answer
  *
  * @method static \App\Engine\Domains\ModelQuery<static> addressedTo(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> answering(string $messageId)
+ * @method static \App\Engine\Domains\ModelQuery<static> causedAndReadSince(\App\Engine\Actors\Contracts\Actor $actor, \Carbon\CarbonInterface $since)
  * @method static \App\Engine\Domains\ModelQuery<static> changedSince(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> firstUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> followingUp()
@@ -95,6 +102,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> readBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
+ * @method static \App\Engine\Domains\ModelQuery<static> sentAs(string $actorId, string $key)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadBy(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> unreadFirstFor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withDelivery(\App\Engine\Actors\Contracts\Actor $viewer)
@@ -135,6 +143,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         return [
             'replies_to_message_id' => ClearableOption::class,
+            'chain' => ClearableOption::asCast(ChainData::class),
             'replies_by_others_count' => 'integer',
             'awaited_readers_count' => 'integer',
             'version' => 'integer',
@@ -179,6 +188,7 @@ final class Message extends ChildModel implements ApiRecordProvider
 
         $writerId = $actor->actorId();
         $repliesToMessageId = $repliesTo->map(self::idOf(...));
+        $originalBody = new Some($message->body);
 
         $message->raise(new MessageCreated(
             $inbox->id,
@@ -186,6 +196,7 @@ final class Message extends ChildModel implements ApiRecordProvider
             $message->number,
             $writerId,
             $repliesToMessageId,
+            $originalBody,
         ));
 
         return $message;
@@ -218,6 +229,16 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         $this->send_key = $key;
         $this->send_revision = $revision;
+
+        $this->save();
+    }
+
+    /**
+     * Keeps what led to the message, for one the journal or an agent wrote because of an automation.
+     */
+    public function keepChain(ChainData $chain): void
+    {
+        $this->chain = new Some($chain);
 
         $this->save();
     }
@@ -563,6 +584,21 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
+     * The message as the facts others may read of it.
+     */
+    public function asRoute(string $originalBody): EventRouteData
+    {
+        return new EventRouteData(
+            key: RecordReference::to(self::class, $this->id)->toText(),
+            place: RecordReference::to(Inbox::class, $this->inbox_id)->toText(),
+            actorId: $this->actor_id,
+            happenedAt: $this->created_at->toImmutable(),
+            text: $originalBody,
+            chain: $this->chain,
+        );
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -809,6 +845,22 @@ final class Message extends ChildModel implements ApiRecordProvider
     protected function readBy(Builder $query, Actor $actor): void
     {
         $query->whereNot(static fn (Builder $messages) => $messages->unreadBy($actor));
+    }
+
+    /**
+     * Keeps the messages an automation led to that the actor read since the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     * @param  CarbonInterface  $since
+     */
+    #[Scope]
+    protected function causedAndReadSince(Builder $query, Actor $actor, CarbonInterface $since): void
+    {
+        $query->whereNotNull('chain')->whereHas(
+            'readers',
+            static fn (Builder $readers) => $readers->forActor($actor)->where('created_at', '>=', $since),
+        );
     }
 
     /**

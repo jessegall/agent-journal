@@ -5,20 +5,23 @@ declare(strict_types=1);
 namespace Domain\Automation\Jobs;
 
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Bus\CauseChain;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Resources\AutomationRunResource;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Throwable;
 
 /**
- * Does the work of a run as the actor who made its automation. A worker that tries again after the work was done finds
- * the receipt and does nothing.
+ * Does the work of a run as the actor who made its automation, as a part of the chain that led to it. A worker that
+ * tries again after the work was done finds the receipt and does nothing.
  */
 final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
 {
@@ -42,15 +45,26 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
     /**
      * Does the work; one that is refused fails the run with the reason, and nothing happens for a run that is gone.
      */
-    public function handle(CommandBus $commands, CurrentActor $current): void
+    public function handle(CommandBus $commands, CurrentActor $current, CauseChain $causes): void
     {
         foreach (AutomationRun::findById($this->runId) as $run) {
             $command = new PerformAutomationRunCommand($run->automation_id, $run->id);
+            $work = static fn (): AutomationRunResource => $commands->dispatch($command);
 
             try {
-                $current->actingAs($run->automation->actor_id, static fn () => $commands->dispatch($command));
+                $causes->during(
+                    $run->chainOfWork(),
+                    static fn (): AutomationRunResource => $current->actingAs($run->automation->actor_id, $work),
+                );
             } catch (DomainRefusal $refusal) {
                 self::fail($run, $refusal->getMessage(), $commands);
+            } catch (Throwable $failure) {
+                if ($this->connection !== 'sync') {
+                    throw $failure;
+                }
+
+                report($failure);
+                self::fail($run, __('automation.run.failed'), $commands);
             }
         }
     }

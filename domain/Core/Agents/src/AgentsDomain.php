@@ -20,6 +20,7 @@ use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Settings\Enums\SettingGroup;
 use App\Engine\Settings\SettingDeclaration;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ProcessLineMeasured;
@@ -59,7 +60,7 @@ use Domain\Core\Agents\Http\Pages\AgentsIndexPage;
 use Domain\Core\Agents\Http\Pages\Setups\AccountsSetupPage;
 use Domain\Core\Agents\Instructions\AgentNamePlaceholder;
 use Domain\Core\Agents\Instructions\AgentReferencePlaceholder;
-use Domain\Core\Agents\Jobs\NoticeSilentSubagents;
+use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
@@ -97,8 +98,10 @@ use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\States\ReadOverviewState;
 use Domain\Core\Agents\States\ReplyToMessageState;
+use Domain\Core\Agents\States\ScriptPromptState;
 use Domain\Core\Agents\States\ShellLineState;
 use Domain\Core\Agents\States\StopTurnState;
+use Domain\Core\Agents\States\SubagentNoticeState;
 use Domain\Core\Agents\States\SubagentResultState;
 use Domain\Core\Agents\States\SubagentState;
 use Domain\Core\Agents\States\TurnMessagesState;
@@ -159,6 +162,8 @@ use Override;
         PublishedTextState::class,
         ReadOverviewState::class,
         HeldNoticesState::class,
+        ScriptPromptState::class,
+        SubagentNoticeState::class,
         StopTurnState::class,
         ShellLineState::class,
         ClassifyCommandsState::class,
@@ -175,7 +180,7 @@ use Override;
     ],
     extensions: [
         TurnDelivery::class,
-        NoticeSilentSubagents::class,
+        NotifySubagentProgress::class,
         JournalOverviewSection::class,
         AgentDriverSource::class,
         AgentRunWork::class,
@@ -296,7 +301,7 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.offline_after.unit'),
             ),
             SettingDeclaration::number(
-                NoticeSilentSubagents::SILENT_AFTER_MINUTES,
+                SubagentNoticeState::SILENT_AFTER_MINUTES,
                 __('agents.settings.silent_after.label'),
                 __('agents.settings.silent_after.description'),
                 10,
@@ -315,6 +320,20 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.description'),
                 5,
                 __('agents.settings.unit'),
+            ),
+            SettingDeclaration::switch(
+                ScriptPromptState::ENABLED,
+                __('agents.settings.asks_about_own_scripts.label'),
+                __('agents.settings.asks_about_own_scripts.description'),
+                SettingGroup::Domain,
+                isOnByDefault: true,
+            ),
+            SettingDeclaration::number(
+                ScriptPromptState::LINES,
+                __('agents.settings.own_script_lines.label'),
+                __('agents.settings.own_script_lines.description'),
+                10,
+                __('agents.settings.own_script_lines.unit'),
             ),
             SettingDeclaration::number(
                 ReplyToMessageState::TOOL_USES_BEFORE_REPLYING,

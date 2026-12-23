@@ -20,7 +20,6 @@ use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use App\Engine\Shell\Models\Process;
 use Carbon\CarbonInterface;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -91,6 +90,19 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function createdFilesNamed(string $actorId, string $name, Option $since = new None()): array
+    {
+        $runs = DriverRun::query()->forActors([$actorId]);
+        $changes = DriverRunFileChange::queryUnder($runs)->createdUnderName($name, $since);
+        $paths = $changes->pluck('path')->all();
+
+        return array_values(array_filter($paths, is_string(...)));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function toolCallOf(string $subject, array $types, string $requestId): Option
     {
         $run = DriverRun::query()->withSubject($subject)->withHookCall($requestId)->option();
@@ -113,14 +125,8 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     #[Override]
     public function fileChangeOf(string $subject, string $changeId): Option
     {
-        $run = DriverRun::query()->withSubject($subject)->whereHas(
-            'fileChanges',
-            static fn (Builder $changes): Builder => $changes->byAgentItself()->whereKey($changeId),
-        )->option();
-
-        $change = $run->flatMap(static fn (DriverRun $found): Option => $found->fileChanges()->byAgentItself()->whereKey(
-            $changeId,
-        )->option());
+        $runs = DriverRun::query()->withSubject($subject);
+        $change = DriverRunFileChange::queryUnder($runs)->byAgentItself()->whereKey($changeId)->option();
 
         return $change->map(
             static fn (DriverRunFileChange $found): DriverRunFileChangeResource => $found->asResource(),
@@ -146,6 +152,21 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
     public function startOf(string $runId): CarbonInterface
     {
         return DriverRun::query()->findOrFail($runId)->created_at;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function startOfTurn(string $runId): CarbonInterface
+    {
+        $calls = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId));
+        $latestTurn = (clone $calls)->whereNotNull('turn_id')->latest('number')->limit(1)->select('turn_id');
+        $firstCall = $calls->where('turn_id', $latestTurn)->oldest('number')->option();
+
+        return $firstCall
+            ->flatMap(static fn (DriverRunHookCall $call): Option => Option::fromValue($call->created_at))
+            ->getOrCall(fn (): CarbonInterface => $this->startOf($runId));
     }
 
     /**

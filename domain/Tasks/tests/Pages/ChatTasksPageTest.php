@@ -6,16 +6,21 @@ namespace Domain\Tasks\Tests\Pages;
 
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Live\LiveGroup;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
+use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\InboxEvent;
+use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
@@ -144,6 +149,22 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->assertStringContainsString($taskEvents, $listListeners);
         $this->assertStringContainsString($taskEvents, $recordListeners);
+    }
+
+    public function test_the_tab_is_not_read_again_for_a_message_or_a_command(): void
+    {
+        [$chatId] = $this->dockedChat();
+
+        $page = $this->get(route('chats.tasks', ['inbox' => $chatId]))->viewData('page');
+        $listeners = json_encode($page['liveProps']['items'], JSON_THROW_ON_ERROR);
+
+        foreach ([LinkEvent::class, DockItemEvent::class, InboxEvent::class] as $changes) {
+            $this->assertStringContainsString(LiveGroup::nameOf($changes), $listeners);
+        }
+
+        foreach ([MessageEvent::class, ProcessEvent::class] as $changesNothing) {
+            $this->assertStringNotContainsString(LiveGroup::nameOf($changesNothing), $listeners);
+        }
     }
 
     public function test_the_tab_lists_the_tasks_made_or_named_in_the_chat_also_without_a_card(): void

@@ -12,6 +12,7 @@ use Domain\Chat\Http\Cards\AutomationsCard;
 use Domain\Chat\Tests\Support\AutomatesChats;
 use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
+use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
@@ -38,8 +39,10 @@ final class AutomationsCardTest extends EngineTestCase
 
         $sent = [
             'title' => 'Release watch',
+            'limit' => 'hourly',
             'place' => $empty['place'],
             'trigger' => [
+                'type' => 'time',
                 'localTime' => now('Europe/Amsterdam')->addDay()->format('Y-m-d\TH:i'),
                 'timezone' => 'Europe/Amsterdam',
             ],
@@ -54,18 +57,25 @@ final class AutomationsCardTest extends EngineTestCase
         $made = $this->automationsIn($chat->id)['items'][0];
 
         $this->assertSame('Release watch', $made['title']);
+        $this->assertSame('hourly', $made['limit']);
         $this->assertSame('What is missing?', $made['text']);
-        $this->assertSame($sent['trigger']['localTime'], $made['localTime']);
+        $this->assertSame($sent['trigger']['localTime'], $made['trigger']['localTime']);
         $this->assertTrue($made['isOn']);
         $this->assertSame(1, $this->badgeIn($chat->id, AutomationsCard::class)['count']);
 
         $this->fromChat($chat->id)
-            ->post($made['updateHref'], [...$sent, 'title' => 'Morning check', 'version' => $made['version']])
+            ->post($made['updateHref'], [
+                ...$sent,
+                'title' => 'Morning check',
+                'limit' => 'daily',
+                'version' => $made['version'],
+            ])
             ->assertSessionHasNoErrors();
 
         $changed = $this->automationsIn($chat->id)['items'][0];
 
         $this->assertSame('Morning check', $changed['title']);
+        $this->assertSame('daily', $changed['limit']);
 
         $this->fromChat($chat->id)
             ->post($made['updateHref'], [...$sent, 'title' => 'Too late', 'version' => $made['version']])
@@ -83,6 +93,48 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertSame([], $this->automationsIn($chat->id)['items']);
     }
 
+    public function test_the_card_makes_an_automation_that_waits_for_the_words_of_a_member(): void
+    {
+        $this->withExceptionHandling();
+
+        $user = $this->actor();
+        $chat = $this->inboxWith($user, $this->newActor());
+        $card = $this->automationsIn($chat->id);
+
+        $this->assertContains($user->actorId(), array_column($card['speakers'], 'value'));
+
+        $sent = [
+            'title' => 'Release watch',
+            'place' => $card['place'],
+            'trigger' => [
+                'type' => 'said',
+                'phrase' => 'blocked',
+                'actorId' => $user->actorId(),
+            ],
+            'action' => [
+                'key' => SendMessage::KEY,
+                'input' => ['text' => 'What is missing?'],
+            ],
+        ];
+
+        $this->fromChat($chat->id)->post($card['createHref'], $sent)->assertSessionHasNoErrors();
+
+        $made = $this->automationsIn($chat->id)['items'][0];
+
+        $this->assertSame('said', $made['trigger']['type']);
+        $this->assertSame('blocked', $made['trigger']['phrase']);
+        $this->assertSame($user->actorId(), $made['trigger']['actorId']);
+        $this->assertStringContainsString($user->name(), $made['trigger']['line']);
+        $this->assertNull($made['nextAt']);
+
+        $this->fromChat($chat->id)->post($made['switch']['href'])->assertSessionHasNoErrors();
+
+        $off = $this->automationsIn($chat->id)['items'][0];
+
+        $this->assertFalse($off['isOn']);
+        $this->assertNotNull($off['switch']);
+    }
+
     public function test_an_automation_that_ran_shows_its_run_and_has_to_get_another_time_to_run_again(): void
     {
         $chat = $this->inboxWith($this->actor(), $this->newActor());
@@ -94,8 +146,10 @@ final class AutomationsCardTest extends EngineTestCase
 
         $this->assertSame(AutomationStatus::Done->label(), $shown['status']);
         $this->assertNull($shown['switch']);
-        $this->assertCount(1, $shown['runs']);
-        $this->assertFalse($shown['runs'][0]['hasFailed']);
+        $this->assertGreaterThan(0, $shown['historyVersion']);
+        $history = $this->getJson(route('automations.history', $shown['id']))->assertSuccessful();
+        $history->assertJsonCount(1, 'runs')->assertJsonPath('runs.0.hasFailed', false);
+        $this->assertStringContainsString('message=', $history->json('runs.0.href'));
         $this->assertSame(0, $this->badgeIn($chat->id, AutomationsCard::class)['count']);
     }
 
@@ -121,6 +175,17 @@ final class AutomationsCardTest extends EngineTestCase
         $this->assertTrue($this->badgeIn($chat->id, AutomationsCard::class)['needsViewer']);
     }
 
+    public function test_someone_removed_from_the_chat_cannot_read_its_automation_history(): void
+    {
+        $viewer = $this->actor();
+        $chat = $this->inboxWith($viewer, $this->newActor());
+        $automation = $this->saying('What is missing?', $chat->id);
+
+        $this->dispatch(new RemoveInboxMemberCommand($chat->id, $viewer->actorId()));
+
+        $this->withExceptionHandling()->getJson(route('automations.history', $automation->id))->assertNotFound();
+    }
+
     public function test_who_may_only_read_a_chat_without_automations_has_no_button_and_cannot_make_one(): void
     {
         $reader = $this->actor();
@@ -136,6 +201,7 @@ final class AutomationsCardTest extends EngineTestCase
             'title' => 'Release watch',
             'place' => RecordReference::to(Inbox::class, $chat->id)->toText(),
             'trigger' => [
+                'type' => 'time',
                 'localTime' => now()->addDay()->format('Y-m-d\TH:i'),
                 'timezone' => 'UTC',
             ],

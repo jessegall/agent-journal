@@ -22,9 +22,7 @@ final readonly class StopAllowingAllActionsInChatHandler extends CommandHandler
         StopAllowingAllActionsInChatCommand $command,
         IntegrationAccount $account,
         Actor $actor,
-    ): IntegrationAccount {
+    ): void {
         $account->stopAllowingAllIn($command->inboxId, $actor);
-
-        return $account;
     }
 }

@@ -13,18 +13,34 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
+use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryCommand;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
+use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Http\AutomationCommandGuard;
+use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
+use Domain\Automation\Mcp\Tools\CreateAutomationTool;
+use Domain\Automation\Mcp\Tools\DeleteAutomationTool;
+use Domain\Automation\Mcp\Tools\IndexAutomationsTool;
+use Domain\Automation\Mcp\Tools\ReadAutomationTool;
+use Domain\Automation\Mcp\Tools\RunAutomationTool;
+use Domain\Automation\Mcp\Tools\SwitchAutomationTool;
+use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\CatchUpPacer;
+use Domain\Automation\Support\HistoryPruner;
+use Domain\Automation\Support\LookForSaidWords;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
 /**
- * The Automation domain: what the journal does by itself, at a time, in a record of any domain.
+ * The Automation domain: what the journal does by itself, at a time or when someone says something, in a record of any
+ * domain.
  */
 #[Registers(
     models: [
@@ -37,10 +53,27 @@ use Override;
         SwitchAutomationCommand::class,
         DeleteAutomationCommand::class,
         RunAutomationCommand::class,
+        RunAutomationNowCommand::class,
+        TryAutomationRunAgainCommand::class,
         PerformAutomationRunCommand::class,
         FailAutomationRunCommand::class,
+        PruneAutomationHistoryCommand::class,
     ],
-    extensions: [AutomationCommandGuard::class, StartDueAutomations::class],
+    tools: [
+        IndexAutomationsTool::class,
+        ReadAutomationTool::class,
+        CreateAutomationTool::class,
+        UpdateAutomationTool::class,
+        SwitchAutomationTool::class,
+        RunAutomationTool::class,
+        DeleteAutomationTool::class,
+    ],
+    extensions: [
+        AutomationCommandGuard::class,
+        LookForSaidWords::class,
+        StartDueAutomations::class,
+        PruneAutomationHistories::class,
+    ],
 )]
 final readonly class AutomationDomain implements Domain
 {
@@ -59,7 +92,7 @@ final readonly class AutomationDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration();
+        return new DependencyDeclaration(required: [AgentsDomain::class, InboxesDomain::class]);
     }
 
     #[Override]
@@ -97,6 +130,13 @@ final readonly class AutomationDomain implements Domain
                 __('automation.settings.most_missed.description'),
                 50,
                 __('automation.settings.most_missed.unit'),
+            ),
+            SettingDeclaration::number(
+                HistoryPruner::KEPT,
+                __('automation.settings.kept_runs.label'),
+                __('automation.settings.kept_runs.description'),
+                100,
+                __('automation.settings.kept_runs.unit'),
             ),
         ];
     }

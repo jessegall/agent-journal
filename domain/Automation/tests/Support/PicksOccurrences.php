@@ -20,7 +20,7 @@ trait PicksOccurrences
      */
     private static function occurrenceOf(AutomationResource $automation): OccurrenceData
     {
-        return OccurrenceData::ofTime($automation->trigger->moment(), $automation->version);
+        return OccurrenceData::ofTime($automation->trigger->time()->get()->moment(), $automation->version);
     }
 
     /**

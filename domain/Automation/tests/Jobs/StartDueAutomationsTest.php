@@ -10,6 +10,7 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CatchUp;
+use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Jobs\PerformAutomationRun;
@@ -221,14 +222,67 @@ final class StartDueAutomationsTest extends EngineTestCase
         $this->assertSame(RunStatus::Failed, AutomationRun::query()->sole()->status);
     }
 
+    public function test_a_time_its_limit_does_not_allow_yet_waits_until_it_does(): void
+    {
+        $this->actor();
+
+        $automation = $this->everyTwoHours(CatchUp::OnlyLast, limit: Limit::Daily);
+
+        $this->tickAt('14:00:40');
+        $this->tickAt('16:00');
+
+        $waiting = $this->stored($automation->id);
+
+        $this->assertSame(['14:00'], $this->timesThatRan()->all());
+        $this->assertTrue(self::moment($waiting->next_at->get())->equalTo('2027-02-02T14:00:40+01:00'));
+    }
+
+    public function test_a_daily_limit_waits_for_twenty_four_elapsed_hours_when_the_clock_changes(): void
+    {
+        $this->actor();
+
+        $repeat = new RepeatData(RepeatType::EveryDay);
+
+        $this->travelTo('2027-03-27T08:00:00+01:00');
+        $this->automationAt('2027-03-27T09:00', repeat: $repeat, limit: Limit::Daily);
+
+        $this->travelTo('2027-03-27T09:00:50+01:00');
+        $this->tick();
+
+        $this->travelTo('2027-03-28T10:00:49+02:00');
+        $this->tick();
+        $this->assertSame(['09:00'], $this->timesThatRan()->all());
+
+        $this->travelTo('2027-03-28T10:00:50+02:00');
+        $this->tick();
+
+        $this->assertSame(['09:00', '09:00'], $this->timesThatRan()->all());
+    }
+
+    public function test_an_automation_that_runs_one_time_is_done_after_its_first(): void
+    {
+        $this->actor();
+
+        $automation = $this->everyTwoHours(CatchUp::EveryOne, limit: Limit::Once);
+
+        $this->tickAt('21:00');
+        $this->tickAt('21:01');
+
+        $this->assertSame(['14:00'], $this->timesThatRan()->all());
+        $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
+    }
+
     /**
      * An automation that runs five times on the first of February, from two in the afternoon to ten.
      */
-    private function everyTwoHours(CatchUp $missedTimes, string $text = 'What is missing?'): AutomationResource
-    {
+    private function everyTwoHours(
+        CatchUp $missedTimes,
+        string $text = 'What is missing?',
+        Limit $limit = Limit::None,
+    ): AutomationResource {
         $repeat = new RepeatData(RepeatType::Hours, 2, missedTimes: $missedTimes, until: new Some('2027-02-01'));
 
-        return $this->automationAt('2027-02-01T14:00', $text, $repeat);
+        return $this->automationAt('2027-02-01T14:00', $text, $repeat, $limit);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Automation;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
+use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Jobs\PerformAutomationRun;
@@ -22,6 +23,7 @@ use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Tests\Support\EngineTestCase;
@@ -65,6 +67,27 @@ final class SendMessageTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->saying('  ', $chat->id), ValidationException::class);
         $this->assertDatabaseCount('automations', 0);
+    }
+
+    public function test_retry_reuses_a_message_that_was_sent_before_the_receipt_was_lost(): void
+    {
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+        $automation = $this->saying('What is missing?', $chat->id);
+
+        Queue::fakeFor($this->runWhatIsDue(...), [PerformAutomationRun::class]);
+        $run = AutomationRun::query()->sole();
+
+        $message = $this->app->make(AutomatedMessageWriter::class)->write($chat->id, $run->id, 'What is missing?');
+        new PerformAutomationRun($run->id)->failed();
+        $this->assertSame(RunStatus::Failed, $run->refresh()->status);
+
+        $retried = $this->dispatch(new TryAutomationRunAgainCommand($automation->id, $run->id));
+
+        $this->assertSame($run->id, $retried->id);
+        $this->assertSame(RunStatus::Succeeded, $run->refresh()->status);
+        $this->assertSame($message->toText(), $run->receipt->get());
+        $this->assertDatabaseCount('automation_runs', 1);
+        $this->assertSame($message->id, Inbox::query()->findOrFail($chat->id)->messages()->sole()->id);
     }
 
     public function test_a_maker_who_may_only_read_along_by_then_says_nothing(): void

@@ -52,6 +52,7 @@ use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateUploadTool;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Support\MessageCreatedSource;
 use Domain\Core\Inboxes\Support\UploadContainerExtension;
 use Override;
 
@@ -106,7 +107,12 @@ use Override;
         ReadUploadTool::class,
     ],
     pages: [InboxesIndexPage::class, InboxShowPage::class],
-    extensions: [UploadContainerExtension::class, InboxCommandGuard::class, MessagesOverviewExtension::class],
+    extensions: [
+        UploadContainerExtension::class,
+        InboxCommandGuard::class,
+        MessagesOverviewExtension::class,
+        MessageCreatedSource::class,
+    ],
 )]
 final readonly class InboxesDomain implements Domain
 {

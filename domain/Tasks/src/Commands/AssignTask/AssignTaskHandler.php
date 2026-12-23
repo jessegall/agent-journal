@@ -10,7 +10,7 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Options\Some;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Enums\TaskNews;
-use Domain\Tasks\Jobs\TellHolder;
+use Domain\Tasks\Jobs\NotifyTaskChange;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskReceivers;
@@ -28,7 +28,7 @@ final readonly class AssignTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  AssignTaskData  $data
-     * @return Generator<int, TellHolder, mixed, Task>
+     * @return Generator<int, NotifyTaskChange, mixed, Task>
      */
     public function handle(AssignTaskCommand $command, Task $task, Actor $actor, AssignTaskData $data): Generator
     {
@@ -47,7 +47,7 @@ final readonly class AssignTaskHandler extends CommandHandler
         $task->handTo($receiver, new Some($actor));
 
         foreach ($receiver as $holder) {
-            yield new TellHolder($command->taskId, $holder->actorId(), $actor->actorId(), TaskNews::Given);
+            yield new NotifyTaskChange($command->taskId, $holder->actorId(), $actor->actorId(), TaskNews::Given);
         }
 
         return $task;

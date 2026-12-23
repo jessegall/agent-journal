@@ -5,15 +5,14 @@ declare(strict_types=1);
 namespace Domain\Scripts\Triggers;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Bus\EventSourceRegistry;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Scripts\Attributes\TriggeredBy;
 use Domain\Scripts\Attributes\WordOf;
+use Domain\Scripts\Contracts\ScriptTrigger;
 use Domain\Scripts\Dto\MessageCreatedPayload;
-use Illuminate\Support\Collection;
 use Override;
 
 /**
@@ -21,12 +20,9 @@ use Override;
  */
 #[TriggeredBy(MessageCreated::class, 'Agent', 'User')]
 #[WordOf(InboxesDomain::class, 'MessageCreated', MessageCreatedPayload::class)]
-final readonly class MessageCreatedTrigger extends MessageTrigger
+final readonly class MessageCreatedTrigger implements ScriptTrigger
 {
-    public function __construct(InboxesApi $inboxes, private CurrentActor $current)
-    {
-        parent::__construct($inboxes);
-    }
+    public function __construct(private EventSourceRegistry $sources) {}
 
     /**
      * {@inheritDoc}
@@ -36,9 +32,8 @@ final readonly class MessageCreatedTrigger extends MessageTrigger
     #[Override]
     public function valuesFor(object $occurrence, Actor $actor): Option
     {
-        $created = self::messageFor($occurrence->inboxId, $occurrence->messageId, $actor);
-        $messages = $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($created));
+        $routes = $this->sources->routesFor($occurrence, $actor);
 
-        return Option::fromValue($messages->first())->map(MessageCreatedPayload::ofMessage(...));
+        return Option::fromValue(array_first($routes))->map(MessageCreatedPayload::ofRoute($occurrence, ?));
     }
 }

@@ -11,13 +11,12 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Integrations\Commands\IntegrationAccountCommand;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Resources\IntegrationAccountResource;
 
 /**
  * Makes the agents of a chat request the approval of the account's owner again before anything that does more than
  * read.
  *
- * @extends IntegrationAccountCommand<IntegrationAccountResource>
+ * @extends IntegrationAccountCommand<null>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class StopAllowingAllActionsInChatCommand extends IntegrationAccountCommand implements AuthenticatedCommand

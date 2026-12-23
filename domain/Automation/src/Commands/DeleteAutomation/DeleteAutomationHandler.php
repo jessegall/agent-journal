@@ -14,8 +14,12 @@ final readonly class DeleteAutomationHandler extends CommandHandler
     /**
      * Deletes the automation.
      */
-    public function handle(Automation $automation): void
+    public function handle(DeleteAutomationCommand $command, Automation $automation): void
     {
+        foreach ($command->version as $version) {
+            $automation->assertVersion($version);
+        }
+
         $automation->delete();
     }
 }

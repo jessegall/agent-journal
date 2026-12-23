@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -21,6 +22,8 @@ use App\Http\Screens\Data\ChildCardBadgeData;
 use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
+use Domain\Chat\Contracts\AutomationDraftChoices;
+use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatPinData;
@@ -99,6 +102,19 @@ abstract class ChatPageLayout extends PageObject implements Screen
 
     #[Hidden, FromContainer(ChildCardRegistry::class)]
     public ChildCardRegistry $childCards;
+
+    #[Hidden, FromContainer(Journal::class)]
+    public Journal $journal;
+
+    /**
+     * The choices the composer may use when it offers to create an automation.
+     *
+     * @var ClosureLazy|Option<ChatAutomationChoicesData>
+     */
+    #[Computed]
+    public ClosureLazy|Option $automationChoices {
+        get => DataResolver::lazyReadOf($this->automationChoicesOfChat(...));
+    }
 
     /**
      * The chats the list under the open chat's tab shows, read when the list opens and again for the words typed in it.
@@ -276,6 +292,22 @@ abstract class ChatPageLayout extends PageObject implements Screen
         $cards = $this->childCards->cardsOf(ChatCard::class, $parameters, $this->chatRequest->cardKey());
 
         return ChatCardPlaces::placeAll($cards, $this->current->actor());
+    }
+
+    /**
+     * The automation choices if the chat has a provider for them.
+     *
+     * @return Option<ChatAutomationChoicesData>
+     */
+    private function automationChoicesOfChat(): Option
+    {
+        $sources = $this->journal->extensions()->implementing(AutomationDraftChoices::class);
+
+        foreach ($sources->make() as $source) {
+            return $source->draftChoices();
+        }
+
+        return new None();
     }
 
     /**

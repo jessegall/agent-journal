@@ -54,10 +54,12 @@ final readonly class CurrentRun implements Contracts\CurrentRun
     #[Override]
     public function subject(): Option
     {
-        $runActorId = $this->context->getHidden(self::ACTOR_ID);
-        $acting = $this->current->acting()->filter(static fn (Actor $actor): bool => $actor->actorId() === $runActorId);
+        $runActorId = Option::fromValue($this->context->getHidden(self::ACTOR_ID));
 
-        return $acting->flatMap(fn (): Option => Option::fromValue($this->context->getHidden(self::SUBJECT)));
+        // Without a run nobody has to be looked up, as reading who acts may ask the database.
+        return $runActorId->filter($this->isActing(...))->flatMap(
+            fn (): Option => Option::fromValue($this->context->getHidden(self::SUBJECT)),
+        );
     }
 
     /**
@@ -67,6 +69,16 @@ final readonly class CurrentRun implements Contracts\CurrentRun
     public function origin(): Option
     {
         return $this->subject()->flatMap($this->originOf(...));
+    }
+
+    /**
+     * Whether the actor is the one who acts now.
+     */
+    private function isActing(string $actorId): bool
+    {
+        return $this->current->acting()
+            ->filter(static fn (Actor $actor): bool => $actor->actorId() === $actorId)
+            ->isDefined();
     }
 
     /**

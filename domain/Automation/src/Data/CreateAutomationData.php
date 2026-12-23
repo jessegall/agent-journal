@@ -7,30 +7,50 @@ namespace Domain\Automation\Data;
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\RecordReferenceText;
+use Domain\Automation\Enums\Limit;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
- * What a new automation is made with: its name, the record it stands in, when it runs and what it does.
+ * What a new automation is made with: its name, the record it stands in, when it runs, what it does and how
+ * often at most.
  */
 final class CreateAutomationData extends CommandData
 {
+    /**
+     * @param  string  $title
+     * @param  string  $place
+     * @param  TriggerData  $trigger
+     * @param  ChosenActionData  $action
+     * @param  Limit  $limit
+     * @param  Option<string>  $requestKey
+     */
     public function __construct(
         #[Trimmed]
         #[Max(120)]
         public readonly string $title,
         #[RecordReferenceText]
         public readonly string $place,
-        public readonly TimeTriggerData $trigger,
+        public readonly TriggerData $trigger,
         #[ChildValue]
         public readonly ChosenActionData $action,
+        public readonly Limit $limit = Limit::None,
+        #[Max(100)]
+        public readonly Option $requestKey = new None(),
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $title, string $place, TimeTriggerData $trigger, ChosenActionData $action): static
-    {
+    public static function new(
+        string $title,
+        string $place,
+        TriggerData $trigger,
+        ChosenActionData $action,
+        Limit $limit = Limit::None,
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

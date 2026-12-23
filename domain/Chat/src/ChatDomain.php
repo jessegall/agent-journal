@@ -26,6 +26,7 @@ use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Mcp\Events\ToolRefused;
 use Domain\Automation\AutomationDomain;
+use Domain\Automation\Events\AutomationHistoryPruned;
 use Domain\Automation\Events\AutomationRunEnded;
 use Domain\Chat\Automation\ChatPlaceAccess;
 use Domain\Chat\Automation\SendMessage;
@@ -44,6 +45,7 @@ use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\PlaceChatCard\PlaceChatCardCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
+use Domain\Chat\Commands\RemoveRecordMarks\RemoveRecordMarksCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
 use Domain\Chat\Commands\ShowRecord\ShowRecordCommand;
 use Domain\Chat\Commands\StartChat\StartChatCommand;
@@ -63,6 +65,7 @@ use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\ChatAgentCommandGuard;
 use Domain\Chat\Http\CommandCard;
 use Domain\Chat\Http\Menus\AgentChatMenuExtension;
+use Domain\Chat\Http\Menus\AutomationMessageMenuExtension;
 use Domain\Chat\Http\Menus\ChangedFileMenu;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Menus\ChatPinMenu;
@@ -92,6 +95,7 @@ use Domain\Chat\Http\Pages\ChatSubagentTerminalPage;
 use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Http\Pages\FileShowPage;
 use Domain\Chat\Http\Pages\FilesIndexPage;
+use Domain\Chat\Http\Resolvers\ChatAutomationsResolver;
 use Domain\Chat\Http\Ways\NewChatLandingWay;
 use Domain\Chat\Listeners\BoxAgentMessage;
 use Domain\Chat\Listeners\ClearAgentActivity;
@@ -109,6 +113,7 @@ use Domain\Chat\Listeners\MarkToolUse;
 use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
+use Domain\Chat\Listeners\RemovePrunedAutomationRuns;
 use Domain\Chat\Listeners\ShowAutomationRun;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
 use Domain\Chat\Listeners\ShowMoment;
@@ -160,6 +165,7 @@ use Override;
         CreateMessageBoxCommand::class,
         CreateSubagentMarkCommand::class,
         CreateChatMarkCommand::class,
+        RemoveRecordMarksCommand::class,
         DeleteChatMarkCommand::class,
         UpdateChatMarkCommand::class,
         CreateDockItemCommand::class,
@@ -222,6 +228,7 @@ use Override;
         DockCardMenu::class,
         FloatingCardMenu::class,
         AgentChatMenuExtension::class,
+        AutomationMessageMenuExtension::class,
         DockMenuExtension::class,
         DockedProcessMenuExtension::class,
         PinMenuExtension::class,
@@ -234,6 +241,7 @@ use Override;
         ChatPlaceAccess::class,
         SendMessage::class,
         AutomationRunMoments::class,
+        ChatAutomationsResolver::class,
     ],
 )]
 final readonly class ChatDomain implements Domain, SharedPropsProvider
@@ -296,6 +304,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],
             AutomationRunEnded::class => [ShowAutomationRun::class],
+            AutomationHistoryPruned::class => [RemovePrunedAutomationRuns::class],
         ];
     }
 

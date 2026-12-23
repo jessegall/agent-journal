@@ -209,6 +209,11 @@ readonly id: string | null,
 };
 export type CardObject = object;
 export type CardPlace = 'button' | 'window' | 'tabs';
+export type ChainData = {
+readonly root: string,
+readonly steps: string[],
+readonly depth: number,
+};
 export type CheckoutFileOutput = {
 readonly status: CheckoutFileStatus,
 readonly body: string,
@@ -861,6 +866,14 @@ readonly cpu: string | null,
 readonly memory: string | null,
 };
 export type EnvironmentVariableBag = object;
+export type EventRouteData = {
+readonly key: string,
+readonly place: string,
+readonly actorId: string,
+readonly happenedAt: string,
+readonly text: string,
+readonly chain: ChainData | null,
+};
 export type ExecConfigData = {
 readonly Cmd: string[],
 readonly AttachStdout: boolean,
@@ -1065,6 +1078,7 @@ readonly text: string,
 readonly isFile: boolean,
 };
 export type InstructionSection = 1 | 2 | 3 | 4 | 5;
+export type Interpreter = 'php' | 'python' | 'node' | 'bun' | 'ruby' | 'perl' | 'lua' | 'Rscript' | 'osascript' | 'sh' | 'dash' | 'bash' | 'zsh';
 export type Join = 'and' | 'or' | 'pipe' | 'pipe_with_errors' | 'sequence' | 'background' | 'end';
 export type JoinPage = {
 passwordLabel: string,

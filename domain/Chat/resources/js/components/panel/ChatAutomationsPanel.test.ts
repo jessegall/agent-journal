@@ -1,16 +1,22 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { flushPromises, mount } from "@vue/test-utils";
 import { reactive } from "vue";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { ChatAutomationData, ChatAutomationsData, ChatPanelData } from "@generated/types/chat";
+import type { ChatAutomationData, ChatAutomationsData, ChatAutomationTriggerData, ChatPanelData } from "@generated/types/chat";
 
 const choose = vi.fn();
 const post = vi.fn();
+const readHistory = vi.fn();
 let sentValues: () => unknown = () => null;
 let refusal: Record<string, string> = {};
 
 vi.mock("@inertiajs/vue3", async (original) => ({
     ...(await original<typeof import("@inertiajs/vue3")>()),
+    useHttp: () => ({
+        get: readHistory,
+        cancel: vi.fn(),
+        transform: () => ({ post: vi.fn().mockResolvedValue(null) }),
+    }),
     useForm: (values: Record<string, unknown>) => {
         const form = reactive({
             ...values,
@@ -36,13 +42,23 @@ vi.mock("@inertiajs/vue3", async (original) => ({
 vi.mock("@shared/usePageActions", () => ({ useHostedActions: () => ({ choose, linkOf: () => undefined }) }));
 
 const { default: ChatAutomationsPanel } = await import("./ChatAutomationsPanel.vue");
-const { openAutomationId } = await import("../../openAutomation");
+const { openAutomationId, pendingAutomationDraft } = await import("../../openAutomation");
 
 const PANEL = {
     key: "automations",
     emptyNotice: { icon: "bolt", title: "No automations", text: "Let the journal send a message." },
     endedNotice: null,
 } as unknown as ChatPanelData;
+
+const TIME: ChatAutomationTriggerData = {
+    type: "time",
+    localTime: null,
+    repeat: null,
+    timezone: null,
+    phrase: null,
+    actorId: null,
+    line: null,
+};
 
 const SWITCH = { label: "Turn off", disabledReason: null };
 
@@ -54,14 +70,13 @@ function automationOf(values: Partial<ChatAutomationData> = {}): ChatAutomationD
         isOn: true,
         needsSomeone: false,
         nextAt: "2027-02-01T09:30:00+00:00",
-        localTime: "2027-02-01T10:30",
-        timezone: "Europe/Amsterdam",
-        repeat: { type: "once", hours: 1, days: [], missedTimes: "only-last", until: null },
+        trigger: { ...TIME, localTime: "2027-02-01T10:30", timezone: "Europe/Amsterdam" },
         actionKey: "chat.send_message",
         actionLabel: "Send a message",
         text: "What is missing?",
         version: 3,
-        runs: [],
+        limit: "none",
+        historyVersion: 0,
         updateHref: "/actions/UpdateAutomationCommand/a1",
         switch: SWITCH as never,
         delete: { label: "Delete", isDangerous: true, icon: null, disabledReason: null } as never,
@@ -76,6 +91,7 @@ function draw(items: ChatAutomationData[], canChange = true) {
             { value: "chat.send_message", label: "Send a message", needsText: true },
             { value: "notifications.create", label: "Notify me", needsText: false },
         ],
+        speakers: [{ value: "u1", label: "Sam" }],
         canChange,
         place: "inbox:c1",
         createHref: "/actions/CreateAutomationCommand",
@@ -87,8 +103,37 @@ function draw(items: ChatAutomationData[], canChange = true) {
 beforeEach(() => {
     choose.mockClear();
     post.mockClear();
+    readHistory.mockReset().mockResolvedValue({ runs: [], runNow: null });
     refusal = {};
     openAutomationId.value = null;
+    pendingAutomationDraft.value = null;
+});
+
+it("opens a prefilled word trigger for its own chat and waits for Save", async () => {
+    pendingAutomationDraft.value = {
+        place: "inbox:other",
+        draft: { trigger: { type: "said", phrase: "Other", actorId: null }, title: "Other" },
+    };
+    const shown = draw([]);
+
+    expect(shown.find("form").exists()).toBe(false);
+    pendingAutomationDraft.value = {
+        place: "inbox:c1",
+        draft: { trigger: { type: "said", phrase: "Blocked", actorId: "u1" }, title: "Blocked" },
+    };
+    await shown.vm.$nextTick();
+
+    expect((shown.get("[data-automation-phrase] input").element as HTMLInputElement).value).toBe("Blocked");
+    expect(post).not.toHaveBeenCalled();
+
+    await shown.get("[data-automation-text] textarea").setValue("What is missing?");
+    await shown.findAll("[data-limit] button")[1].trigger("click");
+    await shown.get("form").trigger("submit");
+
+    expect(post).toHaveBeenCalledWith(
+        "/actions/CreateAutomationCommand",
+        expect.objectContaining({ trigger: { type: "said", phrase: "Blocked", actorId: "u1" }, limit: "hourly" }),
+    );
 });
 
 it("makes a new automation from the time, the action and the name", async () => {
@@ -97,6 +142,7 @@ it("makes a new automation from the time, the action and the name", async () => 
     expect(shown.text()).toContain("No automations");
     await shown.get("[data-automation-new]").trigger("click");
     await shown.get("input[data-automation-time]").setValue("2027-02-01T10:30");
+    await shown.findAll("[data-limit] button")[1].trigger("click");
     await shown.get('[data-automation-action="notifications.create"]').trigger("click");
     expect(shown.get("[data-automation-save]").attributes("disabled")).toBeDefined();
     await shown.get("[data-automation-name] input").setValue("Release watch");
@@ -107,6 +153,7 @@ it("makes a new automation from the time, the action and the name", async () => 
         expect.objectContaining({
             title: "Release watch",
             place: "inbox:c1",
+            limit: "hourly",
             trigger: expect.objectContaining({ localTime: "2027-02-01T10:30" }),
             action: { key: "notifications.create", input: { text: "" } },
         }),
@@ -114,13 +161,65 @@ it("makes a new automation from the time, the action and the name", async () => 
     expect(shown.find("form").exists()).toBe(false);
 });
 
+it("makes one that waits for a word, and sends nothing of the time that was typed before", async () => {
+    const shown = draw([]);
+
+    await shown.get("[data-automation-new]").trigger("click");
+    await shown.get("input[data-automation-time]").setValue("2027-02-01T10:30");
+    await shown.get('[data-automation-trigger="said"]').trigger("click");
+    await shown.get("[data-automation-text] textarea").setValue("What is missing?");
+    await shown.get("[data-automation-name] input").setValue("Release watch");
+    expect(shown.find("input[data-automation-time]").exists()).toBe(false);
+    expect(shown.get("[data-automation-save]").attributes("disabled")).toBeDefined();
+    await shown.get("[data-automation-phrase] input").setValue("blocked");
+    await shown.get("form").trigger("submit");
+
+    expect(post).toHaveBeenCalledWith(
+        "/actions/CreateAutomationCommand",
+        expect.objectContaining({ trigger: { type: "said", phrase: "blocked", actorId: null } }),
+    );
+});
+
+it("says in its row what an automation waits for", () => {
+    const line = "When Sam says “blocked”";
+    const trigger = { ...TIME, type: "said" as const, phrase: "blocked", actorId: "u1", line };
+    const shown = draw([
+        automationOf({ trigger, nextAt: null }),
+        automationOf({ id: "a2", trigger, nextAt: null, isOn: false, status: "Off" }),
+    ]);
+    const lines = shown.findAll("[data-automation-line]").map((row) => row.text());
+
+    expect(lines).toEqual([`${line} · Send a message`, `Off · ${line} · Send a message`]);
+});
+
 it("opens a row in place and changes it in the same form, from the version it was opened on", async () => {
-    const failed = { id: "r1", at: "2027-01-01T09:30:00+00:00", outcome: "Failed", hasFailed: true, reason: "No access" };
-    const shown = draw([automationOf({ runs: [failed] })]);
+    const tryAgain = { label: "Try again", href: "/retry" };
+    const runNow = { label: "Run now", href: "/run" };
+    const failed = {
+        id: "r1",
+        at: "2027-01-01T09:30:00+00:00",
+        until: null,
+        startedAt: null,
+        cause: "Schedule",
+        outcome: "Failed",
+        hasFailed: true,
+        reason: "No access",
+        tryAgain,
+        href: null,
+    };
+    readHistory.mockResolvedValue({ runs: [failed], runNow });
+    const shown = draw([automationOf({ limit: "daily" })]);
 
     expect(shown.find("[data-automation-details]").exists()).toBe(false);
+    expect(readHistory).not.toHaveBeenCalled();
     await shown.get("[aria-expanded]").trigger("click");
-    expect(shown.get("[data-automation-run]").text()).toContain("Failed: No access");
+    await flushPromises();
+    expect(readHistory).toHaveBeenCalledWith("/automations/a1/history");
+    expect(shown.get("[data-history-run]").text()).toContain("Failed: No access");
+    await shown.get("[data-try-again]").trigger("click");
+    expect(choose).toHaveBeenCalledWith(tryAgain);
+    await shown.get("[data-run-now]").trigger("click");
+    expect(choose).toHaveBeenCalledWith(runNow);
 
     await shown.get("[data-automation-edit]").trigger("click");
     await shown.setProps({ automations: { ...shown.props("automations"), items: [automationOf({ version: 4 })] } });
@@ -129,7 +228,12 @@ it("opens a row in place and changes it in the same form, from the version it wa
 
     expect(post).toHaveBeenCalledWith(
         "/actions/UpdateAutomationCommand/a1",
-        expect.objectContaining({ title: "Morning check", version: 3, action: expect.objectContaining({ input: { text: "What is missing?" } }) }),
+        expect.objectContaining({
+            title: "Morning check",
+            version: 3,
+            limit: "daily",
+            action: expect.objectContaining({ input: { text: "What is missing?" } }),
+        }),
     );
 });
 

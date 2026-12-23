@@ -69,6 +69,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forInboxes(list<string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> forParentActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRequest(string $requestDigest)
+ * @method static \App\Engine\Domains\ModelQuery<static> forUndismissedChildren()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
@@ -425,5 +426,16 @@ final class AgentAssignment extends RootModel
     protected function existingForAgents(Builder $query): void
     {
         $query->selectRaw('count(*) > 0')->whereColumn('child_id', 'agents.id');
+    }
+
+    /**
+     * Loads assignments and their subagents when the subagents still appear in the lists.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forUndismissedChildren(Builder $query): void
+    {
+        $query->whereHas('child', static fn (Builder $child): Builder => $child->undismissed())->with('child');
     }
 }

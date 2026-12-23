@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, inject } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import { useCopy } from "@shared/useCopy";
 import AnswerRequested from "../display/AnswerRequested.vue";
@@ -15,6 +15,7 @@ import { provideMenuCapability, type MenuPageActions } from "@shared/menuActions
 import { translate } from "@shared/translate";
 import { useMenuHost, useMenuTarget } from "@shared/useContextMenu";
 import { chatMessage } from "../../menuActions";
+import { automationFromMessage } from "../../openAutomation";
 
 /**
  * One message of a chat as the design draws it: your own on the right in its bubble, as you typed it; anyone else's on
@@ -56,6 +57,7 @@ const NO_PAGE_ACTIONS: MenuPageActions = { choose: () => undefined };
 
 const { copy } = useCopy();
 const menuHost = useMenuHost();
+const openDraft = inject(automationFromMessage, undefined);
 
 const messageTarget = useMenuTarget(() => ({
     key: "chat.message",
@@ -66,6 +68,7 @@ const messageTarget = useMenuTarget(() => ({
             quote: () => emit("quote"),
             edit: () => emit("edit"),
             copy: () => void copy(props.message.text),
+            automate: (phrase) => openDraft?.(phrase, props.message.actorId),
             react,
         }),
     ],

@@ -39,6 +39,18 @@ return [
 
     'no_waiting' => 'Do not wait in the shell. A process you started with processes_start tells you when it ends: go on with other work, or wait for it with processes_await, end your turn and you are started again.',
 
+    // ----------[ Own Script ]----------
+
+    'own_script' => 'This runs a script you wrote yourself. First look in the codebase whether something for this already exists. Does nothing fit? Then say in one line why, and run it again.',
+
+    // ----------[ Own Script More ]----------
+
+    'own_script_more' => ' and :count more',
+
+    // ----------[ Own Script With Commands ]----------
+
+    'own_script_with_commands' => 'This runs a script you wrote yourself. First check the codebase and the commands the project declares: :commands. If nothing fits, say why in one line and run it again.',
+
     // ----------[ Process Check ]----------
 
     'process_check' => 'Check your command ":name" (:process). It has run for :minutes min; last output: :output; processor: :processor. Is it still doing useful work that will end, or is it stuck or in an endless loop? Look with processes_read.',

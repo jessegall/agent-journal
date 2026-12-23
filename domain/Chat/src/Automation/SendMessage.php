@@ -5,13 +5,20 @@ declare(strict_types=1);
 namespace Domain\Chat\Automation;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
-use Domain\Automation\Contracts\Action;
+use Domain\Automation\Contracts\ActsInPlace;
+use Domain\Automation\Contracts\LinksReceipts;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\Message;
 use Override;
 
 /**
@@ -19,7 +26,7 @@ use Override;
  */
 #[ActionKey(self::KEY)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class SendMessage implements Action
+final readonly class SendMessage implements ActsInPlace, LinksReceipts
 {
     /**
      * The key an automation names it by.
@@ -64,5 +71,20 @@ final readonly class SendMessage implements Action
         $message = $this->writer->write($execution->place->id, $execution->runId, $said->text);
 
         return OutcomeData::completed($message);
+    }
+
+    #[Override]
+    public function receiptAddress(RecordReference $receipt, RecordReference $place): Option
+    {
+        if (! $receipt->isOf(Message::class) || ! $place->isOf(Inbox::class)) {
+            return None::create();
+        }
+
+        $address = route('chats.show', [
+            'inbox' => $place->id,
+            'message' => $receipt->id,
+        ]);
+
+        return new Some($address);
     }
 }

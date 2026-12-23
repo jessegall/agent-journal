@@ -8,6 +8,8 @@ use App\Engine\Actors\Attributes\ActorKey;
 use App\Engine\Actors\Contracts;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Bus\EventSourceRegistry;
 use App\Engine\Options\Option;
 use App\Engine\States\Enums\HookType;
 use Domain\Scripts\Commands\DeleteScriptStoreValue\DeleteScriptStoreValueCommand;
@@ -43,6 +45,7 @@ final readonly class ScriptTriggerRunner
         private CompiledScriptCache $compiledScripts,
         private ScriptChain $chain,
         private ScriptBindingRegistry $bindings,
+        private EventSourceRegistry $sources,
     ) {}
 
     /**
@@ -77,6 +80,10 @@ final readonly class ScriptTriggerRunner
         object $occurrence,
         ScriptDeliveryData $delivery,
     ): Generator {
+        if ($occurrence instanceof BusMessage) {
+            $this->chain->followChain($this->sources->chainOf($occurrence));
+        }
+
         if ($this->chain->isAtLimit()) {
             yield from $this->chainNotices();
 

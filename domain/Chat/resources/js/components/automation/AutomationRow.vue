@@ -12,8 +12,9 @@ import { useNow } from "@shared/useNow";
 import AutomationRuns from "./AutomationRuns.vue";
 
 /**
- * An automation in the card of a chat: its name with when it runs next, and its switch. It opens in place, on what it
- * says and how its last runs ended, with Edit and Delete. One whose time is over is switched on by giving it another.
+ * An automation in the card of a chat: its name with when it runs next or what it waits for, and its switch. It opens in
+ * place, on what it says and how its last runs ended, with Edit and Delete. One whose time is over is switched on by
+ * giving it another.
  */
 
 // ----------[ Setup ]----------
@@ -37,9 +38,13 @@ const now = useNow();
 // ----------[ Computed ]----------
 
 const line = computed(() => {
-    const { nextAt, status, actionLabel } = props.automation;
+    const { nextAt, status, isOn, trigger, actionLabel, limit } = props.automation;
+    const state = nextAt === null ? status : dayTime(nextAt, now.value);
+    const shownState = isOn && trigger.line !== null ? null : state;
 
-    return [nextAt === null ? status : dayTime(nextAt, now.value), actionLabel].join(" · ");
+    const limitLabel = limit === "none" ? null : translate(`automation.frontend.limit.${limit}`);
+
+    return [shownState, trigger.line, actionLabel, limitLabel].filter((part) => part !== null).join(" · ");
 });
 
 // ----------[ Methods ]----------
@@ -82,7 +87,7 @@ function flip(): void {
                 <template v-if="automation.text">
                     <p class="m-0 wrap-anywhere whitespace-pre-line text-text-2" v-text="automation.text" />
                 </template>
-                <AutomationRuns :runs="automation.runs" />
+                <AutomationRuns :automation="automation" />
                 <template v-if="canChange">
                     <div class="flex gap-2">
                         <SecondaryButton size="touch" data-automation-edit @click="emit('edit')">

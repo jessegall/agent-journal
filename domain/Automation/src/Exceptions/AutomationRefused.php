@@ -5,12 +5,31 @@ declare(strict_types=1);
 namespace Domain\Automation\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Carbon\CarbonImmutable;
 
 /**
  * Thrown when a change to an automation is refused.
  */
 final class AutomationRefused extends DomainRefusal
 {
+    /** A tool call supplied fields that the journal sets itself. */
+    public static function unexpectedToolFields(): self
+    {
+        return new self('automation.unexpected_tool_fields', __('automation.refused.unexpected_tool_fields'));
+    }
+
+    /** A tool has no verified home for its automation. */
+    public static function withoutHome(): self
+    {
+        return new self('automation.without_home', __('automation.refused.without_home'));
+    }
+
+    /** A tool would reach beyond the verified home. */
+    public static function outsideHome(): self
+    {
+        return new self('automation.outside_home', __('automation.refused.outside_home'));
+    }
+
     /**
      * The refusal for a change made on another version of the automation than it has now.
      */
@@ -37,6 +56,41 @@ final class AutomationRefused extends DomainRefusal
         $message = __('automation.refused.maker_may_not_write', ['maker' => $maker]);
 
         return new self('automation.maker_may_not_write', $message);
+    }
+
+    /**
+     * The refusal for a phrase without a letter or a number, which nobody can say.
+     */
+    public static function nothingToSay(): self
+    {
+        return new self('automation.nothing_to_say', __('automation.refused.nothing_to_say'), 'trigger');
+    }
+
+    /**
+     * The refusal for another run while one is not done yet.
+     */
+    public static function stillRunning(): self
+    {
+        return new self('automation.still_running', __('automation.refused.still_running'));
+    }
+
+    /**
+     * The refusal for a run before the time its limit allows one again.
+     */
+    public static function limitReached(CarbonImmutable $startsAgainAt): self
+    {
+        $time = $startsAgainAt->isoFormat('D MMM HH:mm:ss');
+        $message = __('automation.refused.limit_reached', ['time' => $time]);
+
+        return new self('automation.limit_reached', $message);
+    }
+
+    /**
+     * The refusal for another run of an automation that runs once.
+     */
+    public static function usedOnce(): self
+    {
+        return new self('automation.used_once', __('automation.refused.used_once'));
     }
 
     /**
