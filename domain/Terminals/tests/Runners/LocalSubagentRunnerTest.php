@@ -168,6 +168,33 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertSame($parentDriver, Agent::query()->forActorId($parent->agent_actor_id)->sole()->driver);
     }
 
+    public function test_a_subagent_from_the_first_days_leaves_the_terminal_driver_and_its_old_runs_stay_on_it(): void
+    {
+        $parent = $this->startedParent();
+        $child = Agent::query()->findOrFail($this->dispatchedBy($parent)->agentId);
+        $chat = TerminalChat::query()->forAgent($child->actor_id)->sole();
+
+        Agent::query()->whereKey($child->id)->update(['driver' => TerminalDriver::key()]);
+        Agent::query()->forActorId($parent->agent_actor_id)->update(['driver' => TerminalDriver::key()]);
+        DriverRun::query()->forActorId($child->actor_id)->update(['driver' => TerminalDriver::key()]);
+
+        $migration = require base_path(self::MIGRATION);
+
+        $migration->up();
+
+        $this->assertSame(RelayDriver::class, $child->refresh()->driver);
+        $this->assertSame(TerminalDriver::class, DriverRun::query()->forActorId($child->actor_id)->sole()->driver);
+        $this->assertSame(TerminalDriver::class, Agent::query()->forActorId($parent->agent_actor_id)->sole()->driver);
+
+        $this->startsOf($parent);
+        $this->dispatch(new DisconnectTerminalChatCommand($chat->id));
+        $this->dispatch(new StartLocalSubagentAgainCommand($chat->id));
+
+        $run = DriverRun::query()->withToken($this->startsOf($parent)[0]->token)->sole();
+
+        $this->assertSame(RelayDriver::class, $run->driver);
+    }
+
     public function test_a_subagent_that_may_change_files_gets_a_branch_of_its_own_and_keeps_it(): void
     {
         $parent = $this->startedParent();
