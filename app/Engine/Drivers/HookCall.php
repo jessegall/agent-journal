@@ -189,9 +189,15 @@ final readonly class HookCall
      */
     public function isSubagentTool(): bool
     {
-        $isTool = $this->isOf(HookType::ToolRequested) || $this->isOf(HookType::ToolFinished);
+        return $this->isToolHook() && $this->isAboutSubagent();
+    }
 
-        return $isTool && $this->isAboutSubagent();
+    /**
+     * Whether the hook tells of a tool, before or after it runs.
+     */
+    private function isToolHook(): bool
+    {
+        return $this->isOf(HookType::ToolRequested) || $this->isOf(HookType::ToolFinished);
     }
 
     /**
@@ -289,9 +295,15 @@ final readonly class HookCall
      */
     public function loadedSkill(): Option
     {
-        $isLoading = $this->isOf(HookType::ToolRequested) && $this->toolType->is(ToolType::Skill);
+        return $this->toolSummary->filter(fn (): bool => $this->isSkillRequest());
+    }
 
-        return $this->toolSummary->filter(static fn (): bool => $isLoading);
+    /**
+     * Whether the agent asks to load a skill.
+     */
+    private function isSkillRequest(): bool
+    {
+        return $this->isOf(HookType::ToolRequested) && $this->toolType->is(ToolType::Skill);
     }
 
     /**

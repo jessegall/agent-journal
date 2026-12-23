@@ -69,9 +69,7 @@ final class TerminalChatState extends ActorState
     {
         $prompt = trim((string) $call->promptText());
 
-        $isScheduled = $call->isScheduledPrompt() || in_array($prompt, $this->scheduledPrompts, true);
-
-        if ($isScheduled || ! $this->prompts->isTyped($prompt, $this->actorId)) {
+        if ($this->isScheduled($call, $prompt) || ! $this->prompts->isTyped($prompt, $this->actorId)) {
             return;
         }
 
@@ -101,6 +99,14 @@ final class TerminalChatState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent scheduled the prompt itself, so the user did not type it.
+     */
+    private function isScheduled(HookCall $call, string $prompt): bool
+    {
+        return $call->isScheduledPrompt() || in_array($prompt, $this->scheduledPrompts, true);
+    }
 
     /**
      * The command that writes the prompt in the chat as its owner, with the agent as its reader.

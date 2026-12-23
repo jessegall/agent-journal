@@ -151,9 +151,7 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
             return self::withGithub($page, __('integrations.project_page.publishing'));
         }
 
-        $isOffered = $this->publishable->find($projectId)->isDefined() && $this->publishable->githubAccounts() !== [];
-
-        if (! $isOffered) {
+        if (! $this->isPublishOffered($projectId)) {
             return $page;
         }
 
@@ -163,6 +161,14 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
         );
 
         return self::withGithub($page, __('integrations.project_page.not_on_github'), $publish);
+    }
+
+    /**
+     * Whether the project can go to GitHub, through an account that is connected.
+     */
+    private function isPublishOffered(string $projectId): bool
+    {
+        return $this->publishable->find($projectId)->isDefined() && $this->publishable->githubAccounts() !== [];
     }
 
     /**

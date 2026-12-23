@@ -252,9 +252,18 @@ final class DriverRunHookCall extends ChildModel
      */
     public function startedShell(HookCall $call): Option
     {
-        $isStarted = $this->isAllowedRequest() && ! $call->isSubagentTool();
+        return $call->shellCall->filter(fn (): bool => $this->isAllowedToRun($call));
+    }
 
-        return $call->shellCall->filter(static fn (): bool => $isStarted);
+    /**
+     * Whether the call lets the agent itself run what it asked for, and starts no subagent.
+     *
+     * @param  HookCall  $call
+     * @return bool
+     */
+    private function isAllowedToRun(HookCall $call): bool
+    {
+        return $this->isAllowedRequest() && ! $call->isSubagentTool();
     }
 
     /**

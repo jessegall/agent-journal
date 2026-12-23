@@ -52,14 +52,21 @@ final readonly class AgentAccountAccess
     public function assertMayStart(Account $account): void
     {
         foreach ($this->current->acting() as $actor) {
-            $isAllowed = $account->isAllowedFor($actor->actorId())
-                || $this->accountsFor($actor->actorId(), $account->provider)->contains($account)
-                || $this->isLoginBeside($account, $actor->actorId());
-
-            if (! $isAllowed) {
+            if (! $this->mayStartOn($account, $actor->actorId())) {
                 throw AccountRefused::notAllowed($account->label);
             }
         }
+    }
+
+    /**
+     * Whether the actor may start an agent on the account: it is allowed for them, one they may use, or a login beside
+     * them.
+     */
+    private function mayStartOn(Account $account, string $actorId): bool
+    {
+        return $account->isAllowedFor($actorId)
+            || $this->accountsFor($actorId, $account->provider)->contains($account)
+            || $this->isLoginBeside($account, $actorId);
     }
 
     /**
