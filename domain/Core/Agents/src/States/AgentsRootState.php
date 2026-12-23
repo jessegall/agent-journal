@@ -31,6 +31,7 @@ use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
+use Domain\Core\Agents\Events\AgentProcessesStopped;
 use Domain\Core\Agents\Events\AgentsWaitedInLine;
 use Domain\Core\Agents\Events\AgentWaitStarted;
 use Domain\Core\Agents\Events\SubagentProgressReported;
@@ -276,8 +277,8 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * Notifies the agent that a process it started ended, and starts it again for that when it is idle; one of a native
-     * child of it is the child's own to follow.
+     * Notifies the agent that a process it started ended, and starts it again for that when it is idle; not for an end
+     * that needs no notice. One of a native child of it is the child's own to follow.
      *
      * @param  BackgroundProcessEnded  $event
      * @return Generator<mixed, DeliverNotice>
@@ -289,7 +290,29 @@ final class AgentsRootState extends ActorState
             return;
         }
 
-        yield from $this->noticesIn($event->subject, $this->processEnds->promptOf($event));
+        $isWaitedFor = $this->isWaitingFor($event->processId);
+
+        foreach ($this->processEnds->promptOf($event, $isWaitedFor) as $notice) {
+            yield from $this->noticesIn($event->subject, $notice);
+        }
+    }
+
+    /**
+     * Notifies the agent once that all its processes were stopped, unless it did that itself.
+     *
+     * @param  AgentProcessesStopped  $event
+     * @return Generator<mixed, DeliverNotice>
+     */
+    #[ForActor('actorId')]
+    public function onAgentProcessesStopped(AgentProcessesStopped $event): Generator
+    {
+        $isAnotherActor = $event->actorId !== $this->actorId;
+
+        if ($isAnotherActor || $event->stopperActorId === $this->actorId) {
+            return;
+        }
+
+        yield from $this->noticesIn($event->subject, $this->processEnds->promptOfAll($event));
     }
 
     /**
@@ -346,6 +369,19 @@ final class AgentsRootState extends ActorState
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Whether the agent waits for this process, so it only goes on after a notice of the end.
+     */
+    private function isWaitingFor(string $processId): bool
+    {
+        $states = $this->frames->statesOf($this->actors->actorOf($this->actorId));
+
+        return array_any(
+            $states,
+            static fn (ActorState $state): bool => $state instanceof WaitingState && $state->processId === $processId,
+        );
+    }
 
     /**
      * The notice to the agent in the inbox the subject names; none for a subject that is no inbox.

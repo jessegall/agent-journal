@@ -58,6 +58,18 @@ final class RecordShellCallTest extends EngineTestCase
         $this->assertSame(3, $next->number->get());
     }
 
+    public function test_a_moved_command_is_named_by_its_description_or_else_by_the_command(): void
+    {
+        $runId = $this->workInRun($this->actor(), 'work')->id;
+        $purpose = 'settings pages';
+
+        $described = $this->moveCommandToBackground($runId, 'sh /tmp/a.sh', 'described', new Some($purpose));
+        $bare = $this->moveCommandToBackground($runId, 'sh /tmp/b.sh', 'bare');
+
+        $this->assertSame($purpose, $described->name->get());
+        $this->assertSame('sh /tmp/b.sh', $bare->name->get());
+    }
+
     public function test_a_shell_call_that_was_requested_is_running_until_its_tool_finishes(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;

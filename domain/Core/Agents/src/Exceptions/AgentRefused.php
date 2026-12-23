@@ -31,6 +31,14 @@ final class AgentRefused extends DomainRefusal
     }
 
     /**
+     * Refuses stopping the processes of an agent that is not below the one that requests it.
+     */
+    public static function stopOfProcesses(string $name): self
+    {
+        return new self('agent.stop_of_processes', __('agents.refused.stop_of_processes', ['name' => $name]));
+    }
+
+    /**
      * Refuses a turn that stopped on an error nobody expected.
      */
     public static function turnBroken(): self

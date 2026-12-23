@@ -14,19 +14,30 @@ use Spatie\LaravelData\Attributes\Validation\Max;
  */
 final class CreateBackgroundProcessData extends CommandData
 {
+    /**
+     * @param  string  $name
+     * @param  string  $command
+     * @param  ProcessType  $type
+     * @param  bool  $isShort  whether it is done within a minute, so it need not wait for the long ones
+     */
     public function __construct(
         #[Max(120)]
         public readonly string $name,
         #[Max(4000), PlainCommand]
         public readonly string $command,
         public readonly ProcessType $type,
+        public readonly bool $isShort = false,
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $name, string $command, ProcessType $type = ProcessType::Command): static
-    {
+    public static function new(
+        string $name,
+        string $command,
+        ProcessType $type = ProcessType::Command,
+        bool $isShort = false,
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

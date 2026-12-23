@@ -13,6 +13,7 @@ use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Models\Process;
@@ -138,6 +139,22 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame('Queued · 2nd', $card->value?->text->get());
         $this->assertFalse($card->value?->isCounting);
         $this->assertTrue($card->action->isDefined());
+    }
+
+    public function test_a_queued_command_says_whose_commands_run_and_for_how_long(): void
+    {
+        $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
+        $holders = [
+            new QueueSlotHolder('Ada', 'suite', 12, 9),
+            new QueueSlotHolder('Grace', 'build', 14, 3),
+        ];
+
+        $observation = new ProcessObservation($queued->process, $queued->requestId, 2, $holders);
+        $card = CommandCardData::ofObservation($observation, '/chats', CarbonImmutable::now());
+
+        $processes = "{$holders[0]->shortLabel()}, {$holders[1]->shortLabel()}";
+
+        $this->assertSame(__('chat.command_card.running_now', ['processes' => $processes]), $card->emptyText);
     }
 
     public function test_a_card_says_whether_it_is_a_test_a_build_or_a_command_and_what_it_does_while_it_runs(): void

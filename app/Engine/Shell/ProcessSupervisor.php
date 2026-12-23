@@ -36,8 +36,9 @@ use Spatie\LaravelData\Optional;
 use Throwable;
 
 /**
- * Follows every process that runs in the background: requests a review after every few minutes, stops one that shows no
- * sign of life, and finishes one that ended without a report. A server is neither reviewed nor stopped.
+ * Follows every process that runs in the background: requests a review after every few minutes of one that is quiet,
+ * stops one that shows no sign of life, and finishes one that ended without a report. A server is neither reviewed nor
+ * stopped.
  */
 final readonly class ProcessSupervisor
 {
@@ -52,7 +53,8 @@ final readonly class ProcessSupervisor
     public const int REVIEW_EVERY_MINUTES_DEFAULT = 5;
 
     /**
-     * The setting for the minutes a process runs, since its start or its agent's last reply, before it is stopped.
+     * The setting for the minutes a review waits for a reply of its agent before the process is stopped. One that prints
+     * or computes is only reviewed this often.
      */
     public const string STOP_AFTER_MINUTES = 'engine.background_command_stop_minutes';
 
@@ -286,7 +288,7 @@ final readonly class ProcessSupervisor
     /**
      * What the time the process runs requires: more time when the agent replied, the stop when it showed no sign of
      * life for too long, and another review after every few minutes. One that is seen to do nothing gets a few minutes;
-     * one that works, that waits on purpose or of which nobody can tell gets until its agent did not reply for long.
+     * one that waits on purpose or of which nobody can tell gets until its agent did not reply for long.
      *
      * @param  Process  $process
      * @return Option<Command<mixed>>
@@ -304,9 +306,24 @@ final readonly class ProcessSupervisor
             $process->hasNewReply() => new Some(new KeepProcessCommand($process->id)),
             $idleStop->isDefined() => $idleStop,
             $process->hasRunUnansweredFor($stopAfter) => $this->unansweredStopFor($process),
-            $process->isDueForReview($reviewEvery) => new Some(new RequestProcessReviewCommand($process->id)),
+            $process->isDueForReview($stopAfter) => new Some(new RequestProcessReviewCommand($process->id)),
+            $process->isDueForReview($reviewEvery) => $this->quietReviewFor($process, $reviewEvery),
             default => new None(),
         };
+    }
+
+    /**
+     * The review of a process that is quiet; none while it prints or computes, as its agent need not look at it then.
+     *
+     * @param  Process  $process
+     * @param  int  $minutes
+     * @return Option<RequestProcessReviewCommand>
+     */
+    private function quietReviewFor(Process $process, int $minutes): Option
+    {
+        $isActive = $this->activities->activityOf($process)->isActiveWithin($minutes);
+
+        return Option::when(! $isActive, new RequestProcessReviewCommand($process->id));
     }
 
     /**

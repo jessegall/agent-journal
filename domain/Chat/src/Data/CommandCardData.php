@@ -9,6 +9,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\Dto\QueueSlotHolder;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Resources\ProcessResource;
@@ -76,7 +77,7 @@ final class CommandCardData extends RecordCardData
             self::cardStatusOf($process->status),
             $href,
             $process->command,
-            self::emptyTextOf($process),
+            self::emptyTextOf($observation),
             $process->status->is(ProcessStatus::Running),
             $process->output,
         );
@@ -121,10 +122,22 @@ final class CommandCardData extends RecordCardData
     }
 
     /**
-     * The line that stands in for the output while there is none: for a command waited for, that it shows once ended.
+     * The line that stands in for the output while there is none: what runs before a command in the line, and for one
+     * waited for, that it shows once ended.
      */
-    public static function emptyTextOf(ProcessResource $process): string
+    public static function emptyTextOf(ProcessObservation $observation): string
     {
+        $process = $observation->process;
+
+        if ($observation->slotHolders !== []) {
+            $holders = array_map(
+                static fn (QueueSlotHolder $holder): string => $holder->shortLabel(),
+                $observation->slotHolders,
+            );
+
+            return __('chat.command_card.running_now', ['processes' => implode(', ', $holders)]);
+        }
+
         $isWaitedFor = $process->status->is(ProcessStatus::Running) && $process->name->isEmpty();
 
         if ($isWaitedFor) {

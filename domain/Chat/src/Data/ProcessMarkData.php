@@ -48,7 +48,7 @@ final class ProcessMarkData extends JournalData
         return new self(
             $process->command,
             $process->output,
-            CommandCardData::emptyTextOf($process),
+            CommandCardData::emptyTextOf($observation),
             $observation->elapsedMs($now),
             $process->exitCode,
             $observation->isRunning(),

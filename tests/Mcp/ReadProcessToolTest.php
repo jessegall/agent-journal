@@ -122,6 +122,39 @@ final class ReadProcessToolTest extends AgentContainerTestCase
             ->assertSee(__('core.engine.shell.process_observation.running', ['time' => $time]));
     }
 
+    public function test_a_process_in_the_line_says_what_runs_and_one_that_runs_does_not(): void
+    {
+        $actorId = $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $running = $this->startProcess();
+        $this->recordStart($running);
+        $queued = $this->startProcess();
+        $this->travel(7)->minutes();
+
+        $holder = __('core.engine.shell.queue_slot_holder.label', [
+            'agent' => $this->domain(ActorNameReader::class)->nameOf($actorId),
+            'name' => 'tests',
+            'process' => $running->number->get(),
+            'minutes' => 7,
+        ]);
+
+        JournalServer::tool(ReadProcessTool::class, ['process' => $queued->id])->assertSee($holder);
+        JournalServer::tool(ReadProcessTool::class, ['process' => $running->id])->assertDontSee('runningNow');
+    }
+
+    public function test_only_the_first_line_of_the_command_is_shown(): void
+    {
+        $this->workingAgent();
+
+        $process = $this->startProcess("cd /srv\nnpm run second-line");
+
+        JournalServer::tool(ReadProcessTool::class, ['process' => $process->id])
+            ->assertHasNoErrors()
+            ->assertSee('cd /srv …')
+            ->assertDontSee('second-line');
+    }
+
     /**
      * Records the start of the process, as its container does once the command runs.
      */

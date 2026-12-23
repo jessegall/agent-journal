@@ -25,7 +25,10 @@ final class KeepProcessTest extends AgentContainerTestCase
 
         $this->travel(60)->minutes();
         $this->dispatch(new RequestProcessReviewCommand($moved->id));
-        $this->assertTrue($moved->refresh()->hasRunUnansweredFor(60));
+        $this->assertFalse($moved->refresh()->hasRunUnansweredFor(60));
+
+        $this->travel(60)->minutes();
+        $this->assertTrue($moved->hasRunUnansweredFor(60));
 
         $this->recordEvents();
         $this->dispatch(new KeepProcessCommand($moved->id));

@@ -37,6 +37,7 @@ final class StartProcessTool extends ProcessCommandTool
                 ->enum(ProcessType::class)
                 ->description(__('core.mcp.tools.start_process.type.description'))
                 ->required(),
+            'isShort' => $schema->boolean()->description(__('core.mcp.tools.start_process.is_short.description')),
         ];
     }
 

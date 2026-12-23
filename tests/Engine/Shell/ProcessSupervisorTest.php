@@ -129,7 +129,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->superviseAll();
         $this->assertFalse($moved->refresh()->isStopRequested());
 
-        $this->travel(1)->minutes();
+        $this->travel(60)->minutes();
         $this->superviseAll();
         $this->assertTrue($moved->refresh()->isStopRequested());
     }
@@ -144,7 +144,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->travel(30)->minutes();
         $this->superviseAll();
         $this->useJournalTool($runId, 'processes_read', ['process' => $other->id]);
-        $this->travel(30)->minutes();
+        $this->travel(60)->minutes();
         $this->superviseAll();
 
         $this->assertSame(
@@ -171,7 +171,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(30)->minutes();
         $this->superviseAll();
-        $this->travel(30)->minutes();
+        $this->travel(60)->minutes();
         $this->superviseAll();
 
         $work = $this->domain(TerminalProcessQueue::class)->take($runId, [], []);
@@ -280,7 +280,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(30)->minutes();
         $this->superviseAll();
-        $this->travel(30)->minutes();
+        $this->travel(60)->minutes();
         $this->superviseAll();
 
         $this->recordEvents();
@@ -381,7 +381,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->travel(30)->minutes();
         $this->superviseAll();
         $this->recordEvents();
-        $this->travel(30)->minutes();
+        $this->travel(60)->minutes();
         $this->superviseAll();
 
         $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
@@ -398,10 +398,14 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $silent = $this->runningProcess();
         $replied = $this->runningProcess();
 
-        $this->travel(50)->minutes();
+        $this->travel(5)->minutes();
         $this->superviseAll();
         $this->useJournalTool($runId, 'processes_await', ['process' => $replied->id]);
-        $this->travel(10)->minutes();
+        $this->travel(59)->minutes();
+        $this->superviseAll();
+        $this->assertFalse(Process::query()->findOrFail($silent->id)->isStopRequested());
+
+        $this->travel(1)->minutes();
         $this->superviseAll();
 
         $this->assertTrue(Process::query()->findOrFail($silent->id)->isStopRequested());
@@ -502,6 +506,25 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         // Ten minutes after its start, not five after the last question, which came some seconds late.
         $this->travel(40)->seconds();
         $this->assertSame([$process->id], $this->requestedInRound());
+    }
+
+    public function test_the_agent_is_asked_about_a_process_that_prints_or_computes_only_every_hour(): void
+    {
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 3));
+
+        $computing = $this->runningProcess();
+        $printing = $this->runningProcess();
+        $waiting = $this->runningProcess();
+
+        $this->dispatch(new UpdateProcessCommand($waiting->id, UpdateProcessData::new(ProcessType::Wait)));
+        $this->superviseMinutes(1, 59, [$computing->id => 10, $waiting->id => 0], $printing);
+
+        $this->assertSame([$waiting->id], array_keys($this->requestTimes()));
+
+        $this->superviseMinutes(60, 60, [$computing->id => 10], $printing);
+
+        $this->assertSame([$computing->id, $printing->id, $waiting->id], array_keys($this->requestTimes()));
     }
 
     public function test_a_command_the_driver_moved_to_the_background_is_asked_about_as_well(): void

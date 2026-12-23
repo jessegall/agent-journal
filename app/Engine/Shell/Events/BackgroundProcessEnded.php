@@ -25,6 +25,7 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
      * @param  Option<int>  $idleMinutes  how long it did nothing when the journal stopped it for that
      * @param  Option<StopReason>  $stopReason  why it was stopped; none for one that ended by itself
      * @param  Option<string>  $stopperActorId  who stopped it, for one that was requested
+     * @param  bool  $isReportedByDriver  whether the driver tells the agent of the end itself
      */
     public function __construct(
         public string $processId,
@@ -38,5 +39,6 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
         public Option $idleMinutes = new None(),
         public Option $stopReason = new None(),
         public Option $stopperActorId = new None(),
+        public bool $isReportedByDriver = false,
     ) {}
 }

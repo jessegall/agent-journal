@@ -90,6 +90,7 @@ return [
     'process_stopped.container_gone' => 'Your process ":name" (process :process) was stopped, as the container it ran in is gone. Start it again if you still need it.',
     'process_stopped.driver' => 'Your process ":name" (process :process) was stopped by the program you run in, not by the journal. Start it again if you still need it.',
     'process_stopped.run_ended' => 'Your process ":name" (process :process) was stopped, as the run it belonged to ended. Start it again if you still need it.',
+    'process_stopped.together' => ':stopper stopped all your processes: :processes. Start one again only when you still need it.',
     'process_stopped.unanswered' => 'Your process ":name" (process :process) was stopped, as you did not answer when the journal asked you to check on it. Start it again if you still need it, and read it with processes_read when you are asked.',
     'process_stopped.yourself' => 'You stopped your process ":name" (process :process).',
 

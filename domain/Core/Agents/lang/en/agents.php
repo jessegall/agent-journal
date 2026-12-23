@@ -163,6 +163,10 @@ return [
     'mcp.tools.index.description' => 'Lists the agents a page at a time, newest first, with their id, number, name and model.',
     'mcp.tools.read_overview.description' => 'Gives everything you need to go on: how to work with the journal, the rules, your memories, tasks and waiting messages, and what to do next. Read it first when you start or when your context was compacted.',
     'mcp.tools.read_overview.done' => 'Read the overview',
+    'mcp.tools.stop_agent_processes.agent.description' => 'The id of an agent below you; your own processes when left out.',
+    'mcp.tools.stop_agent_processes.description' => 'Stops all processes of an agent at once, also its servers: first those that wait in the line, so none of them starts, then those that run. The agent is told once.',
+    'mcp.tools.stop_agent_processes.line' => 'Process :process · :name · :status',
+    'mcp.tools.stop_agent_processes.none' => 'Nothing runs or waits in the line.',
     'mcp.tools.update.agent.description' => 'The id of the agent.',
     'mcp.tools.update.description' => 'Changes an agent\'s name.',
     'mcp.tools.update.name.description' => 'The agent\'s new name.',
@@ -269,6 +273,7 @@ return [
     'refused.wait_of_native_subagent' => 'You cannot end your turn to wait: when you stop, your result goes to the agent that started you. Read the process with processes_read until it ended, then go on.',
     'refused.process_not_running' => 'You started no process with the id :process. Pass the id processes_start gave you.',
     'refused.running_in_host' => ':name is still working for its parent agent. Stop the parent first, then delete it.',
+    'refused.stop_of_processes' => 'Only :name itself or an agent above it can stop its processes.',
     'refused.subject_without_inbox' => 'A turn about an inbox names the inbox.',
     'refused.turn_broken' => 'Something went wrong and the agent stopped. The error is in the system log.',
 
