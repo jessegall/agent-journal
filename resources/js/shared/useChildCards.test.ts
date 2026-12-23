@@ -7,9 +7,9 @@ import type { CardPlace, ChildCardData } from "@/generated/types/core";
 type Asked = { detail: { visit: object }; preventDefault: () => void };
 
 let askBefore: (event: Asked) => void;
-const page = reactive({ props: {}, url: "/pages/1" });
+const page = reactive<{ props: { panel?: { openKey?: string } }; url: string }>({ props: {}, url: "/pages/1" });
 const router = {
-    visit: vi.fn((_href: string, { onFinish }: { onFinish: () => void }) => onFinish()),
+    visit: vi.fn((_href: string, { onFinish }: { onFinish?: () => void }) => onFinish?.()),
     replace: vi.fn(),
     on: (_name: string, listener: (event: Asked) => void) => {
         askBefore = listener;
@@ -68,6 +68,7 @@ function ask(path: string, given: object = {}): boolean {
 beforeEach(() => {
     sessionStorage.clear();
     page.url = "/pages/1";
+    page.props = {};
     router.visit.mockClear();
     router.replace.mockClear();
 });
@@ -133,4 +134,20 @@ it("leaves the address of a card that is a tab to the panel, also when the page 
 
     expect(ask("/pages/1/agents")).toBe(false);
     expect(shown.openKeys()).toEqual([]);
+});
+
+it("opens a tab again after the page was read anew, and not once the viewer went to another page", async () => {
+    const tab = cardOf("agents", false, "tabs");
+
+    page.props = { panel: { openKey: "agents" } };
+    cardsOf([tab]);
+
+    page.props = {};
+    cardsOf([tab]);
+    expect(router.visit).toHaveBeenCalledExactlyOnceWith(tab.href, expect.objectContaining({ replace: true }));
+
+    router.visit.mockClear();
+    ask("/pages/2");
+    cardsOf([tab]);
+    expect(router.visit).not.toHaveBeenCalled();
 });

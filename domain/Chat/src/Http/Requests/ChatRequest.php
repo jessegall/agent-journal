@@ -136,13 +136,14 @@ class ChatRequest extends RecordRequest
     }
 
     /**
-     * The key of the floating card the chat opens with; none when the address names none.
+     * The key of the floating card the chat opens with, from the page's own header or else the address; none when neither
+     * names one.
      *
      * @return Option<string>
      */
     public function cardKey(): Option
     {
-        return Option::fromValue($this->validated(self::CARD_FIELD));
+        return Option::fromValue($this->header(OpenChildCardController::CARD_HEADER) ?? $this->validated(self::CARD_FIELD));
     }
 
     /**

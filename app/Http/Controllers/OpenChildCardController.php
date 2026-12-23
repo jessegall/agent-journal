@@ -22,6 +22,11 @@ final readonly class OpenChildCardController
      */
     public const string CARD = 'card';
 
+    /**
+     * The header in which the journal's own pages name the card, so their address stays that of the page.
+     */
+    public const string CARD_HEADER = 'X-Journal-Card';
+
     public function __construct(
         private Redirector $redirect,
         private PageRouteReader $routes,
@@ -30,7 +35,8 @@ final readonly class OpenChildCardController
     ) {}
 
     /**
-     * Goes to the page the card belongs to, whose address names the card.
+     * Goes to the page the card belongs to. Its address names the card only for a browser that opens it from elsewhere,
+     * as a visit of the journal's own page names it in a header, which goes along.
      */
     public function __invoke(Request $request): RedirectResponse
     {
@@ -43,9 +49,11 @@ final readonly class OpenChildCardController
         $card = $route->defaults[self::CARD];
         $parent = $this->routes->parentRouteOf($card);
 
-        return $this->redirect->route($parent->name, [
-            ...$route->originalParameters(),
-            self::CARD => ChildPlace::of($card)->key,
-        ]);
+        $named = $request->hasHeader(self::CARD_HEADER) ? [] : [self::CARD => ChildPlace::of($card)->key];
+
+        // The route's own value names the class of the card, which is nothing for an address.
+        $parameters = array_diff_key($route->originalParameters(), [self::CARD => $card]);
+
+        return $this->redirect->route($parent->name, [...$parameters, ...$named]);
     }
 }

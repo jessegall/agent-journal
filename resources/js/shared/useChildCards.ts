@@ -1,7 +1,8 @@
 import { router, usePage } from "@inertiajs/vue3";
-import { onUnmounted, ref, watch } from "vue";
+import { onMounted, onUnmounted, ref, watch } from "vue";
 import type { CardPlace, ChildCardData } from "@/generated/types/core";
 import { opensPage } from "@shared/childPage";
+import { keepOpenTab, takeOpenTab } from "@shared/openTabs";
 import { useCardWindows } from "@shared/useCardWindows";
 import { PHONE_BAR, useMediaMatch } from "@shared/useMediaMatch";
 
@@ -29,6 +30,8 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
 
         if (!opensPage(visit) || visit.prefetch || visit.async) return;
 
+        if (visit.url.pathname !== pathOf(pageHref())) keepOpenTab(pageHref(), undefined);
+
         const card = cards().find(({ href }) => pathOf(href) === visit.url.pathname);
 
         if (card === undefined) {
@@ -49,7 +52,39 @@ export function useChildCards(cards: () => ChildCardData[], pageHref: () => stri
 
     watch(openKey, (key) => key === null && leaveCardAddress());
 
+    watch(openTab, (card) => {
+        keepOpenTab(pageHref(), card?.key);
+
+        if (card !== undefined) leaveCardAddress();
+    });
+
+    onMounted(openTabAgain);
+
     onUnmounted(stopListening);
+
+    /** The card the page has open as a tab. */
+    function openTab(): ChildCardData | undefined {
+        const { openKey: tabKey } = (page.props.panel ?? {}) as { openKey?: string };
+
+        return cards().find((card) => card.key === tabKey && opensAt(card) === "tabs");
+    }
+
+    /** Opens the tab the viewer had open before the browser read the page anew, as the address does not name it. */
+    function openTabAgain(): void {
+        const shown = openTab();
+
+        if (shown !== undefined) {
+            keepOpenTab(pageHref(), shown.key);
+            leaveCardAddress();
+
+            return;
+        }
+
+        const kept = takeOpenTab(pageHref());
+        const card = cards().find(({ key }) => key === kept);
+
+        if (card && opensAt(card) === "tabs") router.visit(card.href, { replace: true, preserveState: true });
+    }
 
     /** Where the card opens: a phone has no room for a window. */
     function opensAt(card: ChildCardData): CardPlace {
