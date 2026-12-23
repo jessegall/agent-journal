@@ -22,6 +22,8 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\OldImageCleaner;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Carbon\CarbonImmutable;
+use Illuminate\Console\Scheduling\Event;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Cache;
 use Override;
 use Tests\Drivers\SeenDocker;
@@ -217,7 +219,12 @@ final class OldImageCleanerTest extends EngineTestCase
      */
     private function clean(): void
     {
-        $this->app->call(OldImageCleaner::class);
+        $events = $this->app->make(Schedule::class)->events();
+        $cleaning = array_find($events, static fn (Event $event): bool => $event->description === 'remove-old-images');
+
+        $this->assertNotNull($cleaning);
+
+        $cleaning->run($this->app);
     }
 
     /**

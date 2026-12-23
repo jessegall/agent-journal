@@ -58,6 +58,7 @@ use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
+use App\Engine\Sessions\OldImageCleaner;
 use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
