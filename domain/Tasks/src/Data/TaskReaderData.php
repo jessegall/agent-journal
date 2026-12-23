@@ -49,11 +49,11 @@ final class TaskReaderData extends RecordReaderData
     }
 
     /**
-     * What the reader calls the task's outcome: why it was cancelled, or its result.
+     * What the reader calls the task's outcome: why it was cancelled or is blocked, or its result.
      */
     private static function outcomeLabel(Task $task): string
     {
-        if ($task->status->is(TaskStatus::Cancelled)) {
+        if ($task->status->isOneOf(TaskStatus::Cancelled, TaskStatus::Blocked)) {
             return __('tasks.reader_cancel_reason');
         }
 

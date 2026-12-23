@@ -50,7 +50,7 @@ describe("useScriptRedirects", () => {
         opened({ address: "/records/record-1" });
 
         expect(channels).toContain("journal.user.user-1");
-        expect(visit).toHaveBeenCalledWith("/records/record-1");
+        expect(visit).toHaveBeenCalledWith("/records/record-1", expect.anything());
 
         view.unmount();
 

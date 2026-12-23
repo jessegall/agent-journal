@@ -459,7 +459,7 @@ final class DispatchAgentToolTest extends EngineTestCase
             'role' => 'Ada',
             'work' => self::WORK,
             'task' => $task->id,
-        ])->assertHasErrors(["Task {$task->number} is of Tester. You can read it; write to Tester to change it."]);
+        ])->assertHasErrors(["Task {$task->number} is of Tester. You can read it. To work on it, ask Tester to give it to you with tasks_assign."]);
 
         $this->assertDatabaseCount('agents', 1);
     }
