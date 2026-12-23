@@ -43,6 +43,12 @@ final class EventTriggerData extends TriggerData
         return $this->source;
     }
 
+    #[Override]
+    public function listLabel(array $names, array $events = []): string
+    {
+        return $events[$this->key] ?? __('automation.page.event');
+    }
+
     /** Whether the saved condition accepts this subject. */
     public function accepts(string $subject): bool
     {

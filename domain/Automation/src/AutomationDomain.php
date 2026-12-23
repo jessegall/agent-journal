@@ -8,7 +8,10 @@ use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Domains\NavigationItem;
+use App\Engine\Domains\NavigationSection;
 use App\Engine\Settings\SettingDeclaration;
+use App\Enums\Icon;
 use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
@@ -22,6 +25,8 @@ use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Http\AutomationCommandGuard;
+use Domain\Automation\Http\Pages\AutomationShowPage;
+use Domain\Automation\Http\Pages\AutomationsIndexPage;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Listeners\CheckChangedInbox;
@@ -76,6 +81,10 @@ use Override;
         SwitchAutomationTool::class,
         RunAutomationTool::class,
         DeleteAutomationTool::class,
+    ],
+    pages: [
+        AutomationsIndexPage::class,
+        AutomationShowPage::class,
     ],
     extensions: [
         AutomationCommandGuard::class,
@@ -158,6 +167,14 @@ final readonly class AutomationDomain implements Domain
     #[Override]
     public function navigation(): Navigation
     {
-        return Navigation::none();
+        return Navigation::of(
+            new NavigationItem(
+                'automations.index',
+                __('automation.page.title'),
+                Icon::Effort,
+                section: NavigationSection::Work,
+                position: 30,
+            ),
+        );
     }
 }

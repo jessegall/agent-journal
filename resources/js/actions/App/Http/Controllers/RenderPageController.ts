@@ -4114,6 +4114,104 @@ RenderPageController5d64e47052aad5d85efb249d157cd762.head = (args: { comment: st
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations'
+*/
+const RenderPageControllerf6faaef0967829c9d925c2279fd06067 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerf6faaef0967829c9d925c2279fd06067.url(options),
+    method: 'get',
+})
+
+RenderPageControllerf6faaef0967829c9d925c2279fd06067.definition = {
+    methods: ["get","head"],
+    url: '/automations',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations'
+*/
+RenderPageControllerf6faaef0967829c9d925c2279fd06067.url = (options?: RouteQueryOptions) => {
+    return RenderPageControllerf6faaef0967829c9d925c2279fd06067.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations'
+*/
+RenderPageControllerf6faaef0967829c9d925c2279fd06067.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerf6faaef0967829c9d925c2279fd06067.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations'
+*/
+RenderPageControllerf6faaef0967829c9d925c2279fd06067.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerf6faaef0967829c9d925c2279fd06067.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/{automation}'
+*/
+const RenderPageControllerbf7c2538601c2ccf63da98684e2af930 = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerbf7c2538601c2ccf63da98684e2af930.url(args, options),
+    method: 'get',
+})
+
+RenderPageControllerbf7c2538601c2ccf63da98684e2af930.definition = {
+    methods: ["get","head"],
+    url: '/automations/{automation}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/{automation}'
+*/
+RenderPageControllerbf7c2538601c2ccf63da98684e2af930.url = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { automation: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            automation: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        automation: args.automation,
+    }
+
+    return RenderPageControllerbf7c2538601c2ccf63da98684e2af930.definition.url
+            .replace('{automation}', parsedArgs.automation.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/{automation}'
+*/
+RenderPageControllerbf7c2538601c2ccf63da98684e2af930.get = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageControllerbf7c2538601c2ccf63da98684e2af930.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/automations/{automation}'
+*/
+RenderPageControllerbf7c2538601c2ccf63da98684e2af930.head = (args: { automation: string | number } | [automation: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageControllerbf7c2538601c2ccf63da98684e2af930.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/skills'
 */
 const RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -7447,6 +7545,8 @@ const RenderPageController = {
     '/setup/github/connecting': RenderPageController31ca468a82d00b004695234756c40489,
     '/comments': RenderPageController89f03a1c1a5da1963f637bc35077e7a1,
     '/comments/{comment}': RenderPageController5d64e47052aad5d85efb249d157cd762,
+    '/automations': RenderPageControllerf6faaef0967829c9d925c2279fd06067,
+    '/automations/{automation}': RenderPageControllerbf7c2538601c2ccf63da98684e2af930,
     '/skills': RenderPageController959dc9a14e4c2e5eec51ea9e4fbd8146,
     '/skills/{skill}': RenderPageControllerbc852ec7cdfd511d7803b46eb2795db1,
     '/skills/{skill}/history': RenderPageControllerdea9f0e28e553da180b66c39204e6a6c,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef } from "vue";
+import { computed, nextTick, ref, useTemplateRef } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import IconButton from "@components/button/IconButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
@@ -25,7 +25,7 @@ import { translate } from "@shared/translate";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     frame: ListFrameData;
     results: ListResultsData;
     listSearch: ListSearchData | null;
@@ -45,6 +45,12 @@ const searchWords = defineModel<string>("searchWords", { required: true });
 
 const isSearching = ref(searchWords.value !== "");
 const field = useTemplateRef<InstanceType<typeof SearchField>>("field");
+
+// ----------[ Computed ]----------
+
+const hasFilterChoices = computed(
+    () => props.filters.choices.length > 1 || props.filters.groups.some((group) => group.choices.length > 1),
+);
 
 // ----------[ Methods ]----------
 
@@ -96,7 +102,7 @@ function closeSearch(): void {
                 <IconButton icon="search" size="lg" round :label="listSearch.label" @click="openSearch" />
             </template>
         </template>
-        <template v-if="filters.choices.length > 1 && !results.isBlank">
+        <template v-if="hasFilterChoices && !results.isBlank">
             <FilterMenu :filters="filters" :only="filteringOnly" />
         </template>
         <template v-if="frame.actions.primary">

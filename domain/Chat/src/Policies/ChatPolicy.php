@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Policies;
 
-use App\Engine\Actors\JournalOwners;
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\JournalOwners;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Support\Collection;
 
 /**
  * Decides who may see a chat: its members, and the owner of the journal, who reads along until they take part. A
@@ -37,6 +40,33 @@ final readonly class ChatPolicy
         }
 
         return $this->agents->findMany(AgentFilters::forActors($memberIds))->count() === count($memberIds);
+    }
+
+    /**
+     * The readable chats among the named ids, with members and agents read in batches.
+     *
+     * @param  list<string>  $ids
+     * @return Collection<string, covariant InboxContract>
+     */
+    public function visibleInboxes(Actor $viewer, array $ids): Collection
+    {
+        $filters = InboxFilters::all()->only($ids);
+
+        if ($this->owners->includes($viewer)) {
+            return $this->inboxes->findMany($filters);
+        }
+
+        $inboxes = $this->inboxes->findMany($filters->withMembers());
+        $members = $inboxes->flatMap(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
+            ->unique()->values()->all();
+        $agents = $this->agents->findMany(AgentFilters::forActors($members))->pluck('actorId')->all();
+        $viewerId = $viewer->actorId();
+
+        return $inboxes->filter(static function (InboxContract $inbox) use ($viewerId, $agents): bool {
+            $members = $inbox->memberActorIds();
+
+            return in_array($viewerId, $members, true) || array_diff($members, $agents) === [];
+        });
     }
 
     /**

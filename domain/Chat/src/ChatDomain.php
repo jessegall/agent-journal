@@ -27,6 +27,7 @@ use App\Mcp\Events\ToolRefused;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Events\AutomationHistoryPruned;
 use Domain\Automation\Events\AutomationRunEnded;
+use Domain\Chat\Automation\ChatAutomationPage;
 use Domain\Chat\Automation\ChatPlaceAccess;
 use Domain\Chat\Automation\SendMessage;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
@@ -238,6 +239,7 @@ use Override;
         StartedChatMark::class,
         ChatBelongings::class,
         ChatPlaceAccess::class,
+        ChatAutomationPage::class,
         SendMessage::class,
         AutomationRunMoments::class,
         ChatAutomationsResolver::class,

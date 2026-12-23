@@ -63,6 +63,15 @@ final class SaidTriggerData extends TriggerData
     }
 
     #[Override]
+    public function listLabel(array $names, array $events = []): string
+    {
+        return $this->actorId->map(fn (string $id): string => __('automation.page.said_by', [
+            'name' => $names[$id] ?? __('automation.page.unknown_speaker'),
+            'phrase' => $this->phrase,
+        ]))->getOrCall(fn (): string => __('automation.page.said', ['phrase' => $this->phrase]));
+    }
+
+    #[Override]
     public function sourceInbox(): Option
     {
         return $this->source;

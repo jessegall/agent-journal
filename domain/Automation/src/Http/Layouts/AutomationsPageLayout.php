@@ -1,0 +1,227 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Http\Layouts;
+
+use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Domains\Contracts\ListSource;
+use App\Engine\Domains\ListQuery;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Enums\Icon;
+use App\Http\Data\ListPageItemData;
+use App\Http\Data\ListSectionData;
+use App\Http\Data\PageNoticeData;
+use App\Http\Filters\ListFilterGroup;
+use App\Http\Layouts\ListPageLayout;
+use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Http\Support\AutomationListRows;
+use Domain\Automation\Http\Support\AutomationPlacePages;
+use Domain\Automation\Models\Automation;
+use Illuminate\Database\Eloquent\Builder;
+use Override;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
+
+/**
+ * The journal's automations, grouped by the places they stand in.
+ *
+ * @extends ListPageLayout<Automation>
+ */
+abstract class AutomationsPageLayout extends ListPageLayout
+{
+    #[Hidden, FromContainer(AutomationPlacePages::class)]
+    public AutomationPlacePages $places;
+
+    #[Hidden, FromContainer(AutomationListRows::class)]
+    public AutomationListRows $rows;
+
+    #[Hidden, FromContainer(ActorNameReader::class)]
+    public ActorNameReader $names;
+
+    /** @var array<string, string> */
+    private array $visiblePlaces;
+
+    /** @var list<ListSectionData> */
+    private array $groups = [];
+
+    #[Override]
+    final public function title(): string
+    {
+        return __('automation.page.title');
+    }
+
+    #[Override]
+    final protected function query(): ListSource
+    {
+        $query = $this->visibleQuery()
+            ->select('automations.*')
+            ->selectRaw('count(*) over (partition by place) as place_total')
+            ->orderBy('place')
+            ->newestNumberFirst();
+
+        if ($this->searchWords() !== '') {
+            $this->limitSearchToReadableDefinitions($query);
+        }
+
+        return new ListQuery($query);
+    }
+
+    #[Override]
+    final protected function isSearchable(): bool
+    {
+        return true;
+    }
+
+    #[Override]
+    final protected function searchScope(): string
+    {
+        return 'containingDefinition';
+    }
+
+    #[Override]
+    final protected function listHref(): string
+    {
+        return route('automations.index');
+    }
+
+    #[Override]
+    final protected function itemComponent(): Option
+    {
+        return self::relativeComponent('components/list/AutomationItem');
+    }
+
+    #[Override]
+    final protected function emptyNotice(): PageNoticeData
+    {
+        return new PageNoticeData(Icon::Effort, __('automation.page.empty'), new None());
+    }
+
+    /**
+     * The filter choices come only from automations the viewer can see.
+     *
+     * @return list<ListFilterGroup>
+     */
+    #[Override]
+    final protected function filterGroups(): array
+    {
+        $makers = $this->visibleQuery()->distinct()->pluck('actor_id')->map(strval(...))->values()->all();
+        $unknown = array_fill_keys($makers, __('automation.page.unknown_maker'));
+        $names = $this->names->namesOf($makers) + $unknown;
+        $statuses = [];
+
+        foreach (AutomationStatus::cases() as $status) {
+            $statuses[$status->value] = $status->label();
+        }
+
+        return [
+            self::filterGroup('chat', __('automation.page.chat'), $this->visiblePlaces(), 'place'),
+            self::filterGroup('state', __('automation.page.state'), $statuses, 'status'),
+            self::filterGroup('maker', __('automation.page.maker'), $names, 'actor_id'),
+        ];
+    }
+
+    /**
+     * Groups that have visible items on this page, with totals across the filtered list.
+     *
+     * @return list<ListSectionData>
+     */
+    #[Override]
+    final protected function sections(int $total): array
+    {
+        return $this->groups;
+    }
+
+    /**
+     * The sections and rows of the page, with labels read in batches.
+     *
+     * @param  list<Automation>  $records
+     * @return list<ListPageItemData>
+     */
+    #[Override]
+    final protected function itemsOf(array $records): array
+    {
+        $places = $this->visiblePlaces();
+        $groups = [];
+
+        foreach ($records as $record) {
+            $total = (int) $record->getAttribute('place_total');
+            $groups[$record->place] ??= new ListSectionData($record->place, $places[$record->place], $total, false);
+        }
+
+        $this->groups = array_values($groups);
+
+        return $this->rows->items($this->menuViewer->actor(), $records);
+    }
+
+    /**
+     * The automations whose homes are readable by the viewer.
+     *
+     * @return ModelQuery<Automation>
+     */
+    private function visibleQuery(): ModelQuery
+    {
+        $places = array_keys($this->visiblePlaces());
+
+        return Automation::query()->whereIn('place', $places);
+    }
+
+    /**
+     * The labels and references of the readable homes, shared by the results and filters.
+     *
+     * @return array<string, string>
+     */
+    private function visiblePlaces(): array
+    {
+        if (! isset($this->visiblePlaces)) {
+            $places = Automation::query()->distinct()->pluck('place')->map(strval(...))->values()->all();
+            $this->visiblePlaces = $this->places->visiblePlaces($this->menuViewer->actor(), $places);
+        }
+
+        return $this->visiblePlaces;
+    }
+
+    /**
+     * Keeps a search from revealing the contents of a definition with a private source or destination.
+     *
+     * @param  ModelQuery<Automation>  $query
+     */
+    private function limitSearchToReadableDefinitions(ModelQuery $query): void
+    {
+        $sources = $this->visibleQuery()->whereNotNull('said_place')->distinct()->toBase()
+            ->pluck('said_place')->map(strval(...))->values()->all();
+        $destinations = $this->visibleQuery()->whereNotNull('destination')->distinct()->toBase()
+            ->pluck('destination')->map(strval(...))->values()->all();
+        $visible = $this->places->visiblePlaces($this->menuViewer->actor(), [...$sources, ...$destinations]);
+        $references = array_keys($visible);
+
+        foreach (['said_place', 'destination'] as $column) {
+            $query->where(static fn (Builder $allowed) => $allowed
+                ->whereNull($column)
+                ->orWhereIn($column, $references));
+        }
+    }
+
+    /**
+     * A filter for one of the list's columns, with its all choice first.
+     *
+     * @param  array<string, string>  $choices
+     */
+    private static function filterGroup(string $name, string $title, array $choices, string $column): ListFilterGroup
+    {
+        asort($choices, SORT_NATURAL | SORT_FLAG_CASE);
+
+        return new ListFilterGroup(
+            $name,
+            $title,
+            ['all' => __('automation.page.all'), ...$choices],
+            static function (Builder $query, string $value) use ($column): void {
+                if ($value !== 'all') {
+                    $query->where($column, $value);
+                }
+            },
+        );
+    }
+}

@@ -58,6 +58,47 @@ final class TimeTriggerData extends TriggerData
         return new Some($this);
     }
 
+    #[Override]
+    public function listLabel(array $names, array $events = []): string
+    {
+        if (! $this->isRepeating()) {
+            return $this->moment()->setTimezone($this->timezone)->isoFormat('ll · LT');
+        }
+
+        $frequency = $this->repeatLabel();
+
+        return __('automation.page.repeating', [
+            'frequency' => $frequency,
+            'time' => substr($this->localTime, 11),
+        ]);
+    }
+
+    /**
+     * The frequency, including the hours or weekdays chosen in the definition.
+     */
+    private function repeatLabel(): string
+    {
+        return match ($this->repeat->type) {
+            RepeatType::Hours => trans_choice('automation.page.hours', $this->repeat->hours),
+            RepeatType::ChosenDays => $this->chosenDaysLabel(),
+            default => __("automation.frontend.repeat.type.{$this->repeat->type->value}"),
+        };
+    }
+
+    /**
+     * The weekday names of the chosen days.
+     */
+    private function chosenDaysLabel(): string
+    {
+        $monday = $this->moment()->startOfWeek(CarbonInterface::MONDAY);
+        $days = array_map(
+            static fn (int $day): string => $monday->addDays($day - 1)->isoFormat('ddd'),
+            $this->repeat->days,
+        );
+
+        return implode(', ', $days);
+    }
+
     /**
      * The moment the time stands for. One the clock skips, as summer time starts, is as much later as the clock moves;
      * of one the clock shows twice it is the first.

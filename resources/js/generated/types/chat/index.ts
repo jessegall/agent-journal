@@ -236,6 +236,15 @@ export type ChatAutomationPlaceData = {
 readonly value: string,
 readonly label: string,
 };
+export type ChatAutomationReaderData = {
+readonly choices: ChatAutomationsData,
+readonly automation: ChatAutomationData,
+readonly chat: string,
+readonly readerLabel: string,
+readonly menuLabel: string,
+readonly openChat: PageActionData,
+readonly maker: string,
+};
 export type ChatAutomationRunData = {
 readonly id: string,
 readonly at: string,

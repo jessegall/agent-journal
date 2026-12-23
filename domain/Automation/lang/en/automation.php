@@ -3,6 +3,25 @@
 declare(strict_types=1);
 
 return [
+    'page.title' => 'Automations',
+    'page.record' => 'Automation',
+    'page.empty' => 'No automations',
+    'page.chat' => 'Chat',
+    'page.state' => 'State',
+    'page.maker' => 'Maker',
+    'page.all' => 'All',
+    'page.event' => 'Event',
+    'page.said' => 'Words · “:phrase”',
+    'page.said_by' => ':name · “:phrase”',
+    'page.repeating' => ':frequency · :time',
+    'page.hours' => '{1} Every hour|[2,*] Every :count hours',
+    'page.unknown_speaker' => 'Someone',
+    'page.unknown_maker' => 'Unknown maker',
+    'page.unavailable_action' => 'Action unavailable',
+    'page.action_with_text' => ':action · :text',
+    'page.open_chat' => 'Open chat',
+    'page.made_by' => 'Made by :name',
+    'page.made_by_you' => 'Made by you',
     // ----------[ Domain ]----------
 
     'domain.description' => 'What the journal does by itself when something happens or at a time you choose.',
@@ -142,6 +161,6 @@ return [
 
     'status.done' => 'Done',
     'status.needs_you' => 'Needs you',
-    'status.off' => 'Off',
+    'status.off' => 'Paused',
     'status.on' => 'On',
 ];

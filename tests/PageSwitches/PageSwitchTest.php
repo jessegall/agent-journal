@@ -8,10 +8,15 @@ use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Docker\Contracts\DockerService;
+use App\Engine\Records\RecordReference;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Models\User;
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Data\ChosenActionData;
+use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\SaidTriggerData;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -21,6 +26,7 @@ use Domain\Core\Inboxes\Commands\CreateUpload\CreateUploadCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateUploadData;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Documents\Commands\CreateDocument\CreateDocumentCommand;
 use Domain\Documents\Commands\UpdateDocument\UpdateDocumentCommand;
 use Domain\Documents\Data\CreateDocumentData;
@@ -147,6 +153,7 @@ final class PageSwitchTest extends PageSwitchTestCase
         return match ($address) {
             'accounts/{account}' => $this->codexAccount("Account {$this->made}"),
             'agents/{agent}' => $this->agentOn($this->codexAccount("Agent {$this->made}"))->id,
+            'automations/{automation}' => $this->automation(),
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
             'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
             'chats/{inbox}/subagents/{record}' => $this->subagentIn($records['chats/{inbox}']),
@@ -188,6 +195,19 @@ final class PageSwitchTest extends PageSwitchTestCase
     private function viewer(): Actor
     {
         return $this->current()->actor();
+    }
+
+    /**
+     * An automation in a chat of the viewer, by its id.
+     */
+    private function automation(): string
+    {
+        $chat = $this->domain(InboxesApi::class)->create("Release {$this->made}", $this->viewer());
+        $place = RecordReference::to(Inbox::class, $chat->id);
+        $action = new ChosenActionData('chat.send_message', ['text' => 'Summary']);
+        $data = CreateAutomationData::new('Release watch', $place->toText(), SaidTriggerData::word('Ready'), $action);
+
+        return $this->dispatch(new CreateAutomationCommand($data))->id;
     }
 
     /**
