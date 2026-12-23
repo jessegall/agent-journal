@@ -98,11 +98,12 @@ abstract class ChatsPageLayout extends ListPageLayout
     }
 
     /**
-     * The filters with the chosen filter and the searched words of the list.
+     * The filters with the chosen filter and the searched words of the list, without what agents say among themselves:
+     * that stands with the agents.
      */
     private function narrowed(InboxFilters $filters): InboxFilters
     {
-        return $filters->matching($this->filterIn(ArchiveFilter::class))->labelContains($this->searchWords());
+        return $filters->withUsers()->matching($this->filterIn(ArchiveFilter::class))->labelContains($this->searchWords());
     }
 
     /**

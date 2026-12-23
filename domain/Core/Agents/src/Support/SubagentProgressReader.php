@@ -209,14 +209,17 @@ final readonly class SubagentProgressReader
         $byId = $agents->keyBy('id');
         $assignments = AgentAssignment::query()->forChildren($agentIds)->get()->load(['message', 'newestMessage']);
 
+        $waiting = $this->waitingActorIds($assignments->pluck('child_actor_id')->values()->all());
+
         $progress = [];
         $runIds = [];
 
         foreach ($assignments as $assignment) {
             $childId = $assignment->child_id;
             $run = $this->runOf($assignment);
+            $mayWait = in_array($assignment->child_actor_id, $waiting, true);
 
-            $progress[$childId] = $this->assignmentProgress($assignment, $byId[$childId], $run);
+            $progress[$childId] = $this->assignmentProgress($assignment, $byId[$childId], $run, $mayWait);
 
             foreach ($run->filter(static fn (): bool => $progress[$childId]->isRunning()) as $working) {
                 $runIds[$childId] = $working->id;
@@ -280,16 +283,18 @@ final readonly class SubagentProgressReader
      * @param  AgentAssignment  $assignment
      * @param  Agent  $child
      * @param  Option<DriverRun>  $run
+     * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
      * @return SubagentProgress
      */
     private function assignmentProgress(
         AgentAssignment $assignment,
         Agent $child,
-        Option $run = new None(),
+        Option $run,
+        bool $mayWait,
     ): SubagentProgress {
         $subject = InboxSubject::of($assignment->inbox_id);
         $messageAt = self::newestMessageAt($assignment);
-        $waitingFor = $this->waitingFor($assignment, $child, $subject, $run);
+        $waitingFor = $this->waitingFor($assignment, $child, $subject, $run, $mayWait);
         $status = $this->assignmentStatus($assignment, $run, $waitingFor->isDefined());
 
         $changedAt = $run->map(static fn (DriverRun $run): CarbonImmutable => $run->lastActiveAt())
@@ -364,16 +369,22 @@ final readonly class SubagentProgressReader
      * @param  Agent  $child
      * @param  string  $subject
      * @param  Option<DriverRun>  $run
+     * @param  bool  $mayWait  whether the child waits for a process or a user anywhere
      * @return Option<SubagentWait>
      */
-    private function waitingFor(AgentAssignment $assignment, Agent $child, string $subject, Option $run): Option
-    {
+    private function waitingFor(
+        AgentAssignment $assignment,
+        Agent $child,
+        string $subject,
+        Option $run,
+        bool $mayWait,
+    ): Option {
         // Nobody starts a subagent of a closed terminal for the news.
         $isClosed = $run
             ->filter(static fn (DriverRun $last): bool => $last->is_ended && $last->spansItsWork())
             ->isDefined();
 
-        foreach ($this->frames->statesOf($child) as $state) {
+        foreach ($mayWait ? $this->frames->statesOf($child) : [] as $state) {
             $isWait = $state instanceof WaitingState && $state->isWaitingIn($assignment->inbox_id);
 
             if ($isWait && (! $state->hasProcessEnded || ! $isClosed)) {
@@ -385,7 +396,7 @@ final readonly class SubagentProgressReader
             return new None();
         }
 
-        foreach ($this->waitSources() as $source) {
+        foreach ($mayWait ? $this->waitSources() : [] as $source) {
             if ($source->waitsForUser($child, $assignment->inbox_id)) {
                 $words = $this->waitingForUser($child, $assignment->inbox_id);
 

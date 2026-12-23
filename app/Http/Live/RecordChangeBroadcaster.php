@@ -9,11 +9,16 @@ use App\Models\User;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Sends one RecordsChanged broadcast for every event group a committed command changed, to every signed-in user's
- * channel, and one for every record a placed group changed in.
+ * Sends one RecordsChanged broadcast for every event group a committed command changed, to the channels of all
+ * users, and one for every record a placed group changed in.
  */
 final readonly class RecordChangeBroadcaster
 {
+    /**
+     * The most channels one request to the socket server may name.
+     */
+    private const int MOST_CHANNELS = 100;
+
     public function __construct(private Dispatcher $events, private LiveGroupCollector $pending) {}
 
     /**
@@ -26,7 +31,8 @@ final readonly class RecordChangeBroadcaster
     }
 
     /**
-     * Broadcasts the change of each noted group to every user, each once however many events changed it.
+     * Broadcasts the change of each noted group to every user, in one request for all of them, once however many events
+     * changed it.
      */
     public function broadcast(): void
     {
@@ -36,9 +42,9 @@ final readonly class RecordChangeBroadcaster
             return;
         }
 
-        foreach (User::query()->pluck('id') as $userId) {
+        foreach (User::query()->pluck('id')->chunk(self::MOST_CHANNELS) as $userIds) {
             foreach ($groups as $group) {
-                $this->events->dispatch(new RecordsChanged((string) $userId, $group));
+                $this->events->dispatch(new RecordsChanged($userIds->map(strval(...))->values()->all(), $group));
             }
         }
     }

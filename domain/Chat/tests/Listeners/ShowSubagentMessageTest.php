@@ -176,7 +176,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
         $viewerId = $user->actorId();
         Event::assertDispatched(
             RecordsChanged::class,
-            static fn (RecordsChanged $change): bool => $change->group === $signal && $change->userId === $viewerId,
+            static fn (RecordsChanged $change): bool => $change->group === $signal && in_array($viewerId, $change->userIds, true),
         );
         $this->get($uri)->assertInertia(static fn (AssertableInertia $page) => $page->reloadOnly(
             ['subagentStates', 'cardBadges'],

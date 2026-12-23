@@ -10,20 +10,26 @@ use Illuminate\Contracts\Broadcasting\ShouldRescue;
 use Override;
 
 /**
- * The broadcast that records of one event group changed, such as NoteEvent, sent to one user's channel without data. A
+ * The broadcast that records of one event group changed, such as NoteEvent, sent to the channels of its users without data. A
  * broadcast that cannot be sent is reported and stops no work.
  */
 final readonly class RecordsChanged implements ShouldBroadcastNow, ShouldRescue
 {
-    public function __construct(public string $userId, public string $group) {}
+    /**
+     * @param  list<string>  $userIds
+     * @param  string  $group
+     */
+    public function __construct(public array $userIds, public string $group) {}
 
     /**
-     * The channel of the user the change is sent to.
+     * The channels of the users the change is sent to, in one request to the socket server.
+     *
+     * @return list<PrivateChannel>
      */
     #[Override]
-    public function broadcastOn(): PrivateChannel
+    public function broadcastOn(): array
     {
-        return ViewerChannel::of($this->userId);
+        return array_map(ViewerChannel::of(...), $this->userIds);
     }
 
     /**

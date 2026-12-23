@@ -54,6 +54,14 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * Only the inboxes a user is in: what agents say among themselves is work, and no chat of anybody.
+     */
+    public function withUsers(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withUsers());
+    }
+
+    /**
      * The inboxes the actor takes part in, and does not only read along.
      */
     public static function writableBy(Actor $actor): self

@@ -274,7 +274,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         Event::assertDispatched(
             RecordsChanged::class,
-            static fn (RecordsChanged $event): bool => $event->group === $group && $event->userId === $viewerId,
+            static fn (RecordsChanged $event): bool => $event->group === $group && in_array($viewerId, $event->userIds, true),
         );
 
         $this->get($uri)->assertInertia(static fn (AssertableInertia $page) => $page->reloadOnly(

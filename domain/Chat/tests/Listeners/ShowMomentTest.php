@@ -49,7 +49,7 @@ final class ShowMomentTest extends EngineTestCase
         $this->assertSame($user->actorId(), $mark->actor_id);
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $other->id]);
         Event::assertDispatched(RecordsChanged::class, fn (RecordsChanged $change): bool => $change->group === 'ChatEvent'
-            && $change->userId === $user->actorId());
+            && in_array($user->actorId(), $change->userIds, true));
         $this->assertStringContainsString('.ChatEvent', json_encode($page->viewData('page')['liveProps']['newestEntries']));
 
         $page->assertInertia(fn (AssertableInertia $props) => $props

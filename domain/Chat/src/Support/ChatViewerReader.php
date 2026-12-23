@@ -12,7 +12,7 @@ final readonly class ChatViewerReader
     public function __construct(private ChatMemberCache $members) {}
 
     /**
-     * The ids of the chat's members but the agent itself; none when the chat is gone.
+     * The ids of the users who may have the chat open; none when the chat is gone or holds only agents.
      *
      * @param  string  $inboxId
      * @param  string  $agentActorId

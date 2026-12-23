@@ -27,6 +27,7 @@ use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
+use App\Models\User;
 use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Data\CreateInboxData;
@@ -732,6 +733,18 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         if (! app(JournalOwners::class)->includes($actor)) {
             $query->withMember($actor);
         }
+    }
+
+    /**
+     * Limits the query to the inboxes with at least one user among their members.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withUsers(Builder $query): void
+    {
+        $query->whereHas('members', static fn (Builder $members) => $members
+            ->whereIn('actor_id', User::query()->select('id')));
     }
 
     /**

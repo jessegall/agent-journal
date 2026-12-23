@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Tests\Http;
 
-use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Engine\Bus\MessagesSent;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\RecordChangeBroadcaster;
@@ -12,6 +11,7 @@ use App\Http\Live\RecordsChanged;
 use App\Models\User;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Contracts\Broadcasting\Broadcaster;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -44,7 +44,7 @@ final class RecordChangeBroadcasterTest extends TestDomainTestCase
 
         Event::assertDispatched(
             RecordsChanged::class,
-            static fn (RecordsChanged $change): bool => $change->userId === $user->actorId() && $change->group === 'BoxEvent',
+            static fn (RecordsChanged $change): bool => $change->userIds === [$user->actorId()] && $change->group === 'BoxEvent',
         );
     }
 

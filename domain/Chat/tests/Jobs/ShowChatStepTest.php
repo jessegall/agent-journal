@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Live\RecordsChanged;
 use Domain\Chat\Broadcasts\ChatStepShown;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -74,12 +75,16 @@ final class ShowChatStepTest extends EngineTestCase
         Event::fake([ChatStepShown::class]);
 
         $step = CreateChatMarkData::new(ChatMarkType::Using, 'Search');
-        $mark = $this->dispatch(new CreateChatMarkCommand($chatId, $step, new Some($runId)));
+        $agentId = DriverRun::query()->findOrFail($runId)->actor_id;
+        $create = new CreateChatMarkCommand($chatId, $step, new Some($runId));
+        $mark = $this->asActor($agentId, fn (): mixed => $this->dispatch($create));
 
         $hit = ['title' => str_repeat('x', ChatStepShown::ENTRY_BYTES_LIMIT), 'href' => null];
         $search = ChatSearchData::from(['words' => 'plan', 'place' => 'Talk', 'count' => 1, 'hits' => [$hit]]);
 
-        $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::new('Result', 'Found 1', $search)));
+        $update = new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::new('Result', 'Found 1', $search));
+
+        $this->asActor($agentId, fn (): mixed => $this->dispatch($update));
 
         $sent = Event::dispatched(ChatStepShown::class)->last()[0];
 

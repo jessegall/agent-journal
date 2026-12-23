@@ -175,7 +175,7 @@ final class ReplyToMessageTest extends AgentContainerTestCase
             RecordsChanged::class,
             fn (
                 RecordsChanged $change,
-            ): bool => $change->userId === $this->user->actorId() && $change->group === 'MessageEvent',
+            ): bool => in_array($this->user->actorId(), $change->userIds, true) && $change->group === 'MessageEvent',
         );
 
         $this->letAgentReply(

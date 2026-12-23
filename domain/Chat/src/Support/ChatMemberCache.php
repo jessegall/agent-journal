@@ -4,13 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Cache\Lock;
 
 /**
- * Keeps who is in a chat while an agent works in it, so its many small updates do not each read the members.
+ * Keeps which users are in a chat while an agent works in it, so its many small updates do not each read the members. An
+ * agent is left out: it has no page that could show an update.
  */
 final readonly class ChatMemberCache
 {
@@ -29,10 +32,14 @@ final readonly class ChatMemberCache
      */
     private const int WAIT_SECONDS_LIMIT = 5;
 
-    public function __construct(private CacheManager $cache, private ChatInboxReader $inboxes) {}
+    public function __construct(
+        private CacheManager $cache,
+        private ChatInboxReader $inboxes,
+        private UserReader $users,
+    ) {}
 
     /**
-     * The ids of the chat's members; none when the chat is gone.
+     * The ids of the users in the chat; none when the chat is gone.
      *
      * @param  string  $inboxId
      * @return list<string>
@@ -75,9 +82,11 @@ final readonly class ChatMemberCache
             ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
             ->getOrElse([]);
 
-        $this->cache->put(self::keyOf($inboxId), $memberIds, self::KEPT_SECONDS_LIMIT);
+        $userIds = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($memberIds));
 
-        return $memberIds;
+        $this->cache->put(self::keyOf($inboxId), $userIds, self::KEPT_SECONDS_LIMIT);
+
+        return $userIds;
     }
 
     /**

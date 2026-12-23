@@ -109,7 +109,7 @@ final class CommentMomentsTest extends EngineTestCase
         $this->assertContains('.'.$signal, $page->viewData('page')['liveProps']['newestEntries']['listeners'][0]['events']);
 
         Event::assertDispatched(RecordsChanged::class, fn (RecordsChanged $change): bool => $change->group === $signal
-            && $change->userId === $user->actorId());
+            && in_array($user->actorId(), $change->userIds, true));
 
         $page->assertInertia(fn (AssertableInertia $props) => $props
             ->has('entries.items', 1)

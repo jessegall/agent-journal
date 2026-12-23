@@ -7,6 +7,7 @@ namespace Domain\Chat\Tests\Pages;
 use App\Models\User;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,8 @@ use Tests\Support\EngineTestCase;
 #[PageTest(ChatsIndexPage::class)]
 final class ChatsIndexPageTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_actor_s_inboxes_are_its_chats(): void
     {
         $chat = $this->chat();
@@ -192,6 +195,21 @@ final class ChatsIndexPageTest extends EngineTestCase
         $this->get('/chats?search=theirs')->assertInertia(fn (AssertableInertia $page) => $page
             ->has('results.items', 1)
             ->where('results.items.0.key', $theirs->id));
+    }
+
+    public function test_what_agents_say_among_themselves_is_no_chat_in_the_list(): void
+    {
+        $owner = $this->actor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $mine = $inboxes->create(label: 'Release mine', members: [$owner, $this->agentActor()]);
+
+        $inboxes->create(label: 'Release work', members: [$this->agentActor(), $this->agentActor()]);
+
+        User::query()->whereKey($owner->actorId())->update(['is_owner' => true]);
+
+        $this->get('/chats?search=release')->assertInertia(fn (AssertableInertia $page) => $page
+            ->has('results.items', 1)
+            ->where('results.items.0.key', $mine->id));
     }
 
     public function test_a_user_who_does_not_own_the_journal_sees_only_their_own_chats(): void
