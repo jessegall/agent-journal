@@ -61,7 +61,7 @@ final readonly class Refactorer
             Check the code you wrote in it: read files through \$tree->files(<words>) and nodesOf(<class>, <words>), read a
             node and what it changes in one pass, and use the shared parts the tools hand you (TypeFamilyIndex,
             CallTargetReader, RenameMembersStep) instead of a walk of your own. See
-            .ai/guidelines/rules-and-tools.md.
+            section 14 of .ai/guidelines/developing-the-journal.md.
 
             TEXT);
     }

@@ -19,7 +19,6 @@ use Tools\Refactoring\PHP\Tools\CodeStyle\FilledOptionWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\FindAttribute;
 use Tools\Refactoring\PHP\Tools\CodeStyle\GeneratorReturnWriter;
 use Tools\Refactoring\PHP\Tools\CodeStyle\GlobalImportRemover;
-use Tools\Refactoring\PHP\Tools\CodeStyle\GuidelineCode;
 use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionInliner;
 use Tools\Refactoring\PHP\Tools\CodeStyle\IfConditionNamer;
 use Tools\Refactoring\PHP\Tools\CodeStyle\LanguageFileFormatter;
@@ -229,7 +228,6 @@ final class RefactorToolRegistry
         'split-long-strings' => LongStringSplitter::class,
         'trailing-nulls' => TrailingNullRemover::class,
         'add-call-arguments' => CallArgumentAdder::class,
-        'guideline-code' => GuidelineCode::class,
         'name-closures' => ClosureNamer::class,
         'name-ternaries' => TernaryNamer::class,
         'ternary-locals' => TernaryLocalWriter::class,

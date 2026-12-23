@@ -131,7 +131,7 @@ final readonly class DocumentCommentWordsValidator extends CodeValidator
     public function message(): string
     {
         return 'A doc comment says in plain English what the code does or gives back, in one or two sentences: no words '
-            .'that make code sound alive, no retelling of its steps (.ai/guidelines/code-style.md).';
+            .'that make code sound alive, no retelling of its steps (section 17 of .ai/guidelines/developing-the-journal.md).';
     }
 
     /**

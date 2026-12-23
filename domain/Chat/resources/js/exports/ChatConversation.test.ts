@@ -1014,7 +1014,7 @@ it("shows the card of a process in the chat or in the dock, never in both, and c
     const page = shallowMount(menuHosted(ChatConversation), {
         attachTo: document.body,
         props: {
-            conversation,
+            ...chat,
             entries: list([entry("c1", "card", { card })]),
             dock: { chatKey: conversation.key, items: [docked] } as unknown as ChatDockData,
         },
