@@ -286,6 +286,8 @@ return [
     'engine.settings.declaration_registry.engine_settings.processes_at_once_description' => 'The limit for all agents together. Extra processes wait their turn.',
     'engine.settings.declaration_registry.engine_settings.processes_kept' => 'Commands kept',
     'engine.settings.declaration_registry.engine_settings.processes_kept_description' => 'The newest commands of all agents together, with their output. Older ones are deleted, but never one that still runs.',
+    'engine.settings.declaration_registry.engine_settings.records_queries' => 'Record queries',
+    'engine.settings.declaration_registry.engine_settings.records_queries_description' => 'Writes the queries of each request and job to storage/logs, without their values.',
     'engine.settings.declaration_registry.engine_settings.request_log_kept' => 'Requests kept',
     'engine.settings.declaration_registry.engine_settings.request_log_kept_description' => 'Only the newest requests are kept. Older ones are deleted.',
     'engine.settings.declaration_registry.engine_settings.show_context' => 'Show added context in the terminal',

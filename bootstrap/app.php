@@ -10,6 +10,7 @@ use App\Http\Middleware\InertiaMiddleware;
 use App\Http\Middleware\KeepSensitiveResponsesPrivate;
 use App\Http\Middleware\LoadChildPage;
 use App\Http\Middleware\RecordActorSign;
+use App\Http\Middleware\RecordQueries;
 use App\Http\Middleware\ResumeUnfinishedSetup;
 use App\Http\Middleware\SecurityHeaderMiddleware;
 use App\Http\Middleware\ServedRequestRecorder;
@@ -51,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->replace(PreventRequestsDuringMaintenance::class, HoldRequestsDuringUpdate::class);
 
         $middleware->append(SecurityHeaderMiddleware::class);
+        $middleware->append(RecordQueries::class);
 
         $middleware->web(
             append: [

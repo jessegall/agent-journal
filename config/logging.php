@@ -93,6 +93,17 @@ return [
             'processors' => [PsrLogMessageProcessor::class],
         ],
 
+        // The queries of each request and job, while a user has them recorded.
+        'queries' => [
+            'driver' => 'monolog',
+            'level' => 'info',
+            'handler' => SizedLogFileHandler::class,
+            'handler_with' => [
+                'path' => storage_path('logs/queries.log'),
+                'totalSizeLimit' => 100 * 1024 * 1024,
+            ],
+        ],
+
         // Every call the journal makes to the agent Docker daemon, with how long it took.
         'docker' => [
             'driver' => 'monolog',

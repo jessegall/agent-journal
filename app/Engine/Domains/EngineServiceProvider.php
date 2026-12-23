@@ -55,6 +55,7 @@ use App\Engine\Queue\RecordWorkerHeartbeat;
 use App\Engine\Records;
 use App\Engine\Reflection;
 use App\Engine\Reflection\ReflectorCache;
+use App\Engine\RequestLog\Queries\QueryRecorder;
 use App\Engine\Sessions;
 use App\Engine\Sessions\AbandonedTurnCleaner;
 use App\Engine\Sessions\Console\TurnDispatcherRunner;
@@ -298,6 +299,8 @@ final class EngineServiceProvider extends ServiceProvider
         $this->listenAll($events, self::ENGINE_LISTENERS);
 
         $this->app->make(StateEventListener::class)->registerOn($events);
+
+        $this->app->make(QueryRecorder::class)->registerOn($events);
 
         $this->listenForPublishedChanges($events);
 
