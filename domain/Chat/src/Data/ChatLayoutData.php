@@ -34,8 +34,8 @@ final class ChatLayoutData extends JournalData implements Contextual
      * @param  string  $inputLabel
      * @param  string  $outputLabel
      * @param  string  $noOutputText
-     * @param  Option<string>  $offlineNotice  what the chat says while its agent cannot be reached; none while it can
-     * @param  Option<string>  $offlineCommand  the command that opens the chat's terminal again; none while it is open
+     * @param  Option<string>  $offlineNotice  what the chat says while its terminal is closed or old; none otherwise
+     * @param  Option<string>  $offlineCommand  the command that opens the chat's terminal again; none without a notice
      */
     public function __construct(
         public readonly string $title,

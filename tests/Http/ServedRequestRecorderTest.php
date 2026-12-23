@@ -57,6 +57,20 @@ final class ServedRequestRecorderTest extends EngineTestCase
         $this->assertTrue($entry->actor_id->isEmpty());
     }
 
+    public function test_a_call_of_a_journal_tool_is_recorded_with_the_name_of_the_tool(): void
+    {
+        $this->actor();
+
+        $this->postJson('/mcp', [
+            'jsonrpc' => '2.0',
+            'id' => 1,
+            'method' => 'tools/call',
+            'params' => ['name' => 'tasks_index', 'arguments' => []],
+        ]);
+
+        $this->assertSame('/mcp#tasks_index', RequestLogEntry::query()->newestFirst()->firstOrFail()->path);
+    }
+
     public function test_the_health_route_is_not_recorded(): void
     {
         $this->get('/up');

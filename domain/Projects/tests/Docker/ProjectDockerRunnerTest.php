@@ -13,7 +13,9 @@ use Domain\Projects\Enums\ProjectDockerStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Support\ProjectDockerRunner;
 use Domain\Projects\Tests\Support\SeedsDockerWriters;
+use Mockery;
 use Override;
+use Psr\Log\LoggerInterface;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -49,11 +51,19 @@ final class ProjectDockerRunnerTest extends EngineTestCase
         $this->assertSame(0, $this->dockerStores()->count());
     }
 
-    public function test_an_agent_held_to_some_folders_gets_none(): void
+    public function test_an_agent_held_to_some_folders_gets_none_and_the_system_log_says_why(): void
     {
         $agent = $this->dockerWriter(['access' => ProfileAccessData::from(['folders' => ['src']])]);
+        $container = new ContainerStart(image: 'agent', name: 'agent', command: []);
+        $log = Mockery::spy(LoggerInterface::class);
+
+        $this->app->instance(LoggerInterface::class, $log);
 
         $this->assertTrue($this->runner()->folderFor($this->startOf($agent))->isEmpty());
+        $this->assertSame([], $this->runner()->extend($container, $this->startOf($agent))->mounts);
+
+        $log->shouldHaveReceived('info')
+            ->with(Mockery::type('string'), ['actor' => $agent->actorId(), 'checkoutStatus' => 'ready']);
     }
 
     public function test_the_container_that_starts_holds_the_store_until_it_is_removed(): void

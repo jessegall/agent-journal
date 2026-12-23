@@ -8,10 +8,11 @@ server, unless it is open for your profile. `profiles_index` gives of each profi
 
 Does your work need an address that is closed? Stop at the first yes.
 
-1. Does another profile have it? Start a subagent on that profile with `agents_dispatch`.
+1. Does another profile have it? Start a subagent on that profile when yours lets you, or ask the agent or user you work
+   for to have it done there.
 2. Does your profile come with the journal, such as Coordinator? It cannot change. Make one with `profiles_create`, with
-   the address and its port in `access.addresses` and why you need it in `reason`. Start a subagent on it once the
-   address is open.
+   the address and its port in `access.addresses` and why you need it in `reason`. It works for an agent on that
+   profile once the address is open.
 3. Otherwise add the address and its port to `access.addresses` of your profile with `profiles_update`, and why you need
    it in `reason`.
 

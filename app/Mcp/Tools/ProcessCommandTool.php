@@ -10,7 +10,7 @@ use App\Mcp\CommandTool;
 use Override;
 
 /**
- * A tool that changes a process and answers with how far that process is then, in the words of processes_read.
+ * A tool that changes a process and answers with which one it is and how far it is then.
  */
 abstract class ProcessCommandTool extends CommandTool
 {
@@ -26,6 +26,6 @@ abstract class ProcessCommandTool extends CommandTool
             return parent::outputOf($result);
         }
 
-        return $this->processes->progressOf($result)->detailsAt(now());
+        return $this->processes->progressOf($result)->receiptAt(now());
     }
 }

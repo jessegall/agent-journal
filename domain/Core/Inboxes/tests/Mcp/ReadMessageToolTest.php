@@ -28,7 +28,7 @@ final class ReadMessageToolTest extends EngineTestCase
         JournalServer::tool(ReadMessageTool::class, [
             'inbox' => $inbox->id,
             'message' => $message->id,
-        ])->assertHasNoErrors();
+        ])->assertHasNoErrors()->assertSee('"body":"Hello"')->assertDontSee('null');
 
         $this->assertDatabaseHas('message_readers', [
             'message_id' => $message->id,
