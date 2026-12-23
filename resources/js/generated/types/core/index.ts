@@ -2594,7 +2594,7 @@ readonly key: string,
 export type TerminalProcessWorkData = {
 readonly starts: TerminalProcessStartData[],
 readonly stops: string[],
-readonly parts: string[],
+readonly segments: string[],
 };
 export type TextBlockData = {
 readonly html: string | null,

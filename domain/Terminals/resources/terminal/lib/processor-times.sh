@@ -36,5 +36,5 @@ SUM_TIMES='
         as $one ({}; .[$one.id] = ([.[$one.id] // 0, $sums[$one.pid]] | max))) as $segments
     | (reduce ($runners | split(" ")[] | select(. != "") | split("=")) as [$pid, $id]
         ($segments; if $sums[$pid] then .[$id] = $sums[$pid] else . end))
-    | to_entries | map("\(.key)=\(.value * 100 | round / 100)") | join(",")
+    | to_entries | select(. != []) | map("\(.key)=\(.value * 100 | round / 100)") | join(",")
 '
