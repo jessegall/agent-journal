@@ -6,10 +6,11 @@ namespace App\Engine\Shell\Data;
 
 use App\Engine\Data\CommandData;
 use App\Engine\Shell\Attributes\PlainCommand;
+use App\Engine\Shell\Enums\ProcessType;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
- * What a background process is made with: what it is for and its command.
+ * What a background process is made with: its name, its command and what it is for.
  */
 final class CreateBackgroundProcessData extends CommandData
 {
@@ -18,12 +19,13 @@ final class CreateBackgroundProcessData extends CommandData
         public readonly string $name,
         #[Max(4000), PlainCommand]
         public readonly string $command,
+        public readonly ProcessType $type = ProcessType::Command,
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $name, string $command): static
+    public static function new(string $name, string $command, ProcessType $type = ProcessType::Command): static
     {
         return self::validateAndCreate(get_defined_vars());
     }

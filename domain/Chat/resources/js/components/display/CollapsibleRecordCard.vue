@@ -107,11 +107,12 @@ function wash(): void {
                     :class="isOpen && 'rotate-90'"
                 />
                 <CardLineIcon class="pointer-events-none" :card="card" />
-                <template v-if="!card.standsInChat">
-                    <span class="pointer-events-none max-w-[40%] shrink-0 truncate @max-[480px]:hidden">
-                        {{ card.label }}
-                    </span>
-                </template>
+                <span
+                    class="pointer-events-none max-w-[40%] shrink-0 truncate @max-[480px]:hidden"
+                    data-record-card-label
+                >
+                    {{ card.label }}
+                </span>
                 <span
                     class="pointer-events-none flex min-w-0 flex-1 text-body"
                     :class="isDone ? 'text-text-2' : 'font-medium text-text'"

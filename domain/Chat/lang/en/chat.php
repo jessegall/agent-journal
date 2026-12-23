@@ -284,6 +284,8 @@ return [
 
     // ----------[ Command Card ]----------
 
+    'command_card.build' => 'Build',
+    'command_card.building' => 'Building',
     'command_card.failed' => 'Failed · Exit :code · :time',
     'command_card.finished' => 'Finished · :time',
     'command_card.label' => 'Command',
@@ -293,6 +295,8 @@ return [
     'command_card.running' => 'Running · :time',
     'command_card.stop' => 'Stop',
     'command_card.stopped' => 'Stopped · :time',
+    'command_card.test' => 'Test',
+    'command_card.testing' => 'Testing',
 
     // ----------[ Controllers ]----------
 

@@ -19,6 +19,7 @@ use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessCreated;
@@ -46,6 +47,7 @@ use Override;
  * @property string $command
  * @property ClearableOption<string> $output
  * @property ProcessStatus $status
+ * @property ProcessType $type
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $name
@@ -94,6 +96,7 @@ final class Process extends RootModel
      */
     protected $attributes = [
         'status' => ProcessStatus::Running,
+        'type' => ProcessType::Command,
         'queue_order' => 0,
     ];
 
@@ -114,6 +117,7 @@ final class Process extends RootModel
     {
         return [
             'status' => ProcessStatus::class,
+            'type' => ProcessType::class,
             'started_at' => ClearableOption::class,
             'output' => ClearableOption::class,
             'name' => ClearableOption::class,
@@ -413,6 +417,7 @@ final class Process extends RootModel
             'name',
             'exit_code',
             'working_folder',
+            'type',
             'driver',
             'created_at',
             'updated_at',

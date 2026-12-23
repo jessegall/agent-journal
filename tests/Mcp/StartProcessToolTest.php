@@ -12,6 +12,7 @@ use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
@@ -54,6 +55,20 @@ final class StartProcessToolTest extends AgentContainerTestCase
             ProcessCreated::class,
             fn (ProcessCreated $created): bool => $created->processId === $process->id,
         );
+    }
+
+    public function test_a_process_keeps_its_type_and_is_a_command_when_none_is_given(): void
+    {
+        $actorId = $this->workingAgent();
+
+        JournalServer::tool(StartProcessTool::class, ['name' => 'a', 'command' => self::COMMAND, 'type' => 'test'])
+            ->assertHasNoErrors();
+        JournalServer::tool(StartProcessTool::class, ['name' => 'b', 'command' => self::COMMAND])->assertHasNoErrors();
+
+        $types = Process::query()->runningInBackground()->forActor($actorId)->pluck('type', 'name');
+
+        $this->assertSame(ProcessType::Test, $types['a']);
+        $this->assertSame(ProcessType::Command, $types['b']);
     }
 
     public function test_a_command_that_pipes_or_redirects_its_output_is_refused_and_a_plain_one_is_not(): void

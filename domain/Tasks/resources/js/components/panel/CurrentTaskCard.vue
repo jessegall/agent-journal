@@ -9,7 +9,7 @@ import type { CurrentTaskData, CurrentTaskLineData } from "@generated/types/task
 
 /**
  * What the agents of the chat work on now, one small line each above the list: who, the task, and how long it has been
- * at it. It stays calm: a faint band while the agent works, plain while it rests.
+ * at it, each in a column as wide as its longest. It stays calm: a faint band while the agent works, plain while it rests.
  */
 
 // ----------[ Setup ]----------
@@ -63,23 +63,23 @@ function workedFor(line: CurrentTaskLineData): string | null {
 
 <template>
     <ul
-        class="flex-none py-1 transition-colors duration-180 motion-reduce:transition-none"
+        class="@container grid flex-none grid-cols-[auto_fit-content(40%)_auto_minmax(0,1fr)_auto] gap-x-2 py-1 transition-colors duration-180 motion-reduce:transition-none"
         :class="isAlive ? 'current-task-alive' : 'border-b border-border'"
         :aria-label="verb"
         data-current-task
         :data-alive="isAlive || undefined"
     >
-        <li v-for="line in lines" :key="line.key">
+        <li v-for="line in lines" :key="line.key" class="col-span-full grid grid-cols-subgrid">
             <Link
                 :href="line.href"
                 preserve-scroll
                 preserve-state
-                class="flex min-h-7 items-center gap-2 px-3 text-small text-text-2 outline-none hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
+                class="col-span-full grid min-h-7 grid-cols-subgrid items-center px-3 text-small text-text-2 outline-none hover:bg-text/4 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
                 :title="line.title"
                 data-current-task-line
             >
                 <span
-                    class="relative size-1.5 flex-none rounded-full"
+                    class="relative size-1.5 rounded-full"
                     :class="isAlive ? 'bg-tone-work' : 'bg-text-4'"
                     aria-hidden="true"
                 >
@@ -89,16 +89,15 @@ function workedFor(line: CurrentTaskLineData): string | null {
                         />
                     </template>
                 </span>
-                <span class="max-w-2/5 flex-none truncate font-medium text-text" data-current-task-agent>
+                <span class="truncate font-medium text-text" data-current-task-agent>
                     {{ line.agentName }}
                 </span>
-                <span class="min-w-0 flex-1 truncate">
-                    <span class="text-text-3">{{ verb }}</span>
-                    <span class="mx-1 text-text-4 tabular-nums">#{{ line.number }}</span>
-                    {{ line.title }}
+                <span class="text-text-4 tabular-nums">
+                    <span class="mr-1 text-text-3 @max-[480px]:hidden">{{ verb }}</span>#{{ line.number }}
                 </span>
+                <span class="truncate" data-current-task-title>{{ line.title }}</span>
                 <template v-if="workedFor(line)">
-                    <span class="flex-none text-text-3 tabular-nums" data-current-task-started>
+                    <span class="text-right text-text-3 tabular-nums" data-current-task-started>
                         {{ workedFor(line) }}
                     </span>
                 </template>

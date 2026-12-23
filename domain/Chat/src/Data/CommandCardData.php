@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
@@ -69,7 +70,7 @@ final class CommandCardData extends RecordCardData
         $state = ReaderStateData::of($outcome->label(), $outcome->tone());
 
         $card = new self(
-            __('chat.command_card.label'),
+            self::labelOf($process),
             $process->name->getOrElse($process->command),
             $state,
             self::cardStatusOf($process->status),
@@ -84,6 +85,20 @@ final class CommandCardData extends RecordCardData
             ->withValue($outcome->valueOf($observation, $now))
             ->withIconStatus($outcome->iconStatus())
             ->withAction(self::stopOf($process));
+    }
+
+    /**
+     * What the command is, before its name: what it does while it runs, and what it is before and after.
+     */
+    private static function labelOf(ProcessResource $process): string
+    {
+        $isRunning = $process->status->is(ProcessStatus::Running);
+
+        return match ($process->type) {
+            ProcessType::Test => $isRunning ? __('chat.command_card.testing') : __('chat.command_card.test'),
+            ProcessType::Build => $isRunning ? __('chat.command_card.building') : __('chat.command_card.build'),
+            ProcessType::Command => __('chat.command_card.label'),
+        };
     }
 
     /**

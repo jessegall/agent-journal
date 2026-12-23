@@ -49,13 +49,13 @@ describe("CollapsibleRecordCard", () => {
         expect(shown.get("[data-record-card-toggle]").find("a").exists()).toBe(false);
     });
 
-    it("is only its title and value where it stands in the chat itself, and folds by its title too", () => {
+    it("is its type, title and value where it stands in the chat itself, and folds by its title too", () => {
         const shown = mount(CollapsibleRecordCard, {
             props: { card: { ...card, standsInChat: true, iconStatus: "cancelled" }, open: false },
         });
 
         expect(shown.get("[data-record-card-name]").text()).toBe(card.title);
-        expect(shown.text()).not.toContain(card.label);
+        expect(shown.get("[data-record-card-label]").text()).toBe(card.label);
         expect(shown.find("a").exists()).toBe(false);
         expect(shown.get("[data-record-card-toggle]").attributes("aria-label")).toBe("Command: npm run build, Running");
     });

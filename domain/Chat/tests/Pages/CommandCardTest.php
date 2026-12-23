@@ -14,6 +14,7 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Enums\IconStatus;
@@ -141,15 +142,34 @@ final class CommandCardTest extends EngineTestCase
         $this->assertTrue($card->action->isDefined());
     }
 
+    public function test_a_card_says_whether_it_is_a_test_a_build_or_a_command_and_what_it_does_while_it_runs(): void
+    {
+        $labelOf = fn (ProcessType $type, ProcessStatus $status): string => CommandCardData::ofObservation(
+            $this->process($status, new Some('suite'), $type),
+            '/chats',
+            CarbonImmutable::now(),
+        )->label;
+
+        $this->assertSame(__('chat.command_card.testing'), $labelOf(ProcessType::Test, ProcessStatus::Running));
+        $this->assertSame(__('chat.command_card.test'), $labelOf(ProcessType::Test, ProcessStatus::Queued));
+        $this->assertSame(__('chat.command_card.building'), $labelOf(ProcessType::Build, ProcessStatus::Running));
+        $this->assertSame(__('chat.command_card.build'), $labelOf(ProcessType::Build, ProcessStatus::Finished));
+        $this->assertSame(__('chat.command_card.label'), $labelOf(ProcessType::Command, ProcessStatus::Running));
+    }
+
     /**
      * A process in the given state, as a reader observes it, started a minute ago.
      *
      * @param  ProcessStatus  $status
      * @param  Option<string>  $name
+     * @param  ProcessType  $type
      * @return ProcessObservation
      */
-    private function process(ProcessStatus $status, Option $name): ProcessObservation
-    {
+    private function process(
+        ProcessStatus $status,
+        Option $name,
+        ProcessType $type = ProcessType::Command,
+    ): ProcessObservation {
         $process = ProcessResource::from([
             'id' => (string) Str::ulid(),
             'actor_id' => (string) Str::ulid(),
@@ -163,6 +183,7 @@ final class CommandCardTest extends EngineTestCase
             'working_folder' => null,
             'driver' => StreamJsonDriver::class,
             'created_at' => now()->subMinutes(5),
+            'type' => $type,
             'started_at' => $status->is(ProcessStatus::Queued) ? null : now()->subMinute()->toDateTimeString(),
             'updated_at' => now(),
         ]);
