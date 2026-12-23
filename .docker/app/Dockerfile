@@ -86,6 +86,8 @@ COPY --parents package.json package-lock.json vite*.ts tsconfig*.json \
     resources/js resources/css resources/views domain/*/resources/js domain/Core/*/resources/js /frontend/
 COPY --from=vendor /app/vendor/laravel/framework/src/Illuminate/Pagination/resources/views \
     /frontend/vendor/laravel/framework/src/Illuminate/Pagination/resources/views/
+# The screens and colours of the packages the journal is extended with, where composer.json requires any.
+COPY --from=vendor --parents /app/./vendor/*/*/resources /app/./vendor/*/*/replaces /frontend/
 
 # The frontend build, in Node alone: the routes and types are committed, so the Wayfinder plugin does not call PHP.
 FROM node-modules AS frontend
