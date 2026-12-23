@@ -41,7 +41,7 @@ function badgeOf(given: Partial<ChildCardBadgeData> = {}): ChildCardBadgeData {
 }
 
 function draw(cards: ChildCardData[], badges: Record<string, ChildCardBadgeData>) {
-    return mount(ChildCards, { props: { cards, badges, contents: {}, pageHref: "/pages/1" }, attachTo: document.body });
+    return mount(ChildCards, { props: { cards, badges, pageHref: "/pages/1" }, attachTo: document.body });
 }
 
 beforeEach(() => {
