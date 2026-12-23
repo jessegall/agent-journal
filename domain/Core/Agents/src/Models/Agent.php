@@ -111,6 +111,7 @@ use Override;
  * @property-read Agent|null $parent
  * @property-read AgentPublication|null $publication
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> startedBy(Agent $parent)
  * @method static \App\Engine\Domains\ModelQuery<static> above(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> below(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
@@ -911,6 +912,18 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     protected function main(Builder $query): void
     {
         $query->whereNull('parent_id');
+    }
+
+    /**
+     * Limits the query to the agents the agent started itself.
+     *
+     * @param  Builder<self>  $query
+     * @param  Agent  $parent
+     */
+    #[Scope]
+    protected function startedBy(Builder $query, Agent $parent): void
+    {
+        $query->where('parent_id', $parent->id);
     }
 
     /**

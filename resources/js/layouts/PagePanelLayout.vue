@@ -32,6 +32,7 @@ const props = withDefaults(
 defineSlots<{
     default?: (props: { panel: PagePanelData }) => unknown;
     panel?: () => unknown;
+    panelActions?: () => unknown;
 }>();
 
 // ----------[ State ]----------
@@ -126,6 +127,7 @@ function shareOfFirstWidth(): number {
                     @close="close"
                     @try-again="tryAgain"
                 >
+                    <template #actions><slot name="panelActions" /></template>
                     <slot name="panel" />
                 </PanelContent>
             </BesidePanel>

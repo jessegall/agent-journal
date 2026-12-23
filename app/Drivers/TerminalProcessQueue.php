@@ -167,7 +167,8 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      */
     public function lastPrintedAt(string $processId): Option
     {
-        return Option::fromValue($this->cache->get($this->outputKey($processId).':at'));
+        // Redis gives a number back as text.
+        return Option::fromValue($this->cache->get($this->outputKey($processId).':at'))->map(intval(...));
     }
 
     /**
@@ -179,7 +180,8 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      */
     public function outputOf(string $processId): Option
     {
-        return Option::fromValue($this->cache->get($this->outputKey($processId)));
+        return Option::fromValue($this->cache->get($this->outputKey($processId)))
+            ->map(EscapeRemover::plainTextOf(...));
     }
 
     /**

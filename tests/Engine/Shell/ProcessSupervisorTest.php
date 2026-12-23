@@ -29,14 +29,17 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
+use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use RuntimeException;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\MovesCommandsToBackground;
@@ -189,6 +192,47 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
     }
 
+    public function test_what_is_left_of_a_command_the_driver_stopped_ends_too(): void
+    {
+        $runId = $this->containerRun();
+        [$moved, $segment] = $this->movedCommandWithSegments($runId, 1);
+
+        $this->signal($segment, ShellSegmentSignal::Started);
+        $this->stopTask($runId, 'b2');
+        $this->assertFalse($moved->refresh()->isStopRequested());
+
+        $this->stopTask($runId, 'b1');
+
+        $this->assertTrue($moved->refresh()->isStopRequested());
+        $this->assertContains($segment, $this->lastExec()->command);
+    }
+
+    public function test_what_is_left_of_a_command_that_stopped_already_ends_when_the_driver_reports_the_stop(): void
+    {
+        $runId = $this->containerRun();
+        [$moved, $segment] = $this->movedCommandWithSegments($runId, 1);
+
+        $this->signal($segment, ShellSegmentSignal::Started);
+        $this->signal($segment, ShellSegmentSignal::Stopped, 143);
+        $this->notifyMovedCommandEnded($runId, 143, 'killed');
+
+        $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
+        $this->assertContains($segment, $this->lastExec()->command);
+    }
+
+    public function test_a_command_that_ended_by_itself_keeps_what_it_left(): void
+    {
+        $runId = $this->containerRun();
+        [$moved, $segment] = $this->movedCommandWithSegments($runId, 1);
+
+        $this->signal($segment, ShellSegmentSignal::Started);
+        $execs = count($this->docker->execs);
+        $this->notifyMovedCommandEnded($runId, 0, 'completed');
+
+        $this->assertSame(ProcessStatus::Finished, $moved->refresh()->status);
+        $this->assertCount($execs, $this->docker->execs);
+    }
+
     public function test_the_agent_is_told_once_that_a_command_could_not_be_stopped_and_it_keeps_its_place(): void
     {
         [$moved, $segment] = $this->movedCommandWithSegments($this->containerRun(), 1);
@@ -296,6 +340,47 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertSame([$moved->id], $this->requestedInRound());
     }
 
+    public function test_a_command_of_a_native_subagent_is_followed_once_it_runs_for_five_minutes(): void
+    {
+        $runId = $this->containerRun();
+        $requestId = $this->requestShellOfSubagent($runId);
+        [$segment] = $this->recordSegmentsOf(DriverRun::query()->sole()->actor_id, $requestId, 1);
+
+        $this->signal($segment, ShellSegmentSignal::Started);
+        $this->travel(4)->minutes();
+        $this->superviseAll();
+        $this->assertSame(0, Process::query()->count());
+
+        $this->travel(1)->minutes();
+        $this->recordEvents();
+        $this->superviseAll();
+        $this->superviseAll();
+
+        $process = Process::query()->sole();
+
+        $this->assertSame(5, $process->minutesRunning());
+        $this->assertRaised(
+            ProcessReviewRequested::class,
+            static fn (ProcessReviewRequested $requested): bool => $requested->isOfSubagent,
+        );
+    }
+
+    public function test_a_command_of_a_native_subagent_that_ended_or_is_not_known_to_run_is_not_followed(): void
+    {
+        $runId = $this->containerRun();
+        $actorId = DriverRun::query()->sole()->actor_id;
+
+        $this->requestShellOfSubagent($runId, 'time make');
+        [$stopped] = $this->recordSegmentsOf($actorId, $this->requestShellOfSubagent($runId), 1);
+
+        $this->signal($stopped, ShellSegmentSignal::Started);
+        $this->signal($stopped, ShellSegmentSignal::Stopped);
+        $this->travel(5)->minutes();
+        $this->superviseAll();
+
+        $this->assertSame(0, Process::query()->count());
+    }
+
     public function test_the_time_a_process_waits_in_line_does_not_count(): void
     {
         $this->workingAgent();
@@ -346,6 +431,27 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertSame([$process->id], $this->requestedInRound());
     }
 
+    public function test_a_process_that_cannot_be_looked_at_leaves_the_others_watched(): void
+    {
+        Exceptions::fake();
+
+        $runId = $this->containerRun();
+        [$broken, $brokenSegment] = $this->movedCommandWithSegments($runId, 1);
+        [$sound, $soundSegment] = $this->movedCommandWithSegments($runId, 1);
+
+        $this->signal($brokenSegment, ShellSegmentSignal::Started);
+        $this->signal($soundSegment, ShellSegmentSignal::Started);
+        Process::saving(static function (Process $process) use ($broken): void {
+            throw_if($process->is($broken), RuntimeException::class);
+        });
+
+        $this->travel(6)->minutes();
+        $this->superviseAll();
+
+        Exceptions::assertReportedCount(1);
+        $this->assertTrue($sound->refresh()->asked_at->isDefined());
+    }
+
     /**
      * Runs the round of every minute.
      */
@@ -374,21 +480,29 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
     private function movedCommandWithSegments(string $runId, int $count): array
     {
         $moved = $this->moveCommandToBackground($runId);
+
+        return [$moved, ...$this->recordSegmentsOf($moved->actor_id, $moved->tool_call_id, $count)];
+    }
+
+    /**
+     * Records this many segments for the actor's shell call, none of them started, and gives their ids.
+     *
+     * @param  string  $actorId
+     * @param  string  $callId
+     * @param  int  $count
+     * @return list<string>
+     */
+    private function recordSegmentsOf(string $actorId, string $callId, int $count): array
+    {
         $ids = array_map(static fn (): string => (string) Str::ulid(), range(1, $count));
         $segments = array_map(
             static fn (string $id): WrappedSegmentData => WrappedSegmentData::from(['id' => $id, 'text' => 'npm test']),
             $ids,
         );
 
-        $this->dispatch(new RecordShellSegmentsCommand(
-            $moved->actor_id,
-            $moved->tool_call_id,
-            $moved->command,
-            $moved->command,
-            $segments,
-        ));
+        $this->dispatch(new RecordShellSegmentsCommand($actorId, $callId, 'npm test', 'npm test', $segments));
 
-        return [$moved, ...$ids];
+        return $ids;
     }
 
     /**
@@ -415,6 +529,25 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
             ['tool_use_id' => (string) Str::ulid(), 'tool_input' => $input],
             ToolType::Other,
             toolName: new Some("mcp__journal__{$tool}"),
+        );
+
+        $this->dispatch(new RecordHookCallCommand(
+            $runId,
+            $call->withHookId((string) Str::ulid()),
+            HookResponse::neutral(),
+        ));
+    }
+
+    /**
+     * Records the agent stopping the background work its driver gave the id.
+     */
+    private function stopTask(string $runId, string $taskId): void
+    {
+        $call = new HookCall(
+            'PostToolUse',
+            ['tool_use_id' => (string) Str::ulid(), 'tool_input' => ['task_id' => $taskId]],
+            ToolType::Other,
+            toolName: new Some('TaskStop'),
         );
 
         $this->dispatch(new RecordHookCallCommand(

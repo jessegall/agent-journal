@@ -6,10 +6,13 @@ namespace App\Engine\RequestLog\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Resources\RequestLogEntryResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -33,7 +36,6 @@ use Override;
  * @property ClearableOption<string> $response_body
  * @property ClearableOption<string> $actor_id
  *
- * @method static \App\Engine\Domains\ModelQuery<static> beyondNewest(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -43,9 +45,20 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('request_log_entries')]
-final class RequestLogEntry extends RootModel
+#[KeepsNewest(self::KEPT)]
+final class RequestLogEntry extends RootModel implements Prunable
 {
     use BelongsToOneActor;
+
+    /**
+     * The key of the setting that holds how many requests are kept.
+     */
+    public const string KEPT = 'engine.request_log_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 500;
 
     /**
      * The updated at.
@@ -99,17 +112,18 @@ final class RequestLogEntry extends RootModel
         return $entry;
     }
 
-    // ----------[ Mutations ]----------
+    // ----------[ Getters ]----------
 
     /**
-     * Deletes every entry but the newest ones, as many as the limit.
+     * Every entry.
+     *
+     * @return ModelQuery<self>
      */
-    public static function deleteBeyondNewest(int $limit): void
+    #[Override]
+    public function prunable(): ModelQuery
     {
-        self::query()->beyondNewest($limit)->delete();
+        return self::query()->newestFirst();
     }
-
-    // ----------[ Getters ]----------
 
     /**
      * {@inheritDoc}
@@ -121,18 +135,6 @@ final class RequestLogEntry extends RootModel
     }
 
     // ----------[ Scopes ]----------
-
-    /**
-     * The entries that are not among the newest ones, as many as the limit.
-     *
-     * @param  Builder<self>  $query
-     * @param  int  $limit
-     */
-    #[Scope]
-    protected function beyondNewest(Builder $query, int $limit): void
-    {
-        $query->whereNotIn('id', self::query()->newestFirst()->limit($limit)->select('id'));
-    }
 
     /**
      * The entries without what was sent and answered, for a list that shows neither.

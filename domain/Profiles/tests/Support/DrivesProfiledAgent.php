@@ -94,8 +94,12 @@ trait DrivesProfiledAgent
     /**
      * The actor runs the command, which ends with the code.
      */
-    private function runCommand(string $command, int $exitCode, Actor|null $actor = null): void
-    {
+    private function runCommand(
+        string $command,
+        int $exitCode,
+        Actor|null $actor = null,
+        bool $isOfSubagent = false,
+    ): void {
         $segment = WrappedSegmentData::from([
             'id' => (string) Str::ulid(),
             'text' => $command,
@@ -103,7 +107,8 @@ trait DrivesProfiledAgent
 
         $runner = $actor ?? $this->agent;
 
-        $this->app->make(ShellSegmentCache::class)->register($runner->actorId(), (string) Str::ulid(), [$segment]);
+        $this->app->make(ShellSegmentCache::class)
+            ->register($runner->actorId(), (string) Str::ulid(), [$segment], $isOfSubagent);
 
         $this->dispatch(
             new ListenEventCommand($this->agent->actorId(), new ShellSegmentStopped($segment->id, $exitCode)),

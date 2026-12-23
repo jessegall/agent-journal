@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell;
+
+use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\Option;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
+use App\Engine\Shell\Data\ProcessActivityData;
+use App\Engine\Shell\Models\Process;
+
+/**
+ * Reads what a running background process does now. Of a command its driver moved to the background only the driver has
+ * the output.
+ */
+final readonly class ProcessActivityReader
+{
+    /**
+     * The most characters shown of a line a process printed.
+     */
+    private const int LINE_CHARACTERS_LIMIT = 160;
+
+    public function __construct(
+        private DriverRegistry $drivers,
+        private ShellSegmentReader $segments,
+        private ProcessorTimeCache $times,
+    ) {}
+
+    /**
+     * How long the process runs, when it last printed and whether it uses the processor.
+     */
+    public function activityOf(Process $process): ProcessActivityData
+    {
+        $segments = $this->segments->segmentsOfCall($process->tool_call_id);
+
+        return ProcessActivityData::from([
+            'minutesRunning' => $process->minutesRunning(),
+            'isOutputKnown' => ! $process->isMovedByDriver(),
+            'processorUse' => $this->times->useOf($process->actor_id, $segments->ids()),
+            'minutesSilent' => $this->minutesSilentOf($process),
+        ]);
+    }
+
+    /**
+     * The start of the last line the process printed; none when it printed nothing the journal has.
+     *
+     * @param  Process  $process
+     * @return Option<string>
+     */
+    public function lastLineOf(Process $process): Option
+    {
+        return $this->drivers->processLauncherFor($process->processDriver())
+            ->outputOf($process->actor_id, $process->id)
+            ->map(static fn (string $output): array => preg_split('/\R/', trim($output)) ?: [])
+            ->map(static fn (array $lines): string => trim((string) array_last($lines)))
+            ->filter(filled(...))
+            ->map(mb_strimwidth(?, 0, self::LINE_CHARACTERS_LIMIT, '…'));
+    }
+
+    /**
+     * The whole minutes since the process last printed something; none when it printed nothing.
+     *
+     * @param  Process  $process
+     * @return Option<int>
+     */
+    private function minutesSilentOf(Process $process): Option
+    {
+        $now = now()->getTimestamp();
+
+        return $this->drivers->processLauncherFor($process->processDriver())
+            ->lastPrintedAt($process->actor_id, $process->id)
+            ->map(static fn (int $at): int => intdiv(max(0, $now - $at), 60));
+    }
+}

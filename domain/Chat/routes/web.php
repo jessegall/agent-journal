@@ -15,6 +15,7 @@ use Domain\Chat\Http\Controllers\MoveChatTabController;
 use Domain\Chat\Http\Controllers\OpenChatController;
 use Domain\Chat\Http\Controllers\OwnMessageController;
 use Domain\Chat\Http\Controllers\PinChatTabController;
+use Domain\Chat\Http\Controllers\PlaceChatCardController;
 use Domain\Chat\Http\Controllers\RemoveChatFavoriteController;
 use Domain\Chat\Http\Controllers\RenameChatController;
 use Domain\Chat\Http\Controllers\ShareChatUploadController;
@@ -28,6 +29,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/files/{upload}/content', ShowFileContentController::class)->name('files.content');
 Route::post('/chats', CreateChatController::class)->name('chats.store');
+Route::post('/chat-cards/{card}/place', PlaceChatCardController::class)->name('chats.cards.place');
 Route::middleware(GuardChat::class)->group(static function (): void {
     Route::post('/chats/{inbox}/open', OpenChatController::class)->name('chats.open');
     Route::post('/chats/{inbox}/move', MoveChatTabController::class)->name('chats.move');

@@ -208,6 +208,7 @@ ID?: string,
 readonly id: string | null,
 };
 export type CardObject = object;
+export type CardPlace = 'button' | 'window' | 'tabs';
 export type CheckoutFileOutput = {
 readonly status: CheckoutFileStatus,
 readonly body: string,
@@ -226,6 +227,8 @@ readonly href: string,
 readonly component: PageComponentData,
 readonly staysOnPhone: boolean,
 readonly opensWithPage: boolean,
+readonly place: CardPlace,
+readonly placeHref?: string,
 };
 export type ChildPageData = {
 readonly from: string,
@@ -1764,6 +1767,12 @@ readonly bytes: number,
 export type PublishedInstructionFile = {
 readonly texts: Record<string, string>,
 };
+export type QueuedAgentData = {
+readonly actorId: string,
+readonly nativeSubagentKey: string | null,
+readonly subject: string,
+readonly minutesWaiting: number,
+};
 export type ReaderChoiceData = {
 readonly label: string,
 readonly action: PageActionData,
@@ -2066,6 +2075,13 @@ readonly textId: string,
 readonly index: number,
 readonly words: string,
 readonly writtenAt: string | null,
+};
+export type RunningProcessData = {
+readonly processId: string,
+readonly actorId: string,
+readonly name: string,
+readonly activity: ProcessActivityData,
+readonly lastLine: string | null,
 };
 export type ScanSetupPage = {
 keyLine: string,
@@ -2441,6 +2457,7 @@ readonly text: string,
 readonly startedAt: number | null,
 readonly stoppedAt: number | null,
 readonly exitCode: number | null,
+readonly isOfSubagent: boolean,
 };
 export type SignActorPresenceData = {
 readonly at: string,

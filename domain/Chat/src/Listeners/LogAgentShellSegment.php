@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Events\ShellSegmentStarted;
+use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Domain\Chat\Data\ChatAgentActivityData;
 use Domain\Chat\Support\AgentActivityFeed;
 use Domain\Chat\Support\MarkPreviewFilter;
@@ -27,11 +28,15 @@ final readonly class LogAgentShellSegment
     ) {}
 
     /**
-     * Adds the started segment to the activities of the run that runs it; a segment whose run is not found is left out.
+     * Adds the started segment to the activities of the run that runs it; one of a native child, which shows its own
+     * work, and one whose run is not found are left out.
      */
     public function handle(ShellSegmentStarted $started): void
     {
-        foreach ($this->segments->segment($started->segmentId) as $segment) {
+        $segments = $this->segments->segment($started->segmentId)
+            ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfSubagent);
+
+        foreach ($segments as $segment) {
             foreach ($this->runs->originOfCall($segment->callId) as $origin) {
                 $line = $this->previews->runningLine($segment->text);
 

@@ -6,13 +6,22 @@
 END_TRIES=5
 END_PAUSE=0.3
 
-# Ends the running part of a shell line with everything it started, and with the shell that runs its line. It gives 0
-# only once nothing of the part runs; 1 when something still does, or when what runs is no line of the journal.
+# The programs that stay when a part ends: agents, the scripts that run them, and programs that keep terminals open.
+STAYING='(^|[ /])(claude|codex|tmux|screen|zellij|journal|launcher\.sh|wait-for-work\.sh|run-provider\.sh)(:| |$)'
+STAYING="$STAYING|(^|[ /])(run-subagents\.sh|run-process\.sh|journal-provider[a-z-]*(\.sh)?)( |\$)"
+STAYING="$STAYING|/claude/versions/|/claude-code/"
+
+# Ends a part of a shell line with everything it started, and with the shell that runs its line. It gives 0 only once
+# nothing of the part runs; 1 when something still does, or when what runs is no line of the journal.
 #   end_part <part id>
 end_part() {
+    is_part_id "$1" && end_running "$1" && end_leftovers "$1"
+}
+
+# Ends the part while its executor runs.
+end_running() {
     local part processes executors tries is_ended
     part=$1
-    is_part_id "$part" || return 1
     tries=0
     is_ended=no
     while [ "$tries" -lt "$END_TRIES" ]; do
@@ -55,6 +64,60 @@ end_lines() {
     done
     # shellcheck disable=SC2086
     end_programs $all
+}
+
+# Ends what a part left running after it ended itself, such as a browser in a session of its own, found by the mark the
+# executor gave it. It ends nothing at all when one of them has to stay, or runs in a terminal of its own.
+end_leftovers() {
+    local processes marked pid
+    processes=$(list_processes)
+    [ -n "$(parent_of "$processes" "$$")" ] || return 1
+    marked=$(marked_with "$processes" "$1")
+    for pid in $marked; do
+        is_leftover "$processes" "$pid" || return 0
+    done
+    # shellcheck disable=SC2086
+    [ -z "$marked" ] || end_programs $marked
+}
+
+# The processes whose own mark is the part. One with the mark of a newer part belongs to that one, and one that only
+# mentions a mark in its command line is none. The rest of an environment never leaves the pipe that reads it.
+marked_with() {
+    local pid
+    if [ -d /proc/self ]; then
+        for pid in $(printf '%s\n' "$1" | cut -d ' ' -f 1); do
+            { tr '\000\n' '\n ' < "/proc/$pid/environ"; } 2> /dev/null |
+                LC_ALL=C grep -Fqx "JOURNAL_SEGMENT=$2" && printf '%s\n' "$pid"
+        done
+    else
+        for pid in $(ps -xwwE -o pid=,command= -U "$(id -u)" | LC_ALL=C grep -E " JOURNAL_SEGMENT=$2( |\$)" |
+            LC_ALL=C grep -Ev 'JOURNAL_SEGMENT=.*JOURNAL_SEGMENT=' | sed 's/^ *\([0-9][0-9]*\) .*/\1/'); do
+            printf '%s\n' "$1" | LC_ALL=C grep -E "^$pid " | LC_ALL=C grep -Fv JOURNAL_SEGMENT= | cut -d ' ' -f 1
+        done
+    fi
+    return 0
+}
+
+# Whether the marked process may end: neither it nor anything above it stays, it is not above this script, and it runs
+# in no terminal of its own.
+is_leftover() {
+    local above terminal
+    case " $(ancestors_of "$1" "$$" | tr '\n' ' ')" in *" $2 "*) return 1 ;; esac
+    for above in $(ancestors_of "$1" "$2"); do
+        printf '%s\n' "$1" | sed -n "s/^$above [0-9]* //p" | cut -d ' ' -f 1-3 |
+            LC_ALL=C grep -Eiq "$STAYING" && return 1
+    done
+    terminal=$(terminal_of "$2")
+    [ -z "$terminal" ] || [ "$terminal" = "$(terminal_of "$$")" ]
+}
+
+# The terminal the process runs in; nothing for one without.
+terminal_of() {
+    if [ -d /proc/self ]; then
+        sed 's/.*) //' "/proc/$1/stat" 2> /dev/null | cut -d ' ' -f 5 | grep -vx 0
+    else
+        ps -o tty= -p "$1" | tr -d ' ' | grep -v '^?'
+    fi
 }
 
 # Every process of this user, one on a line: its id, the id of its parent and its command line.

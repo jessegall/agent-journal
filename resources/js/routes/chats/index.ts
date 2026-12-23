@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../wayfinder'
+import cards from './cards'
 import uploads from './uploads'
 import messages from './messages'
 import agent from './agent'
@@ -1348,6 +1349,7 @@ integrations.head = (args: { inbox: string | number } | [inbox: string | number 
 
 const chats = {
     store: Object.assign(store, store),
+    cards: Object.assign(cards, cards),
     open: Object.assign(open, open),
     move: Object.assign(move, move),
     close: Object.assign(close, close),

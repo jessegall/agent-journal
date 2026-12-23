@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Listeners;
 
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\ShellCall;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\HookCalled;
+use App\Engine\Shell\Commands\CreateSubagentProcess\CreateSubagentProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessReader;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Dto\BackgroundEnd;
 use App\Engine\Shell\Models\Process;
@@ -28,6 +32,7 @@ final readonly class RecordShellCall
         private ProcessReader $processes,
         private DriverRunStore $runs,
         private UnreportedShellCallFinisher $unreported,
+        private ShellSegmentReader $segments,
     ) {}
 
     /**
@@ -47,6 +52,10 @@ final readonly class RecordShellCall
             $this->finishBackground($call->runId, $end);
         }
 
+        foreach ($call->stoppedBackgroundId as $backgroundId) {
+            $this->stopAll(Process::query()->movedToBackgroundAs($call->runId, $backgroundId));
+        }
+
         foreach ($call->shell as $shell) {
             if ($call->isToolFinish()) {
                 $this->finish($call, $shell);
@@ -56,11 +65,18 @@ final readonly class RecordShellCall
 
     /**
      * Finishes the process of the one request the finish answers; no exit code is taken from the output. A command its
-     * driver moved to the background goes on as background work instead, named by its command.
+     * driver moved to the background goes on as background work instead, named by its command; that of a native child
+     * gets its process only then.
      */
     private function finish(HookCalled $call, ShellCall $shell): void
     {
         foreach ($this->runs->requestFor($call) as $requestId) {
+            if ($call->isSubagentTool && $call->isMovedToBackground) {
+                $this->commands->dispatch(new CreateSubagentProcessCommand($call->runId, $requestId));
+
+                return;
+            }
+
             foreach ($this->processes->findByToolCall($call->runId, $requestId) as $process) {
                 $this->commands->dispatch($call->isMovedToBackground
                     ? new MoveProcessToBackgroundCommand($process->id)
@@ -70,14 +86,35 @@ final readonly class RecordShellCall
     }
 
     /**
-     * Finishes the command the driver moved to the background once it reports its end, with the code it ended with.
+     * Finishes the command the driver moved to the background once it reports its end, with the code it ended with. One
+     * the driver stopped is stopped here too, as programs it started may still run.
      */
     private function finishBackground(string $runId, BackgroundEnd $end): void
     {
-        foreach (Process::query()->movedToBackgroundBy($runId, $end->driverCallId)->pluck('id') as $processId) {
+        $moved = Process::query()->movedToBackgroundBy($runId, $end->driverCallId);
+
+        if ($end->isStopped) {
+            $this->stopAll($moved->clone());
+        }
+
+        foreach ($moved->whereNull('stop_requested_at')->pluck('id') as $processId) {
             $data = FinishProcessData::new(exitCode: $end->exitCode->getOrElse(new Optional()), output: $end->summary);
 
             $this->commands->dispatch(new FinishProcessCommand((string) $processId, $data));
+        }
+    }
+
+    /**
+     * Stops the commands of which a segment is known, so what their driver left of them ends.
+     *
+     * @param  ModelQuery<Process>  $processes
+     */
+    private function stopAll(ModelQuery $processes): void
+    {
+        foreach ($processes->get() as $process) {
+            if ($this->segments->segmentsOfCall($process->tool_call_id)->ids() !== []) {
+                $this->commands->dispatch(new StopProcessCommand($process->id));
+            }
         }
     }
 }

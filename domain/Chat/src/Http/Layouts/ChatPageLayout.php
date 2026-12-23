@@ -35,6 +35,7 @@ use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Resolvers\ChatPinsDataResolver;
 use Domain\Chat\Http\Resolvers\ChatSwitcherResolver;
 use Domain\Chat\Support\ChatAgentReader;
+use Domain\Chat\Support\ChatCardPlaces;
 use Domain\Chat\Support\ChatTabReader;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\InboxSubject;
@@ -272,7 +273,9 @@ abstract class ChatPageLayout extends PageObject implements Screen
     {
         $parameters = ['inbox' => $this->chatRequest->recordId()];
 
-        return $this->childCards->cardsOf(ChatCard::class, $parameters, $this->chatRequest->cardKey());
+        $cards = $this->childCards->cardsOf(ChatCard::class, $parameters, $this->chatRequest->cardKey());
+
+        return ChatCardPlaces::placeAll($cards, $this->current->actor());
     }
 
     /**
@@ -296,11 +299,14 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The panel beside the conversation, with the child pages of the chat as its tabs, the open one named.
+     * The panel beside the conversation, with the child pages of the chat and the cards the viewer moved there as its tabs,
+     * the open one named.
      */
     private function panelOf(string $inboxId): PagePanelData
     {
-        return $this->childScreens->panelOf(
+        $cards = array_filter($this->cardsOfChat(), static fn (ChildCardData $card): bool => $card->isTab());
+
+        $panel = $this->childScreens->panelOf(
             ChatPanelPageLayout::class,
             'chat',
             __('chat.panel_of.label'),
@@ -308,6 +314,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
             'chats.show',
             $this->openPanelPage(),
         );
+
+        return $panel->withCards(array_values($cards));
     }
 
     /**

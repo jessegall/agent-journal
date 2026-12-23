@@ -43,6 +43,16 @@ enum ChatMarkType: string
     }
 
     /**
+     * The types that show a step an agent took, of which only the newest are kept.
+     *
+     * @return list<self>
+     */
+    public static function steps(): array
+    {
+        return [self::Activity, self::Using];
+    }
+
+    /**
      * The types whose line shows records outside the mark, such as a card or the messages of a box, which change while
      * the mark stays as it is.
      *

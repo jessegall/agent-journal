@@ -6,12 +6,16 @@ namespace App\Engine\Shell\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -83,6 +87,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
@@ -92,8 +97,22 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('processes')]
-final class Process extends RootModel
+#[KeepsNewest(self::KEPT)]
+final class Process extends RootModel implements Prunable
 {
+    use BelongsToOneActor;
+    use ProcessRelationApi;
+
+    /**
+     * The key of the setting that holds how many commands of agents are kept.
+     */
+    public const string KEPT = 'engine.processes_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 1000;
+
     /**
      * The most characters a process name holds, as its column does.
      */
@@ -103,9 +122,6 @@ final class Process extends RootModel
      * The seconds a command has to end after its end was requested, before the stop counts as failed.
      */
     private const int STOP_SECONDS = 120;
-
-    use BelongsToOneActor;
-    use ProcessRelationApi;
 
     /**
      * The values a new row starts with.
@@ -164,6 +180,26 @@ final class Process extends RootModel
         $process->started_at = now();
 
         $process->saveIn($actor, $run);
+
+        return $process;
+    }
+
+    /**
+     * Creates the background process of a shell command a native child runs since its request.
+     */
+    public static function createOfSubagent(Actor $actor, DriverRun $run, DriverRunHookCall $request): self
+    {
+        $process = new self();
+
+        $process->tool_call_id = $request->id;
+        $process->command = $request->shellCommand()->get();
+        $process->name = self::nameOf($process->command);
+        $process->native_subagent_key = $request->native_subagent_key;
+        $process->started_at = $request->created_at;
+
+        $process->saveIn($actor, $run);
+
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfSubagent()));
 
         return $process;
     }
@@ -249,7 +285,7 @@ final class Process extends RootModel
             return;
         }
 
-        $this->name = mb_strimwidth($this->command, 0, self::NAME_CHARACTERS_LIMIT, '…');
+        $this->name = self::nameOf($this->command);
 
         $this->save();
 
@@ -306,6 +342,7 @@ final class Process extends RootModel
             $this->shownName(),
             $activity,
             $stopsAfterMinutes,
+            $this->isOfSubagent(),
         ));
     }
 
@@ -488,11 +525,46 @@ final class Process extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Every command that ended, the one that ended last first; one that runs or waits in the queue is kept.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::query()->ended()->endedLastFirst();
+    }
+
+    /**
      * The whole minutes the process runs, without the time it waited in line.
      */
     public function minutesRunning(): int
     {
         return $this->minutesRunningAt(now());
+    }
+
+    /**
+     * The whole minutes since the process was put in line.
+     */
+    public function minutesQueued(): int
+    {
+        return (int) $this->created_at?->diffInMinutes(now());
+    }
+
+    /**
+     * What makes the agent that waits for the process one agent: its actor, with the native child that started it.
+     */
+    public function waitingAgentKey(): string
+    {
+        return "{$this->actor_id}:{$this->native_subagent_key->getOrElse('')}";
+    }
+
+    /**
+     * The words the process is shown by: its name, or its command while it has none.
+     */
+    public function shownName(): string
+    {
+        return $this->name->getOrElse($this->command);
     }
 
     /**
@@ -561,6 +633,14 @@ final class Process extends RootModel
     // ----------[ Internals ]----------
 
     /**
+     * The name of a process that got none: the start of its command.
+     */
+    private static function nameOf(string $command): string
+    {
+        return mb_strimwidth($command, 0, self::NAME_CHARACTERS_LIMIT, '…');
+    }
+
+    /**
      * Whether the time is known and not after the limit.
      *
      * @param  Carbon  $limit
@@ -608,14 +688,6 @@ final class Process extends RootModel
     }
 
     /**
-     * The words the process is shown by: its name, or its command while it has none.
-     */
-    private function shownName(): string
-    {
-        return $this->name->getOrElse($this->command);
-    }
-
-    /**
      * Ends the process in the status.
      */
     private function endAs(ProcessStatus $status, bool $isEndUnknown = false): void
@@ -659,6 +731,28 @@ final class Process extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the processes to those that ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ended(Builder $query): void
+    {
+        $query->whereNotIn('status', ProcessStatus::pending());
+    }
+
+    /**
+     * Orders the processes by when they last changed, which for an ended one is its end, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function endedLastFirst(Builder $query): void
+    {
+        $query->orderByDesc('updated_at')->orderByDesc('id');
+    }
 
     /**
      * The id of the run the process ran in.
@@ -765,6 +859,31 @@ final class Process extends RootModel
     }
 
     /**
+     * Limits the processes to the run's command still running in the background that its driver gave the id as it moved
+     * it there.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     * @param  string  $backgroundId
+     */
+    #[Scope]
+    protected function movedToBackgroundAs(Builder $query, string $runId, string $backgroundId): void
+    {
+        $calls = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId));
+
+        $moves = $calls->clone()
+            ->toolFinishesNewestFirst()
+            ->forToolTypes([ToolType::Shell])
+            ->mentioning($backgroundId)
+            ->reorder()
+            ->select('driver_call_id');
+
+        $requests = $calls->whereIn('driver_call_id', $moves)->select('id');
+
+        $query->runningInBackground()->where('run_id', $runId)->whereIn('tool_call_id', $requests);
+    }
+
+    /**
      * Limits the processes to the run's shell calls that still run in the foreground.
      *
      * @param  Builder<self>  $query
@@ -815,6 +934,17 @@ final class Process extends RootModel
     protected function queuedInBackground(Builder $query): void
     {
         $query->where('status', ProcessStatus::Queued);
+    }
+
+    /**
+     * Gives the processes that wait for a running slot in the order of the line, each with its run.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inLineWithRuns(Builder $query): void
+    {
+        $query->queuedInBackground()->with('run')->oldest('queue_order');
     }
 
     /**

@@ -65,6 +65,25 @@ final class MessageTextWriterTest extends EngineTestCase
         $this->assertStringNotContainsString($line, $writer->textsOf($shared->id, [$question->id], $other)->text);
     }
 
+    public function test_a_message_of_the_journal_never_reads_as_one_of_the_agents_user(): void
+    {
+        $user = $this->actor();
+        $reader = $this->newActor();
+        $inboxes = $this->domain(InboxesApi::class);
+        $inbox = $inboxes->create(label: 'Talk', members: [$user, $reader]);
+        $ofUser = $inboxes->send($inbox->id, 'Go on.');
+        $ofJournal = $this->current()->actingAsJournal(static fn () => $inboxes->send($inbox->id, 'A release is out.'));
+        $writer = $this->app->make(MessageTextWriter::class);
+        $userLabel = __('agents.messages.text.user', ['name' => 'Journal']);
+        $journalLabel = __('agents.messages.text.journal', ['name' => 'Journal']);
+
+        $text = $writer->textsOf($inbox->id, [$ofUser->id, $ofJournal->id], $reader)->text;
+
+        $this->assertStringContainsString(__('agents.messages.text.user', ['name' => $user->name()]), $text);
+        $this->assertStringContainsString("message={$ofJournal->id}, from={$journalLabel}]", $text);
+        $this->assertStringNotContainsString($userLabel, $text);
+    }
+
     public function test_messages_come_with_the_message_they_reply_to_and_their_files_read_at_once(): void
     {
         Storage::fake('uploads');

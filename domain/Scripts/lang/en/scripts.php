@@ -311,6 +311,12 @@ return [
     'script_editor_profile.brief' => "You help the user write one script of the journal. The line above each message names it.\n\nRead it first with scripts_read, and the language with script_language_read. Change it with scripts_update, which saves a new version the user can look at\nand turn back, and put right every problem that comes back. Then test it with script_test_runs_create on made-up\ncases: one for each thing it must do, and one where it must do nothing. Say in a few words what you changed and\nwhat the test showed. To the user, call your text the script, never a version or a revision.",
     'script_editor_profile.values.name' => 'Script editor',
 
+    // ----------[ Settings ]----------
+
+    'settings.test_runs_kept.label' => 'Test runs kept',
+    'settings.test_runs_kept.description' => 'The newest test runs of all scripts together. Older ones are deleted, but never the last one of a script.',
+    'settings.test_runs_kept.unit' => 'runs',
+
     // ----------[ Store Panel ]----------
 
     'store_panel.clear_label' => 'Clear store',

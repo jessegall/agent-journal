@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Domain\Autofill\AutofillDomain;
+use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Delegation\DelegationDomain;
@@ -86,6 +87,7 @@ return [
         IntegrationsDomain::class,
         CommentsDomain::class,
         RemindersDomain::class,
+        AutomationDomain::class,
         SkillsDomain::class,
         InstructionsDomain::class,
         ProfilesDomain::class,
@@ -233,10 +235,6 @@ return [
     */
 
     'publishing' => ['root' => env('JOURNAL_PUBLISHING_ROOT', '/srv/journal/session-skills')],
-
-    'request_log' => ['entries_limit' => 500],
-
-    'system_log' => ['entries_limit' => 1000],
 
     'secrets' => [
 

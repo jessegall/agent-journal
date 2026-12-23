@@ -3,11 +3,13 @@ import { mount, type VueWrapper } from "@vue/test-utils";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ImagePageData, ImageToolkitData } from "@generated/types/toolkits";
 import { menuHosted } from "@shared/testing/pageActionHost";
+import { shell } from "@shared/testing/shellTesting";
 import ImageEditor from "./ImageEditor.vue";
 
 const post = vi.fn<(href: string, values: Record<string, unknown>) => void>();
 
 vi.mock("@inertiajs/vue3", () => ({
+    usePage: () => ({ props: { shell } }),
     router: {
         post: (href: string, values: Record<string, unknown>) => post(href, values),
     },

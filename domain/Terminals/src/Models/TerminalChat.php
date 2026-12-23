@@ -506,6 +506,19 @@ final class TerminalChat extends RootModel
     }
 
     /**
+     * Limits the chats to the one of the inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     * @return void
+     */
+    #[Scope]
+    protected function inInbox(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
+    }
+
+    /**
      * Limits the chats to the one whose driver reports to the run.
      *
      * @param  Builder<self>  $query

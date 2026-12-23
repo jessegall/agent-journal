@@ -82,7 +82,7 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
         $this->assertSame(137, $this->launcher()->unreportedEndOf($this->newActor()->actorId(), self::PROCESS)->get());
     }
 
-    public function test_the_output_is_what_the_process_printed_so_far(): void
+    public function test_the_output_is_what_the_process_printed_so_far_without_the_codes_of_its_colours(): void
     {
         $this->workingAgent();
 
@@ -90,7 +90,7 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
 
         $before = $this->launcher()->outputOf($process->actorId, $process->id);
 
-        $this->writeOutput($process, self::PRINTED);
+        $this->writeOutput($process, "\e[37;41mone\e[0m\ntwo\n");
 
         $this->assertTrue($before->isEmpty());
         $this->assertSame(self::PRINTED, $this->launcher()->outputOf($process->actorId, $process->id)->get());

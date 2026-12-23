@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatEntryListData;
@@ -14,19 +15,27 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Models\Question;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Override;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
 
 #[Tests(ChatEntriesDataResolver::class)]
@@ -39,11 +48,22 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      */
     private const int MESSAGE_COUNT = 2 * ChatEntryPager::PAGE_SIZE + 5;
 
+    /**
+     * Leaves out the search for the records each message names, which runs in the queue and shows on no page here.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([MentionLinker::class]);
+    }
+
     public function test_a_chat_that_is_read_opens_at_its_newest_entries_and_goes_back_page_by_page(): void
     {
         $chatId = $this->chatWith($this->actor());
 
-        $this->writeMessages($chatId, self::MESSAGE_COUNT);
+        $this->writeHistory($chatId, self::MESSAGE_COUNT);
 
         $newest = $this->entriesOf($chatId);
         $older = $this->entriesOf($chatId, ChatEntryCursor::olderThan($newest['items'][0]['position']));
@@ -63,7 +83,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     {
         $inboxId = $this->chatWith($this->actor());
 
-        $this->writeMessages($inboxId, self::MESSAGE_COUNT);
+        $this->writeHistory($inboxId, self::MESSAGE_COUNT);
 
         $newest = $this->entriesOf($inboxId);
         $cursor = ChatEntryCursor::fromText(ChatEntryCursor::olderThan($newest['items'][0]['position']));
@@ -99,7 +119,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $chatId = $this->chatWith($this->actor());
 
-        $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
+        $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE);
         $this->markChat($chatId);
         $this->writeMessages($chatId, 5);
 
@@ -116,7 +136,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $viewer = $this->actor();
         $chatId = $this->chatWith($viewer, $writer);
 
-        $this->asActor($writer, fn () => $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
+        $this->asActor($writer, fn () => $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE + 10, 'New'));
 
         $first = $this->entriesOf($chatId);
         $lastUnread = self::messageTexts(ChatEntryPager::PAGE_SIZE + 10, 'New');
@@ -140,7 +160,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
 
         $old = $this->entriesOf($chatId)['items'][2];
 
-        $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE * 2);
+        $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE * 2);
 
         $around = $this->entriesOf($chatId, message: $old['id']);
 
@@ -178,7 +198,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $chatId = $this->chatWith($this->actor());
         $first = $this->writeMessages($chatId, 1);
 
-        $this->writeMessages($chatId, ChatEntryPager::PAGE_SIZE);
+        $this->writeHistory($chatId, ChatEntryPager::PAGE_SIZE);
 
         $this->domain(InboxesApi::class)->send($chatId, 'Answer', $first->id);
 
@@ -194,7 +214,7 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $long = $this->chatWith($actor);
 
         $this->writeMessages($short, 3);
-        $this->writeMessages($long, self::MESSAGE_COUNT);
+        $this->writeHistory($long, self::MESSAGE_COUNT);
 
         $this->entriesOf($short);
 
@@ -226,6 +246,39 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->assertSame([], $this->entriesOf($inboxId)['items']);
     }
 
+    public function test_a_message_of_the_journal_shows_the_journal_and_opens_what_made_it(): void
+    {
+        $chatId = $this->chatWith($this->actor());
+        $question = $this->dispatch(
+            new CreateQuestionCommand(CreateQuestionData::new('Which database?', 'It matters later.')),
+        );
+
+        $this->current()->actingAsJournal(function () use ($chatId, $question): void {
+            $message = $this->writeMessages($chatId, 1);
+            $source = RecordReference::to(Message::class, $message->id)->toText();
+            $subject = RecordReference::to(Question::class, $question->id)->toText();
+
+            $this->dispatch(new CreateLinkCommand($source, $subject));
+        });
+
+        $entry = $this->entriesOf($chatId)['items'][0];
+
+        $this->assertSame(__('chat.author.journal_name'), $entry['author']['name']);
+        $this->assertFalse($entry['author']['isPerson']);
+        $this->assertSame(['Which database?'], array_column($entry['records'], 'title'));
+    }
+
+    public function test_a_message_of_an_agent_that_is_gone_keeps_the_name_of_its_writer(): void
+    {
+        $agent = $this->agentActor();
+        $chatId = $this->chatWith($this->actor(), $agent);
+
+        $this->asActor($agent, fn () => $this->writeMessages($chatId, 1));
+        $this->dispatch(new DeleteAgentCommand($agent->id, new DeleteAgentData()));
+
+        $this->assertSame($agent->name(), $this->entriesOf($chatId)['items'][0]['author']['name']);
+    }
+
     /**
      * A chat of the actors, by its id.
      */
@@ -249,7 +302,33 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
     }
 
     /**
-     * The texts writeMessages writes.
+     * Puts messages of the acting actor in the chat with a number behind the word, all at once and without telling
+     * anyone.
+     */
+    #[WritesRecords('a history of more than a page, which is only read and takes seconds to send message by message')]
+    private function writeHistory(string $chatId, int $count, string $word = 'Message'): void
+    {
+        $writerId = $this->current()->actor()->actorId();
+        $last = (int) DB::table('messages')->where('inbox_id', $chatId)->max('number');
+        $records = [];
+
+        foreach (self::messageTexts($count, $word) as $index => $text) {
+            $records[] = [
+                'id' => strtolower((string) Str::ulid()),
+                'inbox_id' => $chatId,
+                'actor_id' => $writerId,
+                'number' => $last + $index + 1,
+                'body' => $text,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ];
+        }
+
+        DB::table('messages')->insert($records);
+    }
+
+    /**
+     * The texts writeMessages and writeHistory write.
      *
      * @param  int  $count
      * @param  string  $word

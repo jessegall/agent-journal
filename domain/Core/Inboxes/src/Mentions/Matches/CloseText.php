@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Mentions\Matches;
 
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Domains\RootModel;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Contracts\MentionMatch;
 use Domain\Core\Inboxes\Mentions\Mention;
+use Domain\Core\Inboxes\Mentions\MentionCandidate;
 use Domain\Core\Inboxes\Mentions\MentionText;
 use Domain\Core\Inboxes\Mentions\PlainName;
 use Domain\Core\Inboxes\Mentions\WordGroup;
@@ -39,17 +42,36 @@ final readonly class CloseText implements MentionMatch
      * {@inheritDoc}
      */
     #[Override]
-    public function find(ModelQuery $records, MentionText $text, array $words): array
+    public function column(): string
+    {
+        return $this->column;
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function candidatesIn(ModelQuery $records, MentionText $text, array $words): Option
+    {
+        if (! $text->canHoldName($words)) {
+            return None::create();
+        }
+
+        return new Some($records->resemblingWordsOf($this->column, $text->plain(), self::NAME_LIMIT));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function mentionsOf(MentionCandidate $candidate, MentionText $text, array $words): array
     {
         $mentions = [];
+        $name = new PlainName($candidate->value);
 
-        foreach ($records->resemblingWordsOf($this->column, $text->plain(), self::NAME_LIMIT)->get() as $record) {
-            $name = new PlainName((string) $record->getAttribute($this->column));
-
-            foreach ($name->groupLengths() as $length) {
-                foreach ($text->groupsOf($length) as $group) {
-                    array_push($mentions, ...$this->mentionIn($group, $name, $record, $words));
-                }
+        foreach ($name->groupLengths() as $length) {
+            foreach ($text->groupsOf($length) as $group) {
+                array_push($mentions, ...$this->mentionIn($group, $name, $candidate->record, $words));
             }
         }
 
@@ -61,11 +83,11 @@ final readonly class CloseText implements MentionMatch
      *
      * @param  WordGroup  $group
      * @param  PlainName  $name
-     * @param  RootModel  $record
+     * @param  RecordReference  $record
      * @param  list<string>  $words
      * @return list<Mention>
      */
-    private function mentionIn(WordGroup $group, PlainName $name, RootModel $record, array $words): array
+    private function mentionIn(WordGroup $group, PlainName $name, RecordReference $record, array $words): array
     {
         $isNamedByType = $group->isBeside($words);
         $isPointedOut = $isNamedByType || $group->isQuoted();
@@ -76,7 +98,7 @@ final readonly class CloseText implements MentionMatch
             return [];
         }
 
-        return [Mention::named(RecordReference::of($record), $group, $percent, $name->length(), $isNamedByType)];
+        return [Mention::named($record, $group, $percent, $name->length(), $isNamedByType)];
     }
 
     /**

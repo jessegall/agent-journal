@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Tests\Commands;
+
+use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Data\ActionData;
+use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\TimeTriggerData;
+use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Events\AutomationCreated;
+use Domain\Automation\Exceptions\AutomationRefused;
+use Domain\Automation\Tests\Support\MakesAutomations;
+use Illuminate\Validation\ValidationException;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+
+#[CommandTest(CreateAutomationCommand::class)]
+final class CreateAutomationTest extends EngineTestCase
+{
+    use MakesAutomations;
+
+    public function test_a_new_automation_is_on_and_waits_for_its_time_on_the_clock_of_its_zone(): void
+    {
+        $actor = $this->actor();
+
+        $this->recordEvents();
+
+        $first = $this->automationAt('2027-02-01T10:30');
+        $second = $this->automationAt('2027-07-01T10:30');
+
+        $this->assertSame($actor->actorId(), $first->actorId);
+        $this->assertSame('Release watch', $first->title);
+        $this->assertSame($this->deskOf($actor), $first->place);
+        $this->assertSame(AutomationStatus::On, $first->status);
+        $this->assertSame(1, $first->version);
+        $this->assertSame('desks.note', $first->action->key);
+        $this->assertSame(['text' => 'What is missing?'], $first->action->input);
+        $this->assertSame($first->number + 1, $second->number);
+
+        $winter = self::moment($first->nextAt->get());
+        $summer = self::moment($second->nextAt->get());
+
+        $this->assertTrue($winter->equalTo('2027-02-01T09:30:00Z'));
+        $this->assertTrue($summer->equalTo('2027-07-01T08:30:00Z'));
+
+        $this->assertRaised(
+            AutomationCreated::class,
+            static fn (AutomationCreated $event): bool => $event->automationId === $first->id
+                && $event->place === $first->place,
+        );
+    }
+
+    #[DataProvider('refusedTimes')]
+    public function test_a_time_that_never_comes_is_refused(string $localTime, string $refusal): void
+    {
+        $this->actor();
+
+        try {
+            $this->automationAt($localTime);
+
+            $this->fail('The time was taken.');
+        } catch (AutomationRefused $refused) {
+            $this->assertSame($refusal, $refused->refusal);
+        }
+
+        $this->assertDatabaseCount('automations', 0);
+    }
+
+    /**
+     * The times no clock shows any more.
+     *
+     * @return array<string, array{string, string}>
+     */
+    public static function refusedTimes(): array
+    {
+        return [
+            'over' => ['2027-02-01T08:59', 'automation.time_passed'],
+            'skipped as summer time starts' => ['2027-03-28T02:30', 'automation.time_skipped'],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $changed
+     */
+    #[DataProvider('incompleteValues')]
+    public function test_values_that_make_no_automation_are_refused(array $changed): void
+    {
+        $values = [
+            'title' => 'Release watch',
+            'place' => $this->deskOf($this->actor()),
+            'trigger' => self::timeIn('2027-02-01T10:30'),
+            'action' => self::action(),
+            ...$changed,
+        ];
+
+        $this->assertThrows(
+            static fn () => CreateAutomationData::new(...$values),
+            ValidationException::class,
+        );
+    }
+
+    /**
+     * One wrong value each.
+     *
+     * @return array<string, array{array<string, mixed>}>
+     */
+    public static function incompleteValues(): array
+    {
+        return [
+            'no name' => [['title' => '  ']],
+            'no record to stand in' => [['place' => 'nowhere']],
+            'no time' => [['trigger' => new TimeTriggerData('tomorrow', 'Europe/Amsterdam')]],
+            'no time zone' => [['trigger' => new TimeTriggerData('2027-02-01T10:30', 'Mars')]],
+            'no action' => [['action' => new ActionData('')]],
+        ];
+    }
+}

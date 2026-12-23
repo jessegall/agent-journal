@@ -1,0 +1,110 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Tests\Jobs;
+
+use App\Engine\Actors\CurrentActor;
+use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Jobs\PerformAutomationRun;
+use Domain\Automation\Jobs\StartDueAutomations;
+use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Tests\Support\MakesAutomations;
+use Domain\Automation\Tests\Support\PicksOccurrences;
+use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Support\EngineTestCase;
+
+#[CoversClass(StartDueAutomations::class)]
+final class StartDueAutomationsTest extends EngineTestCase
+{
+    use MakesAutomations;
+    use PicksOccurrences;
+
+    public function test_an_automation_runs_once_as_its_time_comes(): void
+    {
+        $maker = $this->actor();
+        $automation = $this->automationAt('2027-02-01T10:30');
+
+        $this->travelTo('2027-02-01T10:29:59+01:00');
+        $this->tick();
+        $this->assertDatabaseCount('automation_runs', 0);
+
+        $this->travelTo('2027-02-01T10:30:00+01:00');
+        $this->tick();
+        $this->tick();
+
+        $run = AutomationRun::query()->sole();
+
+        $this->assertSame(RunStatus::Succeeded, $run->status);
+        $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
+        $this->assertDatabaseCount('notifications', 1);
+        $this->assertDatabaseHas('notifications', [
+            'actor_id' => $maker->actorId(),
+            'text' => 'What is missing?',
+        ]);
+    }
+
+    public function test_a_time_that_came_while_the_journal_was_off_runs_once_when_it_is_back(): void
+    {
+        $this->actor();
+        $this->automationAt('2027-02-01T10:30');
+
+        $this->travel(3)->days();
+        $this->tick();
+        $this->tick();
+
+        $run = AutomationRun::query()->sole();
+
+        $this->assertTrue($run->scheduled_at->equalTo('2027-02-01T09:30:00Z'));
+        $this->assertDatabaseCount('notifications', 1);
+    }
+
+    public function test_one_that_cannot_run_holds_up_none_of_the_others(): void
+    {
+        $this->actor();
+
+        $broken = $this->automationAt('2027-02-01T10:00', 'refuse');
+        $working = $this->automationAt('2027-02-01T10:30');
+
+        $this->travel(2)->hours();
+        $this->tick();
+
+        $this->assertSame(AutomationStatus::NeedsYou, $this->stored($broken->id)->status);
+        $this->assertSame(AutomationStatus::Done, $this->stored($working->id)->status);
+        $this->assertDatabaseCount('notifications', 1);
+    }
+
+    public function test_the_work_of_a_run_that_got_lost_is_queued_again(): void
+    {
+        Queue::fake([PerformAutomationRun::class]);
+
+        $this->actor();
+
+        $automation = $this->automationAt('2027-02-01T10:30');
+        $run = $this->admit($automation->id, self::occurrenceOf($automation))->get();
+
+        $this->travel(5)->minutes();
+        $this->tick();
+        Queue::assertNothingPushed();
+
+        $this->travel(6)->minutes();
+        $this->tick();
+
+        Queue::assertPushed(
+            PerformAutomationRun::class,
+            static fn (PerformAutomationRun $job): bool => $job->runId === $run->id,
+        );
+    }
+
+    /**
+     * One round of the clock, which nobody acts in.
+     */
+    private function tick(): void
+    {
+        $this->app->make(CurrentActor::class)->withoutActor(
+            fn () => $this->app->call([new StartDueAutomations(), 'handle']),
+        );
+    }
+}
