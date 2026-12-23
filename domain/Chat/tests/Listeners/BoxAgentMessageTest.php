@@ -110,6 +110,7 @@ final class BoxAgentMessageTest extends EngineTestCase
 
         $this->get($opened)->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
             ->where('agentMessages.entries.items.0.text', 'Do the tests pass?')
+            ->where('agentMessages.ownActorIds', [$agent->actorId()])
             ->where('agentMessages.reader.title', 'Atlas and Hermes'));
 
         $this->assertSame([], $this->cardIn($chatId, SubagentsCard::class)['items']['items']);

@@ -2,7 +2,7 @@ import { usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onBeforeUnmount, ref, watch, type ComputedRef, type Ref } from "vue";
 
 const PARAMETER = "at";
-const LIT_FOR = 1600;
+const LIT_FOR = 2000;
 
 /**
  * The message a panel beside a chat opens at, which its address names: once the panel holds it, it stands in the middle

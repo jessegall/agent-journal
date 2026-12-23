@@ -24,7 +24,7 @@ import SubagentActivity from "../display/SubagentActivity.vue";
 import SubagentFiles from "../display/SubagentFiles.vue";
 import SubagentNow from "../display/SubagentNow.vue";
 import SubagentOverview from "../display/SubagentOverview.vue";
-import SubagentTalk from "../display/SubagentTalk.vue";
+import AgentTalk from "../talk/AgentTalk.vue";
 
 /**
  * The subagent's header and tab links, which stand still, and beneath them the child page that is open or was asked for.
@@ -114,7 +114,7 @@ const text = (key: SubagentText) => translate(`chat.frontend.reader.subagent_rea
                         <template #overview><SubagentOverview v-if="overview" :overview="overview" /></template>
                         <template #chat>
                             <template v-if="messages.length > 0">
-                                <SubagentTalk :messages="messages" :lit-id="litId" />
+                                <AgentTalk :entries="messages" :lit-id="litId" />
                             </template>
                             <template v-else><EmptyState density="panel" :title="text('no_messages')" /></template>
                         </template>
