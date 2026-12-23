@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from "@inertiajs/vue3";
-import { computed, ref, useId, watch } from "vue";
+import { computed, provide, ref, useId, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
 import CardLineIcon from "./CardLineIcon.vue";
@@ -12,6 +12,7 @@ import { pageComponent } from "@layouts/pageComponents";
 import type { RecordCardData } from "@generated/types/chat";
 import type { StateTone } from "@generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
+import { recordCardOpenKey } from "./recordCardOpen";
 
 /**
  * A record's card that folds to one line: its icon with its state, its kind, its title, which opens the record, one
@@ -49,6 +50,8 @@ const washes = ref(0);
 
 const { shown } = useShownPaths();
 const bodyId = useId();
+
+provide(recordCardOpenKey, isOpen);
 
 // ----------[ Computed ]----------
 

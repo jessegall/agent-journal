@@ -11,22 +11,24 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatTerminalLineData;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Requests\ChatTerminalRequest;
 use Domain\Chat\Http\Resolvers\ChatTerminalDataResolver;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One chat with its Terminal panel beside it.
  */
 #[TypeScript]
+#[PageRequest(ChatTerminalRequest::class)]
 #[PanelComponent('components/display/ChatTerminalPanel')]
 #[EmptyNotice('chat.pages.terminal.empty_notice.title', 'chat.pages.terminal.empty_notice.text')]
 #[ChildScreen('terminal', 'chats.terminal', 'chat.pages.terminal.label', Icon::Terminal, 20, isTab: false)]
-#[PageRequest(ChatTerminalRequest::class)]
 final class ChatTerminalPage extends ChatPanelPageLayout
 {
     /**
@@ -34,7 +36,12 @@ final class ChatTerminalPage extends ChatPanelPageLayout
      *
      * @var list<ChatTerminalLineData>
      */
+    #[Computed]
     #[DataCollectionOf(ChatTerminalLineData::class)]
-    #[DataResolver(ChatTerminalDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
-    public LiveProp|array $items;
+    public LiveProp|array $items {
+        get => DataResolver::liveReadOfNamedEvents($this->lines->resolve(...), $this->lines->reloadEvents(...));
+    }
+
+    #[Hidden, FromContainer(ChatTerminalDataResolver::class)]
+    public ChatTerminalDataResolver $lines;
 }

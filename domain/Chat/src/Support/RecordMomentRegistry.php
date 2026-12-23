@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\RootModel;
+use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Moments\Contracts\RecordMoments;
 use App\Http\Moments\RecordMomentData;
 
@@ -14,7 +17,7 @@ use App\Http\Moments\RecordMomentData;
  */
 final readonly class RecordMomentRegistry
 {
-    public function __construct(private Journal $journal) {}
+    public function __construct(private Journal $journal, private ReloadSignalReader $reloadSignals) {}
 
     /**
      * What a chat shows of the records, by the text of their reference; a record whose domain draws nothing is left out.
@@ -26,9 +29,9 @@ final readonly class RecordMomentRegistry
     {
         $moments = [];
 
-        foreach ($this->journal->extensions()->implementing(RecordMoments::class)->make() as $source) {
+        foreach ($this->sources() as $source) {
             $model = $source->model();
-            $ofModel = array_filter($records, static fn (RecordReference $record): bool => $record->isOf($model));
+            $ofModel = self::ofModel($model, $records);
 
             if ($ofModel === []) {
                 continue;
@@ -40,5 +43,50 @@ final readonly class RecordMomentRegistry
         }
 
         return $moments;
+    }
+
+    /**
+     * The broadcasts after which one of the records is drawn anew: the events its domain names, as they happen in it.
+     *
+     * @param  list<RecordReference>  $records
+     * @return list<string>
+     */
+    public function eventsOf(array $records): array
+    {
+        $events = [];
+
+        foreach ($this->sources() as $source) {
+            $ofModel = self::ofModel($source->model(), $records);
+
+            if ($ofModel !== []) {
+                $signals = $this->reloadSignals->signalsOf($source::class);
+
+                array_push($events, ...DataResolver::broadcastNamesAt($signals, $ofModel));
+            }
+        }
+
+        return $events;
+    }
+
+    /**
+     * Every domain that draws its records.
+     *
+     * @return list<RecordMoments>
+     */
+    private function sources(): array
+    {
+        return $this->journal->extensions()->implementing(RecordMoments::class)->make();
+    }
+
+    /**
+     * The records of the model.
+     *
+     * @param  class-string<RootModel>  $model
+     * @param  list<RecordReference>  $records
+     * @return list<RecordReference>
+     */
+    private static function ofModel(string $model, array $records): array
+    {
+        return array_values(array_filter($records, static fn (RecordReference $record): bool => $record->isOf($model)));
     }
 }

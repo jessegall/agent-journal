@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Options\Option;
+use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Data\ListPageItemData;
@@ -15,6 +16,7 @@ use App\Http\Moments\Contracts\RecordMoments;
 use App\Http\Pages\Contracts\ListedRecord;
 use Domain\Comments\Data\CommentExcerptData;
 use Domain\Comments\Data\CommentMomentData;
+use Domain\Comments\Events\CommentEvent;
 use Domain\Comments\Models\Comment;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -25,6 +27,7 @@ use Override;
 /**
  * The comments users sent to agents, and the answers agents gave in a conversation.
  */
+#[ReloadSignal(CommentEvent::class)]
 final readonly class CommentMoments implements RecordMoments
 {
     public function __construct(
@@ -49,7 +52,7 @@ final readonly class CommentMoments implements RecordMoments
     #[Override]
     public function momentsOf(array $recordIds): array
     {
-        $comments = Comment::query()->with('parentComment')->findMany($recordIds);
+        $comments = Comment::query()->findMany($recordIds)->load('parentComment');
         $writerIds = $comments->pluck('actor_id')->unique()->values()->all();
         $users = array_map(static fn (Actor $user): string => $user->actorId(), $this->users->among($writerIds));
         $userComments = $comments->whereIn('actor_id', $users);
@@ -95,7 +98,8 @@ final readonly class CommentMoments implements RecordMoments
             return;
         }
 
-        $writerIds = Comment::query()->whereBelongsTo($comments, 'parentComment')->distinct()->pluck('actor_id')->all();
+        $replies = Comment::query()->replyingTo($comments);
+        $writerIds = $replies->distinct()->pluck('actor_id')->map(strval(...))->values()->all();
         $filters = AgentFilters::forActors($writerIds);
         $agentIds = $this->agents->findMany($filters)->pluck('actorId')->all();
 

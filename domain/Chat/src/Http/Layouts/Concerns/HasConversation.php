@@ -7,13 +7,13 @@ namespace Domain\Chat\Http\Layouts\Concerns;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Events\PresenceEvent;
-use App\Engine\Records\Contracts\MomentEvent;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Screens\Contracts\ChildScreenRegistry;
 use Domain\Chat\Broadcasts\ChatAgentTurnShown;
+use Domain\Chat\Broadcasts\ChatAgentUsageShown;
 use Domain\Chat\Data\AgentMessageStateData;
 use Domain\Chat\Data\AgentStartsData;
 use Domain\Chat\Data\ChatAgentActivityData;
@@ -21,6 +21,7 @@ use Domain\Chat\Data\ChatAgentBarData;
 use Domain\Chat\Data\ChatAgentData;
 use Domain\Chat\Data\ChatAgentMenuData;
 use Domain\Chat\Data\ChatAgentTextData;
+use Domain\Chat\Data\ChatAgentUsageData;
 use Domain\Chat\Data\ChatConversationData;
 use Domain\Chat\Data\ChatDockData;
 use Domain\Chat\Data\ChatEntryChangesData;
@@ -29,8 +30,8 @@ use Domain\Chat\Data\ChatStopData;
 use Domain\Chat\Data\SubagentStateData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\DockItemEvent;
+use Domain\Chat\Events\SubagentWorkEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Http\Resolvers\AgentMessageStatesResolver;
@@ -43,13 +44,13 @@ use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\NewestChatEntriesDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentStatesResolver;
 use Domain\Chat\Policies\ChatPolicy;
+use Domain\Chat\Support\ChatAgentUsageReader;
 use Domain\Chat\Support\RecordCardRegistry;
-use Domain\Chat\Support\SubagentReloadSignals;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Contracts\AgentWaitChangeEvent;
 use Domain\Core\Agents\Events\AgentEvent;
 use Domain\Core\Agents\Events\AgentStartEvent;
-use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\InboxEvent;
@@ -109,9 +110,18 @@ trait HasConversation
      *
      * @var LiveProp|Option<AgentStartsData>
      */
+    #[Computed]
     #[TypeScriptType(Option::class.'<'.AgentStartsData::class.'>')]
-    #[DataResolver(AgentStartsDataResolver::class, reloadSignals: [AgentStartEvent::class])]
-    public LiveProp|Option $agentStarts;
+    public LiveProp|Option $agentStarts {
+        get => DataResolver::liveReadAt(
+            $this->starts->resolve(...),
+            [AgentStartEvent::class],
+            $this->chatRequest->place(),
+        );
+    }
+
+    #[Hidden, FromContainer(AgentStartsDataResolver::class)]
+    public AgentStartsDataResolver $starts;
 
     #[Hidden, FromContainer(ChatAgentBarDataResolver::class)]
     public ChatAgentBarDataResolver $agentBars;
@@ -125,11 +135,11 @@ trait HasConversation
     #[Hidden, FromContainer(AgentsApi::class)]
     public AgentsApi $agents;
 
-    #[Hidden, FromContainer(SubagentReloadSignals::class)]
-    public SubagentReloadSignals $subagentSignals;
-
     #[Hidden, FromContainer(SubagentStatesResolver::class)]
     public SubagentStatesResolver $subagentsInChat;
+
+    #[Hidden, FromContainer(NewestChatEntriesDataResolver::class)]
+    public NewestChatEntriesDataResolver $newest;
 
     #[Hidden, FromContainer(AgentMessageStatesResolver::class)]
     public AgentMessageStatesResolver $messageStates;
@@ -143,25 +153,24 @@ trait HasConversation
     public ScrollProp|ChatEntryListData $entries;
 
     /**
-     * What changed among the newest of them, read again as something happens in the chat.
+     * What changed among the newest of them, read again as something happens in the chat or in a record they show.
      *
      * @var LiveProp|Option<ChatEntryChangesData>
      */
+    #[Computed]
     #[TypeScriptType(Option::class.'<'.ChatEntryChangesData::class.'>')]
-    #[DataResolver(NewestChatEntriesDataResolver::class, reloadSignals: [
-        ...ChatPageLayout::CONVERSATION_EVENTS,
-        MomentEvent::class,
-    ])]
-    public LiveProp|Option $newestEntries;
+    public LiveProp|Option $newestEntries {
+        get => DataResolver::liveReadOfNamedEvents($this->newest->resolve(...), $this->newest->reloadEvents(...));
+    }
 
     /**
      * What the agents do that the agent of the chat writes with, read again as their runs start and end.
      *
      * @var list<AgentMessageStateData>
      */
+    #[Computed]
     #[DataCollectionOf(AgentMessageStateData::class)]
     #[TypeScriptType('list<'.AgentMessageStateData::class.'>')]
-    #[Computed]
     public LiveProp|array $agentMessageStates {
         get => DataResolver::liveReadOfNamedEvents(
             $this->messageStates->resolve(...),
@@ -180,7 +189,7 @@ trait HasConversation
     public LiveProp|array $subagentStates {
         get => DataResolver::liveReadAt(
             $this->subagentsInChat->resolve(...),
-            $this->subagentSignals->ofStatus(),
+            [SubagentWorkEvent::class],
             $this->chatRequest->place(),
         );
     }
@@ -191,8 +200,8 @@ trait HasConversation
      * @var list<ChatAgentActivityData>
      */
     #[DataCollectionOf(ChatAgentActivityData::class)]
-    #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
     #[DataResolver(ChatAgentActivityDataResolver::class)]
+    #[TypeScriptType('list<'.ChatAgentActivityData::class.'>')]
     public ClosureLazy|array $agentActivity;
 
     /**
@@ -222,12 +231,22 @@ trait HasConversation
     #[Computed]
     #[TypeScriptType(Option::class.'<'.ChatAgentMenuData::class.'>')]
     public LiveProp|Option $agentMenu {
-        get => DataResolver::liveReadAt($this->agentMenuOf(...), [
-            AgentEvent::class,
-            InboxEvent::class,
-            DriverRunShownEvent::class,
-        ], $this->chatRequest->place());
+        get => DataResolver::liveReadOfNamedEvents($this->agentMenuOf(...), $this->agentMenuEvents(...));
     }
+
+    /**
+     * What the chat's agent has in use, sent with each broadcast of it; none while it reports nothing.
+     *
+     * @var LiveProp|Option<ChatAgentUsageData>
+     */
+    #[Computed]
+    #[TypeScriptType(Option::class.'<'.ChatAgentUsageData::class.'>')]
+    public LiveProp|Option $agentUsage {
+        get => DataResolver::liveReadOfNamedEvents($this->agentUsageOf(...), $this->agentUsageEvents(...));
+    }
+
+    #[Hidden, FromContainer(ChatAgentUsageReader::class)]
+    public ChatAgentUsageReader $agentUsages;
 
     /**
      * Which chat the conversation is and its texts.
@@ -251,6 +270,32 @@ trait HasConversation
     }
 
     /**
+     * What the chat's agent has in use; none for someone who reads along, or for a chat without an agent.
+     *
+     * @return Option<ChatAgentUsageData>
+     */
+    private function agentUsageOf(): Option
+    {
+        return $this->agentBars->agentInChat()
+            ->filter(fn (): bool => $this->policy->write($this->chatRequest->recordId()))
+            ->flatMap($this->agentUsages->usageOf(...));
+    }
+
+    /**
+     * The usage payload, and the signals of another agent in the chat or another account of the agent.
+     *
+     * @return list<string>
+     */
+    private function agentUsageEvents(): array
+    {
+        return [
+            '.'.ChatAgentUsageShown::nameAt($this->chatRequest->runSubject()),
+            DataResolver::broadcastNameAt(InboxEvent::class, $this->chatRequest->place()),
+            ...$this->agentEvents(AgentEvent::class),
+        ];
+    }
+
+    /**
      * Changes to this dock and to the records it displays.
      *
      * @return list<string>
@@ -258,9 +303,8 @@ trait HasConversation
     private function dockEvents(): array
     {
         $dock = DataResolver::broadcastNameAt(DockItemEvent::class, $this->chatRequest->place());
-        $groups = $this->recordCards->eventGroupsOf($this->dockResolver->dockedRecords());
 
-        return [$dock, ...array_map(DataResolver::broadcastNameOf(...), $groups)];
+        return [$dock, ...$this->recordCards->eventsOf($this->dockResolver->dockedRecords())];
     }
 
     /**
@@ -270,16 +314,13 @@ trait HasConversation
      */
     private function agentBarEvents(): array
     {
-        $place = $this->chatRequest->place();
-        $groups = [
-            ChatEvent::class,
-            InboxEvent::class,
-            MessageEvent::class,
-            AgentWaitEvent::class,
-            AgentStartEvent::class,
-        ];
+        $ofChat = [ChatEvent::class, InboxEvent::class, MessageEvent::class, AgentStartEvent::class];
+        $ofAgent = [AgentEvent::class, AgentWaitChangeEvent::class, PresenceEvent::class];
 
-        return [...array_map(DataResolver::broadcastNameAt(?, $place), $groups), ...$this->agentPresenceEvents()];
+        return [
+            ...DataResolver::broadcastNamesAt($ofChat, [$this->chatRequest->place()]),
+            ...$this->agentEvents(...$ofAgent),
+        ];
     }
 
     /**
@@ -292,7 +333,10 @@ trait HasConversation
         $inbox = $this->chatRequest->record();
         $place = $this->chatRequest->place();
         $viewer = $this->current->actor();
-        $events = [DataResolver::broadcastNameAt(InboxEvent::class, $place), ...$this->agentPresenceEvents()];
+        $events = [
+            DataResolver::broadcastNameAt(InboxEvent::class, $place),
+            ...$this->agentEvents(PresenceEvent::class),
+        ];
 
         if (! in_array($viewer->actorId(), $inbox->memberActorIds(), true)) {
             $events[] = DataResolver::broadcastNameAt(DriverRunShownEvent::class, $place);
@@ -313,17 +357,34 @@ trait HasConversation
     }
 
     /**
-     * The presence signal of the agent shown in the bar.
+     * The menu of the agent changes with the agent itself, its runs in the chat and who is in it.
      *
      * @return list<string>
      */
-    private function agentPresenceEvents(): array
+    private function agentMenuEvents(): array
+    {
+        return [
+            ...DataResolver::broadcastNamesAt(
+                [InboxEvent::class, DriverRunShownEvent::class],
+                [$this->chatRequest->place()],
+            ),
+            ...$this->agentEvents(AgentEvent::class),
+        ];
+    }
+
+    /**
+     * The event groups as they happen to the agent of the chat; none in a chat without one.
+     *
+     * @param  class-string  ...$groups
+     * @return list<string>
+     */
+    private function agentEvents(string ...$groups): array
     {
         $events = [];
 
         foreach ($this->agentBars->agentInChat() as $agent) {
             $actor = new RecordReference('actor', $agent->actorId);
-            $events[] = DataResolver::broadcastNameAt(PresenceEvent::class, $actor);
+            $events = DataResolver::broadcastNamesAt(array_values($groups), [$actor]);
         }
 
         return $events;

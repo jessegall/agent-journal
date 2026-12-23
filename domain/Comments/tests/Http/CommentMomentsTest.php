@@ -52,6 +52,7 @@ final class CommentMomentsTest extends EngineTestCase
             $reference->toText(),
             ChatMark::query()->inInbox($chat->id)->sole()->record()->get()->toText(),
         );
+
         $this->assertInstanceOf(CommentMomentData::class, $moment);
         $this->assertFalse($moment->isUserComment);
         $this->assertSame('Which words?', $moment->comment->text);
@@ -89,18 +90,27 @@ final class CommentMomentsTest extends EngineTestCase
         $comment = $this->commentOf($user, $record, 'Which words?');
         $replyTo = new Some($comment->id);
         $aside = new CreateCommentCommand(CreateCommentData::new('I wonder too.', $record), $replyTo);
+
         $this->asActor($other, fn () => $this->dispatch($aside));
+
         $page = $this->get(route('chats.show', $chat->id));
+
         Event::fake([RecordsChanged::class]);
 
         $this->workInRun($agent, $work->id);
+
         $reply = new CreateCommentCommand(CreateCommentData::new('All of them.', $record), $replyTo);
         $answer = $this->asActor($agent, fn () => $this->dispatch($reply));
 
         $this->assertSame("comment:{$answer->id}", ChatMark::query()->inInbox($work->id)->sole()->subject);
-        $this->assertStringContainsString('.MomentEvent', json_encode($page->viewData('page')['liveProps']['newestEntries']));
-        Event::assertDispatched(RecordsChanged::class, fn (RecordsChanged $change): bool => $change->group === 'MomentEvent'
+
+        $signal = "CommentEvent@comment:{$comment->id}";
+
+        $this->assertContains('.'.$signal, $page->viewData('page')['liveProps']['newestEntries']['listeners'][0]['events']);
+
+        Event::assertDispatched(RecordsChanged::class, fn (RecordsChanged $change): bool => $change->group === $signal
             && $change->userId === $user->actorId());
+
         $page->assertInertia(fn (AssertableInertia $props) => $props
             ->has('entries.items', 1)
             ->where('entries.items.0.moment.comment.text', 'Which words?')

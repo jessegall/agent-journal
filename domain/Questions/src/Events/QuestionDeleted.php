@@ -9,5 +9,10 @@ namespace Domain\Questions\Events;
  */
 final readonly class QuestionDeleted implements QuestionEvent
 {
-    public function __construct(public string $questionId, public int $number) {}
+    /**
+     * @param  string  $questionId
+     * @param  int  $number
+     * @param  string  $actorId  the actor whose question it is
+     */
+    public function __construct(public string $questionId, public int $number, public string $actorId) {}
 }

@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Shell\Contracts\ProcessReader;
+use App\Engine\Shell\Events\ProcessEvent;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\Data\ChatTerminalLineData;
+use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Menus\TerminalCommandMenu;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Override;
@@ -19,7 +24,7 @@ use Override;
  *
  * @implements PageResolver<list<ChatTerminalLineData>>
  */
-final readonly class ChatTerminalDataResolver implements PageResolver
+final readonly class ChatTerminalDataResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
         private ChatRequest $request,
@@ -52,6 +57,34 @@ final readonly class ChatTerminalDataResolver implements PageResolver
             ),
             $lines,
         );
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return $this->request->place();
+    }
+
+    /**
+     * The broadcasts after which the lines are read again: something happens in the chat, or a process of one of its
+     * members starts, moves on or ends.
+     *
+     * @return list<string>
+     */
+    public function reloadEvents(): array
+    {
+        $members = array_map(
+            static fn (string $actorId): RecordReference => new RecordReference('actor', $actorId),
+            $this->request->record()->memberActorIds(),
+        );
+
+        return [
+            ...DataResolver::broadcastNamesAt(ChatPageLayout::STEP_EVENTS, [$this->place()]),
+            ...DataResolver::broadcastNamesAt([ProcessEvent::class], $members),
+        ];
     }
 
     /**

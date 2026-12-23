@@ -19,9 +19,9 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 /**
  * A panel another domain adds beside a chat, as its domain class registers it.
  */
-#[ChildScreen('notes', 'chats.notes', 'Notes', Icon::Lines, 15)]
 #[EmptyNotice('No notes yet', 'Each note shows here.')]
 #[PanelComponent('components/display/ChatActivityPanel')]
+#[ChildScreen('notes', 'chats.notes', 'Notes', Icon::Lines, 15)]
 final class NotesPanelPage extends ChatPanelPageLayout
 {
     /**
@@ -30,6 +30,6 @@ final class NotesPanelPage extends ChatPanelPageLayout
      * @var list<ChatTerminalLineData>
      */
     #[DataCollectionOf(ChatTerminalLineData::class)]
-    #[DataResolver(ChatTerminalDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(ChatTerminalDataResolver::class, reloadSignals: ChatPageLayout::STEP_EVENTS)]
     public LiveProp|array $items;
 }

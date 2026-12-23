@@ -29,12 +29,10 @@ final readonly class AnswerQuestionHandler extends CommandHandler
         AnswerQuestionData $data,
         Actor $actor,
     ): Generator {
-        $question->answer($data);
-
         $chain = $this->inboxes->causeOf($actor);
         $origin = EventOrigin::capture($actor, $chain);
 
-        $question->recordAnswer($origin);
+        $question->answer($data, $origin);
 
         yield new WriteQuestionAnswer($command->questionId, $question->number, $data->answer, $question->inbox_id);
         yield new UndockQuestion($command->questionId);

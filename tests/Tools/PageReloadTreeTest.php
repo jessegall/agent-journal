@@ -21,7 +21,7 @@ final class PageReloadTreeTest extends EngineTestCase
 
         $this->assertStringContainsString('ChatFileEditsPage  /chats/{inbox}/file-edits', $tree);
         $this->assertMatchesRegularExpression('/items\n.*FileChangeEvent  here/u', $tree);
-        $this->assertMatchesRegularExpression('/dock\n.*DockItemEvent  here\n.*events of the records it shows/u', $tree);
+        $this->assertMatchesRegularExpression('/dock\n.*DockItemEvent  here\n.*events of the records it shows  here/u', $tree);
     }
 
     public function test_a_list_shows_the_events_of_its_records(): void

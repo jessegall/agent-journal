@@ -24,8 +24,6 @@ const agent = {
     line: "Claude · Sonnet",
     href: "/agents/a1",
     contextMenu: null,
-    context: null,
-    accountLimits: null,
     settings: [],
 };
 
@@ -55,7 +53,7 @@ const choices = {
 
 function openMenu(shown: object) {
     const menu = { label: "Agent menu", agent: { ...agent, ...shown } };
-    const page = mount(hosted(ChatAgentMenu), { props: { menu }, attachTo: document.body });
+    const page = mount(hosted(ChatAgentMenu), { props: { menu, usage: null }, attachTo: document.body });
 
     void page.get("[data-agent-menu-trigger]").trigger("click");
 

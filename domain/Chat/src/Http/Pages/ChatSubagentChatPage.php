@@ -12,16 +12,17 @@ use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Http\Layouts\ChatSubagentTabPageLayout;
 use Domain\Chat\Http\Requests\ChatSubagentChatRequest;
 use Domain\Chat\Http\Resolvers\ChatSubagentConversationResolver;
-use Domain\Core\Agents\Events\AgentEvent;
-use Domain\Core\Inboxes\Events\MessageEvent;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 
 /**
  * The chat tab of a subagent beside its chat.
  */
-#[ChildScreen('chat', 'chats.subagents.chat', 'chat.frontend.reader.subagent_reader.chat', Icon::Speech, 20)]
 #[PageRequest(ChatSubagentChatRequest::class)]
+#[ChildScreen('chat', 'chats.subagents.chat', 'chat.frontend.reader.subagent_reader.chat', Icon::Speech, 20)]
 final class ChatSubagentChatPage extends ChatSubagentTabPageLayout
 {
     /**
@@ -29,7 +30,12 @@ final class ChatSubagentChatPage extends ChatSubagentTabPageLayout
      *
      * @var list<ChatEntryData>
      */
+    #[Computed]
     #[DataCollectionOf(ChatEntryData::class)]
-    #[DataResolver(ChatSubagentConversationResolver::class, reloadSignals: [AgentEvent::class, MessageEvent::class])]
-    public LiveProp|array $subagentMessages;
+    public LiveProp|array $subagentMessages {
+        get => DataResolver::liveReadOfNamedEvents($this->messages->resolve(...), $this->messages->reloadEvents(...));
+    }
+
+    #[Hidden, FromContainer(ChatSubagentConversationResolver::class)]
+    public ChatSubagentConversationResolver $messages;
 }

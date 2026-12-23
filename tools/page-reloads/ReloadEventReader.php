@@ -38,9 +38,14 @@ final class ReloadEventReader
     private const int DEEPEST_CALL = 4;
 
     /**
-     * The method that gives the event groups of records known only while the page is read.
+     * The method that gives the events of records known only while the page is read, each only as it happens in them.
      */
-    private const string EVENTS_OF_RECORDS = 'eventGroupsOf';
+    private const string EVENTS_OF_RECORDS = 'eventsOf';
+
+    /**
+     * The methods that name event groups only as they happen in a record.
+     */
+    private const array PLACING_METHODS = ['liveReadAt', 'broadcastNameAt', 'broadcastNamesAt'];
 
     /**
      * The parsed statements of each file read so far.
@@ -68,7 +73,10 @@ final class ReloadEventReader
         foreach ($property->getAttributes(RecordReader::class) as $attribute) {
             $request = new ReflectionMethod($attribute->newInstance()->request, 'record');
 
-            $records = explode('|', (string) $request->getReturnType());
+            $records = array_filter(
+                explode('|', (string) $request->getReturnType()),
+                static fn (string $record): bool => class_exists($record) || interface_exists($record),
+            );
 
             return $this->named(array_merge(...array_map($this->signalsOf(...), $records)), false);
         }
@@ -117,10 +125,14 @@ final class ReloadEventReader
         $finder = new NodeFinder();
         $calls = $finder->findInstanceOf([$code], Expr\StaticCall::class);
         $names = array_map(static fn (Expr\StaticCall $call): string => (string) ($call->name->name ?? ''), $calls);
-        $isPlaced = $isPlaced || array_intersect($names, ['liveReadAt', 'broadcastNameAt']) !== [];
+        $isPlaced = $isPlaced || array_intersect($names, self::PLACING_METHODS) !== [];
         $groups = [];
 
         foreach ($finder->findInstanceOf([$code], Expr\ClassConstFetch::class) as $fetch) {
+            if (! $fetch->name instanceof Node\Identifier) {
+                continue;
+            }
+
             $class = $this->classOf($fetch->class, $source);
             $constant = $fetch->name->toString();
 
@@ -158,11 +170,11 @@ final class ReloadEventReader
         $owner = $this->ownerOf($call->var, $page);
 
         if ($name === 'signalsOf' || ($name === 'reloadSignals' && $owner === null)) {
-            return $this->eventsOfListed($page);
+            return $this->eventsOfListed($page, $isPlaced);
         }
 
         if ($name === self::EVENTS_OF_RECORDS) {
-            return ['' => new ReloadEvent('events of the records it shows', false)];
+            return ['' => new ReloadEvent('events of the records it shows', true)];
         }
 
         if ($owner === null || ! $owner->hasMethod($name)) {
@@ -179,9 +191,10 @@ final class ReloadEventReader
      * The event groups of the records the page lists, named by its attribute or by the query it makes.
      *
      * @param  ReflectionClass<object>  $page
+     * @param  bool  $isPlaced
      * @return array<string, ReloadEvent>
      */
-    private function eventsOfListed(ReflectionClass $page): array
+    private function eventsOfListed(ReflectionClass $page, bool $isPlaced): array
     {
         $models = array_map(
             static fn (ReflectionAttribute $attribute): string => $attribute->newInstance()->model,
@@ -196,7 +209,7 @@ final class ReloadEventReader
 
         $signals = array_map($this->signalsOf(...), $models);
 
-        return $this->named(array_merge(...$signals), false);
+        return $this->named(array_merge(...$signals), $isPlaced);
     }
 
     /**
@@ -221,7 +234,17 @@ final class ReloadEventReader
 
         $type = $page->getProperty($name)->getType();
 
-        return $type instanceof ReflectionNamedType && ! $type->isBuiltin() ? new ReflectionClass($type->getName()) : null;
+        if (! $type instanceof ReflectionNamedType) {
+            return null;
+        }
+
+        $class = $type->getName();
+
+        if (class_exists($class) || interface_exists($class)) {
+            return new ReflectionClass($class);
+        }
+
+        return null;
     }
 
     /**
@@ -262,19 +285,27 @@ final class ReloadEventReader
      *
      * @param  Node  $name
      * @param  ReflectionClass<object>  $source
-     * @return string
+     * @return class-string
      */
     private function classOf(Node $name, ReflectionClass $source): string
     {
-        $class = $name instanceof Node\Name ? $name->toString() : '';
+        if (! $name instanceof Node\Name) {
+            return $source->getName();
+        }
 
-        return in_array($class, ['self', 'static', ''], true) ? $source->getName() : $class;
+        $class = $name->toString();
+
+        if (class_exists($class) || interface_exists($class)) {
+            return $class;
+        }
+
+        return $source->getName();
     }
 
     /**
      * The event groups the class names in its #[ReloadSignal].
      *
-     * @param  string  $class
+     * @param  class-string  $class
      * @return list<string>
      */
     private function signalsOf(string $class): array
@@ -299,6 +330,7 @@ final class ReloadEventReader
             if (is_subclass_of($class, BusMessage::class) && ! is_subclass_of($class, Command::class)) {
                 $reflection = new ReflectionClass($class);
                 $name = $reflection->getShortName();
+
                 $events[$name] = new ReloadEvent($name, $isPlaced && $reflection->getAttributes(PlacedIn::class) !== []);
             }
         }

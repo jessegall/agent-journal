@@ -11,5 +11,16 @@ use Domain\Questions\Enums\QuestionStatus;
  */
 final readonly class QuestionUpdated implements QuestionEvent
 {
-    public function __construct(public string $questionId, public int $number, public QuestionStatus $status) {}
+    /**
+     * @param  string  $questionId
+     * @param  int  $number
+     * @param  string  $actorId  the actor whose question it is
+     * @param  QuestionStatus  $status
+     */
+    public function __construct(
+        public string $questionId,
+        public int $number,
+        public string $actorId,
+        public QuestionStatus $status,
+    ) {}
 }

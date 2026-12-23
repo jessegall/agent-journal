@@ -303,7 +303,7 @@ final class ChatMark extends RootModel implements Prunable
 
         $this->save();
 
-        $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id));
+        $this->raise(new ChatMarkUpdated($this->inbox_id, $this->id, $this->isStep()));
     }
 
     /**
@@ -313,7 +313,7 @@ final class ChatMark extends RootModel implements Prunable
     {
         $this->__assignReplyMessage($message);
 
-        $this->raise(new ChatMarkReplyRecorded($this->inbox_id, $this->id));
+        $this->raise(new ChatMarkReplyRecorded($this->inbox_id, $this->id, $this->isStep()));
     }
 
     /**
@@ -451,6 +451,14 @@ final class ChatMark extends RootModel implements Prunable
     public function isMessageBox(): bool
     {
         return $this->type->is(ChatMarkType::AgentMessages);
+    }
+
+    /**
+     * Whether the mark is a step an agent took, such as a command it ran, and shows no record.
+     */
+    public function isStep(): bool
+    {
+        return $this->type->isOneOf(...ChatMarkType::steps()) && $this->opened_record->isEmpty();
     }
 
     /**
@@ -666,7 +674,7 @@ final class ChatMark extends RootModel implements Prunable
     {
         $this->save();
 
-        $this->raise(new ChatMarkCreated($this->inbox_id, $this->id));
+        $this->raise(new ChatMarkCreated($this->inbox_id, $this->id, $this->isStep()));
 
         return $this;
     }
@@ -826,7 +834,7 @@ final class ChatMark extends RootModel implements Prunable
     {
         $query->where(static fn (Builder $changed): Builder => $changed
             ->where('updated_at', '>=', $time)
-            ->orWhereIn('type', ChatMarkType::drawnFromOtherRecords()));
+            ->orWhereIn('type', ChatMarkType::recordTypes()));
     }
 
     /**

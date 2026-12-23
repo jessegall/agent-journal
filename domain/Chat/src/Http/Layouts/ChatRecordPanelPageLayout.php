@@ -4,13 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts;
 
-use App\Engine\Records\Contracts\ReloadSignalReader;
-use App\Engine\Reflection\Reflector;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Screens\Attributes\PanelComponent;
-use App\Http\Screens\Attributes\SharedTab;
-use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Http\Resolvers\PanelRecordReaderResolver;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
@@ -28,25 +24,22 @@ abstract class ChatRecordPanelPageLayout extends ChatPanelPageLayout
      */
     #[Computed]
     public LiveProp|RecordReaderData $record {
-        get => DataResolver::liveReadOfLate($this->recordReader->resolve(...), fn (): array => [
-            ...$this->recordReader->reloadSignals(),
-            ...$this->reloadSignals->signalsOf(ListsRecords::of(self::listPage())->model),
+        get => DataResolver::liveReadOfNamedEvents($this->recordReader->resolve(...), fn (): array => [
+            ...$this->recordEvents(),
+            ...$this->recordReader->extensionEvents(),
         ]);
     }
 
     #[Hidden, FromContainer(PanelRecordReaderResolver::class)]
     public PanelRecordReaderResolver $recordReader;
 
-    #[Hidden, FromContainer(ReloadSignalReader::class)]
-    public ReloadSignalReader $reloadSignals;
-
     /**
-     * The tab the record opens under.
+     * The broadcasts after which the record itself is read again.
      *
-     * @return class-string
+     * @return list<string>
      */
-    private static function listPage(): string
+    final protected function recordEvents(): array
     {
-        return Reflector::of(static::class)->attribute(SharedTab::class)->sibling;
+        return $this->recordCards->eventsOfEvery([$this->recordReader->place()]);
     }
 }

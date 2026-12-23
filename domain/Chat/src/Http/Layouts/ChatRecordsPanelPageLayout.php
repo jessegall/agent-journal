@@ -4,15 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Layouts;
 
-use App\Engine\Records\Contracts\ReloadSignalReader;
-use App\Engine\Records\Events\LinkEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Data\PanelListData;
 use App\Http\Screens\Attributes\PanelComponent;
-use Domain\Chat\Attributes\ListsRecords;
-use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Resolvers\PanelRecordItemsDataResolver;
-use Domain\Core\Inboxes\Events\InboxEvent;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -26,22 +21,16 @@ use Spatie\LaravelData\Attributes\Hidden;
 abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
 {
     /**
-     * The records of the tab's type the chat used. A message or a command changes nothing in the list by itself, so only
-     * the people of the chat, a docked record, a link and the records themselves have it read again.
+     * The records of the tab's type the chat used, read again as the chat gets another or one of them changes.
      */
     #[Computed]
     public LiveProp|PanelListData $items {
-        get => DataResolver::liveReadOf($this->recordItems->resolve(...), [
-            InboxEvent::class,
-            DockItemEvent::class,
-            LinkEvent::class,
-            ...$this->reloadSignals->signalsOf(ListsRecords::of(static::class)->model),
-        ]);
+        get => DataResolver::liveReadOfNamedEvents(
+            $this->recordItems->resolve(...),
+            $this->recordItems->reloadEvents(...),
+        );
     }
 
     #[Hidden, FromContainer(PanelRecordItemsDataResolver::class)]
     public PanelRecordItemsDataResolver $recordItems;
-
-    #[Hidden, FromContainer(ReloadSignalReader::class)]
-    public ReloadSignalReader $reloadSignals;
 }

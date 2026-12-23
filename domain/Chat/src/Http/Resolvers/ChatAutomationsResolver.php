@@ -7,7 +7,9 @@ namespace Domain\Chat\Http\Resolvers;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\AutomationFilters;
@@ -27,7 +29,7 @@ use Override;
  * @implements PageResolver<ChatAutomationsData>
  */
 #[RequiresOptionalDomain(AutomationDomain::class)]
-final readonly class ChatAutomationsResolver implements AutomationDraftChoices, PageResolver
+final readonly class ChatAutomationsResolver implements AutomationDraftChoices, PageResolver, PlacedResolver
 {
     /**
      * How many automations the card shows at most.
@@ -51,6 +53,15 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         return $this->reader->dataFor($place, $automations);
     }
 
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return $this->request->place();
+    }
+
     #[Override]
     public function draftChoices(): Option
     {
@@ -68,7 +79,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         $isLeft = static fn (AutomationContract $one): bool => $one->status->isNot(AutomationStatus::Done);
         $needsSomeone = static fn (AutomationContract $one): bool => $one->status->is(AutomationStatus::NeedsYou);
         $attention = $automations->filter($needsSomeone);
-        $ids = array_values($attention->keys()->all());
+        $ids = $attention->keys()->values()->all();
         $reviews = $this->automations->reviewsFor($this->current->actor(), $ids);
 
         $needsViewer = $attention->contains(

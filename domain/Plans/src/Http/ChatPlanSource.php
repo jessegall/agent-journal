@@ -31,4 +31,13 @@ final readonly class ChatPlanSource implements ChatRecordSource
     {
         return $this->links->idsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Plan::class);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function arrivalEventsIn(string $inboxId): array
+    {
+        return [];
+    }
 }

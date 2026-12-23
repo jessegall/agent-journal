@@ -82,7 +82,7 @@ Inject the other domain’s `Contracts/*Api`. An Api is a way in. It offers filt
 
 1. **Would this change leave the operation with no outside production caller?** Omit the operation or remove it. Test setup does not count.
 2. **Can the caller get the result from a link, an event or an existing find?** Use it. Read ids with `findById`, `findOrFailById` or `findManyById`. For loads or conditions use `findMany` with bounded filters. Combine results in the caller, as `DispatchAgentHandler::receiptOf` combines projects and agents.
-3. **Does the proposal decide something specific to the caller?** Reject it, even inside a filter. The caller combines filtered finds and makes its own decision. Chat chooses when progress refreshes in `SubagentReloadSignals`. Start again for each missing record fact.
+3. **Does the proposal decide something specific to the caller?** Reject it, even inside a filter. The caller combines filtered finds and makes its own decision. Chat chooses when progress refreshes in `ShowSubagentWork`. Start again for each missing record fact.
 4. **Can an existing find give the result with one more fact, condition or load?** Extend the record contract or immutable filter as shown below. Keep the find.
 5. **Is a general find missing for this kind of record?** Add a find in the owner’s terms. Bound the read with `ResourceFilters`. A first caller is enough. Only Chat asks for `AgentsApi::findSubagentMessages` today. Selecting by subagent with `SubagentMessageFilters::withSubagent` belongs to Agents.
 6. **Does one registered command of this domain perform the whole requested action?** Dispatch that command alone and return its result. Leave internal steps private. `InboxesApi::archive` dispatches `ArchiveInboxCommand`.
@@ -298,7 +298,7 @@ Check that validation and record lookup run once when the page, layout and resol
 
 1. **Is the value requested only on demand?** Use `OptionalProp`. The Files tab opens without reading `$fileEditDetails`.
 2. **Should the first read wait until after display?** Use `DeferProp`.
-3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$subagentFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`.
+3. **Must an event refresh the value?** Use `LiveProp` with its reload signals. The Files tab updates `$subagentFiles` this way. When finding the signals reads data, delay both reads with `DataResolver::liveReadOfLate`. Scope record-specific events with `#[PlacedIn]` and a `PlacedResolver`. A value about several records takes `DataResolver::broadcastNamesAt`. A group with `#[RecordScoped]` is never sent to every page. A single line that changes, such as a step, comes in its own broadcast as `ChatStepShown` does, with no read.
 4. **Does scrolling fetch the next page?** Use `ScrollProp`.
 5. **Is one read enough for the client?** Use `OnceProp`, as for installation data in `AppContextData`.
 6. **Is it an ordinary value sent with the page?** Default to `ClosureLazy|T`, where `T` is the actual type. Plain `Lazy` can read too early. Build the closure with `Lazy::closure(...)`. In `ChatSubagentPageLayout`, `$subagentTab` comes with each visit. The live `$subagent` stays while the matching record is open.

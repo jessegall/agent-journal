@@ -7,6 +7,7 @@ namespace App\Http\Live;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
 use App\Engine\Records\Attributes\PlacedIn;
+use App\Engine\Records\Attributes\RecordScoped;
 use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 
@@ -49,7 +50,7 @@ final readonly class LiveGroup
 
     /**
      * The names an event is broadcast as: the name of each of its groups, and for a group placed in a record also its
-     * name at the record the event happened in.
+     * name at the record the event happened in. A group scoped to its records has just those last names.
      *
      * @param  object  $event
      * @return list<string>
@@ -59,21 +60,38 @@ final readonly class LiveGroup
         $names = [];
 
         foreach (self::groupsOf($event) as $group) {
-            $names[] = self::nameOfGroup($group);
+            if (! self::isRecordScoped($group->name())) {
+                $names[] = self::nameOfGroup($group);
+            }
 
-            foreach ($group->findAttribute(PlacedIn::class) as $placedIn) {
-                foreach ($placedIn->placeOf($event) as $place) {
-                    $names[] = self::nameAt($group->name(), $place);
+            foreach ($group->attributes(PlacedIn::class) as $placedIn) {
+                foreach ($placedIn->recordsOf($event) as $record) {
+                    $names[] = self::nameAt($group->name(), $record);
                 }
             }
         }
 
-        return $names;
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * The name a page listens for to get the group wherever its events happen.
+     *
+     * @param  class-string  $group
+     * @return string
+     */
+    public static function listenedNameOf(string $group): string
+    {
+        if (self::isRecordScoped($group)) {
+            throw RecordScopedGroup::listenedToAsAWhole(self::nameOf($group));
+        }
+
+        return self::nameOf($group);
     }
 
     /**
      * The name a page about the record listens for to get the group: its name at the record for a group placed in
-     * records, else its name.
+     * records of that type, else its name.
      *
      * @param  class-string  $group
      * @param  RecordReference  $place
@@ -81,13 +99,76 @@ final readonly class LiveGroup
      */
     public static function listenedNameAt(string $group, RecordReference $place): string
     {
-        $isPlaced = Reflector::of($group)->findAttribute(PlacedIn::class)->isDefined();
-
-        if ($isPlaced) {
+        if (self::isPlacedIn($group, $place)) {
             return self::nameAt($group, $place);
         }
 
-        return self::nameOf($group);
+        return self::listenedNameOf($group);
+    }
+
+    /**
+     * The names a page about several records listens for to get the groups as they happen in those records: each group
+     * at every record it can happen in, or its name alone for a group placed in no record.
+     *
+     * @param  list<class-string>  $groups
+     * @param  list<RecordReference>  $records
+     * @return list<string>
+     */
+    public static function listenedNamesAt(array $groups, array $records): array
+    {
+        $names = [];
+
+        foreach ($groups as $group) {
+            if (! self::isPlaced($group)) {
+                $names[] = self::nameOf($group);
+
+                continue;
+            }
+
+            foreach ($records as $record) {
+                if (self::isPlacedIn($group, $record)) {
+                    $names[] = self::nameAt($group, $record);
+                }
+            }
+        }
+
+        return array_values(array_unique($names));
+    }
+
+    /**
+     * Whether the group is broadcast only at the records its events happen in.
+     *
+     * @param  class-string  $group
+     * @return bool
+     */
+    private static function isRecordScoped(string $group): bool
+    {
+        return [...Reflector::of($group)->attributes(RecordScoped::class)] !== [];
+    }
+
+    /**
+     * Whether the events of the group happen in records.
+     *
+     * @param  class-string  $group
+     * @return bool
+     */
+    private static function isPlaced(string $group): bool
+    {
+        return [...Reflector::of($group)->attributes(PlacedIn::class)] !== [];
+    }
+
+    /**
+     * Whether the events of the group happen in records such as this one.
+     *
+     * @param  class-string  $group
+     * @param  RecordReference  $record
+     * @return bool
+     */
+    private static function isPlacedIn(string $group, RecordReference $record): bool
+    {
+        $attributes = [...Reflector::of($group)->attributes(PlacedIn::class)];
+
+        return array_any($attributes, static fn (PlacedIn $placedIn): bool => $placedIn->canHold($record));
     }
 
     /**

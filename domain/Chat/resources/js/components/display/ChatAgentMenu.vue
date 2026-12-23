@@ -2,7 +2,7 @@
 import ComposerButton from "@components/button/ComposerButton.vue";
 import DriverMark from "@components/icon/DriverMark.vue";
 import Popover from "@components/menu/Popover.vue";
-import type { ChatAgentMenuData } from "@generated/types/chat";
+import type { ChatAgentMenuData, ChatAgentUsageData } from "@generated/types/chat";
 import ChatAgentChoices from "./ChatAgentChoices.vue";
 import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
 
@@ -15,12 +15,13 @@ import ChatAgentMenuHead from "./ChatAgentMenuHead.vue";
 
 defineProps<{
     menu: ChatAgentMenuData;
+    usage: ChatAgentUsageData | null;
 }>();
 </script>
 
 <template>
     <template v-if="menu.agent.choices">
-        <ChatAgentChoices :agent="menu.agent" :choices="menu.agent.choices" />
+        <ChatAgentChoices :agent="menu.agent" :usage="usage" :choices="menu.agent.choices" />
     </template>
     <template v-else>
         <Popover :label="menu.label" align="right" side="above" :width="300" sheet-on-phone>
@@ -36,7 +37,7 @@ defineProps<{
                 </ComposerButton>
             </template>
             <div data-agent-menu>
-                <ChatAgentMenuHead :agent="menu.agent" />
+                <ChatAgentMenuHead :agent="menu.agent" :usage="usage" />
                 <template v-if="menu.agent.settingsNote">
                     <p class="m-0 px-3 py-2.5 text-small text-text-3" data-agent-settings-note>
                         {{ menu.agent.settingsNote }}

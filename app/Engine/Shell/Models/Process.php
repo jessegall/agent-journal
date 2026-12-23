@@ -47,6 +47,7 @@ use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ProcessKept;
+use App\Engine\Shell\Events\ProcessMovedUp;
 use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Events\ProcessStarted;
 use App\Engine\Shell\Events\ProcessStopFailed;
@@ -341,6 +342,7 @@ final class Process extends RootModel implements
         $this->status = ProcessStatus::Running;
 
         $this->save();
+        $this->moveUpNextInLine();
     }
 
     /**
@@ -895,15 +897,33 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Lets every process that waits behind this one report that it stands a place further, as this one left the line.
+     */
+    private function moveUpNextInLine(): void
+    {
+        $behind = self::query()->queuedInBackground()->where('queue_order', '>', $this->queue_order);
+
+        foreach ($behind->get() as $process) {
+            $process->raise(new ProcessMovedUp($process->id, $process->actor_id));
+        }
+    }
+
+    /**
      * Ends the process in the status.
      */
     private function endAs(ProcessStatus $status, bool $isEndUnknown = false): void
     {
+        $wasQueued = $this->status->is(ProcessStatus::Queued);
+
         $this->status = $status;
 
         $this->save();
 
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
+
+        if ($wasQueued) {
+            $this->moveUpNextInLine();
+        }
 
         foreach ($this->name as $name) {
             $exitCode = Option::fromValue($this->exit_code->getOrElse(null));

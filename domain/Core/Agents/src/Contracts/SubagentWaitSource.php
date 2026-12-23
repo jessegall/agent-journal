@@ -5,10 +5,9 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Contracts\BusMessage;
 
 /**
- * A domain that tracks an answer a subagent is waiting for.
+ * A domain that tracks an answer a subagent is waiting for; its events are also events of what an agent waits for.
  */
 interface SubagentWaitSource
 {
@@ -24,11 +23,4 @@ interface SubagentWaitSource
      * @return list<string>
      */
     public function waitingActorIds(array $actorIds): array;
-
-    /**
-     * The events that can change whether a user still owes an answer.
-     *
-     * @return list<class-string<BusMessage>>
-     */
-    public function reloadSignals(): array;
 }

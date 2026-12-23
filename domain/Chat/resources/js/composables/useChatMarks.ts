@@ -28,6 +28,10 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
 
     watch(() => props.newestEntries, readOpenMark);
     watch(() => props.dock, readOpenMark);
+    // The broadcast of a step changes its line alone, without a read of the entries.
+    watch(openedEntry, (changed, before) => {
+        if (changed !== undefined && changed.id === before?.id) readOpenMark();
+    });
 
     function readAgain(entry: ChatEntryData): void {
         router.reload({
@@ -71,6 +75,12 @@ export function useChatMarks({ props, entries, isAtEnd, messageLog, entriesBox }
             { ...props.conversation.markDialog, recordId: id },
             { title: found.text, props: () => ({ mark: markOf() }) },
         );
+    }
+
+    function openedEntry(): ChatEntryData | undefined {
+        const id = dialog.opened.value?.reference.recordId;
+
+        return entries().find((entry) => entry.id === id);
     }
 
     function readOpenMark(): void {

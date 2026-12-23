@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import TerminalScreen from "@components/terminal/TerminalScreen.vue";
 import { onBeforeUnmount, ref, watch } from "vue";
+import { AUTOMATIC, CAUSE_HEADER } from "@shared/automaticRequests";
 import { runTime } from "@shared/format";
 import { useShownPaths } from "@shared/shownPath";
 import { translate } from "@shared/translate";
+import { useDialog } from "@shared/useDialog";
 import type { ProcessMarkData } from "@generated/types/chat";
 
 /**
  * A command as its chat mark opens it: the command line, the last lines it printed, how long it ran,
- * counting on each second while it runs, and its exit code once known.
+ * counting on each second while it runs, and its exit code once known. While it runs the dialog is read again, as no
+ * event tells of what it prints or of its end.
  */
 
 // ----------[ Setup ]----------
@@ -18,15 +21,18 @@ const props = defineProps<{
 }>();
 
 const TICK_MS = 1000;
+const TICKS_PER_READ = 3;
 const TIMER = setInterval(tick, TICK_MS);
 
 // ----------[ State ]----------
 
 const elapsed = ref(props.content.elapsedMs);
+let ticks = 0;
 
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
+const dialog = useDialog();
 
 // ----------[ Watchers ]----------
 
@@ -43,7 +49,12 @@ function takeElapsed(content: ProcessMarkData): void {
 }
 
 function tick(): void {
-    if (props.content.isRunning) elapsed.value += TICK_MS;
+    if (!props.content.isRunning) return;
+
+    elapsed.value += TICK_MS;
+    ticks += 1;
+
+    if (ticks % TICKS_PER_READ === 0) dialog.reload({ headers: { [CAUSE_HEADER]: AUTOMATIC } });
 }
 
 function exitLine(code: number): string {

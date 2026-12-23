@@ -13,6 +13,7 @@ use App\Enums\Icon;
 use App\Http\Data\RecordReaderData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\ChatProcessData;
 use Domain\Chat\Data\CommandCardData;
@@ -25,7 +26,7 @@ use Override;
  *
  * @implements PageResolver<ChatProcessData>
  */
-final readonly class ChatProcessDataResolver implements PageResolver
+final readonly class ChatProcessDataResolver implements PageResolver, PlacedResolver
 {
     public function __construct(private ChatProcessRequest $request) {}
 
@@ -36,6 +37,15 @@ final readonly class ChatProcessDataResolver implements PageResolver
     public function resolve(): ChatProcessData
     {
         return $this->request->observation()->map($this->shownOf(...))->getOrCall(self::goneProcess(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::to(Process::class, $this->request->recordId());
     }
 
     /**

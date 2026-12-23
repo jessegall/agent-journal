@@ -112,6 +112,7 @@ const chat = {
     agentBar,
     agentStop: null,
     agentMenu: null,
+    agentUsage: null,
     agentActivity: [],
     agentText: null,
     agentStarts: null,

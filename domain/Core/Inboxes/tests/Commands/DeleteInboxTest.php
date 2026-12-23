@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests\Commands;
 
+use App\Http\Live\LiveGroup;
 use Domain\Core\Inboxes\Commands\DeleteInbox\DeleteInboxCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\InboxDeleted;
@@ -32,7 +33,8 @@ final class DeleteInboxTest extends EngineTestCase
 
         $this->assertRaised(
             InboxDeleted::class,
-            static fn (InboxDeleted $event): bool => $event->memberActorIds === [$writer->actorId()],
+            static fn (InboxDeleted $event): bool => $event->memberActorIds === [$writer->actorId()]
+                && in_array("InboxEvent@actor:{$writer->actorId()}", LiveGroup::broadcastNamesOf($event), true),
         );
     }
 }

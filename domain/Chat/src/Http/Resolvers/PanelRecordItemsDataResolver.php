@@ -4,21 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
+use App\Engine\Domains\ClassSelection;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
+use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\PanelItemData;
 use App\Http\Data\PanelListData;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Support\PanelListReader;
 use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\Contracts\ChatRecordSource;
+use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Support\PanelItemSourceRegistry;
+use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordPanelRegistry;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Override;
 
 /**
@@ -26,14 +32,27 @@ use Override;
  *
  * @implements PageResolver<PanelListData>
  */
-final readonly class PanelRecordItemsDataResolver implements PageResolver
+final class PanelRecordItemsDataResolver implements PageResolver
 {
+    /**
+     * The event groups that put another record in the chat.
+     */
+    private const array CHAT_EVENTS = [InboxEvent::class, DockItemEvent::class, LinkEvent::class];
+
+    /**
+     * The records the tab lists, read once for the request.
+     *
+     * @var list<RecordReference>
+     */
+    private array $records;
+
     public function __construct(
-        private ChatRequest $chat,
-        private RecordPanelRegistry $panels,
-        private PanelItemSourceRegistry $sources,
-        private Journal $journal,
-        private PanelListReader $lists,
+        private readonly ChatRequest $chat,
+        private readonly RecordPanelRegistry $panels,
+        private readonly PanelItemSourceRegistry $sources,
+        private readonly Journal $journal,
+        private readonly PanelListReader $lists,
+        private readonly RecordCardRegistry $cards,
     ) {}
 
     /**
@@ -42,23 +61,50 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
     #[Override]
     public function resolve(): PanelListData
     {
-        $routeName = $this->chat->routeName();
-
-        return $this->panels->listPageOfRoute($routeName)
-            ->map($this->listOfPage(...))
-            ->getOrElse(new PanelListData([], [], []));
+        return $this->recordClass()->map($this->listOf(...))->getOrElse(new PanelListData([], [], []));
     }
 
     /**
-     * The records the tab lists.
+     * The broadcasts after which the tab is read again: the chat gets or loses a record, an agent of the chat makes one,
+     * or a listed record changes. A message or a command changes nothing in the list by itself.
      *
-     * @param  class-string  $page
+     * @return list<string>
+     */
+    public function reloadEvents(): array
+    {
+        $events = DataResolver::broadcastNamesAt(self::CHAT_EVENTS, [$this->chat->place()]);
+
+        foreach ($this->recordClass() as $recordClass) {
+            foreach ($this->chatSourcesOf($recordClass) as $source) {
+                array_push($events, ...$source->arrivalEventsIn($this->chat->recordId()));
+            }
+
+            array_push($events, ...$this->cards->eventsOfEvery($this->recordsOf($recordClass)));
+        }
+
+        return array_values(array_unique($events));
+    }
+
+    /**
+     * The model whose records the tab lists; none for a page that is no such tab.
+     *
+     * @return Option<class-string<RootModel>>
+     */
+    private function recordClass(): Option
+    {
+        return $this->panels->listPageOfRoute($this->chat->routeName())
+            ->map(static fn (string $page): string => ListsRecords::of($page)->model);
+    }
+
+    /**
+     * The records of the class in the chat.
+     *
+     * @param  class-string<RootModel>  $recordClass
      * @return PanelListData
      */
-    private function listOfPage(string $page): PanelListData
+    private function listOf(string $recordClass): PanelListData
     {
-        $recordClass = ListsRecords::of($page)->model;
-        $records = $this->recordsOf($recordClass, $this->chat->recordId());
+        $records = $this->recordsOf($recordClass);
         $entries = $this->sources->sourceOf($recordClass)->entriesOf(array_column($records, 'id'));
 
         return $this->lists->listOf($entries, $this->itemsOf($recordClass, ?));
@@ -90,15 +136,25 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
      * their domain says which ones the chat used, those and every one that was ever docked, the newest first.
      *
      * @param  class-string<RootModel>  $recordClass
-     * @param  string  $inboxId
      * @return list<RecordReference>
      */
-    private function recordsOf(string $recordClass, string $inboxId): array
+    private function recordsOf(string $recordClass): array
     {
-        $sources = $this->journal->extensions()->implementing(ChatRecordSource::class);
-        $ofRecord = Option::fromArraysValue($sources->groupedBy(ForRecord::class, 'model'), $recordClass);
+        return $this->records ??= $this->recordsIn($this->chat->recordId(), $recordClass);
+    }
 
-        if ($ofRecord->isEmpty()) {
+    /**
+     * Those records, read from the chat.
+     *
+     * @param  string  $inboxId
+     * @param  class-string<RootModel>  $recordClass
+     * @return list<RecordReference>
+     */
+    private function recordsIn(string $inboxId, string $recordClass): array
+    {
+        $sources = $this->chatSourcesOf($recordClass);
+
+        if ($sources === []) {
             $shown = DockItem::query()->openIn($inboxId)->inShownOrder();
 
             return self::dockedRecordsOf($recordClass, $shown->pluck('record')->values()->all());
@@ -109,7 +165,7 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
 
         $used = array_map(
             static fn (ChatRecordSource $source): array => $source->recordIdsIn($inboxId),
-            $ofRecord->get()->make(),
+            $sources,
         );
 
         $ids = array_unique([...array_merge(...$used), ...array_column($docked, 'id')]);
@@ -117,6 +173,21 @@ final readonly class PanelRecordItemsDataResolver implements PageResolver
         rsort($ids);
 
         return array_map(RecordReference::to($recordClass, ?), $ids);
+    }
+
+    /**
+     * What says which records of the class a chat used; empty when their domain does not.
+     *
+     * @param  class-string<RootModel>  $recordClass
+     * @return list<ChatRecordSource>
+     */
+    private function chatSourcesOf(string $recordClass): array
+    {
+        $sources = $this->journal->extensions()->implementing(ChatRecordSource::class);
+
+        return Option::fromArraysValue($sources->groupedBy(ForRecord::class, 'model'), $recordClass)
+            ->map(static fn (ClassSelection $ofRecord): array => $ofRecord->make())
+            ->getOrElse([]);
     }
 
     /**

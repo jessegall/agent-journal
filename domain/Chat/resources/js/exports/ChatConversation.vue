@@ -70,6 +70,7 @@ const props = defineProps<
         | "agentBar"
         | "agentStop"
         | "agentMenu"
+        | "agentUsage"
         | "agentActivity"
         | "agentText"
         | "agentStarts"
@@ -699,6 +700,7 @@ defineExpose({
                 :bar="shownAgentBar"
                 :activity="activity"
                 :menu="agentMenu"
+                :usage="agentUsage"
                 :is-start-in-sight="areStartsInSight"
             />
         </div>

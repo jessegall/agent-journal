@@ -86,6 +86,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onRecord(string $record)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> replying()
+ * @method static \App\Engine\Domains\ModelQuery<static> replyingTo(\Illuminate\Database\Eloquent\Collection<int, \Domain\Comments\Models\Comment> $comments)
  * @method static \App\Engine\Domains\ModelQuery<static> startingThreads()
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
@@ -154,7 +155,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $comment->save();
 
-        $comment->raise(new CommentCreated($comment->id, $comment->number, $repliesTo->isDefined()));
+        $comment->raise(new CommentCreated($comment->id, $comment->number, $comment->parent_comment_id));
 
         return $comment;
     }
@@ -170,7 +171,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
 
         $this->save();
         $this->moveRepliesToRecord();
-        $this->raise(new CommentUpdated($this->id, $this->number));
+        $this->raise(new CommentUpdated($this->id, $this->number, $this->parent_comment_id));
     }
 
     /**
@@ -233,7 +234,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     {
         $deleted = (bool) parent::delete();
 
-        $this->raise(new CommentDeleted($this->id, $this->number));
+        $this->raise(new CommentDeleted($this->id, $this->number, $this->parent_comment_id));
 
         return $deleted;
     }
@@ -419,7 +420,7 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
             $reply->record = $this->record;
 
             $reply->save();
-            $reply->raise(new CommentRepliesMoved($reply->id, $reply->number));
+            $reply->raise(new CommentRepliesMoved($reply->id, $reply->number, $reply->parent_comment_id));
             $reply->moveRepliesToRecord();
         }
     }
@@ -451,6 +452,18 @@ final class Comment extends RootModel implements ActionableRecord, ListedRecord,
     protected function replying(Builder $query): void
     {
         $query->whereNotNull('parent_comment_id');
+    }
+
+    /**
+     * Limits the comments to those that answer one of the comments.
+     *
+     * @param  Builder<self>  $query
+     * @param  Collection<int, self>  $comments
+     */
+    #[Scope]
+    protected function replyingTo(Builder $query, Collection $comments): void
+    {
+        $query->whereBelongsTo($comments, 'parentComment');
     }
 
     /**

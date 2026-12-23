@@ -217,18 +217,21 @@ final class ChatShowPageTest extends EngineTestCase
     {
         $actor = $this->actor();
         $inboxes = $this->domain(InboxesApi::class);
+
         $agent = $this->dispatch(
             new CreateAgentCommand(
                 $this->accountId(),
                 CreateAgentData::new(driver: StreamJsonDriver::class, model: 'haiku', effort: 'low', name: 'Ada'),
             ),
         );
+
         $chat = $inboxes->create(label: 'Talk', members: [$actor, $agent]);
         $other = $inboxes->create(label: 'Other', members: [$actor, $agent]);
         $here = $this->get(route('chats.show', $chat->id))->viewData('page')['liveProps'];
         $away = $this->get(route('chats.show', $other->id))->viewData('page')['liveProps'];
 
         Event::fake([ChatAgentTurnShown::class]);
+
         $run = $this->startChatRun($agent, $chat->id);
         $event = Event::dispatched(ChatAgentTurnShown::class)->first()[0];
         $signal = '.'.$event->broadcastAs();
@@ -237,10 +240,13 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertNotContains($signal, $away['agentStop']['listeners'][0]['events']);
         $this->assertNotContains($signal, $here['agentBar']['listeners'][0]['events']);
         $this->assertSame([$actor->actorId()], $event->viewerIds);
+
         $button = ChatStopData::ofRun(DriverRun::query()->findOrFail($run));
+
         $this->assertEquals($button, $event->broadcastWith()['__inertia']['props']['agentStop']);
 
         $this->dispatch(new EndDriverRunCommand($run));
+
         $end = Event::dispatched(ChatAgentTurnShown::class)->last()[0];
 
         $this->assertSame($signal, '.'.$end->broadcastAs());
@@ -255,18 +261,22 @@ final class ChatShowPageTest extends EngineTestCase
         $uri = route('chats.show', $chat->id);
         $page = $this->get($uri)->viewData('page');
         $listeners = $page['liveProps']['newestEntries']['listeners'][0]['events'];
-        $place = InboxSubject::of($chat->id);
+        $subject = InboxSubject::of($chat->id);
 
         Event::fake([RecordsChanged::class]);
+
         $inboxes->send($chat->id, 'A new message');
 
-        $this->assertContains(".MessageEvent@{$place}", $listeners);
+        $this->assertContains(".MessageEvent@{$subject}", $listeners);
+
         $viewerId = $viewer->actorId();
-        $group = "MessageEvent@{$place}";
+        $group = "MessageEvent@{$subject}";
+
         Event::assertDispatched(
             RecordsChanged::class,
             static fn (RecordsChanged $event): bool => $event->group === $group && $event->userId === $viewerId,
         );
+
         $this->get($uri)->assertInertia(static fn (AssertableInertia $page) => $page->reloadOnly(
             'newestEntries',
             static fn (AssertableInertia $read) => $read->where('newestEntries.items.0.text', 'A new message'),
@@ -313,11 +323,14 @@ final class ChatShowPageTest extends EngineTestCase
         $this->startFor($agent, $chatId, StartObservation::failed($failure, [StartStep::MakeContainer]));
 
         $older = new DeliveryObservation('earlier', ['message-1'], TurnDeliveryStatus::Waiting);
+
         $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $chatId, $older));
 
         $this->travel(1)->second();
+
         $newer = new DeliveryObservation('later', ['message-2'], TurnDeliveryStatus::Waiting);
         $delivery = $this->dispatch(new RecordTurnDeliveryCommand($agent->actorId(), $chatId, $newer));
+
         $retryUrl = ReaderActionAddress::of(ResumeTurnDeliveryCommand::class, $delivery->id, [
             'version' => $delivery->version,
         ]);
@@ -340,7 +353,9 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->startFor($old, $chat->id, $starting);
         $this->startFor($old, $chat->id, StartObservation::finished());
+
         $this->travel(2)->seconds();
+
         $this->startFor($open, $chat->id, $starting);
         $this->startFor($recent, $chat->id, $starting);
         $this->startFor($recent, $chat->id, StartObservation::finished());
@@ -357,6 +372,7 @@ final class ChatShowPageTest extends EngineTestCase
     public function test_the_bar_says_that_a_stop_was_requested(): void
     {
         $this->app->instance(DockerService::class, new SeenDocker());
+
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
         $runId = $this->startChatRun($actor, $chat->id);
@@ -621,7 +637,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.ChatPreferenceEvent', $listeners);
     }
 
-    public function test_the_conversation_reloads_when_a_message_or_mark_of_its_own_chat_changes_or_any_process(): void
+    public function test_the_conversation_reloads_when_a_message_or_mark_of_its_own_chat_changes_and_on_no_process(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
@@ -632,7 +648,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->assertStringContainsString(".MessageEvent@{$place}\"", $listeners);
         $this->assertStringContainsString(".ChatEvent@{$place}\"", $listeners);
-        $this->assertStringContainsString('.ProcessEvent"', $listeners);
+        $this->assertStringNotContainsString('.ProcessEvent', $listeners);
         $this->assertStringNotContainsString('.MessageEvent"', $listeners);
     }
 
@@ -1166,7 +1182,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->chatWithAgentOn(StreamJsonDriver::class);
 
         $this->get("/chats/{$chat['chat']}")
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.agent.context', null));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('agentUsage', null));
 
         $runId = $this->startChatRun($chat['agent'], $chat['chat']);
 
@@ -1181,8 +1197,8 @@ final class ChatShowPageTest extends EngineTestCase
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
         $this->get("/chats/{$chat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.agent.context.percent', 42)
-            ->where('agentBar.agent.context.label', UsageData::ofContext(42)->label));
+            ->where('agentUsage.context.percent', 42)
+            ->where('agentUsage.context.label', UsageData::ofContext(42)->label));
     }
 
     public function test_a_chat_whose_driver_keeps_its_model_says_where_to_change_it_in_place_of_the_choices(): void

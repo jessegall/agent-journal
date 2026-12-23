@@ -12,6 +12,8 @@ use Domain\Core\Inboxes\Models\Inbox;
  * Something happened to an inbox or its members.
  */
 #[PlacedIn(Inbox::class, 'inboxId')]
+#[PlacedIn(property: 'memberId', type: 'actor')]
+#[PlacedIn(property: 'memberActorIds', type: 'actor')]
 interface InboxEvent extends BusMessage
 {
     /**

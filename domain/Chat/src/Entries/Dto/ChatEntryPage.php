@@ -9,6 +9,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Carbon\CarbonInterface;
+use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\ChatMark;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Illuminate\Support\Collection;
@@ -19,7 +20,7 @@ use Illuminate\Support\Collection;
 final class ChatEntryPage extends JournalDto
 {
     /**
-     * @param  Collection<int, MessageHeader|ChatMark>  $records
+     * @param  Collection<int, covariant MessageHeader|ChatMark>  $records
      * @param  Option<ChronologicalPosition>  $previous  none when the page begins at the start of the chat
      * @param  bool  $hasNewer
      */
@@ -61,6 +62,18 @@ final class ChatEntryPage extends JournalDto
         $records = $this->records->whereIn('id', $ids)->values();
 
         return new self($records, $this->previous, $this->hasNewer);
+    }
+
+    /**
+     * The same page with only the marks whose line shows records outside them, which change while the mark stays as it is.
+     */
+    public function recordLines(): self
+    {
+        $marks = $this->marks()->filter(
+            static fn (ChatMark $mark): bool => $mark->type->isOneOf(...ChatMarkType::recordTypes()),
+        );
+
+        return $this->keeping($marks->pluck('id')->values()->all());
     }
 
     /**

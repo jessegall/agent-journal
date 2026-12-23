@@ -13,6 +13,7 @@ use App\Http\Live\LiveGroup;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Events\DockItemEvent;
+use Domain\Chat\Tests\Support\OpenChatPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -130,7 +131,7 @@ final class ChatTasksPageTest extends EngineTestCase
             ->where('currentTask.agentName', $child->name));
     }
 
-    public function test_the_tab_and_its_record_are_read_again_when_a_task_changes(): void
+    public function test_the_tab_and_its_record_are_read_again_only_when_their_own_task_changes(): void
     {
         [$chatId, $recordId] = $this->dockedChat();
 
@@ -143,12 +144,26 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $record = $this->get($uri)->viewData('page');
 
-        $listListeners = json_encode($list['liveProps']['items'], JSON_THROW_ON_ERROR);
-        $recordListeners = json_encode($record['liveProps']['record'], JSON_THROW_ON_ERROR);
-        $taskEvents = LiveGroup::nameOf(TaskEvent::class);
+        $ofItsTask = '.'.LiveGroup::listenedNameAt(TaskEvent::class, RecordReference::to(Task::class, $recordId));
 
-        $this->assertStringContainsString($taskEvents, $listListeners);
-        $this->assertStringContainsString($taskEvents, $recordListeners);
+        foreach ([$list['liveProps']['items'], $record['liveProps']['record'], $record['liveProps']['timeline']] as $piece) {
+            $events = array_merge(...array_column($piece['listeners'], 'events'));
+
+            $this->assertContains($ofItsTask, $events);
+            $this->assertNotContains('.'.LiveGroup::nameOf(TaskEvent::class), $events);
+        }
+    }
+
+    public function test_the_current_task_is_read_again_only_when_a_task_of_an_agent_of_the_chat_changes(): void
+    {
+        $host = $this->host();
+        $members = [$this->actor(), $host];
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: $members)->id;
+        $page = OpenChatPage::open($this, route('chats.tasks', ['inbox' => $chatId]));
+
+        $this->assertNotContains('currentTask', $page->readsFor(fn (): mixed => $this->startedTaskOf($this->host(), 'Elsewhere')));
+        $this->assertContains('currentTask', $page->readsFor(fn (): mixed => $this->startedTaskOf($host, 'Written on')));
+        $this->assertSame('Written on', $page->props['currentTask']['title']);
     }
 
     public function test_the_tab_is_not_read_again_for_a_message_or_a_command(): void
@@ -159,7 +174,10 @@ final class ChatTasksPageTest extends EngineTestCase
         $listeners = json_encode($page['liveProps']['items'], JSON_THROW_ON_ERROR);
 
         foreach ([LinkEvent::class, DockItemEvent::class, InboxEvent::class] as $changes) {
-            $this->assertStringContainsString(LiveGroup::nameOf($changes), $listeners);
+            $inTheChat = LiveGroup::listenedNameAt($changes, RecordReference::to(Inbox::class, $chatId));
+
+            $this->assertStringContainsString(json_encode('.'.$inTheChat, JSON_THROW_ON_ERROR), $listeners);
+            $this->assertStringNotContainsString(json_encode('.'.LiveGroup::nameOf($changes), JSON_THROW_ON_ERROR), $listeners);
         }
 
         foreach ([MessageEvent::class, ProcessEvent::class] as $changesNothing) {
@@ -244,6 +262,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $renamed = array_last($openIds);
         $change = UpdateTaskData::new(title: 'Renamed');
+
         $this->dispatch(new UpdateTaskCommand($renamed, $change));
 
         $pages = [TaskStatus::Open->value => 2];
@@ -309,6 +328,7 @@ final class ChatTasksPageTest extends EngineTestCase
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
 
         $this->workInRun($user, $chatId);
+
         $this->taskWith(TaskStatus::Open);
 
         $startedId = $this->taskWith(TaskStatus::Started);
@@ -405,11 +425,13 @@ final class ChatTasksPageTest extends EngineTestCase
         $wholeCount = 0;
 
         DB::flushQueryLog();
+
         DB::enableQueryLog();
 
         $this->readListOf($page, $address, 'items', [], []);
 
         DB::disableQueryLog();
+
         Event::forget('eloquent.retrieved: '.Task::class);
 
         return [$wholeCount, count(DB::getQueryLog())];
@@ -469,6 +491,7 @@ final class ChatTasksPageTest extends EngineTestCase
             $this->dispatch(new CreateTaskCommand(CreateTaskData::new(title: $title)));
 
             $id = Task::query()->newestNumberFirst()->firstOrFail()->id;
+
             $this->dispatch(new UpdateTaskCommand($id, UpdateTaskData::new(status: TaskStatus::Started)));
 
             return $id;

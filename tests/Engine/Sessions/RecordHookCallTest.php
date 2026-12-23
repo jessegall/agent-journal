@@ -75,9 +75,15 @@ final class RecordHookCallTest extends EngineTestCase
         );
     }
 
-    public function test_a_plain_tool_use_does_not_change_what_shows_of_the_agent(): void
+    public function test_a_tool_use_changes_what_shows_of_the_agent_only_when_it_begins_a_turn(): void
     {
         $runId = $this->startRun();
+
+        $this->recordEvents();
+
+        $this->record($runId, 'PostToolUse');
+
+        $this->assertRaised(HookCalled::class, static fn (HookCalled $called): bool => $called->changesWhatShows);
 
         $this->recordEvents();
 
@@ -371,8 +377,8 @@ final class RecordHookCallTest extends EngineTestCase
     /**
      * @param  class-string<Driver>  $driver
      */
-    #[TestWith([Claude\RelayDriver::class])]
     #[TestWith([Codex\RelayDriver::class])]
+    #[TestWith([Claude\RelayDriver::class])]
     public function test_a_subagent_that_waits_for_a_command_keeps_its_run_through_two_prompts(string $driver): void
     {
         $runId = $this->startRun(DriverRunType::Terminal, $driver);

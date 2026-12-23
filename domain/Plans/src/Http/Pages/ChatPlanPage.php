@@ -13,11 +13,12 @@ use App\Http\Screens\Attributes\SharedTab;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatRecordPanelPageLayout;
 use Domain\Plans\Data\PlanPhasesData;
-use Domain\Plans\Events\PlanEvent;
 use Domain\Plans\Http\Requests\ChatPlanShowRequest;
 use Domain\Plans\Http\Resolvers\PlanPhasesResolver;
-use Domain\Tasks\Events\TaskEvent;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -25,15 +26,20 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[SharedTab(ChatPlansPage::class)]
+#[PageRequest(ChatPlanShowRequest::class)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/panel/ChatPlanPanel')]
 #[ChildAddress('plans/{record}', 'chats.plans.show')]
-#[PageRequest(ChatPlanShowRequest::class)]
 final class ChatPlanPage extends ChatRecordPanelPageLayout
 {
     /**
-     * The plan's phases with their tasks, read again after each event of a plan or a task.
+     * The plan's phases with their tasks, read again as the plan or one of its tasks changes.
      */
-    #[DataResolver(PlanPhasesResolver::class, reloadSignals: [PlanEvent::class, TaskEvent::class])]
-    public LiveProp|PlanPhasesData $phases;
+    #[Computed]
+    public LiveProp|PlanPhasesData $phases {
+        get => DataResolver::liveReadOfNamedEvents($this->planPhases->resolve(...), $this->recordEvents(...));
+    }
+
+    #[Hidden, FromContainer(PlanPhasesResolver::class)]
+    public PlanPhasesResolver $planPhases;
 }

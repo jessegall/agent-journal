@@ -9,7 +9,6 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
-use App\Engine\Shell\Events\ProcessEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\PageActionData;
@@ -23,15 +22,15 @@ use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Contracts\AutomationDraftChoices;
+use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatPanelData;
 use Domain\Chat\Data\ChatPinData;
 use Domain\Chat\Data\ChatSwitcherData;
+use Domain\Chat\Data\ChatTabData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\ChatPinEvent;
-use Domain\Chat\Events\ChatPreferenceEvent;
-use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Menus\ChatCardActions;
@@ -69,24 +68,22 @@ abstract class ChatPageLayout extends PageObject implements Screen
     use HasConversation;
 
     /**
-     * The event groups that change the conversation, and with it what a panel beside it shows.
+     * The event groups that change the conversation as they happen in the chat. The steps of its agents are not among
+     * them: the broadcast of a step brings its line.
      */
-    public const array CONVERSATION_EVENTS = [
-        InboxEvent::class,
-        MessageEvent::class,
-        ChatEvent::class,
-        ProcessEvent::class,
-    ];
+    public const array CONVERSATION_EVENTS = [InboxEvent::class, MessageEvent::class, ChatEvent::class];
 
     /**
-     * The events that change what the page shows around the conversation.
+     * The event groups that change a panel beside the chat that lists the steps of its agents.
      */
-    public const array LAYOUT_EVENTS = [
-        InboxEvent::class,
-        MessageEvent::class,
-        DockItemEvent::class,
-        ChatPreferenceEvent::class,
-    ];
+    public const array STEP_EVENTS = [...self::CONVERSATION_EVENTS, ChatStepEvent::class];
+
+    /**
+     * The tabs of the viewer's chats, read once for the request.
+     *
+     * @var list<ChatTabData>
+     */
+    private array $chatTabs;
 
     #[Hidden, FromContainer(ChatAgentReader::class)]
     public ChatAgentReader $chatAgents;
@@ -131,10 +128,12 @@ abstract class ChatPageLayout extends PageObject implements Screen
     #[DataCollectionOf(ChatPinData::class)]
     #[TypeScriptType('list<'.ChatPinData::class.'>')]
     public LiveProp|array $pins {
-        get => DataResolver::liveReadOfLate($this->pinsResolver->resolve(...), fn (): array => [
-            ChatPinEvent::class,
-            MessageContentEvent::class,
-            ...$this->recordCards->eventGroupsOf($this->pinsResolver->pinnedRecords()),
+        get => DataResolver::liveReadOfNamedEvents($this->pinsResolver->resolve(...), fn (): array => [
+            ...DataResolver::broadcastNamesAt(
+                [ChatPinEvent::class, MessageContentEvent::class],
+                [$this->chatRequest->place()],
+            ),
+            ...$this->recordCards->eventsOf($this->pinsResolver->pinnedRecords()),
         ]);
     }
 
@@ -144,12 +143,7 @@ abstract class ChatPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ChatLayoutData $layout {
-        get => DataResolver::liveReadAt(
-            $this->layoutOf(...),
-            [DriverRunShownEvent::class],
-            $this->chatRequest->place(),
-            globalSignals: self::LAYOUT_EVENTS,
-        );
+        get => DataResolver::liveReadOfNamedEvents($this->layoutOf(...), $this->layoutEvents(...));
     }
 
     /**
@@ -250,14 +244,12 @@ abstract class ChatPageLayout extends PageObject implements Screen
     private function layoutOf(): ChatLayoutData
     {
         $inbox = $this->chatRequest->record();
-        $viewer = $this->current->actor();
-        $tabs = $this->tabs->tabsOf($viewer, $inbox->id);
         $listHref = route('chats.index');
         $offlineNotice = $this->offlineNoticeOf($inbox);
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
-            ->tabs($tabs)
+            ->tabs($this->chatTabs())
             ->currentKey($inbox->id)
             ->tabsLabel(__('chat.layout_of.tabs_label'))
             ->listHref($listHref)
@@ -269,6 +261,29 @@ abstract class ChatPageLayout extends PageObject implements Screen
             ->offlineNotice($offlineNotice)
             ->offlineCommand($offlineNotice->map(static fn (): string => self::offlineCommandOf($inbox)))
             ->build();
+    }
+
+    /**
+     * Changes to the tabs of the viewer's chats and to the run of the open chat.
+     *
+     * @return list<string>
+     */
+    private function layoutEvents(): array
+    {
+        return [
+            ...$this->tabs->reloadEventsOf($this->current->actor(), $this->chatTabs()),
+            DataResolver::broadcastNameAt(DriverRunShownEvent::class, $this->chatRequest->place()),
+        ];
+    }
+
+    /**
+     * The tabs of the viewer's chats, with the open one among them.
+     *
+     * @return list<ChatTabData>
+     */
+    private function chatTabs(): array
+    {
+        return $this->chatTabs ??= $this->tabs->tabsOf($this->current->actor(), $this->chatRequest->recordId());
     }
 
     /**

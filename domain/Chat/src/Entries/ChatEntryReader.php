@@ -10,9 +10,11 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\ChatAuthorData;
 use Domain\Chat\Data\ChatEntryChangesData;
 use Domain\Chat\Data\ChatEntryData;
@@ -75,21 +77,68 @@ final readonly class ChatEntryReader
         $cursor = $this->cursorOf($inbox);
         $items = $this->itemsOf($inbox, $page, $cursor);
 
-        return ChatEntryListData::ofPage($inbox->id, $page, $items, $cursor->toText());
+        $recordLineIds = $page->recordLines()->recordIds();
+        $recordLines = array_filter(
+            $items,
+            static fn (ChatEntryData $item): bool => in_array($item->id, $recordLineIds, true),
+        );
+
+        $holding = $cursor->holding(array_values($recordLines));
+
+        return ChatEntryListData::ofPage($inbox->id, $page, $items, $holding->toText());
     }
 
     /**
-     * The entries of the changed part of the page, with the ids of all that stand in the page.
+     * The entries of the changed part of the page the viewer does not hold yet, with the ids of all that stand in the
+     * page.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatEntryPage  $page
+     * @param  ChatEntryPage  $changed
+     * @param  ChatChangeCursor  $cursor
+     * @param  Option<ChatChangeCursor>  $lastRead  how far the viewer holds the entries; none for one that needs all
+     * @return ChatEntryChangesData
      */
     public function changesOf(
         InboxContract $inbox,
         ChatEntryPage $page,
         ChatEntryPage $changed,
         ChatChangeCursor $cursor,
+        Option $lastRead = new None(),
     ): ChatEntryChangesData {
         $items = $this->itemsOf($inbox, $changed, $cursor);
+        $unseen = $lastRead->map(static fn (ChatChangeCursor $held): array => $held->lackedIn($items))->getOrElse($items);
+        $holding = $cursor->holding($items);
 
-        return ChatEntryChangesData::ofPage($inbox->id, $page, $items, $cursor->toText());
+        return ChatEntryChangesData::ofPage($inbox->id, $page, $unseen, $holding->toText());
+    }
+
+    /**
+     * The line of a step an agent took, as each member of the chat but the agent itself sees it.
+     *
+     * @param  InboxContract  $inbox
+     * @param  string  $markId
+     * @param  string  $viewerId  one of those members
+     * @return Option<ChatEntryData>
+     */
+    public function stepOf(InboxContract $inbox, string $markId, string $viewerId): Option
+    {
+        return ChatMark::findById($markId)->flatMap($this->entryOf($inbox, ?, $viewerId));
+    }
+
+    /**
+     * One mark as the viewer sees it, read without the entries around it.
+     *
+     * @param  InboxContract  $inbox
+     * @param  ChatMark  $mark
+     * @param  string  $viewerId
+     * @return Option<ChatEntryData>
+     */
+    private function entryOf(InboxContract $inbox, ChatMark $mark, string $viewerId): Option
+    {
+        $page = new ChatEntryPage(new Collection([$mark]), new None(), hasNewer: false);
+
+        return $this->factoryFor($inbox, $page, new Collection(), $viewerId, isAgentAway: false)->entryOf($mark);
     }
 
     /**
@@ -100,6 +149,19 @@ final readonly class ChatEntryReader
         $isAgentAway = $this->chatAgents->isAgentAway($inbox);
 
         return ChatChangeCursor::of($inbox, Date::now(), $isAgentAway);
+    }
+
+    /**
+     * The records the marks show or open.
+     *
+     * @param  Collection<int, ChatMark>  $marks
+     * @return list<RecordReference>
+     */
+    public static function recordsOf(Collection $marks): array
+    {
+        return $marks->flatMap(
+            static fn (ChatMark $mark): array => [...$mark->record(), ...$mark->openedRecord()],
+        )->values()->all();
     }
 
     /**
@@ -117,7 +179,7 @@ final readonly class ChatEntryReader
 
         $this->readShown($inbox, $viewer, $messages);
 
-        $factory = $this->factoryFor($inbox, $page, $messages, $viewer, $cursor->isAgentAway);
+        $factory = $this->factoryFor($inbox, $page, $messages, $viewer->actorId(), $cursor->isAgentAway);
 
         $items = [];
 
@@ -188,7 +250,7 @@ final readonly class ChatEntryReader
      * @param  InboxContract  $inbox
      * @param  ChatEntryPage  $page
      * @param  Collection<string, covariant MessageContract>  $messages
-     * @param  Actor  $viewer
+     * @param  string  $viewerId
      * @param  bool  $isAgentAway
      * @return ChatEntryFactory
      */
@@ -196,7 +258,7 @@ final readonly class ChatEntryReader
         InboxContract $inbox,
         ChatEntryPage $page,
         Collection $messages,
-        Actor $viewer,
+        string $viewerId,
         bool $isAgentAway,
     ): ChatEntryFactory {
         $marks = $page->marks();
@@ -216,18 +278,15 @@ final readonly class ChatEntryReader
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
         $talkBodies = array_map(static fn (SubagentTalk $talk): string => $talk->content->text->getOrElse(''), $talks);
 
-        $records = $marks->flatMap(
-            static fn (ChatMark $mark): array => [...$mark->record(), ...$mark->openedRecord()],
-        )->values()->all();
+        $records = self::recordsOf($marks);
 
-        $madeRecords = $this->links->subjectsOfAll(Message::class, $messages->keys()->all());
+        $madeRecords = $this->links->subjectsOfAll(Message::class, array_keys($messages->all()));
         $authorsByActorId = $this->authorsOf($actorIds);
-        $viewerId = $viewer->actorId();
         $cardsByRecord = $this->cards->cardsOf([...$records, ...array_merge(...array_values($madeRecords))]);
         $cardsByInbox = $this->cardAuthors->inInboxes($cardsByRecord, [$inbox]);
         $numberedTexts = $this->numbers->textsOf([...$bodies, ...$talkBodies]);
         $shownTexts = $this->insertedTexts->textsOf($numberedTexts);
-        $isMember = in_array($viewer->actorId(), $inbox->memberActorIds(), true);
+        $isMember = in_array($viewerId, $inbox->memberActorIds(), true);
 
         return new ChatEntryFactory(
             $authorsByActorId,

@@ -244,7 +244,7 @@ final readonly class DataResolver implements InjectsPropertyValue
      */
     public static function broadcastNameOf(string $group): string
     {
-        return '.'.LiveGroup::nameOf($group);
+        return '.'.LiveGroup::listenedNameOf($group);
     }
 
     /**
@@ -258,6 +258,19 @@ final readonly class DataResolver implements InjectsPropertyValue
     public static function broadcastNameAt(string $group, RecordReference $place): string
     {
         return '.'.LiveGroup::listenedNameAt($group, $place);
+    }
+
+    /**
+     * The names a page that shows several records listens for to get the event groups as they happen in those records,
+     * with the dot that makes Echo match them exactly.
+     *
+     * @param  list<class-string>  $groups
+     * @param  list<RecordReference>  $records
+     * @return list<string>
+     */
+    public static function broadcastNamesAt(array $groups, array $records): array
+    {
+        return array_map(static fn (string $name): string => '.'.$name, LiveGroup::listenedNamesAt($groups, $records));
     }
 
     /**

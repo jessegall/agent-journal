@@ -167,6 +167,21 @@ describe("opening another page", () => {
         expect(askedFor().slice(1)).toEqual(["/shelves/1/notes live"]);
     });
 
+    test("does not stop a clock that waits for its last read to end", async () => {
+        const opened = await openNotes();
+        const clock = router.poll(1, { only: ["live"] }, { mode: "rest" });
+
+        await settle();
+        expect(asked).toHaveLength(1);
+
+        await opened.answer(notes());
+        await asked[1].answer(notes());
+        await settle();
+        clock.stop();
+
+        expect(askedFor().slice(1)).toEqual(["/shelves/1/notes live", "/shelves/1/notes live"]);
+    });
+
     test("never cancels what is being saved", async () => {
         const saved = await start(() => router.post("/shelves", { name: "New" }, { async: true }));
 
@@ -213,6 +228,17 @@ describe("the same read", () => {
         const second = await start(() => router.reload({ only: ["books"] }));
 
         expect([first.isCancelled, second.isCancelled, asked.length]).toEqual([true, false, 2]);
+    });
+
+    test("ends for whoever asked for it when it waits and another page is opened", async () => {
+        let ended = 0;
+
+        await start(() => reloadAutomatically({ only: ["live"] }));
+        await start(() => reloadAutomatically({ only: ["live"], onFinish: () => (ended += 1) }));
+        expect(ended).toBe(0);
+
+        await openNotes();
+        expect(ended).toBe(1);
     });
 
     test("is another one with another search", async () => {

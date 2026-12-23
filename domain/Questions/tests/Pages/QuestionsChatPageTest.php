@@ -4,14 +4,16 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Pages;
 
-use App\Http\Live\LiveGroup;
 use App\Http\Screens\Attributes\ChildScreen;
+use Domain\Chat\Tests\Support\OpenChatPage;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
+use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\AnswerQuestionData;
+use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Enums\QuestionStatus;
-use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Http\Pages\QuestionsChatPage;
+use Domain\Questions\Models\Question;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -31,7 +33,10 @@ final class QuestionsChatPageTest extends EngineTestCase
 
         $this->question();
 
-        $address = route('chats.questions.show', ['inbox' => $chat->id, 'record' => $question->id]);
+        $address = route('chats.questions.show', [
+            'inbox' => $chat->id,
+            'record' => $question->id,
+        ]);
 
         $this->get(
             route('chats.questions', ['inbox' => $chat->id]),
@@ -68,14 +73,18 @@ final class QuestionsChatPageTest extends EngineTestCase
             ->where('items.items.1.line', null));
     }
 
-    public function test_the_panel_is_read_again_when_a_question_changes(): void
+    public function test_the_panel_is_read_again_when_a_question_is_asked_in_the_chat_and_when_it_changes(): void
     {
         $chat = $this->chatOf($this->actor());
-        $page = $this->get(route('chats.questions', ['inbox' => $chat->id]))->viewData('page');
+        $page = OpenChatPage::open($this, route('chats.questions', ['inbox' => $chat->id]));
 
-        $listeners = json_encode($page['liveProps']['items'], JSON_THROW_ON_ERROR);
+        $this->assertContains('items', $page->readsFor($this->question(...)));
 
-        $this->assertStringContainsString(LiveGroup::nameOf(QuestionEvent::class), $listeners);
+        $question = Question::query()->sole();
+        $changed = new UpdateQuestionCommand($question->id, UpdateQuestionData::new(title: 'Which queue?'));
+
+        $this->assertContains('items', $page->readsFor(fn (): mixed => $this->dispatch($changed)));
+        $this->assertStringContainsString('Which queue?', json_encode($page->props['items'], JSON_THROW_ON_ERROR));
     }
 
     public function test_the_panel_is_empty_for_a_chat_without_questions(): void

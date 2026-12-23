@@ -3,7 +3,7 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import ReaderSettingSelect from "@components/reader/ReaderSettingSelect.vue";
 import NameBlock from "@components/text/NameBlock.vue";
-import type { ChatAgentData } from "@generated/types/chat";
+import type { ChatAgentData, ChatAgentUsageData } from "@generated/types/chat";
 import ChatAgentUsage from "./ChatAgentUsage.vue";
 
 /**
@@ -14,6 +14,7 @@ import ChatAgentUsage from "./ChatAgentUsage.vue";
 
 defineProps<{
     agent: ChatAgentData;
+    usage: ChatAgentUsageData | null;
 }>();
 </script>
 
@@ -30,8 +31,8 @@ defineProps<{
             <ItemMenuButton :mark="agent.contextMenu.mark" :subject="agent.name" />
         </template>
     </div>
-    <template v-if="agent.context || agent.accountLimits">
-        <ChatAgentUsage :context="agent.context" :account-limits="agent.accountLimits" />
+    <template v-if="usage">
+        <ChatAgentUsage :context="usage.context" :account-limits="usage.accountLimits" />
     </template>
     <template v-if="agent.settings.length > 0">
         <div class="flex flex-col border-b border-line px-1 py-1" data-agent-settings>

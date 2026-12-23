@@ -2,7 +2,9 @@ import { http, router } from "@inertiajs/vue3";
 import { onScopeDispose, ref, shallowRef, toRaw, watch, type Ref, type ShallowRef } from "vue";
 import type { HttpRequestConfig } from "@inertiajs/core";
 import { requestedNames } from "@shared/automaticRequests";
-import { joinChanges, joinEntries, lacksEntries } from "../chatEntries";
+import { gatherLiveProps } from "@shared/liveReloadQueue";
+import { useViewerEvent } from "@shared/useViewerEvent";
+import { joinChanges, joinEntries, joinStep, joinSteps, lacksEntries } from "../chatEntries";
 import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@generated/types/chat";
 
 /** What a page of a chat sends of its entries: the pages read so far, and what changed among the newest ones. */
@@ -15,13 +17,18 @@ interface ChatEntryProps {
 export const CHANGE_CURSOR_HEADER = "Journal-Chat-Change-Cursor";
 
 const NEWEST_ENTRIES = "newestEntries";
+const STEP_SHOWN = ".ChatStepShown";
+
+/** A step an agent took, with its line; none when it was too big to send. */
+type StepShown = { inboxId: string; entry?: ChatEntryData };
 
 /**
  * The entries of one chat: the pages the reader scrolled to, joined with what changed among the newest ones, which
  * every event reads again once the reader is at the end, as reading an entry opens it. Each read of them sends how far
- * the page holds the chat, so only the entries changed since come back. The generation goes up when a page replaced the
- * others; the arrived ids are the entries others added since the chat was opened. A change of the viewer shows at once
- * through changeEntry, until the entry is read again.
+ * the page holds the chat, so only the entries changed since come back. A step of an agent comes with its line in its
+ * broadcast, so nothing is asked for. The generation goes up when a page replaced the others; the arrived ids are the
+ * entries others added since the chat was opened. A change of the viewer shows at once through changeEntry, until the
+ * entry is read again.
  */
 export function useChatEntries(props: ChatEntryProps): {
     entries: ShallowRef<ChatEntryData[]>;
@@ -40,6 +47,8 @@ export function useChatEntries(props: ChatEntryProps): {
     let readItems: ReadonlySet<ChatEntryData> = new Set();
     // How far the entries shown hold the chat; a page joined later never moves it on, as it holds only its own part.
     let changeCursor: string | null = null;
+    // The steps that came by themselves since the newest entries were last asked for, which that read may not know.
+    let newSteps: ChatEntryData[] = [];
 
     function startWith(items: readonly ChatEntryData[], reachesEnd: boolean, cursor: string): void {
         arrivedIds.value = new Set();
@@ -60,6 +69,7 @@ export function useChatEntries(props: ChatEntryProps): {
 
         if (joined === null) {
             if (!isDifferentChat) generation.value += 1;
+            newSteps = [];
             startWith(items, list.isAtEnd, list.changeCursor);
 
             return;
@@ -76,17 +86,34 @@ export function useChatEntries(props: ChatEntryProps): {
         const joined = joinChanges(entries.value, changes);
 
         if (joined !== null) {
-            arrivedIds.value = new Set([...arrivedIds.value, ...arrivalsIn(joined)]);
-            entries.value = joined;
+            showWithArrivals(joinSteps(joined, newSteps, changes.previousPosition));
             changeCursor = changes.changeCursor;
 
-            if (lacksEntries(joined, changes)) readWhole();
+            if (lacksEntries(entries.value, changes)) readWhole();
 
             return;
         }
 
         generation.value += 1;
-        startWith(changes.items, true, changes.changeCursor);
+        startWith(joinSteps(changes.items, newSteps, changes.previousPosition), true, changes.changeCursor);
+    }
+
+    function showWithArrivals(joined: ChatEntryData[]): void {
+        arrivedIds.value = new Set([...arrivedIds.value, ...arrivalsIn(joined)]);
+        entries.value = joined;
+    }
+
+    function takeStep({ inboxId, entry }: StepShown): void {
+        if (inboxId !== chatKey || !isAtEnd.value) return;
+
+        if (entry === undefined) {
+            gatherLiveProps([NEWEST_ENTRIES]);
+
+            return;
+        }
+
+        newSteps = joinStep(newSteps, entry);
+        showWithArrivals(joinStep(entries.value, entry));
     }
 
     // Without a cursor the server sends the whole newest page.
@@ -96,7 +123,11 @@ export function useChatEntries(props: ChatEntryProps): {
     }
 
     function withChangeCursor(config: HttpRequestConfig): HttpRequestConfig {
-        if (changeCursor === null || !requestedNames(config).includes(NEWEST_ENTRIES)) return config;
+        if (!requestedNames(config).includes(NEWEST_ENTRIES)) return config;
+
+        newSteps = [];
+
+        if (changeCursor === null) return config;
 
         return { ...config, headers: { ...config.headers, [CHANGE_CURSOR_HEADER]: changeCursor } };
     }
@@ -128,6 +159,7 @@ export function useChatEntries(props: ChatEntryProps): {
     }
 
     onScopeDispose(http.onRequest(withChangeCursor));
+    useViewerEvent<StepShown>(STEP_SHOWN, takeStep);
 
     watch(() => props.entries, takePage, { immediate: true });
     watch(
