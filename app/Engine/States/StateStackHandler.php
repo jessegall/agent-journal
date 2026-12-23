@@ -11,6 +11,8 @@ use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\States\Dto\FramePosition;
+use App\Engine\States\Dto\KnownStack;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Exceptions\StateRefused;
 use App\Engine\States\Models\ActorFrame;
@@ -192,7 +194,9 @@ abstract readonly class StateStackHandler extends CommandHandler
     private function saveStartedChildren(Actor $actor, array $startedChildren, ActorFrame $parent): Generator
     {
         foreach ($startedChildren as $started) {
-            if ($this->combineWithTwin($actor, $started->state, new Some($parent))) {
+            $stack = $this->knownFrames->stackOf($actor);
+
+            if ($this->combineWithTwin($stack, $started->state, new Some($parent))) {
                 continue;
             }
 
@@ -200,7 +204,7 @@ abstract readonly class StateStackHandler extends CommandHandler
 
             $name = $this->types->nameOf($started->state);
             $values = $this->builder->valuesOf($started->state);
-            $frame = $this->pushedOn($actor, $name, $values, new Some($parent));
+            $frame = $this->pushedOn($actor, $stack->positionOnTop, $name, $values, new Some($parent));
 
             foreach ($started->entered->children as $children) {
                 yield from $this->pushChildren($actor, $children, $frame);
@@ -218,7 +222,9 @@ abstract readonly class StateStackHandler extends CommandHandler
      */
     private function pushFrom(Actor $actor, ActorState $state, Option $parent = new None()): Generator
     {
-        if ($this->combineWithTwin($actor, $state, $parent)) {
+        $stack = $this->knownFrames->stackOf($actor);
+
+        if ($this->combineWithTwin($stack, $state, $parent)) {
             return;
         }
 
@@ -227,7 +233,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         yield from $this->enterState(
             $actor,
             $state,
-            $this->pushedOn(?, ?, ?, $parent),
+            $this->pushedOn(?, $stack->positionOnTop, ?, ?, $parent),
         );
     }
 
@@ -248,26 +254,32 @@ abstract readonly class StateStackHandler extends CommandHandler
      * Saves a frame on top of the actor's stack, with the frame that yielded it when there is one.
      *
      * @param  Actor  $actor
+     * @param  FramePosition  $position  the depth above the top frame
      * @param  string  $type
      * @param  array<string, mixed>  $data
      * @param  Option<ActorFrame>  $parent
      * @return ActorFrame
      */
-    private function pushedOn(Actor $actor, string $type, array $data, Option $parent = new None()): ActorFrame
-    {
-        return ActorFrame::pushOn($actor, $this->knownFrames->positionOnTop($actor), $type, $data, $parent);
+    private function pushedOn(
+        Actor $actor,
+        FramePosition $position,
+        string $type,
+        array $data,
+        Option $parent = new None(),
+    ): ActorFrame {
+        return ActorFrame::pushOn($actor, $position, $type, $data, $parent);
     }
 
     /**
      * Hands a keyed child's values to the active child of the same class and key under the same parent, when there is
      * one, and saves it; whether it did.
      *
-     * @param  Actor  $actor
+     * @param  KnownStack  $stack
      * @param  ActorState  $state
      * @param  Option<ActorFrame>  $parent
      * @return bool
      */
-    private function combineWithTwin(Actor $actor, ActorState $state, Option $parent = new None()): bool
+    private function combineWithTwin(KnownStack $stack, ActorState $state, Option $parent = new None()): bool
     {
         $key = $this->keyOf($state);
 
@@ -275,7 +287,10 @@ abstract readonly class StateStackHandler extends CommandHandler
             return false;
         }
 
-        foreach ($this->knownFrames->framesOf($actor) as $frame) {
+        $type = $this->types->nameOf($state);
+
+        // Building a state asks the container for all it needs, so only a frame that can be its twin is built.
+        foreach ($stack->framesOfType($type) as $frame) {
             $twin = $this->stateOf($frame);
 
             if ($this->isActiveTwin($frame, $twin, $key->get(), $parent)) {
@@ -360,10 +375,15 @@ abstract readonly class StateStackHandler extends CommandHandler
         $childCounts = $stack->childCounts;
 
         foreach ($stack->frames as $frame) {
-            $state = $this->stateOf($frame);
             $isLeaf = $childCounts[$frame->id] === 0;
 
-            if (! $isLeaf || ! $state->isFinished()) {
+            if (! $isLeaf || ! $this->types->canFinish($frame->type)) {
+                continue;
+            }
+
+            $state = $this->stateOf($frame);
+
+            if (! $state->isFinished()) {
                 continue;
             }
 

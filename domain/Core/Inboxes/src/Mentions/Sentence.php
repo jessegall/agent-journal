@@ -79,6 +79,22 @@ final readonly class Sentence
     }
 
     /**
+     * Whether a name can stand in it: one with one of the words beside it, one in quotes, or one long enough to be
+     * recognised by itself.
+     *
+     * @param  list<string>  $words  what users call such a record, such as document and doc
+     * @return bool
+     */
+    public function canHoldName(array $words): bool
+    {
+        if ($this->quotations !== [] || strlen(implode(' ', $this->words)) >= PlainName::LETTER_MINIMUM) {
+            return true;
+        }
+
+        return array_any(array_keys($this->words), $this->hasOneAt(?, $words));
+    }
+
+    /**
      * Whether exactly these words stand between two quotation marks.
      */
     public function isQuotation(int $start, int $length): bool
