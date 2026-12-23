@@ -20,6 +20,7 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\RunSightings;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\ReportStoppedWork\ReportStoppedWorkCommand;
@@ -488,6 +489,29 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $this->assertSame([], $this->bodiesWrittenBy($receipt->inboxId, $child));
         $this->assertFalse(DriverRun::query()->where('actor_id', $child)->sole()->is_ended);
+    }
+
+    public function test_a_subagent_whose_first_call_was_cut_off_is_not_ended_as_one_that_never_started(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+
+        $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonCount(1, 'subagents');
+
+        $child = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+        $run = DriverRun::query()->where('actor_id', $child)->sole();
+
+        $this->app->make(RunSightings::class)->note($run);
+
+        foreach (range(1, 3) as $poll) {
+            $this->travel(31)->seconds();
+            $this->withToken('a-terminal-token')->post(route('terminals.processes'));
+        }
+
+        $this->assertFalse($run->hasReported());
+        $this->assertSame([], $this->bodiesWrittenBy($receipt->inboxId, $child));
+        $this->assertFalse($run->refresh()->is_ended);
     }
 
     #[TestWith(['/Users/ada/.local/share/journal/worktrees/ada-builder/project', '/domain/Plugins'])]

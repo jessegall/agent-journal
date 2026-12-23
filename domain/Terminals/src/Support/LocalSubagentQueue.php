@@ -9,6 +9,7 @@ use App\Drivers\Data\TerminalProcessStartData;
 use App\Engine\Files\JournalFilesystem;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\RunSightings;
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
 use App\Engine\Updates\Contracts\UpdateFolder;
 use Domain\Terminals\Data\TerminalSubagentStartData;
@@ -60,6 +61,7 @@ final readonly class LocalSubagentQueue
         private DriverRunStore $runs,
         private ShellSegmentWriter $segments,
         private UpdateFolder $updates,
+        private RunSightings $sightings,
     ) {}
 
     /**
@@ -121,7 +123,7 @@ final readonly class LocalSubagentQueue
 
     /**
      * Has the terminal start again the subagents whose answer was lost, each at most three times in all, and gives those
-     * it gave up on. One whose run reported anything has started, also when its terminal, such as an older one, never
+     * it gave up on. One whose run called the journal has started, also when its terminal, such as an older one, never
      * confirms it.
      *
      * @param  string  $parentActorId
@@ -173,12 +175,13 @@ final readonly class LocalSubagentQueue
     }
 
     /**
-     * Whether the subagent still has to start: its run is open and has reported nothing yet.
+     * Whether the subagent still has to start: its run is open and never called the journal. A call that was cut off
+     * proves the start as well.
      */
     private function isAwaited(stdClass $row): bool
     {
         return DriverRun::query()->whereKey($row->run_id)->notEnded()->option()
-            ->filterNot(static fn (DriverRun $open): bool => $open->hasReported())
+            ->filterNot(fn (DriverRun $open): bool => $open->hasReported() || $this->sightings->hasSeen($open))
             ->isDefined();
     }
 
