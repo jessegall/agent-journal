@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Domain\Comments\Contracts;
+namespace App\Engine\Records\Contracts;
 
 /**
- * A record more actors work on than the one it belongs to. Those of them that are agents are notified of its comments.
+ * A record more actors work on than the one it belongs to.
  */
 interface HasWorkers
 {

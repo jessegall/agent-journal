@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Http\Resolvers;
 
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Http\Pages\Contracts\PageResolver;
+use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
@@ -24,6 +26,7 @@ use Override;
  *
  * @implements PageResolver<Option<CurrentTaskData>>
  */
+#[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class CurrentTaskResolver implements PageResolver
 {
     /**
