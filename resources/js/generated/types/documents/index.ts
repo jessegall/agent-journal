@@ -1,4 +1,4 @@
-import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, EditorTextData, ChildScreenTabData, EditorDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
+import { RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PanelListData, PageActionData, CreationFormData, Icon, ReaderStateData, PageComponentData, MenuReferenceData, IconStatus, PageLinkData, EditorTextData, ChildScreenTabData, EditorDetailData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData } from '../core';
 import { ChatAutomationChoicesData, ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatStopData, AgentStartsData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
 import { CommentPanelData } from '../comments';
 export type ChatDocumentPage = {
@@ -79,6 +79,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly author?: PageLinkData,
 };
 export type DocumentChapterData = {
 readonly chapter: number,

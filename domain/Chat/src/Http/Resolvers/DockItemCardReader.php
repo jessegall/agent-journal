@@ -11,10 +11,12 @@ use Domain\Chat\Data\DockItemPositionData;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Support\RecordCardAuthorReader;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordPanelRegistry;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Illuminate\Support\Arr;
 
 /**
@@ -27,6 +29,7 @@ final readonly class DockItemCardReader
         private RecordCardRegistry $cards,
         private RecordPanelRegistry $panels,
         private InboxesApi $inboxes,
+        private RecordCardAuthorReader $cardAuthors,
     ) {}
 
     /**
@@ -39,12 +42,14 @@ final readonly class DockItemCardReader
     public function itemsOf(array $items): array
     {
         $inboxIds = array_unique(array_map(self::inboxIdOf(...), $items));
-        $chats = $this->inboxes->findManyById(array_values($inboxIds))->all();
+        $filters = InboxFilters::all()->withMembers()->only(array_values($inboxIds));
+        $chats = $this->inboxes->findMany($filters)->all();
         $chatItems = self::itemsIn($items, $chats);
         $references = array_map(self::referenceOf(...), $chatItems);
         $cards = $this->cards->cardsOf($references);
+        $cardsByInbox = $this->cardAuthors->inInboxes($cards, $chats);
 
-        return self::withPositions($chatItems, $this->shownItemsOf($chatItems, $chats, $cards));
+        return self::withPositions($chatItems, $this->shownItemsOf($chatItems, $chats, $cardsByInbox));
     }
 
     /**
@@ -99,7 +104,7 @@ final readonly class DockItemCardReader
      *
      * @param  list<DockItem>  $items
      * @param  array<string, InboxContract>  $chats
-     * @param  array<string, RecordCardData>  $cards
+     * @param  array<string, array<string, RecordCardData>>  $cards
      * @return list<DockItemData>
      */
     private function shownItemsOf(array $items, array $chats, array $cards): array
@@ -107,7 +112,7 @@ final readonly class DockItemCardReader
         $shown = [];
 
         foreach ($items as $item) {
-            $card = $cards[$item->record] ?? null;
+            $card = $cards[$item->inbox_id][$item->record] ?? null;
 
             if ($card !== null) {
                 $framedCard = $card->withoutContextMenu();

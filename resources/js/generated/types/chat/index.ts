@@ -1,4 +1,4 @@
-import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, PageComponentData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CreationFieldData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
+import { DriverMarkData, RecordReaderData, ChildCardData, ChildCardBadgeData, PagePanelData, BreadcrumbData, PageActionData, PageComponentData, CreationFormData, Icon, ReaderSettingData, MenuReferenceData, UsageData, AccountLimitsData, TextBlockData, CreationFieldData, CardPlace, MenuItemData, DialogReferenceData, DialogHeight, RecordMomentData, FileChangeEntryData, IconStatus, PageNoticeData, PanelListData, ChildScreenTabData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderStateData, PageLinkData, CreationOptionData, StateTone, BadgeData, PanelItemData, ListItemGroupData, PanelItemSettingData, PanelItemMarkData, MenuData, ReaderFieldData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, DriverTextType } from '../core';
 import { AgentStartStatus, StartStepStatus, SubagentMessageType, SubagentStatus, SubagentMessageContent } from '../agents';
 import { Limit, TriggerType, RepeatData } from '../automation';
 export type AgentAccountChoiceData = {
@@ -1102,6 +1102,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly author?: PageLinkData,
 };
 export type ComposerData = {
 readonly keyPattern: string,
@@ -1377,6 +1378,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly author?: PageLinkData,
 };
 export type RecordCardStatus = 'open' | 'waiting' | 'ended';
 export type RecordCardValueData = {

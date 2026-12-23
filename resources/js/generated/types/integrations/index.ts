@@ -1,4 +1,4 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderLineData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, PageLinkData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderLineData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
@@ -402,6 +402,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly author?: PageLinkData,
 };
 export type IntegrationChangeDecisionData = {
 readonly request: CodeBlockData,

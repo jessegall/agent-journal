@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Tests\Jobs;
 
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Live\RecordsChanged;
 use Domain\Chat\Enums\ChatEntryType;
@@ -11,10 +13,12 @@ use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Questions\Commands\AnswerQuestion\AnswerQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Jobs\DockCreatedQuestion;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
@@ -23,7 +27,56 @@ use Tests\Support\EngineTestCase;
 #[Tests(DockCreatedQuestion::class)]
 final class DockCreatedQuestionTest extends EngineTestCase
 {
+    use RecordsNativeChildren;
     use SeedsChatQuestions;
+
+    public function test_the_chat_and_dock_name_the_subagent_who_asked_with_one_batch_per_read(): void
+    {
+        $host = $this->host();
+        $hostActor = $this->app->make(ActorResolver::class)->actorOf($host->actorId);
+        $chat = $this->domain(InboxesApi::class)->create('Talk', $this->actor(), $hostActor);
+        $hostRun = $this->workInRun($hostActor, $chat->id);
+        $hostQuestion = $this->asActor($hostActor, $this->question(...));
+        $child = $this->startedChildOf($host, $hostRun->id);
+        $childRun = $this->observedRunOf($child, $hostRun->id);
+        $this->app->make(CurrentRun::class)->enter($childRun);
+        $childQuestion = $this->asActor($child->actorId, $this->question(...));
+        $uri = route('chats.show', $chat->id);
+        $href = route('agents.show', $child->id);
+
+        $this->get($uri)->assertInertia(static function (AssertableInertia $page) use (
+            $hostQuestion,
+            $childQuestion,
+            $child,
+            $href,
+        ): void {
+            $props = $page->toArray()['props'];
+
+            foreach ([$props['entries']['items'], $props['dock']['items']] as $items) {
+                $cards = array_column(array_column($items, 'card'), null, 'label');
+                $hostLabel = __('questions.card.from_question.label', ['number' => $hostQuestion->number]);
+                $childLabel = __('questions.card.from_question.label', ['number' => $childQuestion->number]);
+
+                self::assertArrayHasKey($hostLabel, $cards);
+                self::assertArrayNotHasKey('author', $cards[$hostLabel]);
+                self::assertSame($child->name, $cards[$childLabel]['author']['label']);
+                self::assertSame($href, $cards[$childLabel]['author']['href']);
+                self::assertArrayNotHasKey('authorActorId', $cards[$childLabel]);
+            }
+        });
+
+        $reads = $this->agentReadsOf($uri);
+        $this->play($hostRun->id, 'claude', 'subagent start', childId: 'another-subagent');
+        $another = $this->newestSubagentIn($chat->id);
+        $this->assertNotSame($child->id, $another->id);
+
+        $anotherRun = $this->observedRunOf($another, $hostRun->id);
+        $this->app->make(CurrentRun::class)->enter($anotherRun);
+        $this->asActor($another->actorId, $this->question(...));
+
+        $this->assertGreaterThan(0, $reads);
+        $this->assertSame($reads, $this->agentReadsOf($uri));
+    }
 
     public function test_a_question_requested_from_a_chat_shows_there_as_its_card(): void
     {
@@ -130,5 +183,27 @@ final class DockCreatedQuestionTest extends EngineTestCase
         $this->question();
 
         $this->get("/chats/{$other->id}")->assertInertia(fn (AssertableInertia $page) => $page->has('dock.items', 0));
+    }
+
+    /**
+     * The agent reads made by a chat page.
+     */
+    private function agentReadsOf(string $uri): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $this->get($uri)->assertOk();
+        } finally {
+            DB::disableQueryLog();
+        }
+
+        $reads = array_filter(
+            DB::getQueryLog(),
+            static fn (array $query): bool => str_contains($query['query'], 'from "agents"'),
+        );
+
+        return count($reads);
     }
 }

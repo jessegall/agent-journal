@@ -24,6 +24,7 @@ use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\InsertedTextNames;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
+use Domain\Chat\Support\RecordCardAuthorReader;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Support\RecordMomentRegistry;
 use Domain\Chat\Support\RecordNumberWriter;
@@ -63,6 +64,7 @@ final readonly class ChatEntryReader
         private RecordMomentRegistry $moments,
         private ActorNameReader $names,
         private UserReader $users,
+        private RecordCardAuthorReader $cardAuthors,
     ) {}
 
     /**
@@ -112,6 +114,7 @@ final readonly class ChatEntryReader
     {
         $viewer = $this->current->actor();
         $messages = $this->messagesOf($inbox, $page, $viewer);
+
         $this->readShown($inbox, $viewer, $messages);
 
         $factory = $this->factoryFor($inbox, $page, $messages, $viewer, $cursor->isAgentAway);
@@ -212,13 +215,16 @@ final readonly class ChatEntryReader
 
         $bodies = $messages->map(static fn (MessageContract $message): string => $message->body)->all();
         $talkBodies = array_map(static fn (SubagentTalk $talk): string => $talk->content->text->getOrElse(''), $talks);
+
         $records = $marks->flatMap(
             static fn (ChatMark $mark): array => [...$mark->record(), ...$mark->openedRecord()],
         )->values()->all();
+
         $madeRecords = $this->links->subjectsOfAll(Message::class, $messages->keys()->all());
         $authorsByActorId = $this->authorsOf($actorIds);
         $viewerId = $viewer->actorId();
         $cardsByRecord = $this->cards->cardsOf([...$records, ...array_merge(...array_values($madeRecords))]);
+        $cardsByInbox = $this->cardAuthors->inInboxes($cardsByRecord, [$inbox]);
         $numberedTexts = $this->numbers->textsOf([...$bodies, ...$talkBodies]);
         $shownTexts = $this->insertedTexts->textsOf($numberedTexts);
         $isMember = in_array($viewer->actorId(), $inbox->memberActorIds(), true);
@@ -227,7 +233,7 @@ final readonly class ChatEntryReader
             $authorsByActorId,
             $viewerId,
             $isAgentAway,
-            $cardsByRecord,
+            $cardsByInbox[$inbox->id],
             $this->summaries,
             $this->marks,
             $shownTexts,

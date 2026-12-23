@@ -75,6 +75,16 @@ describe("DockedCard", () => {
         expect(shown.find("[data-dock-close]").exists()).toBe(true);
     });
 
+    it("links to the author while the question is folded", () => {
+        const docked = item("1");
+        const author = { label: "Otis Teller", href: "/agents/otis", isCurrent: false };
+        const card = { ...docked.card, label: "Question 1", icon: "speech" as const, author };
+        const shown = mount(hosted(DockedCard), { props: { item: { ...docked, card } } });
+
+        expect(shown.get('a[href="/agents/otis"]').text()).toBe("Otis Teller");
+        expect(shown.get("[data-record-card-toggle]").attributes("aria-expanded")).toBe("false");
+    });
+
     it("stays collapsed when its record waits for the viewer, and folds once they answered", async () => {
         const waiting = item("2");
         const value = { text: "Waits", elapsedMs: null, isCounting: false, phrase: null, tone: "waiting" as const };

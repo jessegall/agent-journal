@@ -1,4 +1,4 @@
-import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, StateTone, WayData, ReaderFieldData, UsageData, MenuData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData } from '../core';
+import { DialogChoiceData, PageComponentData, StepProgressData, SetupStepLayoutData, ReaderLineData, SetupHeaderData, BreadcrumbData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, PageActionData, ListDetailData, NextStepData, Mount, VolumeInspectionData, CreationOptionData, CreationFormData, Icon, ReaderStateData, MenuReferenceData, IconStatus, PageLinkData, StateTone, WayData, ReaderFieldData, UsageData, MenuData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderTextPartData, ReaderSectionPartData, BadgeData, RecordReaderData } from '../core';
 import { RecordCardStatus, RecordCardValueData } from '../chat';
 export type AddProjectDialog = {
 choice: DialogChoiceData,
@@ -420,6 +420,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly author?: PageLinkData,
 };
 export type ProjectCheckoutCardData = {
 readonly label: string,
@@ -434,6 +435,7 @@ readonly value?: RecordCardValueData,
 readonly iconStatus: IconStatus | null,
 readonly action: PageActionData | null,
 readonly standsInChat?: boolean,
+readonly author?: PageLinkData,
 };
 export type ProjectCheckoutResource = {
 readonly id: string,

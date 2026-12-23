@@ -11,11 +11,13 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageActionData;
 use App\Http\Data\PageComponentData;
+use App\Http\Data\PageLinkData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Enums\IconStatus;
 use App\Http\Menus\Contracts\Contextual;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Enums\RecordCardStatus;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Optional;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -40,6 +42,8 @@ class RecordCardData extends JournalData implements Contextual
      * @param  Option<IconStatus>  $iconStatus
      * @param  Option<PageActionData>  $action  what the viewer can do on the card's line, such as Stop
      * @param  bool|Optional  $standsInChat  whether it is a bar in a chat, which docks only off the screen
+     * @param  Option<string>  $authorActorId
+     * @param  PageLinkData|Optional  $author
      */
     public function __construct(
         public readonly string $label,
@@ -54,6 +58,9 @@ class RecordCardData extends JournalData implements Contextual
         public readonly Option $iconStatus = new None(),
         public readonly Option $action = new None(),
         public readonly bool|Optional $standsInChat = new Optional(),
+        #[Hidden]
+        public readonly Option $authorActorId = new None(),
+        public readonly PageLinkData|Optional $author = new Optional(),
     ) {}
 
     /**
@@ -105,5 +112,13 @@ class RecordCardData extends JournalData implements Contextual
     public function withHref(string $href): static
     {
         return clone ($this, ['href' => $href]);
+    }
+
+    /**
+     * The same card with a link to the agent who wrote the record.
+     */
+    public function withAuthor(PageLinkData $author): static
+    {
+        return clone ($this, ['author' => $author]);
     }
 }

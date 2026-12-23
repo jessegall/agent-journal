@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Questions\Data;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Data\PageComponentData;
 use App\Http\Data\ReaderStateData;
@@ -34,10 +35,12 @@ final class QuestionCardData extends RecordCardData
         RecordCardStatus $status,
         string $href,
         public readonly QuestionAnswerData $question,
+        string $askerActorId,
     ) {
         $body = PageComponentData::ofPage(self::class, self::BODY);
+        $author = new Some($askerActorId);
 
-        parent::__construct($label, $title, Icon::Speech, $badge, $status, $href, $body);
+        parent::__construct($label, $title, Icon::Speech, $badge, $status, $href, $body, authorActorId: $author);
     }
 
     /**
@@ -59,12 +62,23 @@ final class QuestionCardData extends RecordCardData
             $status,
             route('questions.show', $question->id),
             QuestionAnswerData::from($question),
+            $question->actor_id,
         );
 
-        $value = $question->status->isEnded()
-            ? RecordCardValueData::text($question->status->label())
-            : RecordCardValueData::waitsForViewer();
+        $value = self::valueOf($question);
 
         return $card->withValue($value)->withIconStatus($question->status->iconStatus());
+    }
+
+    /**
+     * The dock value for a question waiting for the viewer or already ended.
+     */
+    private static function valueOf(Question $question): RecordCardValueData
+    {
+        if ($question->status->isEnded()) {
+            return RecordCardValueData::text($question->status->label());
+        }
+
+        return RecordCardValueData::waitsForViewer();
     }
 }

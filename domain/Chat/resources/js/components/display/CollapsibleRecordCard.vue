@@ -7,6 +7,7 @@ import CardLineIcon from "./CardLineIcon.vue";
 import RecordCardValue from "./RecordCardValue.vue";
 import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
+import TextLink from "@components/text/TextLink.vue";
 import { pageComponent } from "@layouts/pageComponents";
 import type { RecordCardData } from "@generated/types/chat";
 import type { StateTone } from "@generated/types/core";
@@ -128,6 +129,15 @@ function wash(): void {
                         {{ shown(card.title) }}
                     </Link>
                 </span>
+                <TextLink
+                    v-if="card.author"
+                    :href="card.author.href"
+                    :title="card.author.label"
+                    variant="quiet"
+                    class="relative min-w-0 max-w-[40%] truncate"
+                >
+                    {{ card.author.label }}
+                </TextLink>
                 <template v-if="card.value">
                     <RecordCardValue
                         class="pointer-events-none"
