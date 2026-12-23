@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { router, usePage } from "@inertiajs/vue3";
+import { usePage } from "@inertiajs/vue3";
+import { readPropsAt } from "@shared/partialReloads";
 import { computed, ref } from "vue";
 import DataTable from "@components/display/DataTable.vue";
 import type { DataTableColumn } from "@components/display/DataTableCells.vue";
@@ -66,10 +67,10 @@ function search(searched: string): void {
 
     if (!field) return;
 
-    router.get(
+    readPropsAt(
         field.href,
         { [field.parameter]: searched || undefined },
-        { preserveState: true, preserveScroll: true, replace: true, only: ["systemLog"] },
+        { preserveScroll: true, only: ["systemLog"] },
     );
 }
 </script>

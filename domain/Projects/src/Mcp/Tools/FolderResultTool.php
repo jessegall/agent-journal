@@ -23,18 +23,13 @@ use Override;
 final class FolderResultTool extends FolderTool
 {
     /**
-     * Gives what the command printed so far and its end, or stops it first.
+     * Gives what the command printed so far and its end.
      */
     public function handle(Request $request, CurrentActor $current, MachineFolder $folder): Response
     {
-        $actor = $current->actor();
-        $id = $request->string('id')->toString();
+        $work = $folder->follow($current->actor(), $request->string('id')->toString());
 
-        if ($request->boolean('stop')) {
-            $folder->stop($actor, $id);
-        }
-
-        return self::responseOf($folder->follow($actor, $id), $folder);
+        return Response::json($folder->reportOf($work));
     }
 
     /**
@@ -45,7 +40,6 @@ final class FolderResultTool extends FolderTool
     {
         return [
             'id' => $schema->string()->description(__('projects.mcp.tools.folder_result.id.description'))->required(),
-            'stop' => $schema->boolean()->description(__('projects.mcp.tools.folder_result.stop.description')),
         ];
     }
 }

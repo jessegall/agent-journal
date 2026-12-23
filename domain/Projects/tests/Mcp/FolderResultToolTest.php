@@ -19,7 +19,7 @@ final class FolderResultToolTest extends EngineTestCase
 {
     use PlaysFolderMachine;
 
-    public function test_a_command_that_still_runs_is_followed_and_stopped(): void
+    public function test_a_command_that_still_runs_is_followed(): void
     {
         [$project, $agent] = $this->agentOnMachine();
 
@@ -33,12 +33,6 @@ final class FolderResultToolTest extends EngineTestCase
         $queue->keepOutput($digest, $work, 'so far');
 
         $this->follow($agent, ['id' => $work])->assertOk()->assertSee('running')->assertSee('so far');
-        $this->follow($agent, [
-            'id' => $work,
-            'stop' => true,
-        ])->assertOk();
-
-        $this->assertFalse($queue->keepOutput($digest, $work, 'so far'));
     }
 
     public function test_a_command_of_another_agent_is_refused(): void

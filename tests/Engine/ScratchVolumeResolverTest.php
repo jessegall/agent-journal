@@ -51,6 +51,23 @@ final class ScratchVolumeResolverTest extends EngineTestCase
         $this->assertDatabaseCount('scratch_volumes', 1);
     }
 
+    public function test_the_temporary_folder_has_one_lasting_volume_beside_the_scratch_one(): void
+    {
+        $docker = new SeenDocker();
+
+        $this->app->instance(DockerService::class, $docker);
+
+        $store = $this->app->make(ScratchVolumeResolver::class);
+
+        $scratch = $store->volumeOf($this->actorId);
+        $temporary = $store->temporaryVolumeOf($this->actorId);
+
+        $this->assertNotSame($scratch, $temporary);
+        $this->assertSame($temporary, $store->temporaryVolumeOf($this->actorId));
+        $this->assertCount(2, $docker->volumes);
+        $this->assertSame($this->actorId, $docker->volumes[1]->storageId());
+    }
+
     public function test_a_scratch_volume_a_newer_version_made_is_neither_used_nor_made_again(): void
     {
         $docker = new SeenDocker();

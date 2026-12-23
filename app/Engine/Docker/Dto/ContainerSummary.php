@@ -18,6 +18,16 @@ use Spatie\LaravelData\Attributes\MapInputName;
 final class ContainerSummary extends JournalDto
 {
     /**
+     * How Docker writes an image that has no name.
+     */
+    private const string NAMELESS_IMAGE = 'sha256:';
+
+    /**
+     * How the name of each container the journal starts begins.
+     */
+    private const string JOURNAL_NAME = 'journal-';
+
+    /**
      * @param  string  $id
      * @param  list<string>  $names
      * @param  string  $image
@@ -49,12 +59,24 @@ final class ContainerSummary extends JournalDto
     ) {}
 
     /**
-     * Whether the container is of no use once it ended: it was started for one piece of work, or runs an agent's
-     * driver.
+     * Whether the container is of no use once it ended: it was started for one piece of work, runs an agent's driver, or
+     * is a step of an image build.
      */
     public function isOfOneRun(): bool
     {
-        return isset($this->labels[ContainerStart::TEMPORARY_LABEL]) || $this->actorId()->isDefined();
+        return isset($this->labels[ContainerStart::TEMPORARY_LABEL])
+            || $this->actorId()->isDefined()
+            || $this->isBuildStep();
+    }
+
+    /**
+     * Whether Docker made the container for a step of an image build: it runs an image without a name, and has a name
+     * the journal gives none of its own.
+     */
+    private function isBuildStep(): bool
+    {
+        return str_starts_with($this->image, self::NAMELESS_IMAGE)
+            && ! str_starts_with($this->name(), self::JOURNAL_NAME);
     }
 
     /**

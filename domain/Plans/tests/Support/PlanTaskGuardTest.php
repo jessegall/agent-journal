@@ -5,28 +5,39 @@ declare(strict_types=1);
 namespace Domain\Plans\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Command;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
+use Closure;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Plans\Commands\AddPhaseTask\AddPhaseTaskCommand;
 use Domain\Plans\Commands\CreatePhase\CreatePhaseCommand;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
+use Domain\Plans\Commands\DeletePhase\DeletePhaseCommand;
+use Domain\Plans\Commands\DeletePlan\DeletePlanCommand;
+use Domain\Plans\Commands\RemovePlanTask\RemovePlanTaskCommand;
+use Domain\Plans\Commands\UpdatePlan\UpdatePlanCommand;
 use Domain\Plans\Data\CreatePhaseData;
 use Domain\Plans\Data\CreatePlanData;
+use Domain\Plans\Data\UpdatePlanData;
+use Domain\Plans\Enums\PlanStatus;
+use Domain\Plans\Models\Plan;
 use Domain\Plans\Support\PlanTaskGuard;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskPriority;
+use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Resources\TaskResource;
 use Illuminate\Support\Facades\Queue;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -89,6 +100,114 @@ final class PlanTaskGuardTest extends EngineTestCase
         $this->assertTrue($wake->context->isEmpty());
         $this->assertTrue($this->hookOf($agent, 'Stop')->reason->isEmpty());
         $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($held->id)->status);
+    }
+
+    public function test_a_task_of_a_plan_that_awaits_approval_is_not_handed_out(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $held = $this->heldTaskOf($agent, 'Ship the release');
+        $planId = Plan::query()->sole()->id;
+
+        $this->dispatch(new UpdatePlanCommand($planId, UpdatePlanData::fromPlanStatus(PlanStatus::AwaitingApproval)));
+
+        $this->assertNotHandedOut($agent, $held);
+    }
+
+    /**
+     * @param  Closure(Plan, string): Command  $removal  the command that takes the task with the id out of the plan
+     */
+    #[DataProvider('removals')]
+    public function test_a_task_that_leaves_an_unapproved_plan_waits_until_somebody_starts_it(Closure $removal): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $task = $this->heldTaskOf($agent, 'Ship the release');
+
+        $this->dispatch($removal(Plan::query()->sole(), $task->id));
+
+        $context = $this->assertNotHandedOut($agent, $task);
+
+        $this->assertStringContainsString(trans_choice('tasks.prompts.left_to_choice', 1), $context);
+
+        $this->moveTo($task, TaskStatus::Started);
+
+        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($task->id)->status);
+        $this->assertSame(TaskStart::ByItself, Task::query()->findOrFail($task->id)->start);
+    }
+
+    /**
+     * The ways a task leaves a plan.
+     *
+     * @return array<string, array{Closure(Plan, string): Command}>
+     */
+    public static function removals(): array
+    {
+        return [
+            'taken out' => [static fn (Plan $plan, string $taskId): Command => new RemovePlanTaskCommand($plan->id, $taskId)],
+            'its phase deleted' => [
+                static fn (Plan $plan): Command => new DeletePhaseCommand($plan->id, $plan->phases()->sole()->id),
+            ],
+            'its plan deleted' => [static fn (Plan $plan): Command => new DeletePlanCommand($plan->id)],
+            'its plan cancelled' => [
+                static fn (Plan $plan): Command => new UpdatePlanCommand(
+                    $plan->id,
+                    UpdatePlanData::fromPlanStatus(PlanStatus::Cancelled),
+                ),
+            ],
+        ];
+    }
+
+    public function test_a_task_put_back_in_a_plan_starts_by_itself_once_the_plan_is_approved(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $task = $this->heldTaskOf($agent, 'Ship the release');
+        $plan = Plan::query()->sole();
+
+        $this->dispatch(new RemovePlanTaskCommand($plan->id, $task->id));
+        $this->dispatch(new AddPhaseTaskCommand($plan->id, $plan->phases()->sole()->id, $task->id));
+
+        $this->assertNotHandedOut($agent, $task);
+
+        foreach ([PlanStatus::AwaitingApproval, PlanStatus::Approved] as $status) {
+            $this->dispatch(new UpdatePlanCommand($plan->id, UpdatePlanData::fromPlanStatus($status)));
+        }
+
+        $this->contextAfterOneEnds($agent);
+
+        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($task->id)->status);
+    }
+
+    /**
+     * Has the agent end another task and asserts that this one is not started for it; gives what the agent was told.
+     */
+    private function assertNotHandedOut(Actor $agent, TaskResource $task): string
+    {
+        $context = $this->contextAfterOneEnds($agent);
+
+        $this->assertStringNotContainsString($task->id, $context);
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($task->id)->status);
+
+        return $context;
+    }
+
+    /**
+     * What the agent is told at its next tool once another task of it ended.
+     */
+    private function contextAfterOneEnds(Actor $agent): string
+    {
+        Queue::fake([StartWithNotice::class]);
+
+        $first = $this->taskOf($agent, 'Fix the socket');
+
+        $this->moveTo($first, TaskStatus::Started);
+        $this->moveTo($first, TaskStatus::Completed);
+
+        return $this->hookOf($agent, 'PostToolUse')->context->getOrElse('');
     }
 
     /**

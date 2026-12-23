@@ -24,7 +24,7 @@ final class IndexAgentsTool extends IndexTool
     #[Override]
     protected function query(Request $request): Builder
     {
-        return Agent::query()->newestNumberFirst();
+        return Agent::query()->listed()->newestNumberFirst();
     }
 
     #[Override]

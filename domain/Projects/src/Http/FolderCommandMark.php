@@ -11,6 +11,7 @@ use Domain\Chat\Contracts\ToolMark;
 use Domain\Chat\Enums\MarkStep;
 use Domain\Projects\Mcp\Tools\FolderResultTool;
 use Domain\Projects\Mcp\Tools\FolderRunTool;
+use Domain\Projects\Mcp\Tools\FolderStopTool;
 use Override;
 
 /**
@@ -40,7 +41,7 @@ final class FolderCommandMark extends ToolMark
     #[Override]
     public function tools(): array
     {
-        return [FolderRunTool::class, FolderResultTool::class];
+        return [FolderRunTool::class, FolderResultTool::class, FolderStopTool::class];
     }
 
     #[Override]
