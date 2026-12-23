@@ -20,9 +20,9 @@ final readonly class InboxSubject implements RunSubjectResolver
      * {@inheritDoc}
      */
     #[Override]
-    public function subjectOf(string $inboxId): string
+    public function subjectOf(string $recordId): string
     {
-        return self::of($inboxId);
+        return self::of($recordId);
     }
 
     /**

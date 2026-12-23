@@ -9,20 +9,20 @@ use App\Engine\Sessions\Contracts\RunSubjectResolver;
 use App\Engine\Sessions\Exceptions\RunSubjectMissing;
 
 /**
- * Reads the subject of a driver run from the inbox it works for, through the resolver a core domain offers.
+ * Resolves the record a driver run works for to its subject.
  */
 final readonly class RunSubjectReader
 {
     public function __construct(private Journal $journal) {}
 
     /**
-     * The subject of a run that works for the inbox.
+     * The subject of a run that works for this record.
      */
-    public function subjectOf(string $inboxId): string
+    public function subjectOf(string $recordId): string
     {
         $resolvers = $this->journal->extensions()->implementing(RunSubjectResolver::class)->make();
         $resolver = $resolvers[0] ?? throw RunSubjectMissing::unresolved();
 
-        return $resolver->subjectOf($inboxId);
+        return $resolver->subjectOf($recordId);
     }
 }

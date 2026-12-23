@@ -209,7 +209,7 @@ final readonly class CallerResolver
                 $opened = $this->commands->dispatch(new OpenObservedRunCommand(
                     $participant->actorId,
                     $host->id,
-                    $participant->inboxId,
+                    $participant->recordId,
                     $child->key,
                 ));
 

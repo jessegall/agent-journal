@@ -231,7 +231,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     ): DriverRunResource {
         $command = new CreateDriverRunCommand(
             $agent->actorId(),
-            $settings->inboxId,
+            $settings->recordId,
             DriverRun::hashOf($token),
             $settings->driver,
             workingFolder: new Some($settings->workingFolder),

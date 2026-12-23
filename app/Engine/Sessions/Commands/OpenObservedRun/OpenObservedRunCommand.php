@@ -21,14 +21,14 @@ final readonly class OpenObservedRunCommand extends Command
     /**
      * @param  string  $actorId
      * @param  string  $hostRunId  the run of the driver, whose token brings the subagent's calls
-     * @param  string  $inboxId  the inbox the subagent works for
+     * @param  string  $recordId  the record the subagent works for
      * @param  string  $nativeKey  the key its calls carry
      */
     public function __construct(
         #[Target(Actor::class)]
         public string $actorId,
         public string $hostRunId,
-        public string $inboxId,
+        public string $recordId,
         public string $nativeKey,
     ) {}
 }

@@ -2111,7 +2111,7 @@ hasTopBar: boolean,
 };
 export type RunParticipant = {
 readonly actorId: string,
-readonly inboxId: string,
+readonly recordId: string,
 };
 export type RunTextPieceData = {
 readonly textId: string,

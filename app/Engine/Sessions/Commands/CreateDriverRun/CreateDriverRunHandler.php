@@ -28,7 +28,7 @@ final readonly class CreateDriverRunHandler extends CommandHandler
     {
         TransactionLock::named($this->database, "driver-runs:{$actor->actorId()}")->acquire();
 
-        $subject = $this->subjects->subjectOf($command->inboxId);
+        $subject = $this->subjects->subjectOf($command->recordId);
 
         $this->endOpenRunsOn($subject, $actor);
 

@@ -13,8 +13,8 @@ use Override;
 final readonly class BoxRunSubjectResolver implements RunSubjectResolver
 {
     #[Override]
-    public function subjectOf(string $inboxId): string
+    public function subjectOf(string $recordId): string
     {
-        return $inboxId;
+        return $recordId;
     }
 }
