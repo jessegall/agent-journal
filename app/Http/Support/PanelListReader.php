@@ -38,7 +38,14 @@ final readonly class PanelListReader
         $missing = $this->missingOf($shown);
         $items = $this->itemsOf($missing, $build);
 
-        return new PanelListData($items, self::keysOf($shown, $missing, $items), $this->olderCountsOf($groups));
+        $keys = self::keysOf($shown, $missing, $items);
+        $olderCounts = $this->olderCountsOf($groups);
+
+        return PanelListData::from([
+            'items' => $items,
+            'keys' => $keys,
+            'olderCounts' => $olderCounts,
+        ]);
     }
 
     /**

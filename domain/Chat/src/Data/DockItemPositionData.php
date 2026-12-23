@@ -10,10 +10,10 @@ use Domain\Chat\Models\ChatMark;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The place of a docked card in the chat itself: the entry it is shown at, and where that stands among the others.
+ * The chat entry of a docked card and its position among the other entries.
  */
 #[TypeScript]
-final class DockItemPlaceData extends JournalData
+final class DockItemPositionData extends JournalData
 {
     public function __construct(
         public readonly string $entryId,
@@ -21,7 +21,7 @@ final class DockItemPlaceData extends JournalData
     ) {}
 
     /**
-     * The place the mark of the card's record has.
+     * The position of the card's record mark.
      */
     public static function ofMark(ChatMark $mark): self
     {

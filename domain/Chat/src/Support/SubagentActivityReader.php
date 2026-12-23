@@ -113,23 +113,39 @@ final readonly class SubagentActivityReader
     {
         $newest = $calls[0];
         $request = $newest->request;
-        $names = self::isAboutFile($newest) ? array_values(array_unique(array_map(self::fileOf(...), $calls))) : [];
+        $names = self::isAboutFile($newest) ? self::fileNamesOf($calls) : [];
         $words = $names === [] ? $this->wordsOfOne($newest) : self::wordsOfFiles($newest, $names);
         $shortWords = Str::limit($words, self::WORDS_LIMIT, '…');
         $isCommand = self::isCommand($newest);
-        $opensToCall = $isCommand || ($names === [] && $newest->hasInput());
+        $canOpenCall = $isCommand || ($names === [] && $newest->hasInput());
+        $groupNames = count($names) > 1 ? $names : [];
+        $startedAt = CarbonImmutable::parse($request->createdAt);
+        $finishedAt = $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String());
 
-        return new SubagentActivityData(
-            array_last($calls)->request->id,
-            self::iconOf($newest),
-            $shortWords,
-            $isCommand && $newest->purpose->isEmpty(),
-            count($names) > 1 ? $names : [],
-            $opensToCall,
-            self::failureOf($newest),
-            CarbonImmutable::parse($request->createdAt),
-            $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()),
-        );
+        return SubagentActivityData::from([
+            'key' => array_last($calls)->request->id,
+            'icon' => self::iconOf($newest),
+            'words' => $shortWords,
+            'isRawCommand' => $isCommand && $newest->purpose->isEmpty(),
+            'names' => $groupNames,
+            'canOpenCall' => $canOpenCall,
+            'failure' => self::failureOf($newest),
+            'startedAt' => $startedAt,
+            'finishedAt' => $finishedAt,
+        ]);
+    }
+
+    /**
+     * The distinct file names in the order of the calls.
+     *
+     * @param  non-empty-list<DriverRunToolCall>  $calls
+     * @return list<string>
+     */
+    private static function fileNamesOf(array $calls): array
+    {
+        $names = array_map(self::fileOf(...), $calls);
+
+        return array_values(array_unique($names));
     }
 
     /**

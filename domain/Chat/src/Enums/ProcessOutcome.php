@@ -104,11 +104,15 @@ enum ProcessOutcome: string
             self::Success => RecordCardValueData::ended($elapsedMs, __('chat.command_card.passed')),
             self::Finished => RecordCardValueData::ended($elapsedMs, __('chat.command_card.finished')),
             self::Stopped => RecordCardValueData::ended($elapsedMs, __('chat.command_card.stopped')),
-            self::Failed => RecordCardValueData::ended(
-                $elapsedMs,
-                __('chat.command_card.failed', ['code' => $observation->process->exitCode->get()]),
-                StateTone::Danger,
-            ),
+            self::Failed => self::failedValueOf($observation, $elapsedMs),
         };
+    }
+
+    /** The failed process's elapsed time and exit code. */
+    private static function failedValueOf(ProcessObservation $observation, int $elapsedMs): RecordCardValueData
+    {
+        $label = __('chat.command_card.failed', ['code' => $observation->process->exitCode->get()]);
+
+        return RecordCardValueData::ended($elapsedMs, $label, StateTone::Danger);
     }
 }

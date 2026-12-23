@@ -52,10 +52,13 @@ final class PanelListRequest extends FormRequest
     public function holds(string $key, string $digest): bool
     {
         $version = (string) $this->jsonHeader(self::HELD_VERSIONS)->get($key);
-        [$heldDigest, $end] = [...explode(self::VERSION_SEPARATOR, $version, 2), ''];
-        $isOutdated = $end !== '' && CarbonImmutable::now()->getTimestamp() >= (int) $end;
+        $parts = explode(self::VERSION_SEPARATOR, $version, 2);
+        $expiry = Option::fromArraysValue($parts, 1);
+        $isOutdated = $expiry
+            ->filter(static fn (string $end): bool => CarbonImmutable::now()->getTimestamp() >= (int) $end)
+            ->isDefined();
 
-        return $heldDigest === $digest && ! $isOutdated;
+        return $parts[0] === $digest && ! $isOutdated;
     }
 
     /**

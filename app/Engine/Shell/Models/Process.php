@@ -397,7 +397,7 @@ final class Process extends RootModel implements
 
         $this->save();
 
-        $this->raise(new ProcessReviewRequested(
+        $event = new ProcessReviewRequested(
             $this->id,
             $this->actor_id,
             $this->run->subject,
@@ -406,7 +406,9 @@ final class Process extends RootModel implements
             $stopsAfterMinutes,
             $this->isOfSubagent(),
             $this->number,
-        ));
+        );
+
+        $this->raise($event);
     }
 
     /**
@@ -450,13 +452,15 @@ final class Process extends RootModel implements
 
         $this->save();
 
-        $this->raise(new ProcessStopFailed(
+        $event = new ProcessStopFailed(
             $this->id,
             $this->actor_id,
             $this->run->subject,
             $this->shownName(),
             $this->number,
-        ));
+        );
+
+        $this->raise($event);
     }
 
     // ----------[ Relations ]----------
@@ -848,16 +852,19 @@ final class Process extends RootModel implements
         $this->raise(new ProcessFinished($this->id, $this->actor_id));
 
         foreach ($this->name as $name) {
-            $this->raise(new BackgroundProcessEnded(
+            $exitCode = Option::fromValue($this->exit_code->getOrElse(null));
+            $event = new BackgroundProcessEnded(
                 $this->id,
                 $this->actor_id,
                 $this->run->subject,
                 $name,
                 $this->isOfSubagent(),
-                Option::fromValue($this->exit_code->getOrElse(null)),
+                $exitCode,
                 $isEndUnknown,
                 $this->number,
-            ));
+            );
+
+            $this->raise($event);
         }
     }
 
