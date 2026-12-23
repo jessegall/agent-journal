@@ -18,6 +18,11 @@ final class CheckScriptTest extends EngineTestCase
      */
     private const string ID = '01jbbbbbbbbbbbbbbbbbbbbbbb';
 
+    /**
+     * What stands for the secret in the commands.
+     */
+    private const string TOKEN = '[[key-of-the-server]]';
+
     #[TestWith(['printf %s ID'])]
     #[TestWith(['printf %s "ID"'])]
     #[TestWith(["printf %s 'ID'"])]
@@ -31,7 +36,7 @@ final class CheckScriptTest extends EngineTestCase
 
         file_put_contents("{$folder}/".self::ID, $value);
 
-        $script = new CheckScript(str_replace('ID', '[[secret:'.self::ID.']]', $command));
+        $script = new CheckScript(str_replace('ID', self::TOKEN, $command), [self::TOKEN => self::ID]);
         $source = str_replace(CheckScript::FOLDER.'/secrets', $folder, $script->source());
 
         $this->assertSame([self::ID], $script->secretIds());
@@ -43,9 +48,10 @@ final class CheckScriptTest extends EngineTestCase
     {
         $values = [self::ID => "first-line-of-key\nsecond-line-of-key\n"];
 
-        $masked = CheckScript::masked('got second-line-of-key and nothing else', $values);
+        $script = new CheckScript('login', [self::TOKEN => self::ID]);
+        $masked = $script->masked('got second-line-of-key and nothing else', $values);
 
-        $this->assertSame('got [[secret:'.self::ID.']] and nothing else', $masked);
+        $this->assertSame('got '.self::TOKEN.' and nothing else', $masked);
     }
 
     /**

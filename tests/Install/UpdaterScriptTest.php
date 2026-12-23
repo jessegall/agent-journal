@@ -354,6 +354,30 @@ final class UpdaterScriptTest extends EngineTestCase
         $this->assertStringContainsString('newest='.self::NEWEST, $this->statusOf($folder));
     }
 
+    public function test_the_newest_commit_of_a_private_repository_is_read_with_the_key_of_the_journal(): void
+    {
+        $folder = $this->installation();
+        $github = PrivateGithub::in($this->world());
+
+        file_put_contents("{$folder}/.env", 'JOURNAL_REPOSITORY='.PrivateGithub::ADDRESS."\n");
+
+        $github->replyWith('0042'.self::NEWEST.' refs/heads/version-6'."\n0000");
+
+        $this->round();
+
+        $this->assertStringNotContainsString(self::NEWEST, $this->statusOf($folder));
+
+        file_put_contents("{$folder}/storage/installation/updates/checked", "0\n");
+
+        $github->connectJournal();
+
+        $run = $this->round();
+
+        $this->assertStringContainsString('newest='.self::NEWEST, $this->statusOf($folder));
+        $this->assertFalse(PrivateGithub::isKeyIn($run->output.$run->errorOutput));
+        $this->assertSame([], $github->filesWithKey());
+    }
+
     public function test_a_newer_commit_only_shows_while_updating_automatically_is_off(): void
     {
         $folder = $this->installation();

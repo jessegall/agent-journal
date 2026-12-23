@@ -14,4 +14,11 @@ describe("sectionsFor", () => {
         );
         expect(domainOwnerOf("../../../domain/Notes/resources/js/menuActions.ts")).toBe("Notes");
     });
+
+    it("names the owner of a package's path after the package", () => {
+        const page = "resources/js/pages/Index.vue";
+
+        expect(domainOwnerOf(`../../../vendor/acme/notes/${page}`)).toBe("Notes");
+        expect(domainOwnerOf(`../../../vendor/acme/box-labels/${page}`)).toBe("BoxLabels");
+    });
 });

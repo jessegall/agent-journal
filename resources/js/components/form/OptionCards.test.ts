@@ -47,13 +47,13 @@ describe("OptionCards", () => {
         view.unmount();
     });
 
-    it("marks the chosen card with the blue outline and the checked state", () => {
+    it("marks the chosen card with the selected background and the checked state", () => {
         const view = mountCards("token");
         const chosen = view.findAll('[role="radio"]')[1];
 
         expect(chosen.attributes("aria-checked")).toBe("true");
         expect(chosen.attributes("tabindex")).toBe("0");
-        expect(chosen.classes()).toContain("border-brand");
+        expect(chosen.classes()).toContain("bg-sel");
         view.unmount();
     });
 

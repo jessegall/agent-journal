@@ -206,7 +206,7 @@ function cancelRunningLogin(): void {
                 </template>
             </SwitchCase>
         </div>
-        <StepButtons :class="isInDialog ? 'w-full' : 'border-t border-line px-4 py-3'" data-account-buttons>
+        <StepButtons :class="isInDialog ? '' : 'border-t border-line px-4 py-3'" data-account-buttons>
             <template v-if="shownStep === 'login' && !dialog.isRenewal">
                 <GhostButton data-account-back @click="chooseAgain">{{ dialog.backLabel }}</GhostButton>
             </template>

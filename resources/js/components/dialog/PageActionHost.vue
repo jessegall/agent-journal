@@ -4,7 +4,6 @@ import { computed, onUnmounted, ref, shallowRef, watch } from "vue";
 import AlertDialog from "@components/dialog/AlertDialog.vue";
 import CreationDialog from "@components/dialog/CreationDialog.vue";
 import DialogHost from "@components/dialog/DialogHost.vue";
-import Icon from "@components/icon/Icon.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import DangerButton from "@components/button/DangerButton.vue";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
@@ -89,7 +88,6 @@ function closeOnNewPath(): void {
             initial-focus="[data-action-cancel]"
             @close="cancel"
         >
-            <template #mark><Icon name="warning" :size="16" /></template>
             <template #footer>
                 <GhostButton data-action-cancel @click="cancel">
                     {{ translate("core.frontend.dialog.page_action_host.cancel") }}

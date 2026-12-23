@@ -2,7 +2,7 @@
 import type { CreationValue } from "@components/dialog/creationValues";
 import CreationField from "@components/dialog/CreationField.vue";
 import { useForm } from "@inertiajs/vue3";
-import { computed, ref, watch } from "vue";
+import { computed, ref, useId, watch } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
@@ -36,6 +36,7 @@ const emit = defineEmits<{
     close: [];
 }>();
 
+const FORM_ID = useId();
 const FIELD_NAMES = props.form.fields.map((field) => field.name);
 const DRAFTED = translate("core.frontend.dialog.creation.drafted");
 const LABELS = Object.fromEntries(props.form.fields.map((field) => [field.name, field.label]));
@@ -194,20 +195,25 @@ function stopDraftingWithoutModal(): false {
                 @stop="stopDraft"
             />
         </template>
-        <template v-if="form.fields.length > 0">
-            <form class="flex flex-col gap-3.5 px-4 pt-3.5 pb-4" data-creation-form @submit.prevent="send">
-                <template v-for="field in form.fields" :key="field.name">
-                    <CreationField
-                        v-model="values[field.name]!"
-                        :field="field"
-                        :options="optionsOf(field)"
-                        :is-drafting="isDrafting"
-                        :error="errorOf(field.name)"
-                        @submit="send"
-                    />
-                </template>
-            </form>
-        </template>
+        <form
+            v-show="form.fields.length > 0"
+            :id="FORM_ID"
+            class="flex flex-col gap-4 px-4 pt-3.5 pb-4"
+            data-creation-form
+            @submit.prevent="send"
+        >
+            <template v-for="field in form.fields" :key="field.name">
+                <CreationField
+                    v-model="values[field.name]!"
+                    :field="field"
+                    :options="optionsOf(field)"
+                    :is-label-hidden="form.fields.length === 1"
+                    :is-drafting="isDrafting"
+                    :error="errorOf(field.name)"
+                    @submit="send"
+                />
+            </template>
+        </form>
         <template v-if="hasConflicts || isDraftTaken" #secondary>
             <template v-if="hasConflicts">
                 <DraftConflictNote :fields="conflictLabels" @use="useDraft" />
@@ -218,7 +224,7 @@ function stopDraftingWithoutModal(): false {
         </template>
         <template #footer>
             <GhostButton @click="emit('close')">{{ form.cancel }}</GhostButton>
-            <PrimaryButton :pending="values.processing" data-creation-send @click="send">
+            <PrimaryButton type="submit" :form="FORM_ID" :pending="values.processing" data-creation-send>
                 {{ form.submit }}
             </PrimaryButton>
         </template>

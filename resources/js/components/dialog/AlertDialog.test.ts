@@ -52,7 +52,7 @@ it("keeps Tab inside and gives the focus back to what opened it", async () => {
     reset.dispatchEvent(tab);
 
     expect(tab.defaultPrevented).toBe(true);
-    expect(document.activeElement).toBe(view.get("[data-cancel]").element);
+    expect(document.activeElement).toBe(view.get("header button").element);
 
     await view.setProps({ open: false });
 

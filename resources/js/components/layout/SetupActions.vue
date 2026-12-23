@@ -38,10 +38,10 @@ const footer = useStepFooter();
 const back = computed(() => props.layout.back);
 const primary = computed(() => props.layout.primary);
 const hasActions = computed(() => primary.value !== undefined || slots.actions !== undefined);
-const pushesActions = computed(() => hasActions.value && (footer.isInDialog || !props.layout.isCentred));
+const pushesActions = computed(() => hasActions.value && !footer.isInDialog && !props.layout.isCentred);
 
 const buttonBarClasses = computed(() => {
-    if (footer.isInDialog) return "w-full";
+    if (footer.isInDialog) return "";
     if (!hasActions.value) return "absolute top-full left-0 mt-5";
 
     return props.layout.isCentred ? "w-full justify-center" : "w-full";

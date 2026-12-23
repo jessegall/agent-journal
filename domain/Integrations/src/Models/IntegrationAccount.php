@@ -1267,6 +1267,18 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * Limits the query to the accounts these actors manage.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $ownerIds
+     */
+    #[Scope]
+    protected function forOwners(Builder $query, array $ownerIds): void
+    {
+        $query->whereIn('owner_actor_id', $ownerIds);
+    }
+
+    /**
      * Limits the query to the accounts with the service.
      *
      * @param  Builder<self>  $query

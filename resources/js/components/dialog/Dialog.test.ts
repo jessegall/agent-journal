@@ -49,7 +49,7 @@ describe("Dialog", () => {
         expect(document.body.querySelector('[aria-hidden="true"].bg-scrim')).not.toBeNull();
     });
 
-    it("is sm 460, md 540 or lg 680 wide", () => {
+    it("is sm 460, md 600 or lg 680 wide", () => {
         dialog({ size: "sm" });
         expect(shell().className).toContain("max-w-115");
 
@@ -152,7 +152,7 @@ describe("Dialog", () => {
         const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;
 
         expect(overlay.className).toContain("max-[759px]:items-end");
-        expect(shell().className).toContain("max-[759px]:rounded-b-none");
+        expect(shell().className).toContain("dialog-box");
     });
 
     it("keeps its place inside one pane", async () => {
@@ -171,7 +171,7 @@ describe("Dialog", () => {
         const overlay = document.body.querySelector("[data-dialog-overlay]") as HTMLElement;
 
         expect(overlay.className).toContain("items-start");
-        expect(overlay.className).toContain("[&>[aria-modal]]:mt-16");
+        expect(overlay.className).toContain("[&>[aria-modal]]:mt-24");
         expect(overlay.className).not.toContain("items-center");
     });
 

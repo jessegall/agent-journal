@@ -181,7 +181,7 @@ defineExpose({
                     />
                 </template>
                 <template v-if="isAwaited">
-                    <SkeletonBar class="pointer-events-none absolute top-2.5 left-2.5 w-2/5" />
+                    <SkeletonBar class="pointer-events-none absolute top-3.75 left-3 w-2/5" />
                 </template>
                 <template v-if="$slots.end">
                     <span class="absolute inset-y-0 right-1 flex items-center"><slot name="end" /></span>

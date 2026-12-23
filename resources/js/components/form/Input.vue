@@ -35,7 +35,7 @@ const value = defineModel<string>({ default: "" });
 const SIZES: Record<"lg" | "md" | "sm", string> = {
     lg: "h-10 text-[15px]",
     md: "h-7.5",
-    sm: "h-7 min-h-7 px-[9px]",
+    sm: "small-input",
 };
 
 // ----------[ State ]----------
@@ -46,7 +46,7 @@ const element = useTemplateRef<HTMLInputElement>("element");
 
 const look = computed(() => {
     if (props.bare) {
-        return "min-w-0 bg-transparent text-field text-text outline-none placeholder:text-text-4";
+        return "bare-input";
     }
 
     return ["input", SIZES[props.size]];

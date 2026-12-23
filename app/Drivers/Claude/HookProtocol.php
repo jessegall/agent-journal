@@ -420,7 +420,8 @@ final readonly class HookProtocol extends JsonHookProtocol
 
     /**
      * The part of the reply that has Claude run the rewritten shell line; nothing when the line was not rewritten. A
-     * native child keeps the time limit it gave its command.
+     * native child keeps the time limit it gave its command, and so does a command started in the background, which Claude
+     * would otherwise end when that limit is over.
      *
      * @param  HookCall  $call
      * @param  HookResponse  $response
@@ -437,7 +438,9 @@ final readonly class HookProtocol extends JsonHookProtocol
             'command' => $response->shellCommand->get(),
         ];
 
-        if (! $call->isSubagentTool()) {
+        $isInBackground = ($input['run_in_background'] ?? false) === true;
+
+        if (! $call->isSubagentTool() && ! $isInBackground) {
             $input['timeout'] = self::FOREGROUND_MILLISECONDS;
         }
 

@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Wrapping;
 
+use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts;
+use App\Engine\Shell\Contracts\LineTokenSource;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Dto\ShellLine;
 use App\Engine\Shell\Parsing\Enums\Join;
@@ -61,11 +63,6 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     private const string MARK_FORMAT = 'export JOURNAL_SEGMENT=%s; '
         .'[ ! -r "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/mark-line.sh" ] || '
         .'. "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/mark-line.sh"; ';
-
-    /**
-     * The token of a secret, with its id.
-     */
-    private const string SECRET_TOKEN = '/\[\[secret:([0-9a-z]{26})]]/';
 
     /**
      * Programs the shell runs itself: wrapped, they would run in a process of their own and lose their effect on the
@@ -139,6 +136,8 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         'trap',
     ];
 
+    public function __construct(private Journal $journal) {}
+
     /**
      * {@inheritDoc}
      */
@@ -163,6 +162,15 @@ final readonly class LineWrapper implements Contracts\LineWrapper
      * {@inheritDoc}
      */
     #[Override]
+    public function hasTokens(ShellLine $line): bool
+    {
+        return $this->tokensIn($line->source) !== [];
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function unfilledTokensOf(ShellLine $line): array
     {
         $left = $line->source;
@@ -176,9 +184,7 @@ final readonly class LineWrapper implements Contracts\LineWrapper
             }
         }
 
-        preg_match_all(self::SECRET_TOKEN, $left, $tokens);
-
-        return array_values(array_unique($tokens[0]));
+        return array_keys($this->tokensIn($left));
     }
 
     /**
@@ -194,7 +200,7 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         $wrappable = array_values($filtered);
         $segments = array_map($this->wrappedSegmentOf($line), $wrappable);
 
-        $secrets = self::wordsFor($line->source, $fillsSecrets);
+        $secrets = $this->wordsFor($line->source, $fillsSecrets);
 
         return new WrappedLine($this->rewrite($line->source, $wrappable, $segments, $secrets), $segments);
     }
@@ -281,13 +287,13 @@ final readonly class LineWrapper implements Contracts\LineWrapper
      * @param  bool  $fillsSecrets
      * @return list<string>
      */
-    private static function wordsFor(string $source, bool $fillsSecrets): array
+    private function wordsFor(string $source, bool $fillsSecrets): array
     {
         if (! $fillsSecrets) {
             return [self::LITERAL_VARIABLE.'=yes'];
         }
 
-        return self::secretWordsFor($source);
+        return $this->secretWordsFor($source);
     }
 
     /**
@@ -296,17 +302,32 @@ final readonly class LineWrapper implements Contracts\LineWrapper
      * @param  string  $source
      * @return list<string>
      */
-    private static function secretWordsFor(string $source): array
+    private function secretWordsFor(string $source): array
     {
-        preg_match_all(self::SECRET_TOKEN, $source, $tokens);
-
-        $ids = array_unique($tokens[1]);
+        $ids = $this->tokensIn($source);
 
         if ($ids === []) {
             return [];
         }
 
         return [self::SECRETS_VARIABLE."='".implode(' ', $ids)."'"];
+    }
+
+    /**
+     * The tokens in the text, each once, with the id of what it stands for; none when no domain has any.
+     *
+     * @param  string  $text
+     * @return array<string, string>
+     */
+    private function tokensIn(string $text): array
+    {
+        $tokens = [];
+
+        foreach ($this->journal->extensions()->implementing(LineTokenSource::class)->make() as $source) {
+            $tokens = [...$tokens, ...$source->tokensIn($text)];
+        }
+
+        return $tokens;
     }
 
     /**

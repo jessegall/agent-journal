@@ -49,6 +49,7 @@ use SensitiveParameter;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> owners()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withEmail(string $email)
  *
@@ -294,6 +295,17 @@ final class User extends Auth\User implements Actor, EventRaiser
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * The users who own the journal.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function owners(Builder $query): void
+    {
+        $query->where('is_owner', true);
+    }
 
     /**
      * The owner who was there first.

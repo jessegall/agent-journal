@@ -192,7 +192,7 @@ function save(): void {
             <template v-else>
                 <p
                     class="line-clamp-3 text-small"
-                    :class="verification.archive.status === 'refused' ? 'text-danger' : 'text-text-2'"
+                    :class="verification.archive.status === 'refused' ? 'text-danger-text' : 'text-text-2'"
                     aria-live="polite"
                     data-archive-result
                 >

@@ -7,6 +7,7 @@ set -eu
 . "$(dirname "$0")/lib/update-status.sh"
 . "$(dirname "$0")/lib/cluster-journal.sh"
 . "$(dirname "$0")/lib/cluster-updates.sh"
+. "$(dirname "$0")/lib/github-key.sh"
 . "$(dirname "$0")/../installer/lib/cluster.sh"
 
 main() {
@@ -79,19 +80,31 @@ newest_commit() {
 }
 
 # Reads the commit at the tip of the branch the journal was installed from, the way git fetches one: GitHub counts no such
-# reads, while its API allows 60 an hour.
+# reads, while its API allows 60 an hour. A repository it refuses is read with the journal's GitHub key.
 branch_tip() {
-    local repository reference
+    local repository reference key listing code=0
     repository=$(read_installation_setting "$1" JOURNAL_REPOSITORY "https://github.com/jessegall/agent-journal")
     reference=refs/heads/$(read_installation_setting "$1" JOURNAL_BRANCH "version-6")
-    {
-        print_git_line "command=ls-refs"
-        printf '0001'
-        print_git_line "ref-prefix $reference"
-        printf '0000'
-    } | curl -fsS --max-time 20 -H 'Git-Protocol: version=2' -H 'Content-Type: application/x-git-upload-pack-request' \
-        --data-binary @- "$repository/git-upload-pack" 2> /dev/null \
-        | sed -n "s#^....\\([0-9a-f]\\{40\\}\\) $reference\$#\\1#p"
+    listing=$(request_reference "$repository" "$reference" < /dev/null) || code=$?
+    # curl ends with 22 when the server refused.
+    if [ "$code" -eq 22 ]; then
+        key=$(cd "$1" && read_repository_key "$repository") || return 0
+        listing=$(print_curl_login "$key" | request_reference "$repository" "$reference") || return 0
+    fi
+    printf '%s\n' "$listing" | sed -n "s#^....\\([0-9a-f]\\{40\\}\\) $reference\$#\\1#p"
+}
+
+# Requests one reference of a repository the way git does, with the sign-in curl reads from standard input, if any.
+request_reference() {
+    curl -fsS -K - --max-time 20 -H 'Git-Protocol: version=2' -H 'Content-Type: application/x-git-upload-pack-request' \
+        --data-binary "$(print_reference_request "$2")" "$1/git-upload-pack" 2> /dev/null
+}
+
+print_reference_request() {
+    print_git_line "command=ls-refs"
+    printf '0001'
+    print_git_line "ref-prefix $1"
+    printf '0000'
 }
 
 # One line as git sends it: its length in four hexadecimal digits, these and the line end included, then the line.

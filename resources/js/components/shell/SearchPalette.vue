@@ -99,17 +99,19 @@ function closeAfterChoice(target: MenuTarget | null): void {
         @close="close"
     >
         <div class="flex flex-col" data-search-palette @keydown="press">
-            <div class="border-b border-line p-2">
+            <div class="border-b border-line px-4">
                 <Input
                     v-model="words"
+                    bare
                     data-search-input
+                    data-focus-on-dialog
                     type="search"
                     autocomplete="off"
                     :aria-label="shell.searchLabel"
                     :aria-controls="LIST_ID"
                     :aria-activedescendant="activeId ?? undefined"
                     :placeholder="shell.searchLabel"
-                    class="w-full"
+                    class="h-13 w-full text-title"
                 />
             </div>
             <ListBox
