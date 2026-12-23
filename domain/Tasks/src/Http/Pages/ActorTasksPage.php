@@ -44,6 +44,6 @@ final class ActorTasksPage extends TasksPageLayout
     #[Override]
     protected function shownHolder(): Option
     {
-        return new Some(new RouteValue('actor')->in($this->layoutRequest));
+        return new Some(new RouteValue('actor')->in($this->address->request));
     }
 }

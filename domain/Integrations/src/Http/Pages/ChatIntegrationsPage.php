@@ -25,7 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[PanelComponent('components/panel/ChatIntegrationsPanel')]
-#[ChildScreen('integrations', 'chats.integrations', 'integrations.chat_panel.label', Icon::Connections, 85)]
+#[ChildScreen('integrations', 'chats.integrations', 'integrations.chat_panel.label', Icon::Connections, 95)]
 #[EmptyNotice('integrations.frontend.chat_panel.empty.title', 'integrations.frontend.chat_panel.empty.text')]
 final class ChatIntegrationsPage extends ChatPanelPageLayout
 {

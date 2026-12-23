@@ -31,7 +31,13 @@ const line: ChatTerminalLineData = {
     isOutputLeftOut: true,
 };
 
-const PRINTED: SubagentCallData = { key: "t1", input: "{}", output: null, printed: "A.php", refusal: null };
+const PRINTED: SubagentCallData = {
+    key: "t1",
+    input: "{}",
+    output: null,
+    command: { ...line, output: "A.php", isOutputLeftOut: false },
+    refusal: null,
+};
 
 function shownLine(isOpen: boolean, changes: Partial<ChatTerminalLineData> = {}) {
     return mount(menuHosted(ChatTerminalLine), { props: { line: { ...line, ...changes }, isOpen } });

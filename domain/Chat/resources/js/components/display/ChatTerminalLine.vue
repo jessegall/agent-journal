@@ -37,7 +37,7 @@ const { call, isReading, hasFailed, readCall } = useSubagentCall(
 
 // ----------[ Computed ]----------
 
-const output = computed(() => props.line.output ?? call.value?.printed ?? null);
+const output = computed(() => props.line.output ?? call.value?.command?.output ?? null);
 
 const lineTarget = useMenuTarget(() => ({
     ...splitMark(props.line.contextMenu?.mark ?? ""),

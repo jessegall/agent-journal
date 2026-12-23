@@ -1,5 +1,4 @@
 import { usePage } from "@inertiajs/vue3";
-import type { ShellData } from "@/generated/types/core";
 
 /** A copy of a project that git keeps inside it, which reads as the project itself. */
 const WORKING_COPY = String.raw`(?:/\.claude/worktrees/[^/\s"';&|)]+)?`;
@@ -34,7 +33,7 @@ export function withoutProjectFolders(text: string, folders: readonly string[]):
 
 /** Shows texts of the page without the folders of its projects; what is copied or opened keeps the whole path. */
 export function useShownPaths(): { shown: (text: string) => string } {
-    const page = usePage<{ shell?: ShellData }>();
+    const page = usePage();
 
-    return { shown: (text) => withoutProjectFolders(text, page.props?.shell?.projectFolders ?? []) };
+    return { shown: (text) => withoutProjectFolders(text, page.props.shell.projectFolders) };
 }

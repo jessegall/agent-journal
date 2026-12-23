@@ -8,8 +8,9 @@ use App\Engine\Domains\Paginated;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Http\Data\ListPagePagerData;
 use App\Http\Data\PanelItemData;
+use App\Http\Data\PanelListData;
 use App\Http\Pages\Contracts\PageResolver;
-use Domain\Chat\Data\ChatSubagentsData;
+use App\Http\Support\PanelListReader;
 use Domain\Chat\Data\SubagentPanelItemData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
@@ -22,7 +23,7 @@ use Override;
 /**
  * Reads one page of the subagents started in the chat, in the groups of their status.
  *
- * @implements PageResolver<ChatSubagentsData>
+ * @implements PageResolver<PanelListData>
  */
 final readonly class ChatSubagentsDataResolver implements PageResolver
 {
@@ -35,21 +36,20 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
         private ChatRequest $request,
         private AgentsApi $agents,
         private DriverRegistry $drivers,
+        private PanelListReader $lists,
     ) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function resolve(): ChatSubagentsData
+    public function resolve(): PanelListData
     {
         $filters = AgentFilters::startedIn($this->request->runSubject())->undismissed();
         $page = $this->agents->findMany($filters, new Paginated(self::PAGE_SIZE_LIMIT));
+        $items = $this->itemsOf(new Collection($page->items()));
 
-        return ChatSubagentsData::from([
-            'items' => $this->itemsOf(new Collection($page->items())),
-            'pager' => ListPagePagerData::fromPaginator($page),
-        ]);
+        return $this->lists->listOf($items)->withPager(ListPagePagerData::fromPaginator($page));
     }
 
     /**
@@ -65,7 +65,6 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
         return $agents
             ->filter(static fn (AgentContract $agent): bool => array_key_exists($agent->id, $progress))
             ->map(fn (AgentContract $agent): PanelItemData => $this->itemOf($agent, $progress[$agent->id]))
-            ->sortBy(static fn (PanelItemData $item): int => $item->groupPosition())
             ->values()
             ->all();
     }
@@ -80,11 +79,8 @@ final readonly class ChatSubagentsDataResolver implements PageResolver
             'record' => $agent->id,
         ]);
 
-        return SubagentPanelItemData::ofSubagent(
-            $agent,
-            $progress,
-            $this->drivers->markOf($agent->driver)->label,
-            $address,
-        );
+        $driver = $this->drivers->markOf($agent->driver);
+
+        return SubagentPanelItemData::ofSubagent($agent, $progress, $driver, $address);
     }
 }

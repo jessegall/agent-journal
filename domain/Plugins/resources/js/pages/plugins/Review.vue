@@ -25,7 +25,7 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<PluginReviewPage>>();
+const props = defineProps<PluginReviewPage>();
 
 // ----------[ State ]----------
 

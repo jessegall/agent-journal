@@ -70,20 +70,7 @@ describe("the notification bell", () => {
         expect(bell.text()).toBe("");
     });
 
-    it("draws nothing while the server has not sent the bell", () => {
-        page.props.notificationBell = undefined;
-
-        expect(mount(ShellSection).find("[data-notification-bell]").exists()).toBe(false);
-    });
-
     it("shows a notification that arrives while the page is open as a toast", async () => {
-        page.props.notificationBell = {
-            label: "Notifications",
-            unreadLabel: "unread",
-            href: "/notifications",
-            seeAllLabel: "All",
-            emptyLabel: "None",
-        };
         const view = mount(ShellSection);
         const arrived = {
             key: "n2",

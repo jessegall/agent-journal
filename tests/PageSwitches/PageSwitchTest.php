@@ -13,6 +13,7 @@ use App\Engine\RequestLog\Data\RecordServedRequestData;
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Tests\Support\SeedsDockItems;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
 use Domain\Comments\Data\CreateCommentData;
@@ -72,6 +73,7 @@ final class PageSwitchTest extends PageSwitchTestCase
 {
     use OpensSecondRecords;
     use RecordsNativeChildren;
+    use SeedsDockItems;
     use SeedsNotifications;
     use SeedsProfiles;
     use SeedsScripts;
@@ -151,6 +153,7 @@ final class PageSwitchTest extends PageSwitchTestCase
             'chats/{inbox}', 'inboxes/{inbox}' => $this->chat(),
             'chats/{inbox}/agent-messages/{record}' => $this->conversationOfAgents($records['chats/{inbox}']),
             'chats/{inbox}/subagents/{record}' => $this->subagentIn($records['chats/{inbox}']),
+            'chats/{inbox}/terminal/{record}' => $this->commandIn($records['chats/{inbox}'], "call-{$this->made}"),
             'chats/{inbox}/documents/{record}', 'documents/{document}' => $this->document(),
             'chats/{inbox}/memories/{record}', 'memories/{memory}' => $this->memory(),
             'chats/{inbox}/plans/{record}', 'plans/{plan}' => $this->plan(),

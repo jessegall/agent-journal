@@ -11,7 +11,7 @@ import type { AddAccountDialog as AddAccountValues } from "@generated/types/agen
 // ----------[ Setup ]----------
 
 defineProps<{
-    content?: Required<AddAccountValues>;
+    content?: AddAccountValues;
 }>();
 
 const emit = defineEmits<{

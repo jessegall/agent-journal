@@ -11,7 +11,7 @@ import type { QuestionShowPage } from "@generated/types/questions";
 
 // ----------[ Setup ]----------
 
-defineProps<Pick<Required<QuestionShowPage>, "reader" | "question">>();
+defineProps<Pick<QuestionShowPage, "reader" | "question">>();
 
 defineOptions({
     inheritAttrs: false,

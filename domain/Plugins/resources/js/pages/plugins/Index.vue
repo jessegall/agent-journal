@@ -21,7 +21,7 @@ import { usePluginRefusal } from "../../composables/pluginRefusal";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<PluginsIndexPage>>();
+const props = defineProps<PluginsIndexPage>();
 
 const COLUMNS =
     "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 @min-[860px]:grid-cols-[minmax(0,1fr)_110px_130px_170px_120px_16px] @min-[860px]:px-6";

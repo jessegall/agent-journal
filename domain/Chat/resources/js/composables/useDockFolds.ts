@@ -1,24 +1,22 @@
 import { computed, ref, type Ref, type WritableComputedRef } from "vue";
 import { keepStoredJson, readStoredJson } from "@shared/browserStorage";
 
-const CARDS_KEY = "chat.dock.collapsed-cards";
+const CARDS_KEY = "chat.dock.open-cards";
 
 const DOCKS_KEY = "chat.dock.collapsed-docks";
 
 const MOST_KEPT = 200;
 
-const collapsedCards: Ref<string[]> = ref(readStoredJson("local", CARDS_KEY, keysOf) ?? []);
+const openCards: Ref<string[]> = ref(readStoredJson("local", CARDS_KEY, keysOf) ?? []);
 
 const collapsedDocks: Ref<Record<string, string[]>> = ref(readStoredJson("local", DOCKS_KEY, docksOf) ?? {});
 
 /**
- * Which docked cards are collapsed in this browser, and, for each chat whose dock is collapsed, the cards it was
- * collapsed with: a card docked since then opens the dock again.
+ * For each chat whose dock is collapsed in this browser, the cards it was collapsed with: a card docked since then opens
+ * the dock again.
  */
 export function useDockFolds() {
     return {
-        isCardCollapsed,
-        setCardCollapsed,
         isDockCollapsed,
         collapseDock,
         openDock,
@@ -26,25 +24,21 @@ export function useDockFolds() {
 }
 
 /**
- * Whether the docked card is open in this browser, which setting it collapses or opens.
+ * Whether the docked card is open in this browser, which setting it opens or collapses; every card starts collapsed.
  */
 export function useDockCardOpen(key: () => string): WritableComputedRef<boolean> {
     return computed({
-        get: () => !isCardCollapsed(key()),
-        set: (isOpen: boolean) => setCardCollapsed(key(), !isOpen),
+        get: () => openCards.value.includes(key()),
+        set: (isOpen: boolean) => setCardOpen(key(), isOpen),
     });
 }
 
-function isCardCollapsed(key: string): boolean {
-    return collapsedCards.value.includes(key);
-}
+function setCardOpen(key: string, isOpen: boolean): void {
+    const others = openCards.value.filter((kept) => kept !== key);
+    const cards = isOpen ? [...others, key] : others;
 
-function setCardCollapsed(key: string, isCollapsed: boolean): void {
-    const others = collapsedCards.value.filter((kept) => kept !== key);
-    const cards = isCollapsed ? [...others, key] : others;
-
-    collapsedCards.value = cards.slice(-MOST_KEPT);
-    keepStoredJson("local", CARDS_KEY, collapsedCards.value);
+    openCards.value = cards.slice(-MOST_KEPT);
+    keepStoredJson("local", CARDS_KEY, openCards.value);
 }
 
 function isDockCollapsed(chatKey: string, itemKeys: readonly string[]): boolean {

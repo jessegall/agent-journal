@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Support;
 
+use App\Engine\Options\Option;
 use App\Http\Data\BadgeData;
 use Domain\Core\Agents\Contracts\AgentContract;
 
@@ -12,6 +13,11 @@ use Domain\Core\Agents\Contracts\AgentContract;
  */
 final class SubagentFacts
 {
+    /**
+     * What stands between two facts.
+     */
+    private const string SEPARATOR = ' · ';
+
     /**
      * The driver, the model and how hard that thinks, with what it is there for.
      */
@@ -25,9 +31,37 @@ final class SubagentFacts
      */
     public static function withPlace(AgentContract $agent, string $driver): string
     {
-        $place = AgentPlaceBadge::of($agent)->map(static fn (BadgeData $badge): string => $badge->label);
+        return self::lineOf([$driver, ...self::placeOf($agent)], $agent);
+    }
 
-        return self::lineOf([$driver, ...$place], $agent);
+    /**
+     * The model and how hard that thinks, in front of them that it runs on the user's own machine when it does.
+     */
+    public static function ofModel(AgentContract $agent): string
+    {
+        return implode(self::SEPARATOR, [...self::placeOf($agent), ...self::modelOf($agent)]);
+    }
+
+    /**
+     * That the agent runs on the user's own machine; none for one that does not.
+     *
+     * @param  AgentContract  $agent
+     * @return Option<string>
+     */
+    private static function placeOf(AgentContract $agent): Option
+    {
+        return AgentPlaceBadge::of($agent)->map(static fn (BadgeData $badge): string => $badge->label);
+    }
+
+    /**
+     * The model and how hard it thinks.
+     *
+     * @param  AgentContract  $agent
+     * @return list<string>
+     */
+    private static function modelOf(AgentContract $agent): array
+    {
+        return [$agent->model->label(), $agent->effort->label()];
     }
 
     /**
@@ -39,6 +73,6 @@ final class SubagentFacts
      */
     private static function lineOf(array $places, AgentContract $agent): string
     {
-        return implode(' · ', [...$places, $agent->model->label(), $agent->effort->label(), ...$agent->role]);
+        return implode(self::SEPARATOR, [...$places, ...self::modelOf($agent), ...$agent->role]);
     }
 }

@@ -179,6 +179,7 @@ final class HookProtocolTest extends EngineTestCase
         ], None::create());
 
         $this->assertTrue($call->isOf(HookType::ToolFinished));
+        $this->assertTrue($call->isFailedTool);
         $this->assertSame($error, $call->shellCall->get()->output->get());
 
         $reply = $hooks->replyOf(

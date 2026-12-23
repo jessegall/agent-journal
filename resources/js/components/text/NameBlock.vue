@@ -35,6 +35,5 @@ const SUBLINE = { compact: "text-meta", normal: "text-small", large: "text-body"
                 <slot name="subline" />
             </TruncatedText>
         </template>
-        <slot name="extra" />
     </span>
 </template>

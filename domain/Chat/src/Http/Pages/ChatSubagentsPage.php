@@ -6,10 +6,10 @@ namespace Domain\Chat\Http\Pages;
 
 use App\Enums\Icon;
 use App\Http\Attributes\DataResolver;
+use App\Http\Data\PanelListData;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
-use Domain\Chat\Data\ChatSubagentsData;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Inertia\LiveProp;
@@ -23,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[PanelComponent('components/panel/ChatSubagentsPanel')]
-#[ChildScreen('subagents', 'chats.subagents', 'chat.pages.subagents.label', Icon::Agents, 40)]
+#[ChildScreen('subagents', 'chats.subagents', 'chat.pages.subagents.label', Icon::Agents, 100)]
 #[EmptyNotice('chat.pages.subagents.empty_notice.title', 'chat.pages.subagents.empty_notice.text')]
 final class ChatSubagentsPage extends ChatPanelPageLayout
 {
@@ -31,7 +31,7 @@ final class ChatSubagentsPage extends ChatPanelPageLayout
      * One page of the subagents started in the chat, the newest first.
      */
     #[Computed]
-    public LiveProp|ChatSubagentsData $items {
+    public LiveProp|PanelListData $items {
         get => DataResolver::liveReadOf($this->subagentItems->resolve(...), $this->subagentSignals->all());
     }
 

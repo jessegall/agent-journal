@@ -88,8 +88,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRecord(\App\Engine\Records\RecordReference $record)
+ * @method static \App\Engine\Domains\ModelQuery<static> forRecords(array<array-key, string> $records)
  * @method static \App\Engine\Domains\ModelQuery<static> forToolCall(string $toolCallId)
  * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInboxes(array<array-key, string> $inboxIds)
  * @method static \App\Engine\Domains\ModelQuery<static> lastUpTo(int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestAfter(\App\Engine\Domains\ChronologicalPosition $after, int $limit)
  * @method static \App\Engine\Domains\ModelQuery<static> nearestBefore(\App\Engine\Domains\ChronologicalPosition $before, int $limit)
@@ -715,6 +717,18 @@ final class ChatMark extends RootModel
     }
 
     /**
+     * The marks that show one of the records.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<array-key, string>  $records
+     */
+    #[Scope]
+    protected function forRecords(Builder $query, array $records): void
+    {
+        $query->where('type', ChatMarkType::Record)->whereIn('subject', $records);
+    }
+
+    /**
      * The mark of one tool call.
      *
      * @param  Builder<self>  $query
@@ -843,6 +857,18 @@ final class ChatMark extends RootModel
     protected function inInbox(Builder $query, string $inboxId): void
     {
         $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Limits the query to the marks of the inboxes.
+     *
+     * @param  Builder<self>  $query
+     * @param  array<array-key, string>  $inboxIds
+     */
+    #[Scope]
+    protected function inInboxes(Builder $query, array $inboxIds): void
+    {
+        $query->whereIn('inbox_id', $inboxIds);
     }
 
     /**

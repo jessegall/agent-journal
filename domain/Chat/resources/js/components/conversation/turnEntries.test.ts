@@ -62,6 +62,19 @@ it("puts subagents started at once together, also with steps between, and never 
     expect(turns).toEqual(["message x1", "mark x1", "job wren x2", "mark x2"]);
 });
 
+it("puts cards that stand in the chat together, also with steps between, and never folds one", () => {
+    const bar = () => entryOf({ type: "card", card: { standsInChat: true } as ChatEntryData["card"] });
+
+    expect(turnsOf(text(), step(), bar(), step(), bar(), step(), text(), bar())).toEqual([
+        "message x1",
+        "mark x1",
+        "card x2",
+        "mark x2",
+        "message x1",
+        "card x1",
+    ]);
+});
+
 it("never puts a message in a box above the report of the same subagent", () => {
     const turns = turnsOf(subagent("message"), subagent("report"), subagent("message"), step());
 
@@ -93,11 +106,12 @@ it("keeps a user's comment separate from the next agent answer on the same recor
 });
 
 it("joins only consecutive searches by the same actor", () => {
-    const search = (actorId: string) => entryOf({
-        type: "mark",
-        actorId,
-        search: { words: "reminder", place: "in tasks", count: 0, hits: [] },
-    });
+    const search = (actorId: string) =>
+        entryOf({
+            type: "mark",
+            actorId,
+            search: { words: "reminder", place: "in tasks", count: 0, hits: [] },
+        });
 
     expect(turnsOf(search("one"), search("one"), search("two"), step(), search("two"))).toEqual([
         "mark x2",

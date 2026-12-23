@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
-use Carbon\CarbonInterface;
 use Domain\Core\Agents\Commands\WriteShownText\WriteShownTextCommand;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
@@ -20,9 +21,8 @@ use Domain\Core\Inboxes\Replies\TaggedReply;
 use Generator;
 
 /**
- * Writes what an agent showed since its last message, so the text stands in the chat where it was written. Another agent
- * is not disturbed by such a line: in an inbox with more agents, and for a text that answers a message by a command, it
- * waits for the end of the turn.
+ * Writes what an agent showed since its last message, so the text stands in the inbox where it was written, unless its
+ * reply follows right after. A line that disturbs another agent, or a text that holds replies, waits for the turn's end.
  */
 final readonly class ShownTextWriter
 {
@@ -34,18 +34,23 @@ final readonly class ShownTextWriter
     ) {}
 
     /**
-     * The write of the texts of the current run that stand in no message yet; none when there are none, or when they
-     * wait for the end of the turn.
+     * The write of what the current run wrote before the tool the call requests and stands in no message yet. Before a tool
+     * of the journal the newest text waits, as the reply that may follow says the same.
      *
-     * @param  array<string, string>  $told  the texts the driver told of with its tool, by the driver's id of each
-     * @param  Option<CarbonInterface>  $writtenAt  when the last of those was written, which is where the message stands
+     * @param  HookCall  $call
      * @return list<AtomicCommandBatch>
      */
-    public function batchesOf(array $told, Option $writtenAt = new None()): array
+    public function batchesBefore(HookCall $call): array
     {
-        return [...$this->run->origin()->flatMap(
-            $this->batchOf(?, $told, $writtenAt),
-        )];
+        $isWork = $call->toolType->isNot(ToolType::Journal);
+
+        foreach ($this->run->origin() as $origin) {
+            $this->texts->noteTool($origin, $call->writtenTexts(), $isWork, $call->writtenAt());
+
+            return [...$this->batchOf($origin)];
+        }
+
+        return [];
     }
 
     /**
@@ -57,44 +62,62 @@ final readonly class ShownTextWriter
      */
     public function batchesOfStopped(RunOrigin $origin): array
     {
-        return [...$this->batchOf($origin, [])];
+        $this->texts->noteTool($origin, [], isWork: true);
+
+        return [...$this->batchOf($origin)];
     }
 
     /**
-     * The write of the run's texts, in the inbox it works in.
+     * Lets go of the texts that waited when the call sent a reply in the inbox the current run works in.
+     */
+    public function dropReplaced(HookCall $call): void
+    {
+        $origins = $this->run->origin()->filter(static fn (RunOrigin $origin): bool => InboxSubject::inboxIdOf(
+            $origin->subject,
+        )->filter($call->isMessageTo(...))->isDefined());
+
+        foreach ($origins as $origin) {
+            $this->texts->noteReply($origin, $call->writtenTexts());
+        }
+    }
+
+    /**
+     * The write of the run's texts that stay, in the inbox it works in.
      *
      * @param  RunOrigin  $origin
-     * @param  array<string, string>  $told
-     * @param  Option<CarbonInterface>  $writtenAt
      * @return Option<AtomicCommandBatch>
      */
-    private function batchOf(RunOrigin $origin, array $told, Option $writtenAt = new None()): Option
+    private function batchOf(RunOrigin $origin): Option
     {
-        if ($this->unwrittenTextOf($origin, $told)->isEmpty()) {
+        if ($this->unwrittenTextOf($origin)->isEmpty()) {
             return new None();
         }
 
         return InboxSubject::inboxIdOf($origin->subject)
             ->filter($this->isWithoutOtherAgents(?, $origin->actorId))
-            ->map(fn (string $inboxId): AtomicCommandBatch => new AtomicCommandBatch(
-                $this->texts->whileLocked(
-                    $origin,
-                    fn (): Generator => $this->write($inboxId, $origin, $told, $writtenAt),
-                ),
-            ));
+            ->map($this->batchIn(?, $origin));
     }
 
     /**
-     * What stands in no message yet, as one text; none when there is nothing, when it is too long for a message, or when
-     * it holds replies, which wait for the end of the turn.
+     * The write of the run's texts that stay in the inbox, while no one else writes them.
+     */
+    private function batchIn(string $inboxId, RunOrigin $origin): AtomicCommandBatch
+    {
+        $steps = $this->texts->whileLocked($origin, fn (): Generator => $this->write($inboxId, $origin));
+
+        return new AtomicCommandBatch($steps);
+    }
+
+    /**
+     * What stays and stands in no message yet, as one text; none when there is nothing, when it is too long for a message,
+     * or when it holds replies, which wait for the end of the turn.
      *
      * @param  RunOrigin  $origin
-     * @param  array<string, string>  $told
      * @return Option<string>
      */
-    private function unwrittenTextOf(RunOrigin $origin, array $told): Option
+    private function unwrittenTextOf(RunOrigin $origin): Option
     {
-        return Option::fromValue(implode("\n\n", $this->texts->textsWith($origin, $told)))
+        return Option::fromValue(implode("\n\n", $this->texts->stayingTextsOf($origin)))
             ->filter(static fn (string $body): bool => mb_strlen($body) <= CreateMessageData::BODY_LENGTH_LIMIT)
             ->filterNot(fn (string $body): bool => $this->replies->textOf($body)->replies !== []);
     }
@@ -105,16 +128,18 @@ final readonly class ShownTextWriter
      *
      * @param  string  $inboxId
      * @param  RunOrigin  $origin
-     * @param  array<string, string>  $told
-     * @param  Option<CarbonInterface>  $writtenAt
      * @return Generator<int, WriteShownTextCommand>
      */
-    private function write(string $inboxId, RunOrigin $origin, array $told, Option $writtenAt): Generator
+    private function write(string $inboxId, RunOrigin $origin): Generator
     {
-        foreach ($this->unwrittenTextOf($origin, $told) as $text) {
+        $texts = $this->texts->stayingTextsOf($origin);
+
+        foreach ($this->unwrittenTextOf($origin) as $text) {
+            $writtenAt = $this->texts->stayingSince($origin);
+
             yield new WriteShownTextCommand($origin->actorId, $inboxId, $text, $writtenAt);
 
-            $this->texts->markWritten($origin, $told);
+            $this->texts->markWritten($origin, $texts);
         }
     }
 

@@ -10,6 +10,7 @@ use App\Engine\Drivers\Casts\DriverKeyTransformer;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\WithTransformer;
@@ -37,6 +38,7 @@ final class ProcessResource extends JournalResource
      * @param  Option<string>  $workingFolder
      * @param  class-string<Driver>  $driver
      * @param  Option<string>  $startedAt
+     * @param  ProcessType  $type
      */
     public function __construct(
         public readonly string $id,
@@ -54,6 +56,7 @@ final class ProcessResource extends JournalResource
         #[WithTransformer(DriverKeyTransformer::class)]
         public readonly string $driver,
         public readonly Option $startedAt,
+        public readonly ProcessType $type,
     ) {}
 
     /**

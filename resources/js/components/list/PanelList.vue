@@ -10,13 +10,14 @@ import { keepStored, readStored } from "@shared/browserStorage";
 import { keepListPosition, takeListPosition, type ListPosition } from "@shared/listPositions";
 import { translate } from "@shared/translate";
 import { showPanelViewOptions } from "@shared/panelViewOptions";
+import { usePanelListPages } from "@shared/usePanelListPages";
 import { usePanelListView } from "@shared/usePanelListView";
 import { useSettledItems } from "@shared/useSettledItems";
 
 /**
- * The items of a panel under the groups they name, or in one list when they name none. Every group folds behind its count,
- * and stays the way a user left it, in the same panel of every chat. One that has ended is folded until a user opens it, or
- * while nothing else is there. The way back from an item leads back to that item, with it selected.
+ * The items of a panel under the groups they name, or in one list when they name none. A group stays folded or open as
+ * a user left it; one that has ended starts folded, unless nothing else is there. Its older items are read a page at a
+ * time. The way back from an item leads back to that item, with it selected.
  */
 
 // ----------[ Types ]----------
@@ -26,23 +27,23 @@ type ShownGroup = {
     group: ListItemGroupData | null;
     count: number;
     items: PanelItemData[];
-    hidesOlder: boolean;
+    hasOlder: boolean;
 };
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     items: PanelItemData[];
+    olderCounts: Record<string, number>;
 }>();
 
-const FIRST_COUNT = 20;
 const OPEN = "open";
+const UNGROUPED = "ungrouped";
 
 // ----------[ State ]----------
 
 const list = useTemplateRef<HTMLElement>("list");
 const pressed = reactive(new Map<string, boolean>());
-const wholeGroups = reactive(new Set<string>());
 const selectedKey = ref<string>();
 const isResizing = ref(false);
 
@@ -51,6 +52,7 @@ const isResizing = ref(false);
 const ADDRESS = usePage().url.split("?")[0];
 const PANEL = ADDRESS.split("/").pop();
 const settled = useSettledItems(() => props.items.filter((item) => !isBeingDeleted(item.key)));
+const { showOlder } = usePanelListPages();
 const { size, parts, options } = usePanelListView(PANEL ?? "", () => props.items);
 
 showPanelViewOptions(() => options.value);
@@ -60,13 +62,18 @@ showPanelViewOptions(() => options.value);
 const hasAllEnded = computed(() => settled.value.every((item) => item.group?.isFolded === true));
 
 const groups = computed<ShownGroup[]>(() =>
-    [...Map.groupBy(settled.value, (item) => item.group?.key ?? "")].map(([key, items]) => {
+    [...Map.groupBy(settled.value, (item) => item.group?.key ?? UNGROUPED)].map(([key, items]) => {
         const group = items[0].group;
+        const olderCount = props.olderCounts[key] ?? 0;
+        const isShown = isOpen(group);
 
-        const shown = isOpen(group) ? firstOf(key, items) : [];
-        const hidesOlder = shown.length > 0 && shown.length < items.length;
-
-        return { key, group, count: items.length, items: shown, hidesOlder };
+        return {
+            key,
+            group,
+            count: items.length + olderCount,
+            items: isShown ? items : [],
+            hasOlder: isShown && olderCount > 0,
+        };
     }),
 );
 
@@ -98,10 +105,6 @@ function readFolds(): void {
 
 function storageKeyOf(group: string): string {
     return `panel-group.${PANEL}.${group}`;
-}
-
-function firstOf(key: string, items: PanelItemData[]): PanelItemData[] {
-    return wholeGroups.has(key) ? items : items.slice(0, FIRST_COUNT);
 }
 
 function setOpen(key: string, isGroupOpen: boolean): void {
@@ -176,8 +179,8 @@ function scroller(): HTMLElement | null {
             :move-class="
                 isResizing ? undefined : 'transition-transform duration-240 ease-out motion-reduce:transition-none'
             "
-            enter-active-class="transition-opacity duration-240 ease-out motion-reduce:transition-none"
-            enter-from-class="opacity-0"
+            enter-active-class="transition-[opacity,translate] duration-240 ease-out motion-reduce:transition-none"
+            enter-from-class="opacity-0 has-data-item-mark:-translate-x-1.5"
             leave-active-class="hidden"
         >
             <template v-for="shown in groups" :key="shown.key">
@@ -201,12 +204,12 @@ function scroller(): HTMLElement | null {
                         @click="keepPosition(item.key)"
                     />
                 </template>
-                <template v-if="shown.hidesOlder">
+                <template v-if="shown.hasOlder">
                     <BaseButton
                         key="older"
                         class="block w-full px-4 py-2.5 text-left text-small text-text-3 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus"
                         data-panel-list-older
-                        @click="wholeGroups.add(shown.key)"
+                        @click="showOlder(shown.key)"
                     >
                         {{ translate("core.frontend.list.panel_list.show_older") }}
                     </BaseButton>

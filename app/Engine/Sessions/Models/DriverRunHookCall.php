@@ -297,6 +297,21 @@ final class DriverRunHookCall extends ChildModel
     }
 
     /**
+     * Limits the requests to the newest one the agent of the run itself made for a tool, without those of its native
+     * children.
+     */
+    private static function newestRequestOfRun(Query\Builder $requests): void
+    {
+        $requests->from('driver_run_hook_calls as requests')
+            ->select('requests.id')
+            ->whereColumn('requests.driver_run_id', 'driver_runs.id')
+            ->where('requests.event', HookType::ToolRequested->value)
+            ->whereNull('requests.native_subagent_key')
+            ->orderByDesc('requests.number')
+            ->limit(1);
+    }
+
+    /**
      * Whether the call changes what shows of the agent: anything but using a tool, or a tool use that reports usage,
      * starts or requests a subagent, or moves work to the background.
      */
@@ -483,6 +498,32 @@ final class DriverRunHookCall extends ChildModel
             ->orderBy('native_subagent_key')
             ->orderByDesc('created_at')
             ->orderByDesc('number');
+    }
+
+    /**
+     * Limits the query to the newest request for a tool of each of the runs, picked by the database run by run, so it
+     * reads no other call of a long run.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $runIds
+     */
+    #[Scope]
+    protected function newestToolRequestOfRuns(Builder $query, array $runIds): void
+    {
+        $query->whereIn('id', static fn (Query\Builder $runs): Query\Builder => $runs->from('driver_runs')
+            ->selectSub(self::newestRequestOfRun(...), 'newest_request')
+            ->whereIn('driver_runs.id', $runIds));
+    }
+
+    /**
+     * Limits the query to the requests whose tool still runs: let through, and not finished.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function stillRunning(Builder $query): void
+    {
+        $query->unrefused()->whereNotExists(self::finishOfSameCall(...));
     }
 
     /**

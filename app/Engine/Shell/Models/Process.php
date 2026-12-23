@@ -19,6 +19,7 @@ use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessReadiness;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessCreated;
@@ -46,6 +47,7 @@ use Override;
  * @property string $command
  * @property ClearableOption<string> $output
  * @property ProcessStatus $status
+ * @property ProcessType $type
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $name
@@ -61,6 +63,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> inBackgroundOf(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> inRunsFor(string $subject)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -68,6 +71,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
+ * @method static \App\Engine\Domains\ModelQuery<static> holdingPlace()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
@@ -93,6 +97,7 @@ final class Process extends RootModel
      */
     protected $attributes = [
         'status' => ProcessStatus::Running,
+        'type' => ProcessType::Command,
         'queue_order' => 0,
     ];
 
@@ -113,6 +118,7 @@ final class Process extends RootModel
     {
         return [
             'status' => ProcessStatus::class,
+            'type' => ProcessType::class,
             'started_at' => ClearableOption::class,
             'output' => ClearableOption::class,
             'name' => ClearableOption::class,
@@ -172,7 +178,7 @@ final class Process extends RootModel
 
         $process->saveIn($actor, $run);
 
-        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id));
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfSubagent()));
 
         return $process;
     }
@@ -226,7 +232,7 @@ final class Process extends RootModel
 
         $this->save();
 
-        $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id));
+        $this->raise(new BackgroundProcessCreated($this->id, $this->actor_id, $this->isOfSubagent()));
     }
 
     /**
@@ -263,6 +269,14 @@ final class Process extends RootModel
     public function worksInAgentContainer(): bool
     {
         return $this->getRun()->worksInAgentContainer();
+    }
+
+    /**
+     * Whether a native child of the agent started the process.
+     */
+    public function isOfSubagent(): bool
+    {
+        return $this->native_subagent_key->isDefined();
     }
 
     // ----------[ Getters ]----------
@@ -349,7 +363,7 @@ final class Process extends RootModel
                 $this->actor_id,
                 $this->run->subject,
                 $name,
-                $this->native_subagent_key->isDefined(),
+                $this->isOfSubagent(),
                 Option::fromValue($this->exit_code->getOrElse(null)),
             ));
         }
@@ -369,7 +383,9 @@ final class Process extends RootModel
 
         $this->save();
 
-        $this->raise(new ProcessCreated($this->id, $this->actor_id));
+        $isInBackground = $this->name->isDefined();
+
+        $this->raise(new ProcessCreated($this->id, $this->actor_id, $isInBackground, $this->isOfSubagent()));
     }
 
     // ----------[ Scopes ]----------
@@ -406,11 +422,36 @@ final class Process extends RootModel
             'name',
             'exit_code',
             'working_folder',
+            'type',
             'driver',
             'created_at',
             'updated_at',
             ProcessOutputColumn::end(),
         ]);
+    }
+
+    /**
+     * Limits the processes to those that run and hold a place in the queue. A shell command its driver moved to the
+     * background never waited in line, so it holds none.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function holdingPlace(Builder $query): void
+    {
+        $query->runningInBackground()->startedByTool();
+    }
+
+    /**
+     * Limits the processes to those an agent started with the tool for it, which wait in line, and not the shell commands
+     * its driver moved to the background.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startedByTool(Builder $query): void
+    {
+        $query->where('queue_order', '>', 0);
     }
 
     /**
@@ -438,8 +479,7 @@ final class Process extends RootModel
             ->where('driver_call_id', $driverCallId)
             ->select('id');
 
-        $query->runningInBackground()->where('run_id', $runId)
-            ->whereIn('tool_call_id', $requests);
+        $query->runningInBackground()->where('run_id', $runId)->whereIn('tool_call_id', $requests);
     }
 
     /**
@@ -526,7 +566,19 @@ final class Process extends RootModel
     #[Scope]
     protected function inBackgroundOf(Builder $query, string $subject): void
     {
-        $query->whereNotNull('name')->whereExists(
+        $query->whereNotNull('name')->inRunsFor($subject);
+    }
+
+    /**
+     * Limits the processes to those of the runs for the subject.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     */
+    #[Scope]
+    protected function inRunsFor(Builder $query, string $subject): void
+    {
+        $query->whereExists(
             static fn (Query\Builder $runs) => $runs->from('driver_runs')
                 ->whereColumn('driver_runs.id', 'processes.run_id')
                 ->where('driver_runs.subject', $subject),

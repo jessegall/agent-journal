@@ -9,7 +9,7 @@ import type { GithubSetupPage } from "@generated/types/integrations";
 
 // ----------[ Setup ]----------
 
-defineProps<Required<GithubSetupPage>>();
+defineProps<GithubSetupPage>();
 </script>
 
 <template>

@@ -13,7 +13,9 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
@@ -28,6 +30,7 @@ use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
@@ -96,6 +99,43 @@ final class SubagentProgressReaderTest extends EngineTestCase
         $this->assertSame(SubagentStatus::Stopped, $this->progressOf($child)->status);
     }
 
+    public function test_a_child_on_the_users_machine_stays_at_work_between_two_turns(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId] = $this->assignedFamily();
+
+        $first = $this->startTurnOnUserMachine($child, $inboxId);
+        $this->dispatch(new RecordHookCallCommand($first->id, HookCall::ofHookType(HookType::PromptSubmitted), HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($first->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
+
+        $this->assertSame(SubagentStatus::Running, $this->progressOf($child)->status);
+
+        $second = $this->startTurnOnUserMachine($child, $inboxId);
+
+        $this->assertSame(SubagentStatus::Running, $this->progressOf($child)->status);
+
+        $this->dispatch(new EndDriverRunCommand($second->id));
+
+        $this->assertSame(SubagentStatus::Stopped, $this->progressOf($child)->status);
+    }
+
+    /**
+     * Starts a turn of the child as a subagent on the user's own machine.
+     */
+    private function startTurnOnUserMachine(AgentResource $child, string $inboxId): DriverRunResource
+    {
+        $token = DriverRun::hashOf(Str::random());
+
+        return $this->dispatch(new CreateDriverRunCommand(
+            $child->actorId(),
+            $inboxId,
+            $token,
+            StreamJsonDriver::class,
+            DriverRunType::Terminal,
+        ));
+    }
+
     public function test_the_activity_of_a_subagent_holds_only_its_own_runs(): void
     {
         Queue::fake();
@@ -109,6 +149,25 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         $this->assertCount(1, $calls);
         $this->assertSame('child.php', $calls[0]->request->detail->get());
+    }
+
+    public function test_a_subagent_uses_its_newest_tool_until_that_finishes(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId] = $this->assignedFamily();
+        $token = DriverRun::hashOf('child');
+        $run = $this->dispatch(new CreateDriverRunCommand($child->actorId(), $inboxId, $token, StreamJsonDriver::class));
+
+        $this->recordTool($run->id, HookType::ToolRequested, ToolType::Read, 'one');
+        $this->recordTool($run->id, HookType::ToolRequested, ToolType::Shell, 'two');
+
+        $this->assertSame(ToolType::Shell, $this->progressOf($child)->currentTool->get());
+
+        $this->recordTool($run->id, HookType::ToolFinished, ToolType::Shell, 'two');
+
+        $this->assertTrue($this->progressOf($child)->isRunning());
+        $this->assertTrue($this->progressOf($child)->currentTool->isEmpty());
     }
 
     public function test_a_child_waiting_for_a_command_names_the_reason(): void
@@ -149,6 +208,16 @@ final class SubagentProgressReaderTest extends EngineTestCase
 
         $this->assertSame([], $agents->subagentProgressOf([$parent->id]));
         $this->assertSame([], $agents->subagentActivityOf($parent->id)->toolCalls);
+    }
+
+    /**
+     * Records that the run requests or finishes the tool call with the id.
+     */
+    private function recordTool(string $runId, HookType $event, ToolType $type, string $callId): void
+    {
+        $call = new HookCall($event->value, ['tool_use_id' => $callId], $type, toolName: new Some($type->name));
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
     }
 
     /**

@@ -5,8 +5,9 @@ import type { RecordCardValueData } from "@generated/types/chat";
 import type { StateTone } from "@generated/types/core";
 
 /**
- * A card's one value in even figures: its words, or how long its record ran, counted on each second while it runs; quiet,
- * unless it says that the record waits for you or failed.
+ * A card's one value in even figures: its words, or how long its record ran, counted on each second while it runs;
+ * quiet, unless it says that the record is busy, waits for you or failed. On a narrow card the time leaves out the
+ * seconds after a minute.
  */
 
 // ----------[ Setup ]----------
@@ -18,6 +19,7 @@ const props = defineProps<{
 const SECOND = 1000;
 
 const COLOURS: Partial<Record<StateTone, string>> = {
+    busy: "text-tone-work",
     waiting: "text-tone-warn",
     danger: "text-danger",
 };
@@ -30,7 +32,8 @@ let timer: ReturnType<typeof setInterval> | undefined;
 
 // ----------[ Computed ]----------
 
-const shown = computed(() => props.value.text ?? wordedTime(runTime(elapsedMs(), !props.value.isCounting)));
+const shown = computed(() => props.value.text ?? wordedTime(runTime(elapsedMs())));
+const shownNarrow = computed(() => props.value.text ?? wordedTime(runTime(elapsedMs(), false)));
 
 // ----------[ Watchers ]----------
 
@@ -64,10 +67,11 @@ function elapsedMs(): number {
 </script>
 
 <template>
-    <span
-        class="shrink-0 text-small tabular-nums"
-        :class="COLOURS[value.tone] ?? 'text-text-3'"
-        data-record-card-value
-        v-text="shown"
-    />
+    <span class="shrink-0 text-small tabular-nums" :class="COLOURS[value.tone] ?? 'text-text-3'" data-record-card-value>
+        <template v-if="shown === shownNarrow">{{ shown }}</template>
+        <template v-else>
+            <span class="@max-[480px]:hidden">{{ shown }}</span>
+            <span class="hidden @max-[480px]:inline" data-record-card-value-narrow>{{ shownNarrow }}</span>
+        </template>
+    </span>
 </template>

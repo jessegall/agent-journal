@@ -87,7 +87,17 @@ final readonly class ProcessReader implements Contracts\ProcessReader
     {
         $process = Process::query()->inBackgroundOf($subject)->whereKey($processId)->option();
 
-        return $process->map($this->withOutput(?));
+        return $process->map($this->withOutput(...));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function wholeObservationOf(string $subject, string $processId): Option
+    {
+        return Process::query()->inRunsFor($subject)->whereKey($processId)->option()
+            ->map($this->observationWithOutput(...));
     }
 
     /**
@@ -122,7 +132,7 @@ final readonly class ProcessReader implements Contracts\ProcessReader
             ->newestFirst()
             ->limit(self::PROCESSES_LIMIT)
             ->get()
-            ->map($this->withOutputEnd(?))
+            ->map($this->withOutputEnd(...))
             ->map(fn (ProcessResource $process): ProcessResource => $process->withLastLines(self::LINES_LIMIT))
             ->values()
             ->all();
@@ -136,6 +146,14 @@ final readonly class ProcessReader implements Contracts\ProcessReader
         $resource = $this->withOutputEnd($process)->withLastLines($linesLimit);
 
         return new ProcessObservation($resource, $process->tool_call_id, $process->queuePosition());
+    }
+
+    /**
+     * The process as it stands now, with all it printed.
+     */
+    private function observationWithOutput(Process $process): ProcessObservation
+    {
+        return new ProcessObservation($this->withOutput($process), $process->tool_call_id, $process->queuePosition());
     }
 
     /**

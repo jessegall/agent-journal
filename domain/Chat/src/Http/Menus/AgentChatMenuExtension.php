@@ -13,17 +13,21 @@ use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
 use App\Http\Menus\RecordMenu;
+use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Contracts\ChildScreenRegistry;
+use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Support\Str;
 use Override;
 
 /**
  * Adds Open chat as the main action of an agent, its newest chat or the page that starts a chat while it has none, and
- * Show activity and Show terminal, the panels of that chat, while it has one.
+ * the panels of that chat that are no tab, such as Show activity, while it has one.
  */
 #[ExtendsMenu(RecordMenu::KEY)]
 final readonly class AgentChatMenuExtension implements MenuExtension
@@ -31,6 +35,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
     public function __construct(
         private AgentsApi $agents,
         private InboxesApi $inboxes,
+        private ChildScreenRegistry $screens,
     ) {}
 
     /**
@@ -52,18 +57,27 @@ final readonly class AgentChatMenuExtension implements MenuExtension
         $href = $chat->map(self::chatAddressOf(...))->getOrElse(route('chats.new'));
         $withChat = $menu->withLeadingAction(PageActionData::visit(__('chat.agent_chat.open_chat'), $href));
 
-        return $chat->map(self::panelsOf(...))->map($withChat->withGroup(...))->getOrElse($withChat);
+        return $chat->map($this->panelsOf(...))->map($withChat->withGroup(...))->getOrElse($withChat);
     }
 
     /**
-     * Show activity and Show terminal, the panels of the chat.
+     * The panels of the chat that are no tab, such as Show activity, which open from here alone.
      */
-    private static function panelsOf(InboxContract $chat): MenuGroupData
+    private function panelsOf(InboxContract $chat): MenuGroupData
     {
-        $activity = PageActionData::visit(__('chat.agent_chat.show_activity'), route('chats.activity', $chat->id));
-        $terminal = PageActionData::visit(__('chat.agent_chat.show_terminal'), route('chats.terminal', $chat->id));
+        $actions = [];
 
-        return MenuGroupData::ofActions('chat-panels', [$activity, $terminal]);
+        foreach ($this->screens->childrenOf(ChatPanelPageLayout::class) as $page) {
+            $screen = ChildScreen::of($page);
+
+            if (! $screen->isTab) {
+                $label = __('chat.agent_chat.show_panel', ['panel' => Str::lower($screen->label())]);
+
+                $actions[] = PageActionData::visit($label, route($screen->route, $chat->id));
+            }
+        }
+
+        return MenuGroupData::ofActions('chat-panels', $actions);
     }
 
     /**

@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import type { ChatDockData, DockItemData } from "@generated/types/chat";
 import { hosted } from "@shared/testing/pageActionHost";
 
@@ -9,7 +10,7 @@ const visit = vi.fn();
 vi.mock("@inertiajs/vue3", () => ({
     Link: { props: ["href"], template: "<a :href='href'><slot /></a>" },
     useProp: () => ({ value: { value: null } }),
-    usePage: () => ({ props: {} }),
+    usePage: () => ({ props: { shell } }),
     router: {
         visit: (href: string, options: { onFinish?: () => void }) => {
             visit(href, options);
@@ -161,17 +162,17 @@ describe("ChatDock", () => {
         shown.unmount();
     });
 
-    it("opens again when a card arrives that it was folded without, and that card arrives open", async () => {
+    it("opens again when a card arrives that it was folded without, and that card arrives collapsed", async () => {
         const shown = mount(hosted(ChatDock), { props: { dock: dock([item("4"), item("5")], "chat-2") } });
 
         await shown.get("[data-dock-fold]").trigger("click");
         await shown.setProps({ dock: dock([item("4"), item("5"), item("6")], "chat-2") });
 
         expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("true");
-        expect(shown.findAll("[data-record-card-toggle]")[2].attributes("aria-expanded")).toBe("true");
+        expect(shown.findAll("[data-record-card-toggle]")[2].attributes("aria-expanded")).toBe("false");
     });
 
-    it("folds one card alone, and remembers it", async () => {
+    it("starts with every card collapsed, opens one alone, and remembers it", async () => {
         const shown = mount(hosted(ChatDock), { props: { dock: dock([item("7"), item("8")], "chat-3") } });
 
         await shown.findAll("[data-record-card-toggle]")[0].trigger("click");
@@ -179,13 +180,13 @@ describe("ChatDock", () => {
         const toggles = shown.findAll("[data-record-card-toggle]");
 
         expect([toggles[0].attributes("aria-expanded"), toggles[1].attributes("aria-expanded")]).toEqual([
-            "false",
             "true",
+            "false",
         ]);
 
         const again = mount(hosted(ChatDock), { props: { dock: dock([item("7"), item("8")], "chat-3") } });
 
-        expect(again.findAll("[data-record-card-toggle]")[0].attributes("aria-expanded")).toBe("false");
+        expect(again.findAll("[data-record-card-toggle]")[0].attributes("aria-expanded")).toBe("true");
     });
 
     it("puts the cards that are done on one line, folded, with a way to close them all", async () => {
@@ -194,11 +195,11 @@ describe("ChatDock", () => {
             props: { dock: dock([done("a"), done("b"), item("running")]) },
         });
 
-        expect(view.get("[data-dock-finished-toggle]").text()).toContain("2");
+        expect(view.get("[data-done-cards-toggle]").text()).toContain("2");
         expect(view.findAll("[data-dock-card-frame]")).toHaveLength(1);
         expect(view.find("[data-dock-close-finished]").exists()).toBe(false);
 
-        await view.get("[data-dock-finished-toggle]").trigger("click");
+        await view.get("[data-done-cards-toggle]").trigger("click");
 
         expect(view.findAll("[data-dock-card-frame]")).toHaveLength(3);
         expect(view.get("[data-dock-finished] [data-record-card-toggle]").attributes("aria-expanded")).toBe("false");
@@ -207,6 +208,22 @@ describe("ChatDock", () => {
         await flushPromises();
 
         expect(visit.mock.calls[0][0]).toBe("/actions/Close all");
+    });
+
+    it("folds a card that has a place in the chat, without a cross, and keeps it apart from those that are done", () => {
+        const placed = (key: string): DockItemData => ({
+            ...item(key),
+            isFinished: true,
+            place: { entryId: `entry-${key}`, position: key },
+        });
+        const view = mount(hosted(ChatDock), { props: { dock: dock([placed("x"), placed("y")], "chat-4") } });
+
+        expect(view.find("[data-dock-finished]").exists()).toBe(false);
+        expect(view.find("[data-dock-close]").exists()).toBe(false);
+        expect(view.findAll("[data-record-card-toggle]").map((line) => line.attributes("aria-expanded"))).toEqual([
+            "false",
+            "false",
+        ]);
     });
 
     it("keeps a single finished card on its own line", () => {

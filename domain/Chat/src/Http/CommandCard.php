@@ -12,13 +12,11 @@ use App\Engine\Shell\Contracts\ProcessReader;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Events\ProcessEvent;
 use App\Engine\Shell\Models\Process;
-use App\Http\Screens\Attributes\ChildScreen;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Chat\Data\CommandCardData;
-use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Core\Agents\InboxSubject;
 use Override;
 
@@ -29,6 +27,11 @@ use Override;
 #[CardOf(Process::class, CommandCardData::class, showsOnlyWhereMarked: true)]
 final readonly class CommandCard extends RecordCard
 {
+    /**
+     * How many lines of its output a card shows at most.
+     */
+    private const int LINES_LIMIT = 100;
+
     public function __construct(private ProcessReader $processes) {}
 
     /**
@@ -50,6 +53,17 @@ final readonly class CommandCard extends RecordCard
     }
 
     /**
+     * The address of the process in the panel beside the chat.
+     */
+    public static function addressOf(string $inboxId, string $processId): string
+    {
+        return route('chats.terminal.show', [
+            'inbox' => $inboxId,
+            'record' => $processId,
+        ]);
+    }
+
+    /**
      * The driver run of each process, by its id.
      *
      * @param  array<array-key, ProcessObservation>  $processes
@@ -66,7 +80,7 @@ final readonly class CommandCard extends RecordCard
     }
 
     /**
-     * The card of the process, opening the terminal of its run's chat.
+     * The card of the process, opening the process beside its run's chat.
      *
      * @param  ProcessObservation  $observation
      * @param  array<string, DriverRun>  $runsById
@@ -79,22 +93,23 @@ final readonly class CommandCard extends RecordCard
         CarbonInterface $now,
     ): CommandCardData {
         $run = Option::fromValue($runsById[$observation->process->runId] ?? null);
-        $href = self::panelOf($run);
+        $href = self::panelOf($observation->process->id, $run);
 
-        return CommandCardData::ofObservation($observation, $href, $now);
+        return CommandCardData::ofObservation($observation->withLastLines(self::LINES_LIMIT), $href, $now);
     }
 
     /**
-     * The address the card's Open goes to: the terminal of the chat the command's run worked in, or the chats.
+     * The address the card's name goes to: the process beside the chat its run worked in, or the chats.
      *
+     * @param  string  $processId
      * @param  Option<DriverRun>  $run
      * @return string
      */
-    private static function panelOf(Option $run = new None()): string
+    private static function panelOf(string $processId, Option $run = new None()): string
     {
-        $inboxId = $run->flatMap(self::inboxIdOf(...));
-
-        return $inboxId->map(self::terminalOf(...))->getOrCall(static fn (): string => route('chats.index'));
+        return $run->flatMap(self::inboxIdOf(...))
+            ->map(self::addressOf(?, $processId))
+            ->getOrCall(static fn (): string => route('chats.index'));
     }
 
     /**
@@ -106,13 +121,5 @@ final readonly class CommandCard extends RecordCard
     private static function inboxIdOf(DriverRun $run): Option
     {
         return InboxSubject::inboxIdOf($run->subject);
-    }
-
-    /**
-     * The terminal panel of the chat.
-     */
-    private static function terminalOf(string $inboxId): string
-    {
-        return route(ChildScreen::of(ChatTerminalPage::class)->route, ['inbox' => $inboxId]);
     }
 }

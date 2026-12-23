@@ -1,4 +1,5 @@
-# Local development: docker compose up merges this file into compose.yaml.
+# Local development: docker compose up merges this file into compose.yaml. The code comes from this folder, or from the
+# checkout JOURNAL_SOURCE_FOLDER names (.docker/dev/run-from.sh), and what the journal stores stays in this folder.
 # Production runs compose.yaml alone: docker compose -f compose.yaml up
 services:
     app:
@@ -23,7 +24,8 @@ services:
         environment:
             WATCH_RELATION_API: 1
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             # In development the output stays in the checkout, where every service already reads it.
             - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
@@ -55,7 +57,8 @@ services:
             retries: 3
             start_period: 120s
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             - /app/node_modules
 
     reverb:
@@ -74,7 +77,8 @@ services:
                 "--port=54705",
             ]
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             - /app/node_modules
 
     queue:
@@ -96,7 +100,8 @@ services:
                 "--backoff=5",
             ]
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
             # The same test caches as the app's, on the Docker VM's own disk.
             - test-cache-data:/app/storage/framework/testing
@@ -109,7 +114,8 @@ services:
         # A change to PHP starts a worker again once its turn is over.
         command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "journal:dispatch-turns"]
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
@@ -119,7 +125,8 @@ services:
         image: ${COMPOSE_PROJECT_NAME}-development
         command: ["sh", ".docker/dev/restart-on-change.sh", "php", "artisan", "journal:listen-signals"]
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             - /app/node_modules
 
     images:
@@ -140,7 +147,8 @@ services:
                 "--sleep=1",
             ]
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
@@ -161,7 +169,8 @@ services:
                 "--sleep=1",
             ]
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
@@ -182,7 +191,8 @@ services:
                 "--sleep=1",
             ]
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             - ./storage/app/process-output:/app/storage/app/process-output
             - /app/node_modules
 
@@ -195,7 +205,8 @@ services:
         healthcheck:
             test: ["CMD", "grep", "-q", "schedule:work", "/proc/1/cmdline"]
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
             - /app/node_modules
 
     # The front door reads its settings from the checkout and takes a change over by itself, as an update in development
@@ -203,7 +214,7 @@ services:
     web:
         command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile", "--watch"]
         volumes:
-            - ./.docker/web:/etc/caddy:ro
+            - ${JOURNAL_SOURCE_FOLDER:-.}/.docker/web:/etc/caddy:ro
 
 
     # Development only: keeps the updates folder the way the host updater keeps an installation's, with the commit the
@@ -218,8 +229,13 @@ services:
         command: ["sh", ".docker/dev/updater.sh"]
         healthcheck:
             test: ["CMD", "grep", "-q", "updater.sh", "/proc/1/cmdline"]
+        environment:
+            # Set only for a checkout of its own, which then follows the project's branch.
+            JOURNAL_PROJECT_REPOSITORY: ${JOURNAL_SOURCE_FOLDER:+/srv/journal/project.git}
         volumes:
-            - .:/app
+            - ${JOURNAL_SOURCE_FOLDER:-.}:/app
+            - ./storage:/app/storage
+            - ./.git:/srv/journal/project.git:ro
             - /app/node_modules
         depends_on:
             postgres:

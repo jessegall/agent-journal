@@ -10,7 +10,7 @@ import type { ExtraSecuritySetupPage } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<ExtraSecuritySetupPage>>();
+const props = defineProps<ExtraSecuritySetupPage>();
 
 // ----------[ State ]----------
 

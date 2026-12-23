@@ -23,15 +23,13 @@ final class ExpireEndedProcessDockTest extends EngineTestCase
 {
     use SeedsDockItems;
 
-    #[TestWith([0], 'one that ended well')]
-    #[TestWith([2], 'one that failed')]
+    #[TestWith([0], 'passed')]
+    #[TestWith([2], 'failed')]
     public function test_a_command_that_ended_has_its_card_closed_after_the_wait(int $exitCode): void
     {
         Queue::fake();
 
-        $processId = $this->dockedProcess();
-
-        $this->finish($processId, $exitCode);
+        $this->finish($this->dockedProcess(), $exitCode);
 
         Queue::assertPushed(
             CloseRecordDockLater::class,

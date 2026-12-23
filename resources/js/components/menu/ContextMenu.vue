@@ -7,7 +7,7 @@ import Menu from "@components/menu/Menu.vue";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { useHostedPageActions } from "@shared/usePageActions";
 import { PHONE_WIDTH } from "@/composables/useSidebar";
-import type { MenuItemData, ShellData } from "@/generated/types/core";
+import type { MenuItemData } from "@/generated/types/core";
 import { listenForLongPress, type LongPress } from "@shared/longPress";
 import { useShortcuts } from "@shared/shortcuts";
 import { focusedTargetOf, isTargetGone, menuTargetOf, pointerTargetOf, useMenuHost } from "@shared/useContextMenu";
@@ -30,11 +30,11 @@ const isRaised = ref(false);
 
 const host = useMenuHost();
 const pageActions = useHostedPageActions();
-const page = usePage<{ shell?: ShellData }>();
+const page = usePage();
 
 // ----------[ Computed ]----------
 
-const label = computed(() => page.props.shell?.menu.label ?? "");
+const label = computed(() => page.props.shell.menu.label);
 const isSheetOpen = computed(() => isSheet.value && host.opened.value !== null);
 
 // ----------[ Watchers ]----------

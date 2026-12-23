@@ -3,8 +3,8 @@ import CloseButton from "@components/button/CloseButton.vue";
 import { translate } from "@shared/translate";
 
 /**
- * The top of a panel beside a page: its name, or its tabs in their place, its menu straight after it, then the
- * buttons that act and the cross alone at the right.
+ * The top of a panel beside a page: its name, or its tabs in their place, and at the right the buttons that act, its menu
+ * and the cross.
  */
 
 // ----------[ Setup ]----------
@@ -33,9 +33,9 @@ const emit = defineEmits<{
         <slot name="tabs">
             <h2 class="m-0 min-w-0 truncate text-body font-medium" data-panel-heading>{{ title }}</h2>
         </slot>
-        <slot name="menu" />
         <span class="flex-1" />
         <slot />
+        <slot name="menu" />
         <CloseButton :label="closeLabel" data-panel-close @click="emit('close')" />
     </header>
 </template>

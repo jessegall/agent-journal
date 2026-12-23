@@ -8,6 +8,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Options\Option;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Mcp\CommandTool;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
@@ -32,6 +33,10 @@ final class StartProcessTool extends CommandTool
             'command' => $schema->string()
                 ->description(__('core.mcp.tools.start_process.command.description'))
                 ->required(),
+            'type' => $schema->string()
+                ->enum(ProcessType::class)
+                ->description(__('core.mcp.tools.start_process.type.description'))
+                ->required(),
         ];
     }
 
@@ -41,6 +46,9 @@ final class StartProcessTool extends CommandTool
     #[Override]
     protected function commandFor(Request $request): Command
     {
+        // An agent that started before the type existed does not see it in the tool: the refusal tells it what to add.
+        $request->validate(['type' => ['required']], ['type.required' => __('core.mcp.tools.start_process.type.missing')]);
+
         return new CreateBackgroundProcessCommand(CreateBackgroundProcessData::from($request), Option::fromValue($request->meta()));
     }
 }

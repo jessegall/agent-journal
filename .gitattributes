@@ -20,8 +20,6 @@
 /domain/Core/*/tests export-ignore
 /CHANGELOG.md export-ignore
 /CLAUDE.md export-ignore
-/HANDOFF.md export-ignore
-/JOURNAL.md export-ignore
 /README.md export-ignore
 /components.json export-ignore
 /phpstan.neon export-ignore

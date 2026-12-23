@@ -1,9 +1,15 @@
 // @vitest-environment happy-dom
 import { mount, type VueWrapper } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { translate } from "@shared/translate";
 import ChatMarkGroup from "./ChatMarkGroup.vue";
 import type { ChatEntryData } from "@generated/types/chat";
+
+vi.mock("@inertiajs/vue3", async (load) => ({
+    ...(await load<object>()),
+    usePage: () => ({ props: { shell } }),
+}));
 
 function mark(id: string, text = "Searched", details: ChatEntryData["details"] = []): ChatEntryData {
     return {

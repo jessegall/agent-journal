@@ -47,8 +47,8 @@ use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\DialogDraftEvent;
 use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\PageObject;
-use App\Http\Requests\ListPageRequest;
 use App\Http\Screens\Contracts\Screen;
+use App\Http\Support\ListPageAddress;
 use BackedEnum;
 use Closure;
 use Illuminate\Database\Eloquent\Builder;
@@ -93,8 +93,8 @@ abstract class ListPageLayout extends PageObject implements Screen
     /**
      * The list page's address: its filter, search and page.
      */
-    #[Hidden, FromContainer(ListPageRequest::class)]
-    public ListPageRequest $layoutRequest;
+    #[Hidden, FromContainer(ListPageAddress::class)]
+    public ListPageAddress $address;
 
     #[Hidden, FromContainer(DialogDraftResolver::class)]
     public DialogDraftResolver $dialogDrafts;
@@ -685,7 +685,7 @@ abstract class ListPageLayout extends PageObject implements Screen
     final protected function scoped(Builder $query): Builder
     {
         foreach ($this->scopes() as $scope) {
-            $scope->applyTo($query, $this->layoutRequest);
+            $scope->applyTo($query, $this->address->request);
         }
 
         return $query;
@@ -839,14 +839,14 @@ abstract class ListPageLayout extends PageObject implements Screen
         $groups = array_map($this->groupDataOf(...), $this->readFilterGroups());
         $search = $this->listSearch();
         $noneHere = $this->noneHereNotice([$choices, ...array_column($groups, 'choices')]);
-        $offValues = array_fill_keys([ListPageRequest::FILTER, ListPageRequest::PAGE, ...$this->filterGroupNames()], null);
+        $offValues = array_fill_keys([ListPageAddress::FILTER, ListPageAddress::PAGE, ...$this->filterGroupNames()], null);
 
         return ListFiltersData::ofChoices(
             $listHref,
             $choices,
             $search,
             $noneHere,
-            $this->layoutRequest->linkWith($offValues),
+            $this->address->linkWith($offValues),
             $groups,
         );
     }
@@ -871,9 +871,9 @@ abstract class ListPageLayout extends PageObject implements Screen
         $links = [];
 
         foreach ($group->choices as $value => $label) {
-            $href = $this->layoutRequest->linkWith([
+            $href = $this->address->linkWith([
                 $group->name => $value === $first ? null : $value,
-                ListPageRequest::PAGE => null,
+                ListPageAddress::PAGE => null,
             ]);
 
             $links[] = PageLinkData::of($label, $href, $value === $chosen);
@@ -890,7 +890,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function chosenIn(ListFilterGroup $group): string
     {
-        $value = $this->layoutRequest->string($group->name)->toString();
+        $value = $this->address->groupValue($group->name);
 
         if (array_key_exists($value, $group->choices)) {
             return $value;
@@ -956,7 +956,7 @@ abstract class ListPageLayout extends PageObject implements Screen
         $title = ['lower_title' => $this->lowerTitle()];
 
         $search = ListSearchData::ofRequest(
-            $this->layoutRequest,
+            $this->address,
             __('core.list.list_search.label', $title),
             __('core.list.list_search.no_match', $title),
         );
@@ -1002,9 +1002,9 @@ abstract class ListPageLayout extends PageObject implements Screen
     {
         $filterValue = self::isFirstCase($filter) ? null : $filter->value;
 
-        $href = $this->layoutRequest->linkWith([
-            ListPageRequest::FILTER => $filterValue,
-            ListPageRequest::PAGE => null,
+        $href = $this->address->linkWith([
+            ListPageAddress::FILTER => $filterValue,
+            ListPageAddress::PAGE => null,
         ]);
 
         $isCurrent = $this->chosenFilter()->select($filter)->isDefined();
@@ -1019,7 +1019,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     private function listState(): string
     {
-        return http_build_query($this->layoutRequest->listValues($this->filterGroupNames()));
+        return http_build_query($this->address->listValues($this->filterGroupNames()));
     }
 
     /**
@@ -1042,7 +1042,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     final protected function filterIn(string $type): ListFilter&BackedEnum
     {
-        return $this->layoutRequest->filterValue()
+        return $this->address->filterValue()
             ->flatMap(static fn (string $value): Option => Option::fromValue($type::tryFrom($value)))
             ->getOrElse($type::cases()[0]);
     }
@@ -1110,7 +1110,7 @@ abstract class ListPageLayout extends PageObject implements Screen
      */
     protected function searchWords(): string
     {
-        return $this->layoutRequest->searchWords();
+        return $this->address->searchWords();
     }
 
     /**

@@ -435,6 +435,36 @@ final class JournalHookScriptTest extends EngineTestCase
         return Option::fromArraysValue($received, 'journal_context_tokens');
     }
 
+    public function test_the_answer_after_a_shell_command_closes_its_output_while_the_changed_files_are_still_looked_for(): void
+    {
+        File::ensureDirectoryExists($this->checkout);
+        File::put("{$this->checkout}/shell-changes.sh", "sleep 1\n: > \"{$this->checkout}/looked\"\n");
+        File::put("{$this->checkout}/router.php", self::ROUTER);
+        File::put("{$this->checkout}/payload", json_encode(['tool_name' => 'Bash', 'tool_use_id' => 'toolu_1'], JSON_THROW_ON_ERROR));
+
+        $reply = json_encode(['stdout' => 'A message.', 'exitCode' => 0], JSON_THROW_ON_ERROR);
+        $journal = MockServer::start("{$this->checkout}/router.php", ['REPLY' => $reply]);
+
+        File::put("{$this->checkout}/origin", $journal->address()."\n");
+
+        // A driver reads until the output closes, as cat does. The sh of a Mac is bash, which keeps it open where others do not.
+        $read = 'bash --posix "$HOOK" claude PostToolUse < "$FOLDER/payload" | cat; [ ! -e "$FOLDER/looked" ] || echo " Too late."';
+
+        $result = Process::env([
+            'HOOK' => base_path('app/Drivers/resources/journal-hook.sh'),
+            'FOLDER' => $this->checkout,
+            'JOURNAL_PROJECT_ROOT' => $this->checkout,
+            'JOURNAL_ORIGIN_FILE' => "{$this->checkout}/origin",
+            'JOURNAL_TOKEN' => 'token',
+            'JOURNAL_BUNDLE' => $this->checkout,
+            'JOURNAL_SERVER_FOLDER' => $this->checkout,
+        ])->run(['sh', '-c', $read]);
+
+        $journal->stop();
+
+        $this->assertSame('A message.', $result->output());
+    }
+
     /**
      * Runs the hook against a journal that answers with the reply.
      *

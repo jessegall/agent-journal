@@ -29,7 +29,7 @@ import { provideProjectSaves } from "../../composables/projectSaves";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<PluginProjectPage>>();
+const props = defineProps<PluginProjectPage>();
 
 const RUNS: readonly { value: CheckRuns; label: string }[] = [
     { value: "after_edits", label: translate("plugins.frontend.project.after_edits") },

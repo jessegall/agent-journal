@@ -2,7 +2,6 @@
 import { usePage } from "@inertiajs/vue3";
 import IconButton from "@components/button/IconButton.vue";
 import { useSidebar } from "@/composables/useSidebar";
-import type { ShellData } from "@/generated/types/core";
 
 /**
  * The way to the pages on a phone, where no sidebar stands beside the page.
@@ -10,14 +9,12 @@ import type { ShellData } from "@/generated/types/core";
 
 // ----------[ Composables ]----------
 
-const page = usePage<{ shell?: ShellData }>();
+const page = usePage();
 const { toggle } = useSidebar();
 </script>
 
 <template>
-    <template v-if="page.props.shell">
-        <span class="-ml-2 min-[761px]:hidden">
-            <IconButton icon="sidebar-expand" size="lg" round :label="page.props.shell.pagesLabel" @click="toggle" />
-        </span>
-    </template>
+    <span class="-ml-2 min-[761px]:hidden">
+        <IconButton icon="sidebar-expand" size="lg" round :label="page.props.shell.pagesLabel" @click="toggle" />
+    </span>
 </template>

@@ -4,6 +4,9 @@
 # the folder the call ran in, and a recorded argument @ANY@ matches any value, such as a temporary path. Installed under another name, such as kubectl, a call's first argument is that name.
 set -eu
 
+NEW_LINE='
+'
+
 main() {
     local state=${FAKE_DOCKER_STATE:?Name the fake docker state folder in FAKE_DOCKER_STATE.} response
     [ "${0##*/}" = docker ] || set -- "${0##*/}" "$@"
@@ -27,13 +30,15 @@ main() {
     finish_response "$response"
 }
 
-# Prints the folder of the first recorded call with exactly these arguments.
+# Prints the folder of the first recorded call with exactly these arguments. A recording holds many calls, so reading and
+# comparing them starts no program of its own.
 find_response() {
     local state=$1 requested folder
     shift
     requested=$(printf '%s\n' "$@")
     for folder in "$state"/answers/*; do
-        match_arguments "$(cat "$folder/arguments")" "$requested" || continue
+        read_recorded "$folder/arguments"
+        match_arguments "$RECORDED" "$requested" || continue
         [ ! -f "$folder/while" ] || [ -e "$(cat "$folder/while")" ] || continue
         echo "$folder"
         return 0
@@ -41,26 +46,42 @@ find_response() {
     return 1
 }
 
+# Reads the recorded arguments into RECORDED, one on each line, without the empty lines at their end.
+read_recorded() {
+    local line
+    RECORDED=
+    while IFS= read -r line || [ -n "$line" ]; do
+        RECORDED="$RECORDED$line$NEW_LINE"
+    done < "$1"
+    while [ "${RECORDED%"$NEW_LINE"}" != "$RECORDED" ]; do
+        RECORDED=${RECORDED%"$NEW_LINE"}
+    done
+}
+
 # Whether the recorded arguments are the requested ones, each @ANY@ standing for any one argument.
 match_arguments() {
-    local recorded=$1 requested=$2 count position
+    local recorded=$1 requested=$2
     [ "$recorded" != "$requested" ] || return 0
     case $recorded in *@ANY@*) ;; *) return 1 ;; esac
-    count=$(printf '%s\n' "$recorded" | wc -l)
-    [ "$count" -eq "$(printf '%s\n' "$requested" | wc -l)" ] || return 1
-    position=1
-    while [ "$position" -le "$count" ]; do
-        match_argument "$(read_line_at "$recorded" "$position")" "$(read_line_at "$requested" "$position")" || return 1
-        position=$((position + 1))
+    while match_argument "${recorded%%"$NEW_LINE"*}" "${requested%%"$NEW_LINE"*}"; do
+        if ! has_more "$recorded" || ! has_more "$requested"; then
+            ! has_more "$recorded" && ! has_more "$requested"
+            return
+        fi
+        recorded=${recorded#*"$NEW_LINE"}
+        requested=${requested#*"$NEW_LINE"}
     done
+    return 1
 }
 
 match_argument() {
     [ "$1" = @ANY@ ] || [ "$1" = "$2" ]
 }
 
-read_line_at() {
-    printf '%s\n' "$1" | sed -n "$2p"
+# Whether another argument follows the first.
+has_more() {
+    case $1 in *"$NEW_LINE"*) return 0 ;; esac
+    return 1
 }
 
 refuse_call() {

@@ -7,6 +7,7 @@ namespace Domain\Terminals\Tests\Runners;
 use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Codex\TerminalDriver;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
 use App\Engine\Sessions\CurrentRun;
@@ -14,6 +15,7 @@ use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -30,12 +32,14 @@ use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(LocalSubagentRunner::class)]
 final class LocalSubagentRunnerTest extends EngineTestCase
 {
+    use ReadsOverview;
     use ResolvesMessages;
     use StartsTerminalChats;
 
@@ -265,6 +269,37 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $this->assertSame([], $this->bodiesWrittenBy($receipt->inboxId, $child));
         $this->assertFalse(DriverRun::query()->where('actor_id', $child)->sole()->is_ended);
+    }
+
+    #[TestWith(['/Users/ada/.local/share/journal/worktrees/ada-builder/project', '/domain/Plugins'])]
+    #[TestWith(['/Users/ada/project', '/src'])]
+    public function test_a_subagent_that_went_into_a_folder_of_its_own_can_go_back_and_no_further(string $own, string $inside): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $start = $this->startsOf($parent)[0];
+        $agent = Agent::query()->findOrFail($receipt->agentId);
+
+        $this->withToken($start->token)->postJson("/hooks/{$start->driver}", [
+            'hook_event_name' => 'SessionStart',
+            'session_id' => 'a-session',
+            'source' => 'startup',
+        ])->assertOk();
+
+        $this->readOverviewAs($this->domain(ActorResolver::class)->actorOf($agent->actor_id));
+        DriverRun::query()->where('actor_id', $agent->actor_id)->sole()->forceFill(['working_folder' => '/Users/ada/project'])->save();
+
+        $answer = fn (string $command): string => (string) $this->withToken($start->token)->postJson("/hooks/{$start->driver}", [
+            'hook_event_name' => 'PreToolUse',
+            'session_id' => 'a-session',
+            'cwd' => $own.$inside,
+            'tool_name' => 'Bash',
+            'tool_use_id' => Str::random(8),
+            'tool_input' => ['command' => $command],
+        ])->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('outside your own folder', $answer("cd {$own}"));
+        $this->assertStringContainsString('outside your own folder', $answer('cat /Users/ada/notes.txt'));
     }
 
     public function test_a_terminal_that_cannot_start_a_subagent_says_so_to_the_parent(): void

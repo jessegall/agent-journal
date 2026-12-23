@@ -15,6 +15,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Live\LiveGroupCollector;
 use App\Http\Live\RecordChangeBroadcaster;
 use App\Http\Middleware\AuthorizeRequest;
+use App\Http\Middleware\ShareEndpointRequest;
 use App\Http\Pages\PageObject;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\PageRouteRegistrar;
@@ -135,6 +136,10 @@ final class HttpServiceProvider extends ServiceProvider
             $isGuarded = $class
                 ->map(static fn (string $entry): bool => Reflector::of($entry)->hasAttribute(Policy::class))
                 ->getOrElse(false);
+
+            if ($class->isDefined()) {
+                $route->middleware(ShareEndpointRequest::class);
+            }
 
             if ($isGuarded) {
                 $route->middleware(AuthorizeRequest::class);

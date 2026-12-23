@@ -12,7 +12,7 @@ const QUIET_MS = 1000;
  * whether the reader sees them now.
  */
 export function useShownStarts(
-    given: () => AgentStarts | null | undefined,
+    given: () => AgentStarts | null,
     isAnswering: () => boolean,
     chatKey: () => string,
     entries: Ref<HTMLElement | null>,
@@ -32,9 +32,9 @@ export function useShownStarts(
     });
 
     const isAnswered = computed(() => onlyId.value !== null && (isAnswering() || answeredId.value === onlyId.value));
-    const shown = computed(() => (isDue.value && !isAnswered.value ? (given() ?? null) : null));
+    const shown = computed(() => (isDue.value && !isAnswered.value ? given() : null));
 
-    function waitUntilDue(starts: AgentStarts | null | undefined): void {
+    function waitUntilDue(starts: AgentStarts | null): void {
         window.clearTimeout(dueTimer);
 
         if (!starts) {

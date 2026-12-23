@@ -162,8 +162,8 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->decisionsOfToolUses($this->limit());
         $this->answer($newestId);
 
-        $this->assertSame(0, $this->owedCountOf($this->agent));
         $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::ToolRequested, ToolType::Shell)->decision);
+        $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
     }
 
     public function test_of_several_messages_only_the_newest_holds_the_stop_and_one_reaction_to_it_covers_them_all(): void
@@ -185,6 +185,44 @@ final class ReplyToMessageStateTest extends EngineTestCase
             fn (): mixed => $this->inboxes()->addReaction($this->inboxId, $newestId, Reaction::ThumbsUp),
         );
 
+        $this->listen(HookType::ToolFinished, ToolType::Journal);
+
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_message_that_an_answer_to_a_later_one_covered_is_named_once(): void
+    {
+        $this->startTurn();
+
+        $lostId = $this->write();
+        $newestId = $this->write();
+
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->answer($newestId);
+
+        $told = $this->listen(HookType::ToolFinished, ToolType::Journal)->context->getOrElse('');
+        $after = $this->listen(HookType::ToolFinished, ToolType::Shell)->context->getOrElse('');
+
+        $this->assertStringContainsString($lostId, $told);
+        $this->assertStringNotContainsString($newestId, $told);
+        $this->assertStringNotContainsString($lostId, $after);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_message_that_was_answered_itself_is_not_named_again(): void
+    {
+        $this->startTurn();
+
+        $firstId = $this->write();
+        $newestId = $this->write();
+
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->answer($firstId);
+        $this->answer($newestId);
+
+        $told = $this->listen(HookType::ToolFinished, ToolType::Journal)->context->getOrElse('');
+
+        $this->assertStringNotContainsString($firstId, $told);
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
 

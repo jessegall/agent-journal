@@ -11,7 +11,7 @@ import type { LocalProjectSetupPage } from "@generated/types/projects";
 
 // ----------[ Setup ]----------
 
-defineProps<Required<LocalProjectSetupPage>>();
+defineProps<LocalProjectSetupPage>();
 </script>
 
 <template>

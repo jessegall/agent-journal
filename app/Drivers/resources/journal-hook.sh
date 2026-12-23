@@ -310,7 +310,11 @@ follow_shell_changes() {
         PreToolUse) sh "$finder" before "$2" > /dev/null 2>&1 || : ;;
         PostToolUse)
             call=$(jq -r '.tool_use_id // empty' "$2") || return 0
-            [ -z "$call" ] || nohup sh "$finder" after "$call" > /dev/null 2>&1 &
+            # In the background goes the command alone: a whole line there would keep the hook's output open until it ends,
+            # and a driver throws an answer away whose output does not close.
+            if [ -n "$call" ]; then
+                nohup sh "$finder" after "$call" > /dev/null 2>&1 &
+            fi
             ;;
     esac
 }

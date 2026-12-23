@@ -9,7 +9,7 @@ import type { GithubRepositoryPreviewSetupPage } from "@generated/types/integrat
 
 // ----------[ Setup ]----------
 
-defineProps<Required<GithubRepositoryPreviewSetupPage>>();
+defineProps<GithubRepositoryPreviewSetupPage>();
 </script>
 
 <template>

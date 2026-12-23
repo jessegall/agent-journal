@@ -3,7 +3,7 @@ import EmptyState from "@components/feedback/EmptyState.vue";
 import LoadedList from "@components/list/LoadedList.vue";
 import PanelList from "@components/list/PanelList.vue";
 import type { ChatPanelData } from "@generated/types/chat";
-import type { PanelItemData } from "@generated/types/core";
+import type { PanelItemData, PanelListData } from "@generated/types/core";
 
 /**
  * The panel beside a chat that lists the records of one domain it used in the groups of their status, each opening in
@@ -14,7 +14,7 @@ import type { PanelItemData } from "@generated/types/core";
 
 defineProps<{
     panel: Pick<ChatPanelData, "emptyNotice" | "endedNotice">;
-    items?: PanelItemData[];
+    items: PanelListData;
 }>();
 
 defineOptions({
@@ -29,7 +29,7 @@ function hasAllEnded(items: PanelItemData[]): boolean {
 </script>
 
 <template>
-    <LoadedList v-slot="{ items: loaded }" :items="items" :empty="panel.emptyNotice">
+    <LoadedList v-slot="{ items: loaded }" :items="items.items" :empty="panel.emptyNotice">
         <template v-if="panel.endedNotice && hasAllEnded(loaded)">
             <EmptyState
                 density="panel"
@@ -38,6 +38,6 @@ function hasAllEnded(items: PanelItemData[]): boolean {
                 :text="panel.endedNotice.text"
             />
         </template>
-        <PanelList :items="loaded" />
+        <PanelList :items="loaded" :older-counts="items.olderCounts" />
     </LoadedList>
 </template>

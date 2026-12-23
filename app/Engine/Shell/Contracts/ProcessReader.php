@@ -56,6 +56,15 @@ interface ProcessReader
     public function backgroundProcessOf(string $subject, string $processId): Option;
 
     /**
+     * One process of a run for the subject with all it printed, as it stands now; none for another, or one that is gone.
+     *
+     * @param  string  $subject
+     * @param  string  $processId
+     * @return Option<ProcessObservation>
+     */
+    public function wholeObservationOf(string $subject, string $processId): Option;
+
+    /**
      * The actor's background processes that are running or queued.
      *
      * @param  string  $actorId

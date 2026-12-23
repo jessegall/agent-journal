@@ -8,7 +8,7 @@ import type { ConnectProjectSetupPage } from "@generated/types/projects";
 
 // ----------[ Setup ]----------
 
-defineProps<Required<ConnectProjectSetupPage>>();
+defineProps<ConnectProjectSetupPage>();
 </script>
 
 <template>

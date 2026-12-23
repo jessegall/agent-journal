@@ -1,13 +1,15 @@
 <script setup lang="ts">
 /**
  * A part of the dock that opens up from no height when it comes and folds shut when it goes, so what stands above the
- * dock moves along; with reduced motion it is there or gone at once. What sticks inside it still sticks to its scroller.
+ * dock moves along; with reduced motion it is there or gone at once. One that moves between the chat and the dock
+ * rises into its place and is gone at once instead. What sticks inside it still sticks to its scroller.
  */
 
 // ----------[ Setup ]----------
 
 defineProps<{
     isShown: boolean;
+    isMove?: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -16,7 +18,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-    <Transition name="dock-fold" @before-leave="emit('leaving', $event)">
+    <Transition :name="isMove ? 'dock-rise' : 'dock-fold'" @before-leave="emit('leaving', $event)">
         <template v-if="isShown">
             <div class="dock-fold"><slot /></div>
         </template>
@@ -48,10 +50,29 @@ const emit = defineEmits<{
     opacity: 0;
 }
 
+.dock-rise-enter-active {
+    animation: dock-rise var(--duration-pop) var(--ease-journal);
+}
+
+.dock-rise-leave-active {
+    display: none;
+}
+
+@keyframes dock-rise {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .dock-fold-enter-active,
     .dock-fold-leave-active {
         transition: none;
+    }
+
+    .dock-rise-enter-active {
+        animation: none;
     }
 }
 </style>

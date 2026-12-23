@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Pages;
 
+use App\Drivers\Codex\AppServerDriver;
 use App\Drivers\Codex\Model;
+use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
+use App\Http\Enums\IconStatus;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -35,7 +38,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
             ->has('items.pager'));
     }
 
-    public function test_the_native_children_stand_in_the_group_of_their_status_without_what_they_run_now(): void
+    public function test_the_native_children_stand_in_the_group_of_their_status_with_the_sort_of_tool_they_use_now(): void
     {
         [$chatId, $runId] = $this->hostInChat();
 
@@ -48,23 +51,32 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->has('items.items', 2)
             ->where('items.items.0.label', static fn (string $name): bool => $name !== self::RECORDED_TITLE)
-            ->where('items.items.0.facts', static fn (string $facts): bool => str_ends_with($facts, self::RECORDED_TITLE))
-            ->where('items.items.0.line', SubagentStatus::Running->label())
+            ->where('items.items.0.aside', self::RECORDED_TITLE)
+            ->where('items.items.0.line', __('chat.pages.subagents.now.read'))
+            ->where('items.items.0.iconStatus', IconStatus::Working)
+            ->where('items.items.0.mark.isDashed', false)
             ->where('items.items.0.group.key', SubagentStatus::Running->value)
             ->where('items.items.1.line', SubagentStatus::Finished->label())
             ->where('items.items.1.group.key', SubagentStatus::Finished->value)
             ->where('items.items.1.group.isFolded', true));
     }
 
-    public function test_a_child_shows_its_driver_effort_and_the_model_it_was_asked_to_run_on(): void
+    public function test_a_child_shows_the_mark_of_its_driver_and_the_model_it_was_asked_to_run_on(): void
     {
         [$chatId, $runId] = $this->hostInChat();
 
         $this->play($runId, 'claude', 'subagent launch', changes: ['tool_input' => ['model' => Model::Luna->value]]);
         $this->play($runId, 'claude', 'subagent start');
 
+        $driver = $this->app->make(DriverRegistry::class)->markOf(AppServerDriver::class)->label;
+
         $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('items.items.0.facts', static fn (string $facts): bool => str_contains($facts, Model::Luna->label())));
+            ->where('items.items.0.mark.driver.label', $driver)
+            ->where('items.items.0.line', __('chat.agent_bar.thinking_label'))
+            ->where('items.items.0.noteLine', static fn (string $runsOn): bool => str_contains(
+                $runsOn,
+                Model::Luna->label(),
+            )));
     }
 
     public function test_a_child_whose_session_ended_first_is_interrupted(): void
@@ -76,6 +88,7 @@ final class ChatSubagentsPageTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($runId));
 
         $this->get(route('chats.subagents', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('items.items.0.mark.isDashed', true)
             ->where('items.items.0.group.key', SubagentStatus::Interrupted->value));
     }
 

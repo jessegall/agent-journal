@@ -1,19 +1,18 @@
 import { usePage } from "@inertiajs/vue3";
 import { computed } from "vue";
 import { initialsOf } from "@shared/initials";
-import type { ShellData, ViewerData } from "@/generated/types/all";
 
 /**
  * Who is signed in, as the shell shows it: the name, or the role of one without a name, the role as a line under a name
  * that is not the role itself, and the first letters of the name.
  */
 export function useViewer() {
-    const page = usePage<{ viewer: ViewerData; shell?: ShellData }>();
+    const page = usePage();
     const isGuest = computed(() => page.props.viewer.type === "guest");
     const roleLabel = computed(() => {
         const label = page.props.viewer.type === "owner" ? "ownerLabel" : "memberLabel";
 
-        return page.props.shell?.[label] ?? "";
+        return page.props.shell[label];
     });
     const name = computed(() => page.props.viewer.name?.trim() || roleLabel.value);
     const roleLine = computed(() => (name.value === roleLabel.value ? null : roleLabel.value));

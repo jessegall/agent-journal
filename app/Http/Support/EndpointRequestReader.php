@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Support;
+
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Reflection\Contracts\ReflectorFactory;
+use App\Http\Controllers\RenderPageController;
+use App\Http\Screens\Attributes\PageRequest;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Routing\Route;
+
+/**
+ * Reads which form request belongs to the endpoint a route opens: the one its page names, or its controller takes.
+ */
+final readonly class EndpointRequestReader
+{
+    public function __construct(private ReflectorFactory $reflectors) {}
+
+    /**
+     * The form request of the route's page or controller; none when it has none of its own.
+     *
+     * @param  Route  $route
+     * @return Option<class-string<FormRequest>>
+     */
+    public function requestOf(Route $route): Option
+    {
+        foreach (RouteClass::of($route) as $entry) {
+            if (array_key_exists(RenderPageController::PAGE, $route->defaults)) {
+                return $this->reflectors->make($entry)->findAttribute(PageRequest::class)
+                    ->map(static fn (PageRequest $request): string => $request->class);
+            }
+
+            return $this->requestTakenBy($entry, $route->getActionMethod());
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The first form request the controller's method takes.
+     *
+     * @param  class-string  $controller
+     * @param  string  $method
+     * @return Option<class-string<FormRequest>>
+     */
+    private function requestTakenBy(string $controller, string $method): Option
+    {
+        $name = $method === $controller ? '__invoke' : $method;
+
+        foreach ($this->reflectors->make($controller)->method($name)->parameters() as $parameter) {
+            foreach ($parameter->typeAssignableTo(FormRequest::class) as $form) {
+                return new Some($form);
+            }
+        }
+
+        return None::create();
+    }
+}

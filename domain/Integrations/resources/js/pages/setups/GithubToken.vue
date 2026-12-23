@@ -9,7 +9,7 @@ import type { GithubTokenSetupPage } from "@generated/types/integrations";
 
 // ----------[ Setup ]----------
 
-defineProps<Required<GithubTokenSetupPage>>();
+defineProps<GithubTokenSetupPage>();
 </script>
 
 <template>

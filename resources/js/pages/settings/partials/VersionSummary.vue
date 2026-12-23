@@ -22,7 +22,7 @@ const { system } = useAppContext();
 
 // ----------[ Computed ]----------
 
-const isUpdating = computed(() => system.value?.isUpdating ?? false);
+const isUpdating = computed(() => system.value.isUpdating);
 </script>
 
 <template>

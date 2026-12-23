@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { shell } from "@shared/testing/shellTesting";
 import { h } from "vue";
 import type { ChatLayoutData } from "@generated/types/chat";
 import type { PagePanelData } from "@generated/types/core";
@@ -18,7 +19,7 @@ const optimistic = vi.fn((_update: (props: { layout: ChatLayoutData }) => { layo
 let currentLayout: ChatLayoutData | undefined;
 vi.mock("@inertiajs/vue3", async (importOriginal) => ({
     ...(await importOriginal<typeof import("@inertiajs/vue3")>()),
-    usePage: () => ({ props: { layout: currentLayout }, url: "/chats/1" }),
+    usePage: () => ({ props: { shell, layout: currentLayout }, url: "/chats/1" }),
     router: { visit, optimistic, on: () => () => undefined },
     useForm: (data: unknown) => ({
         post: (url: string, options: Answers) => post(url, data, options),
@@ -90,13 +91,15 @@ describe("ChatPageLayout", () => {
         currentLayout = undefined;
     });
 
-    it("draws one header with the chat's name, the panel button and the chat's menu", () => {
+    it("draws one header with the chat's name, and at the right the chat's menu and then the panel button", () => {
         const page = mount(menuHosted(ChatPageLayout), { props: { layout, panel }, slots });
 
         expect(page.get("[data-chat-bar]").text()).toContain("Talk");
         expect(page.find("[data-page-panel]").exists()).toBe(false);
         expect(page.find("[data-new-chat]").exists()).toBe(false);
-        expect(page.find("[data-chat-toolbar-menu]").exists()).toBe(true);
+        expect(page.get("[data-chat-bar]").element.lastElementChild?.previousElementSibling).toBe(
+            page.get("[data-chat-toolbar-menu]").element,
+        );
         expect(page.get("[data-chat-panel-button]").attributes("href")).toBe(
             "/chats/01JAAAAAAAAAAAAAAAAAAAAAAA/activity",
         );

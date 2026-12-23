@@ -562,6 +562,51 @@ final class DriverRun extends RootModel
     }
 
     /**
+     * When the run last showed that its driver lives: a change of its own, or the newest hook call it reported.
+     */
+    public function lastActiveAt(): CarbonImmutable
+    {
+        $changedAt = CarbonImmutable::instance($this->updated_at);
+
+        return $this->firstNewestHookCall()
+            ->map(static fn (DriverRunHookCall $call): CarbonImmutable => $changedAt->max($call->created_at))
+            ->getOrElse($changedAt);
+    }
+
+    /**
+     * Whether the run holds one turn of a subagent on the user's own machine, whose driver ends its session after each.
+     */
+    public function isTurnOnUserMachine(): bool
+    {
+        return $this->type->is(DriverRunType::Terminal) && $this->driver !== $this->processDriver();
+    }
+
+    /**
+     * Whether the actor worked on the same subject in a run before this one.
+     */
+    public function hasEarlierRun(): bool
+    {
+        return self::query()
+            ->forActorId($this->actor_id)
+            ->withSubject($this->subject)
+            ->where('id', '<', $this->id)
+            ->exists();
+    }
+
+    /**
+     * Whether the subagent's turn ended and its next one follows, such as when what it waits for is done; one that was
+     * stopped or broke off does not go on.
+     */
+    public function isBetweenTurns(): bool
+    {
+        return ! $this->is_stop_requested
+            && $this->isTurnOnUserMachine()
+            && $this->firstNewestHookCall()->filter(
+                static fn (DriverRunHookCall $call): bool => $call->event === HookType::SessionEnded->value,
+            )->isDefined();
+    }
+
+    /**
      * Whether the call ends the run: a terminal's driver that ends its session.
      */
     public function isEndedBy(HookCall $call): bool

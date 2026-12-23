@@ -13,7 +13,7 @@ import ToastRegion from "@components/shell/ToastRegion.vue";
 import { useDocumentTitle } from "@/framework/documentTitle";
 import { useShellShortcuts } from "@/composables/useShellOverlays";
 import { provideMenuHost } from "@shared/useContextMenu";
-import type { BreadcrumbData, ListFrameData, ShellData, ViewerData } from "@/generated/types/all";
+import type { BreadcrumbData, ListFrameData } from "@/generated/types/all";
 
 /**
  * The persistent shell every signed-in page sits in.
@@ -22,10 +22,8 @@ import type { BreadcrumbData, ListFrameData, ShellData, ViewerData } from "@/gen
 // ----------[ Composables ]----------
 
 const page = usePage<{
-    viewer: ViewerData;
     frame?: ListFrameData;
     layout?: { title?: string };
-    shell?: ShellData;
     title?: string;
     hasTopBar?: boolean;
     breadcrumbs?: BreadcrumbData[];
@@ -65,9 +63,7 @@ provideMenuHost();
                 </div>
             </div>
         </PageActionHost>
-        <template v-if="page.props.shell">
-            <SearchPalette :shell="page.props.shell" />
-        </template>
+        <SearchPalette :shell="page.props.shell" />
         <KeyboardHelp />
         <div id="overlay-layer" class="contents"></div>
         <ToastRegion />

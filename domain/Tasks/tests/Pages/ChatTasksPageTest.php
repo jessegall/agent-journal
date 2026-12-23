@@ -7,6 +7,7 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Records\RecordReference;
 use App\Http\Live\LiveGroup;
+use App\Http\Requests\PanelListRequest;
 use App\Http\Screens\Attributes\ChildScreen;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
@@ -26,6 +27,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Pages\ChatTasksPage;
 use Domain\Tasks\Models\Task;
+use Inertia\Support\Header;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -48,9 +50,9 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatTasksPage::class)->key)
-            ->has('items', 1)
-            ->where('items.0.href', $panelAddress)
-            ->where('items.0.settings', [])
+            ->has('items.items', 1)
+            ->where('items.items.0.href', $panelAddress)
+            ->where('items.items.0.settings', [])
             ->where('dock.items.0.card.href', $panelAddress)
             ->where('dock.items.0.card.contextMenu', null));
     }
@@ -63,7 +65,8 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->domain(ChatApi::class)->dock($chatId, RecordReference::to(Task::class, $critical->id));
 
-        $items = collect($this->get(route('chats.tasks', ['inbox' => $chatId]))->inertiaProps('items'))->keyBy('label');
+        $page = $this->get(route('chats.tasks', ['inbox' => $chatId]));
+        $items = collect($page->inertiaProps('items.items'))->keyBy('label');
 
         $this->assertSame(['priority'], array_column($items['Outage']['settings'], 'mark'));
         $this->assertSame([], $items['Socket']['settings']);
@@ -154,7 +157,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->domain(ChatApi::class)->undock(RecordReference::to(Task::class, $made->id));
 
-        $items = $this->get(route('chats.tasks', ['inbox' => $chatId]))->inertiaProps('items');
+        $items = $this->get(route('chats.tasks', ['inbox' => $chatId]))->inertiaProps('items.items');
 
         $this->assertEqualsCanonicalizing([$named->id, $made->id], array_column($items, 'key'));
     }
@@ -178,7 +181,7 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $page = $this->get(route('chats.tasks', ['inbox' => $chatId]));
 
-        $items = $page->inertiaProps('items');
+        $items = $page->inertiaProps('items.items');
         $groups = array_column($items, 'group');
 
         $this->assertSame(
@@ -193,7 +196,32 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $page->assertInertia(fn (AssertableInertia $inertia) => $inertia
             ->has('openPanel.endedNotice.title')
-            ->has('items.0.contextMenu.mark'));
+            ->has('items.items.0.contextMenu.mark'));
+    }
+
+    public function test_a_group_shows_its_first_tasks_and_a_live_read_keeps_the_older_ones_that_were_loaded(): void
+    {
+        $user = $this->actor();
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user])->id;
+
+        $this->workInRun($user, $chatId);
+
+        $openIds = array_map(fn (): string => $this->taskWith(TaskStatus::Open), range(1, 12));
+        $startedId = $this->taskWith(TaskStatus::Started);
+
+        $first = $this->listRead($chatId);
+
+        $this->assertSame([$startedId, ...array_slice($openIds, 0, 10)], array_column($first['items'], 'key'));
+        $this->assertSame([TaskStatus::Open->value => 2], $first['olderCounts']);
+
+        $renamed = array_last($openIds);
+        $this->dispatch(new UpdateTaskCommand($renamed, UpdateTaskData::new(title: 'Renamed')));
+
+        $read = $this->listRead($chatId, [TaskStatus::Open->value => 2]);
+
+        $this->assertSame([$startedId, ...$openIds], array_column($read['items'], 'key'));
+        $this->assertSame('Renamed', array_last($read['items'])['label']);
+        $this->assertSame([], $read['olderCounts']);
     }
 
     public function test_the_tab_is_empty_for_a_chat_without_tasks(): void
@@ -201,7 +229,27 @@ final class ChatTasksPageTest extends EngineTestCase
         $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor()])->id;
 
         $this->get(route('chats.tasks', ['inbox' => $chatId]))->assertInertia(fn (AssertableInertia $page) => $page
-            ->has('items', 0));
+            ->has('items.items', 0));
+    }
+
+    /**
+     * The list a live read of the tab brings, sent with how many pages of each group the panel shows.
+     *
+     * @param  string  $chatId
+     * @param  array<string, int>  $pageCounts
+     * @return array{items: list<array<string, mixed>>, olderCounts: array<string, int>}
+     */
+    private function listRead(string $chatId, array $pageCounts = []): array
+    {
+        $address = route('chats.tasks', ['inbox' => $chatId]);
+        $page = $this->get($address)->viewData('page');
+
+        return $this->get($address, [
+            Header::VERSION => $page['version'],
+            Header::PARTIAL_COMPONENT => $page['component'],
+            Header::PARTIAL_ONLY => 'items',
+            PanelListRequest::PAGE_COUNTS => json_encode($pageCounts, JSON_THROW_ON_ERROR),
+        ])->viewData('page')['props']['items'];
     }
 
     /**

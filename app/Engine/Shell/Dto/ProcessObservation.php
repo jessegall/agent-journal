@@ -23,6 +23,14 @@ final readonly class ProcessObservation
     ) {}
 
     /**
+     * The same observation with only the last lines of the output.
+     */
+    public function withLastLines(int $linesLimit): self
+    {
+        return clone ($this, ['process' => $this->process->withLastLines($linesLimit)]);
+    }
+
+    /**
      * Whether the process still runs.
      */
     public function isRunning(): bool

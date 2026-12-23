@@ -33,7 +33,7 @@ describe("RecordCardValue", () => {
         expect(shown.text()).toBe("12 of 30");
     });
 
-    it("shows whole minutes once a counting time reaches a minute", async () => {
+    it("counts minutes with their seconds, which a narrow card leaves out", async () => {
         vi.useFakeTimers();
 
         const running = mount(RecordCardValue, {
@@ -46,6 +46,7 @@ describe("RecordCardValue", () => {
 
         await vi.advanceTimersByTimeAsync(2000);
 
-        expect(running.text()).toBe("Running · 1 min");
+        expect(running.get("span > span").text()).toBe("Running · 1 min 1 s");
+        expect(running.get("[data-record-card-value-narrow]").text()).toBe("Running · 1 min");
     });
 });

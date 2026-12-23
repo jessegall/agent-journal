@@ -10,7 +10,7 @@ import type { CodeSetupPage } from "@generated/types/core";
 
 // ----------[ Setup ]----------
 
-const props = defineProps<Required<CodeSetupPage>>();
+const props = defineProps<CodeSetupPage>();
 
 // ----------[ State ]----------
 

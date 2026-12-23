@@ -13,7 +13,7 @@ use Domain\Chat\Models\DockItem;
 use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
- * Has the cards of a command closed once it ended, well or not.
+ * Has the cards of a command closed once it ended; those of one that failed stay until the user saw or closed them.
  */
 #[DisplayOnly]
 final readonly class ExpireEndedProcessDock
@@ -21,12 +21,12 @@ final readonly class ExpireEndedProcessDock
     /**
      * The seconds the cards of a command stay after it ended.
      */
-    public const int SECONDS = 5;
+    public const int SECONDS = 10;
 
     public function __construct(private Dispatcher $jobs) {}
 
     /**
-     * Has the command's cards closed the wait it requests after it ended; nothing for a command with no open card.
+     * Has the command's cards closed a while after it ended, however it ended; nothing for one without an open card.
      */
     public function handle(ProcessFinished $finished): void
     {

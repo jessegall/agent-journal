@@ -10,6 +10,7 @@ use App\Engine\Drivers\Exceptions\CommandsStillRunning;
 use App\Engine\Sessions\TurnQueue;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Dto\TextNotice;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\AgentRunnerResolver;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -44,11 +45,15 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
     }
 
     /**
-     * Runs the turn on the notice; a turn its folder refuses writes only the refusal. While commands of the agent keep it
+     * Runs the turn on the notice, unless the agent was deleted since; a turn its folder refuses writes only the refusal. While commands of the agent keep it
      * from starting, the notice is held: it comes with the turn that starts once the last of them ended.
      */
     private function reply(InboxTurnRunner $runner, AgentsApi $agents): void
     {
+        if (Agent::query()->forActorId($this->actorId)->doesntExist()) {
+            return;
+        }
+
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
         } catch (CommandsStillRunning) {

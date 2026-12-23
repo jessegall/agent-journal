@@ -14,17 +14,16 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Dto\ProcessObservation;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Http\Enums\IconStatus;
 use App\Http\Enums\StateTone;
-use App\Http\Screens\Attributes\ChildScreen;
 use Carbon\CarbonImmutable;
 use Domain\Chat\Data\CommandCardData;
 use Domain\Chat\Enums\ProcessOutcome;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Http\CommandCard;
-use Domain\Chat\Http\Pages\ChatTerminalPage;
 use Domain\Chat\Support\RecordCardRegistry;
 use Domain\Chat\Tests\Support\SeedsDockItems;
 use Illuminate\Support\Str;
@@ -36,7 +35,7 @@ final class CommandCardTest extends EngineTestCase
 {
     use SeedsDockItems;
 
-    public function test_a_command_shows_the_end_of_its_output_and_opens_the_terminal_of_its_chat(): void
+    public function test_a_command_shows_the_end_of_its_output_and_opens_beside_its_chat(): void
     {
         $chatId = $this->workingChat();
         $run = $this->workInRun($this->current()->actor(), $chatId);
@@ -49,9 +48,9 @@ final class CommandCardTest extends EngineTestCase
 
         $this->assertInstanceOf(CommandCardData::class, $card);
         $this->assertSame('make', $card->title);
-        $this->assertSame("<b>ok</b>\n", $card->output->get());
+        $this->assertSame('<b>ok</b>', $card->output->get());
         $this->assertSame(RecordCardStatus::Ended, $card->status);
-        $this->assertSame(route(ChildScreen::of(ChatTerminalPage::class)->route, ['inbox' => $chatId]), $card->href);
+        $this->assertSame(CommandCard::addressOf($chatId, $process->id), $card->href);
 
         $this->assertSame([IconStatus::Done, ProcessOutcome::Success->label()], [
             $card->iconStatus->get(),
@@ -59,6 +58,20 @@ final class CommandCardTest extends EngineTestCase
         ]);
 
         $this->assertFalse($card->value?->isCounting);
+    }
+
+    public function test_a_command_shows_only_the_last_hundred_lines_of_a_long_output(): void
+    {
+        $chatId = $this->workingChat();
+        $run = $this->workInRun($this->current()->actor(), $chatId);
+        $process = $this->runShellCommand($run->id, ShellCall::requested('call-1', 'make'));
+
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, implode("\n", range(1, 150)))));
+
+        $lines = explode("\n", $this->cardOfProcess($process->id)->output->get());
+
+        $this->assertSame(['51', '150'], [$lines[0], end($lines)]);
+        $this->assertCount(100, $lines);
     }
 
     public function test_a_failed_command_says_failed_and_a_running_one_counts_its_time(): void
@@ -79,9 +92,10 @@ final class CommandCardTest extends EngineTestCase
         ]);
 
         $this->assertSame(StateTone::Danger, $failedCard->value?->tone);
-        $this->assertSame(__('chat.command_card.failed_after'), $failedCard->value->phrase->get());
+        $this->assertSame(__('chat.command_card.failed', ['code' => 2]), $failedCard->value->phrase->get());
         $this->assertSame(IconStatus::Working, $runningCard->iconStatus->get());
         $this->assertTrue($runningCard->value?->isCounting);
+        $this->assertSame(StateTone::Busy, $runningCard->value->tone);
     }
 
     public function test_a_background_command_that_runs_offers_stop_and_one_waited_for_says_when_its_output_shows(): void
@@ -115,15 +129,30 @@ final class CommandCardTest extends EngineTestCase
         $this->assertSame(IconStatus::Cancelled, $stopped->iconStatus->get());
     }
 
-    public function test_a_queued_command_stays_open_with_its_place_and_can_be_stopped(): void
+    public function test_a_queued_command_stays_open_and_can_be_stopped(): void
     {
         $queued = $this->process(ProcessStatus::Queued, new Some('tests'));
         $card = CommandCardData::ofObservation($queued, '/chats', CarbonImmutable::now());
 
         $this->assertSame(RecordCardStatus::Open, $card->status);
-        $this->assertSame($queued->queuedLabel(), $card->value?->text->get());
+        $this->assertSame(ProcessOutcome::Queued->label(), $card->value?->text->get());
         $this->assertFalse($card->value?->isCounting);
         $this->assertTrue($card->action->isDefined());
+    }
+
+    public function test_a_card_says_whether_it_is_a_test_a_build_or_a_command_and_what_it_does_while_it_runs(): void
+    {
+        $labelOf = fn (ProcessType $type, ProcessStatus $status): string => CommandCardData::ofObservation(
+            $this->process($status, new Some('suite'), $type),
+            '/chats',
+            CarbonImmutable::now(),
+        )->label;
+
+        $this->assertSame(__('chat.command_card.testing'), $labelOf(ProcessType::Test, ProcessStatus::Running));
+        $this->assertSame(__('chat.command_card.test'), $labelOf(ProcessType::Test, ProcessStatus::Queued));
+        $this->assertSame(__('chat.command_card.building'), $labelOf(ProcessType::Build, ProcessStatus::Running));
+        $this->assertSame(__('chat.command_card.build'), $labelOf(ProcessType::Build, ProcessStatus::Finished));
+        $this->assertSame(__('chat.command_card.label'), $labelOf(ProcessType::Command, ProcessStatus::Running));
     }
 
     /**
@@ -131,10 +160,14 @@ final class CommandCardTest extends EngineTestCase
      *
      * @param  ProcessStatus  $status
      * @param  Option<string>  $name
+     * @param  ProcessType  $type
      * @return ProcessObservation
      */
-    private function process(ProcessStatus $status, Option $name): ProcessObservation
-    {
+    private function process(
+        ProcessStatus $status,
+        Option $name,
+        ProcessType $type = ProcessType::Command,
+    ): ProcessObservation {
         $process = ProcessResource::from([
             'id' => (string) Str::ulid(),
             'actor_id' => (string) Str::ulid(),
@@ -148,6 +181,7 @@ final class CommandCardTest extends EngineTestCase
             'working_folder' => null,
             'driver' => StreamJsonDriver::class,
             'created_at' => now()->subMinutes(5),
+            'type' => $type,
             'started_at' => $status->is(ProcessStatus::Queued) ? null : now()->subMinute()->toDateTimeString(),
             'updated_at' => now(),
         ]);

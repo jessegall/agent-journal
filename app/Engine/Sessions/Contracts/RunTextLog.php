@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace App\Engine\Sessions\Contracts;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Data\RunTextPieceData;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Closure;
 use Generator;
 
@@ -28,8 +30,8 @@ interface RunTextLog
     public function keep(RunOrigin $origin, RunTextPieceData $piece): void;
 
     /**
-     * What the run wrote that stands in no message yet, a text at a time in the order they were written, without one that
-     * holds an access key.
+     * What the run wrote that stands in no message yet, a text at a time in the order they were written, with those the
+     * driver only reported last, and without one that holds an access key.
      *
      * @param  RunOrigin  $origin
      * @return list<string>
@@ -37,14 +39,40 @@ interface RunTextLog
     public function textsOf(RunOrigin $origin): array;
 
     /**
-     * What stands in no message yet, with the texts the driver reported with a tool, which may come before the same
-     * text is added, or after it.
+     * Notes the tool the agent requests, with the texts the driver reports with it. Every text written so far stays to be
+     * written, but before a tool of the journal the newest one waits, as a reply may follow it.
      *
      * @param  RunOrigin  $origin
-     * @param  array<string, string>  $told  by the driver's id of each
+     * @param  array<string, string>  $reported  by the driver's id of each
+     * @param  bool  $isWork  whether the tool is not one of the journal's own
+     * @param  Option<CarbonInterface>  $reportedAt  when the last of those was written; none when the driver did not say
+     */
+    public function noteTool(RunOrigin $origin, array $reported, bool $isWork, Option $reportedAt = new None()): void;
+
+    /**
+     * Notes that the agent sent its reply with a tool: the texts that waited count as written, and so does one that comes
+     * in later, when the driver says it was written before the reply and after any other work.
+     *
+     * @param  RunOrigin  $origin
+     * @param  array<string, string>  $reported  by the driver's id of each
+     */
+    public function noteReply(RunOrigin $origin, array $reported): void;
+
+    /**
+     * What stands in no message yet and stays to be written, whatever the agent does next.
+     *
+     * @param  RunOrigin  $origin
      * @return list<string>
      */
-    public function textsWith(RunOrigin $origin, array $told): array;
+    public function stayingTextsOf(RunOrigin $origin): array;
+
+    /**
+     * When the first of the staying texts was written; none when the driver did not say and it waited for no tool.
+     *
+     * @param  RunOrigin  $origin
+     * @return Option<CarbonImmutable>
+     */
+    public function stayingSince(RunOrigin $origin): Option;
 
     /**
      * Gives what the run wrote that stands in no message yet to the writer, one write at a time for the run while no new
@@ -70,13 +98,12 @@ interface RunTextLog
     public function whileLocked(RunOrigin $origin, Closure $steps): Generator;
 
     /**
-     * Keeps that everything written so far stands in a message, also a text that is still being written and the texts
-     * the driver reported. Such a text is not shown again when it is added later.
+     * Keeps that the texts stand in a message. One the driver only reported is not shown again when it is added later.
      *
      * @param  RunOrigin  $origin
-     * @param  array<string, string>  $told  by the driver's id of each
+     * @param  list<string>  $texts
      */
-    public function markWritten(RunOrigin $origin, array $told = []): void;
+    public function markWritten(RunOrigin $origin, array $texts): void;
 
     /**
      * How much of each text of the run stands in a message already, in bytes, by the id of the text.
