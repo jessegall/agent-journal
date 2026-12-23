@@ -94,6 +94,14 @@ final class ProfileRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to move an agent off the profile it works by, with what to do instead.
+     */
+    public static function chosenOnce(string $name): self
+    {
+        return new self('profile.chosen_once', __('profiles.refused.chosen_once', ['name' => $name]));
+    }
+
+    /**
      * Refuses to move an agent off a profile the journal uses itself.
      */
     public static function agentOfHidden(): self
