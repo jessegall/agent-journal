@@ -14,7 +14,7 @@ import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
 import { standsInChat, turnToJoin } from "../components/conversation/turnEntries";
-import { useCardPlaces } from "../composables/useCardPlaces";
+import { useChatMarks } from "../composables/useChatMarks";
 import { useChatEntries } from "../composables/useChatEntries";
 import { useDraft } from "../composables/useDraft";
 import { useShownMessage } from "../composables/useShownMessage";
@@ -37,10 +37,8 @@ import { saidDraft, suggestionOf, type AutomationDraft } from "../components/aut
 import { automationFromMessage, pendingAutomationDraft } from "../openAutomation";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
-import { CAUSE_HEADER, AUTOMATIC } from "@shared/automaticRequests";
-import { useDialog } from "@shared/useDialog";
 import type { AgentStartsData } from "@generated/types/agents";
-import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowPage, DockItemData } from "@generated/types/chat";
+import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the
@@ -174,17 +172,9 @@ const {
     stopLooking,
     toggleCard,
     joinDone,
-} = useCardPlaces({
-    list: messageLog,
-    content: entriesBox,
-    dock: () => props.dock,
-    entries: () => shownEntries.value,
-    isAtEnd,
-    seen: closeSeen,
-    lost: readAgain,
-});
-
-const dialog = useDialog();
+    openMark,
+    readAgain,
+} = useChatMarks({ props, entries: () => shownEntries.value, isAtEnd, messageLog, entriesBox });
 
 provide(automationFromMessage, openSaidDraft);
 
@@ -266,8 +256,6 @@ const newestMessageId = computed(() => shownEntries.value.findLast(({ type }) =>
 // ----------[ Watchers ]----------
 
 watch(() => props.conversation.key, openChat);
-watch(() => props.newestEntries, readOpenMark);
-watch(() => props.dock, readOpenMark);
 watch(generation, openAtNewest);
 
 watch(
@@ -377,31 +365,6 @@ function stopTurn(): void {
         .post(bar.stop.url, { preserveScroll: true, preserveState: true });
 }
 
-function readAgain(entry: ChatEntryData): void {
-    router.reload({
-        only: ["entries"],
-        data: { entries: `around:${entry.position}` },
-        preserveUrl: true,
-        preserveErrors: true,
-    });
-}
-
-/** Closes the docked card of a record whose end the reader has seen in the chat. */
-function closeSeen({ close }: DockItemData): void {
-    if (!props.conversation.mayWrite || close.href === null) return;
-
-    router.visit(close.href, {
-        method: close.method,
-        only: ["dock"],
-        headers: { [CAUSE_HEADER]: AUTOMATIC },
-        async: true,
-        showProgress: false,
-        preserveScroll: true,
-        preserveState: true,
-        preserveUrl: true,
-    });
-}
-
 function replyTo(entry: ChatEntryData): void {
     replyingTo.value = {
         id: entry.id,
@@ -472,29 +435,6 @@ function isNewSpeaker(
     if (!isOthersMessage(entry)) return false;
 
     return previousSpeaker === undefined ? hasSeveralOthers : previousSpeaker.actorId !== entry.actorId;
-}
-
-function openMark(id: string): void {
-    const found = shownEntries.value.find((entry) => entry.id === id);
-
-    if (!found) return;
-
-    if (found.href !== null) {
-        router.visit(found.href, { preserveScroll: true, preserveState: true });
-
-        return;
-    }
-
-    const markOf = () => shownEntries.value.find((entry) => entry.id === id) ?? found;
-
-    dialog.open(
-        { ...props.conversation.markDialog, recordId: id },
-        { title: found.text, props: () => ({ mark: markOf() }) },
-    );
-}
-
-function readOpenMark(): void {
-    if (dialog.opened.value?.reference.key === props.conversation.markDialog.key) dialog.reload();
 }
 
 function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEntryData): boolean {
