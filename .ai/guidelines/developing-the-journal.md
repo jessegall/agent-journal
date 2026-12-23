@@ -378,6 +378,8 @@ Run one plain command from the checkout root. Do not pipe, redirect into files, 
 
 For a new Laravel file, check `php artisan list` and the generator’s `--help`. Use the matching `make:` command with `--no-interaction` when it gives the right shape and location. Use section 14 for repeated edits.
 
+**In an agent’s container.** Run `sh tests/bin/prepare-container.sh` once in your copy, and again after a pause. It installs the libraries and starts a Postgres and a Redis in the project’s Docker. Every command below then runs straight in the container.
+
 PHP runs only in our own server containers. Everywhere else a script is POSIX sh with standard tools and jq. Never use Bash, awk or Python. Use small `verb_noun` functions with local variables. End with `main "$@"`. Share steps in the shell library. Keep scripts out of `compose.yaml` and PHP and JSON in separate files. Encode JSON with an encoder.
 
 Keep hot reload off while agents work. The owner can apply a commit with Update now. Change image inputs in source and build locally. Check `.dockerignore` and `.gitattributes` for new folders. Never patch a running container.
