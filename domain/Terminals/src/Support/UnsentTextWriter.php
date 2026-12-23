@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
+use Carbon\CarbonImmutable;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Contracts\MessagePreparation;
@@ -50,23 +51,38 @@ final readonly class UnsentTextWriter implements MessagePreparation
      */
     private function writeTextsOf(RunOrigin $origin, string $inboxId): void
     {
-        $this->texts->writeUnwritten($origin, function (
-            array $texts,
-            Option $writtenAt,
-            string $key,
-        ) use ($origin, $inboxId): bool {
-            $body = implode("\n\n", $texts);
+        $this->texts->writeUnwritten(
+            $origin,
+            fn (array $texts, Option $writtenAt, string $key): bool => $this->writeMessage($origin, $inboxId, implode("\n\n", $texts), $writtenAt, $key),
+        );
+    }
 
-            if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
-                return false;
-            }
+    /**
+     * Writes the text as a message of the agent, and says whether it fits in one. A text that reached the journal after
+     * a later message still stands where the agent wrote it.
+     *
+     * @param  RunOrigin  $origin
+     * @param  string  $inboxId
+     * @param  string  $body
+     * @param  Option<CarbonImmutable>  $writtenAt
+     * @param  string  $key
+     */
+    private function writeMessage(
+        RunOrigin $origin,
+        string $inboxId,
+        string $body,
+        Option $writtenAt,
+        string $key,
+    ): bool {
+        if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
+            return false;
+        }
 
-            // A text that reached the journal after a later message still stands where the agent wrote it.
-            $send = fn (): MessageHeader => $this->inboxes->sendWritten($inboxId, $body, $writtenAt, new Some($key));
+        $this->current->actingAs(
+            $origin->actorId,
+            fn (): MessageHeader => $this->inboxes->sendWritten($inboxId, $body, $writtenAt, new Some($key)),
+        );
 
-            $this->current->actingAs($origin->actorId, $send);
-
-            return true;
-        });
+        return true;
     }
 }

@@ -75,9 +75,9 @@ abstract class EngineTestCase extends TestCase
     private array $madeRequests = [];
 
     /**
-     * The rules of the shell programs, read by the first test that needs them; none until then.
+     * The rules of the shell commands, read by the first test that needs them; none until then.
      */
-    private static ClassificationRuleSet|null $programRules = null;
+    private static ClassificationRuleSet|null $commandRules = null;
 
     /**
      * Every test runs with exception handling off, so the real error shows; a test that asserts a handled answer turns
@@ -92,7 +92,7 @@ abstract class EngineTestCase extends TestCase
         $this->withoutVite();
 
         $this->forgetFormRequestsWithEachRequest();
-        $this->shareProgramRules();
+        $this->shareCommandRules();
 
         // A served request draws lots to trim its log, which would add a query to one page and not to the next.
         Lottery::alwaysLose();
@@ -140,16 +140,16 @@ abstract class EngineTestCase extends TestCase
     }
 
     /**
-     * Has the tests of one process share the rules of the shell programs, as a server reads that big file once too: no
+     * Has the tests of one process share the rules of the shell commands, as a server reads that big file once too: no
      * test can change them.
      */
-    private function shareProgramRules(): void
+    private function shareCommandRules(): void
     {
         $read = $this->app->getBindings()[ClassificationRuleSet::class]['concrete'];
 
         $this->app->singleton(
             ClassificationRuleSet::class,
-            static fn (): ClassificationRuleSet => self::$programRules ??= $read(),
+            static fn (): ClassificationRuleSet => self::$commandRules ??= $read(),
         );
     }
 

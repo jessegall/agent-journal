@@ -7,12 +7,12 @@ namespace App\Engine\Bus;
 use Carbon\CarbonImmutable;
 
 /**
- * The kept messages of the commands that send theirs now, so the outbox leaves them alone for as long as that takes.
+ * The kept messages that running commands send now, so the outbox leaves them alone for as long as that takes.
  */
 final class MessagesBeingSent
 {
     /**
-     * After how long the outbox is told again that they are being sent, in seconds: well before it sends them itself.
+     * After how long the messages are renewed in the outbox, in seconds: well before it sends them itself.
      */
     private const int RENEW_AFTER_SECONDS = 20;
 
@@ -53,7 +53,7 @@ final class MessagesBeingSent
     }
 
     /**
-     * Tells the outbox that they are still being sent, once in a while.
+     * Renews the messages in the outbox when that is due, as they are still being sent.
      */
     public function holdOn(): void
     {

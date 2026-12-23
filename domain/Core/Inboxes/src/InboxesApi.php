@@ -281,7 +281,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     public function sendWritten(
         string $inboxId,
         string $body,
-        Option $writtenAt,
+        Option $writtenAt = new None(),
         Option $key = new None(),
     ): MessageHeader {
         $this->preparer->prepare($inboxId);

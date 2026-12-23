@@ -205,8 +205,10 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     public function sendKeyOf(RunOrigin $origin, array $texts): string
     {
         $open = $this->unwrittenIn($origin) + $this->newOf($origin);
-        $textId = array_find_key($open, static fn (string $text): bool => $text === array_first($texts)) ?? '';
-        $start = $this->lengthsInMessagesOf($origin)[$textId] ?? 0;
+        $firstText = array_first($texts);
+        $openId = array_find_key($open, static fn (string $text): bool => $text === $firstText);
+        $textId = Option::fromValue($openId)->getOrElse($firstText);
+        $start = Option::fromArraysValue($this->lengthsInMessagesOf($origin), $textId)->getOrElse(0);
 
         // The driver may give its texts the same ids again after they were cleared.
         $period = $this->cache->remember(

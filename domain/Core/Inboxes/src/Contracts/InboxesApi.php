@@ -192,7 +192,7 @@ interface InboxesApi extends ResourceApi
     public function sendWritten(
         string $inboxId,
         string $body,
-        Option $writtenAt,
+        Option $writtenAt = new None(),
         Option $key = new None(),
     ): MessageHeader;
 

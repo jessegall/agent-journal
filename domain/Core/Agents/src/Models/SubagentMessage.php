@@ -137,7 +137,7 @@ final class SubagentMessage extends RootModel
      * @param  string  $messageId
      */
     #[Scope]
-    protected function ofMessage(Builder $query, string $messageId): void
+    protected function forMessage(Builder $query, string $messageId): void
     {
         $query->where('message_id', $messageId);
     }

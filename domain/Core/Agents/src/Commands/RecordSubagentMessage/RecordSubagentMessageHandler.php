@@ -29,7 +29,7 @@ final readonly class RecordSubagentMessageHandler extends CommandHandler
     public function handle(RecordSubagentMessageCommand $command, Agent $agent): Generator
     {
         foreach ($command->words->messageId as $messageId) {
-            foreach (SubagentMessage::query()->ofMessage($messageId)->option() as $kept) {
+            foreach (SubagentMessage::query()->forMessage($messageId)->option() as $kept) {
                 return $kept;
             }
         }

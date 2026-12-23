@@ -51,7 +51,7 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
         }
 
         return $this->runs->runWithToken($token)
-            ->filter(static fn (DriverRun $run): bool => array_all(array_unique($actorIds), $run->bringsCallsOf(...)))
+            ->filter(static fn (DriverRun $run): bool => self::bringsCallsOfAll($run, $actorIds))
             ->isDefined();
     }
 
@@ -68,5 +68,21 @@ final readonly class ShellSegmentTokenValidator implements SegmentOwnerReader
         return $this->segments->segment($segmentId)
             ->filterNot(static fn (ShellSegmentTime $segment): bool => $segment->isOfSubagent)
             ->flatMap(fn (): Option => $this->segments->actorOf($segmentId));
+    }
+
+    /**
+     * Whether the calls of every actor come in with the token of the run: its own agent, or a subagent the run's driver
+     * started itself.
+     *
+     * @param  DriverRun  $run
+     * @param  array<string, string>  $actorIds
+     * @return bool
+     */
+    private static function bringsCallsOfAll(DriverRun $run, array $actorIds): bool
+    {
+        $childIds = array_diff(array_unique($actorIds), [$run->actor_id]);
+
+        return $childIds === []
+            || $run->observedRuns()->whereIn('actor_id', $childIds)->distinct()->count('actor_id') === count($childIds);
     }
 }

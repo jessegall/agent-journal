@@ -153,7 +153,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
     public function test_the_chat_shows_who_the_subagent_is_waiting_for(): void
     {
-        $this->letChildAskUser();
+        $this->sendChildQuestion();
 
         $this->get(route('chats.show', $this->chatId))->assertInertia(fn (AssertableInertia $page) => $page
             ->where('subagentStates.0.status', SubagentStatus::Waiting->value)
@@ -168,7 +168,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
         Event::fake([RecordsChanged::class]);
 
-        $this->letChildAskUser();
+        $this->sendChildQuestion();
 
         $signal = 'SubagentWorkEvent@'.InboxSubject::of($this->chatId);
         $viewerId = $this->current()->actor()->actorId();
@@ -185,7 +185,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
     public function test_the_card_shows_that_the_subagent_is_waiting_for_its_viewer(): void
     {
-        $this->letChildAskUser();
+        $this->sendChildQuestion();
 
         $item = $this->cardIn($this->chatId, SubagentsCard::class)['items']['items'][0];
 
@@ -195,7 +195,7 @@ final class ShowSubagentMessageTest extends EngineTestCase
 
     public function test_the_view_of_the_subagent_shows_who_it_is_waiting_for(): void
     {
-        $this->letChildAskUser();
+        $this->sendChildQuestion();
 
         $this->get(route('chats.subagents.show', [$this->chatId, $this->child->id]))
             ->assertInertia(fn (AssertableInertia $page) => $page
@@ -273,9 +273,9 @@ final class ShowSubagentMessageTest extends EngineTestCase
     }
 
     /**
-     * Has the subagent ask the user something and end its turn.
+     * Sends a question of the subagent to the user and ends its turn.
      */
-    private function letChildAskUser(): void
+    private function sendChildQuestion(): void
     {
         $token = DriverRun::hashOf('asking-child');
         $open = new CreateDriverRunCommand($this->child->actorId, $this->workId, $token, AppServerDriver::class);

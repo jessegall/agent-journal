@@ -42,7 +42,7 @@ final class BoxAgentMessageTest extends EngineTestCase
 
     private string $chatId;
 
-    private string $otherChatId;
+    private string $secondChatId;
 
     /**
      * The inbox the two agents share.
@@ -63,7 +63,7 @@ final class BoxAgentMessageTest extends EngineTestCase
         $this->user = $this->actor();
 
         [$this->chatId, $this->agent] = $this->chatWithAgent('Atlas');
-        [$this->otherChatId, $this->other] = $this->chatWithAgent('Hermes');
+        [$this->secondChatId, $this->other] = $this->chatWithAgent('Hermes');
 
         $this->sharedId = $this->domain(InboxesApi::class)
             ->create(label: 'Tests', members: [$this->agent, $this->other])
@@ -97,7 +97,7 @@ final class BoxAgentMessageTest extends EngineTestCase
         $this->assertSame(['All but two.', 'Which two?'], [$older->text, $newer->text]);
         $this->assertSame([2, 1], [self::heldBy($older)->count, self::heldBy($newer)->count]);
         $this->assertSame([false, true], [self::heldBy($older)->isLast, self::heldBy($newer)->isLast]);
-        $this->assertCount(1, $this->boxesIn($this->otherChatId));
+        $this->assertCount(1, $this->boxesIn($this->secondChatId));
     }
 
     public function test_a_message_a_user_reads_in_its_own_chat_makes_no_box(): void

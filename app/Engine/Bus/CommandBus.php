@@ -144,6 +144,7 @@ final class CommandBus implements Contracts\CommandBus
         }
 
         $this->sending->remove($sentIds);
+
         $this->outbox->forget(array_values($keptIds));
 
         if ($messages !== []) {
