@@ -41,10 +41,22 @@ final readonly class MachineFolder
      */
     public function run(Actor $actor, string $command, Option $input = new None()): FolderWorkData
     {
-        $keyDigest = $this->keyDigestOf($actor);
-        $workId = $this->queue->add($keyDigest, $actor->actorId(), $command, $input);
+        $workId = $this->start($actor, $command, $input);
 
-        return $this->waitFor($keyDigest, $workId);
+        return $this->waitFor($this->keyDigestOf($actor), $workId);
+    }
+
+    /**
+     * Hands the command to the machine with the text as its input, and gives its id at once.
+     *
+     * @param  Actor  $actor
+     * @param  string  $command
+     * @param  Option<string>  $input
+     * @return string
+     */
+    public function start(Actor $actor, string $command, Option $input = new None()): string
+    {
+        return $this->queue->add($this->keyDigestOf($actor), $actor->actorId(), $command, $input);
     }
 
     /**
@@ -54,19 +66,40 @@ final readonly class MachineFolder
     {
         $keyDigest = $this->keyDigestOf($actor);
 
-        $this->queue->find($keyDigest, $workId)
-            ->filter(static fn (FolderWorkData $work): bool => $work->actorId === $actor->actorId())
-            ->getOrThrow(ProjectRefused::unknownFolderWork());
+        $this->assertOwn($actor, $keyDigest, $workId);
 
         return $this->waitFor($keyDigest, $workId);
     }
 
     /**
-     * Marks the agent's command to be ended.
+     * Marks the agent's command to be ended; refused when it is not the agent's.
      */
     public function stop(Actor $actor, string $workId): void
     {
-        $this->queue->stop($this->keyDigestOf($actor), $workId);
+        $keyDigest = $this->keyDigestOf($actor);
+
+        $this->assertOwn($actor, $keyDigest, $workId);
+
+        $this->queue->stop($keyDigest, $workId);
+    }
+
+    /**
+     * What became of the command as an agent reads it, with what it printed.
+     *
+     * @param  FolderWorkData  $work
+     * @return array{id: string, status: string, exit_code?: int, output?: string}
+     */
+    public function reportOf(FolderWorkData $work): array
+    {
+        $exitCode = $work->exitCode->map(static fn (int $code): array => ['exit_code' => $code]);
+        $output = $this->outputOf($work)->map(static fn (string $text): array => ['output' => $text]);
+
+        return [
+            'id' => $work->id,
+            'status' => $work->status->value,
+            ...$exitCode->getOrElse([]),
+            ...$output->getOrElse([]),
+        ];
     }
 
     /**
@@ -78,6 +111,16 @@ final readonly class MachineFolder
     public function outputOf(FolderWorkData $work): Option
     {
         return $this->queue->outputOf($work->id)->map(mb_scrub(...));
+    }
+
+    /**
+     * Refuses a command that is not the agent's as one that is not there.
+     */
+    private function assertOwn(Actor $actor, string $keyDigest, string $workId): void
+    {
+        $this->queue->find($keyDigest, $workId)
+            ->filter(static fn (FolderWorkData $work): bool => $work->actorId === $actor->actorId())
+            ->getOrThrow(ProjectRefused::unknownFolderWork());
     }
 
     /**
