@@ -155,7 +155,7 @@ final readonly class ProfilePageReader
         $drivers = [];
 
         foreach ($this->providers->all() as $provider) {
-            $drivers[] = $provider->key() === $profile->driver->key()
+            $drivers[] = $provider->equals($profile->driver)
                 ? self::heldDriverOf($profile)
                 : self::offeredDriverOf($provider);
         }

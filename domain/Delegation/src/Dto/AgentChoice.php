@@ -33,7 +33,7 @@ final readonly class AgentChoice
     ): self {
         $model = $data->modelChoice()->getOrElse($profile->model);
         $driver = $data->modelChoice()->isDefined() ? self::driverOf($model, $providers) : $profile->driver;
-        $keepsDriver = $driver->key() === $profile->driver->key();
+        $keepsDriver = $driver->equals($profile->driver);
         $effort = $data->effortChoice()->getOrElse($keepsDriver ? $profile->effort : $driver->defaultEffort()->key());
 
         if (! in_array($effort, $driver->effortKeys(), true)) {
