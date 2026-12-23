@@ -23,7 +23,7 @@ final readonly class RunAutomationNowHandler extends CommandHandler
      */
     public function handle(RunAutomationNowCommand $command, Automation $automation): Generator
     {
-        $run = $automation->runNow($command->data->requestKey);
+        $run = $automation->runNow($command->data->requestKey, $command->version);
 
         yield new PerformAutomationRun($run->id)->onConnection('sync');
 
