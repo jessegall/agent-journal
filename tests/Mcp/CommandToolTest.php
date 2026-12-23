@@ -7,7 +7,6 @@ namespace Tests\Mcp;
 use App\Engine\Records\Exceptions\RecordNamedByNumber;
 use App\Mcp\CommandTool;
 use App\Mcp\JournalServer;
-use App\Mcp\ToolReceipt;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
@@ -21,7 +20,6 @@ use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(CommandTool::class)]
-#[Tests(ToolReceipt::class)]
 final class CommandToolTest extends EngineTestCase
 {
     public function test_a_tool_fills_its_command_from_its_arguments(): void

@@ -9,6 +9,7 @@ use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\Reflector;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Support\Arr;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Tool;
 
@@ -39,7 +40,7 @@ final readonly class ToolReceipt
      */
     public static function ofCall(Tool $tool, Request $request): self
     {
-        $properties = (array) ($tool->toArray()['inputSchema']['properties'] ?? []);
+        $properties = Arr::array($tool->toArray(), 'inputSchema.properties', []);
 
         return new self($request->all(), array_keys($properties));
     }
@@ -63,14 +64,14 @@ final readonly class ToolReceipt
     }
 
     /**
-     * The fields of what a tool answers with, without the empty ones.
+     * The fields of the output of a tool, without the empty ones.
      *
-     * @param  Arrayable<string, mixed>  $answer
+     * @param  Arrayable<string, mixed>  $output
      * @return array<string, mixed>
      */
-    public static function filledFieldsOf(Arrayable $answer): array
+    public static function filledFieldsOf(Arrayable $output): array
     {
-        return array_filter($answer->toArray(), static fn (mixed $value): bool => $value !== null && $value !== []);
+        return array_filter($output->toArray(), static fn (mixed $value): bool => $value !== null && $value !== []);
     }
 
     /**
@@ -99,9 +100,11 @@ final readonly class ToolReceipt
      */
     private static function isText(mixed $value): bool
     {
-        $held = $value instanceof Option ? $value->getOrElse('') : $value;
+        if ($value instanceof Option) {
+            return $value->filter(self::isText(...))->isDefined();
+        }
 
-        return is_string($held) || is_iterable($held);
+        return is_string($value) || is_iterable($value);
     }
 
     /**

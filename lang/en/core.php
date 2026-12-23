@@ -275,7 +275,7 @@ return [
     'engine.settings.declaration_registry.engine_settings.file_changes_kept' => 'File edits kept',
     'engine.settings.declaration_registry.engine_settings.file_changes_kept_description' => 'The newest file edits of all agents together. Older ones are deleted.',
     'engine.settings.declaration_registry.engine_settings.hook_calls_kept' => 'Steps kept',
-    'engine.settings.declaration_registry.engine_settings.hook_calls_kept_description' => 'The newest steps of all agents together. Older ones are deleted, but never one a working agent still needs.',
+    'engine.settings.declaration_registry.engine_settings.hook_calls_kept_description' => 'The newest steps of all agents together. Older ones are deleted, but never one of the last day or one a working agent still needs.',
     'engine.settings.declaration_registry.engine_settings.hot_reload' => 'Hot reload',
     'engine.settings.declaration_registry.engine_settings.hot_reload_description' => 'Restarts the journal after each change to its code. Leave it off while an agent works in this journal; Update now brings in new commits.',
     'engine.settings.declaration_registry.engine_settings.idle_command_stop' => 'Stop an idle command after',
@@ -1056,6 +1056,8 @@ return [
 
     // ----------[ Instructions ]----------
 
+    'instructions.container' => 'You work in a container. It holds the programs of the toolkits on its image, and Docker when the project allows it: try `docker info`. `/tmp` is emptied with each new container, so keep your own files in `:folder`.',
+    'instructions.placeholders.container' => 'What an agent in a container finds there, and the folder that stays',
     'instructions.placeholders.journal_tools' => 'The journal tools the agent may use',
     'instructions.preview.access' => 'Shown as :name sees it. Anything its profile does not allow is left out.',
     'instructions.preview.no_agent' => 'There is no agent yet. Create one to see what it reads.',

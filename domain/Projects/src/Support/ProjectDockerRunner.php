@@ -29,6 +29,7 @@ use Domain\Projects\Resources\FolderDockerResource;
 use Illuminate\Container\Attributes\Config;
 use Illuminate\Filesystem\Filesystem;
 use Override;
+use Psr\Log\LoggerInterface;
 
 /**
  * Finds the folder an eligible writer reaches its project's Docker through, records who holds it, and lets it go.
@@ -63,6 +64,7 @@ final readonly class ProjectDockerRunner implements ContainerExtension
         private OngoingWorkReader $work,
         private DiskSpaceReader $disks,
         private Filesystem $files,
+        private LoggerInterface $log,
         #[Config('projects.docker_root')]
         private string $root,
     ) {}
@@ -84,7 +86,27 @@ final readonly class ProjectDockerRunner implements ContainerExtension
                 ->withEnvironmentEntry('TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE', '/var/run/docker.sock');
         }
 
+        $this->logKeptAway($start->actorId);
+
         return $container;
+    }
+
+    /**
+     * Notes that an agent starts without Docker in a project that allows it, with the status of its copy; with a ready
+     * copy its profile keeps it away.
+     */
+    private function logKeptAway(string $actorId): void
+    {
+        foreach (ProjectCheckout::query()->activeOf($actorId)->option() as $checkout) {
+            if (! $checkout->project->is_docker_allowed) {
+                return;
+            }
+
+            $this->log->info('An agent started without Docker.', [
+                'actor' => $actorId,
+                'checkoutStatus' => $checkout->status->value,
+            ]);
+        }
     }
 
     /**

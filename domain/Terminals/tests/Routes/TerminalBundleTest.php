@@ -50,6 +50,28 @@ final class TerminalBundleTest extends EngineTestCase
         }
     }
 
+    public function test_an_installed_client_makes_the_same_digest_of_its_files_as_the_journal(): void
+    {
+        $bundle = $this->app->make(TerminalBundle::class);
+        $client = Facades\File::name((string) tempnam(sys_get_temp_dir(), 'client'));
+        $folder = sys_get_temp_dir()."/files-{$client}";
+
+        foreach (array_filter(explode("\n", $bundle->releaseList())) as $line) {
+            [$name, $source] = explode("\t", $line);
+
+            Facades\File::ensureDirectoryExists(dirname("{$folder}/{$name}"));
+            Facades\File::copy(base_path($source), "{$folder}/{$name}");
+        }
+
+        Facades\File::put("{$folder}/repository", "https://example.test\n");
+
+        $result = Facades\Process::run(['sh', '-c', '. "$0/lib/digest.sh"; print_client_digest "$0"', $folder]);
+
+        $this->assertSame($bundle->digest(), trim($result->output()));
+
+        Facades\File::deleteDirectory($folder);
+    }
+
     public function test_the_preview_tool_sends_the_folders_file_list_with_its_key_out_of_sight_and_prints_the_changes(): void
     {
         $root = sys_get_temp_dir().'/tools-'.Facades\File::name((string) tempnam(sys_get_temp_dir(), 'tools'));

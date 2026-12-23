@@ -223,6 +223,10 @@ return [
     'terminal_texts.switch.off' => 'Switching is off: no key is taken from the driver. Open the settings with journal settings.',
     'terminal_texts.switch.set' => ':key now opens the settings over a running driver.',
 
+    // ----------[ Terminal Update ]----------
+
+    'terminal_update.notice' => 'Terminal runs older files · Close it and run in the project folder:',
+
     // ----------[ Project Agents ]----------
 
     'project_agents.place' => 'In a terminal',

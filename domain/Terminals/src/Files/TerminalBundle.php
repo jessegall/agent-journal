@@ -51,6 +51,21 @@ final readonly class TerminalBundle
     }
 
     /**
+     * The digest of what every file of the bundle holds, in the order of their names, as a terminal makes it of the files
+     * it runs.
+     */
+    public function digest(): string
+    {
+        $digest = hash_init('sha256');
+
+        foreach ($this->sources() as $path) {
+            hash_update_file($digest, $path);
+        }
+
+        return hash_final($digest);
+    }
+
+    /**
      * Every file of the bundle: its path in the bundle and its path on disk.
      *
      * @return array<string, string>
@@ -71,7 +86,7 @@ final readonly class TerminalBundle
             $sources = [...$sources, ...$this->pathsOf($provider)];
         }
 
-        ksort($sources);
+        ksort($sources, SORT_STRING);
 
         return $sources;
     }
