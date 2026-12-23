@@ -104,7 +104,7 @@ final class FolderReachTest extends EngineTestCase
         $back = $this->app->make(ShellLineReader::class)->read("cd {$folder}", ShellDialect::Bash);
 
         $this->assertSame($folder, $reach->folder);
-        $this->assertSame([], $reach->outsideOf($back));
+        $this->assertSame([], $reach->outsideOf($back, self::readsNothing(...)));
     }
 
     public function test_a_way_up_is_read_from_where_the_shell_stands(): void
@@ -112,10 +112,39 @@ final class FolderReachTest extends EngineTestCase
         $reach = FolderReach::from(self::FOLDER.'/domain/Plugins');
         $read = fn (string $command): array => $reach->outsideOf(
             $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash),
+            self::readsNothing(...),
         );
 
         $this->assertSame([], $read('cd ../..'));
         $this->assertSame(['../../..'], $read('cd ../../..'));
+    }
+
+    /**
+     * @param  string  $command
+     * @param  list<string>  $outside
+     */
+    #[TestWith(['cat /Users/ada/plans/day.md', []])]
+    #[TestWith(['cat /Users/ada/plans/day.md /Users/ada/notes.md', ['/Users/ada/notes.md']])]
+    #[TestWith(['cd ~/plans && cat week.md', []])]
+    #[TestWith(['cd ~/plans && cat closed.md', ['closed.md']])]
+    #[TestWith(['cd ~/plans && grep foo --file=closed.md', ['--file=closed.md']])]
+    #[TestWith(['cd ~/plans && cat ../notes.md', ['../notes.md']])]
+    public function test_what_the_subagent_may_read_outside_is_left_out(string $command, array $outside): void
+    {
+        $isReadable = static fn (string $path): bool => FolderReach::contains('/Users/ada/plans', $path)
+            && ! str_ends_with($path, 'closed.md');
+
+        $line = $this->app->make(ShellLineReader::class)->read($command, ShellDialect::Bash);
+
+        $this->assertSame($outside, FolderReach::from(self::FOLDER)->outsideOf($line, $isReadable));
+    }
+
+    /**
+     * A subagent that may read nothing outside its folder.
+     */
+    private static function readsNothing(): bool
+    {
+        return false;
     }
 
     /**
@@ -128,6 +157,6 @@ final class FolderReachTest extends EngineTestCase
 
         $caches = $this->app->make(AccountProviderRegistry::class)->homeCacheFolders();
 
-        return new FolderReach(self::FOLDER, self::FOLDER, $caches)->outsideOf($line);
+        return new FolderReach(self::FOLDER, self::FOLDER, $caches)->outsideOf($line, self::readsNothing(...));
     }
 }

@@ -14,8 +14,10 @@ use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
+use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Commands\WeighMemories\WeighMemoriesCommand;
 use Domain\Memory\Data\CreateMemoryData;
+use Domain\Memory\Data\UpdateMemoryData;
 use Domain\Memory\Data\WeighMemoriesData;
 use Domain\Memory\Resources\MemoryResource;
 use Domain\Memory\States\MemoryWorkState;
@@ -57,6 +59,23 @@ final class MemoryWorkStateTest extends EngineTestCase
         $this->useTools($agent, 40);
 
         $this->remember($agent, 'Keep the diff small.', 5);
+
+        $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
+    }
+
+    public function test_changing_a_memory_starts_the_count_again(): void
+    {
+        $agent = $this->agent();
+        $memory = $this->remember($agent, 'Keep the diff small.', 5);
+
+        $this->useTools($agent, 40);
+
+        $this->asActor(
+            $agent,
+            fn () => $this->dispatch(
+                new UpdateMemoryCommand($memory->id, UpdateMemoryData::new(text: 'Keep every diff small.')),
+            ),
+        );
 
         $this->assertNotSame(HookDecision::Deny, $this->hook($agent, 'Stop')->decision);
     }

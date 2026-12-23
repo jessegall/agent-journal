@@ -13,6 +13,7 @@ use Domain\Automation\Data\CheckTriggerData;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\CheckStatus;
+use Domain\Automation\Enums\Limit;
 use Domain\Automation\Jobs\PerformCheck;
 use Domain\Automation\Jobs\StartDueChecks;
 use Domain\Automation\Resources\AutomationResource;
@@ -48,7 +49,7 @@ final class StartDueChecksTest extends EngineTestCase
 
         $this->finish($check, CheckResultData::exited(1, str_repeat('x', 4100)."\nfailed"));
         $this->assertDatabaseCount('notifications', 1);
-        $this->assertDatabaseHas('notifications', ['text' => str_repeat('x', 3993)."\nfailed"]);
+        $this->assertDatabaseHas('notifications', ['text' => str_repeat('x', 3993)."\nfailed\nExit code 1"]);
 
         $this->travel(5)->minutes();
         $this->tick();
@@ -66,7 +67,7 @@ final class StartDueChecksTest extends EngineTestCase
         $this->finish($check, CheckResultData::exited(1, 'failed again'));
 
         $this->assertDatabaseCount('notifications', 2);
-        $this->assertDatabaseHas('notifications', ['text' => 'failed again']);
+        $this->assertDatabaseHas('notifications', ['text' => "failed again\nExit code 1"]);
     }
 
     public function test_manual_check_waits_for_an_unreachable_machine_and_does_not_count_as_failed(): void
@@ -129,6 +130,38 @@ final class StartDueChecksTest extends EngineTestCase
         $this->assertTrue($keep->check_at->isEmpty());
     }
 
+    public function test_a_check_that_fails_without_a_word_still_says_how_it_ended(): void
+    {
+        Queue::fake([PerformCheck::class]);
+        $this->actor();
+        $check = $this->automationOn($this->trigger(5), '{output}');
+        $this->travel(5)->minutes();
+        $this->tick();
+
+        $this->finish($check, CheckResultData::exited(255, ''));
+
+        $this->assertDatabaseHas('notifications', ['text' => 'Exit code 255']);
+        $this->assertSame(255, $this->stored($check->id)->check_state->get()->result->exitCode->get());
+    }
+
+    public function test_a_check_run_by_hand_waits_for_no_hour_and_leaves_the_limit_as_it_is(): void
+    {
+        Queue::fake([PerformCheck::class]);
+        $this->actor();
+        $check = $this->automationOn($this->trigger(5), '{output}', Limit::Hourly);
+        $this->travel(5)->minutes();
+        $this->tick();
+        $this->finish($check, CheckResultData::exited(1, 'on time'));
+
+        $limitedSince = (string) $this->stored($check->id)->last_run_at->get();
+
+        $this->dispatch(new RunCheckCommand($check->id, $this->stored($check->id)->version));
+        $this->finish($check, CheckResultData::exited(1, 'by hand'), byHand: true);
+
+        $this->assertDatabaseHas('notifications', ['text' => "by hand\nExit code 1"]);
+        $this->assertSame($limitedSince, (string) $this->stored($check->id)->last_run_at->get());
+    }
+
     /** The trigger of a shell check in a project owned by the acting user. */
     private function trigger(int $interval): CheckTriggerData
     {
@@ -139,11 +172,11 @@ final class StartDueChecksTest extends EngineTestCase
     }
 
     /** Delivers the outcome of the reserved attempt without executing an external command. */
-    private function finish(AutomationResource $check, CheckResultData $result): void
+    private function finish(AutomationResource $check, CheckResultData $result, bool $byHand = false): void
     {
         $stored = $this->stored($check->id);
         $attempt = $stored->check_attempt->get();
-        $this->dispatch(new FinishCheckCommand($check->id, $attempt, $stored->edited_version, $result));
+        $this->dispatch(new FinishCheckCommand($check->id, $attempt, $stored->edited_version, $result, $byHand));
     }
 
     /** Starts the checks that are due on the controlled clock. */

@@ -53,7 +53,7 @@ final readonly class CheckDisplay
             $at,
             $label,
             $state->map(static fn (CheckStateData $one): string => $one->result->output)->getOrElse(''),
-            $state->map(static fn (CheckStateData $one): string => $one->result->reason)->getOrElse(''),
+            $state->map(static fn (CheckStateData $one): string => $one->result->ending())->getOrElse(''),
             $run,
             $automation->trigger->check()->flatMap(
                 fn (CheckTriggerData $check): Option => $this->runners->nameOf($check->targetReference()),

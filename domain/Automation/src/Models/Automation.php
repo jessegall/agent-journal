@@ -303,8 +303,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $changed = $this->trigger->toArray() !== $data->trigger->toArray()
             || $this->limit !== $data->limit
             || ! $this->action->isSameAs($action)
-            || $this->isNewlySetFromElsewhere($editor, $access)
-            || ($this->title !== $data->title && $access->isOutsideHome($action, $this->actor_id));
+            || $this->isNewlySetFromElsewhere($editor, $access);
 
         $keepsTime = $this->waitsForTimeOf($data->trigger);
         $before = $this->trigger->check();
@@ -443,7 +442,9 @@ final class Automation extends RootModel implements ApiRecordProvider
             return None::create();
         }
 
-        $this->last_run_at = now('UTC');
+        if (! $occurrence->manualCheck || $this->limit->is(Limit::Once)) {
+            $this->last_run_at = now('UTC');
+        }
 
         if ($occurrence->cause->is(RunCause::Time)) {
             $this->advanceAfter($occurrence->scheduledAt, $nextStart);
@@ -541,7 +542,8 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Records the result and admits the action once on the transition into failure.
+     * Records the result and admits the action once on the transition into failure; a check run by hand admits it at
+     * every failure.
      *
      * @return Option<AutomationRun>
      */
@@ -573,7 +575,7 @@ final class Automation extends RootModel implements ApiRecordProvider
         $this->save();
         $this->raise(new AutomationUpdated($this->id, $this->place));
 
-        if (! $isCurrent || ! $failed || $hadFailed) {
+        if (! $isCurrent || ! $failed || ($hadFailed && ! $manual)) {
             return new None();
         }
 
@@ -583,7 +585,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             $this->version,
             RunCause::Check,
             subject: $this->trigger->check()->map(static fn (CheckTriggerData $check): string => $check->target),
-            checkOutput: new Some($result->output),
+            checkOutput: new Some($result->report()),
             manualCheck: $manual,
         );
 
@@ -1277,12 +1279,16 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
-     * Whether the limit was in effect when the event occurred.
+     * Whether the limit was in effect when the event occurred; a check run by hand waits for no hour or day.
      */
     private function wasLimitedAtEvent(OccurrenceData $occurrence): bool
     {
         if (! $occurrence->cause->isEvent()) {
             return false;
+        }
+
+        if ($occurrence->manualCheck) {
+            return $this->hasUsedOnce();
         }
 
         return $this->hasUsedOnce() || $this->startsAgainAt()

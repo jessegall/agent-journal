@@ -1,5 +1,5 @@
 import { http, router } from "@inertiajs/vue3";
-import type { HttpRequestConfig, ReloadOptions } from "@inertiajs/core";
+import type { HttpRequestConfig, ReloadOptions, VisitOptions } from "@inertiajs/core";
 import { reloadProps } from "@shared/partialReloads";
 
 /**
@@ -57,6 +57,21 @@ export function isBackgroundReload(visit: {
  */
 export function reloadAutomatically(options: ReloadOptions): void {
     reloadProps({ ...options, headers: { ...options.headers, [CAUSE_HEADER]: AUTOMATIC } });
+}
+
+/**
+ * Opens a page the viewer did not ask for, such as the panel of what an agent just made. It never takes the place of a
+ * page the viewer is on the way to.
+ */
+export function visitAutomatically(href: string, options: VisitOptions = {}): void {
+    router.visit(href, { ...options, headers: { ...options.headers, [CAUSE_HEADER]: AUTOMATIC } });
+}
+
+/**
+ * Whether the journal made the visit by itself.
+ */
+export function isAutomaticVisit({ headers }: VisitOptions): boolean {
+    return headers?.[CAUSE_HEADER] === AUTOMATIC;
 }
 
 /**

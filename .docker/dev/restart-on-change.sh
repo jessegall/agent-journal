@@ -15,7 +15,8 @@ main() {
     start_command "$@"
     child=$!
     relations=
-    if [ "${WATCH_RELATION_API:-0}" = 1 ]; then
+    # Nobody edits a model in the checkout the journal runs from, and an update that moves its files looks like an edit.
+    if [ "${WATCH_RELATION_API:-0}" = 1 ] && [ -z "${JOURNAL_SOURCE_FOLDER:-}" ]; then
         sh "$dev_scripts/watch-relation-api.sh" &
         relations=$!
     fi

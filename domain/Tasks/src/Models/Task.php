@@ -108,6 +108,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> lowestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> namedByAny(list<string> $names)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -749,8 +750,8 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * The value the task takes for a given one: a new status when the task can change to it, and an outcome only once the
-     * task has ended.
+     * The value the task takes for a given one: a new status when the task can change to it, which lets go of the outcome
+     * of the one before, and an outcome only while its status has one.
      */
     private function changedValueOf(mixed $value, string $property): mixed
     {
@@ -762,11 +763,11 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
                 $this->start = TaskStart::ByItself;
             }
 
-            $this->status = $value;
-
-            if (! $value->isEnded()) {
+            if ($value->isNot($this->status)) {
                 $this->outcome->clear();
             }
+
+            $this->status = $value;
         }
 
         if ($this->isOutcomeTooEarly($property)) {
@@ -777,11 +778,11 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     }
 
     /**
-     * Whether it is outcome too early.
+     * Whether the property is the outcome and the task has a status without one.
      */
     private function isOutcomeTooEarly(string $property): bool
     {
-        return $property === 'outcome' && ! $this->status->isEnded();
+        return $property === 'outcome' && ! $this->status->hasOutcome();
     }
 
     /**
@@ -1058,6 +1059,22 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function ended(Builder $query): void
     {
         $query->whereIn('status', TaskStatus::endedCases());
+    }
+
+    /**
+     * Keeps the tasks one of the names stands for, each the id of a task or its number.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $names
+     */
+    #[Scope]
+    protected function namedByAny(Builder $query, array $names): void
+    {
+        $numbers = array_filter($names, ctype_digit(...));
+
+        $query->where(static fn (Builder $tasks): Builder => $tasks
+            ->whereIn('id', array_diff($names, $numbers))
+            ->orWhereIn('number', $numbers));
     }
 
     /**

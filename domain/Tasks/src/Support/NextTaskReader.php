@@ -7,14 +7,15 @@ namespace Domain\Tasks\Support;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 
 /**
- * The one rule for which task an agent takes next: with none started, its first open one where it works that starts
- * by itself and nothing holds back.
+ * The one rule for which task an agent takes next: with none started, the first one its newest message names, and else its
+ * first open one that starts by itself, where it works and that nothing holds back.
  */
 final readonly class NextTaskReader
 {
@@ -23,17 +24,22 @@ final readonly class NextTaskReader
      */
     private const int TASKS_READ = 50;
 
-    public function __construct(private WorkingProjectReader $projects, private TaskStartHolds $holds) {}
+    public function __construct(
+        private WorkingProjectReader $projects,
+        private TaskStartHolds $holds,
+        private NamedTaskReader $named,
+    ) {}
 
     /**
-     * The task the agent can start next; none while it has one started, or when nothing is left for it where it works.
+     * The task the journal may hand the agent next; none while it has one started, when nothing is left for it where it
+     * works, or while the first open task its newest message names is not its own.
      *
      * @param  string  $actorId
      * @return Option<Task>
      */
     public function startableBy(string $actorId): Option
     {
-        return $this->firstFreeFor($actorId, $this->nextTasksOf($actorId));
+        return $this->handedOutFrom($this->nextTasksOf($actorId), $actorId);
     }
 
     /**
@@ -44,7 +50,24 @@ final readonly class NextTaskReader
      */
     public function lockStartableBy(string $actorId): Option
     {
-        return $this->firstFreeFor($actorId, $this->nextTasksOf($actorId)->lockForUpdate());
+        return $this->handedOutFrom($this->nextTasksOf($actorId)->lockForUpdate(), $actorId);
+    }
+
+    /**
+     * The task of its own the agent can go on with, also while its newest message names one of another agent.
+     *
+     * @param  string  $actorId
+     * @return Option<Task>
+     */
+    public function openTaskOf(string $actorId): Option
+    {
+        $tasks = $this->openTasksIn($this->nextTasksOf($actorId), $actorId);
+
+        if ($tasks === []) {
+            return new None();
+        }
+
+        return $this->firstFreeOf($tasks, $this->named->openTasksNamedTo($actorId));
     }
 
     /**
@@ -65,20 +88,76 @@ final readonly class NextTaskReader
     }
 
     /**
-     * The first of the tasks that nothing holds back; none while the agent has one started.
+     * The task of the query to hand the agent.
      *
+     * @param  ModelQuery<Task>  $query
      * @param  string  $actorId
-     * @param  ModelQuery<Task>  $tasks
      * @return Option<Task>
      */
-    private function firstFreeFor(string $actorId, ModelQuery $tasks): Option
+    private function handedOutFrom(ModelQuery $query, string $actorId): Option
     {
-        if (Task::query()->heldBy($actorId)->withStatuses(TaskStatus::Started)->exists()) {
+        $tasks = $this->openTasksIn($query, $actorId);
+
+        if ($tasks === []) {
             return new None();
         }
 
-        $free = $tasks->get()->first($this->holds->isFree(...));
+        $named = $this->named->openTasksNamedTo($actorId);
 
-        return Option::fromValue($free);
+        $isHeldElsewhere = Option::fromValue(array_first($named))
+            ->filter(static fn (Task $task): bool => $task->holder_actor_id->select($actorId)->isEmpty())
+            ->isDefined();
+
+        if ($isHeldElsewhere) {
+            return new None();
+        }
+
+        return $this->firstFreeOf($tasks, $named);
+    }
+
+    /**
+     * The tasks of the query; none while the agent has one started.
+     *
+     * @param  ModelQuery<Task>  $query
+     * @param  string  $actorId
+     * @return list<Task>
+     */
+    private function openTasksIn(ModelQuery $query, string $actorId): array
+    {
+        if (Task::query()->heldBy($actorId)->withStatuses(TaskStatus::Started)->exists()) {
+            return [];
+        }
+
+        return $query->get()->values()->all();
+    }
+
+    /**
+     * The first of the tasks that nothing holds back, those a message names before the others.
+     *
+     * @param  list<Task>  $tasks
+     * @param  list<Task>  $named
+     * @return Option<Task>
+     */
+    private function firstFreeOf(array $tasks, array $named): Option
+    {
+        $taskIds = array_map(self::idOf(...), $tasks);
+        $tasksById = array_combine($taskIds, $tasks);
+        $namedIds = array_intersect(array_map(self::idOf(...), $named), $taskIds);
+
+        foreach (array_unique([...$namedIds, ...$taskIds]) as $id) {
+            if ($this->holds->isFree($tasksById[$id])) {
+                return new Some($tasksById[$id]);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * The id of the task.
+     */
+    private static function idOf(Task $task): string
+    {
+        return $task->id;
     }
 }

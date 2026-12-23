@@ -216,6 +216,44 @@ final class ReplyToMessageStateTest extends EngineTestCase
         $this->assertSame(0, $this->owedCountOf($this->agent));
     }
 
+    public function test_a_covered_message_the_agent_opened_itself_is_not_named(): void
+    {
+        $this->startTurn();
+
+        $openedId = $this->write();
+        $newestId = $this->write();
+
+        $this->read($openedId);
+        $this->listen(HookType::ToolFinished, ToolType::Journal, ['tool_input' => ['message' => $openedId]]);
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->answer($newestId);
+
+        $told = $this->listen(HookType::ToolFinished, ToolType::Journal)->context->getOrElse('');
+
+        $this->assertStringNotContainsString($openedId, $told);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
+    public function test_a_covered_message_that_came_with_the_prompt_is_not_named(): void
+    {
+        $givenId = $this->write();
+
+        $this->startTurn();
+        $this->listen(HookType::PromptSubmitted, ToolType::Other);
+        $this->read($givenId);
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+
+        $newestId = $this->write();
+
+        $this->listen(HookType::ToolFinished, ToolType::Shell);
+        $this->answer($newestId);
+
+        $told = $this->listen(HookType::ToolFinished, ToolType::Journal)->context->getOrElse('');
+
+        $this->assertStringNotContainsString($givenId, $told);
+        $this->assertSame(0, $this->owedCountOf($this->agent));
+    }
+
     public function test_a_message_that_was_answered_itself_is_not_named_again(): void
     {
         $this->startTurn();
@@ -553,7 +591,7 @@ final class ReplyToMessageStateTest extends EngineTestCase
      *
      * @param  HookType  $moment
      * @param  ToolType  $toolType
-     * @param  array<string, string>  $payload
+     * @param  array<string, mixed>  $payload
      * @return HookResponse
      */
     private function listen(HookType $moment, ToolType $toolType, array $payload = []): HookResponse

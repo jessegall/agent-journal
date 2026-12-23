@@ -539,6 +539,50 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertStringContainsString('outside your own folder', $reply('cat /Users/ada/notes.txt'));
     }
 
+    public function test_a_subagent_reads_its_own_saved_output_and_what_a_message_to_it_names(): void
+    {
+        $parent = $this->startedParent();
+        $receipt = $this->dispatchedBy($parent);
+        $start = $this->startsOf($parent)[0];
+        $agent = Agent::query()->findOrFail($receipt->agentId);
+
+        $this->withToken($start->token)->postJson("/hooks/{$start->driver}", [
+            'hook_event_name' => 'SessionStart',
+            'session_id' => 'a-session',
+            'source' => 'startup',
+        ])->assertOk();
+
+        $this->readOverviewAs($this->domain(ActorResolver::class)->actorOf($agent->actor_id));
+
+        $runId = DriverRun::query()->where('actor_id', $agent->actor_id)->sole()->id;
+        $output = "/Users/ada/project/.journal/localhost/chats/{$runId}";
+
+        $this->asActor($parent->agent_actor_id, fn (): mixed => $this->domain(InboxesApi::class)->send(
+            $receipt->inboxId,
+            'Look at /Users/ada/plans too.',
+        ));
+
+        $isRefused = fn (string $command): bool => str_contains(
+            (string) $this->withToken($start->token)->postJson("/hooks/{$start->driver}", [
+                'hook_event_name' => 'PreToolUse',
+                'session_id' => 'a-session',
+                'cwd' => '/Users/ada/.local/share/journal/worktrees/ada-builder/project',
+                'tool_name' => 'Bash',
+                'tool_use_id' => Str::random(8),
+                'tool_input' => ['command' => $command],
+            ])->assertOk()->getContent(),
+            'outside your own folder',
+        );
+
+        $this->assertFalse($isRefused("cat {$output}/sessions/one.txt"));
+        $this->assertFalse($isRefused('cat /Users/ada/plans/day.md'));
+        $this->assertTrue($isRefused("cat {$output}/journal-mcp.json"));
+        $this->assertTrue($isRefused('cat '.str_replace($runId, (string) Str::ulid(), $output).'/sessions/one.txt'));
+        $this->assertTrue($isRefused('cat /Users/ada/plans/.env'));
+        $this->assertTrue($isRefused('echo done > /Users/ada/plans/day.md'));
+        $this->assertTrue($isRefused('rm /Users/ada/plans/day.md'));
+    }
+
     public function test_a_terminal_that_cannot_start_a_subagent_says_so_to_the_parent(): void
     {
         $parent = $this->startedParent();

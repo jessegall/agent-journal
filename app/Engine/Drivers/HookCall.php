@@ -277,6 +277,17 @@ final readonly class HookCall
     }
 
     /**
+     * Whether the call is of a tool of the journal that was given the value, such as the id of the message it opens.
+     */
+    public function isJournalToolWith(string $value): bool
+    {
+        return Option::fromArraysValue($this->payload, 'tool_input')
+            ->filter(fn (): bool => $this->toolType->is(ToolType::Journal))
+            ->filter(static fn (mixed $input): bool => is_array($input) && in_array($value, $input, true))
+            ->isDefined();
+    }
+
+    /**
      * Whether the call reports this moment; false for an event the journal does not know.
      */
     public function isOf(HookType $hookType): bool

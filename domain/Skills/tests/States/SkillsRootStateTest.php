@@ -13,6 +13,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -99,6 +100,38 @@ final class SkillsRootStateTest extends EngineTestCase
         $this->assertTrue($readInSecond->isEmpty());
     }
 
+    public function test_a_skill_that_was_read_is_asked_for_again_after_a_compaction_and_not_after_a_restart(): void
+    {
+        $this->actor();
+
+        $agent = $this->agent();
+
+        $skill = $this->dispatch(
+            new CreateSkillCommand(
+                CreateSkillData::new(
+                    name: 'Messages',
+                    description: 'Read before answering messages.',
+                    body: '# Messages',
+                    isRequired: true,
+                ),
+            ),
+        );
+
+        $this->beginSession($agent);
+        $this->asActor($agent, fn () => $this->dispatch(new ReadSkillCommand($skill->id)));
+
+        $this->beginSession($agent, HookType::SessionResumed, 'resume');
+
+        $afterRestart = $this->usesUntilHeld($agent);
+
+        $this->beginSession($agent, HookType::SessionStarted, 'compact');
+
+        $afterCompaction = $this->usesUntilHeld($agent);
+
+        $this->assertTrue($afterRestart->isEmpty());
+        $this->assertTrue($afterCompaction->isDefined());
+    }
+
     public function test_a_stack_saved_before_the_split_holds_the_tools_for_an_unread_skill_as_before(): void
     {
         $agent = $this->agent();
@@ -119,11 +152,14 @@ final class SkillsRootStateTest extends EngineTestCase
     /**
      * Starts a new session of the agent and gives the journal's answer.
      */
-    private function beginSession(Actor $agent): HookResponse
-    {
+    private function beginSession(
+        Actor $agent,
+        HookType $hookType = HookType::SessionStarted,
+        string $source = 'startup',
+    ): HookResponse {
         $call = new HookCall(
-            'SessionStart',
-            ['source' => 'startup'],
+            $hookType->value,
+            ['source' => $source],
             ToolType::Other,
             shellCall: None::create(),
             toolSummary: None::create(),

@@ -1,5 +1,5 @@
 import type { ActiveVisit, CancelToken, VisitOptions } from "@inertiajs/core";
-import { isBackgroundReload, reloadAutomatically } from "@shared/automaticRequests";
+import { isAutomaticVisit, isBackgroundReload, reloadAutomatically } from "@shared/automaticRequests";
 import { opensPage } from "@shared/childPage";
 import {
     addressOfCall,
@@ -31,7 +31,8 @@ interface WaitingRead {
  * Keeps the reads of a page to that page. Opening another page cancels every read of the page left, and holds the ones the
  * journal starts by itself until the other page shows. The same read never runs twice at once: a read the user asks for
  * takes the place of the one under way, and one the journal starts by itself waits for it. Only reads are cancelled; what
- * is being saved always goes on. A read that is not sent ends for whoever asked for it, as a clock may wait for that end.
+ * is being saved always goes on. The page the viewer is on the way to always comes: only another page they open takes its
+ * place, never one the journal opens by itself, nor something saved meanwhile. A read that is not sent ends for whoever asked for it, as a clock may wait for that end.
  */
 export class PageReadsMiddleware implements RouterMiddleware {
     private readonly reads = new Map<string, PageRead>();
@@ -74,6 +75,7 @@ export class PageReadsMiddleware implements RouterMiddleware {
     private open(call: RouterCall, next: NextVisit): void {
         const { href, options } = call;
 
+        if (this.opening && isAutomaticVisit(options)) return endUnsent(call);
         if (options.async) return next(call);
         if (addressOfCall(call) === shownAddress()) return this.refresh(call, next);
 
@@ -115,6 +117,8 @@ export class PageReadsMiddleware implements RouterMiddleware {
             href,
             options: {
                 ...options,
+                // Inertia ends the page that is on its way for any later visit that is not beside it.
+                async: options.async || this.opening !== undefined,
                 onFinish: (visit) => {
                     const names = [...(this.overtaking.get(refresh) ?? [])];
 

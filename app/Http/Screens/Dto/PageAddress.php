@@ -56,11 +56,22 @@ final class PageAddress extends JournalDto
      */
     public function agreesWith(self $other, array $routeValues): bool
     {
+        return $this->query === $other->query && $this->hasSameValues($other, $routeValues);
+    }
+
+    /**
+     * Whether both addresses have the same value for each of the route values named.
+     *
+     * @param  self  $other
+     * @param  list<string>  $routeValues
+     * @return bool
+     */
+    public function hasSameValues(self $other, array $routeValues): bool
+    {
         $names = array_flip($routeValues);
         $values = array_intersect_key($this->routeValues, $names);
 
-        return $this->query === $other->query
-            && count($values) === count($names)
+        return count($values) === count($names)
             && $values === array_intersect_key($other->routeValues, $names);
     }
 }
