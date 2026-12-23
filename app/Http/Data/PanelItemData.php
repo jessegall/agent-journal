@@ -10,6 +10,11 @@ use App\Engine\Options\Some;
 use App\Enums\Icon;
 use App\Http\Enums\IconStatus;
 use App\Http\Menus\Data\MenuReferenceData;
+use App\Http\Requests\PanelListRequest;
+use App\Http\Support\AgeWords;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -40,6 +45,8 @@ class PanelItemData extends ListPageItemData
      * @param  Option<PanelItemMarkData>  $mark  the product mark it leads with instead of its icon
      * @param  Option<string>  $aside  quiet words behind the title, such as the role of an agent
      * @param  Option<string>  $noteLine  a quiet line with the note that always shows, such as what an agent runs on
+     * @param  Option<string>  $version  what the panel sends back to say it holds this item; none outside such a list
+     * @param  Option<CarbonImmutable>  $wordsHoldUntil  when its words about an age change; none without such words
      */
     public function __construct(
         string $key,
@@ -57,6 +64,9 @@ class PanelItemData extends ListPageItemData
         public readonly Option $mark = new None(),
         public readonly Option $aside = new None(),
         public readonly Option $noteLine = new None(),
+        public readonly Option $version = new None(),
+        #[Hidden]
+        public readonly Option $wordsHoldUntil = new None(),
     ) {
         parent::__construct(
             key: $key,
@@ -135,6 +145,32 @@ class PanelItemData extends ListPageItemData
     public function opensAt(string $href): static
     {
         return clone ($this, ['href' => new Some($href)]);
+    }
+
+    /**
+     * The item, whose words say how long ago the moment was.
+     */
+    public function sayingAgeOf(CarbonInterface $moment): static
+    {
+        return clone ($this, ['wordsHoldUntil' => new Some(AgeWords::agoHoldsUntil($moment))]);
+    }
+
+    /**
+     * The item, whose words count the minutes since the moment.
+     */
+    public function countingMinutesSince(CarbonInterface $moment): static
+    {
+        return clone ($this, ['wordsHoldUntil' => new Some(AgeWords::minutesHoldUntil($moment))]);
+    }
+
+    /**
+     * The item with the version by which the panel says it holds it, made of the digest of what it shows.
+     */
+    public function ofVersion(string $digest): static
+    {
+        $version = PanelListRequest::versionOf($digest, $this->wordsHoldUntil);
+
+        return clone ($this, ['version' => new Some($version)]);
     }
 
     /**

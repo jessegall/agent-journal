@@ -6,7 +6,7 @@ namespace Domain\Automation\Jobs;
 
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
-use App\Engine\Bus\Contracts\Job;
+use App\Engine\Bus\Contracts\RecoverableJob;
 use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Bus\EventSourceRegistry;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
@@ -14,11 +14,12 @@ use Domain\Automation\Data\OccurrenceData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\SpokenWords;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
  * Runs every automation that waits for the words of an event, in the record it happened in.
  */
-final readonly class StartSaidAutomations implements Job, ShouldQueue
+final readonly class StartSaidAutomations implements RecoverableJob, ShouldQueue
 {
     /**
      * How many words of a long text one query looks for.
@@ -63,7 +64,11 @@ final readonly class StartSaidAutomations implements Job, ShouldQueue
             if ($automation->hears($route, $body)) {
                 $occurrence = OccurrenceData::ofEvent($route, $automation->version);
 
-                rescue(static fn () => $commands->dispatch(new RunAutomationCommand($automation->id, $occurrence)));
+                try {
+                    $commands->dispatch(new RunAutomationCommand($automation->id, $occurrence));
+                } catch (ModelNotFoundException) {
+                    // The rule was deleted after it was selected.
+                }
             }
         }
     }

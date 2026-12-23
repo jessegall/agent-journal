@@ -31,7 +31,7 @@ function draw(items: string[], task: CurrentTaskData | null) {
     const listed = items.map((key) => ({ key }) as PanelItemData);
 
     return mount(ChatTasksPanel, {
-        props: { panel, items: { items: listed, olderCounts: {}, pager: null }, currentTask: task },
+        props: { panel, items: { items: listed, keys: items, olderCounts: {} }, currentTask: task },
         global: {
             stubs: {
                 PanelList: {

@@ -208,7 +208,7 @@ final readonly class ChatAutomationsResolver implements PageResolver
         $isOn = $automation->status->is(AutomationStatus::On);
 
         $isOver = $automation->trigger->time()
-            ->filter(static fn (TimeTriggerData $time): bool => $time->moment()->isPast())
+            ->filter(static fn (TimeTriggerData $time): bool => ! $time->isRepeating() && $time->moment()->isPast())
             ->isDefined();
 
         $doneLabel = $action

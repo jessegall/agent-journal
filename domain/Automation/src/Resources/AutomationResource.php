@@ -35,6 +35,7 @@ final class AutomationResource extends JournalResource implements AutomationCont
      * @param  int  $version
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
+     * @param  Option<string>  $slotAt
      */
     public function __construct(
         public readonly string $id,
@@ -49,5 +50,6 @@ final class AutomationResource extends JournalResource implements AutomationCont
         public readonly int $version,
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
+        public readonly Option $slotAt,
     ) {}
 }

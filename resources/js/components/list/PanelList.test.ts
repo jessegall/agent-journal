@@ -44,6 +44,7 @@ function itemIn(group: ListItemGroupData | null, key: string): PanelItemData {
         mark: null,
         aside: null,
         noteLine: null,
+        version: null,
     };
 }
 

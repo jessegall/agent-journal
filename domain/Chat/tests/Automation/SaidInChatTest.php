@@ -6,6 +6,7 @@ namespace Domain\Chat\Tests\Automation;
 
 use App\Engine\Actors\JournalActor;
 use App\Engine\Bus\Data\CauseData;
+use App\Engine\Bus\LeftMessageSender;
 use App\Engine\Options\None;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Jobs\StartSaidAutomations;
@@ -19,14 +20,21 @@ use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Support\MessageCauseReader;
 use Domain\Core\Inboxes\Support\MessageCreatedSource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
 use Domain\Scripts\Data\CreateScriptData;
+use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\CoversClass;
+use RuntimeException;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(MessageCreatedSource::class)]
@@ -83,6 +91,116 @@ final class SaidInChatTest extends EngineTestCase
         }
 
         $this->assertSame("message:{$original->id}", AutomationRun::query()->sole()->occurrence);
+    }
+
+    public function test_a_failed_queue_handoff_recovers_the_run_without_sending_the_event_again(): void
+    {
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+        $this->sayingOn(SaidTriggerData::word('blocked'), 'What is missing?', $chat->id);
+
+        $received = 0;
+        Event::listen(MessageCreated::class, static function () use (&$received): void {
+            $received++;
+        });
+
+        $unavailable = true;
+        Queue::before(static function (JobProcessing $event) use (&$unavailable): void {
+            if ($unavailable && $event->job->resolveName() === StartSaidAutomations::class) {
+                $unavailable = false;
+
+                throw new RuntimeException('Queue handoff failed');
+            }
+        });
+
+        $this->domain(InboxesApi::class)->send($chat->id, 'Blocked!');
+
+        $this->assertSame(['Blocked!'], $this->bodiesIn($chat->id));
+        $this->assertSame(1, $received);
+        $this->assertDatabaseCount('bus_outbox', 1);
+
+        $this->travel(2)->minutes();
+        $sendLeft = $this->app->make(LeftMessageSender::class);
+        $this->app->call($sendLeft(...));
+        $this->app->call($sendLeft(...));
+
+        $this->assertSame(['Blocked!', 'What is missing?'], $this->bodiesIn($chat->id));
+        $this->assertSame(2, $received);
+        $this->assertSame(['succeeded' => 1], $this->endings());
+        $this->assertDatabaseCount('bus_outbox', 0);
+    }
+
+    public function test_sending_checks_the_same_number_of_queries_with_ten_or_ten_thousand_rules(): void
+    {
+        $chat = $this->inboxWith($this->actor(), $this->newActor());
+        $rule = $this->sayingOn(SaidTriggerData::word('blocked build'), 'What is missing?', $chat->id);
+        $table = DB::table('automations');
+        $template = (array) $table->where('id', $rule->id)->sole();
+
+        $this->domain(InboxesApi::class)->send($chat->id, 'Ready');
+
+        self::storeUnrelatedRules($template, 1, 9);
+        $few = $this->queriesForBlockedMessage($chat->id);
+
+        self::storeUnrelatedRules($template, 10, 9999);
+        DB::statement('ANALYZE automations');
+        $many = $this->queriesForBlockedMessage($chat->id);
+
+        $this->assertDatabaseCount('automations', 10000);
+        $this->assertSame(array_column($few, 'query'), array_column($many, 'query'));
+        $this->assertDatabaseCount('automation_runs', 0);
+
+        $candidates = array_values(array_filter($many, static fn (array $query): bool => str_contains(
+            $query['query'],
+            '"said_word" in',
+        )));
+        $this->assertCount(1, $candidates);
+
+        $lookup = $candidates[0];
+        $plan = DB::selectOne('EXPLAIN (FORMAT JSON) '.$lookup['query'], $lookup['bindings']);
+
+        $this->assertStringContainsString('automations_waiting_for_words', $plan->{'QUERY PLAN'});
+    }
+
+    /**
+     * Adds irrelevant words in batches so the query planner has a representative table.
+     *
+     * @param  array<string, mixed>  $template
+     */
+    private static function storeUnrelatedRules(array $template, int $first, int $last): void
+    {
+        foreach (array_chunk(range($first, $last), 250) as $numbers) {
+            $rows = [];
+
+            foreach ($numbers as $number) {
+                $rows[] = array_replace($template, [
+                    'id' => (string) Str::ulid(),
+                    'number' => $template['number'] + $number,
+                    'said_word' => "other{$number}",
+                ]);
+            }
+
+            DB::table('automations')->insert($rows);
+        }
+    }
+
+    /**
+     * The queries for a message that selects one candidate but does not match its whole phrase.
+     *
+     * @return list<array{query: string, bindings: list<mixed>, time: float}>
+     */
+    private function queriesForBlockedMessage(string $chatId): array
+    {
+        $inboxes = $this->domain(InboxesApi::class);
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $inboxes->send($chatId, 'Blocked!');
+
+            return DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+        }
     }
 
     public function test_an_automation_that_says_its_own_word_goes_off_once_and_has_one_line_about_it(): void

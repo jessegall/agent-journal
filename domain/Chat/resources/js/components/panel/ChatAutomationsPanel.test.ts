@@ -47,6 +47,7 @@ const PANEL = {
 const TIME: ChatAutomationTriggerData = {
     type: "time",
     localTime: null,
+    repeat: null,
     timezone: null,
     phrase: null,
     actorId: null,

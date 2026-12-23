@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
+use App\Http\Support\PanelListEntry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Memory\Data\MemoryPanelItemData;
@@ -21,6 +22,21 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class MemoryPanelItemSource implements PanelItemSource
 {
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function entriesOf(array $recordIds): array
+    {
+        $entries = [];
+
+        foreach (Memory::query()->heaviestFirst()->forPanelList()->findMany($recordIds) as $memory) {
+            $entries[] = PanelListEntry::ofRecord($memory, MemoryPanelItemData::groupOf($memory->status));
+        }
+
+        return $entries;
+    }
+
     /**
      * {@inheritDoc}
      */

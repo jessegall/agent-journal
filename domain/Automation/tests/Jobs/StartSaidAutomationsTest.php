@@ -128,7 +128,9 @@ final class StartSaidAutomationsTest extends EngineTestCase
      */
     private function say(string $text, string $callId = '1', Option $cause = new None()): void
     {
-        event(new DeskCalled($callId, $this->current()->actor()->actorId(), $text, $cause));
+        $event = new DeskCalled($callId, $this->current()->actor()->actorId(), $text, $cause);
+
+        $this->app->call([new StartSaidAutomations($event), 'handle']);
     }
 
     /**

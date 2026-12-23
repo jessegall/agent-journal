@@ -10,6 +10,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Automation\AutomationDomain;
+use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\TriggerType;
@@ -29,6 +30,7 @@ final class ChatAutomationTriggerData extends JournalData
      * @param  Option<string>  $phrase  the words that have to be said
      * @param  Option<string>  $actorId  the one who has to say them; none for anyone
      * @param  Option<string>  $line  the words as a row says them; none for a time, which the row shows itself
+     * @param  Option<RepeatData>  $repeat  the schedule of a time trigger
      */
     public function __construct(
         public readonly TriggerType $type,
@@ -37,6 +39,7 @@ final class ChatAutomationTriggerData extends JournalData
         public readonly Option $phrase = new None(),
         public readonly Option $actorId = new None(),
         public readonly Option $line = new None(),
+        public readonly Option $repeat = new None(),
     ) {}
 
     /**
@@ -44,7 +47,7 @@ final class ChatAutomationTriggerData extends JournalData
      */
     public static function ofTime(TimeTriggerData $time): self
     {
-        return new self($time->type, new Some($time->localTime), new Some($time->timezone));
+        return new self($time->type, new Some($time->localTime), new Some($time->timezone), repeat: new Some($time->repeat));
     }
 
     /**

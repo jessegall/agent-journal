@@ -11,6 +11,7 @@ use Carbon\CarbonInterface;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
+use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Models\Automation;
@@ -44,11 +45,14 @@ trait MakesAutomations
     }
 
     /**
-     * A new automation at the desk of the actor that writes the note, at the time given in Amsterdam.
+     * A new automation at the desk of the actor that writes the note, at the time given in Amsterdam and as it repeats.
      */
-    private function automationAt(string $localTime, string $text = 'What is missing?'): AutomationResource
-    {
-        return $this->automationOn(self::timeIn($localTime), $text);
+    private function automationAt(
+        string $localTime,
+        string $text = 'What is missing?',
+        RepeatData $repeat = new RepeatData(),
+    ): AutomationResource {
+        return $this->automationOn(self::timeIn($localTime, $repeat), $text);
     }
 
     /**
@@ -103,11 +107,11 @@ trait MakesAutomations
     }
 
     /**
-     * The time on the clock of Amsterdam.
+     * The time on the clock of Amsterdam, and how it repeats.
      */
-    private static function timeIn(string $localTime): TimeTriggerData
+    private static function timeIn(string $localTime, RepeatData $repeat = new RepeatData()): TimeTriggerData
     {
-        return new TimeTriggerData($localTime, 'Europe/Amsterdam');
+        return new TimeTriggerData($localTime, 'Europe/Amsterdam', $repeat);
     }
 
     /**

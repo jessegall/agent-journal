@@ -42,7 +42,7 @@ final class SubagentsCard extends ChatCard
     public SubagentReloadSignals $subagentSignals;
 
     /**
-     * One page of the subagents, the newest first.
+     * The subagents in the groups of their status, the newest first.
      */
     #[Computed]
     public LiveProp|PanelListData $items {

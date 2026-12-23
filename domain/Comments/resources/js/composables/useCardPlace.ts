@@ -1,12 +1,8 @@
 import { ref, type Ref } from "vue";
 import { prefersReducedMotion } from "@shared/reducedMotion";
+import { boxOfWords, WORDS_GAP } from "@shared/wordsBox";
 
-/** Where words stand, measured from the top left corner of the text they stand in. */
-type WordsBox = { top: number; bottom: number; left: number; right: number };
-
-const GAP = 6;
 const CARD_WIDTH = 360;
-const OFFER_WIDTH = 100;
 
 /** How far below the top of the reader words are put that were out of sight. */
 const READING_LINE = 120;
@@ -27,35 +23,6 @@ export function useCardPlace(frame: () => HTMLElement | null) {
     /** The height to keep free below the text, for a card that has room neither under the last words nor above them. */
     const roomBelow = ref(0);
 
-    function boxOf(rects: DOMRect[], within: DOMRect): WordsBox | null {
-        const first = rects.at(0);
-        const last = rects.at(-1);
-
-        if (first === undefined || last === undefined) return null;
-
-        const lastLine = rects.filter((rect) => rect.bottom > last.top + last.height / 2);
-
-        return {
-            top: first.top - within.top,
-            bottom: last.bottom - within.top,
-            left: Math.min(...lastLine.map((rect) => rect.left)) - within.left,
-            right: last.right - within.left,
-        };
-    }
-
-    /** Puts the button that offers a comment under the end of the chosen words. */
-    function placeOffer(rects: DOMRect[]): void {
-        const element = frame();
-        const within = element?.getBoundingClientRect();
-        const box = within === undefined ? null : boxOf(rects, within);
-
-        if (box === null || within === undefined) return;
-
-        const left = Math.max(0, Math.min(box.right - OFFER_WIDTH / 2, within.width - OFFER_WIDTH));
-
-        place.value = { left: `${left}px`, top: `${box.bottom + GAP}px` };
-    }
-
     /**
      * Puts the card at the words, as they will stand once they are in sight, or in the middle of what is read for a
      * comment without words in the text.
@@ -67,7 +34,7 @@ export function useCardPlace(frame: () => HTMLElement | null) {
         if (!element || !reader) return;
 
         const within = element.getBoundingClientRect();
-        const box = boxOf(rects, within);
+        const box = boxOfWords(rects, within);
         const seenTop = reader.getBoundingClientRect().top - within.top + distanceTo(reader, rects, 0);
 
         roomBelow.value = 0;
@@ -78,13 +45,13 @@ export function useCardPlace(frame: () => HTMLElement | null) {
             return;
         }
 
-        const below = box.bottom + GAP;
+        const below = box.bottom + WORDS_GAP;
         const hasRoomBelow = below + height <= seenTop + reader.clientHeight;
-        const hasRoomAbove = box.top - GAP - height >= seenTop + TOP_ROOM;
+        const hasRoomAbove = box.top - WORDS_GAP - height >= seenTop + TOP_ROOM;
         const left = `${Math.max(0, Math.min(box.left, within.width - CARD_WIDTH))}px`;
 
         if (!hasRoomBelow && hasRoomAbove) {
-            place.value = { left, bottom: `${within.height - box.top + GAP}px` };
+            place.value = { left, bottom: `${within.height - box.top + WORDS_GAP}px` };
 
             return;
         }
@@ -123,5 +90,5 @@ export function useCardPlace(frame: () => HTMLElement | null) {
         return element?.closest<HTMLElement>("[data-reader-scroll]") ?? null;
     }
 
-    return { place, roomBelow, placeOffer, placeCard, showWords };
+    return { place, roomBelow, placeCard, showWords };
 }

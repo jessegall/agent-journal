@@ -36,6 +36,7 @@ function markedItem(iconStatus: IconStatus, isDashed = false): PanelItemData {
         mark: { driver: DRIVER, isDashed },
         aside: "Interface builder",
         noteLine: "Sonnet · High",
+        version: null,
     };
 }
 

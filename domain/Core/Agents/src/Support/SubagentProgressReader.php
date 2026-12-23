@@ -62,13 +62,27 @@ final readonly class SubagentProgressReader
 
     /**
      * How far each subagent is that starts, works or waits among those started in the subject and those they started
-     * themselves, by its id. The ones that are over for sure are left out first, as reading how far one is takes a few
-     * queries.
+     * themselves, by its id.
      *
      * @param  string  $subject
      * @return array<string, SubagentProgress>
      */
     public function atWorkUnder(string $subject): array
+    {
+        return array_filter(
+            $this->possiblyAtWorkUnder($subject),
+            static fn (SubagentProgress $progress): bool => ! $progress->status->isOver(),
+        );
+    }
+
+    /**
+     * How far each subagent is that is not over for sure among those started in the subject and those they started
+     * themselves, by its id. The others are left out first, as reading how far one is takes a few queries.
+     *
+     * @param  string  $subject
+     * @return array<string, SubagentProgress>
+     */
+    public function possiblyAtWorkUnder(string $subject): array
     {
         $shown = Agent::query()->underSubject($subject)->undismissed();
         $actorIds = $shown->clone()->pluck('actor_id')->all();
@@ -79,9 +93,7 @@ final readonly class SubagentProgressReader
 
         $agents = $shown->possiblyAtWork($this->waitingActorIds($actorIds))->get();
 
-        return collect($this->progressOf($agents))
-            ->reject(static fn (SubagentProgress $progress): bool => $progress->status->isOver())
-            ->all();
+        return $this->progressOf($agents);
     }
 
     /**

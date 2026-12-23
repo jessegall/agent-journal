@@ -22,6 +22,7 @@ readonly nextAt: string | null,
 readonly version: number,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly slotAt: string | null,
 };
 export type AutomationRunResource = {
 readonly id: string,
@@ -35,8 +36,11 @@ readonly reason: string | null,
 readonly finishedAt: string | null,
 readonly createdAt: string,
 readonly updatedAt: string,
+readonly times: number,
+readonly scheduledUntil: string | null,
 };
 export type AutomationStatus = 'on' | 'off' | 'needs_you' | 'done';
+export type CatchUp = 'only-last' | 'every-one';
 export type ChosenActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
@@ -57,6 +61,13 @@ readonly action: ActionData,
 export type FailureData = {
 readonly reason: string,
 };
+export type NextTimeData = {
+readonly at: string,
+readonly isMoved: boolean,
+};
+export type NextTimesData = {
+readonly times: NextTimeData[],
+};
 export type OccurrenceData = {
 readonly key: string,
 readonly scheduledAt: string,
@@ -66,11 +77,24 @@ readonly cause: CauseData | null,
 export type OutcomeData = {
 readonly receipt: string,
 };
-export type RunStatus = 'waiting' | 'succeeded' | 'failed' | 'cancelled' | 'stopped';
+export type RepeatData = {
+readonly type: RepeatType,
+readonly hours: number,
+readonly days: number[],
+readonly missedTimes: CatchUp,
+readonly until: string | null,
+};
+export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
+export type RunStatus = 'waiting' | 'succeeded' | 'failed' | 'cancelled' | 'stopped' | 'skipped';
 export type SaidTriggerData = {
 readonly phrase: string,
 readonly actorId: string | null,
 readonly type: TriggerType,
+};
+export type SkippedTimesData = {
+readonly times: number,
+readonly scheduledAt: string,
+readonly scheduledUntil: string,
 };
 export type SwitchAutomationData = {
 readonly isOn: boolean,
@@ -79,6 +103,7 @@ readonly version: number,
 export type TimeTriggerData = {
 readonly localTime: string,
 readonly timezone: string,
+readonly repeat: RepeatData,
 readonly type: TriggerType,
 };
 export type TriggerData = {

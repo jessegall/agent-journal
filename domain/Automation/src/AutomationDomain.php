@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Automation;
 
-use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Domains\Attributes\Registers;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
+use App\Engine\Settings\SettingDeclaration;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
@@ -18,9 +18,10 @@ use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Http\AutomationCommandGuard;
 use Domain\Automation\Jobs\StartDueAutomations;
-use Domain\Automation\Listeners\LookForSaidWords;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Support\CatchUpPacer;
+use Domain\Automation\Support\LookForSaidWords;
 use Override;
 
 /**
@@ -41,7 +42,7 @@ use Override;
         PerformAutomationRunCommand::class,
         FailAutomationRunCommand::class,
     ],
-    extensions: [AutomationCommandGuard::class, StartDueAutomations::class],
+    extensions: [AutomationCommandGuard::class, LookForSaidWords::class, StartDueAutomations::class],
 )]
 final readonly class AutomationDomain implements Domain
 {
@@ -66,7 +67,7 @@ final readonly class AutomationDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [BusMessage::class => [LookForSaidWords::class]];
+        return [];
     }
 
     #[Override]
@@ -78,13 +79,28 @@ final readonly class AutomationDomain implements Domain
     #[Override]
     public function routes(): array
     {
-        return [];
+        return [dirname(__DIR__).'/routes/web.php'];
     }
 
     #[Override]
     public function settings(): array
     {
-        return [];
+        return [
+            SettingDeclaration::number(
+                CatchUpPacer::MINUTES_BETWEEN,
+                __('automation.settings.minutes_between.label'),
+                __('automation.settings.minutes_between.description'),
+                1,
+                __('automation.settings.minutes_between.unit'),
+            ),
+            SettingDeclaration::number(
+                CatchUpPacer::MOST,
+                __('automation.settings.most_missed.label'),
+                __('automation.settings.most_missed.description'),
+                50,
+                __('automation.settings.most_missed.unit'),
+            ),
+        ];
     }
 
     #[Override]

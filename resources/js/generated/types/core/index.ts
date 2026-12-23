@@ -1653,6 +1653,7 @@ readonly number: number | null,
 readonly mark: PanelItemMarkData | null,
 readonly aside: string | null,
 readonly noteLine: string | null,
+readonly version: string | null,
 readonly key: string,
 readonly label: string,
 readonly line: string | null,
@@ -1679,8 +1680,8 @@ readonly menu: MenuReferenceData,
 };
 export type PanelListData = {
 readonly items: PanelItemData[],
+readonly keys: string[],
 readonly olderCounts: Record<string, number>,
-readonly pager: ListPagePagerData | null,
 };
 export type PasswordSetupPage = {
 passwordLabel: string,

@@ -120,6 +120,7 @@ return [
     'frontend.conversation.answer.picture' => 'Picture',
     'frontend.conversation.answer.to' => 'To :name',
     'frontend.conversation.answer.to_you' => 'To you',
+    'frontend.conversation.quote_offer.quote' => 'Quote',
     'frontend.list.agent_message.and_more' => ':name and :count more',
     'frontend.list.agent_message.count' => ':count messages',
     'frontend.list.agent_message.to' => 'to',

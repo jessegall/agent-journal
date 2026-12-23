@@ -11,6 +11,7 @@ use App\Http\Data\PanelItemData;
 use App\Http\Menus\RecordMenu;
 use Domain\Questions\Enums\QuestionStatus;
 use Domain\Questions\Models\Question;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 /**
@@ -49,13 +50,15 @@ final class QuestionPanelItemData extends PanelItemData
 
         $context = Str::limit(Str::squish($question->context), self::CONTEXT_LIMIT);
 
-        return $item->withLine("{$question->created_at?->ago()} · {$context}");
+        $askedAt = $question->created_at ?? Carbon::now();
+
+        return $item->withLine("{$askedAt->ago()} · {$context}")->sayingAgeOf($askedAt);
     }
 
     /**
      * The group a question of the status stands in.
      */
-    private static function groupOf(QuestionStatus $status): ListItemGroupData
+    public static function groupOf(QuestionStatus $status): ListItemGroupData
     {
         $group = $status->isEnded() ? QuestionStatus::Answered : $status;
 

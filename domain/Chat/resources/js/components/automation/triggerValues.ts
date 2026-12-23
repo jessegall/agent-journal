@@ -1,4 +1,4 @@
-import type { TriggerType } from "@generated/types/automation";
+import type { RepeatData, TriggerType } from "@generated/types/automation";
 import type { ChatAutomationTriggerData } from "@generated/types/chat";
 import { viewerZone } from "../../timeZones";
 
@@ -28,6 +28,6 @@ export function isWholeTrigger({ type, localTime, phrase }: TriggerValues): bool
 }
 
 /** The trigger as it is saved, with the values of its own type only. */
-export function sentTrigger({ type, localTime, timezone, phrase, actorId }: TriggerValues): Record<string, string | null> {
-    return type === "time" ? { type, localTime, timezone } : { type, phrase, actorId };
+export function sentTrigger({ type, localTime, timezone, phrase, actorId }: TriggerValues, repeat: RepeatData) {
+    return type === "time" ? { type, localTime, timezone, repeat } : { type, phrase, actorId };
 }

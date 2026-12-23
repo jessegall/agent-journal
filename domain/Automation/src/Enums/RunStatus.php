@@ -8,6 +8,7 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
  * How far one run of an automation is. A run that waits has not done its work yet; every other status is its end.
+ * Skipped stands for the times it did not run for.
  */
 enum RunStatus: string
 {
@@ -18,6 +19,7 @@ enum RunStatus: string
     case Failed = 'failed';
     case Cancelled = 'cancelled';
     case Stopped = 'stopped';
+    case Skipped = 'skipped';
 
     /**
      * The words a user reads.
@@ -30,6 +32,7 @@ enum RunStatus: string
             self::Failed => __('automation.run_status.failed'),
             self::Cancelled => __('automation.run_status.cancelled'),
             self::Stopped => __('automation.run_status.stopped'),
+            self::Skipped => __('automation.run_status.skipped'),
         };
     }
 }
