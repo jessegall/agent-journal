@@ -57,7 +57,15 @@ final class RunPluginCheck implements Job, ShouldQueue
             $this->tellEnd($run->refresh(), $events);
         }
 
-        if ($run->refresh()->state->isEnded()) {
+        $this->forgetFilesOnceEnded($run->refresh(), $received);
+    }
+
+    /**
+     * Removes the files a computer sent for the run once it ended.
+     */
+    private function forgetFilesOnceEnded(PluginCheckRun $run, ReceivedFiles $received): void
+    {
+        if ($run->state->isEnded()) {
             $received->forget($run->id);
         }
     }

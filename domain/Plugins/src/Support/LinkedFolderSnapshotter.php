@@ -50,8 +50,10 @@ final readonly class LinkedFolderSnapshotter
             MountSource::of(CheckoutSnapshotter::VOLUME)->mountAt('/snapshots', false),
         ], self::SECONDS_LIMIT);
 
-        return $result->hasExitedWith(0)
-            ? CheckoutSnapshot::fromPrinted($folder, $result->output)
-            : CheckoutSnapshot::unavailable($folder);
+        if (! $result->hasExitedWith(0)) {
+            return CheckoutSnapshot::unavailable($folder);
+        }
+
+        return CheckoutSnapshot::fromPrinted($folder, $result->output);
     }
 }

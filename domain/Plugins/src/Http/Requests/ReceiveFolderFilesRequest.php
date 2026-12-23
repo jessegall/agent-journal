@@ -25,8 +25,11 @@ final class ReceiveFolderFilesRequest extends RecordRequest
     #[Override]
     public function record(): PluginCheckRun
     {
-        return once(fn (): PluginCheckRun => Plugin::query()->findOrFail((string) $this->route('plugin'))
-            ->getCheckRun($this->recordId()));
+        return once(function (): PluginCheckRun {
+            $plugin = Plugin::query()->findOrFail((string) $this->route('plugin'));
+
+            return $plugin->getCheckRun($this->recordId());
+        });
     }
 
     /**

@@ -60,6 +60,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> onUnderGrant(string $pluginId, string $projectId, int $revision)
  * @method static \App\Engine\Domains\ModelQuery<static> onWithoutRelease(string $releaseId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  *
@@ -318,6 +319,23 @@ final class ProjectPlugin extends ChildModel
     protected function forProject(Builder $query, string $projectId): void
     {
         $query->where('project_id', $projectId);
+    }
+
+    /**
+     * Keeps the choice of the plugin for the project while it is on under that revision of its grant.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $pluginId
+     * @param  string  $projectId
+     * @param  int  $revision
+     */
+    #[Scope]
+    protected function onUnderGrant(Builder $query, string $pluginId, string $projectId, int $revision): void
+    {
+        $query->where('plugin_id', $pluginId)
+            ->where('project_id', $projectId)
+            ->where('grant_revision', $revision)
+            ->where('state', ProjectPluginState::On);
     }
 
     /**

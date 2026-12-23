@@ -23,10 +23,10 @@ final readonly class CheckSnapshotter
      */
     public function snapshotFor(PluginCheckRun $run): CheckoutSnapshot
     {
-        $ofCheckout = fn (string $id): CheckoutSnapshot => $this->checkouts->snapshotOf($run->project_id, $id);
+        if ($run->checkout_id->isEmpty()) {
+            return $this->linkedFolders->snapshotFor($run->id);
+        }
 
-        return $run->checkout_id
-            ->map($ofCheckout)
-            ->getOrCall(fn (): CheckoutSnapshot => $this->linkedFolders->snapshotFor($run->id));
+        return $this->checkouts->snapshotOf($run->project_id, $run->checkout_id->get());
     }
 }

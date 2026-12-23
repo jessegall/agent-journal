@@ -31,16 +31,14 @@ final class RecoverPluginCheckRuns implements ShouldQueue
      */
     public function handle(): void
     {
-        $lost = PluginCheckRun::queryUnder(Plugin::query())
+        $runs = PluginCheckRun::queryUnder(Plugin::query())->limit(self::RUNS_LIMIT);
+
+        $lost = $runs->clone()
             ->where('state', CheckRunState::Running)
             ->where('claimed_until', '<', CarbonImmutable::now())
-            ->limit(self::RUNS_LIMIT)
             ->get();
 
-        $waiting = PluginCheckRun::queryUnder(Plugin::query())->waitingForFolder()
-            ->oldest('updated_at')
-            ->limit(self::RUNS_LIMIT)
-            ->get();
+        $waiting = $runs->clone()->waitingForFolder()->oldest('updated_at')->get();
 
         foreach ([...$lost, ...$waiting] as $run) {
             dispatch(new RunPluginCheck($run->plugin_id, $run->id));

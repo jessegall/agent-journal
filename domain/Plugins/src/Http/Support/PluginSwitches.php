@@ -127,7 +127,7 @@ final readonly class PluginSwitches
             static fn (ProjectCheckoutContract $checkout): bool => $checkout->isProjectFolder(),
         );
 
-        $ownFolders = array_map(PluginCheckoutData::fromProjectCheckout(...), $folders);
+        $ownFolders = array_values(PluginCheckoutData::collect($folders));
 
         return Option::fromValue([...$chosen, ...$ownFolders, ...$places][0] ?? null);
     }
@@ -141,7 +141,7 @@ final readonly class PluginSwitches
      */
     public static function placesIn(ProjectContract $project): array
     {
-        $checkouts = array_map(PluginCheckoutData::fromProjectCheckout(...), $project->openCheckouts());
+        $checkouts = array_values(PluginCheckoutData::collect($project->openCheckouts()));
         $linked = $project->linkedFolder()->map(PluginCheckoutData::fromLinkedFolder(...));
 
         return [...$checkouts, ...$linked];

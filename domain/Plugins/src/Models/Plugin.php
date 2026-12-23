@@ -133,7 +133,7 @@ final class Plugin extends RootModel
             throw PluginRefused::notApproved($release->version);
         }
 
-        $choice = $this->projectPlugins()->where('project_id', $place->projectId)->lockForUpdate()->first()
+        $choice = $this->projectPlugins()->forProject($place->projectId)->lockForUpdate()->first()
             ?? ProjectPlugin::chosenFor($this, $place->projectId);
 
         $choice->switchOn($release, $place, $seenRevision);

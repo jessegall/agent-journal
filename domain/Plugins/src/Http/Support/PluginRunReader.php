@@ -168,13 +168,11 @@ final readonly class PluginRunReader
             return __('plugins.checkout.linked_folder');
         }
 
-        $isChecked = static fn (ProjectCheckoutContract $checkout): bool => $run->checkout_id
-            ->select($checkout->id)
-            ->isDefined();
-
         $open = $this->projects->findMany(ProjectFilters::all()->only($run->project_id)->withOpenCheckouts())
             ->flatMap(static fn (ProjectContract $project): array => $project->openCheckouts())
-            ->first($isChecked);
+            ->first(static fn (ProjectCheckoutContract $checkout): bool => $run->checkout_id
+                ->select($checkout->id)
+                ->isDefined());
 
         return Option::fromValue($open)
             ->map(static fn (ProjectCheckoutContract $checkout): string => __('plugins.checkouts.own_named', [

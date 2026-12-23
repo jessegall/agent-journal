@@ -66,13 +66,21 @@ final readonly class FolderFilesRequester
             return ! $run->failQueued(SnapshotResult::Unavailable->value);
         }
 
+        $this->askUnlessUnderWay($run, $folder->get());
+
+        return true;
+    }
+
+    /**
+     * Asks a computer for the files, unless an ask is under way, and says on the run what it waits for.
+     */
+    private function askUnlessUnderWay(PluginCheckRun $run, string $folder): void
+    {
         $processId = strtolower((string) Str::ulid());
 
         if ($this->asks->open($run->id, $processId)) {
-            $run->waitFor($this->hasAsked($run, $folder->get(), $processId) ? CheckWait::Files : CheckWait::Computer);
+            $run->waitFor($this->hasAsked($run, $folder, $processId) ? CheckWait::Files : CheckWait::Computer);
         }
-
-        return true;
     }
 
     /**

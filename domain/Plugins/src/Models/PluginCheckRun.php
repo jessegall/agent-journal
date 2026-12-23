@@ -14,7 +14,6 @@ use Domain\Plugins\Enums\CheckoutScope;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Enums\CheckTrigger;
 use Domain\Plugins\Enums\CheckWait;
-use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Events\PluginCheckEnded;
 use Domain\Plugins\Events\PluginCheckQueued;
@@ -65,6 +64,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfEachProject()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> queued()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingForFolder()
  *
  * @mixin \Eloquent
@@ -220,9 +220,7 @@ final class PluginCheckRun extends ChildModel
      */
     public function waitFor(CheckWait $wait): void
     {
-        self::queryUnder(Plugin::query())->whereKey($this->id)
-            ->where('state', CheckRunState::Queued)
-            ->update(['reason' => $wait]);
+        self::queryUnder(Plugin::query())->whereKey($this->id)->queued()->update(['reason' => $wait]);
     }
 
     /**
@@ -231,7 +229,7 @@ final class PluginCheckRun extends ChildModel
     public function failQueued(string $reason): bool
     {
         return self::queryUnder(Plugin::query())->whereKey($this->id)
-            ->where('state', CheckRunState::Queued)
+            ->queued()
             ->update([
                 'state' => CheckRunState::Failed,
                 'reason' => $reason,
@@ -306,6 +304,17 @@ final class PluginCheckRun extends ChildModel
     }
 
     /**
+     * Keeps the runs no worker took yet.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function queued(Builder $query): void
+    {
+        $query->where('state', CheckRunState::Queued);
+    }
+
+    /**
      * Keeps the queued runs that wait for the files of a linked folder.
      *
      * @param  Builder<self>  $query
@@ -332,10 +341,7 @@ final class PluginCheckRun extends ChildModel
     public function isStillGranted(): bool
     {
         return ProjectPlugin::queryUnder(Plugin::query())
-            ->where('plugin_id', $this->plugin_id)
-            ->where('project_id', $this->project_id)
-            ->where('grant_revision', $this->grant_revision)
-            ->where('state', ProjectPluginState::On)
+            ->onUnderGrant($this->plugin_id, $this->project_id, $this->grant_revision)
             ->exists();
     }
 
