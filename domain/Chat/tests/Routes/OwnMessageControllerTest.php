@@ -43,7 +43,7 @@ final class OwnMessageControllerTest extends EngineTestCase
         $sent = $inboxes->send($chat->id, 'Helo');
         $waiting = MessageFilters::inInbox($chat->id)->waitingFor($agent);
 
-        $this->asActor($agent, static fn () => $inboxes->findMessageById($sent->id));
+        $this->asActor($agent, static fn () => $inboxes->read([$chat->id], [$sent->id => $sent->version]));
         $this->assertCount(0, $inboxes->messageHeaders($waiting));
 
         $this->patch("/chats/{$chat->id}/messages/{$sent->id}", ['body' => 'Hello'])->assertRedirect();

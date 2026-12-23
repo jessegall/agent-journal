@@ -899,7 +899,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     #[Scope]
     protected function onlyHeaderColumns(Builder $query): void
     {
-        $query->select(['id', 'inbox_id', 'actor_id', 'number', 'created_at']);
+        $query->select(['id', 'inbox_id', 'actor_id', 'number', 'created_at', 'version']);
     }
 
     /**

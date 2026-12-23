@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries;
 
-use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Entries\Dto\MessageBox;
@@ -25,7 +24,7 @@ final readonly class MessageBoxReader
      */
     private const int COUNT_LIMIT = 99;
 
-    public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * The boxes among the marks by the id of their mark; one whose messages are all deleted is left out.
@@ -80,10 +79,8 @@ final readonly class MessageBoxReader
         }
 
         $first = $box->firstMessagePosition()->toText();
-        // Read as nobody, as seeing the box is not reading the message.
-        $held = $this->current->withoutActor(
-            fn (): Collection => $this->inboxes->findMessages($filters->last(2)->withQuoteAndFiles())->values(),
-        );
+        $preview = $filters->last(2)->withQuoteAndFiles();
+        $held = $this->inboxes->findMessages($preview)->values();
         $newest = Option::fromValue($held->last())
             ->filter(
                 static fn (MessageContract $message): bool => ChatEntryPage::positionOf($message)->toText() >= $first,

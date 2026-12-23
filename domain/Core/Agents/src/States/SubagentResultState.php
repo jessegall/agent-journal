@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -59,7 +58,6 @@ final class SubagentResultState extends ActorState
     public function __construct(
         private readonly DriverRunStore $runs,
         private readonly InboxesApi $inboxes,
-        private readonly CurrentActor $current,
     ) {}
 
     /**
@@ -181,7 +179,7 @@ final class SubagentResultState extends ActorState
         $messageIds = array_map(strval(...), array_keys($page));
         $filters = MessageFilters::acrossInboxes()->only($messageIds);
 
-        return $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($filters));
+        return $this->inboxes->findMessages($filters);
     }
 
     /**

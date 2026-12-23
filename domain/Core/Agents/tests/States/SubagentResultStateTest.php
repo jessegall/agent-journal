@@ -86,7 +86,9 @@ final class SubagentResultStateTest extends EngineTestCase
 
         $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
 
-        $this->asActor($parent, fn () => $this->domain(InboxesApi::class)->findMessageById($replyId));
+        $inboxes = $this->domain(InboxesApi::class);
+        $reply = $inboxes->findMessageById($replyId)->get();
+        $this->asActor($parent, fn () => $inboxes->read([$inboxId], [$replyId => $reply->version]));
         $this->openRun($parent, self::INBOX_ID);
 
         $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
