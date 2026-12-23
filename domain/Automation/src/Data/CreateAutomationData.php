@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Data;
+
+use App\Engine\Data\Attributes\Trimmed;
+use App\Engine\Data\CommandData;
+use App\Engine\Records\Attributes\RecordReferenceText;
+use Spatie\LaravelData\Attributes\Validation\Max;
+
+/**
+ * What a new automation is made with: its name, the record it stands in, when it runs and what it does.
+ */
+final class CreateAutomationData extends CommandData
+{
+    public function __construct(
+        #[Trimmed]
+        #[Max(120)]
+        public readonly string $title,
+        #[RecordReferenceText]
+        public readonly string $place,
+        public readonly TimeTriggerData $trigger,
+        public readonly ActionData $action,
+    ) {}
+
+    /**
+     * The values, checked by their rules.
+     */
+    public static function new(string $title, string $place, TimeTriggerData $trigger, ActionData $action): static
+    {
+        return self::validateAndCreate(get_defined_vars());
+    }
+}

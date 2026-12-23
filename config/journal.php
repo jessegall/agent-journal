@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Domain\Autofill\AutofillDomain;
+use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Comments\CommentsDomain;
 use Domain\Delegation\DelegationDomain;
@@ -86,6 +87,7 @@ return [
         IntegrationsDomain::class,
         CommentsDomain::class,
         RemindersDomain::class,
+        AutomationDomain::class,
         SkillsDomain::class,
         InstructionsDomain::class,
         ProfilesDomain::class,

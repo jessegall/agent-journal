@@ -39,6 +39,7 @@ final readonly class SubjectWordValidator extends CodeValidator
     private const array SUBJECT_WORDS = [
         'Agents' => ['agent'],
         'Autofill' => ['autofill'],
+        'Automation' => ['automation'],
         'Chat' => ['chat'],
         'Comments' => ['comment'],
         'Delegation' => ['delegation'],
