@@ -63,6 +63,7 @@ const { default: ChatComposer } = await import("../components/form/ChatComposer.
 const { default: ChatRefusedMessage } = await import("../components/form/ChatRefusedMessage.vue");
 const { default: ChatPendingMessage } = await import("../components/list/ChatPendingMessage.vue");
 const { default: ChatTurn } = await import("../components/conversation/ChatTurn.vue");
+const { default: QuoteOffer } = await import("../components/conversation/QuoteOffer.vue");
 const { default: ChatDivider } = await import("../components/conversation/ChatDivider.vue");
 const { default: RecordCard } = await import("../components/display/RecordCard.vue");
 const { default: CollapsibleRecordCard } = await import("../components/display/CollapsibleRecordCard.vue");
@@ -261,6 +262,21 @@ it("keeps two refused messages apart and sends each again by itself", async () =
 
     expect(transformed.at(-1)?.()).toMatchObject({ body: "Second" });
     expect(page.findAllComponents(ChatRefusedMessage).map((message) => message.props("text"))).toEqual(["First"]);
+});
+
+it("puts words chosen in a message in the composer as a quote, under what was typed, as an answer to that message", async () => {
+    const written = { author: { name: "Sam" }, text: "First line of the message" } as Partial<ChatEntryData>;
+    const page = shallowMount(ChatConversation, {
+        props: { ...chat, entries: list([entry("m1", "message", written), entry("m2", "message", written)]) },
+        global,
+    });
+    const composer = page.findComponent(ChatComposer);
+
+    await composer.vm.$emit("update:modelValue", "Look");
+    await page.findComponent(QuoteOffer).vm.$emit("quote", "m1", "First line\nSecond line");
+
+    expect(composer.props("modelValue")).toBe("Look\n\n> First line\n> Second line\n\n");
+    expect(composer.props("replyTo")).toMatchObject({ id: "m1", authorName: "Sam" });
 });
 
 it("shows the reply line of the viewer's own message always", () => {
