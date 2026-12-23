@@ -3,6 +3,7 @@ import { computed } from "vue";
 import EmptyState from "@components/feedback/EmptyState.vue";
 import LoadedList from "@components/list/LoadedList.vue";
 import PanelList from "@components/list/PanelList.vue";
+import { shownItemsOf } from "@shared/usePanelListPages";
 import type { ChatPanelData } from "@generated/types/chat";
 import type { ChatTasksPage } from "@generated/types/tasks";
 import CurrentTaskCard from "./CurrentTaskCard.vue";
@@ -26,10 +27,12 @@ defineOptions({
 
 // ----------[ Computed ]----------
 
-const isAlone = computed(() => Boolean(props.currentTask) && props.items.items.length === 0);
+const shownItems = computed(() => shownItemsOf(props.items));
+
+const isAlone = computed(() => Boolean(props.currentTask) && shownItems.value.length === 0);
 
 const endedNotice = computed(() => {
-    const hasAllEnded = props.items.items.every(({ group }) => group?.isFolded === true);
+    const hasAllEnded = shownItems.value.every(({ group }) => group?.isFolded === true);
 
     return hasAllEnded && !props.currentTask ? props.panel.endedNotice : null;
 });
@@ -40,7 +43,7 @@ const endedNotice = computed(() => {
         <CurrentTaskCard :task="currentTask" />
     </template>
     <template v-if="!isAlone">
-        <LoadedList v-slot="{ items: loaded }" :items="items.items" :empty="panel.emptyNotice">
+        <LoadedList v-slot="{ items: loaded }" :items="shownItems" :empty="panel.emptyNotice">
             <template v-if="endedNotice">
                 <EmptyState
                     density="panel"
