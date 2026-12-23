@@ -115,7 +115,7 @@ abstract readonly class AccountProvider implements Castable, InstanceComparator
      */
     public function projectGuidesFile(): string
     {
-        return $this->resourceFolder().'/project-guides.txt';
+        return $this->terminalFolder()."/lib/project-guides/{$this->key()}.txt";
     }
 
     /**

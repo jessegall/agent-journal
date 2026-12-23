@@ -27,8 +27,8 @@ printf 'codex guide\n' > .codex/config.toml
 
 JOURNAL_BUNDLE="$1/bundle"
 mkdir -p "$JOURNAL_BUNDLE/lib/project-guides"
-cp "$2/app/Drivers/Claude/resources/project-guides.txt" "$JOURNAL_BUNDLE/lib/project-guides/claude.txt"
-cp "$2/app/Drivers/Codex/resources/project-guides.txt" "$JOURNAL_BUNDLE/lib/project-guides/codex.txt"
+cp "$2/resources/terminal-drivers/claude/lib/project-guides/claude.txt" "$JOURNAL_BUNDLE/lib/project-guides/"
+cp "$2/resources/terminal-drivers/codex/lib/project-guides/codex.txt" "$JOURNAL_BUNDLE/lib/project-guides/"
 . "$2/domain/Projects/resources/checkout/lib/agent-guides.sh"
 . "$2/domain/Terminals/resources/terminal/lib/headless.sh"
 

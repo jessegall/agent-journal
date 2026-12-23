@@ -85,7 +85,6 @@ final readonly class TerminalBundle
     private function pathsOf(AccountProvider $provider): array
     {
         $paths = $this->pathsIn($provider->terminalFolder());
-        $paths["lib/project-guides/{$provider->key()}.txt"] = $provider->projectGuidesFile();
 
         foreach ($provider->sharedTerminalFiles() as $name => $file) {
             $paths[$name] = "{$provider->resourceFolder()}/{$file}";
