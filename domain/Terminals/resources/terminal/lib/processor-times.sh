@@ -35,8 +35,12 @@ SUM_TIMES='
         (split("-") | if length == 2 then . else ["0"] + . end) as [$days, $clock]
         | reduce ($clock | split(":")[] | tonumber) as $part (0; . * 60 + $part)
         | . + ($days | tonumber) * 86400;
+    # The id of a command, or of a line with one id for all of it, such as a loop, whose shell has that in its own line.
     def segment_of:
-        capture("^\\S+ (?:\\S*/)?journal-command-executor (?:--[a-z]+ )?(?<id>[0-9A-Za-z]{26})(?: |$)").id? // null;
+        (capture("^\\S+ (?:\\S*/)?journal-command-executor (?:--[a-z]+ )?(?<id>[0-9A-Za-z]{26})(?: |$)").id? // null)
+        // (select(test("^-?(?:\\S*/)?(?:ba|da|z)?sh (?:-[a-z]+ )*-[a-z]*c "))
+            | capture("export JOURNAL_SEGMENT=(?<id>[0-9A-Za-z]{26});").id? // null)
+        // null;
     def program_of: split(" ")[0] | sub("^.*/"; "");
     # A docker that only passes on what runs in a container the journal marked, whose time is read there.
     def passes_on: (program_of | startswith("docker")) and test("JOURNAL_SEGMENT|journal\\.segment=");

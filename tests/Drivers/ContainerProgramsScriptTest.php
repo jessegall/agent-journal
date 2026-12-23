@@ -266,6 +266,6 @@ final class ContainerProgramsScriptTest extends EngineTestCase
      */
     private function records(): array
     {
-        return File::glob("{$this->folder}/chat/commands/{$this->segmentId}.*");
+        return array_values(File::glob("{$this->folder}/chat/commands/{$this->segmentId}.*"));
     }
 }

@@ -48,6 +48,20 @@ final class ProcessorTimesScriptTest extends EngineTestCase
         ]));
     }
 
+    public function test_a_line_with_one_id_for_all_of_it_has_the_time_of_the_subshells_it_left_too(): void
+    {
+        $line = "zsh -c export JOURNAL_SEGMENT='' JOURNAL_SEGMENT=".self::OUTSIDE_SEGMENT.' ls';
+        $marked = '/bin/zsh -l -c . /marks.sh; export JOURNAL_SEGMENT='.self::SEGMENT.'; while true; do make; done';
+
+        $this->assertSame([self::SEGMENT => 12.75], $this->timesIn([
+            '100 1 0:01.00 claude',
+            "110 100 0:00.50 {$marked}",
+            "111 110 0:00.25 {$marked}",
+            '112 111 0:12.00 make',
+            "120 100 0:03.00 {$line}",
+        ]));
+    }
+
     public function test_what_a_command_used_in_a_container_counts_in_place_of_its_client(): void
     {
         $programs = [
