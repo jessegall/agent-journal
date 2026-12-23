@@ -9,7 +9,9 @@ import FieldNote from "@components/form/FieldNote.vue";
 import Input from "@components/form/Input.vue";
 import Select from "@components/form/Select.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
+import type { RepeatData } from "@generated/types/automation";
 import type { ChatAutomationData, ChatAutomationsData } from "@generated/types/chat";
+import RepeatFields from "@domain/automation/exports/RepeatFields.vue";
 import { translate } from "@shared/translate";
 import { viewerZone, zoneChoices } from "../../timeZones";
 
@@ -33,11 +35,14 @@ const FIRST_ZONE = props.automation?.timezone ?? viewerZone();
 const ZONES = zoneChoices(FIRST_ZONE);
 const VERSION = props.automation?.version;
 
+const ONCE: RepeatData = { type: "once", hours: 1, days: [], missedTimes: "only-last", until: null };
+
 // ----------[ State ]----------
 
 const form = useForm({
     localTime: props.automation?.localTime ?? "",
     timezone: FIRST_ZONE,
+    repeat: props.automation?.repeat ?? ONCE,
     actionKey: props.automation?.actionKey ?? props.automations.actions[0]?.value ?? "",
     text: props.automation?.text ?? "",
     title: props.automation?.title ?? "",
@@ -49,9 +54,16 @@ const errors = computed<Record<string, string | undefined>>(() => form.errors);
 const action = computed(() => props.automations.actions.find(({ value }) => value === form.actionKey));
 const timeError = computed(() => errors.value.trigger ?? errors.value["trigger.localTime"]);
 
+const isRepeatWhole = computed(
+    () =>
+        (form.repeat.type !== "chosen_days" || form.repeat.days.length > 0) &&
+        (form.repeat.type !== "hours" || form.repeat.hours > 0),
+);
+
 const isWhole = computed(
     () =>
         form.localTime !== "" &&
+        isRepeatWhole.value &&
         form.title.trim() !== "" &&
         action.value !== undefined &&
         (form.text.trim() !== "" || !action.value.needsText),
@@ -71,7 +83,7 @@ function save(): void {
     form.transform((values) => ({
         title: values.title,
         place: props.automations.place,
-        trigger: { localTime: values.localTime, timezone: values.timezone },
+        trigger: { localTime: values.localTime, timezone: values.timezone, repeat: values.repeat },
         action: { key: values.actionKey, input: { text: values.text } },
         version: VERSION,
     })).post(props.automation?.updateHref ?? props.automations.createHref, {
@@ -111,6 +123,12 @@ function save(): void {
                 :invalid="invalid"
             />
         </Field>
+        <RepeatFields
+            v-model="form.repeat"
+            :local-time="form.localTime"
+            :timezone="form.timezone"
+            :errors="form.errors"
+        />
         <Field v-slot="{ id }" :label="translate('chat.frontend.automations.do')" :error="errors['action.key']">
             <div :id="id" role="group" class="flex flex-wrap gap-1.5">
                 <ChipButton

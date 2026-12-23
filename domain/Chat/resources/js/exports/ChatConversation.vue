@@ -31,6 +31,7 @@ import ChatRefusedMessage from "../components/form/ChatRefusedMessage.vue";
 import ChatPendingMessage from "../components/list/ChatPendingMessage.vue";
 import ChatTurn from "../components/conversation/ChatTurn.vue";
 import ChatDivider from "../components/conversation/ChatDivider.vue";
+import QuoteOffer from "../components/conversation/QuoteOffer.vue";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
 import {
@@ -709,7 +710,20 @@ function replyTo(entry: ChatEntryData): void {
 }
 
 function quote(entry: ChatEntryData): void {
-    const quoted = entry.text
+    addQuote(entry.text);
+}
+
+function quoteWords(messageId: string, words: string): void {
+    const entry = shownEntries.value.find(({ id }) => id === messageId);
+
+    if (entry === undefined) return;
+
+    addQuote(words);
+    replyTo(entry);
+}
+
+function addQuote(text: string): void {
+    const quoted = text
         .split("\n")
         .map((line) => `> ${line}`)
         .join("\n");
@@ -1012,6 +1026,9 @@ defineExpose({
                     </div>
                 </div>
             </PageScroll>
+            <template v-if="conversation.mayWrite">
+                <QuoteOffer :log="messageLog" @quote="quoteWords" />
+            </template>
         </div>
         <template v-if="startShown">
             <div

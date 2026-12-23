@@ -30,13 +30,15 @@ defineProps<{
         :files="files"
         :class="{ 'mb-0': removesFileMargin && !text }"
     />
-    <slot name="text">
-        <template v-if="isWritten">
-            <p v-if="text" class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
-                <WrittenText :text="text" />
-            </p>
-        </template>
-        <template v-else-if="blocks?.length"><TextBlocks :blocks="blocks" /></template>
-        <template v-else-if="html !== undefined"><RichText class="text-body" :html="html" /></template>
-    </slot>
+    <div class="contents" data-message-text>
+        <slot name="text">
+            <template v-if="isWritten">
+                <p v-if="text" class="text-body whitespace-pre-wrap text-text [overflow-wrap:anywhere]">
+                    <WrittenText :text="text" />
+                </p>
+            </template>
+            <template v-else-if="blocks?.length"><TextBlocks :blocks="blocks" /></template>
+            <template v-else-if="html !== undefined"><RichText class="text-body" :html="html" /></template>
+        </slot>
+    </div>
 </template>

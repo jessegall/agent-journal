@@ -151,9 +151,9 @@ final class Automation extends RootModel implements ApiRecordProvider
     // ----------[ Mutations ]----------
 
     /**
-     * Takes over what the form sends, from the version it was opened on; the same action stays for the same person. One
-     * that is off stays off, one whose time did not change keeps waiting for it, and any other runs again at its new
-     * time.
+     * Takes over what the form sends, from the version it was opened on. The same action stays for the same person, and
+     * another one is for who chose it. One that is off stays off, and one that waits for a time that did not change keeps
+     * waiting for it; any other runs again at its new time.
      */
     public function updateWith(ActionData $action, UpdateAutomationData $data): void
     {

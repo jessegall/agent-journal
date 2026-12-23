@@ -75,6 +75,7 @@ export const texts = {
     "chat.frontend.conversation.answer.picture": "Picture",
     "chat.frontend.conversation.answer.to": "To :name",
     "chat.frontend.conversation.answer.to_you": "To you",
+    "chat.frontend.conversation.quote_offer.quote": "Quote",
     "chat.frontend.dialog.mark.close": "Close",
     "chat.frontend.display.activity_panel.one_line_each": "One line each",
     "chat.frontend.display.activity_panel.show": "Show",

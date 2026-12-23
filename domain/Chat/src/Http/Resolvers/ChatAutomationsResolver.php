@@ -159,6 +159,7 @@ final readonly class ChatAutomationsResolver implements PageResolver
             nextAt: $automation->nextAt->map(static fn (string $at): string => Carbon::parse($at)->toIso8601String()),
             localTime: $automation->trigger->localTime,
             timezone: $automation->trigger->timezone,
+            repeat: $automation->trigger->repeat,
             actionKey: $automation->action->key,
             actionLabel: $action
                 ->map(static fn (ActionDescriptionData $one): string => $one->label)
@@ -168,7 +169,7 @@ final readonly class ChatAutomationsResolver implements PageResolver
             runs: array_map(ChatAutomationRunData::ofRun(?, $doneLabel), $runs),
             updateHref: ReaderActionAddress::of(UpdateAutomationCommand::class, $automation->id),
             switch: Option::when(
-                $isOn || $automation->trigger->moment()->isFuture(),
+                $isOn || $automation->trigger->isRepeating() || $automation->trigger->moment()->isFuture(),
                 static fn (): PageActionData => self::switchOf($automation, ! $isOn),
             ),
             delete: PageActionData::deleteThrough(
