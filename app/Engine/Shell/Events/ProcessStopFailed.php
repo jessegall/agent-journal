@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Events;
 
 /**
- * A command in the background still runs after it was asked to end.
+ * A command in the background still runs after its end was requested.
  */
 final readonly class ProcessStopFailed implements ProcessEvent
 {

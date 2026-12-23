@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Shell\Commands\AskAboutProcess\AskAboutProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
+use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Events\ProcessKept;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\CommandTest;
@@ -24,7 +24,7 @@ final class KeepProcessTest extends AgentContainerTestCase
         $moved = $this->moveCommandToBackground(DriverRun::query()->sole()->id);
 
         $this->travel(60)->minutes();
-        $this->dispatch(new AskAboutProcessCommand($moved->id));
+        $this->dispatch(new RequestProcessReviewCommand($moved->id));
         $this->assertTrue($moved->refresh()->hasRunUnansweredFor(60));
 
         $this->recordEvents();

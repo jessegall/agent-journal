@@ -13,10 +13,10 @@ use App\Engine\Drivers\JournalPrompt;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
-use App\Engine\Shell\Commands\AskAboutProcess\AskAboutProcessCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
+use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -191,7 +191,7 @@ final class AgentsRootStateTest extends EngineTestCase
         $moved = $this->moveCommandToBackground($run->id, 'make all');
         $values = ['name' => 'make all', 'process' => $moved->id];
 
-        $this->dispatch(new AskAboutProcessCommand($moved->id));
+        $this->dispatch(new RequestProcessReviewCommand($moved->id));
         $this->dispatch(new RecordFailedStopCommand($moved->id));
 
         $notices = Queue::pushed(ReplyToNotice::class)
@@ -204,7 +204,7 @@ final class AgentsRootStateTest extends EngineTestCase
                 'minutes' => 0,
                 'output' => __('agents.prompts.process_check.unknown'),
                 'processor' => __('agents.prompts.process_check.unknown'),
-            ])."\n".__('agents.prompts.process_check.moved', ['minutes' => 60]),
+            ])."\n".__('agents.prompts.process_check.choices', ['minutes' => 60]),
             __('agents.prompts.process_stop_failed', $values),
         ], $notices);
     }

@@ -18,7 +18,7 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
      * @param  string  $name  the few words the agent gave it
      * @param  bool  $isOfSubagent  whether a native child of the agent started it, which reads its end itself
      * @param  Option<int>  $exitCode  the code it ended with; none for one that was stopped
-     * @param  bool  $mayStillRun  whether its program could not be reached, so nobody knows that it ended
+     * @param  bool  $isEndUnknown  whether its program could not be reached, so nobody knows that it ended
      */
     public function __construct(
         public string $processId,
@@ -27,6 +27,6 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
         public string $name,
         public bool $isOfSubagent,
         public Option $exitCode,
-        public bool $mayStillRun = false,
+        public bool $isEndUnknown = false,
     ) {}
 }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Events;
 
 /**
- * A command its driver moved to the background was asked to end; it runs until its end is known.
+ * The end of a command its driver moved to the background was requested; it runs until its end is known.
  */
 final readonly class ProcessStopRequested implements ProcessEvent
 {

@@ -18,18 +18,22 @@ use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
 use App\Engine\Shell\Events\ProcessStopFailed;
-use App\Engine\Shell\Events\ProcessStopRequested;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\MovedCommandChecker;
-use App\Engine\Shell\ProcessAsker;
 use App\Engine\Shell\ProcessQueue;
+use App\Engine\Shell\ProcessSupervisor;
+use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -37,8 +41,8 @@ use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\MovesCommandsToBackground;
 
-#[Tests(MovedCommandChecker::class)]
-final class MovedCommandCheckerTest extends AgentContainerTestCase
+#[Tests(ProcessSupervisor::class)]
+final class ProcessSupervisorTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;
 
@@ -56,12 +60,12 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
         $this->signal($second, ShellSegmentSignal::Stopped, 3);
 
         $this->travel(30)->seconds();
-        $this->checkAll();
+        $this->superviseAll();
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
         $this->assertSame(ProcessStatus::Queued, $waiting->status);
 
         $this->travel(30)->seconds();
-        $this->checkAll();
+        $this->superviseAll();
         $this->assertSame(ProcessStatus::Finished, $moved->refresh()->status);
         $this->assertSame(3, $moved->exit_code->get());
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
@@ -75,13 +79,13 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
         $this->signal($second, ShellSegmentSignal::Started);
         $this->signal($second, ShellSegmentSignal::Stopped);
         $this->travel(10)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
 
         $this->signal($first, ShellSegmentSignal::Stopped);
         $this->signal($first, ShellSegmentSignal::Started);
         $this->travel(10)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
     }
 
@@ -93,7 +97,7 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
 
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(10)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->assertSame(ProcessStatus::Running, $unknown->refresh()->status);
 
         $this->dispatch(new EndDriverRunCommand($runId));
@@ -109,16 +113,16 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
 
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(50)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->useJournalTool($runId, 'processes_read', ['process' => $moved->id]);
-        $this->checkAll();
+        $this->superviseAll();
 
         $this->travel(59)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->assertFalse($moved->refresh()->isStopRequested());
 
         $this->travel(1)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->assertTrue($moved->refresh()->isStopRequested());
     }
 
@@ -132,10 +136,10 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
 
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(30)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->useJournalTool($runId, 'processes_read', ['process' => $waiting->id]);
         $this->travel(30)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
 
         $this->assertSame(
             ['/usr/local/bin/journal-process-stop', '--part', $segment, '/run/journal-driver/processes'],
@@ -149,7 +153,7 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
 
         File::ensureDirectoryExists($folder);
         File::put("{$folder}/{$segment}.code", "143\n");
-        $this->checkAll();
+        $this->superviseAll();
 
         $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
@@ -170,13 +174,13 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
 
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(30)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->travel(30)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
 
         $work = $this->domain(TerminalProcessQueue::class)->take($actor->actorId(), [], []);
 
-        $this->assertSame([$segment], $work->parts);
+        $this->assertSame([$segment], $work->segments);
         $this->assertSame([], $work->stops);
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
 
@@ -191,18 +195,18 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
 
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(30)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->travel(30)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
 
         $this->recordEvents();
         $this->travel(2)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->assertRaised(ProcessStopFailed::class);
 
         $this->recordEvents();
         $this->travel(2)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->assertNotRaised(ProcessStopFailed::class);
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
     }
@@ -212,40 +216,142 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
         $moved = $this->moveCommandToBackground($this->containerRun(), 'time make');
 
         $this->travel(30)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
         $this->recordEvents();
         $this->travel(30)->minutes();
-        $this->checkAll();
+        $this->superviseAll();
 
         $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
         $this->assertRaised(
             BackgroundProcessEnded::class,
-            static fn (BackgroundProcessEnded $ended): bool => $ended->mayStillRun,
+            static fn (BackgroundProcessEnded $ended): bool => $ended->isEndUnknown,
         );
     }
 
-    public function test_a_process_the_agent_started_is_never_stopped(): void
+    public function test_a_process_the_agent_started_is_stopped_without_an_answer_and_goes_on_with_one(): void
     {
-        $this->containerRun();
-        $started = $this->startProcess();
+        $runId = $this->containerRun();
+        $silent = $this->runningProcess();
+        $answered = $this->runningProcess();
 
-        $this->recordEvents();
-        $this->travel(5)->hours();
-        $this->checkAll();
-        $this->travel(5)->hours();
-        $this->checkAll();
+        $this->travel(50)->minutes();
+        $this->superviseAll();
+        $this->useJournalTool($runId, 'processes_await', ['process' => $answered->id]);
+        $this->travel(10)->minutes();
+        $this->superviseAll();
 
-        $this->assertNotRaised(ProcessStopRequested::class);
-        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($started->id)->status);
+        $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($silent->id)->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($answered->id)->status);
+    }
+
+    public function test_a_server_is_never_stopped_whoever_put_it_in_the_background(): void
+    {
+        [$moved, $segment] = $this->movedCommandWithSegments($this->containerRun(), 1);
+        $started = $this->runningProcess();
+
+        $this->signal($segment, ShellSegmentSignal::Started);
+
+        foreach ([$moved->id, $started->id] as $processId) {
+            $this->travel(5)->minutes();
+            $this->superviseAll();
+            $this->dispatch(new UpdateProcessCommand($processId, UpdateProcessData::new(ProcessType::Server)));
+        }
+
+        $this->travel(5)->hours();
+        $this->superviseAll();
+        $this->superviseAll();
+
+        $this->assertSame(2, Process::query()->runningInBackground()->count());
+        $this->assertFalse($moved->refresh()->isStopRequested());
+    }
+
+    public function test_the_agent_is_asked_after_every_five_minutes_a_process_runs(): void
+    {
+        $this->workingAgent();
+
+        $process = $this->runningProcess();
+
+        $this->travel(4)->minutes();
+        $this->assertSame([], $this->askedInRound());
+
+        $this->travel(80)->seconds();
+        $this->assertSame([$process->id], $this->askedInRound());
+        $this->assertSame([], $this->askedInRound());
+
+        $this->travel(4)->minutes();
+        $this->assertSame([], $this->askedInRound());
+
+        // Ten minutes after its start, not five after the last question, which came some seconds late.
+        $this->travel(40)->seconds();
+        $this->assertSame([$process->id], $this->askedInRound());
+    }
+
+    public function test_a_command_the_driver_moved_to_the_background_is_asked_about_as_well(): void
+    {
+        $this->workingAgent();
+
+        $moved = $this->moveCommandToBackground(DriverRun::query()->sole()->id);
+
+        $this->travel(5)->minutes();
+        $this->assertSame([$moved->id], $this->askedInRound());
+    }
+
+    public function test_the_time_a_process_waits_in_line_does_not_count(): void
+    {
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $first = $this->runningProcess();
+        $second = $this->startProcess();
+
+        $this->travel(30)->minutes();
+        $this->assertSame([$first->id], $this->askedInRound());
+
+        $this->dispatch(new FinishProcessCommand($first->id, FinishProcessData::new(0)));
+        $this->reportStart($second->id);
+        $this->travel(4)->minutes();
+        $this->assertSame([], $this->askedInRound());
+
+        $this->travel(1)->minutes();
+        $this->assertSame([$second->id], $this->askedInRound());
+    }
+
+    public function test_nothing_is_asked_about_a_process_that_ended_or_one_that_is_a_server(): void
+    {
+        $this->workingAgent();
+
+        $ended = $this->runningProcess();
+        $server = $this->runningProcess();
+
+        $this->travel(5)->minutes();
+        $this->assertSame([$ended->id, $server->id], $this->askedInRound());
+
+        $this->dispatch(new FinishProcessCommand($ended->id, FinishProcessData::new(0)));
+        $this->dispatch(new UpdateProcessCommand($server->id, UpdateProcessData::new(ProcessType::Server)));
+        $this->travel(5)->hours();
+        $this->assertSame([], $this->askedInRound());
+    }
+
+    public function test_the_setting_changes_the_time(): void
+    {
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessSupervisor::REVIEW_EVERY_MINUTES, 12));
+
+        $process = $this->runningProcess();
+
+        $this->travel(11)->minutes();
+        $this->assertSame([], $this->askedInRound());
+
+        $this->travel(1)->minutes();
+        $this->assertSame([$process->id], $this->askedInRound());
     }
 
     /**
-     * Runs the round of every minute, and asks the agent about what is due.
+     * Runs the round of every minute.
      */
-    private function checkAll(): void
+    private function superviseAll(): void
     {
-        $this->app->make(MovedCommandChecker::class)();
-        $this->app->make(ProcessAsker::class)();
+        $this->app->make(ProcessSupervisor::class)();
     }
 
     /**
@@ -316,5 +422,57 @@ final class MovedCommandCheckerTest extends AgentContainerTestCase
             $call->withHookId((string) Str::ulid()),
             HookResponse::neutral(),
         ));
+    }
+
+    /**
+     * Starts a process whose program reported its start.
+     */
+    private function runningProcess(): ProcessResource
+    {
+        $process = $this->startProcess();
+
+        $this->reportStart($process->id);
+
+        return $process;
+    }
+
+    /**
+     * Records that the program of the process started now.
+     */
+    private function reportStart(string $processId): void
+    {
+        $start = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
+
+        $this->dispatch(new RecordShellSegmentSignalCommand($processId, $start));
+
+        $this->assertTrue(Process::query()->findOrFail($processId)->started_at->isDefined());
+    }
+
+    /**
+     * Runs the round of every minute, and gives the processes it asked about.
+     *
+     * @phpstan-impure
+     *
+     * @return list<string>
+     */
+    private function askedInRound(): array
+    {
+        $before = $this->askTimes();
+
+        $this->app->make(ProcessSupervisor::class)();
+
+        return array_keys(array_diff_assoc($this->askTimes(), $before));
+    }
+
+    /**
+     * When the agent was last asked about each process it was asked about, by the id of the process.
+     *
+     * @return array<string, string>
+     */
+    private function askTimes(): array
+    {
+        return Process::query()->whereNotNull('asked_at')->oldest('id')->get()
+            ->mapWithKeys(static fn (Process $process): array => [$process->id => $process->asked_at->get()])
+            ->all();
     }
 }

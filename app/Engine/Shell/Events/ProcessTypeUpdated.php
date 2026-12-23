@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Shell\Events;
 
 /**
- * An agent said that a process it started is something else than it named at the start, such as a server.
+ * The type of a running process changed, such as to a server.
  */
 final readonly class ProcessTypeUpdated implements ProcessEvent
 {

@@ -1665,6 +1665,12 @@ export type PipelineNode = {
 readonly items: NodeSequence,
 readonly isNegated: boolean,
 };
+export type ProcessActivityData = {
+readonly minutesRunning: number,
+readonly isOutputKnown: boolean,
+readonly processorUse: ProcessorUse,
+readonly minutesSilent: number | null,
+};
 export type ProcessReadiness = {
 readonly refusal: string | null,
 };
@@ -1686,7 +1692,8 @@ readonly startedAt: string | null,
 readonly type: ProcessType,
 };
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
-export type ProcessType = 'test' | 'build' | 'command';
+export type ProcessType = 'test' | 'build' | 'server' | 'command';
+export type ProcessorUse = 'working' | 'idle' | 'unknown';
 export type ProgramRuleSet = {
 readonly spellings: string[],
 readonly rules: ClassificationRule[],
@@ -2356,6 +2363,9 @@ readonly title: string,
 readonly note: string,
 readonly items: ListPageItemData[],
 };
+export type ShellCallProgress = {
+readonly segments: ShellSegmentTime[],
+};
 export type ShellData = {
 readonly actionsLabel: string,
 readonly searchLabel: string,
@@ -2578,6 +2588,7 @@ readonly key: string,
 export type TerminalProcessWorkData = {
 readonly starts: TerminalProcessStartData[],
 readonly stops: string[],
+readonly parts: string[],
 };
 export type TextBlockData = {
 readonly html: string | null,
@@ -2631,6 +2642,9 @@ readonly isOn: boolean,
 };
 export type UpdateLogData = {
 readonly log: string | null,
+};
+export type UpdateProcessData = {
+readonly type: ProcessType,
 };
 export type UpdateResult = 'updated' | 'failed' | 'running';
 export type UpdateStatus = {

@@ -22,7 +22,7 @@ use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Enums\ProcessorUse;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\ProcessorTimes;
+use App\Engine\Shell\ProcessorTimeCache;
 use App\Engine\Shell\ProcessStartOptions;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Data\HoldAgentNoticeData;
@@ -30,7 +30,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
 use Domain\Terminals\Support\LostProcesses;
-use Domain\Terminals\Support\ReportedProcessorTimes;
+use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Sleep;
 use Override;
@@ -195,13 +195,13 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $id = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
         foreach (["{$id}=1.50,nonsense,x=2", "{$id}=2.75,{$id}x=9"] as $header) {
-            $this->withToken(self::TOKEN)->withHeader(ReportedProcessorTimes::TIMES_HEADER, $header)
+            $this->withToken(self::TOKEN)->withHeader(ProcessorTimeRecorder::TIMES_HEADER, $header)
                 ->post(route('terminals.processes'))
                 ->assertNoContent();
             $this->travel(1)->minutes();
         }
 
-        $times = $this->app->make(ProcessorTimes::class);
+        $times = $this->app->make(ProcessorTimeCache::class);
 
         $this->assertSame(ProcessorUse::Working, $times->useOf($run->actorId, [$id]));
         $this->assertSame(ProcessorUse::Unknown, $times->useOf($run->actorId, ['x', "{$id}x"]));

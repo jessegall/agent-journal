@@ -82,9 +82,9 @@ final class TerminalProcessQueueTest extends EngineTestCase
     {
         $queue = $this->app->make(TerminalProcessQueue::class);
 
-        $queue->addPartStops(self::ACTOR, ['part-1', 'part-2']);
+        $queue->addSegmentStops(self::ACTOR, ['segment-1', 'segment-2']);
 
-        $this->assertSame(['part-1', 'part-2'], $queue->take(self::ACTOR, [], [])->parts);
+        $this->assertSame(['segment-1', 'segment-2'], $queue->take(self::ACTOR, [], [])->segments);
         $this->assertTrue($queue->take(self::ACTOR, [], [])->isEmpty());
     }
 

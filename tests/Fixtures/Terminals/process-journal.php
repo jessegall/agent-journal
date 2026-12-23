@@ -29,7 +29,7 @@ if ($path === '/hooks/journal/processes' && ! file_exists($given)) {
     echo json_encode([
         'starts' => [['process' => 'process-1', 'command' => getenv('PROCESS_COMMAND'), 'key' => 'key-of-process-1']],
         'stops' => getenv('STOP_AT_ONCE') !== false ? ['process-1'] : [],
-        'parts' => getenv('STOPPED_PART') !== false ? [getenv('STOPPED_PART')] : [],
+        'segments' => getenv('STOPPED_PART') !== false ? [getenv('STOPPED_PART')] : [],
     ]);
 
     return;

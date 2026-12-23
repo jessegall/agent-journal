@@ -54,7 +54,6 @@ use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
-use App\Engine\Shell\Commands\AskAboutProcess\AskAboutProcessCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
@@ -63,6 +62,7 @@ use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCom
 use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
@@ -215,7 +215,7 @@ final class CoreClassRegistry
         CreateBackgroundProcessCommand::class,
         StopProcessCommand::class,
         UpdateProcessCommand::class,
-        AskAboutProcessCommand::class,
+        RequestProcessReviewCommand::class,
         KeepProcessCommand::class,
         RecordFailedStopCommand::class,
         RecordShellSegmentsCommand::class,

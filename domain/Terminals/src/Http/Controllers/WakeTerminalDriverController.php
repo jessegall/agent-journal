@@ -14,7 +14,7 @@ use App\Engine\States\Enums\HookType;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Support\LostProcesses;
-use Domain\Terminals\Support\ReportedProcessorTimes;
+use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
@@ -45,7 +45,7 @@ final readonly class WakeTerminalDriverController
         private SettingsMenuReader $settings,
         private TerminalProcessQueue $processes,
         private LostProcesses $lost,
-        private ReportedProcessorTimes $times,
+        private ProcessorTimeRecorder $times,
     ) {}
 
     /**
@@ -56,7 +56,7 @@ final readonly class WakeTerminalDriverController
         $run = ActAsDriverRun::runOf($request);
 
         $this->lost->endFor($run, $request);
-        $this->times->keep($run, $request);
+        $this->times->record($run->actor_id, $request);
 
         for ($second = 0; $second <= self::WAIT_SECONDS; $second++) {
             if ($run->is_ended) {

@@ -8,10 +8,10 @@ use App\Engine\Shell\Enums\ProcessorUse;
 use Illuminate\Contracts\Cache\Repository;
 
 /**
- * Keeps the processor time that the programs of an agent's processes and shell segments used, as its machine reports
+ * Keeps the processor time that the commands of an agent's processes and shell segments used, as its machine reports
  * it.
  */
-final readonly class ProcessorTimes
+final readonly class ProcessorTimeCache
 {
     /**
      * How long a reading is kept, in seconds.
@@ -37,14 +37,19 @@ final readonly class ProcessorTimes
 
         foreach ($seconds as $id => $used) {
             $key = $this->keyOf($actorId, $id);
-            $earlier = $this->cache->get($key, ['seconds' => $used, 'readAt' => $now, 'risenAt' => 0]);
-
-            $this->cache->put($key, [
+            $first = [
                 'seconds' => $used,
-                'readAt' => $now,
-                'firstReadAt' => $earlier['firstReadAt'] ?? $now,
-                'risenAt' => $used > $earlier['seconds'] ? $now : $earlier['risenAt'],
-            ], self::KEPT_SECONDS_LIMIT);
+                'firstReadAt' => $now,
+                'risenAt' => 0,
+            ];
+            $reading = $this->cache->get($key, $first);
+            $isRisen = $used > $reading['seconds'];
+
+            $reading['risenAt'] = $isRisen ? $now : $reading['risenAt'];
+            $reading['seconds'] = $used;
+            $reading['readAt'] = $now;
+
+            $this->cache->put($key, $reading, self::KEPT_SECONDS_LIMIT);
         }
     }
 
@@ -68,7 +73,7 @@ final readonly class ProcessorTimes
                 continue;
             }
 
-            // One reading alone tells nothing about a rise.
+            // A rise needs two readings.
             if ($reading['firstReadAt'] === $reading['readAt']) {
                 continue;
             }

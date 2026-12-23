@@ -15,13 +15,13 @@ final class TerminalProcessWorkData extends JournalData
     /**
      * @param  list<TerminalProcessStartData>  $starts
      * @param  list<string>  $stops  the ids of the processes to stop
-     * @param  list<string>  $parts  the ids of the parts of the agent's shell lines to end
+     * @param  list<string>  $segments  the ids of the segments of the agent's shell lines to end
      */
     public function __construct(
         #[DataCollectionOf(TerminalProcessStartData::class)]
         public readonly array $starts,
         public readonly array $stops,
-        public readonly array $parts = [],
+        public readonly array $segments = [],
     ) {}
 
     /**
@@ -53,7 +53,7 @@ final class TerminalProcessWorkData extends JournalData
         return new self(
             array_values($starts),
             [...$this->stops, ...$other->stops],
-            [...$this->parts, ...$other->parts],
+            [...$this->segments, ...$other->segments],
         );
     }
 
@@ -62,6 +62,6 @@ final class TerminalProcessWorkData extends JournalData
      */
     public function isEmpty(): bool
     {
-        return $this->starts === [] && $this->stops === [] && $this->parts === [];
+        return $this->starts === [] && $this->stops === [] && $this->segments === [];
     }
 }

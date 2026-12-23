@@ -10,7 +10,7 @@ use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Events\ShellSegmentStopped;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\MovedCommandChecker;
+use App\Engine\Shell\ProcessSupervisor;
 
 /**
  * Finishes a background process once it reported its end.
@@ -20,7 +20,7 @@ final readonly class FinishBackgroundProcess
     public function __construct(
         private DriverRegistry $drivers,
         private CommandBus $commands,
-        private MovedCommandChecker $moved,
+        private ProcessSupervisor $supervisor,
     ) {}
 
     /**
@@ -40,6 +40,6 @@ final readonly class FinishBackgroundProcess
             $this->commands->dispatch(new FinishProcessCommand($process->id, $data));
         }
 
-        $this->moved->checkStopOf($stopped->segmentId);
+        $this->supervisor->superviseStopOf($stopped->segmentId);
     }
 }

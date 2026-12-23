@@ -4,28 +4,27 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Events;
 
-use App\Engine\Options\Option;
-use App\Engine\Shell\Dto\ProcessSigns;
+use App\Engine\Shell\Data\ProcessActivityData;
 
 /**
- * The agent was asked to check on a command it has running in the background.
+ * A review of a running background command was requested from its agent.
  */
-final readonly class ProcessAskedAbout implements ProcessEvent
+final readonly class ProcessReviewRequested implements ProcessEvent
 {
     /**
      * @param  string  $processId
      * @param  string  $actorId
      * @param  string  $subject  what the agent's run works on, such as an inbox
      * @param  string  $name  the words the process is shown by
-     * @param  ProcessSigns  $signs
-     * @param  Option<int>  $stopsAfterMinutes  without an answer; none for a process that is never stopped by itself
+     * @param  ProcessActivityData  $activity
+     * @param  int  $stopsAfterMinutes  without a reply
      */
     public function __construct(
         public string $processId,
         public string $actorId,
         public string $subject,
         public string $name,
-        public ProcessSigns $signs,
-        public Option $stopsAfterMinutes,
+        public ProcessActivityData $activity,
+        public int $stopsAfterMinutes,
     ) {}
 }

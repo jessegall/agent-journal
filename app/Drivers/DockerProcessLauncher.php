@@ -38,7 +38,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     /**
      * The option of that script for a part of a shell line of the agent, in place of a process.
      */
-    private const string PART_OPTION = '--part';
+    private const string SEGMENT_OPTION = '--part';
 
     /**
      * The folder of the processes as the container sees it.
@@ -141,7 +141,7 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     public function stopSegments(string $actorId, array $segmentIds): void
     {
         foreach ($segmentIds as $segmentId) {
-            $command = [self::STOP_EXECUTABLE, self::PART_OPTION, $segmentId, self::FOLDER_IN_CONTAINER];
+            $command = [self::STOP_EXECUTABLE, self::SEGMENT_OPTION, $segmentId, self::FOLDER_IN_CONTAINER];
 
             $this->run($actorId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
         }

@@ -8,7 +8,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts;
-use App\Engine\Shell\Segments\Dto\ShellCallSegments;
+use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Carbon\CarbonInterface;
@@ -73,11 +73,11 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      * {@inheritDoc}
      */
     #[Override]
-    public function segmentsOfCall(string $callId): ShellCallSegments
+    public function segmentsOfCall(string $callId): ShellCallProgress
     {
         $ids = $this->cache->get($this->callKey($callId), []);
 
-        return new ShellCallSegments($this->timesOf($ids));
+        return new ShellCallProgress($this->timesOf($ids));
     }
 
     /**

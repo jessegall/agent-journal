@@ -11,7 +11,7 @@ use Carbon\CarbonInterface;
 /**
  * The wrapped segments of one shell tool call, as far as they are still kept; none for a line that was not wrapped.
  */
-final class ShellCallSegments extends JournalDto
+final class ShellCallProgress extends JournalDto
 {
     /**
      * @param  list<ShellSegmentTime>  $segments
@@ -37,7 +37,7 @@ final class ShellCallSegments extends JournalDto
     /**
      * Whether the call has run and its last segment stopped before the moment.
      */
-    public function stoppedBefore(CarbonInterface $moment): bool
+    public function hasStoppedBefore(CarbonInterface $moment): bool
     {
         return ! $this->isRunning() && $this->lastStopped()
             ->flatMap(static fn (ShellSegmentTime $segment): Option => $segment->stoppedAt)

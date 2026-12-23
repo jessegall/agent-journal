@@ -39,9 +39,7 @@ final class ShellSegmentTime extends JournalDto
      */
     public function isRunning(): bool
     {
-        return $this->startedAt->filter(
-            fn (float $at): bool => $this->stoppedAt->filter(static fn (float $end): bool => $end >= $at)->isEmpty(),
-        )->isDefined();
+        return $this->startedAt->filterNot($this->isStoppedSince(...))->isDefined();
     }
 
     /**
@@ -52,5 +50,13 @@ final class ShellSegmentTime extends JournalDto
         $startedAt = $this->startedAt->filter(static fn (float $at): bool => $at >= $since->getTimestamp());
 
         return $startedAt->isDefined() && $this->isRunning();
+    }
+
+    /**
+     * Whether the segment stopped at the time or after it.
+     */
+    private function isStoppedSince(float $time): bool
+    {
+        return $this->stoppedAt->filter(static fn (float $end): bool => $end >= $time)->isDefined();
     }
 }

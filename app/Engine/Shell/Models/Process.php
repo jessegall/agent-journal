@@ -10,25 +10,25 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Data\ProcessActivityData;
 use App\Engine\Shell\Data\StopProcessData;
 use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Dto\CreateProcessData;
 use App\Engine\Shell\Dto\ProcessReadiness;
-use App\Engine\Shell\Dto\ProcessSigns;
 use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\BackgroundProcessCreated;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
-use App\Engine\Shell\Events\ProcessAskedAbout;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Events\ProcessFinished;
 use App\Engine\Shell\Events\ProcessKept;
+use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Events\ProcessStarted;
 use App\Engine\Shell\Events\ProcessStopFailed;
 use App\Engine\Shell\Events\ProcessStopRequested;
@@ -82,7 +82,6 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
- * @method static \App\Engine\Domains\ModelQuery<static> movedByDriver()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
  * @method static \App\Engine\Domains\ModelQuery<static> withOutputEnd()
@@ -99,7 +98,7 @@ final class Process extends RootModel
     public const int NAME_CHARACTERS_LIMIT = 120;
 
     /**
-     * The seconds a command that was asked to end has for it, before the stop counts as failed.
+     * The seconds a command has to end after its end was requested, before the stop counts as failed.
      */
     private const int STOP_SECONDS = 120;
 
@@ -255,9 +254,9 @@ final class Process extends RootModel
      * Stops the process, with what it printed until then.
      *
      * @param  StopProcessData  $data
-     * @param  bool  $mayStillRun  whether its program could not be reached, so nobody knows that it ended
+     * @param  bool  $isEndUnknown  whether its commands could not be reached, so nobody knows that they ended
      */
-    public function stop(StopProcessData $data, bool $mayStillRun = false): void
+    public function stop(StopProcessData $data, bool $isEndUnknown = false): void
     {
         if (! $this->status->isPending()) {
             throw ProcessRefused::finished($this->id);
@@ -265,18 +264,14 @@ final class Process extends RootModel
 
         $this->fillFromData($data);
 
-        $this->endAs(ProcessStatus::Stopped, $mayStillRun);
+        $this->endAs(ProcessStatus::Stopped, $isEndUnknown);
     }
 
     /**
-     * Changes what the process is for; refuses a shell command its driver moved to the background.
+     * Changes what the process is for; refuses one that ended.
      */
     public function updateWith(UpdateProcessData $data): void
     {
-        if ($this->isMovedByDriver()) {
-            throw ProcessRefused::notStartedByTool($this->id);
-        }
-
         if (! $this->status->isPending()) {
             throw ProcessRefused::finished($this->id);
         }
@@ -288,23 +283,23 @@ final class Process extends RootModel
     }
 
     /**
-     * Records that the agent was asked to check on the command. Without an answer, one its driver moved to the
-     * background is stopped after the minutes.
+     * Requests a review of the process from its agent. Without a reply it is stopped after the minutes.
      */
-    public function askToCheck(ProcessSigns $signs, int $stopsAfterMinutes): void
+    public function requestReview(ProcessActivityData $activity, int $stopsAfterMinutes): void
     {
         $this->assertRunning();
 
         $this->asked_at = now();
+
         $this->save();
 
-        $this->raise(new ProcessAskedAbout(
+        $this->raise(new ProcessReviewRequested(
             $this->id,
             $this->actor_id,
             $this->run->subject,
             $this->shownName(),
-            $signs,
-            new Some($stopsAfterMinutes)->filter(fn (): bool => $this->isMovedByDriver()),
+            $activity,
+            $stopsAfterMinutes,
         ));
     }
 
@@ -316,33 +311,37 @@ final class Process extends RootModel
         $this->assertRunning();
 
         $this->kept_at = now();
+
         $this->save();
 
         $this->raise(new ProcessKept($this->id, $this->actor_id));
     }
 
     /**
-     * Records that the command was asked to end; it runs, and keeps its place, until its end is known.
+     * Requests the end of the command; it runs, and keeps its place, until its end is known.
      */
     public function requestStop(): void
     {
         $this->assertRunning();
 
         $this->stop_requested_at = now();
+
         $this->stop_failed_at->clear();
+
         $this->save();
 
         $this->raise(new ProcessStopRequested($this->id, $this->actor_id));
     }
 
     /**
-     * Records that the command still runs after it was asked to end.
+     * Records that the command still runs after its end was requested.
      */
     public function failStop(): void
     {
         $this->assertRunning();
 
         $this->stop_failed_at = now();
+
         $this->save();
 
         $this->raise(new ProcessStopFailed($this->id, $this->actor_id, $this->run->subject, $this->shownName()));
@@ -390,7 +389,23 @@ final class Process extends RootModel
     }
 
     /**
-     * Whether the command was asked to end.
+     * Whether the process is meant to stay on.
+     */
+    public function isServer(): bool
+    {
+        return $this->type->is(ProcessType::Server);
+    }
+
+    /**
+     * Whether the run that reports the end of the process has ended, as it does for a command its driver moved.
+     */
+    public function isEndedWithRun(): bool
+    {
+        return $this->isMovedByDriver() && $this->getRun()->is_ended;
+    }
+
+    /**
+     * Whether the end of the command was requested.
      */
     public function isStopRequested(): bool
     {
@@ -398,57 +413,46 @@ final class Process extends RootModel
     }
 
     /**
-     * Whether the command was asked to end long enough ago that the stop failed, and nobody recorded that yet.
+     * Whether the end of the command was requested long enough ago that the stop failed, and nobody recorded that yet.
      */
     public function hasFailedToStop(): bool
     {
         $latest = now()->subSeconds(self::STOP_SECONDS);
 
-        return $this->stop_failed_at->isEmpty() && self::isPast($this->stop_requested_at, $latest);
+        return $this->stop_failed_at->isEmpty() && self::isPast($latest, $this->stop_requested_at);
     }
 
     /**
-     * The whole minutes the process runs, without the time it waited in line.
+     * Whether another full round of the minutes passed since the process started without a review requested for it.
      */
-    public function minutesRunning(): int
-    {
-        return $this->minutesRunningAt(now());
-    }
-
-    /**
-     * Whether another full round of the minutes passed since the process started, about which its agent was not asked
-     * yet.
-     */
-    public function isDueForQuestion(int $minutes): bool
+    public function isDueForReview(int $minutes): bool
     {
         $round = intdiv($this->minutesRunning(), $minutes);
-        $askedRound = $this->asked_at
+        $reviewedRound = $this->asked_at
             ->map(fn (string $at): int => intdiv($this->minutesRunningAt(Carbon::parse($at)), $minutes))
             ->getOrElse(0);
 
-        return ! $this->isStopRequested() && $round > $askedRound;
+        return ! $this->isStopRequested() && $round > $reviewedRound;
     }
 
     /**
-     * Whether the command ran for the minutes since it started, or since its agent last answered a question about it.
+     * Whether the command ran for the minutes since it started, or since its agent last replied to a requested review.
      */
     public function hasRunUnansweredFor(int $minutes): bool
     {
         $since = $this->kept_at->orElse($this->started_at);
 
-        return $this->asked_at->isDefined() && self::isPast($since, now()->subMinutes($minutes));
+        return $this->asked_at->isDefined() && self::isPast(now()->subMinutes($minutes), $since);
     }
 
     /**
-     * Whether the agent answered the last question about the command, which nobody recorded yet: since then it used a
-     * tool that names the command, such as one that reads it or writes a message about it.
+     * Whether the agent replied to the last requested review, which nobody recorded yet: since then it used a tool that
+     * names the command, such as one that reads it or writes a message about it.
      */
-    public function isAnswered(): bool
+    public function hasNewReply(): bool
     {
         return $this->asked_at
-            ->filterNot(fn (string $at): bool => $this->kept_at
-                ->filter(static fn (string $kept): bool => Carbon::parse($kept) >= Carbon::parse($at))
-                ->isDefined())
+            ->filterNot($this->isKeptSince(...))
             ->filter($this->isNamedSince(...))
             ->isDefined();
     }
@@ -462,6 +466,14 @@ final class Process extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The whole minutes the process runs, without the time it waited in line.
+     */
+    public function minutesRunning(): int
+    {
+        return $this->minutesRunningAt(now());
+    }
 
     /**
      * The driver whose launcher runs the process, as the run it was started in says.
@@ -529,26 +541,36 @@ final class Process extends RootModel
     // ----------[ Internals ]----------
 
     /**
-     * Whether the time is known and not after the moment.
+     * Whether the time is known and not after the limit.
      *
+     * @param  Carbon  $limit
      * @param  Option<string>  $time
-     * @param  Carbon  $moment
      * @return bool
      */
-    private static function isPast(Option $time, Carbon $moment): bool
+    private static function isPast(Carbon $limit, Option $time = new None()): bool
     {
         return $time
-            ->filter(static fn (string $at): bool => Carbon::parse($at)->lessThanOrEqualTo($moment))
+            ->filter(static fn (string $at): bool => Carbon::parse($at)->lessThanOrEqualTo($limit))
             ->isDefined();
     }
 
     /**
-     * The whole minutes the process ran at the moment; none before its start is known.
+     * Whether the time of the command started again at the time or after it.
      */
-    private function minutesRunningAt(Carbon $moment): int
+    private function isKeptSince(string $time): bool
+    {
+        return $this->kept_at
+            ->filter(static fn (string $at): bool => Carbon::parse($at)->greaterThanOrEqualTo(Carbon::parse($time)))
+            ->isDefined();
+    }
+
+    /**
+     * The whole minutes the process ran at the time; zero before its start is known.
+     */
+    private function minutesRunningAt(Carbon $time): int
     {
         return $this->started_at
-            ->map(static fn (string $at): int => (int) Carbon::parse($at)->diffInMinutes($moment))
+            ->map(static fn (string $at): int => (int) Carbon::parse($at)->diffInMinutes($time))
             ->getOrElse(0);
     }
 
@@ -576,7 +598,7 @@ final class Process extends RootModel
     /**
      * Ends the process in the status.
      */
-    private function endAs(ProcessStatus $status, bool $mayStillRun = false): void
+    private function endAs(ProcessStatus $status, bool $isEndUnknown = false): void
     {
         $this->status = $status;
 
@@ -592,7 +614,7 @@ final class Process extends RootModel
                 $name,
                 $this->isOfSubagent(),
                 Option::fromValue($this->exit_code->getOrElse(null)),
-                $mayStillRun,
+                $isEndUnknown,
             ));
         }
     }
@@ -659,26 +681,27 @@ final class Process extends RootModel
     }
 
     /**
-     * Limits the processes to the shell commands that drivers moved to the background and that still run there. They
-     * never waited in line.
+     * Limits the processes to those of the run that still run in the background.
      *
      * @param  Builder<self>  $query
+     * @param  string  $runId
      */
     #[Scope]
-    protected function movedByDriver(Builder $query): void
+    protected function runningInBackgroundIn(Builder $query, string $runId): void
     {
-        $query->runningInBackground()->where('queue_order', 0);
+        $query->runningInBackground()->where('run_id', $runId);
     }
 
     /**
-     * Limits the processes to the background processes that run and are meant to end, so all but servers.
+     * Limits the processes to the running one of the tool call whose end is requested.
      *
      * @param  Builder<self>  $query
+     * @param  string  $toolCallId
      */
     #[Scope]
-    protected function endingByItself(Builder $query): void
+    protected function stoppingInCall(Builder $query, string $toolCallId): void
     {
-        $query->runningInBackground()->where('type', '!=', ProcessType::Server->value);
+        $query->runningInBackground()->whereNotNull('stop_requested_at')->where('tool_call_id', $toolCallId);
     }
 
     /**

@@ -78,7 +78,7 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     #[Override]
     public function stopSegments(string $actorId, array $segmentIds): void
     {
-        $this->queue->addPartStops($actorId, $segmentIds);
+        $this->queue->addSegmentStops($actorId, $segmentIds);
     }
 
     /**

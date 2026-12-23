@@ -9,8 +9,9 @@ Use your shell for quick reads such as `ls` and `git status`.
 - Only a few run at once, counted over all agents. Yours waits its turn by itself: a queued one is no fault, so never
   start it twice or run it in your shell instead.
 - A shell command that takes long moves to the background and takes a place too.
-- Every 5 minutes you are asked to check on each running command. Read it with `processes_read`, and stop it when it is
-  stuck. A shell command without an answer is stopped after an hour. You are never asked about a `server`.
+- Every 5 minutes you are asked to check on each running process. Read it with `processes_read`, and stop it when it is
+  stuck. Without an answer it is stopped after an hour. Only a `server` is left alone: when a running process is one, set
+  its type with `processes_update`.
 - Go on with other work. The journal tells you when it ends, and starts you again when you ended your turn: never wait
   for it with `sleep` or a loop.
 - With nothing else to do while you hold a started task, wait for it with `processes_await`, given the id

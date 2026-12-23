@@ -10,7 +10,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Shell\Models\Process;
 
 /**
- * Records that a command in the background still runs after it was asked to end.
+ * Records that a command in the background still runs after its end was requested.
  *
  * @extends Command<null>
  */

@@ -1,0 +1,211 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Engine\Shell;
+
+use App\Engine\Bus\Command;
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Drivers\Contracts\DriverRegistry;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
+use App\Engine\Settings\Contracts\Settings;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
+use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Contracts\ShellSegmentReader;
+use App\Engine\Shell\Data\FinishProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Exceptions\ProcessRefused;
+use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\Segments\Dto\ShellCallProgress;
+use Spatie\LaravelData\Optional;
+
+/**
+ * Follows every process that runs in the background, whether its agent started it there or its driver moved it. It
+ * requests a review after every few minutes, stops a process whose agent does not reply for long, and finishes one that
+ * ended without a report. A server is meant to stay on, so it is neither reviewed nor stopped.
+ */
+final readonly class ProcessSupervisor
+{
+    /**
+     * The setting for the minutes a process runs between two reviews of it.
+     */
+    public const string REVIEW_EVERY_MINUTES = 'engine.background_command_ask_minutes';
+
+    /**
+     * The default of that setting.
+     */
+    public const int REVIEW_EVERY_MINUTES_DEFAULT = 5;
+
+    /**
+     * The setting for the minutes a process runs, since its start or its agent's last reply, before it is stopped.
+     */
+    public const string STOP_AFTER_MINUTES = 'engine.background_command_stop_minutes';
+
+    /**
+     * The default of that setting.
+     */
+    public const int STOP_AFTER_MINUTES_DEFAULT = 60;
+
+    /**
+     * How many processes one round looks at, the oldest first.
+     */
+    private const int ROUND_LIMIT = 200;
+
+    /**
+     * The seconds the driver has to report the end of a command after its last segment stopped.
+     */
+    private const int REPORT_SECONDS = 60;
+
+    public function __construct(
+        private CommandBus $commands,
+        private ShellSegmentReader $segments,
+        private DriverRegistry $drivers,
+        private Settings $settings,
+    ) {}
+
+    /**
+     * Follows every process that runs in the background.
+     */
+    public function __invoke(): void
+    {
+        $running = Process::query()->runningInBackground()->oldest('id')->limit(self::ROUND_LIMIT)->get();
+
+        foreach ($running as $process) {
+            $this->supervise($process);
+        }
+    }
+
+    /**
+     * Follows the running processes of a run that ended.
+     */
+    public function superviseAllOf(string $runId): void
+    {
+        foreach (Process::query()->runningInBackgroundIn($runId)->get() as $process) {
+            $this->supervise($process);
+        }
+    }
+
+    /**
+     * Ends the process whose end was requested, once the segment that stopped was the last of it to run.
+     */
+    public function superviseStopOf(string $segmentId): void
+    {
+        foreach ($this->segments->segment($segmentId) as $segment) {
+            foreach (Process::query()->stoppingInCall($segment->callId)->get() as $process) {
+                $this->supervise($process);
+            }
+        }
+    }
+
+    /**
+     * Sends what the process needs now; one that ended in the meantime needs nothing.
+     */
+    private function supervise(Process $process): void
+    {
+        foreach ($this->nextStepFor($process) as $command) {
+            try {
+                $this->commands->dispatch($command);
+            } catch (ProcessRefused) {
+                return;
+            }
+        }
+    }
+
+    /**
+     * What the process needs now: its end, or what the time it runs requires.
+     *
+     * @param  Process  $process
+     * @return Option<Command<mixed>>
+     */
+    private function nextStepFor(Process $process): Option
+    {
+        $segments = $this->segmentsOf($process);
+
+        if ($segments->isRunning()) {
+            return $this->timedStepFor($process);
+        }
+
+        if ($process->isStopRequested()) {
+            return new Some(new StopProcessCommand($process->id));
+        }
+
+        $reportedUntil = now()->subSeconds(self::REPORT_SECONDS);
+
+        if ($process->isEndedWithRun() || $segments->hasStoppedBefore($reportedUntil)) {
+            return new Some($this->endOf($process, $segments));
+        }
+
+        return $this->timedStepFor($process);
+    }
+
+    /**
+     * The end of a process nobody reported, with the code of the segment that stopped last and what it printed, as far as
+     * the journal has that.
+     */
+    private function endOf(Process $process, ShellCallProgress $segments): FinishProcessCommand
+    {
+        $exitCode = $segments->lastExitCode()->getOrElse(new Optional());
+
+        $output = $this->drivers->processLauncherFor($process->processDriver())
+            ->outputOf($process->actor_id, $process->id)
+            ->getOrElse(__('core.engine.shell.unreported_end'));
+
+        $data = FinishProcessData::new($exitCode, $output);
+
+        return new FinishProcessCommand($process->id, $data);
+    }
+
+    /**
+     * What the time the process runs requires: a notice to the agent when it could not be stopped, more time when the
+     * agent replied, the stop when it did not for long, and another review after every few minutes.
+     *
+     * @param  Process  $process
+     * @return Option<Command<mixed>>
+     */
+    private function timedStepFor(Process $process): Option
+    {
+        $stopAfter = max(1, $this->settings->numberOf(self::STOP_AFTER_MINUTES));
+        $reviewEvery = max(1, $this->settings->numberOf(self::REVIEW_EVERY_MINUTES));
+
+        return match (true) {
+            $process->hasFailedToStop() => new Some(new RecordFailedStopCommand($process->id)),
+            $process->isStopRequested(), $process->isServer() => new None(),
+            $process->hasNewReply() => new Some(new KeepProcessCommand($process->id)),
+            $process->hasRunUnansweredFor($stopAfter) => new Some(new StopProcessCommand($process->id)),
+            $process->isDueForReview($reviewEvery) => new Some(new RequestProcessReviewCommand($process->id)),
+            default => new None(),
+        };
+    }
+
+    /**
+     * The segments of the process as they are now; one its agent started is a single segment. When its end was requested
+     * in a container, the ends the stop left there are recorded first.
+     */
+    private function segmentsOf(Process $process): ShellCallProgress
+    {
+        $segments = $this->segments->segmentsOfCall($process->tool_call_id);
+
+        if (! $process->isStopRequested()) {
+            return $segments;
+        }
+
+        $launcher = $this->drivers->processLauncherFor($process->processDriver());
+
+        foreach ($segments->running() as $segment) {
+            foreach ($launcher->unreportedEndOf($process->actor_id, $segment->id) as $exitCode) {
+                $data = RecordShellSegmentSignalData::new(ShellSegmentSignal::Stopped, microtime(true), $exitCode);
+
+                $this->commands->dispatch(new RecordShellSegmentSignalCommand($segment->id, $data));
+            }
+        }
+
+        return $this->segments->segmentsOfCall($process->tool_call_id);
+    }
+}

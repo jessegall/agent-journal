@@ -5,22 +5,22 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Shell\Commands\AskAboutProcess\AskAboutProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Enums\ProcessorUse;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
-use App\Engine\Shell\Events\ProcessAskedAbout;
+use App\Engine\Shell\Events\ProcessReviewRequested;
 use App\Engine\Shell\Exceptions\ProcessRefused;
-use App\Engine\Shell\ProcessorTimes;
+use App\Engine\Shell\ProcessorTimeCache;
 use Tests\Drivers\AgentContainerTestCase;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\MovesCommandsToBackground;
 
-#[CommandTest(AskAboutProcessCommand::class)]
-final class AskAboutProcessTest extends AgentContainerTestCase
+#[CommandTest(RequestProcessReviewCommand::class)]
+final class RequestProcessReviewTest extends AgentContainerTestCase
 {
     use MovesCommandsToBackground;
 
@@ -28,7 +28,7 @@ final class AskAboutProcessTest extends AgentContainerTestCase
     {
         $actorId = $this->workingAgent();
         $process = $this->startProcess();
-        $times = $this->app->make(ProcessorTimes::class);
+        $times = $this->app->make(ProcessorTimeCache::class);
         $start = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp(), 0);
 
         $this->dispatch(new RecordShellSegmentSignalCommand($process->id, $start));
@@ -36,45 +36,45 @@ final class AskAboutProcessTest extends AgentContainerTestCase
         $this->travel(5)->minutes();
         $times->record($actorId, [$process->id => 2.0]);
         $this->recordEvents();
-        $this->dispatch(new AskAboutProcessCommand($process->id));
+        $this->dispatch(new RequestProcessReviewCommand($process->id));
 
         $this->assertRaised(
-            ProcessAskedAbout::class,
-            static fn (ProcessAskedAbout $asked): bool => $asked->processId === $process->id
-                && $asked->stopsAfterMinutes->isEmpty()
-                && $asked->signs->minutesRunning === 5
-                && $asked->signs->isOutputKnown
-                && $asked->signs->minutesSilent->isEmpty()
-                && $asked->signs->processorUse === ProcessorUse::Working,
+            ProcessReviewRequested::class,
+            static fn (ProcessReviewRequested $event): bool => $event->processId === $process->id
+                && $event->stopsAfterMinutes === 60
+                && $event->activity->minutesRunning === 5
+                && $event->activity->isOutputKnown
+                && $event->activity->minutesSilent->isEmpty()
+                && $event->activity->processorUse === ProcessorUse::Working,
         );
 
         $this->writeOutput($process, 'listening');
         $this->travelTo(now()->setTimestamp(time())->addMinutes(3));
         $this->recordEvents();
-        $this->dispatch(new AskAboutProcessCommand($process->id));
+        $this->dispatch(new RequestProcessReviewCommand($process->id));
 
         $this->assertRaised(
-            ProcessAskedAbout::class,
-            static fn (ProcessAskedAbout $asked): bool => $asked->signs->minutesSilent->select(3)->isDefined(),
+            ProcessReviewRequested::class,
+            static fn (ProcessReviewRequested $event): bool => $event->activity->minutesSilent->select(3)->isDefined(),
         );
     }
 
-    public function test_the_question_about_a_moved_command_tells_when_it_is_stopped(): void
+    public function test_the_output_of_a_moved_command_is_not_known(): void
     {
         $this->workingAgent();
 
         $moved = $this->moveCommandToBackground(DriverRun::query()->sole()->id);
 
         $this->recordEvents();
-        $this->dispatch(new AskAboutProcessCommand($moved->id));
+        $this->dispatch(new RequestProcessReviewCommand($moved->id));
 
         $this->assertTrue($moved->refresh()->asked_at->isDefined());
         $this->assertRaised(
-            ProcessAskedAbout::class,
-            static fn (ProcessAskedAbout $asked): bool => $asked->processId === $moved->id
-                && $asked->stopsAfterMinutes->select(60)->isDefined()
-                && ! $asked->signs->isOutputKnown
-                && $asked->signs->processorUse === ProcessorUse::Unknown,
+            ProcessReviewRequested::class,
+            static fn (ProcessReviewRequested $event): bool => $event->processId === $moved->id
+                && $event->stopsAfterMinutes === 60
+                && ! $event->activity->isOutputKnown
+                && $event->activity->processorUse === ProcessorUse::Unknown,
         );
     }
 
@@ -88,6 +88,6 @@ final class AskAboutProcessTest extends AgentContainerTestCase
 
         $this->expectException(ProcessRefused::class);
 
-        $this->dispatch(new AskAboutProcessCommand($moved->id));
+        $this->dispatch(new RequestProcessReviewCommand($moved->id));
     }
 }

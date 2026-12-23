@@ -8,7 +8,7 @@ use App\Drivers\Contracts\TerminalProcessQueue;
 use App\Http\Middleware\ActAsDriverRun;
 use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Support\LostProcesses;
-use Domain\Terminals\Support\ReportedProcessorTimes;
+use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,7 +27,7 @@ final readonly class TakeTerminalProcessWorkController
     public function __construct(
         private TerminalProcessQueue $queue,
         private LostProcesses $lost,
-        private ReportedProcessorTimes $times,
+        private ProcessorTimeRecorder $times,
         private LocalSubagentQueue $subagents,
         private TerminalRunEnder $runs,
     ) {}
@@ -46,7 +46,8 @@ final readonly class TakeTerminalProcessWorkController
         $startedIds = $this->lost->startedAmong($this->queue->waitingStartsOf($run->actor_id));
         $work = $this->queue->take($run->actor_id, $this->lost->liveIdsIn($request)->getOrElse([]), $startedIds);
         $this->lost->endFor($run, $request);
-        $this->times->keep($run, $request);
+        $this->times->record($run->actor_id, $request);
+
         $headers = $run->isWorkingOnTurn() ? [self::POLL_HEADER => 'yes'] : [];
 
         if ($work->isEmpty()) {

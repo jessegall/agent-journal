@@ -70,11 +70,11 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
      * Adds the end of parts of a shell line for the agent's waiter.
      *
      * @param  string  $actorId
-     * @param  list<string>  $partIds
+     * @param  list<string>  $segmentIds
      */
-    public function addPartStops(string $actorId, array $partIds): void
+    public function addSegmentStops(string $actorId, array $segmentIds): void
     {
-        $this->add($actorId, new TerminalProcessWorkData([], [], $partIds));
+        $this->add($actorId, new TerminalProcessWorkData([], [], $segmentIds));
     }
 
     /**
@@ -113,9 +113,10 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     public function keepOutput(string $processId, string $output): void
     {
         $key = $this->outputKey($processId);
+        $isPrinted = Option::fromValue($output)->isDefined();
 
         // The waiter sends the output only when it grew, and once more at the end.
-        if ($output !== '' && $output !== $this->cache->get($key)) {
+        if ($isPrinted && $output !== $this->cache->get($key)) {
             $this->cache->put("{$key}:at", now()->getTimestamp(), self::KEPT_SECONDS_LIMIT);
         }
 
@@ -194,7 +195,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
         $due = new TerminalProcessWorkData(
             array_values(array_filter($starts, fn (TerminalProcessStartData $start): bool => $this->isDue($lent["start:{$start->process}"] ?? null))),
             array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
-            $work->parts,
+            $work->segments,
         );
 
         $this->keep(

@@ -126,7 +126,7 @@ take_reply() {
     case "$1" in
         processes)
             stop_processes "$3" "$4"
-            parts=$(jq -r '.parts // [] | .[]' "$4")
+            parts=$(jq -r '.segments // [] | .[]' "$4")
             [ -z "$parts" ] || stop_parts "$2" "$parts" &
             start_processes "$2" "$3" "$4"
             ;;
@@ -162,7 +162,7 @@ stop_processes() {
 }
 
 # Ends the parts of the agent's own shell lines the journal names. Once nothing of a part runs, its end is reported in
-# its place; one that still runs is not, so the journal tells the agent.
+# its place; one that still runs is not, so the journal notifies the agent.
 stop_parts() {
     local part
     for part in $2; do

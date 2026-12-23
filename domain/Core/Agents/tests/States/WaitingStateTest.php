@@ -12,7 +12,7 @@ use App\Engine\Drivers\HookResponse;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Shell\Commands\AskAboutProcess\AskAboutProcessCommand;
+use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\AwaitProcess\AwaitProcessCommand;
@@ -112,7 +112,7 @@ final class WaitingStateTest extends EngineTestCase
 
         $this->waitFor($agent, $processId);
         $this->hookOf($agent, 'Stop');
-        $this->dispatch(new AskAboutProcessCommand($processId));
+        $this->dispatch(new RequestProcessReviewCommand($processId));
 
         Queue::assertPushed(
             ReplyToNotice::class,

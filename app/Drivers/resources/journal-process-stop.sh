@@ -25,7 +25,7 @@ stop_process() {
     send_signal KILL "$group"
 }
 
-# The code in the folder tells the journal that nothing of the part runs any more; without it, the part still runs.
+# The code in the folder shows the journal that nothing of the part runs any more; without it, the part still runs.
 stop_part() {
     . "${JOURNAL_BUNDLE:-/usr/local/share/journal}/lib/end-programs.sh"
     end_part "$1" || return 1

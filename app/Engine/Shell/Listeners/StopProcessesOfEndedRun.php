@@ -10,7 +10,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Exceptions\ProcessRefused;
 use App\Engine\Shell\Models\Process;
-use App\Engine\Shell\MovedCommandChecker;
+use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\UnreportedShellCallFinisher;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -22,7 +22,7 @@ final readonly class StopProcessesOfEndedRun
     public function __construct(
         private CommandBus $commands,
         private UnreportedShellCallFinisher $unreported,
-        private MovedCommandChecker $moved,
+        private ProcessSupervisor $supervisor,
     ) {}
 
     /**
@@ -44,7 +44,7 @@ final readonly class StopProcessesOfEndedRun
         }
 
         $this->unreported->finishAllOf($ended->runId);
-        $this->moved->checkAllOf($ended->runId);
+        $this->supervisor->superviseAllOf($ended->runId);
     }
 
     /**

@@ -34,7 +34,7 @@ final class UpdateProcessTest extends AgentContainerTestCase
         $this->assertRaised(ProcessTypeUpdated::class);
     }
 
-    public function test_a_command_the_driver_moved_and_a_process_that_ended_are_refused(): void
+    public function test_a_command_the_driver_moved_becomes_a_server_and_a_process_that_ended_is_refused(): void
     {
         $this->workingAgent();
 
@@ -42,13 +42,11 @@ final class UpdateProcessTest extends AgentContainerTestCase
         $moved = $this->moveCommandToBackground(DriverRun::query()->sole()->id);
         $ended = $this->startProcess();
 
-        $this->dispatch(new StopProcessCommand($ended->id));
+        $this->dispatch(new UpdateProcessCommand($moved->id, $server));
+        $this->assertSame(ProcessType::Server, $moved->refresh()->type);
 
-        foreach ([$moved->id, $ended->id] as $processId) {
-            $this->assertThrows(
-                fn () => $this->dispatch(new UpdateProcessCommand($processId, $server)),
-                ProcessRefused::class,
-            );
-        }
+        $this->dispatch(new StopProcessCommand($ended->id));
+        $this->expectException(ProcessRefused::class);
+        $this->dispatch(new UpdateProcessCommand($ended->id, $server));
     }
 }
