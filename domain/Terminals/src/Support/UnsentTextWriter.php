@@ -53,27 +53,36 @@ final readonly class UnsentTextWriter implements MessagePreparation
     {
         $this->texts->writeUnwritten(
             $origin,
-            fn (array $texts, Option $writtenAt, string $key): bool => $this->writeMessage($origin, $inboxId, implode("\n\n", $texts), $writtenAt, $key),
+            fn (array $texts, Option $writtenAt, string $key): bool => $this->writeMessage(
+                $origin,
+                $inboxId,
+                $texts,
+                $writtenAt,
+                $key,
+            ),
         );
     }
 
     /**
-     * Writes the text as a message of the agent, and says whether it fits in one. A text that reached the journal after
-     * a later message still stands where the agent wrote it.
+     * Writes the texts as one message of the agent, and says whether they fit in one. A text that reached the journal
+     * after a later message still stands where the agent wrote it.
      *
      * @param  RunOrigin  $origin
      * @param  string  $inboxId
-     * @param  string  $body
+     * @param  list<string>  $texts
      * @param  Option<CarbonImmutable>  $writtenAt
      * @param  string  $key
+     * @return bool
      */
     private function writeMessage(
         RunOrigin $origin,
         string $inboxId,
-        string $body,
+        array $texts,
         Option $writtenAt,
         string $key,
     ): bool {
+        $body = implode("\n\n", $texts);
+
         if (mb_strlen($body) > CreateMessageData::BODY_LENGTH_LIMIT) {
             return false;
         }
