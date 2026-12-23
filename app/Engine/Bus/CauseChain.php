@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Bus;
 
-use App\Engine\Bus\Data\CauseData;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Options\Option;
 use Closure;
 use Illuminate\Log\Context\Repository;
@@ -18,14 +18,14 @@ final readonly class CauseChain
     /**
      * The key of the cause.
      */
-    private const string KEY = 'cause';
+    private const string KEY = 'causal_chain';
 
     public function __construct(private Repository $context) {}
 
     /**
      * What led to the work; none for what a person does.
      *
-     * @return Option<CauseData>
+     * @return Option<ChainData>
      */
     public function current(): Option
     {
@@ -35,7 +35,7 @@ final readonly class CauseChain
     /**
      * Has everything this request or job does from now on follow from the cause.
      */
-    public function follow(CauseData $cause): void
+    public function follow(ChainData $cause): void
     {
         $this->context->addHidden(self::KEY, $cause);
     }
@@ -45,11 +45,11 @@ final readonly class CauseChain
      *
      * @template TResult
      *
-     * @param  CauseData  $cause
+     * @param  ChainData  $cause
      * @param  Closure(): TResult  $work
      * @return TResult
      */
-    public function during(CauseData $cause, Closure $work): mixed
+    public function during(ChainData $cause, Closure $work): mixed
     {
         $before = $this->current();
 

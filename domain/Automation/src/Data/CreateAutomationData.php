@@ -8,10 +8,12 @@ use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Records\Attributes\RecordReferenceText;
+use Domain\Automation\Enums\Limit;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
- * What a new automation is made with: its name, the record it stands in, when it runs and what it does.
+ * What a new automation is made with: its name, the record it stands in, when it runs, what it does and how
+ * often at most.
  */
 final class CreateAutomationData extends CommandData
 {
@@ -24,13 +26,19 @@ final class CreateAutomationData extends CommandData
         public readonly TriggerData $trigger,
         #[ChildValue]
         public readonly ChosenActionData $action,
+        public readonly Limit $limit = Limit::None,
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $title, string $place, TriggerData $trigger, ChosenActionData $action): static
-    {
+    public static function new(
+        string $title,
+        string $place,
+        TriggerData $trigger,
+        ChosenActionData $action,
+        Limit $limit = Limit::None,
+    ): static {
         return self::validateAndCreate(get_defined_vars());
     }
 }

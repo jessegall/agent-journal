@@ -9,7 +9,7 @@ use App\Engine\Data\JournalData;
 /**
  * What led to something the journal did by itself: where the chain started, who took part in it and how long it is.
  */
-final class CauseData extends JournalData
+final class ChainData extends JournalData
 {
     /**
      * The longest a chain gets before nothing goes on from it.

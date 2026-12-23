@@ -15,7 +15,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('messages', static function (Blueprint $table): void {
-            $table->jsonb('cause')->nullable();
+            $table->jsonb('chain')->nullable();
         });
 
         Schema::table('message_readers', static function (Blueprint $table): void {

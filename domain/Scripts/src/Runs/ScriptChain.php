@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Runs;
 
 use App\Engine\Bus\CauseChain;
-use App\Engine\Bus\Data\CauseData;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -52,7 +52,7 @@ final readonly class ScriptChain
      */
     public function isAtLimit(): bool
     {
-        $isCauseAtLimit = $this->causes->current()->filter(static fn (CauseData $cause): bool => $cause->isAtLimit());
+        $isCauseAtLimit = $this->causes->current()->filter(static fn (ChainData $cause): bool => $cause->isAtLimit());
 
         return $this->depth() >= self::LIMIT || $isCauseAtLimit->isDefined();
     }
@@ -60,9 +60,9 @@ final readonly class ScriptChain
     /**
      * Has the chain go on from what led to it, when an automation did.
      *
-     * @param  Option<CauseData>  $found
+     * @param  Option<ChainData>  $found
      */
-    public function followCause(Option $found = new None()): void
+    public function followChain(Option $found = new None()): void
     {
         foreach ($found as $cause) {
             $this->causes->follow($cause);

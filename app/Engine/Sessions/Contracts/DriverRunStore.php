@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Contracts;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -53,6 +54,16 @@ interface DriverRunStore
      * @return list<DriverRunFileChangeResource>
      */
     public function fileChangesOfActor(string $actorId): array;
+
+    /**
+     * The paths of files created by the actor or its native children since the given time, if known.
+     *
+     * @param  string  $actorId
+     * @param  string  $name
+     * @param  Option<string>  $since  the start of the current session
+     * @return list<string>
+     */
+    public function createdFilesNamed(string $actorId, string $name, Option $since = new None()): array;
 
     /**
      * One tool call of the given types among the newest of the subject's runs; none for one that is not among them.

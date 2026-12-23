@@ -81,7 +81,7 @@ final readonly class ScriptTriggerRunner
         ScriptDeliveryData $delivery,
     ): Generator {
         if ($occurrence instanceof BusMessage) {
-            $this->chain->followCause($this->sources->causeOf($occurrence));
+            $this->chain->followChain($this->sources->chainOf($occurrence));
         }
 
         if ($this->chain->isAtLimit()) {

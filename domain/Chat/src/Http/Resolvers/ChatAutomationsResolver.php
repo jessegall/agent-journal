@@ -20,18 +20,16 @@ use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Contracts\AutomationContract;
-use Domain\Automation\Contracts\AutomationRunContract;
 use Domain\Automation\Contracts\AutomationsApi;
 use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
-use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Enums\Limit;
 use Domain\Chat\Contracts\AutomationDraftChoices;
 use Domain\Chat\Data\ChatAutomationActionData;
 use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatAutomationData;
-use Domain\Chat\Data\ChatAutomationRunData;
 use Domain\Chat\Data\ChatAutomationsData;
 use Domain\Chat\Data\ChatAutomationSpeakerData;
 use Domain\Chat\Data\ChatAutomationTriggerData;
@@ -50,11 +48,6 @@ use Override;
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class ChatAutomationsResolver implements AutomationDraftChoices, PageResolver
 {
-    /**
-     * How many runs a row shows at most.
-     */
-    private const int SHOWN_RUNS = 5;
-
     /**
      * How many automations the card shows at most.
      */
@@ -76,7 +69,6 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
     {
         $place = $this->request->place();
         $automations = $this->automationsOfChat();
-        $runs = $this->automations->newestRunsOf($automations->keys()->all(), self::SHOWN_RUNS);
         $actions = $this->automations->actions();
         $memberIds = $this->inboxes->memberActorIds($place->id);
         $names = $this->names->namesOf([...$memberIds, ...self::speakersIn($automations)]);
@@ -85,7 +77,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         foreach ($automations as $automation) {
             $action = Option::fromArraysValue($actions, $automation->action->key);
 
-            $items[] = self::itemOf($automation, $runs[$automation->id], $names, $action);
+            $items[] = self::itemOf($automation, $names, $action);
         }
 
         return new ChatAutomationsData(
@@ -139,7 +131,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
     /**
      * The automations that stand in the chat, the newest first.
      *
-     * @return Collection<string, AutomationContract>
+     * @return Collection<string, covariant AutomationContract>
      */
     private function automationsOfChat(): Collection
     {
@@ -217,14 +209,12 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
      * The automation as a row.
      *
      * @param  AutomationContract  $automation
-     * @param  list<AutomationRunContract>  $runs
      * @param  array<string, string>  $names  the name of each actor by its id
      * @param  Option<ActionDescriptionData>  $action  none while its domain is off
      * @return ChatAutomationData
      */
     private static function itemOf(
         AutomationContract $automation,
-        array $runs,
         array $names,
         Option $action = new None(),
     ): ChatAutomationData {
@@ -233,10 +223,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         $isOver = $automation->trigger->time()
             ->filter(static fn (TimeTriggerData $time): bool => ! $time->isRepeating() && $time->moment()->isPast())
             ->isDefined();
-
-        $doneLabel = $action
-            ->map(static fn (ActionDescriptionData $one): string => $one->doneLabel)
-            ->getOrElse(RunStatus::Succeeded->label());
+        $hasUsedOnce = $automation->limit->is(Limit::Once) && $automation->lastRunAt->isDefined();
 
         return new ChatAutomationData(
             id: $automation->id,
@@ -252,10 +239,11 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
                 ->getOrElse(__('chat.automations.action_gone')),
             text: Option::fromArraysValue($automation->action->input, 'text'),
             version: $automation->version,
-            runs: array_map(ChatAutomationRunData::ofRun(?, $doneLabel), $runs),
+            limit: $automation->limit,
+            historyVersion: $automation->historyVersion,
             updateHref: ReaderActionAddress::of(UpdateAutomationCommand::class, $automation->id),
             switch: Option::when(
-                $isOn || ! $isOver,
+                $isOn || (! $isOver && ! $hasUsedOnce),
                 static fn (): PageActionData => self::switchOf($automation, ! $isOn),
             ),
             delete: PageActionData::deleteThrough(

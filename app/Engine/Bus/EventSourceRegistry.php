@@ -8,7 +8,7 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\SourceOf;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\EventSource;
-use App\Engine\Bus\Data\CauseData;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Bus\Exceptions\EventSourceConflict;
 use App\Engine\Domains\Contracts\Journal;
@@ -61,12 +61,12 @@ final readonly class EventSourceRegistry
      * What led to the event; none when a person started it.
      *
      * @param  BusMessage  $event
-     * @return Option<CauseData>
+     * @return Option<ChainData>
      */
-    public function causeOf(BusMessage $event): Option
+    public function chainOf(BusMessage $event): Option
     {
         return Option::fromValue(array_first($this->routesOf($event)))
-            ->flatMap(static fn (EventRouteData $route): Option => $route->cause);
+            ->flatMap(static fn (EventRouteData $route): Option => $route->chain);
     }
 
     /**

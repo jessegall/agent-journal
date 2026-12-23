@@ -13,15 +13,20 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
+use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryCommand;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
+use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
+use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Http\AutomationCommandGuard;
+use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\CatchUpPacer;
 use Domain\Automation\Support\LookForSaidWords;
+use Domain\Automation\Support\HistoryPruner;
 use Override;
 
 /**
@@ -39,10 +44,18 @@ use Override;
         SwitchAutomationCommand::class,
         DeleteAutomationCommand::class,
         RunAutomationCommand::class,
+        RunAutomationNowCommand::class,
+        TryAutomationRunAgainCommand::class,
         PerformAutomationRunCommand::class,
         FailAutomationRunCommand::class,
+        PruneAutomationHistoryCommand::class,
     ],
-    extensions: [AutomationCommandGuard::class, LookForSaidWords::class, StartDueAutomations::class],
+    extensions: [
+        AutomationCommandGuard::class,
+        LookForSaidWords::class,
+        StartDueAutomations::class,
+        PruneAutomationHistories::class,
+    ],
 )]
 final readonly class AutomationDomain implements Domain
 {
@@ -99,6 +112,13 @@ final readonly class AutomationDomain implements Domain
                 __('automation.settings.most_missed.description'),
                 50,
                 __('automation.settings.most_missed.unit'),
+            ),
+            SettingDeclaration::number(
+                HistoryPruner::KEPT,
+                __('automation.settings.kept_runs.label'),
+                __('automation.settings.kept_runs.description'),
+                100,
+                __('automation.settings.kept_runs.unit'),
             ),
         ];
     }

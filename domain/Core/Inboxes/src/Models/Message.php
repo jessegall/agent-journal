@@ -6,7 +6,7 @@ namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Bus\Data\CauseData;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\Data\EventRouteData;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
@@ -61,7 +61,7 @@ use Override;
  * @property bool $requests_answer
  * @property string|null $send_key
  * @property int $send_revision
- * @property ClearableOption<CauseData> $cause
+ * @property ClearableOption<ChainData> $chain
  * @property-read Collection<int, InboxMember> $inboxMembers
  * @property-read int|null $inbox_members_count
  * @property-read Collection<int, MessageReaction> $reactions
@@ -143,7 +143,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     {
         return [
             'replies_to_message_id' => ClearableOption::class,
-            'cause' => ClearableOption::asCast(CauseData::class),
+            'chain' => ClearableOption::asCast(ChainData::class),
             'replies_by_others_count' => 'integer',
             'awaited_readers_count' => 'integer',
             'version' => 'integer',
@@ -236,9 +236,9 @@ final class Message extends ChildModel implements ApiRecordProvider
     /**
      * Keeps what led to the message, for one the journal or an agent wrote because of an automation.
      */
-    public function keepCause(CauseData $cause): void
+    public function keepChain(ChainData $chain): void
     {
-        $this->cause = new Some($cause);
+        $this->chain = new Some($chain);
 
         $this->save();
     }
@@ -594,7 +594,7 @@ final class Message extends ChildModel implements ApiRecordProvider
             actorId: $this->actor_id,
             happenedAt: $this->created_at->toImmutable(),
             text: $originalBody,
-            cause: $this->cause,
+            chain: $this->chain,
         );
     }
 
@@ -857,7 +857,7 @@ final class Message extends ChildModel implements ApiRecordProvider
     #[Scope]
     protected function causedAndReadSince(Builder $query, Actor $actor, CarbonInterface $since): void
     {
-        $query->whereNotNull('cause')->whereHas(
+        $query->whereNotNull('chain')->whereHas(
             'readers',
             static fn (Builder $readers) => $readers->forActor($actor)->where('created_at', '>=', $since),
         );

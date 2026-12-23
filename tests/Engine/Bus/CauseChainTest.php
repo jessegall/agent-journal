@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Tests\Engine\Bus;
 
 use App\Engine\Bus\CauseChain;
-use App\Engine\Bus\Data\CauseData;
+use App\Engine\Bus\Data\ChainData;
 use Illuminate\Log\Context\Repository;
 use RuntimeException;
 use Tests\Support\Attributes\EngineTest;
@@ -17,7 +17,7 @@ final class CauseChainTest extends EngineTestCase
     public function test_work_follows_from_its_cause_until_it_ends(): void
     {
         $chain = $this->app->make(CauseChain::class);
-        $cause = CauseData::startedBy('run', 'automation:first');
+        $cause = ChainData::startedBy('run', 'automation:first');
 
         $during = $chain->during($cause, $chain->current(...));
 
@@ -37,7 +37,7 @@ final class CauseChainTest extends EngineTestCase
 
         $this->assertTrue($chain->deeper($chain->current(...))->isEmpty());
 
-        $chain->follow(CauseData::startedBy('run', 'automation:first'));
+        $chain->follow(ChainData::startedBy('run', 'automation:first'));
 
         $this->assertSame(2, $chain->deeper($chain->current(...))->get()->depth);
         $this->assertSame(1, $chain->current()->get()->depth);
@@ -48,7 +48,7 @@ final class CauseChainTest extends EngineTestCase
         $chain = $this->app->make(CauseChain::class);
         $context = $this->app->make(Repository::class);
 
-        $queued = $chain->during(CauseData::startedBy('run', 'automation:first'), $context->dehydrate(...));
+        $queued = $chain->during(ChainData::startedBy('run', 'automation:first'), $context->dehydrate(...));
 
         $context->hydrate($queued);
 

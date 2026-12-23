@@ -10,7 +10,9 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\PanelListData;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\ListsRecords;
+use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Resolvers\PanelRecordItemsDataResolver;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Inertia\LiveProp;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -24,12 +26,14 @@ use Spatie\LaravelData\Attributes\Hidden;
 abstract class ChatRecordsPanelPageLayout extends ChatPanelPageLayout
 {
     /**
-     * The records of the tab's type the chat used.
+     * The records of the tab's type the chat used. A message or a command changes nothing in the list by itself, so only
+     * the people of the chat, a docked record, a link and the records themselves have it read again.
      */
     #[Computed]
     public LiveProp|PanelListData $items {
         get => DataResolver::liveReadOf($this->recordItems->resolve(...), [
-            ...ChatPageLayout::CONVERSATION_EVENTS,
+            InboxEvent::class,
+            DockItemEvent::class,
             LinkEvent::class,
             ...$this->reloadSignals->signalsOf(ListsRecords::of(static::class)->model),
         ]);

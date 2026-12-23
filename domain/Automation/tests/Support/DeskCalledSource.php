@@ -35,7 +35,7 @@ final readonly class DeskCalledSource implements EventSource
                 actorId: $event->actorId,
                 happenedAt: CarbonImmutable::now(),
                 text: $event->text,
-                cause: $event->cause,
+                chain: $event->chain,
             ),
         ];
     }

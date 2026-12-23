@@ -9,7 +9,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\AutomationDomain;
-use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Domain\Automation\Enums\Limit;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -31,7 +31,8 @@ final class ChatAutomationData extends JournalData
      * @param  string  $actionLabel
      * @param  Option<string>  $text  what it says; none when it needs no text
      * @param  int  $version
-     * @param  list<ChatAutomationRunData>  $runs  the newest first
+     * @param  Limit  $limit
+     * @param  int  $historyVersion
      * @param  string  $updateHref
      * @param  Option<PageActionData>  $switch  turns it on or off; none when it has to get another time first
      * @param  PageActionData  $delete
@@ -48,8 +49,8 @@ final class ChatAutomationData extends JournalData
         public readonly string $actionLabel,
         public readonly Option $text,
         public readonly int $version,
-        #[DataCollectionOf(ChatAutomationRunData::class)]
-        public readonly array $runs,
+        public readonly Limit $limit,
+        public readonly int $historyVersion,
         public readonly string $updateHref,
         public readonly Option $switch,
         public readonly PageActionData $delete,

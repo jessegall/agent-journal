@@ -27,11 +27,11 @@ const currentTask: CurrentTaskData = {
 
 const panel = { emptyNotice: { icon: "todos", title: "None", text: "" }, endedNotice: null } as never;
 
-function draw(items: string[], task: CurrentTaskData | null) {
+function draw(items: string[], task: CurrentTaskData | null, keys = items) {
     const listed = items.map((key) => ({ key }) as PanelItemData);
 
     return mount(ChatTasksPanel, {
-        props: { panel, items: { items: listed, keys: items, olderCounts: {} }, currentTask: task },
+        props: { panel, items: { items: listed, keys, olderCounts: {} }, currentTask: task },
         global: {
             stubs: {
                 PanelList: {
@@ -73,4 +73,10 @@ it("shows only the list without a current task", () => {
 
     expect(listed.find("[data-current-task]").exists()).toBe(false);
     expect(listed.get("[data-list]").text()).toBe("one");
+});
+
+it("shows the tasks the list names, in its order, and none it only still holds", () => {
+    const shown = draw(["one", "deleted", "two"], null, ["two", "one"]);
+
+    expect(shown.get("[data-list]").text()).toBe("two,one");
 });

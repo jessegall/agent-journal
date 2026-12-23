@@ -17,6 +17,7 @@ use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Throwable;
 
 /**
  * Does the work of a run as the actor who made its automation, as a part of the chain that led to it. A worker that
@@ -52,11 +53,18 @@ final class PerformAutomationRun implements Job, ShouldBeUnique, ShouldQueue
 
             try {
                 $causes->during(
-                    $run->causeOfWork(),
+                    $run->chainOfWork(),
                     static fn (): AutomationRunResource => $current->actingAs($run->automation->actor_id, $work),
                 );
             } catch (DomainRefusal $refusal) {
                 self::fail($run, $refusal->getMessage(), $commands);
+            } catch (Throwable $failure) {
+                if ($this->connection !== 'sync') {
+                    throw $failure;
+                }
+
+                report($failure);
+                self::fail($run, __('automation.run.failed'), $commands);
             }
         }
     }

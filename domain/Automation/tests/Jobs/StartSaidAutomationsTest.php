@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Jobs;
 
-use App\Engine\Bus\Data\CauseData;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -14,12 +14,15 @@ use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\SwitchAutomationData;
 use Domain\Automation\Data\UpdateAutomationData;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\Limit;
+use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Jobs\StartSaidAutomations;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Tests\Support\DeskCalled;
 use Domain\Automation\Tests\Support\MakesAutomations;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(StartSaidAutomations::class)]
@@ -91,7 +94,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
         $this->actor();
 
         $automation = $this->automationOn(SaidTriggerData::word('blocked'));
-        $cause = CauseData::startedBy('run', "automation:{$automation->id}");
+        $cause = ChainData::startedBy('run', "automation:{$automation->id}");
 
         $this->say('Blocked', '1', new Some($cause));
         $this->say('Blocked', '2', new Some($cause->followedBy('automation:other')));
@@ -113,10 +116,56 @@ final class StartSaidAutomationsTest extends EngineTestCase
         $this->actor();
         $this->automationOn(SaidTriggerData::word('blocked'));
 
-        $this->say('Blocked', '1', new Some(new CauseData('run', ['automation:other'], CauseData::LIMIT - 1)));
-        $this->say('Blocked', '2', new Some(new CauseData('longer', ['automation:other'], CauseData::LIMIT)));
+        $this->say('Blocked', '1', new Some(new ChainData('run', ['automation:other'], ChainData::LIMIT - 1)));
+        $this->say('Blocked', '2', new Some(new ChainData('longer', ['automation:other'], ChainData::LIMIT)));
 
         $this->assertSame([RunStatus::Succeeded, RunStatus::Stopped], $this->endings());
+    }
+
+    public function test_a_word_uses_the_only_run_and_later_words_are_skipped_once_each(): void
+    {
+        $this->actor();
+        $automation = $this->automationOn(SaidTriggerData::word('blocked'), limit: Limit::Once);
+
+        $this->say('Blocked', '1');
+        $this->say('Blocked', '2');
+        $this->say('Blocked', '2');
+
+        $this->assertSame([RunStatus::Succeeded, RunStatus::Skipped], $this->endings());
+        $this->assertSame(AutomationStatus::Done, $this->stored($automation->id)->status);
+        $this->assertDatabaseCount('notifications', 1);
+    }
+
+    #[DataProvider('elapsedLimits')]
+    public function test_a_word_inside_the_limit_is_skipped_and_the_exact_boundary_can_run(Limit $limit, int $minutes): void
+    {
+        $this->actor();
+        $automation = $this->automationOn(SaidTriggerData::word('blocked'), limit: $limit);
+
+        $this->say('Blocked', '1');
+        $this->travel($minutes - 1)->minutes();
+        $this->say('Blocked', '2');
+        $this->travel(1)->minute();
+        $this->say('Blocked', '3');
+
+        $this->assertSame([RunStatus::Succeeded, RunStatus::Skipped, RunStatus::Succeeded], $this->endings());
+        $skipped = AutomationRun::query()->forOccurrence('call:2')->sole();
+        $this->assertSame(RunCause::Said, $skipped->cause);
+        $this->assertTrue($this->stored($automation->id)->next_at->isEmpty());
+        $this->assertDatabaseCount('notifications', 2);
+    }
+
+    /**
+     * The limits measured in elapsed time.
+     *
+     * @return array<string, array{Limit, int}>
+     */
+    public static function elapsedLimits(): array
+    {
+        return [
+            'hourly' => [Limit::Hourly, 60],
+            'daily' => [Limit::Daily, 1440],
+        ];
     }
 
     /**
@@ -124,7 +173,7 @@ final class StartSaidAutomationsTest extends EngineTestCase
      *
      * @param  string  $text
      * @param  string  $callId
-     * @param  Option<CauseData>  $cause
+     * @param  Option<ChainData>  $cause
      */
     private function say(string $text, string $callId = '1', Option $cause = new None()): void
     {

@@ -20,7 +20,7 @@ final class EventRouteData extends JournalData
      * @param  string  $actorId
      * @param  CarbonImmutable  $happenedAt
      * @param  string  $text
-     * @param  Option<CauseData>  $cause  none when a person started it
+     * @param  Option<ChainData>  $chain  none when a person started it
      */
     public function __construct(
         public readonly string $key,
@@ -28,6 +28,6 @@ final class EventRouteData extends JournalData
         public readonly string $actorId,
         public readonly CarbonImmutable $happenedAt,
         public readonly string $text,
-        public readonly Option $cause = new None(),
+        public readonly Option $chain = new None(),
     ) {}
 }

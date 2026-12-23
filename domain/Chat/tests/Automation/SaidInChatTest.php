@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Automation;
 
 use App\Engine\Actors\JournalActor;
-use App\Engine\Bus\Data\CauseData;
+use App\Engine\Bus\Data\ChainData;
 use App\Engine\Bus\LeftMessageSender;
 use App\Engine\Options\None;
 use Domain\Automation\Data\SaidTriggerData;
@@ -22,7 +22,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Models\Inbox;
-use Domain\Core\Inboxes\Support\MessageCauseReader;
+use Domain\Core\Inboxes\Support\MessageChainReader;
 use Domain\Core\Inboxes\Support\MessageCreatedSource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Scripts\Commands\CreateScript\CreateScriptCommand;
@@ -38,7 +38,7 @@ use RuntimeException;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(MessageCreatedSource::class)]
-#[CoversClass(MessageCauseReader::class)]
+#[CoversClass(MessageChainReader::class)]
 #[CoversClass(ShowAutomationRun::class)]
 final class SaidInChatTest extends EngineTestCase
 {
@@ -219,7 +219,7 @@ final class SaidInChatTest extends EngineTestCase
     {
         $chat = $this->inboxWith($this->actor(), $this->newActor());
 
-        for ($step = 1; $step <= CauseData::LIMIT + 1; $step++) {
+        for ($step = 1; $step <= ChainData::LIMIT + 1; $step++) {
             $next = $step + 1;
 
             $this->sayingOn(SaidTriggerData::word("step{$step}"), "step{$next}", $chat->id);
@@ -227,8 +227,8 @@ final class SaidInChatTest extends EngineTestCase
 
         $this->domain(InboxesApi::class)->send($chat->id, 'step1');
 
-        $this->assertCount(1 + CauseData::LIMIT, $this->bodiesIn($chat->id));
-        $this->assertSame(['stopped' => 1, 'succeeded' => CauseData::LIMIT], $this->endings());
+        $this->assertCount(1 + ChainData::LIMIT, $this->bodiesIn($chat->id));
+        $this->assertSame(['stopped' => 1, 'succeeded' => ChainData::LIMIT], $this->endings());
     }
 
     public function test_what_an_agent_answers_to_it_does_not_set_it_off_again_but_its_next_turn_does(): void

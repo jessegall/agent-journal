@@ -20,7 +20,7 @@ return new class extends Migration
         });
 
         Schema::table('automation_runs', static function (Blueprint $table): void {
-            $table->jsonb('cause')->nullable();
+            $table->jsonb('chain')->nullable();
         });
     }
 };

@@ -8,6 +8,7 @@ import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
 import type { ChatAutomationData, ChatAutomationsData } from "@generated/types/chat";
+import LimitField from "@domain/automation/exports/LimitField.vue";
 import RepeatFields from "@domain/automation/exports/RepeatFields.vue";
 import { translate } from "@shared/translate";
 import { ONCE, type AutomationDraft } from "./automationDraft";
@@ -38,6 +39,7 @@ const VERSION = props.automation?.version;
 const form = useForm({
     trigger: { ...triggerValues(props.automation?.trigger), ...props.draft?.trigger },
     repeat: props.automation?.trigger.repeat ?? props.draft?.repeat ?? ONCE,
+    limit: props.automation?.limit ?? "none",
     actionKey: props.automation?.actionKey ?? props.draft?.actionKey ?? props.automations.actions[0]?.value ?? "",
     text: props.automation?.text ?? props.draft?.text ?? "",
     title: props.automation?.title ?? props.draft?.title ?? "",
@@ -78,6 +80,7 @@ function save(): void {
         title: values.title,
         place: props.automations.place,
         trigger: sentTrigger(values.trigger, values.repeat),
+        limit: values.limit,
         action: { key: values.actionKey, input: { text: values.text } },
         version: VERSION,
     })).post(props.automation?.updateHref ?? props.automations.createHref, {
@@ -98,6 +101,7 @@ function save(): void {
             :timezone="form.trigger.timezone"
             :errors="form.errors"
         />
+        <LimitField v-model="form.limit" :error="errors.limit" />
         <Field v-slot="{ id }" :label="translate('chat.frontend.automations.do')" :error="errors['action.key']">
             <div :id="id" role="group" class="flex flex-wrap gap-1.5">
                 <ChipButton

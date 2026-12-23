@@ -24,6 +24,10 @@ IN_PANIC=no
 # How many seconds a hook waits for a journal that is starting, such as after an update.
 START_SECONDS=${JOURNAL_START_SECONDS:-40}
 
+# The files in which a project declares its commands, and the most bytes read of each.
+MANIFESTS='composer.json package.json Makefile justfile pyproject.toml Cargo.toml'
+MANIFEST_BYTES=65536
+
 main() {
     local protocol hook_type failure limit origin folder status code
     protocol=$1
@@ -53,6 +57,7 @@ main() {
     add_known_window "$folder/payload"
     add_reported_window "$folder/payload"
     add_branch "$folder/payload"
+    add_manifests "$folder/payload"
     keep_session "$folder/payload"
     ! is_journal_tool "$folder/payload" || failure=0
     status=$(relay_until_answered "$origin" "$protocol" "$folder" "$limit") || explain_curl_exit "$?" "$failure"
@@ -276,6 +281,25 @@ add_branch() {
         git -c safe.directory='*' -C "$folder" rev-parse --short HEAD 2> /dev/null) || return 0
     [ -n "$branch" ] || return 0
     jq --arg branch "$branch" '. + {journal_branch: $branch}' "$1" > "$1.placed" && mv "$1.placed" "$1"
+}
+
+# Send manifests from the working folder or Git root at session start. Leave out oversized files.
+add_manifests() {
+    local folder top name found session_folder
+    session_folder='select(.hook_event_name == "SessionStart" and (.agent_id | not)) | .cwd // empty'
+    folder=$(jq -r "$session_folder" "$1" 2> /dev/null) || return 0
+    [ -n "$folder" ] && [ -d "$folder" ] || return 0
+    top=$(git -c safe.directory='*' -C "$folder" rev-parse --show-toplevel 2> /dev/null) || top=$folder
+    printf '{}' > "$1.manifests"
+    for name in $MANIFESTS; do
+        found=$folder/$name
+        [ -f "$found" ] || found=$top/$name
+        [ -f "$found" ] && [ -r "$found" ] && [ "$(wc -c < "$found")" -le "$MANIFEST_BYTES" ] || continue
+        jq --arg name "$name" --rawfile text "$found" '. + {($name): $text}' "$1.manifests" > "$1.manifests.next" &&
+            mv "$1.manifests.next" "$1.manifests" || return 0
+    done
+    jq --slurpfile manifests "$1.manifests" '. + {journal_manifests: $manifests[0]}' "$1" > "$1.declared" &&
+        mv "$1.declared" "$1"
 }
 
 # A driver that is woken by queueing a line for its conversation, such as Codex, keeps its conversation's id in a file.

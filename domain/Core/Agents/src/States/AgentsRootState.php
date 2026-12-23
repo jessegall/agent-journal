@@ -37,6 +37,7 @@ use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
+use Domain\Core\Agents\Support\ManifestCommandReader;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
@@ -57,6 +58,7 @@ final class AgentsRootState extends ActorState
         private readonly ActorResolver $actors,
         private readonly ShownTextWriter $shownTexts,
         private readonly KnownFrameReader $frames,
+        private readonly ManifestCommandReader $manifestCommands,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -77,7 +79,7 @@ final class AgentsRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Has the agent read its overview first when it holds anything for it, also after a compaction.
+     * Starts the script prompt state and refreshes the overview after a session start or compaction.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ActorState|ContextLine>
@@ -85,6 +87,19 @@ final class AgentsRootState extends ActorState
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
+        if (! $call->isSubagentStart()) {
+            $startedAt = Option::when(! $call->isAfterCompaction(), CarbonImmutable::now()->toIso8601String());
+            $manifests = $call->projectManifests();
+            $commands = $this->manifestCommands->commandsIn($manifests);
+
+            $values = [
+                'manifestCommands' => $commands,
+                'sessionStartedAt' => $startedAt,
+            ];
+
+            yield $this->states->build(ScriptPromptState::class, $values, $this->actorId);
+        }
+
         $actor = $this->actors->actorOf($this->actorId);
 
         if ($this->overview->textsFor($actor, $this->inbox->id()) !== []) {

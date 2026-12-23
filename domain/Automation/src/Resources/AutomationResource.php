@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Domain\Automation\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\Automation\Contracts\AutomationContract;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\TriggerData;
 use Domain\Automation\Enums\AutomationStatus;
+use Domain\Automation\Enums\Limit;
+use Domain\Automation\Models\AutomationRun;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
@@ -36,6 +40,11 @@ final class AutomationResource extends JournalResource implements AutomationCont
      * @param  Carbon  $createdAt
      * @param  Carbon  $updatedAt
      * @param  Option<string>  $slotAt
+     * @param  Limit  $limit
+     * @param  Option<string>  $lastRunAt
+     * @param  int  $editedVersion
+     * @param  int  $historyVersion
+     * @param  Option<Collection<int, AutomationRunResource>>  $runs
      */
     public function __construct(
         public readonly string $id,
@@ -51,5 +60,11 @@ final class AutomationResource extends JournalResource implements AutomationCont
         public readonly Carbon $createdAt,
         public readonly Carbon $updatedAt,
         public readonly Option $slotAt,
+        public readonly Limit $limit,
+        public readonly Option $lastRunAt,
+        public readonly int $editedVersion,
+        public readonly int $historyVersion,
+        #[RelatedResourceOf(AutomationRun::class)]
+        public readonly Option $runs,
     ) {}
 }

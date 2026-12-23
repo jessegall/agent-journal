@@ -78,7 +78,7 @@ final readonly class RecordReference implements InstanceComparator
     /**
      * Whether the reference names a record of the class.
      *
-     * @param  class-string<RootModel>  $class
+     * @param  class-string<DomainModel>  $class
      * @return bool
      */
     public function isOf(string $class): bool

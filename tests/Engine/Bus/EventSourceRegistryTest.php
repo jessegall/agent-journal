@@ -25,7 +25,7 @@ final class EventSourceRegistryTest extends EngineTestCase
         $this->assertSame('Hello', $sources->routesOf($called)[0]->text);
         $this->assertCount(1, $sources->routesFor($called, $actor));
         $this->assertSame([], $sources->routesFor($called, $this->newActor()));
-        $this->assertTrue($sources->causeOf($called)->isEmpty());
+        $this->assertTrue($sources->chainOf($called)->isEmpty());
     }
 
     public function test_an_event_no_domain_gives_the_facts_of_has_none(): void
@@ -36,7 +36,7 @@ final class EventSourceRegistryTest extends EngineTestCase
         $this->assertFalse($sources->knows($unknown));
         $this->assertSame([], $sources->routesOf($unknown));
         $this->assertSame([], $sources->routesFor($unknown, $this->actor()));
-        $this->assertTrue($sources->causeOf($unknown)->isEmpty());
+        $this->assertTrue($sources->chainOf($unknown)->isEmpty());
     }
 
     /**
