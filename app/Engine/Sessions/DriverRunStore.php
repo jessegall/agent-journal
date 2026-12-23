@@ -123,6 +123,17 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function fileChangesOfRun(string $runId): array
+    {
+        $runs = DriverRun::query()->whereKey($runId)->get();
+
+        return self::fileChangesAmong($runs);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function fileChangeOf(string $subject, string $changeId): Option
     {
         $runs = DriverRun::query()->withSubject($subject);

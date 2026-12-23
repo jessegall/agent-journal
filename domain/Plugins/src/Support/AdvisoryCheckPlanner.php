@@ -15,6 +15,7 @@ use Domain\Plugins\Enums\CheckRuns;
 use Domain\Plugins\Enums\ProjectPluginState;
 use Domain\Plugins\Models\Plugin;
 use Domain\Plugins\Models\ProjectPlugin;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -37,52 +38,45 @@ final readonly class AdvisoryCheckPlanner
         $planned = [];
 
         foreach ($this->workingFolders->workingFolderOf($event->actorId) as $workingFolder) {
-            $changes = $this->changesOf($event);
-            $planned = [...$planned, ...$this->dueIn($workingFolder, $changes)];
+            $choices = self::choicesIn($workingFolder);
+
+            if ($choices->isNotEmpty()) {
+                $planned = [...$planned, ...self::dueAmong($choices, $this->runs->fileChangesOfRun($event->runId))];
+            }
         }
 
         return $planned;
     }
 
     /**
-     * The changes the run recorded.
-     *
-     * @param  FileChangesRecorded  $event
-     * @return list<DriverRunFileChangeResource>
-     */
-    private function changesOf(FileChangesRecorded $event): array
-    {
-        $changes = [];
-
-        foreach ($this->runs->fileChangesOf($event->subject) as $change) {
-            if ($change->driverRunId === $event->runId) {
-                $changes[] = $change;
-            }
-        }
-
-        return $changes;
-    }
-
-    /**
-     * The checks of every plugin on for the project in the folder that read one of the changed paths; a folder a native
-     * subagent changed too is a shared one.
+     * The plugins on for the project in the folder that check after edits.
      *
      * @param  WorkingFolder  $workingFolder
-     * @param  list<DriverRunFileChangeResource>  $changes
-     * @return list<PlannedCheck>
+     * @return Collection<int, ProjectPlugin>
      */
-    private function dueIn(WorkingFolder $workingFolder, array $changes): array
+    private static function choicesIn(WorkingFolder $workingFolder): Collection
     {
-        $paths = array_values(array_unique(array_map(self::pathOf(...), $changes)));
-        $isShared = array_filter($changes, self::isByNativeSubagent(...)) !== [];
-        $scope = $isShared ? CheckoutScope::Shared : CheckoutScope::Own;
-
-        $choices = ProjectPlugin::queryUnder(Plugin::query())
+        return ProjectPlugin::queryUnder(Plugin::query())
             ->forWorkingFolder($workingFolder)
             ->where('state', ProjectPluginState::On)
             ->where('check_runs', CheckRuns::AfterEdits)
             ->with('release')
             ->get();
+    }
+
+    /**
+     * The checks of the plugins that read one of the changed paths; a folder a native subagent changed too is a shared
+     * one.
+     *
+     * @param  Collection<int, ProjectPlugin>  $choices
+     * @param  list<DriverRunFileChangeResource>  $changes
+     * @return list<PlannedCheck>
+     */
+    private static function dueAmong(Collection $choices, array $changes): array
+    {
+        $paths = array_values(array_unique(array_map(self::pathOf(...), $changes)));
+        $isShared = array_filter($changes, self::isByNativeSubagent(...)) !== [];
+        $scope = $isShared ? CheckoutScope::Shared : CheckoutScope::Own;
 
         $planned = [];
 

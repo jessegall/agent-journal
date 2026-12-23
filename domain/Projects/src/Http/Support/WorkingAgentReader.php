@@ -21,13 +21,33 @@ use Domain\Projects\Http\Dialogs\CheckoutChangesDialog;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageLock;
+use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
+use WeakMap;
 
 /**
- * Reads which agents work in a project, each with its folder, its branch and whether it edits files now.
+ * Reads which agents work in a project, each with its folder, its branch and whether it edits files now. Several parts
+ * of a page show them, so they are read once in a request.
  */
-final readonly class WorkingAgentReader
+#[Scoped]
+final class WorkingAgentReader
 {
-    public function __construct(private ActorNameReader $names, private Journal $journal) {}
+    /**
+     * The agents read for each request, by the project's id.
+     *
+     * @var WeakMap<Request, Collection<string, list<WorkingAgent>>>
+     */
+    private WeakMap $read;
+
+    public function __construct(
+        private readonly ActorNameReader $names,
+        private readonly Journal $journal,
+        private readonly Container $container,
+    ) {
+        $this->read = new WeakMap();
+    }
 
     /**
      * The agents with a folder of the project on this server, then those that work in the linked folder, then those
@@ -37,6 +57,21 @@ final readonly class WorkingAgentReader
      * @return list<WorkingAgent>
      */
     public function agentsOf(Project $project): array
+    {
+        $request = $this->container->make(Request::class);
+
+        $this->read[$request] ??= new Collection();
+
+        return $this->read[$request]->getOrPut($project->id, fn (): array => $this->readAgentsOf($project));
+    }
+
+    /**
+     * Works out who works in the project now.
+     *
+     * @param  Project  $project
+     * @return list<WorkingAgent>
+     */
+    private function readAgentsOf(Project $project): array
     {
         $checkouts = $project->allWorkingCheckouts()->values()->all();
         $folderAgentIds = $project->folderAgentActorIds();

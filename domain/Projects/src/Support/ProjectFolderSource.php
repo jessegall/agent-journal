@@ -28,7 +28,6 @@ use Domain\Projects\Exceptions\FolderPreparing;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
-use Domain\Projects\Models\ProjectFolderAgent;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Models\StorageLock;
 use Illuminate\Contracts\Routing\UrlGenerator;
@@ -50,6 +49,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
         private CommandBus $commands,
         private DockerService $docker,
         private UrlGenerator $urls,
+        private FolderAgentReader $folderAgents,
     ) {}
 
     /**
@@ -58,7 +58,7 @@ final readonly class ProjectFolderSource implements WorkingFolderSource
     #[Override]
     public function folderFor(Actor $actor): Option
     {
-        if (ProjectFolderAgent::queryUnder(Project::query())->forActor($actor)->exists()) {
+        if ($this->folderAgents->findOfActor($actor->actorId())->isDefined()) {
             return new Some(new WorkingFolder(WorkingFolderReader::SCRATCH_FOLDER, [], hasDriverTools: false));
         }
 

@@ -6,7 +6,6 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Integrations\Data\GithubRepositoryData;
 use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\Data\RepositoryBranchData;
 use Domain\Integrations\Data\RepositoryPreviewData;
@@ -143,14 +142,13 @@ final readonly class GithubClient
     }
 
     /**
-     * The repositories the token reads, most recently updated first, whose names hold the words; refused when GitHub
-     * does not answer with a list of them.
+     * The repositories the token reads, most recently updated first; refused when GitHub does not answer with a list of
+     * them.
      *
      * @param  string  $token
-     * @param  Option<string>  $words
-     * @return list<GithubRepositoryData>
+     * @return list<array{full_name: string, private: bool, updated_at: string}>
      */
-    public function repositoriesOf(#[SensitiveParameter] string $token, Option $words = new None()): array
+    public function repositoriesOf(#[SensitiveParameter] string $token): array
     {
         $github = $this->github();
         $listed = $this->listedRepositories($token);
@@ -159,9 +157,11 @@ final readonly class GithubClient
         foreach ($listed as $repository) {
             $this->assertListed($github, $repository);
 
-            if (self::nameHolds($repository, $words)) {
-                $repositories[] = GithubRepositoryData::from($repository);
-            }
+            $repositories[] = [
+                'full_name' => $repository['full_name'],
+                'private' => $repository['private'],
+                'updated_at' => $repository['updated_at'],
+            ];
         }
 
         return $repositories;
@@ -293,20 +293,6 @@ final readonly class GithubClient
         if (! $isListed) {
             throw IntegrationAccountRefused::unusableResponse($github->name);
         }
-    }
-
-    /**
-     * Whether a repository's full name holds the words, in any case; every repository for no words.
-     *
-     * @param  array{full_name: string}  $repository
-     * @param  Option<string>  $words
-     * @return bool
-     */
-    private static function nameHolds(array $repository, Option $words = new None()): bool
-    {
-        $name = mb_strtolower($repository['full_name']);
-
-        return $words->map(mb_strtolower(...))->map(str_contains($name, ?))->getOrElse(true);
     }
 
     /**

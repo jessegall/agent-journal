@@ -16,7 +16,10 @@ use Domain\Projects\Models\ProjectFolderAgent;
  */
 final readonly class ProjectLineReader
 {
-    public function __construct(private DriverRunStore $runs) {}
+    public function __construct(
+        private DriverRunStore $runs,
+        private FolderAgentReader $folderAgents,
+    ) {}
 
     /**
      * The line about the project on the user's machine the agent works in; none for an agent that works in none.
@@ -26,9 +29,7 @@ final readonly class ProjectLineReader
      */
     public function machineLineFor(string $actorId): Option
     {
-        return ProjectFolderAgent::queryUnder(Project::query())
-            ->forActorId($actorId)
-            ->option()
+        return $this->folderAgents->findOfActor($actorId)
             ->map(static fn (ProjectFolderAgent $agent): string => __('projects.prompts.machine_project', [
                 'name' => $agent->root->name,
             ]));

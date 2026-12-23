@@ -30,7 +30,6 @@ use App\Engine\Sessions\Resources\DriverImageResource;
 use App\Engine\Settings\Contracts\InstallationId;
 use Carbon\CarbonImmutable;
 use Closure;
-use Illuminate\Bus\UniqueLock;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Cache\Lock;
 use Illuminate\Contracts\Bus\QueueingDispatcher;
@@ -110,11 +109,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
         $existing = $this->existingProviderImage($provider);
 
         if ($existing->isEmpty()) {
-            $preparation = new PrepareProviderImage($provider->key());
-
-            if (new UniqueLock($this->cache->store())->acquire($preparation)) {
-                $this->jobs->dispatch($preparation);
-            }
+            $this->jobs->dispatch(new PrepareProviderImage($provider->key()));
         }
 
         return $existing->map($this->receiptOf(...));

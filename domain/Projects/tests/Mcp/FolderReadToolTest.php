@@ -7,7 +7,11 @@ namespace Domain\Projects\Tests\Mcp;
 use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
 use Domain\Projects\Mcp\Tools\FolderReadTool;
+use Domain\Projects\Mcp\Tools\FolderResultTool;
+use Domain\Projects\Mcp\Tools\FolderRunTool;
+use Domain\Projects\Mcp\Tools\FolderWriteTool;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Tests\Support\Attributes\ToolTest;
 use Tests\Support\EngineTestCase;
@@ -43,6 +47,25 @@ final class FolderReadToolTest extends EngineTestCase
 
         $this->assertTrue($this->asActor($agent, self::isOffered(...)));
         $this->assertFalse($this->asActor($this->newActor(), self::isOffered(...)));
+    }
+
+    public function test_the_tools_of_such_a_folder_look_once_whether_the_agent_has_one(): void
+    {
+        $agent = $this->newActor();
+        $tools = [new FolderReadTool(), new FolderResultTool(), new FolderRunTool(), new FolderWriteTool()];
+
+        DB::enableQueryLog();
+
+        $this->asActor($agent, static function () use ($tools): void {
+            foreach ($tools as $tool) {
+                self::assertFalse($tool->eligibleForRegistration());
+            }
+        });
+
+        $queries = array_column(DB::getQueryLog(), 'query');
+        $reads = array_filter($queries, static fn (string $query): bool => str_contains($query, 'project_folder_agents'));
+
+        $this->assertCount(1, $reads);
     }
 
     /**
