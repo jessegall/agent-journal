@@ -2,14 +2,17 @@
 import { computed } from "vue";
 import CloseButton from "@components/button/CloseButton.vue";
 import Tooltip from "@components/display/Tooltip.vue";
+import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
 import ChatPinLink from "./ChatPinLink.vue";
+import NewLabel from "./NewLabel.vue";
 import { sourceLineOf } from "./pinWords";
 import type { ChatPinData } from "@generated/types/chat";
 
 /**
  * One pin in the line at the top of a chat: its words on one line, where they go while there is room, and the cross that
- * closes it for everyone. One that just arrived has a wash of colour that fades.
+ * closes it for everyone. One the viewer did not open yet says New in place of its icon. One that just arrived has a
+ * wash of colour that fades.
  */
 
 // ----------[ Setup ]----------
@@ -44,8 +47,26 @@ const about = computed(() => sourceLineOf(props.pin, new Date()));
                     :aria-describedby="describedBy"
                     class="h-full flex-1 items-center gap-[7px] pr-2 pl-3 group-first/pin:pl-4"
                 >
-                    <span class="min-w-0 truncate">{{ pin.text }}</span>
-                    <span class="flex-none text-text-3 @max-[420px]:hidden" data-pin-source>{{ pin.source }}</span>
+                    <template #icon="{ isNew }">
+                        <template v-if="!isNew">
+                            <Icon :name="pin.icon" :size="14" class="flex-none text-text-3" />
+                        </template>
+                        <Transition name="chat-pin-new">
+                            <span v-if="isNew" class="grid flex-none grid-cols-[1fr]">
+                                <span class="flex min-w-0 overflow-hidden">
+                                    <NewLabel>{{ translate("chat.frontend.pins.new") }}</NewLabel>
+                                </span>
+                            </span>
+                        </Transition>
+                    </template>
+                    <template #default="{ isNew }">
+                        <span class="min-w-0 truncate leading-5" :class="{ 'font-medium': isNew }" data-pin-words>
+                            {{ pin.text }}
+                        </span>
+                        <span class="flex-none leading-5 text-text-3 @max-[420px]:hidden" data-pin-source>
+                            {{ pin.source }}
+                        </span>
+                    </template>
                 </ChatPinLink>
             </Tooltip>
             <template v-if="pin.close">
@@ -70,9 +91,27 @@ const about = computed(() => sourceLineOf(props.pin, new Date()));
     }
 }
 
+.chat-pin-new-leave-active {
+    transition:
+        grid-template-columns 180ms var(--ease-journal),
+        margin-left 180ms var(--ease-journal),
+        opacity 180ms var(--ease-journal);
+}
+
+/* Takes its gap along, so the words do not jump when it is gone. */
+.chat-pin-new-leave-to {
+    grid-template-columns: 0fr;
+    margin-left: -7px;
+    opacity: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .chat-pin-arrive {
         animation: none;
+    }
+
+    .chat-pin-new-leave-active {
+        transition: none;
     }
 }
 </style>

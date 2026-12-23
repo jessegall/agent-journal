@@ -68,6 +68,13 @@ describe("DockedCard", () => {
         expect(visit.mock.calls[0][0]).toBe("/actions/Close");
     });
 
+    it("closes with its cross too when the card has a place in the chat", () => {
+        const place = { entryId: "01JCCCCCCCCCCCCCCCCCCCCCCC" } as DockItemData["place"];
+        const shown = mount(hosted(DockedCard), { props: { item: { ...item("1"), place } } });
+
+        expect(shown.find("[data-dock-close]").exists()).toBe(true);
+    });
+
     it("stays collapsed when its record waits for the viewer, and folds once they answered", async () => {
         const waiting = item("2");
         const value = { text: "Waits", elapsedMs: null, isCounting: false, phrase: null, tone: "waiting" as const };

@@ -160,7 +160,8 @@ final class WriteChatMessageControllerTest extends EngineTestCase
 
         $this->get("/chats/{$chat->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where('entries.items.1.replyTo.id', $firstId)
-            ->where('entries.items.1.replyTo.text', 'First, with code: one two'));
+            ->where('entries.items.1.replyTo.text', 'First, with code: one two')
+            ->where('entries.items.1.replyTo.isByViewer', true));
     }
 
     private function chat(): InboxContract

@@ -20,7 +20,7 @@ function box(id: string, isLast = true): ChatEntryData {
         agentMessage: {
             inboxId: "b",
             recipients: [author("Atlas")],
-            previous: { id: "m1", authorName: "Atlas", text: "Do the tests pass?" },
+            previous: { id: "m1", authorName: "Atlas", text: "Do the tests pass?", isByViewer: false },
             count: 2,
             fileNames: ["a.png", "b.png", "c.png"],
             isLast,

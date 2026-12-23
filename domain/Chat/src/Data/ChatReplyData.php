@@ -10,7 +10,8 @@ use Spatie\LaravelData\Attributes\Validation\Ulid;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The message a chat message answers, as the line above it shows it: its author and the start of its text.
+ * The message a chat message answers, as the line above it shows it: its author, whether that is the
+ * viewer, and the start of its text.
  */
 #[TypeScript]
 final class ChatReplyData extends JournalData
@@ -30,14 +31,15 @@ final class ChatReplyData extends JournalData
         public readonly string $id,
         public readonly string $authorName,
         public readonly string $text,
+        public readonly bool $isByViewer,
     ) {}
 
     /**
      * The reply line of an answered message: the start of its text on one line, without the marks of its markdown.
      */
-    public static function ofMessage(string $id, string $authorName, string $body): self
+    public static function ofMessage(string $id, string $authorName, string $body, bool $isByViewer): self
     {
-        return new self($id, $authorName, self::startOf($body, self::SHOWN_CHARACTERS));
+        return new self($id, $authorName, self::startOf($body, self::SHOWN_CHARACTERS), $isByViewer);
     }
 
     /**

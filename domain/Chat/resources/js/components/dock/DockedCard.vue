@@ -14,8 +14,8 @@ import { waitsForViewer } from "./dockCards";
 
 /**
  * A card docked above the message box: its record's card, collapsed until the viewer opens it, with its menu and Close,
- * and a pin while it is kept there. It folds once its record waited for the viewer and that is over; a card that starts
- * folded is folded each time it is shown. One with a place in the chat closes from its menu.
+ * and a pin while it is kept there. On a phone it closes from its menu. It folds once its record waited for the viewer and that is over; a card that starts
+ * folded is folded each time it is shown.
  */
 
 // ----------[ Setup ]----------
@@ -82,14 +82,7 @@ function tellOpened(isOpened: boolean): void {
                     square
                     data-dock-card-menu
                 />
-                <template v-if="!item.place">
-                    <PageActionIconButton
-                        class="@max-[480px]:hidden"
-                        :action="item.close"
-                        icon="close"
-                        data-dock-close
-                    />
-                </template>
+                <PageActionIconButton class="@max-[480px]:hidden" :action="item.close" icon="close" data-dock-close />
             </template>
         </CollapsibleRecordCard>
     </div>

@@ -47,6 +47,7 @@ function pin(key: string, given: Partial<ChatPinData> = {}): ChatPinData {
             adds: null,
             key: `close-${key}`,
         },
+        open: null,
         ...given,
     };
 }
@@ -107,6 +108,34 @@ describe("the pins at the top of a chat", () => {
         await flushPromises();
 
         expect(document.querySelectorAll("[data-popover-panel] [data-pin]")).toHaveLength(5);
+    });
+
+    it("says New on a pin the viewer did not open, and records the first press on it", async () => {
+        const close = pin("1").close as PageActionData;
+        const view = await shownWith([pin("1", { open: { ...close, href: "/open/1", key: "open-1" } }), pin("2")]);
+        const [fresh, opened] = view.findAll("[data-pin]");
+
+        expect(fresh.get("[data-new-label]").text()).toBe("New");
+        expect(fresh.find("svg.text-text-3").exists()).toBe(false);
+        expect(fresh.get("[data-pin-link]").attributes("aria-label")).toMatch(/^New\. Pin 1/);
+        expect(opened.find("[data-new-label]").exists()).toBe(false);
+
+        await fresh.get("[data-pin-link]").trigger("click");
+        await fresh.get("[data-pin-link]").trigger("click");
+
+        expect(visit).toHaveBeenCalledOnce();
+        expect(visit.mock.calls[0][0]).toBe("/open/1");
+        expect(fresh.get("[data-pin-link]").attributes("aria-label")).toMatch(/^Pin 1/);
+        (visit.mock.calls[0][1] as { onFinish: () => void }).onFinish();
+    });
+
+    it("says how many pins behind the number are new", async () => {
+        const close = pin("5").close as PageActionData;
+        const open = { ...close, href: "/open/5", key: "open-5" };
+        const view = await shownWith([...["1", "2", "3", "4"].map((key) => pin(key)), pin("5", { open })]);
+
+        expect(view.get("[data-pins-number]").text()).toBe("1 new");
+        expect(view.get("[data-pins-number]").attributes("aria-label")).toBe("2 more pinned, 1 new");
     });
 
     it("shows one on a phone and leaves the number out when all fit", async () => {

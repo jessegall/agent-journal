@@ -99,7 +99,7 @@ it("takes no click on Stop in its first half second", async () => {
 
 it("cancels the reply with Escape first, then stops on the second press, with a message half written", async () => {
     vi.useFakeTimers();
-    const replyTo = { id: "m1", authorName: "Ada", text: "Done" };
+    const replyTo = { id: "m1", authorName: "Ada", text: "Done", isByViewer: false };
     const view = mount(ChatComposer, { props: { ...props, modelValue: "Wait", stop, replyTo } });
     const field = view.get("textarea");
 

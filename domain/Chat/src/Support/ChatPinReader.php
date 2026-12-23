@@ -34,7 +34,7 @@ final readonly class ChatPinReader
      */
     public function pinsIn(string $inboxId): array
     {
-        return $this->itemsOf($inboxId, ChatPin::query()->inInbox($inboxId)->lastPinnedFirst()->get());
+        return $this->itemsOf($inboxId, ChatPin::query()->inInbox($inboxId)->lastPinnedFirst()->with('openings')->get());
     }
 
     /**
@@ -64,7 +64,7 @@ final readonly class ChatPinReader
      */
     public function itemOf(ChatPin $pin): Option
     {
-        return Option::fromValue(array_first($this->itemsOf($pin->inbox_id, Collection::make([$pin]))));
+        return Option::fromValue(array_first($this->itemsOf($pin->inbox_id, Collection::make([$pin->loadMissing('openings')]))));
     }
 
     /**
@@ -80,11 +80,14 @@ final readonly class ChatPinReader
         $shown = $this->destinations->shownIn($inboxId, $destinations);
         $mayClose = $this->policy->write($inboxId);
         $names = $this->authorNamesOf($pins);
+        $viewer = $this->current->actor();
         $items = [];
 
         foreach ($pins as $pin) {
             foreach (Option::fromArraysValue($shown, $pin->destination) as $found) {
-                $items[] = ChatPinData::ofPin($pin, $found, $names[$pin->actor_id], $mayClose);
+                $isNew = $pin->isNewFor($viewer);
+
+                $items[] = ChatPinData::ofPin($pin, $found, $names[$pin->actor_id], $mayClose, $isNew);
             }
         }
 

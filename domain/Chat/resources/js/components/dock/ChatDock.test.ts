@@ -210,7 +210,7 @@ describe("ChatDock", () => {
         expect(visit.mock.calls[0][0]).toBe("/actions/Close all");
     });
 
-    it("folds a card that has a place in the chat, without a cross, and keeps it apart from those that are done", () => {
+    it("folds a card that has a place in the chat, and keeps it apart from those that are done", () => {
         const placed = (key: string): DockItemData => ({
             ...item(key),
             isFinished: true,
@@ -219,7 +219,6 @@ describe("ChatDock", () => {
         const view = mount(hosted(ChatDock), { props: { dock: dock([placed("x"), placed("y")], "chat-4") } });
 
         expect(view.find("[data-dock-finished]").exists()).toBe(false);
-        expect(view.find("[data-dock-close]").exists()).toBe(false);
         expect(view.findAll("[data-record-card-toggle]").map((line) => line.attributes("aria-expanded"))).toEqual([
             "false",
             "false",

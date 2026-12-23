@@ -35,6 +35,7 @@ use Domain\Chat\Commands\DeleteChatMark\DeleteChatMarkCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Commands\DockRecord\DockRecordCommand;
 use Domain\Chat\Commands\MoveChatTab\MoveChatTabCommand;
+use Domain\Chat\Commands\OpenChatPin\OpenChatPinCommand;
 use Domain\Chat\Commands\PinChat\PinChatCommand;
 use Domain\Chat\Commands\RemoveFavoriteChat\RemoveFavoriteChatCommand;
 use Domain\Chat\Commands\ReplyToChatMark\ReplyToChatMarkCommand;
@@ -157,6 +158,7 @@ use Override;
         WriteChatMarkCommand::class,
         CreateChatPinCommand::class,
         DeleteChatPinCommand::class,
+        OpenChatPinCommand::class,
     ],
     tools: [
         StartChatTool::class,

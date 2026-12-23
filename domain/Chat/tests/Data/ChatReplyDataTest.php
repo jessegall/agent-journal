@@ -15,7 +15,7 @@ final class ChatReplyDataTest extends EngineTestCase
     {
         $body = "**First** line with `code`\nand <b>tags</b> & \"quotes\"";
 
-        $reply = ChatReplyData::ofMessage('01jbbbbbbbbbbbbbbbbbbbbbbb', 'Ada', $body);
+        $reply = ChatReplyData::ofMessage('01jbbbbbbbbbbbbbbbbbbbbbbb', 'Ada', $body, isByViewer: false);
 
         $this->assertSame('First line with code and <b>tags</b> & "quotes"', $reply->text);
     }

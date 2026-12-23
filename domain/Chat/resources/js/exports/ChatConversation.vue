@@ -699,7 +699,12 @@ function closeSeen({ close }: DockItemData): void {
 }
 
 function replyTo(entry: ChatEntryData): void {
-    replyingTo.value = { id: entry.id, authorName: entry.author.name, text: entry.text.slice(0, REPLY_TEXT_LENGTH) };
+    replyingTo.value = {
+        id: entry.id,
+        authorName: entry.author.name,
+        text: entry.text.slice(0, REPLY_TEXT_LENGTH),
+        isByViewer: entry.isByViewer,
+    };
     void nextTick(() => composer.value?.focus());
 }
 

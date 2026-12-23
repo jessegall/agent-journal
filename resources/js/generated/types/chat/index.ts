@@ -409,6 +409,16 @@ readonly href: string,
 readonly authorName: string,
 readonly pinnedAt: string,
 readonly close: PageActionData | null,
+readonly open: PageActionData | null,
+};
+export type ChatPinOpeningResource = {
+readonly id: string,
+readonly chatPinId: string,
+readonly actorId: string,
+readonly openedAt: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: ChatPinResource | null,
 };
 export type ChatPinResource = {
 readonly id: string,
@@ -504,6 +514,7 @@ export type ChatReplyData = {
 readonly id: string,
 readonly authorName: string,
 readonly text: string,
+readonly isByViewer: boolean,
 };
 export type ChatSearchData = {
 readonly words: string,

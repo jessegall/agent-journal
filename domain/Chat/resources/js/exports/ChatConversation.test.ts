@@ -666,7 +666,11 @@ it.each([
 
 it("draws the message a sent one answers above it from the start", async () => {
     submit.mockClear();
-    const answered = entry("m1", "message", { author: { name: "Ada" }, text: "Which one?" } as Partial<ChatEntryData>);
+    const answered = entry("m1", "message", {
+        author: { name: "Ada" },
+        text: "Which one?",
+        isByViewer: false,
+    } as Partial<ChatEntryData>);
     const page = shallowMount(ChatConversation, {
         props: { ...chat, entries: list([answered]) },
         global,
@@ -681,6 +685,7 @@ it("draws the message a sent one answers above it from the start", async () => {
         id: "m1",
         authorName: "Ada",
         text: "Which one?",
+        isByViewer: false,
     });
 });
 

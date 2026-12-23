@@ -13,4 +13,5 @@ use App\Engine\Attributes\Generated;
 trait ChatPinRelationApi
 {
     use ChatPinInboxApi;
+    use ChatPinOpeningsApi;
 }

@@ -261,7 +261,9 @@ final readonly class ChatEntryFactory
     {
         $authorName = $this->authorOf($replied->actorId)->name;
 
-        return ChatReplyData::ofMessage($replied->id, $authorName, $replied->body);
+        $isByViewer = $this->isViewer($replied->actorId);
+
+        return ChatReplyData::ofMessage($replied->id, $authorName, $replied->body, $isByViewer);
     }
 
     /**
