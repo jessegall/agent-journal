@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Support;
+namespace Domain\Delegation\Support;
 
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Options\Option;
