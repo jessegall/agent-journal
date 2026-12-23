@@ -34,4 +34,13 @@ final class IndexProfilesToolTest extends EngineTestCase
             ->assertSee('"name":"Lead"')
             ->assertDontSee('"name":"Reviewer"');
     }
+
+    public function test_an_agent_reads_which_addresses_a_profile_may_reach(): void
+    {
+        $this->actor();
+
+        $this->profile(['access' => ['addresses' => [['address' => '203.0.113.7', 'port' => 22]]]]);
+
+        JournalServer::tool(IndexProfilesTool::class, [])->assertSee('"addresses":["203.0.113.7:22"]');
+    }
 }

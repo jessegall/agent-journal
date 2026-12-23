@@ -15,6 +15,8 @@ return [
 
     'attributes.distinct_names.validate' => 'Two checks are both named ":name". Give each a unique name.',
     'attributes.project_folders.validate' => 'Enter folders relative to the project root, such as docs, not ":folder".',
+    'attributes.public_address.closed' => ':address is a private address. Agents reach addresses on the internet only.',
+    'attributes.public_address.unknown' => 'Enter an IPv4 address, a range such as 203.0.113.0/24 or a full host name, not ":address".',
     'attributes.unchained_line.validate' => 'A check must be a single command. Add one check per command.',
 
     // ----------[ Controllers ]----------
@@ -76,6 +78,13 @@ return [
     'frontend.profile_access.folder' => 'Folder',
     'frontend.profile_access.folder_placeholder' => 'docs',
     'frontend.profile_access.shell_note' => 'Shell ignores folders',
+    'frontend.profile_addresses.title' => 'May reach',
+    'frontend.profile_addresses.none' => 'None added',
+    'frontend.profile_addresses.add' => 'Add address',
+    'frontend.profile_addresses.address' => 'Address',
+    'frontend.profile_addresses.address_placeholder' => '203.0.113.7',
+    'frontend.profile_addresses.port' => 'Port',
+    'frontend.profile_addresses.port_placeholder' => '22',
     'frontend.new_profile.brief' => 'Brief',
     'frontend.new_profile.cancel' => 'Cancel',
     'frontend.new_profile.create' => 'Create',
@@ -138,6 +147,7 @@ return [
 
     // ----------[ Mcp ]----------
 
+    'mcp.schema.access.addresses.description' => 'The addresses its agents may reach besides the web, such as SSH on one server. Only a user changes them; left out they stay as they are.',
     'mcp.schema.access.description' => 'What an agent of the profile may use.',
     'mcp.schema.access.folders.description' => 'The folders whose files it may change, from the root of the project; empty for all.',
     'mcp.schema.access.journal_dispatch.description' => 'Whether agents on the profile may start a journal subagent with agents_dispatch. Off when left out.',
@@ -159,7 +169,7 @@ return [
     'mcp.tools.create.name.description' => 'What the profile is for, in a few words.',
     'mcp.tools.delete.description' => 'Deletes a profile.',
     'mcp.tools.delete.profile.description' => 'The id of the profile.',
-    'mcp.tools.index.description' => 'Lists the profiles a page at a time, newest first, with their id, number, name and brief.',
+    'mcp.tools.index.description' => 'Lists the profiles a page at a time, newest first, with their id, number, name, brief and the addresses their agents may reach besides the web.',
     'mcp.tools.update.brief.description' => 'The text the agent starts from.',
     'mcp.tools.update.description' => 'Changes a profile; what is left out stays.',
     'mcp.tools.update.name.description' => 'What the profile is for, in a few words.',
@@ -192,6 +202,14 @@ return [
     'reader.off' => 'Off',
     'reader.on' => 'On',
 
+    // ----------[ Reader Addresses ]----------
+
+    'reader_addresses' => 'May reach',
+
+    // ----------[ Reader Addresses None ]----------
+
+    'reader_addresses_none' => 'None added',
+
     // ----------[ Reader Driver ]----------
 
     'reader_driver' => 'Driver',
@@ -223,8 +241,10 @@ return [
     // ----------[ Refused ]----------
 
     'refused.added_to_hidden' => 'There is no such profile. Choose one from the list.',
+    'refused.addresses_of_user' => 'Only a user says which addresses a profile may reach. Ask your user to add :addresses in the journal: Profiles, :name, Access, May reach.',
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.hidden' => 'There is no such profile.',
+    'refused.moved_by_agent' => ':name may reach addresses a user opened for it, so only a user puts a working agent on it. Start a subagent on it with agents_dispatch, or ask your user.',
     'refused.shipped' => ':name comes with the journal and cannot be changed or deleted. Duplicate it to make your own.',
     'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
 

@@ -52,6 +52,7 @@ use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\States\ValidateChangesState;
 use Domain\Profiles\Support\AutomationPermission;
+use Domain\Profiles\Support\ProfileAddressExtension;
 use Domain\Profiles\Support\ProfileDockerAccess;
 use Domain\Profiles\Support\ProfileToolkitChoiceSource;
 use Domain\Toolkits\ToolkitsDomain;
@@ -88,6 +89,7 @@ use Override;
         AutomationPermission::class,
         WriteShippedProfiles::class,
         ProfileBriefSource::class,
+        ProfileAddressExtension::class,
         ProfileDockerAccess::class,
         ProfileNamePlaceholder::class,
         ProfileToolsPlaceholder::class,

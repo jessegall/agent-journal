@@ -1,0 +1,83 @@
+<script setup lang="ts">
+import IconButton from "@components/button/IconButton.vue";
+import { translate } from "@shared/translate";
+import type { ProfileAccessData, ProfileAddressData } from "@generated/types/profiles";
+import { useProfileSave } from "../../composables/profileSaves";
+import ProfileEntry from "./ProfileEntry.vue";
+import ProfileError from "./ProfileError.vue";
+import ProfileSaveMark from "./ProfileSaveMark.vue";
+
+/**
+ * The addresses a profile's agents may reach besides the web, each with its port and its remove, and the Add of a new
+ * one; every change saves at once.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    access: ProfileAccessData;
+}>();
+
+const FIELDS = [
+    {
+        label: translate("profiles.frontend.profile_addresses.address"),
+        placeholder: translate("profiles.frontend.profile_addresses.address_placeholder"),
+    },
+    {
+        label: translate("profiles.frontend.profile_addresses.port"),
+        placeholder: translate("profiles.frontend.profile_addresses.port_placeholder"),
+    },
+];
+
+// ----------[ Composables ]----------
+
+const { status, error, save } = useProfileSave("access.addresses");
+
+// ----------[ Methods ]----------
+
+function labelOf(target: ProfileAddressData): string {
+    return `${target.address}:${target.port}`;
+}
+
+function change(addresses: { address: string; port: number | string }[]): void {
+    save({ access: { ...props.access, addresses } });
+}
+
+function add([address = "", port = ""]: string[]): void {
+    change([...props.access.addresses, { address, port }]);
+}
+
+function remove(position: number): void {
+    change(props.access.addresses.filter((_, index) => index !== position));
+}
+</script>
+
+<template>
+    <div class="flex flex-col gap-1" data-profile-addresses>
+        <div class="flex min-h-8 items-center gap-2">
+            <span class="text-field text-text">{{ translate("profiles.frontend.profile_addresses.title") }}</span>
+            <span class="text-small text-text-3 tabular-nums">{{ access.addresses.length }}</span>
+            <span class="flex-1" />
+            <ProfileSaveMark :status="status" />
+        </div>
+        <ul class="flex flex-col">
+            <template v-for="(target, position) in access.addresses" :key="labelOf(target)">
+                <li class="flex min-h-8 items-center gap-2 rounded-control px-1 hover:bg-hover" data-profile-address>
+                    <code class="min-w-0 flex-1 truncate text-small text-text">{{ target.address }}</code>
+                    <code class="text-small text-text-3 tabular-nums">{{ target.port }}</code>
+                    <IconButton
+                        icon="close"
+                        size="sm"
+                        :label="translate('profiles.frontend.profile_names.remove', { name: labelOf(target) })"
+                        @click="remove(position)"
+                    />
+                </li>
+            </template>
+        </ul>
+        <template v-if="access.addresses.length === 0">
+            <p class="text-small text-text-3">{{ translate("profiles.frontend.profile_addresses.none") }}</p>
+        </template>
+        <ProfileEntry :label="translate('profiles.frontend.profile_addresses.add')" :fields="FIELDS" @add="add" />
+        <ProfileError :text="error" />
+    </div>
+</template>

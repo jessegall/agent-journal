@@ -5,14 +5,15 @@ import IconText from "@components/text/IconText.vue";
 import type { RequestPayload } from "@inertiajs/core";
 import { translate } from "@shared/translate";
 import type { ProfileAccessChoicesData, ProfileAccessData } from "@generated/types/profiles";
+import ProfileAddresses from "./ProfileAddresses.vue";
 import ProfileEntry from "./ProfileEntry.vue";
 import ProfileNameList from "./ProfileNameList.vue";
 import ProfilePicker from "./ProfilePicker.vue";
 
 /**
  * What a profile's agents may use: the driver's tools, the journal's tools and the folders they may change, each all or
- * a list, and what they may use of each grant. A change gives the whole access with that one list changed. The
- * shell writes anywhere, so a list of folders says so while the shell is allowed.
+ * a list, the addresses they may reach and what they may use of each grant. A change gives the whole access with that
+ * one list changed. The shell writes anywhere, so a list of folders says so while the shell is allowed.
  */
 
 // ----------[ Setup ]----------
@@ -105,6 +106,7 @@ function grantWith(key: string): (values: string[]) => RequestPayload {
                     />
                 </template>
             </ProfileNameList>
+            <ProfileAddresses :access="access" />
             <template v-for="grant in choices.grants" :key="grant.key">
                 <ProfileNameList
                     :title="grant.label"

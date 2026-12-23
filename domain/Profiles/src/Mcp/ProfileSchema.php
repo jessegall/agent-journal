@@ -77,7 +77,21 @@ final class ProfileSchema
             'canDispatchNativeSubagents' => $schema->boolean()->description(
                 __('profiles.mcp.schema.access.native_dispatch.description'),
             ),
+            'addresses' => $schema->array()
+                ->items(self::address($schema))
+                ->description(__('profiles.mcp.schema.access.addresses.description')),
         ])->description(__('profiles.mcp.schema.access.description'));
+    }
+
+    /**
+     * One address with its port, as part of the access.
+     */
+    private static function address(JsonSchema $schema): ObjectType
+    {
+        return $schema->object([
+            'address' => $schema->string()->required(),
+            'port' => $schema->integer()->required(),
+        ]);
     }
 
     /**

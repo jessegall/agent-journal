@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Commands\UpdateProfile;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -15,9 +16,9 @@ final readonly class UpdateProfileHandler extends CommandHandler
     /**
      * Updates the profile with the given changes.
      */
-    public function handle(Profile $profile, UpdateProfileData $data): Profile
+    public function handle(Actor $actor, Profile $profile, UpdateProfileData $data): Profile
     {
-        $profile->updateWith($data);
+        $profile->updateWith($actor, $data);
 
         return $profile;
     }
