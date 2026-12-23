@@ -10,6 +10,7 @@ use App\Engine\Files\JournalFilesystem;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ShellSegmentWriter;
+use App\Engine\Updates\Contracts\UpdateFolder;
 use Domain\Terminals\Data\TerminalSubagentStartData;
 use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\ConnectionInterface;
@@ -57,6 +58,7 @@ final readonly class LocalSubagentQueue
         private TerminalProcessQueue $processes,
         private DriverRunStore $runs,
         private ShellSegmentWriter $segments,
+        private UpdateFolder $updates,
     ) {}
 
     /**
@@ -193,7 +195,7 @@ final readonly class LocalSubagentQueue
     {
         $start = TerminalProcessStartData::from([
             'process' => (string) Str::ulid(),
-            'command' => $this->files->get(base_path(self::COMMAND_PATH)),
+            'command' => $this->commandText(),
             'key' => Str::random(self::KEY_LENGTH),
         ]);
 
@@ -203,6 +205,18 @@ final readonly class LocalSubagentQueue
 
             $this->processes->addStart($run->id, $start);
         }
+    }
+
+    /**
+     * The command the terminal runs, with the version of the journal command that belongs to this journal.
+     */
+    private function commandText(): string
+    {
+        $commit = $this->updates->status()->installed
+            ->map(static fn (string $installed): string => "JOURNAL_RUNS_COMMIT={$installed}\n")
+            ->getOrElse('');
+
+        return $commit.$this->files->get(base_path(self::COMMAND_PATH));
     }
 
     /**

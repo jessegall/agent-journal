@@ -2,7 +2,8 @@
 # over, as it hands a line to a terminal's display, all on one session.
 
 # Starts every subagent that waits for this terminal's agent, each apart from this command, so it stays when this ends,
-# and tells the journal which it started. The journal gives one again when that word is lost; it starts once.
+# and tells the journal which it started. The journal gives one again when that word is lost; it starts once. One that
+# was claimed but whose start is not known, as after a crash, is neither started again nor told to have started.
 start_waiting_subagents() {
     local driver values session started
     driver=$(print_parent_of "$(print_parent_of "$PPID")")
@@ -12,8 +13,11 @@ start_waiting_subagents() {
         curl -q --config - --silent --fail --max-time 30 --request POST "$1/hooks/journal/terminal-subagents" |
         jq -c '.subagents[]' | while read -r values; do
             session=$(printf '%s' "$values" | jq -r '.session')
-            [ -e "$started/$session" ] || { : > "$started/$session" && start_apart "$driver" "$values"; }
-            printf '%s\n' "$session"
+            if mkdir "$started/$session" 2> /dev/null; then
+                start_apart "$driver" "$values" && : > "$started/$session/confirmed"
+            fi
+            # A plain file is the mark of an older journal command.
+            [ ! -f "$started/$session" ] && [ ! -e "$started/$session/confirmed" ] || printf '%s\n' "$session"
         done | paste -sd, - | {
             read -r sessions || return 0
             printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" |

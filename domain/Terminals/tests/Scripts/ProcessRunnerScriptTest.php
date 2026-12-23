@@ -69,6 +69,41 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.pid");
     }
 
+    public function test_a_start_that_comes_twice_at_once_runs_once(): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/my project");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => "{$folder}/report.jsonl",
+        ]);
+
+        $twice = 'for i in 1 2; do printf "key\n" | sh "$@" & done; wait';
+        $project = realpath("{$folder}/my project");
+        $command = 'echo ran >> ran-here';
+
+        Process::timeout(20)
+            ->run([
+                'sh',
+                '-c',
+                $twice,
+                'sh',
+                $this->runnerIn($folder),
+                $journal->address(),
+                "{$folder}/chat",
+                'process-1',
+                $command,
+                $project,
+            ])
+            ->throw();
+
+        $journal->stop();
+
+        $this->assertSame("ran\n", File::get("{$project}/ran-here"));
+    }
+
     public function test_an_end_the_journal_refuses_for_good_is_reported_once(): void
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);
@@ -140,6 +175,7 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertSame(4, json_decode((string) $signals->last(), true)['exitCode']);
         $this->assertStringContainsString("9\nkey {$token}\nrun token none\n{$project}\n", $output);
     }
+
     #[TestWith([''])]
     #[TestWith(['/gone'])]
     #[TestWith(['/link'])]

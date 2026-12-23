@@ -34,7 +34,10 @@ main() {
         if [ $(( now - last_times )) -ge "$TIMES_SECONDS" ]; then
             times=$(processor_times "$folder" "$driver_pid")
             last_times=$now
+            report_left_ends "$origin" "$folder"
         fi
+        # No other line is asked for while the driver still has to take the last one, which it would replace.
+        [ ! -s "${JOURNAL_DISPLAY_FOLDER:-}/wake-line" ] || endpoint=processes
         status=$(post_with_token "$(address_of "$origin" "$endpoint")" "$response" "$response.headers" \
             "$(live_processes "$folder")" "$times") || status=000
         case "$status" in
@@ -45,6 +48,7 @@ main() {
                     [ "$endpoint" != processes ] || sleep "$delay"
                     endpoint=processes
                 else
+                    [ "$endpoint" = wake ] || [ ! -s "${JOURNAL_DISPLAY_FOLDER:-}/wake-line" ] || sleep "$delay"
                     endpoint=wake
                 fi
                 ;;
@@ -108,10 +112,14 @@ address_of() {
     esac
 }
 
-# The processes whose runner or command still lives, as ids=<id>,<id>, so the journal ends those whose end never reached it.
+# The processes whose runner or command still lives or whose end still has to be reported, as ids=<id>,<id>, so the
+# journal ends those whose end never reached it.
 live_processes() {
     local file pid ids
     ids=''
+    for file in "$1"/processes/*.log.exit; do
+        [ ! -f "$file" ] || ids="$ids,$(basename "$file" .log.exit)"
+    done
     for file in "$1"/processes/*.log.runner "$1"/processes/*.log.pid; do
         [ -f "$file" ] || continue
         pid=$(cat "$file" 2> /dev/null)
@@ -119,6 +127,25 @@ live_processes() {
         ids="$ids,$(basename "${file%.*}" .log)"
     done
     printf 'ids=%s\n' "${ids#,}"
+}
+
+# Reports the ends the journal did not take from their runner, which gave up: report_left_ends <origin> <chat folder>
+report_left_ends() {
+    local file process runner status
+    for file in "$2"/processes/*.log.exit; do
+        [ -f "$file" ] || continue
+        process=$(basename "$file" .log.exit)
+        runner=$(cat "${file%.exit}.runner" 2> /dev/null)
+        [ -z "$runner" ] || ! kill -0 "$runner" 2> /dev/null || continue
+        status=$(printf 'header = "Authorization: Bearer %s"\n' "$(sed -n 1p "$file")" | curl -q --config - --silent \
+            --max-time 10 --connect-timeout 5 --max-redirs 0 --header 'Content-Type: application/json' \
+            --data-binary "$(sed -n 2p "$file")" --output /dev/null --write-out '%{http_code}' \
+            "$1/shell-segments/$process" 2> /dev/null)
+        case "$status" in
+            408 | 429) ;;
+            2?? | 4??) rm -f -- "$file" ;;
+        esac
+    done
 }
 
 # The folder without links in its path; nothing for one that is not there.

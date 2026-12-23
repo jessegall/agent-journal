@@ -20,8 +20,9 @@ main() {
     root=${5:-}
     read -r key
     log=$(log_file "$folder" "$process")
-    # The journal sends a start again until it sees it arrived; one this terminal already has never runs twice.
-    [ ! -e "$log" ] && [ ! -e "$log.runner" ] || return 0
+    # The journal sends a start again until it sees it arrived; one this terminal already has never runs twice. Making
+    # the folder is the claim: of two that try at once only one succeeds.
+    [ ! -e "$log" ] && [ ! -e "$log.runner" ] && mkdir "$log.claim" 2> /dev/null || return 0
     # The waiter tells the journal this process lives for as long as this runner does, until its end is reported.
     printf '%s\n' "$$" > "$log.runner"
     post_signal "$origin" "$process" "$key" "{\"signal\":\"started\",\"at\":$(now)}"
@@ -102,16 +103,18 @@ post_signal() {
 }
 
 # The end is reported again until the journal takes it, for some ten minutes, as it may be away for an update. A refusal
-# that will not pass, such as a process the journal does not know, is not tried again.
+# that will not pass, such as a process the journal does not know, is not tried again. An end nobody took stays in the
+# chat's folder with its key, and the waiter reports it once the journal is back.
 post_end() {
-    local attempt status
+    local attempt status kept
     attempt=0
+    kept="$folder/processes/$2.log.exit"
+    (umask 077 && printf '%s\n%s\n' "$3" "$4" > "$kept")
     while [ "$attempt" -lt 120 ]; do
         status=$(post_status "$1/shell-segments/$2" "$3" "$4")
         case "$status" in
-            2??) return 0 ;;
             408 | 429) ;;
-            4??) return 0 ;;
+            2?? | 4??) rm -f -- "$kept"; return 0 ;;
         esac
         attempt=$((attempt + 1))
         sleep 5

@@ -183,6 +183,41 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertCount(0, $this->requestsTo("{$folder}/report.jsonl", '/hooks/journal/processes'));
     }
 
+    public function test_an_end_the_journal_never_took_is_reported_and_no_line_replaces_the_one_that_waits(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/chat/processes");
+        File::ensureDirectoryExists("{$folder}/display");
+        File::put("{$folder}/chat/processes/process-0.log.exit", "key-of-process-0\n{\"signal\":\"stopped\",\"exitCode\":3}\n");
+        File::put("{$folder}/display/wake-line", 'the first line');
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), ['REPORT_FILE' => $report]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $result = Process::env([
+            'JOURNAL_DISPLAY_FOLDER' => "{$folder}/display",
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])
+            ->timeout(30)
+            ->run(['sh', '-c', 'sh "$0" codex "$1" "$2" & sleep '.self::DRIVER_SECONDS, $this->waiterIn($folder, 'codex'), "{$folder}/chat", $folder]);
+
+        $journal->stop();
+
+        $end = $this->requestsTo($report, '/shell-segments/process-0')->sole();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame('Bearer key-of-process-0', $end['authorization']);
+        $this->assertSame(3, json_decode((string) $end['body'], true)['exitCode']);
+        $this->assertFileDoesNotExist("{$folder}/chat/processes/process-0.log.exit");
+        $this->assertSame('the first line', File::get("{$folder}/display/wake-line"));
+        $this->assertCount(0, $this->requestsTo($report, '/hooks/journal/wake'));
+        $this->assertNotCount(0, $this->requestsTo($report, '/hooks/journal/processes'));
+    }
+
     public function test_it_ends_when_the_folder_of_its_chat_is_gone_while_the_driver_runs(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
