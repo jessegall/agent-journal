@@ -20,7 +20,7 @@ use Illuminate\Http\Client\RequestException;
  * Removes the older builds of each agent image: the newest ones stay, as many as a user keeps, and so does each build a
  * driver or a running domain starts agents on, a run works on or a container has, a stopped one included.
  */
-final readonly class OldImageCleaner
+final readonly class ReplacedImageCleaner
 {
     /**
      * The most images removed in one run; the next run removes the rest.

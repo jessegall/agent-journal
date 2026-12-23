@@ -19,7 +19,7 @@ use App\Engine\Sessions\Dto\ImageDefinition;
 use App\Engine\Sessions\Enums\DriverImageStatus;
 use App\Engine\Sessions\Models\DriverImage;
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Sessions\OldImageCleaner;
+use App\Engine\Sessions\ReplacedImageCleaner;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Scheduling\Event;
@@ -31,8 +31,8 @@ use Tests\Drivers\SeenFileSource;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
 
-#[EngineTest(OldImageCleaner::class)]
-final class OldImageCleanerTest extends EngineTestCase
+#[EngineTest(ReplacedImageCleaner::class)]
+final class ReplacedImageCleanerTest extends EngineTestCase
 {
     private SeenDocker $docker;
 

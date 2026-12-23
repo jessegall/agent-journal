@@ -13,7 +13,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Enums\DriverImageStatus;
 use App\Engine\Sessions\Models\DriverImage;
-use App\Engine\Sessions\OldImageCleaner;
+use App\Engine\Sessions\ReplacedImageCleaner;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\UpdateProfileData;
@@ -172,7 +172,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->addNewerBuildsOf($build);
         $this->travel(1)->days();
 
-        $this->app->call(OldImageCleaner::class);
+        $this->app->call(ReplacedImageCleaner::class);
 
         $this->assertContains($started->imageDigest, $this->docker()->heldImages);
     }
@@ -189,7 +189,7 @@ final class ProfileToolkitChoiceSourceTest extends EngineTestCase
         $this->dispatch(new DeleteToolkitImageCommand($image->id));
         $this->travel(1)->days();
 
-        $this->app->call(OldImageCleaner::class);
+        $this->app->call(ReplacedImageCleaner::class);
 
         $this->assertTrue($build->refresh()->status->is(DriverImageStatus::Removed));
     }
