@@ -489,7 +489,7 @@ final class Message extends ChildModel implements ApiRecordProvider
      */
     public function uploads(): HasMany
     {
-        return $this->hasMany(Upload::class)->orderBy('id');
+        return $this->hasMany(Upload::class)->oldest('id');
     }
 
     /**
