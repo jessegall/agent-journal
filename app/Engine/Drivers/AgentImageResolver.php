@@ -48,7 +48,8 @@ final readonly class AgentImageResolver
 
     /**
      * The image a running domain gives the start, without building anything; none when the start runs on the provider
-     * image. A pin no source answers for any more is refused, and so are two answers.
+     * image. A session whose image Docker no longer holds gets the image a fresh start gets. A pin no source answers for
+     * any more is refused, and so are two answers.
      *
      * @param  Actor  $actor
      * @param  AccountProvider  $provider
@@ -64,6 +65,8 @@ final readonly class AgentImageResolver
         if ($session->isDefined() && $pin->filterNot(self::isProviderOnly(...))->isEmpty()) {
             return None::create();
         }
+
+        $pin = $pin->filter($this->images->isCurrent(...));
 
         $offer = $this->offerFor($actor, $provider, $pin);
 
@@ -116,6 +119,23 @@ final readonly class AgentImageResolver
         }
 
         return $protected;
+    }
+
+    /**
+     * Of the names of built images, those a running domain made builds of and does not have any more.
+     *
+     * @param  list<string>  $names
+     * @return list<string>
+     */
+    public function forgottenImages(array $names): array
+    {
+        $forgotten = [];
+
+        foreach ($this->sources() as $source) {
+            $forgotten = [...$forgotten, ...$source->forgottenImages($names)];
+        }
+
+        return $forgotten;
     }
 
     /**

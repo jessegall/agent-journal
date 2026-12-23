@@ -33,8 +33,10 @@ use Domain\Toolkits\Resources\ToolkitImageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -54,12 +56,16 @@ use Override;
  * @property list<string> $live_keys
  * @property ClearableOption<string> $live_digest
  * @property ClearableOption<string> $built_at
- * @property ClearableOption<string> $test_digest
- * @property ClearableOption<string> $test_toolkit
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<string> $test_digest
+ * @property ClearableOption<string> $test_toolkit
+ * @property-read Collection<int, ToolkitImageChoice> $choices
+ * @property-read int|null $choices_count
  *
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingSelection(string $selectionDigest)
+ * @method static \App\Engine\Domains\ModelQuery<static> builtFrom(string $selectionDigest)
+ * @method static \App\Engine\Domains\ModelQuery<static> chosenFor(string $agentActorId)
  * @method static \App\Engine\Domains\ModelQuery<static> live()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -76,6 +82,11 @@ use Override;
 final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord
 {
     use ToolkitImageRelationApi;
+
+    /**
+     * What the name of every build of an image starts with.
+     */
+    private const string BUILD_NAME_PREFIX = 'journal-toolkit-image:';
 
     /**
      * @var array<string, ImageStatus|int|string>
@@ -282,6 +293,28 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     // ----------[ Getters ]----------
 
     /**
+     * What the image's builds on the driver are called among the built images.
+     */
+    public function buildNameOn(string $provider): string
+    {
+        return self::BUILD_NAME_PREFIX."{$this->id}:{$provider}";
+    }
+
+    /**
+     * The id of the image a build name was made for; none for a name of anything else.
+     *
+     * @param  string  $name
+     * @return Option<string>
+     */
+    public static function idInBuildName(string $name): Option
+    {
+        $isOfImage = str_starts_with($name, self::BUILD_NAME_PREFIX);
+        $id = Str::before(Str::after($name, self::BUILD_NAME_PREFIX), ':');
+
+        return Option::when($isOfImage, $id);
+    }
+
+    /**
      * The keys of the toolkits of the last Build, in its order.
      *
      * @return list<string>
@@ -419,6 +452,20 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         $waiting = [ImageStatus::Building, ImageStatus::Failed];
 
         $query->where('build_digest', $selectionDigest)->whereIn('status', $waiting);
+    }
+
+    /**
+     * Limits the images to those whose last Build or last good build is of the selection.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $selectionDigest
+     */
+    #[Scope]
+    protected function builtFrom(Builder $query, string $selectionDigest): void
+    {
+        $query->where(static function (Builder $built) use ($selectionDigest): void {
+            $built->where('build_digest', $selectionDigest)->orWhere('live_digest', $selectionDigest);
+        });
     }
 
     /**

@@ -41,6 +41,11 @@ use Override;
 final readonly class DriverImageResolver implements Contracts\DriverImageResolver
 {
     /**
+     * What Docker holds every built image under, each with a tag of its own.
+     */
+    public const string REPOSITORY = 'journal-image';
+
+    /**
      * The longest a provider image may take to build, downloads included.
      */
     private const int BUILD_SECONDS_LIMIT = 1800;
@@ -177,14 +182,21 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
      */
     public function assertCurrent(DriverImageData $receipt): void
     {
+        if (! $this->isCurrent($receipt)) {
+            throw DriverStartRefused::imageUnavailable();
+        }
+    }
+
+    /**
+     * Whether Docker still holds the image of the receipt and it was made on this machine and platform.
+     */
+    public function isCurrent(DriverImageData $receipt): bool
+    {
         $machine = $this->docker->imageMachine();
         $image = $this->docker->inspectImage($receipt->imageDigest);
         $isSameMachine = $receipt->machine === $machine->id && $receipt->platform === $machine->platform();
-        $isCurrent = $isSameMachine && $image->isDefined();
 
-        if (! $isCurrent) {
-            throw DriverStartRefused::imageUnavailable();
-        }
+        return $isSameMachine && $image->isDefined();
     }
 
     /**
@@ -250,7 +262,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
         }
 
         $secret = Str::random(48);
-        $name = 'journal-image:'.substr($definition->key, 0, 16).'-'.strtolower((string) Str::ulid());
+        $name = self::REPOSITORY.':'.substr($definition->key, 0, 16).'-'.strtolower((string) Str::ulid());
         $ownerHash = hash('sha256', $secret);
 
         $reservationChange = $this->changeTo($definition, $machine, ImageOperation::Reserve, $deadline)
@@ -317,7 +329,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
         $expiresAt = CarbonImmutable::now()->addMinutes(self::HOLD_MINUTES_LIMIT);
         $useKey = 'start:'.strtolower((string) Str::ulid());
 
-        $change = ImageChange::holdOf($winner->asResource(), $useKey, $expiresAt);
+        $change = ImageChange::holdOf($winner->asResource(), $definition->name, $useKey, $expiresAt);
 
         $this->commands->dispatch(new RecordDriverImageCommand($change));
 
@@ -388,6 +400,7 @@ final readonly class DriverImageResolver implements Contracts\DriverImageResolve
             ->machine($machine->id)
             ->platform($machine->platform())
             ->key($definition->key)
+            ->name($definition->name)
             ->generation(1)
             ->expiresAt($expiresAt);
     }

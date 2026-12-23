@@ -269,6 +269,8 @@ return [
     'engine.settings.declaration_registry.engine_settings.hook_calls_kept_description' => 'The newest steps of all agents together. Older ones are deleted, but never one a working agent still needs.',
     'engine.settings.declaration_registry.engine_settings.hot_reload' => 'Hot reload',
     'engine.settings.declaration_registry.engine_settings.hot_reload_description' => 'Restarts the journal after each change to its code. Leave it off while an agent works in this journal; Update now brings in new commits.',
+    'engine.settings.declaration_registry.engine_settings.image_builds_kept' => 'Image builds kept',
+    'engine.settings.declaration_registry.engine_settings.image_builds_kept_description' => 'The newest builds of each agent image. Older ones are deleted, but never one an agent uses.',
     'engine.settings.declaration_registry.engine_settings.minutes' => 'minutes',
     'engine.settings.declaration_registry.engine_settings.process_line_warning' => 'Warn about a line of processes after',
     'engine.settings.declaration_registry.engine_settings.process_line_warning_description' => 'When two or more agents of a chat have waited this long together for a process to start, the main agent of the chat is told.',

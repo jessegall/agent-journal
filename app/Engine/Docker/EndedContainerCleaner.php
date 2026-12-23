@@ -7,6 +7,8 @@ namespace App\Engine\Docker;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Docker\Dto\ContainerInspection;
 use App\Engine\Docker\Dto\ContainerSummary;
+use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Drivers\Contracts\ContainerExtension;
 use Carbon\CarbonImmutable;
 
 /**
@@ -20,10 +22,10 @@ final readonly class EndedContainerCleaner
      */
     private const int WAITING_MINUTES = 5;
 
-    public function __construct(private DockerService $docker) {}
+    public function __construct(private DockerService $docker, private Journal $journal) {}
 
     /**
-     * Removes the temporary containers that ended longer ago than the waiting time.
+     * Removes the temporary containers and those of agents that ended longer ago than the waiting time.
      */
     public function __invoke(): void
     {
@@ -31,18 +33,33 @@ final readonly class EndedContainerCleaner
 
         foreach ($this->docker->containers() as $container) {
             if ($this->isLeftBehind($container, $time)) {
-                $this->docker->removeContainer($container->id);
+                $this->remove($container);
             }
         }
     }
 
     /**
-     * Whether the container was made for one piece of work that is over: it ended before the time, or was made before it and
-     * never started. A check of an image takes seconds, so one made before the time is over also while it still runs.
+     * Removes the container, after each domain let go of what an agent's container used.
+     */
+    private function remove(ContainerSummary $container): void
+    {
+        if ($container->actorId()->isDefined()) {
+            foreach ($this->journal->extensions()->implementing(ContainerExtension::class)->make() as $extension) {
+                $extension->beforeRemoval($container->id);
+            }
+        }
+
+        $this->docker->removeContainer($container->id);
+    }
+
+    /**
+     * Whether the work the container was made for is over: it ended before the time, or was made before it and never
+     * started. The next start of an agent makes another container. A check of an image takes seconds, so one made
+     * before the time is over also while it still runs.
      */
     private function isLeftBehind(ContainerSummary $container, CarbonImmutable $time): bool
     {
-        $isCandidate = $container->isTemporary() && $container->isMadeBefore($time);
+        $isCandidate = $container->isOfOneRun() && $container->isMadeBefore($time);
 
         if (! $isCandidate) {
             return false;

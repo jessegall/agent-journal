@@ -57,9 +57,9 @@ use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
-use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
 use App\Engine\Sessions\PreparedStartRegistry;
+use App\Engine\Sessions\ReplacedImageCleaner;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Shell;
@@ -330,7 +330,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(ProcessSupervisor::class)->everyMinute()->name('supervise-processes');
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
-        $schedule->call(IdleImageCleaner::class)->hourly()->name('remove-idle-images')->withoutOverlapping();
+        $schedule->call(ReplacedImageCleaner::class)->everyTenMinutes()->name('remove-old-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 
         $extensions = $this->app->make(Domains\Contracts\Journal::class)->extensions();

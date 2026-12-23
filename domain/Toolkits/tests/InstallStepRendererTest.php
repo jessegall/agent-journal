@@ -22,10 +22,10 @@ final class InstallStepRendererTest extends EngineTestCase
         $python = SourceImage::held('bbb', '/opt/programs/b', 'sha256:2');
         $renderer = $this->app->make(InstallStepRenderer::class);
 
-        $key = $renderer->assembly($provider, [$search, $python], $this->work())->key;
+        $key = $renderer->assembly('image', $provider, [$search, $python], $this->work())->key;
 
-        $this->assertSame($key, $renderer->assembly($provider, [$python, $search], $this->work())->key);
-        $this->assertNotSame($key, $renderer->assembly($provider, [$search], $this->work())->key);
+        $this->assertSame($key, $renderer->assembly('image', $provider, [$python, $search], $this->work())->key);
+        $this->assertNotSame($key, $renderer->assembly('image', $provider, [$search], $this->work())->key);
     }
 
     /**

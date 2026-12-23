@@ -14,6 +14,7 @@ use App\Engine\Docker\Dto\ExecStart;
 use App\Engine\Docker\Dto\ExecState;
 use App\Engine\Docker\Dto\ImageInspection;
 use App\Engine\Docker\Dto\ImageMachine;
+use App\Engine\Docker\Dto\ImageSummary;
 use App\Engine\Docker\Dto\VolumeInspection;
 use App\Engine\Docker\Dto\VolumeRemoval;
 use App\Engine\Docker\Dto\VolumeReservation;
@@ -60,6 +61,14 @@ interface DockerService
      * Removes one tag of an image without force; a tag that is gone counts as removed.
      */
     public function removeImageTag(string $tag): void;
+
+    /**
+     * Every image Docker holds under a tag of the repository.
+     *
+     * @param  string  $repository
+     * @return list<ImageSummary>
+     */
+    public function imagesOf(string $repository): array;
 
     /**
      * The machine Docker builds and runs images on.

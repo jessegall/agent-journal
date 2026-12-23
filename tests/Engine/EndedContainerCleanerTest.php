@@ -8,6 +8,7 @@ use App\Engine\Docker\Dto\Container;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\EndedContainerCleaner;
+use App\Engine\Domains\Contracts\Journal;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -18,7 +19,7 @@ final class EndedContainerCleanerTest extends EngineTestCase
     public function test_a_container_whose_work_broke_off_goes_once_it_is_ended_for_a_while(): void
     {
         $docker = new SeenDocker();
-        $cleaner = new EndedContainerCleaner($docker);
+        $cleaner = $this->cleanerOf($docker);
         $container = $this->startedIn($docker, true);
 
         $this->travel(30)->minutes();
@@ -49,7 +50,7 @@ final class EndedContainerCleanerTest extends EngineTestCase
 
         $this->travel(30)->minutes();
 
-        new EndedContainerCleaner($docker)();
+        $this->cleanerOf($docker)();
 
         $this->assertSame([], $docker->removedContainers);
     }
@@ -60,15 +61,49 @@ final class EndedContainerCleanerTest extends EngineTestCase
         $start = ContainerStart::shortLived('journal-toolkit-image', new EnvironmentVariableBag(), [])->asProbe()->asTemporary();
         $container = $docker->startContainer($start);
 
-        new EndedContainerCleaner($docker)();
+        $this->cleanerOf($docker)();
 
         $this->assertSame([], $docker->removedContainers);
 
         $this->travel(6)->minutes();
 
-        new EndedContainerCleaner($docker)();
+        $this->cleanerOf($docker)();
 
         $this->assertSame([$container->id], $docker->removedContainers);
+    }
+
+    public function test_the_ended_container_of_an_agent_goes_and_a_running_one_stays(): void
+    {
+        $docker = new SeenDocker();
+        $ended = $this->agentContainerIn($docker, 'journal-agent-1');
+        $running = $this->agentContainerIn($docker, 'journal-agent-2');
+
+        $docker->endContainer($ended->name);
+
+        $this->travel(6)->minutes();
+
+        $this->cleanerOf($docker)();
+
+        $this->assertSame([$ended->id], $docker->removedContainers);
+        $this->assertTrue($docker->inspectNamed($running->name)->isDefined());
+    }
+
+    /**
+     * The cleaner of the Docker.
+     */
+    private function cleanerOf(SeenDocker $docker): EndedContainerCleaner
+    {
+        return new EndedContainerCleaner($docker, $this->app->make(Journal::class));
+    }
+
+    /**
+     * A running container of an agent.
+     */
+    private function agentContainerIn(SeenDocker $docker, string $name): Container
+    {
+        $labels = [ContainerStart::ACTOR_LABEL => 'actor-1'];
+
+        return $docker->startContainer(new ContainerStart('journal-agent', $name, [], labels: $labels));
     }
 
     /**
