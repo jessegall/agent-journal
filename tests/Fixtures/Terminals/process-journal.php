@@ -6,7 +6,7 @@ declare(strict_types=1);
  * A journal answering the waiter beside a terminal chat and its process runner: it adds one line per request to the
  * file REPORT_FILE names, and answers the first ask for process work with the start of PROCESS_COMMAND, with its stop as
  * well when STOP_AT_ONCE is set and with the end of the part of a shell line STOPPED_PART names. It gives the subagent
- * SUBAGENT_SESSION names, and has no work to wake the driver with, or answers its ask for that work with the status
+ * SUBAGENT_SESSION names, interrupts the driver with each answer about process work when INTERRUPT is set, and has no work to wake the driver with, or answers its ask for that work with the status
  * WAKE_STATUS names, and answers every report of a process with the status SEGMENT_STATUS names when it is set. Every
  * secret is the-value.
  */
@@ -20,6 +20,10 @@ $line = [
 file_put_contents((string) getenv('REPORT_FILE'), json_encode($line)."\n", FILE_APPEND);
 
 $given = getenv('REPORT_FILE').'.given';
+
+if ($path === '/hooks/journal/processes' && getenv('INTERRUPT') !== false) {
+    header('Journal-Wake-Way: interrupt');
+}
 
 if ($path === '/hooks/journal/processes' && ! file_exists($given)) {
     touch($given);

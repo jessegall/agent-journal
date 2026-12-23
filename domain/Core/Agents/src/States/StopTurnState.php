@@ -43,7 +43,8 @@ final class StopTurnState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Lets go of the stop when a new turn starts, which the stop was not meant for.
+     * Lets go of the stop when a new turn starts, which the stop was not meant for; a session that goes on after a
+     * compaction is still in the same turn.
      *
      * @param  HookCall  $call
      * @return list<never>
@@ -51,7 +52,9 @@ final class StopTurnState extends ActorState
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): array
     {
-        $this->isDone = true;
+        if (! $call->isAfterCompaction()) {
+            $this->letGo($call);
+        }
 
         return [];
     }
@@ -65,21 +68,36 @@ final class StopTurnState extends ActorState
     #[Hook(HookType::SessionResumed)]
     public function onSessionResumed(HookCall $call): array
     {
-        $this->isDone = true;
+        $this->letGo($call);
 
         return [];
     }
 
     /**
-     * Interrupts the turn of a driver in a terminal at the waiter's next question, as a user pressing Escape would.
+     * Lets go of the stop when the next prompt reaches the driver first, which starts a turn nobody stopped.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::PromptSubmitted)]
+    public function onPromptSubmitted(HookCall $call): array
+    {
+        $this->letGo($call);
+
+        return [];
+    }
+
+    /**
+     * Interrupts the turn of a driver in a terminal at the waiter's next question, as a user pressing Escape would, also
+     * while the driver works.
      *
      * @param  HookCall  $call
      * @return list<StateResponse>
      */
-    #[Hook(HookType::WakeRequested)]
-    public function onWakeRequested(HookCall $call): array
+    #[Hook(HookType::InterruptRequested)]
+    public function onInterruptRequested(HookCall $call): array
     {
-        return $this->stop();
+        return $this->stop($call);
     }
 
     /**
@@ -91,7 +109,7 @@ final class StopTurnState extends ActorState
     #[Hook(HookType::ToolRequested)]
     public function onToolRequested(HookCall $call): array
     {
-        return $this->stop();
+        return $this->stop($call);
     }
 
     /**
@@ -103,7 +121,7 @@ final class StopTurnState extends ActorState
     #[Hook(HookType::ToolFinished)]
     public function onToolFinished(HookCall $call): array
     {
-        return $this->stop();
+        return $this->stop($call);
     }
 
     // ----------[ Events ]----------
@@ -126,13 +144,22 @@ final class StopTurnState extends ActorState
     // ----------[ Internals ]----------
 
     /**
-     * The stop, given once.
+     * Lets go of the stop when the call is of the run it was meant for.
+     */
+    private function letGo(HookCall $call): void
+    {
+        $this->isDone = $this->isDone || $call->mayComeFrom($this->runId);
+    }
+
+    /**
+     * The stop, given once and only to the run it was meant for.
      *
+     * @param  HookCall  $call
      * @return list<StateResponse>
      */
-    private function stop(): array
+    private function stop(HookCall $call): array
     {
-        if ($this->isDone) {
+        if ($this->isDone || ! $call->mayComeFrom($this->runId)) {
             return [];
         }
 

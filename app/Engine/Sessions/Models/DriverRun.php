@@ -335,11 +335,15 @@ final class DriverRun extends RootModel
 
     /**
      * Requests that the run's driver stop its turn; a run that has ended has no turn to stop. A terminal run keeps its
-     * driver and its subject: its turn ends here, and its next prompt starts the next one.
+     * driver and its subject: its turn ends here, and its next prompt starts the next one. A stop of a turn that is over
+     * is refused.
+     *
+     * @param  Option<string>  $turnId  the turn to stop; none for the one in hand
      */
-    public function requestStop(): void
+    public function requestStop(Option $turnId = new None()): void
     {
         $this->assertOpen();
+        $this->assertWorksOn($turnId);
 
         $endedTurnId = $this->current_turn_id->filter(fn (): bool => $this->type->is(DriverRunType::Terminal));
 
@@ -1020,6 +1024,20 @@ final class DriverRun extends RootModel
     {
         if ($this->is_ended) {
             throw DriverRunRefused::ended($this->id);
+        }
+    }
+
+    /**
+     * Refuses another turn than the one the run works on; without a turn named, the one in hand is meant.
+     *
+     * @param  Option<string>  $turnId
+     */
+    private function assertWorksOn(Option $turnId): void
+    {
+        foreach ($turnId as $meantId) {
+            if ($this->current_turn_id->getOrElse('') !== $meantId) {
+                throw DriverRunRefused::turnEnded();
+            }
         }
     }
 

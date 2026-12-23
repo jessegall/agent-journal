@@ -42,6 +42,7 @@ main() {
             "$(live_processes "$folder")" "$times") || status=000
         case "$status" in
             200|204)
+                [ "$endpoint" != processes ] || take_interrupt "$response.headers" "$folder"
                 [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response" "$root"
                 delay=2
                 if grep -qi '^Journal-Poll-Processes: yes' "$response.headers"; then
@@ -153,6 +154,11 @@ real_folder() {
     [ -z "$1" ] || (cd -P -- "$1" 2> /dev/null && pwd -P)
 }
 
+# An interrupt that comes with process work reaches a driver at work, also while a line still waits for it.
+take_interrupt() {
+    [ "$(read_wake_way "$1" "$2")" != interrupt ] || leave_interrupt_for_display
+}
+
 # Process work runs beside the waiter and wake lines go to the driver.
 take_reply() {
     local parts
@@ -219,6 +225,7 @@ post_with_token() {
         printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}"
         [ -z "${4:-}" ] || printf 'header = "Journal-Live-Processes: %s"\n' "$4"
         [ -z "${5:-}" ] || printf 'header = "Journal-Processor-Times: %s"\n' "$5"
+        printf 'header = "Journal-Takes-Interrupts: yes"\n'
     } | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"

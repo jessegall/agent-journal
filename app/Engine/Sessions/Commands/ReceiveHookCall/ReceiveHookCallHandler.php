@@ -33,9 +33,11 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
             return $response;
         }
 
-        $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $command->call));
+        $call = $command->call->fromRun($run->id);
 
-        $this->commands->dispatch(new RecordHookCallCommand($run->id, $command->call, $response));
+        $response = $this->commands->dispatch(new ListenHookCommand($run->actor_id, $call));
+
+        $this->commands->dispatch(new RecordHookCallCommand($run->id, $call, $response));
 
         foreach ($command->request as $request) {
             $this->receipts->keep($run->id, $request, $response);

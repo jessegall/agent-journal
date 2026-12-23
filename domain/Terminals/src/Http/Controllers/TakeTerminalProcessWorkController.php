@@ -10,12 +10,14 @@ use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Support\TerminalRunEnder;
+use Domain\Terminals\Support\TurnInterrupts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 /**
- * Gives the waiter the process changes waiting for its terminal.
+ * Gives the waiter the process changes waiting for its terminal, and an interrupt when the user stopped the turn its
+ * driver works on.
  */
 final readonly class TakeTerminalProcessWorkController
 {
@@ -24,12 +26,18 @@ final readonly class TakeTerminalProcessWorkController
      */
     public const string POLL_HEADER = 'Journal-Poll-Processes';
 
+    /**
+     * A waiter that sends this header delivers an interrupt that comes with process work; an older one would lose it.
+     */
+    public const string INTERRUPTS_HEADER = 'Journal-Takes-Interrupts';
+
     public function __construct(
         private TerminalProcessQueue $queue,
         private LostProcesses $lost,
         private ProcessorTimeRecorder $times,
         private LocalSubagentQueue $subagents,
         private TerminalRunEnder $runs,
+        private TurnInterrupts $interrupts,
     ) {}
 
     /**
@@ -49,6 +57,10 @@ final readonly class TakeTerminalProcessWorkController
         $this->times->record($run->actor_id, $request);
 
         $headers = $run->isWorkingOnTurn() ? [self::POLL_HEADER => 'yes'] : [];
+
+        if ($request->hasHeader(self::INTERRUPTS_HEADER) && $this->interrupts->takeFor($run)) {
+            $headers[WakeTerminalDriverController::DELIVERY_METHOD_HEADER] = WakeTerminalDriverController::INTERRUPT_WAY;
+        }
 
         if ($work->isEmpty()) {
             return new Response(status: Response::HTTP_NO_CONTENT, headers: $headers);

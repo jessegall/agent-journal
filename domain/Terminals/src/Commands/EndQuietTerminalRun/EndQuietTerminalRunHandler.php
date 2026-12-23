@@ -14,14 +14,14 @@ use Generator;
 final readonly class EndQuietTerminalRunHandler extends CommandHandler
 {
     /**
-     * Ends the chat's run when the chat is still connected and quiet now; one renewed or reconnected meanwhile goes on.
+     * Ends the chat's run when its terminal is gone for good now; one renewed or reconnected meanwhile goes on.
      *
      * @param  TerminalChat  $terminalChat
      * @return Generator<int, EndDriverRunCommand, mixed, TerminalChat>
      */
     public function handle(TerminalChat $terminalChat): Generator
     {
-        if ($terminalChat->isQuietAt(now())) {
+        if ($terminalChat->isGoneAt(now())) {
             yield new EndDriverRunCommand($terminalChat->driver_run_id);
         }
 

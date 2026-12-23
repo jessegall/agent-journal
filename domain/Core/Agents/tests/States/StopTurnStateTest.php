@@ -118,12 +118,39 @@ final class StopTurnStateTest extends EngineTestCase
         $this->assertSame([HookDecision::Stop, HookDecision::Neutral], [$interrupt->decision, $next->decision]);
     }
 
+    public function test_a_stop_reaches_only_the_run_it_was_meant_for_and_goes_when_the_next_prompt_came_first(): void
+    {
+        $actorId = $this->agentActor()->actorId();
+
+        $run = $this->dispatch(
+            new CreateDriverRunCommand(
+                $actorId,
+                'chat',
+                DriverRun::hashOf('token'),
+                driver: TerminalDriver::class,
+                workingFolder: None::create(),
+                type: DriverRunType::Terminal,
+            ),
+        );
+
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $interrupt = HookCall::ofHookType(HookType::InterruptRequested);
+        $ofOther = $this->dispatch(new ListenHookCommand($actorId, $interrupt->fromRun('another-run')));
+
+        $this->dispatch(new ListenHookCommand($actorId, HookCall::ofHookType(HookType::PromptSubmitted)));
+
+        $late = $this->dispatch(new ListenHookCommand($actorId, $interrupt->fromRun($run->id)));
+
+        $this->assertSame([HookDecision::Neutral, HookDecision::Neutral], [$ofOther->decision, $late->decision]);
+    }
+
     /**
      * The answer to the waiter beside the actor's driver asking whether work waits.
      */
     private function wakeOf(string $actorId): HookResponse
     {
-        return $this->dispatch(new ListenHookCommand($actorId, HookCall::ofHookType(HookType::WakeRequested)));
+        return $this->dispatch(new ListenHookCommand($actorId, HookCall::ofHookType(HookType::InterruptRequested)));
     }
 
     /**

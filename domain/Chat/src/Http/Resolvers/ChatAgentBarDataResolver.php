@@ -12,7 +12,6 @@ use App\Engine\Options\Option;
 use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Data\AccountLimitsData;
 use App\Http\Data\ReaderSettingData;
 use App\Http\Data\UsageData;
@@ -169,9 +168,7 @@ final readonly class ChatAgentBarDataResolver implements PageResolver
     {
         $subject = InboxSubject::of($inboxId);
 
-        return $this->runs->workingRunOf($subject)->map(
-            static fn (DriverRun $run): ChatStopData => ChatStopData::ofRun($run->id, $run->is_stop_requested),
-        );
+        return $this->runs->workingRunOf($subject)->map(ChatStopData::ofRun(...));
     }
 
     /**

@@ -293,7 +293,7 @@ final readonly class SessionRunner implements Contracts\SessionRunner
 
     /**
      * Runs the driver on the prompt until it stops, and gives the session it ran in; none, without sending the
-     * prompt, when a stop was requested while the driver started.
+     * prompt, when a stop was requested or the run was ended while the driver started, as deleting its agent does.
      *
      * @param  LaunchableDriver  $driver
      * @param  DriverStartOptions  $start
@@ -313,7 +313,9 @@ final readonly class SessionRunner implements Contracts\SessionRunner
     ): Option {
         $run = $driver->start($start, $collector);
 
-        if (DriverRun::query()->findOrFail($runId)->is_stop_requested) {
+        $opened = DriverRun::query()->findOrFail($runId);
+
+        if ($opened->is_stop_requested || $opened->is_ended) {
             $run->stop();
 
             return None::create();

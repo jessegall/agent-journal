@@ -116,6 +116,13 @@ final readonly class HookCall
     public Option $hookId;
 
     /**
+     * The driver run the call came from; none for a call that did not come through a hook request.
+     *
+     * @var Option<string>
+     */
+    public Option $runId;
+
+    /**
      * @param  string  $event
      * @param  array<string, mixed>  $payload
      * @param  ToolType  $toolType
@@ -136,6 +143,7 @@ final readonly class HookCall
         public Option $toolSummary = new None(),
     ) {
         $this->hookId = None::create();
+        $this->runId = None::create();
     }
 
     /**
@@ -155,6 +163,22 @@ final readonly class HookCall
     public static function driverId(mixed $value): Option
     {
         return Option::fromValue($value)->filter(self::isDriverId(...));
+    }
+
+    /**
+     * The call as one that came from the driver run.
+     */
+    public function fromRun(string $runId): self
+    {
+        return clone ($this, ['runId' => new Some($runId)]);
+    }
+
+    /**
+     * Whether the call may be of the driver run: it came from it, or nothing says where it came from.
+     */
+    public function mayComeFrom(string $runId): bool
+    {
+        return $this->runId->map(static fn (string $callingId): bool => $callingId === $runId)->getOrElse(true);
     }
 
     /**

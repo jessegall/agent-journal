@@ -193,7 +193,10 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         File::put("{$folder}/chat/processes/process-0.log.exit", "key-of-process-0\n{\"signal\":\"stopped\",\"exitCode\":3}\n");
         File::put("{$folder}/display/wake-line", 'the first line');
 
-        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), ['REPORT_FILE' => $report]);
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'INTERRUPT' => 'yes',
+        ]);
 
         File::put("{$folder}/origin", $journal->address()."\n");
 
@@ -214,6 +217,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertSame(3, json_decode((string) $end['body'], true)['exitCode']);
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-0.log.exit");
         $this->assertSame('the first line', File::get("{$folder}/display/wake-line"));
+        $this->assertFileExists("{$folder}/display/interrupt");
         $this->assertCount(0, $this->requestsTo($report, '/hooks/journal/wake'));
         $this->assertNotCount(0, $this->requestsTo($report, '/hooks/journal/processes'));
     }

@@ -27,7 +27,7 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
 
     /**
      * Runs the agent's turn on the notice and writes its reply in the inbox; an agent that runs in a place of its own
-     * gets the notice there instead.
+     * gets the notice there instead, and one that was deleted gets nothing.
      */
     public function handle(
         InboxTurnRunner $runner,
@@ -35,6 +35,10 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
         AgentRunnerResolver $runners,
         AgentsApi $agents,
     ): void {
+        if ($this->isAgentGone()) {
+            return;
+        }
+
         foreach ($runners->claimingRunnerOf($this->actorId) as $claimingRunner) {
             $claimingRunner->deliver(TextNotice::of($this->actorId, $this->inboxId, $this->notice));
 
@@ -50,7 +54,7 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
      */
     private function reply(InboxTurnRunner $runner, AgentsApi $agents): void
     {
-        if (Agent::query()->forActorId($this->actorId)->doesntExist()) {
+        if ($this->isAgentGone()) {
             return;
         }
 
@@ -67,5 +71,13 @@ final readonly class ReplyToNotice implements BusMessage, ShouldQueue
         }
 
         $runner->run($this->actorId, $this->inboxId, $settings, $this->notice, []);
+    }
+
+    /**
+     * Whether the agent was deleted since the job was made.
+     */
+    private function isAgentGone(): bool
+    {
+        return Agent::query()->forActorId($this->actorId)->doesntExist();
     }
 }

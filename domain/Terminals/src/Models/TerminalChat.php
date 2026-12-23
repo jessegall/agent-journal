@@ -81,7 +81,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> ofRunInTerminal(\App\Engine\Sessions\Models\DriverRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> quietConnectedSince(\Carbon\CarbonInterface $time)
+ * @method static \App\Engine\Domains\ModelQuery<static> goneAt(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> signedAfter(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> startedByUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingToContinue()
@@ -98,6 +98,12 @@ final class TerminalChat extends RootModel
      * How long a chat counts as connected after the last sign from its driver.
      */
     public const int QUIET_MINUTES = 2;
+
+    /**
+     * How long the run of a quiet chat stays open for its terminal to come back, as after a sleep or a lost network,
+     * before it counts as gone.
+     */
+    public const int RETURN_MINUTES = 10;
 
     /**
      * How long a terminal waits for the owner to allow it to take up the chat.
@@ -362,11 +368,11 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Whether the chat is still connected and has been quiet past its connection at the time.
+     * Whether the chat is still connected and has been quiet for so long at the time that its terminal is gone.
      */
-    public function isQuietAt(CarbonInterface $time): bool
+    public function isGoneAt(CarbonInterface $time): bool
     {
-        return $this->is_connected && $this->connected_until->lessThan($time);
+        return $this->is_connected && $this->connected_until->lessThan(self::latestReturnAt($time));
     }
 
     /**
@@ -386,6 +392,16 @@ final class TerminalChat extends RootModel
     public function asResource(): TerminalChatResource
     {
         return TerminalChatResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * The moment a chat's connection must have lasted until for its terminal to still be awaited at the time.
+     */
+    private static function latestReturnAt(CarbonInterface $time): CarbonInterface
+    {
+        return $time->copy()->subMinutes(self::RETURN_MINUTES);
     }
 
     // ----------[ Asserts ]----------
@@ -515,16 +531,16 @@ final class TerminalChat extends RootModel
     }
 
     /**
-     * Limits the chats to the connected ones that had no sign from their driver since the time.
+     * Limits the chats to the connected ones that at the time had been quiet for so long that their terminal is gone.
      *
      * @param  Builder<self>  $query
      * @param  CarbonInterface  $time
      * @return void
      */
     #[Scope]
-    protected function quietConnectedSince(Builder $query, CarbonInterface $time): void
+    protected function goneAt(Builder $query, CarbonInterface $time): void
     {
-        $query->connected()->where('connected_until', '<', $time);
+        $query->connected()->where('connected_until', '<', self::latestReturnAt($time));
     }
 
     /**

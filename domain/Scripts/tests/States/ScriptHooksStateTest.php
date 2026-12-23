@@ -62,7 +62,8 @@ final class ScriptHooksStateTest extends EngineTestCase
 
         $driverHooks = array_filter(
             HookType::cases(),
-            static fn (HookType $hookType): bool => $hookType->isNot(HookType::WakeRequested),
+            static fn (HookType $hookType): bool => $hookType->isNot(HookType::WakeRequested)
+                && $hookType->isNot(HookType::InterruptRequested),
         );
 
         foreach ($driverHooks as $hookType) {

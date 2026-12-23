@@ -10,6 +10,7 @@ use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Sessions\TurnQueue;
 use App\Engine\States\ActorState;
 use App\Engine\States\Contracts\KnownFrameReader;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Turns\InboxTurnRunner;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -47,6 +48,10 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
      */
     private function start(InboxTurnRunner $runner): void
     {
+        if ($this->isAgentGone()) {
+            return;
+        }
+
         try {
             $settings = $runner->settingsOf($this->actorId, $this->inboxId);
         } catch (DomainRefusal) {
@@ -62,5 +67,13 @@ final readonly class StartWithNotice implements BusMessage, ShouldQueue
     private function isHeldIn(ActorState $state): bool
     {
         return $state instanceof HeldNoticesState && $state->holds($this->source);
+    }
+
+    /**
+     * Whether the agent was deleted since the job was made.
+     */
+    private function isAgentGone(): bool
+    {
+        return Agent::query()->forActorId($this->actorId)->doesntExist();
     }
 }

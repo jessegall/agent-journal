@@ -12,10 +12,10 @@ use App\Engine\Sessions\Models\DriverRun;
 final readonly class StopDriverRunHandler extends CommandHandler
 {
     /**
-     * Requests that the run's driver stop its turn.
+     * Requests that the run's driver stop the turn.
      */
-    public function handle(DriverRun $run): void
+    public function handle(StopDriverRunCommand $command, DriverRun $run): void
     {
-        $run->requestStop();
+        $run->requestStop($command->turnId);
     }
 }

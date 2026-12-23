@@ -166,6 +166,24 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
         $this->withToken(self::TOKEN)->post(route('terminals.wake'))->assertNoContent();
     }
 
+    public function test_a_waiter_that_asks_for_process_work_gets_the_interrupt_of_a_busy_turn_once(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+
+        $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
+        $this->dispatch(new StopDriverRunCommand($run->id));
+
+        $way = WakeTerminalDriverController::DELIVERY_METHOD_HEADER;
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertHeaderMissing($way);
+
+        $this->withHeader(TakeTerminalProcessWorkController::INTERRUPTS_HEADER, 'yes');
+
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))
+            ->assertHeader($way, WakeTerminalDriverController::INTERRUPT_WAY);
+        $this->withToken(self::TOKEN)->post(route('terminals.processes'))->assertHeaderMissing($way);
+    }
+
     public function test_a_running_process_the_waiter_no_longer_has_is_ended_and_live_or_new_ones_stay(): void
     {
         $run = $this->startedChat(self::TOKEN);

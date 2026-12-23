@@ -7,13 +7,18 @@ namespace Domain\Core\Agents\Tests\Jobs;
 use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Drivers\Contracts\DriverLauncher;
 use App\Engine\Drivers\Exceptions\CommandsStillRunning;
+use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Tests\Support\ResolvesMessages;
+use Illuminate\Support\Facades\Event;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\RecordedDriver;
@@ -75,5 +80,29 @@ final class ReplyToNoticeTest extends EngineTestCase
             ->first(static fn (ActorFrame $frame): bool => $frame->type === 'agents.held_notices');
 
         $this->assertContains(self::NOTICE, $held->data['heldNotices']);
+    }
+
+    public function test_an_agent_deleted_while_its_driver_starts_never_gets_the_notice(): void
+    {
+        $recording = base_path('tests/Recordings/Drivers/claude-stream-json-effort-low.jsonl');
+
+        $this->app->instance(DriverLauncher::class, RecordedDriver::fromFile($recording));
+
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $inbox = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent]);
+
+        Event::listen(DriverRunStarted::class, function () use ($agent): void {
+            $agentId = Agent::query()->forActorId($agent->actorId())->firstOrFail()->id;
+
+            $this->dispatch(new DeleteAgentCommand($agentId, DeleteAgentData::new(true)));
+        });
+
+        $this->app->call([new ReplyToNotice($agent->actorId(), $inbox->id, self::NOTICE), 'handle']);
+        $this->app->call([new ReplyToNotice($agent->actorId(), $inbox->id, self::NOTICE), 'handle']);
+
+        $this->assertSame([], $this->messagesIn($inbox->id));
+        $this->assertDatabaseCount('driver_runs', 1);
+        $this->assertDatabaseMissing('driver_runs', ['is_ended' => false]);
     }
 }

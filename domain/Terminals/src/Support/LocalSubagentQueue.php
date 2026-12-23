@@ -79,7 +79,8 @@ final readonly class LocalSubagentQueue
     }
 
     /**
-     * Gives the subagents that wait for the parent's terminal, each kept until the terminal says it started it.
+     * Gives the subagents that wait for the parent's terminal, each kept until the terminal says it started it; one whose
+     * run ended meanwhile, as when it was deleted, never starts.
      *
      * @param  string  $parentActorId
      * @return list<TerminalSubagentStartData>
@@ -94,7 +95,7 @@ final readonly class LocalSubagentQueue
                 'told_at' => Date::now(),
             ]);
 
-            return $this->startsIn($waiting);
+            return $this->startsIn($waiting->filter($this->isAwaited(...)));
         });
     }
 
