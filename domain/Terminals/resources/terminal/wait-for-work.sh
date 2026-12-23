@@ -4,8 +4,15 @@
 # Usage: wait-for-work.sh <driver> <chat folder>
 set -u
 
+. "$(dirname "$0")/lib/end-programs.sh"
+. "$(dirname "$0")/lib/processor-times.sh"
+
+STOPPED_CODE=143
+# The seconds between two readings of the processor time that the agent's programs use.
+TIMES_SECONDS=60
+
 main() {
-    local driver folder driver_pid origin response status delay endpoint last_sign
+    local driver folder driver_pid origin response status delay endpoint last_sign last_times times now
     driver=$1
     folder=$2
     driver_pid=$PPID
@@ -18,10 +25,17 @@ main() {
     delay=2
     endpoint=wake
     last_sign=0
+    last_times=0
     while is_driver_running "$driver_pid" && [ -d "$folder" ]; do
         last_sign=$(sign_when_due "$origin" "$last_sign")
+        times=
+        now=$(date +%s)
+        if [ $(( now - last_times )) -ge "$TIMES_SECONDS" ]; then
+            times=$(processor_times "$folder" "$driver_pid")
+            last_times=$now
+        fi
         status=$(post_with_token "$(address_of "$origin" "$endpoint")" "$response" "$response.headers" \
-            "$(live_processes "$folder")") || status=000
+            "$(live_processes "$folder")" "$times") || status=000
         case "$status" in
             200|204)
                 [ "$status" != 200 ] || take_reply "$endpoint" "$origin" "$folder" "$response"
@@ -108,9 +122,12 @@ live_processes() {
 
 # Process work runs beside the waiter and wake lines go to the driver.
 take_reply() {
+    local parts
     case "$1" in
         processes)
             stop_processes "$3" "$4"
+            parts=$(jq -r '.segments // [] | .[]' "$4")
+            [ -z "$parts" ] || stop_parts "$2" "$parts" &
             start_processes "$2" "$3" "$4"
             ;;
         wake) wake_driver "$(read_wake_way "$4.headers" "$3")" "$3" "$4" ;;
@@ -144,41 +161,21 @@ stop_processes() {
     return 0
 }
 
-# Ends the process and every process under it: all of them are named first, so none escapes when its parent ends, asked
-# to stop, and killed when still there after a short while.
-end_tree() {
-    local pids pid tries
-    pids=$(tree_of "$1")
-    for pid in $pids; do
-        kill -TERM "$pid" 2> /dev/null
-    done
-    tries=0
-    while [ "$tries" -lt 10 ] && any_alive $pids; do
-        sleep 0.3
-        tries=$(( tries + 1 ))
-    done
-    for pid in $pids; do
-        kill -KILL "$pid" 2> /dev/null
+# Ends the parts of the agent's own shell lines the journal names. Once nothing of a part runs, its end is reported in
+# its place; one that still runs is not, so the journal notifies the agent.
+stop_parts() {
+    local part
+    for part in $2; do
+        end_part "$part" && report_part_stopped "$1" "$part"
     done
     return 0
 }
 
-# The process and every process under it, the deepest first.
-tree_of() {
-    local child
-    for child in $(pgrep -P "$1" 2> /dev/null); do
-        tree_of "$child"
-    done
-    printf '%s\n' "$1"
-}
-
-# Whether one of the processes still runs.
-any_alive() {
-    local pid
-    for pid in "$@"; do
-        kill -0 "$pid" 2> /dev/null && return 0
-    done
-    return 1
+# The bearer reaches curl on its standard input.
+report_part_stopped() {
+    printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}" | curl -q --config - --silent \
+        --max-time 10 --connect-timeout 5 --max-redirs 0 --output /dev/null \
+        --data "signal=stopped&exitCode=$STOPPED_CODE&at=$(date +%s)" "$1/shell-segments/$2"
 }
 
 # The bearer reaches curl on its standard input, so no process listing shows it; -q skips every .curlrc.
@@ -186,6 +183,7 @@ post_with_token() {
     {
         printf 'header = "Authorization: Bearer %s"\n' "${JOURNAL_TOKEN:-}"
         [ -z "${4:-}" ] || printf 'header = "Journal-Live-Processes: %s"\n' "$4"
+        [ -z "${5:-}" ] || printf 'header = "Journal-Processor-Times: %s"\n' "$5"
     } | curl -q --config - --silent \
         --max-time 30 --connect-timeout 10 --max-redirs 0 --request POST \
         --dump-header "${3:-/dev/null}" --output "$2" --write-out '%{http_code}' "$1"

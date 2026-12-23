@@ -27,6 +27,7 @@ trait StartsBackgroundProcesses
 
         $launcher->shouldReceive('refusalFor')->andReturn(None::create());
         $launcher->shouldReceive('outputOf')->andReturn(None::create());
+        $launcher->shouldReceive('lastPrintedAt')->andReturn(None::create());
         $launcher->shouldReceive('start')->andReturnTrue();
 
         $data = CreateBackgroundProcessData::new($name, $command);

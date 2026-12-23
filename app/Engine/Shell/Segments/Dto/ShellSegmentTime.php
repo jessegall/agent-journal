@@ -35,12 +35,28 @@ final class ShellSegmentTime extends JournalDto
     ) {}
 
     /**
+     * Whether the segment started and did not stop since; the late report of an earlier round of a loop is no stop.
+     */
+    public function isRunning(): bool
+    {
+        return $this->startedAt->filterNot($this->isStoppedSince(...))->isDefined();
+    }
+
+    /**
      * Whether the segment started at the time or after it, and did not stop yet.
      */
     public function isRunningSince(CarbonInterface $since): bool
     {
         $startedAt = $this->startedAt->filter(static fn (float $at): bool => $at >= $since->getTimestamp());
 
-        return $startedAt->isDefined() && $this->stoppedAt->isEmpty();
+        return $startedAt->isDefined() && $this->isRunning();
+    }
+
+    /**
+     * Whether the segment stopped at the time or after it.
+     */
+    private function isStoppedSince(float $time): bool
+    {
+        return $this->stoppedAt->filter(static fn (float $end): bool => $end >= $time)->isDefined();
     }
 }

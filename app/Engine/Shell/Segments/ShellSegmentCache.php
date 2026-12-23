@@ -8,10 +8,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Contracts;
+use App\Engine\Shell\Segments\Dto\ShellCallProgress;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Carbon\CarbonInterface;
-use Illuminate\Contracts\Cache\Repository;
+use Closure;
+use Illuminate\Cache\CacheManager;
 use Override;
 use SensitiveParameter;
 
@@ -31,7 +33,12 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      */
     private const int ACTOR_SEGMENTS_LIMIT = 50;
 
-    public function __construct(private Repository $cache) {}
+    /**
+     * How long one change of a segment waits for another, in seconds.
+     */
+    private const int LOCK_SECONDS_LIMIT = 5;
+
+    public function __construct(private CacheManager $cache) {}
 
     /**
      * Keeps the segments of an actor's shell tool request or background process, none of them started yet, each with
@@ -59,6 +66,18 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
         $recent = array_slice([...$this->cache->get($actorKey, []), ...$ids], -self::ACTOR_SEGMENTS_LIMIT);
 
         $this->cache->put($actorKey, $recent, self::KEPT_SECONDS_LIMIT);
+        $this->cache->put($this->callKey($toolCallId), $ids, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function segmentsOfCall(string $callId): ShellCallProgress
+    {
+        $ids = $this->cache->get($this->callKey($callId), []);
+
+        return new ShellCallProgress($this->timesOf($ids));
     }
 
     /**
@@ -148,11 +167,23 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     }
 
     /**
-     * Records when the segment started.
+     * Records when the segment started. One of a line that stopped before runs again, such as in a loop, so its earlier
+     * end no longer counts; a background process runs only once.
      */
     public function start(string $segmentId, float $at): void
     {
-        $this->change($segmentId, ['startedAt' => $at]);
+        $this->changeRecord($segmentId, static function (array $record) use ($at): array {
+            $isAgain = ! isset($record['tokenHash']) && isset($record['stoppedAt']) && $at >= $record['stoppedAt'];
+
+            if ($isAgain) {
+                unset($record['stoppedAt'], $record['exitCode']);
+            }
+
+            return [
+                ...$record,
+                'startedAt' => $at,
+            ];
+        });
     }
 
     /**
@@ -174,14 +205,28 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
      */
     private function change(string $segmentId, array $values): void
     {
-        $key = $this->segmentKey($segmentId);
-        $record = $this->cache->get($key);
+        $this->changeRecord($segmentId, static fn (array $record): array => [...$record, ...$values]);
+    }
 
-        if ($record === null) {
+    /**
+     * Writes a kept segment's record as the change gives it back, one change at a time; a segment no longer kept stays
+     * unknown.
+     *
+     * @param  string  $segmentId
+     * @param  Closure(array<string, float|int|string>): array<string, float|int|string>  $change
+     */
+    private function changeRecord(string $segmentId, Closure $change): void
+    {
+        $key = $this->segmentKey($segmentId);
+
+        if (! $this->cache->has($key)) {
             return;
         }
 
-        $this->cache->put($key, [...$record, ...$values], self::KEPT_SECONDS_LIMIT);
+        $this->cache->lock("{$key}:lock", self::LOCK_SECONDS_LIMIT)->block(
+            self::LOCK_SECONDS_LIMIT,
+            fn () => $this->cache->put($key, $change($this->cache->get($key)), self::KEPT_SECONDS_LIMIT),
+        );
     }
 
     /**
@@ -233,6 +278,14 @@ final readonly class ShellSegmentCache implements Contracts\ShellSegmentReader, 
     private function actorKey(string $actorId): string
     {
         return "shell-actor-segments:{$actorId}";
+    }
+
+    /**
+     * The cache key of the segment ids of one tool call.
+     */
+    private function callKey(string $callId): string
+    {
+        return "shell-call-segments:{$callId}";
     }
 
     /**

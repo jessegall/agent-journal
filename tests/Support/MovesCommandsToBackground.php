@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Support;
+
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Drivers\ShellCall;
+use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Shell\Models\Process;
+use Illuminate\Support\Str;
+
+/**
+ * Runs a shell command as an agent's driver does, and moves it to the background as the hook of the driver says.
+ */
+trait MovesCommandsToBackground
+{
+    /**
+     * The driver's id of the tool call of the moved command.
+     */
+    private const string MOVED_CALL = 'moved-call';
+
+    /**
+     * Records the run's shell command and its move to the background, and gives its process.
+     */
+    protected function moveCommandToBackground(
+        string $runId,
+        string $command = 'npm test',
+        string $driverCallId = self::MOVED_CALL,
+    ): Process {
+        $payload = ['tool_use_id' => $driverCallId];
+        $response = 'Command did not complete in time and was moved to the background (ID: b1).';
+        $moved = [...$payload, 'tool_response' => $response];
+        $requestId = $this->recordShellHook($runId, 'PreToolUse', $payload, $command);
+
+        $this->recordShellHook($runId, 'PostToolUse', $moved, $command);
+
+        return Process::query()->withToolCall($runId, $requestId)->firstOrFail();
+    }
+
+    /**
+     * Records the notice of the driver to the agent that the moved command ended with the code.
+     */
+    protected function notifyMovedCommandEnded(string $runId, int $exitCode): void
+    {
+        $notice = '<task-notification><tool-use-id>'.self::MOVED_CALL.'</tool-use-id>'
+            ."<summary>Background command ended (exit code {$exitCode})</summary></task-notification>";
+        $prompt = new HookCall('UserPromptSubmit', ['prompt' => $notice], ToolType::Other);
+
+        $this->dispatch(new RecordHookCallCommand(
+            $runId,
+            $prompt->withHookId((string) Str::ulid()),
+            HookResponse::neutral(),
+        ));
+    }
+
+    /**
+     * Records a hook call of the shell tool, and gives the id the journal keeps it under.
+     *
+     * @param  string  $runId
+     * @param  string  $event
+     * @param  array<string, mixed>  $payload
+     * @param  string  $command
+     * @return string
+     */
+    private function recordShellHook(string $runId, string $event, array $payload, string $command): string
+    {
+        $hookId = (string) Str::ulid();
+        $call = new HookCall(
+            $event,
+            $payload,
+            ToolType::Shell,
+            toolName: new Some('Bash'),
+            shellCall: new Some(new ShellCall($command)),
+        );
+
+        $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));
+
+        return $hookId;
+    }
+}

@@ -67,6 +67,17 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     }
 
     /**
+     * Adds the end of parts of a shell line for the agent's waiter.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $segmentIds
+     */
+    public function addSegmentStops(string $actorId, array $segmentIds): void
+    {
+        $this->add($actorId, TerminalProcessWorkData::ofSegmentStops($segmentIds));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -104,7 +115,26 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     #[Override]
     public function keepOutput(string $processId, string $output): void
     {
-        $this->cache->put($this->outputKey($processId), $output, self::KEPT_SECONDS_LIMIT);
+        $key = $this->outputKey($processId);
+        $isPrinted = Option::fromValue($output)->isDefined();
+
+        // The waiter sends the output only when it grew, and once more at the end.
+        if ($isPrinted && $output !== $this->cache->get($key)) {
+            $this->cache->put("{$key}:at", now()->getTimestamp(), self::KEPT_SECONDS_LIMIT);
+        }
+
+        $this->cache->put($key, $output, self::KEPT_SECONDS_LIMIT);
+    }
+
+    /**
+     * When the output of the process last grew, as a Unix timestamp; none while it printed nothing.
+     *
+     * @param  string  $processId
+     * @return Option<int>
+     */
+    public function lastPrintedAt(string $processId): Option
+    {
+        return Option::fromValue($this->cache->get($this->outputKey($processId).':at'));
     }
 
     /**
@@ -140,7 +170,8 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     }
 
     /**
-     * Keeps the work the terminal does not have yet, and lends the waiter what of it is due.
+     * Keeps the work the terminal does not have yet, and lends the waiter what of it is due. The parts of shell lines
+     * go once: the journal sees by itself whether they ended.
      *
      * @param  string  $actorId
      * @param  list<string>  $liveIds
@@ -168,6 +199,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
         $due = TerminalProcessWorkData::from([
             'starts' => array_values(array_filter($starts, fn (TerminalProcessStartData $start): bool => $this->isDue($lent["start:{$start->process}"] ?? null))),
             'stops' => array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
+            'segments' => $work->segments,
         ]);
 
         $kept = TerminalProcessWorkData::from([

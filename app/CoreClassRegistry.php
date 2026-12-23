@@ -56,11 +56,15 @@ use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
+use App\Engine\Shell\Commands\KeepProcess\KeepProcessCommand;
 use App\Engine\Shell\Commands\LearnShellClassification\LearnShellClassificationCommand;
 use App\Engine\Shell\Commands\MoveProcessToBackground\MoveProcessToBackgroundCommand;
+use App\Engine\Shell\Commands\RecordFailedStop\RecordFailedStopCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\RequestProcessReview\RequestProcessReviewCommand;
 use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\States\Commands\ListenEvent\ListenEventCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Commands\PushRootStates\PushRootStatesCommand;
@@ -138,6 +142,7 @@ use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\StartProcessTool;
 use App\Mcp\Tools\StopProcessTool;
+use App\Mcp\Tools\UpdateProcessTool;
 use App\Mcp\Tools\UpdateSettingTool;
 use Laravel\Mcp\Server\Tool;
 
@@ -209,6 +214,10 @@ final class CoreClassRegistry
         MoveProcessToBackgroundCommand::class,
         CreateBackgroundProcessCommand::class,
         StopProcessCommand::class,
+        UpdateProcessCommand::class,
+        RequestProcessReviewCommand::class,
+        KeepProcessCommand::class,
+        RecordFailedStopCommand::class,
         RecordShellSegmentsCommand::class,
         RecordShellSegmentSignalCommand::class,
         RecordActorPresenceCommand::class,
@@ -244,6 +253,7 @@ final class CoreClassRegistry
         StartProcessTool::class,
         ReadProcessTool::class,
         StopProcessTool::class,
+        UpdateProcessTool::class,
     ];
 
     /**
