@@ -164,6 +164,15 @@ interface AgentsApi extends ResourceApi
     public function findSubagentMessages(SubagentMessageFilters $filters): array;
 
     /**
+     * How far each subagent is that starts, works or waits among those started in the subject and those they started
+     * themselves, by its id.
+     *
+     * @param  string  $subject
+     * @return array<string, SubagentProgress>
+     */
+    public function subagentsAtWorkUnder(string $subject): array;
+
+    /**
      * The newest tools the subagent used and files it changed.
      */
     public function subagentActivityOf(string $agentId): SubagentActivity;

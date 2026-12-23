@@ -86,6 +86,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The subagents started in the subject with those they started themselves, at any depth, the newest first.
+     */
+    public static function startedUnder(string $subject): self
+    {
+        return self::all()->whereBounded(static fn (ModelQuery $query): ModelQuery => $query->underSubject($subject));
+    }
+
+    /**
      * The agents still shown in the lists.
      */
     public function undismissed(): self

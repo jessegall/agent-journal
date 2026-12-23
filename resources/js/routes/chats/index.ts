@@ -2,7 +2,6 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefa
 import uploads from './uploads'
 import messages from './messages'
 import agent from './agent'
-import subagents338ad0 from './subagents'
 import agentMessages from './agent-messages'
 import terminal136e25 from './terminal'
 import tasks4ff2c7 from './tasks'
@@ -827,64 +826,6 @@ activity.head = (args: { inbox: string | number } | [inbox: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/subagents'
-*/
-export const subagents = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: subagents.url(args, options),
-    method: 'get',
-})
-
-subagents.definition = {
-    methods: ["get","head"],
-    url: '/chats/{inbox}/subagents',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/subagents'
-*/
-subagents.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { inbox: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            inbox: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        inbox: args.inbox,
-    }
-
-    return subagents.definition.url
-            .replace('{inbox}', parsedArgs.inbox.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/subagents'
-*/
-subagents.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: subagents.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/subagents'
-*/
-subagents.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: subagents.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/chats/{inbox}/terminal'
 */
 export const terminal = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1117,64 +1058,6 @@ plans.head = (args: { inbox: string | number } | [inbox: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/integrations'
-*/
-export const integrations = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: integrations.url(args, options),
-    method: 'get',
-})
-
-integrations.definition = {
-    methods: ["get","head"],
-    url: '/chats/{inbox}/integrations',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/integrations'
-*/
-integrations.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { inbox: args }
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            inbox: args[0],
-        }
-    }
-
-    args = applyUrlDefaults(args)
-
-    const parsedArgs = {
-        inbox: args.inbox,
-    }
-
-    return integrations.definition.url
-            .replace('{inbox}', parsedArgs.inbox.toString())
-            .replace(/\/+$/, '') + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/integrations'
-*/
-integrations.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: integrations.url(args, options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
-* @route '/chats/{inbox}/integrations'
-*/
-integrations.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: integrations.url(args, options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/chats/{inbox}/documents'
 */
 export const documents = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -1347,6 +1230,122 @@ memories.head = (args: { inbox: string | number } | [inbox: string | number ] | 
     method: 'head',
 })
 
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/subagents'
+*/
+export const subagents = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: subagents.url(args, options),
+    method: 'get',
+})
+
+subagents.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/subagents',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/subagents'
+*/
+subagents.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return subagents.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/subagents'
+*/
+subagents.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: subagents.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/subagents'
+*/
+subagents.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: subagents.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/integrations'
+*/
+export const integrations = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: integrations.url(args, options),
+    method: 'get',
+})
+
+integrations.definition = {
+    methods: ["get","head"],
+    url: '/chats/{inbox}/integrations',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/integrations'
+*/
+integrations.url = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { inbox: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            inbox: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        inbox: args.inbox,
+    }
+
+    return integrations.definition.url
+            .replace('{inbox}', parsedArgs.inbox.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/integrations'
+*/
+integrations.get = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: integrations.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\OpenChildCardController::__invoke
+* @route '/chats/{inbox}/integrations'
+*/
+integrations.head = (args: { inbox: string | number } | [inbox: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: integrations.url(args, options),
+    method: 'head',
+})
+
 const chats = {
     store: Object.assign(store, store),
     open: Object.assign(open, open),
@@ -1369,7 +1368,7 @@ const chats = {
     new: Object.assign(newMethod, newMethod),
     show: Object.assign(show, show),
     activity: Object.assign(activity, activity),
-    subagents: Object.assign(subagents, subagents338ad0),
+    subagents: Object.assign(subagents, subagents),
     agentMessages: Object.assign(agentMessages, agentMessages),
     terminal: Object.assign(terminal, terminal136e25),
     fileEdits: Object.assign(fileEdits, fileEdits),

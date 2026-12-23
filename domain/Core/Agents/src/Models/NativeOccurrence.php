@@ -241,7 +241,18 @@ final class NativeOccurrence extends ChildModel
     #[Scope]
     protected function runningIn(Builder $query, string $runId): void
     {
-        $query->where('driver_run_id', $runId)->where('status', NativeStatus::Running);
+        $query->where('driver_run_id', $runId)->running();
+    }
+
+    /**
+     * Limits the query to the children still running.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function running(Builder $query): void
+    {
+        $query->where('status', NativeStatus::Running);
     }
 
     /**

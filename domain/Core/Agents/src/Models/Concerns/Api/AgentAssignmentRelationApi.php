@@ -12,11 +12,12 @@ use App\Engine\Attributes\Generated;
 #[Generated('model-api')]
 trait AgentAssignmentRelationApi
 {
-    use AgentAssignmentParentApi;
-    use AgentAssignmentChildApi;
-    use AgentAssignmentParentActorApi;
     use AgentAssignmentChildActorApi;
+    use AgentAssignmentChildApi;
     use AgentAssignmentInboxApi;
     use AgentAssignmentMessageApi;
+    use AgentAssignmentMessagesApi;
     use AgentAssignmentNewestMessageApi;
+    use AgentAssignmentParentActorApi;
+    use AgentAssignmentParentApi;
 }

@@ -29,7 +29,7 @@ final class SubagentProgress extends JournalDto
      * @param  Option<string>  $result  what it wrote when it was done
      * @param  CarbonImmutable  $startedAt
      * @param  CarbonImmutable  $changedAt
-     * @param  Option<string>  $waitingFor
+     * @param  Option<SubagentWait>  $waitingFor
      */
     public function __construct(
         public readonly SubagentStatus $status,
@@ -67,7 +67,7 @@ final class SubagentProgress extends JournalDto
      * @param  AgentAssignment  $assignment
      * @param  SubagentStatus  $status
      * @param  CarbonImmutable  $changedAt
-     * @param  Option<string>  $waitingFor
+     * @param  Option<SubagentWait>  $waitingFor
      * @return self
      */
     public static function ofJournal(
@@ -103,7 +103,7 @@ final class SubagentProgress extends JournalDto
      */
     public function label(): string
     {
-        return $this->waitingFor->getOrElse($this->status->label());
+        return $this->waitingFor->map(static fn (SubagentWait $wait): string => $wait->words)->getOrElse($this->status->label());
     }
 
     /**
@@ -112,6 +112,14 @@ final class SubagentProgress extends JournalDto
     public function isRunning(): bool
     {
         return $this->status->is(SubagentStatus::Running);
+    }
+
+    /**
+     * Whether it goes on only once a user answered.
+     */
+    public function waitsForUser(): bool
+    {
+        return $this->waitingFor->filter(static fn (SubagentWait $wait): bool => $wait->isForUser)->isDefined();
     }
 
     /**

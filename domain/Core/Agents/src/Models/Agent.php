@@ -773,6 +773,46 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     }
 
     /**
+     * Limits the query to the subagents started in the subject, with those they started themselves.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $subject
+     */
+    #[Scope]
+    protected function underSubject(Builder $query, string $subject): void
+    {
+        $query->whereRaw(<<<'SQL'
+            agents.id in (
+                with recursive family (id) as (
+                    select id from agents where origin_subject = ?
+                    union
+                    select agents.id from agents join family on agents.parent_id = family.id
+                )
+                select id from family
+            )
+            SQL, [$subject]);
+    }
+
+    /**
+     * Limits the query to the subagents whose work may go on: a native child still running, or a journal subagent with an
+     * open run, without a report, or that waits. Every other one is over.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $waitingActorIds
+     */
+    #[Scope]
+    protected function possiblyAtWork(Builder $query, array $waitingActorIds): void
+    {
+        $query->where(static function (Builder $agents) use ($waitingActorIds): void {
+            $agents
+                ->whereHas('nativeOccurrence', static fn (Builder $children): Builder => $children->running())
+                ->orWhereHas('openRuns')
+                ->orWhereIn('actor_id', $waitingActorIds)
+                ->orWhereIn('id', AgentAssignment::query()->withoutReport()->select('child_id'));
+        });
+    }
+
+    /**
      * Limits the query to agents that still appear in the lists.
      *
      * @param  Builder<self>  $query

@@ -296,6 +296,7 @@ export const texts = {
     "core.frontend.instructions.instruction_preview_dialog.agent": "Choose an agent",
     "core.frontend.instructions.instruction_preview_dialog.close": "Close",
     "core.frontend.instructions.instruction_preview_dialog.title": "Agent instructions",
+    "core.frontend.layout.child_card_button.needs_you": "Needs you",
     "core.frontend.layout.pan_zoom_area.fit_it_all": "Fit to view",
     "core.frontend.layout.pan_zoom_area.zoom_in": "Zoom in",
     "core.frontend.layout.pan_zoom_area.zoom_out": "Zoom out",

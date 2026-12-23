@@ -288,6 +288,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
+    public function subagentsAtWorkUnder(string $subject): array
+    {
+        return $this->subagents->atWorkUnder($subject);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function findSubagentMessages(SubagentMessageFilters $filters): array
     {
         return $this->subagentMessages->contentsFound($filters);

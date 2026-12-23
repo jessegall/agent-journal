@@ -18,6 +18,14 @@ interface SubagentWaitSource
     public function waitsForUser(Actor $agent, string $inboxId): bool;
 
     /**
+     * Which of the agents a user still owes an answer in any inbox, by their actors' ids.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function waitingActorIds(array $actorIds): array;
+
+    /**
      * The events that can change whether a user still owes an answer.
      *
      * @return list<class-string<BusMessage>>

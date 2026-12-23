@@ -12,7 +12,7 @@ use Domain\Chat\ChatDomain;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One integration of a chat's owner as the chat's Integrations tab shows it.
+ * One integration of a chat's owner as the chat's Integrations card shows it.
  */
 #[TypeScript]
 #[RequiresOptionalDomain(ChatDomain::class)]

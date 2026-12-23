@@ -37,6 +37,7 @@ use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\UsageData;
 use App\Http\Menus\PageMenu;
+use App\Http\Screens\Attributes\ChildPlace;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\ChildScreenRegistry;
 use App\Http\Screens\PageRouteRegistrar;
@@ -47,12 +48,12 @@ use Domain\Chat\Data\CreateChatMarkData;
 use Domain\Chat\Enums\ChatAgentStatus;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Enums\RestingStatus;
+use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Pages\ChatActivityPage;
 use Domain\Chat\Http\Pages\ChatFileEditsPage;
 use Domain\Chat\Http\Pages\ChatShowPage;
-use Domain\Chat\Http\Pages\ChatSubagentsPage;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ToolLabelReader;
@@ -942,9 +943,8 @@ final class ChatShowPageTest extends EngineTestCase
                 'plans',
                 'questions',
                 'file-edits',
-                'integrations',
-                'subagents',
             ])
+            ->where('cards', fn ($cards): bool => collect($cards)->pluck('key')->all() === ['subagents', 'integrations'])
             ->missing('items'));
     }
 
@@ -1006,7 +1006,8 @@ final class ChatShowPageTest extends EngineTestCase
                 ->where('menuReply.menu.groups.0.key', 'panels')
                 ->has('menuReply.menu.groups.0.items', $this->panelTabCount())
                 ->where('menuReply.menu.groups.0.items.4.label', ChildScreen::of(ChatFileEditsPage::class)->label())
-                ->where('menuReply.menu.groups.0.items.6.label', ChildScreen::of(ChatSubagentsPage::class)->label())));
+                ->where('menuReply.menu.groups.1.key', 'cards')
+                ->where('menuReply.menu.groups.1.items.0.label', ChildPlace::of(SubagentsCard::class)->label())));
 
         $this->get($activityHref)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(ChatActivityPage::class)->key)

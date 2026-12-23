@@ -37,9 +37,7 @@ final readonly class PanelListReader
 
             array_push($shown, ...$group->take($limit));
 
-            if ($group->count() > $limit) {
-                $olderCounts[$key] = $group->count() - $limit;
-            }
+            $olderCounts[$key] = max(0, $group->count() - $limit);
         }
 
         return new PanelListData($shown, $olderCounts);

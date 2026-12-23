@@ -207,11 +207,26 @@ ID?: string,
 } | string | null,
 readonly id: string | null,
 };
+export type CardObject = object;
 export type CheckoutFileOutput = {
 readonly status: CheckoutFileStatus,
 readonly body: string,
 };
 export type CheckoutFileStatus = 'file' | 'missing' | 'too_large' | 'too_many' | 'outside' | 'written' | 'changed' | 'private';
+export type ChildCardBadgeData = {
+readonly count: number,
+readonly needsViewer: boolean,
+readonly isHidden: boolean,
+};
+export type ChildCardData = {
+readonly key: string,
+readonly label: string,
+readonly icon: Icon,
+readonly href: string,
+readonly component: PageComponentData,
+readonly staysOnPhone: boolean,
+readonly opensWithPage: boolean,
+};
 export type ChildPageData = {
 readonly from: string,
 readonly kept: string[],

@@ -15,7 +15,10 @@ use App\Http\Data\PageActionData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuReferenceData;
 use App\Http\Pages\PageObject;
+use App\Http\Screens\Contracts\ChildCardRegistry;
 use App\Http\Screens\Contracts\Screen;
+use App\Http\Screens\Data\ChildCardBadgeData;
+use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Data\ChatLayoutData;
@@ -27,6 +30,7 @@ use Domain\Chat\Events\ChatPinEvent;
 use Domain\Chat\Events\ChatPreferenceEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
+use Domain\Chat\Http\Menus\ChatCardActions;
 use Domain\Chat\Http\Menus\ChatMenu;
 use Domain\Chat\Http\Resolvers\ChatPinsDataResolver;
 use Domain\Chat\Http\Resolvers\ChatSwitcherResolver;
@@ -47,6 +51,7 @@ use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
@@ -91,6 +96,9 @@ abstract class ChatPageLayout extends PageObject implements Screen
     #[Hidden, FromContainer(DriverRunStore::class)]
     public DriverRunStore $runs;
 
+    #[Hidden, FromContainer(ChildCardRegistry::class)]
+    public ChildCardRegistry $childCards;
+
     /**
      * The chats the list under the open chat's tab shows, read when the list opens and again for the words typed in it.
      */
@@ -120,6 +128,43 @@ abstract class ChatPageLayout extends PageObject implements Screen
     #[Computed]
     public LiveProp|ChatLayoutData $layout {
         get => DataResolver::liveReadOf($this->layoutOf(...), self::LAYOUT_EVENTS);
+    }
+
+    /**
+     * The floating cards the bar of the chat opens, each with its button.
+     *
+     * @var ClosureLazy|list<ChildCardData>
+     */
+    #[Computed]
+    #[DataCollectionOf(ChildCardData::class)]
+    #[TypeScriptType('list<'.ChildCardData::class.'>')]
+    public ClosureLazy|array $cards {
+        get => Lazy::closure($this->cardsOfChat(...));
+    }
+
+    /**
+     * What the button of each card shows, by the key of the card, read again when something in a card changes.
+     *
+     * @var LiveProp|array<string, ChildCardBadgeData>
+     */
+    #[Computed]
+    #[TypeScriptType('array<string, '.ChildCardBadgeData::class.'>')]
+    public LiveProp|array $cardBadges {
+        get => DataResolver::liveReadOf(
+            fn (): array => $this->childCards->badgesOf(ChatCard::class),
+            $this->childCards->badgeSignalsOf(ChatCard::class),
+        );
+    }
+
+    /**
+     * What each card holds, by its key: read when it opens, and kept up to date while it is open.
+     *
+     * @var array<string, mixed>
+     */
+    #[Computed]
+    #[LiteralTypeScriptType('Record<string, Record<string, unknown> | undefined>')]
+    public array $cardContents {
+        get => $this->childCards->contentsOf(ChatCard::class);
     }
 
     /**
@@ -204,14 +249,30 @@ abstract class ChatPageLayout extends PageObject implements Screen
     }
 
     /**
-     * The page's own menu with the chat's panels, so they open beside the chat from a right click.
+     * The page's own menu with the chat's panels and cards, so they open from a right click.
      */
     #[Override]
     public function menuGroups(): array
     {
         $panels = array_map(self::panelActionOf(...), $this->panels());
 
-        return [...parent::menuGroups(), MenuGroupData::ofActions('panels', $panels)];
+        return [
+            ...parent::menuGroups(),
+            MenuGroupData::ofActions('panels', $panels),
+            ChatCardActions::groupOf($this->cardsOfChat()),
+        ];
+    }
+
+    /**
+     * The floating cards of the chat, with the one its address names open from the start.
+     *
+     * @return list<ChildCardData>
+     */
+    private function cardsOfChat(): array
+    {
+        $parameters = ['inbox' => $this->chatRequest->recordId()];
+
+        return $this->childCards->cardsOf(ChatCard::class, $parameters, $this->chatRequest->cardKey());
     }
 
     /**

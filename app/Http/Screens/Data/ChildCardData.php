@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Screens\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
+use App\Enums\Icon;
+use App\Http\Data\PageComponentData;
+use App\Http\Screens\Attributes\ChildCard;
+use App\Http\Screens\Attributes\PanelComponent;
+use App\Http\Screens\CardObject;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * A floating card as the bar of its page shows it: the name and the icon of its button, the address that opens it and the
+ * component that draws it.
+ */
+#[TypeScript]
+final class ChildCardData extends JournalData
+{
+    /**
+     * @param  string  $key
+     * @param  string  $label
+     * @param  Icon  $icon
+     * @param  string  $href
+     * @param  PageComponentData  $component
+     * @param  bool  $staysOnPhone  whether its button stays in the bar on a phone
+     * @param  bool  $opensWithPage  whether the address of the page names it, so it is open from the start
+     */
+    public function __construct(
+        public readonly string $key,
+        public readonly string $label,
+        public readonly Icon $icon,
+        public readonly string $href,
+        public readonly PageComponentData $component,
+        public readonly bool $staysOnPhone,
+        public readonly bool $opensWithPage,
+    ) {}
+
+    /**
+     * The card of the class, for its parent's route values.
+     *
+     * @param  class-string<CardObject>  $class
+     * @param  array<string, string>  $parameters
+     * @param  Option<string>  $openKey  the key of the card the address names
+     * @return self
+     */
+    public static function ofCard(string $class, array $parameters, Option $openKey = new None()): self
+    {
+        $card = Reflector::of($class)->attribute(ChildCard::class);
+
+        return new self(
+            $card->key,
+            $card->label(),
+            $card->icon,
+            route($card->route, $parameters),
+            PanelComponent::of($class),
+            $card->staysOnPhone,
+            opensWithPage: $openKey->select($card->key)->isDefined(),
+        );
+    }
+}

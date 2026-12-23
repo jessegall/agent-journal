@@ -66,7 +66,7 @@ Start at 1. Use the table to find every section your change touches. Finish at 1
 4. **Must this particular class still work when the other domain is off?** Keep the required code independent. Where it needs contributions, the reader defines a contract in `Contracts`. The higher layer implements it as an extension. Ask the injected `Journal` for `extensions()` and handle an empty list. Chat reads `ChatRecordSource`. Plans supplies `ChatPlanSource`.
 5. **Is the other domain a core domain?** List it directly as `required`. You can name its subject.
 6. **Would the whole calling domain lose its main function without the other domain?** List it directly as `required`. You can name its subject.
-7. **Can the entire class disappear when the other domain is off?** List that dependency as `optional`. Mark each dependent class, including callers, with `#[RequiresOptionalDomain(...)]`. Register it normally. `IntegrationsDomain` registers `ChatIntegrationsPage`. Its `#[RequiresOptionalDomain(ChatDomain::class)]` makes it disappear with Chat. Never check a switch yourself.
+7. **Can the entire class disappear when the other domain is off?** List that dependency as `optional`. Mark each dependent class, including callers, with `#[RequiresOptionalDomain(...)]`. Register it normally. `IntegrationsDomain` registers `IntegrationsCard`. Its `#[RequiresOptionalDomain(ChatDomain::class)]` makes it disappear with Chat. Never check a switch yourself.
 
 If neither kind of dependency fits, move the work. Only the domain registration and marked classes may name an optional subject. For other foreign subjects, declare the domain you require. `SubjectWordValidator` follows required links and checks even local names. `DomainRequirementValidator` checks direct use. Never rename to hide chat, task, plan, inbox, project or terminal.
 
@@ -203,9 +203,10 @@ Check the return types before changing the parents. `PluginRequest::record()` re
 
 1. Let the server name the actions, text and values. Vue draws them. Give each section, tab, panel and open record a page and address. Use `#[Route]` for a standalone page. Extend the shared layout in `app/Http/Layouts` or its domain. Use `ListPageLayout` for lists and `stepsAbove()` for the path. Register the page in `pages` and follow section 10. Only search, filter and pagination belong in the query.
 2. For a tab, extend the layout marked `#[ParentPage]`. Mark the child with `#[ChildScreen]`. For example, `ChatSubagentFilesPage` extends `ChatSubagentTabPageLayout`. `ChatDomain` registers the child. `ChildScreenRegistry` builds the tab list. The parent never names its children.
-3. Put shared values on the layout and each tab’s own data on its child. Put **every value** of a page, layout, `AppContextData` and a domain’s `SharedPropsProvider` inside a closure, even a plain title or number. Keep the read itself inside. Building the page asks the database nothing. A partial reload reads only the values it names.
-4. Choose a type for each value below. Let `ChildPageReader` infer reuse from the common class, the class that supplies the value and its route parameters. Never add a manual mark or list of kept names. Leave shared content mounted without flicker or refetch.
-5. Check both directions of the switch and a different record. Compare with full visits, then check partial reloads in section 16.
+3. For a floating card, extend the page’s layout of cards, such as `ChatCard`, and mark the class with `#[ChildCard]`. Declare its values as on a page; they are read when the card opens. `badge()` gives the number and the mark on its button. Name one of its values in a reload with `valueName()`. `SubagentsCard` and `IntegrationsCard` are examples. The page never names its cards.
+4. Put shared values on the layout and each tab’s own data on its child. Put **every value** of a page, layout, `AppContextData` and a domain’s `SharedPropsProvider` inside a closure, even a plain title or number. Keep the read itself inside. Building the page asks the database nothing. A partial reload reads only the values it names.
+5. Choose a type for each value below. Let `ChildPageReader` infer reuse from the common class, the class that supplies the value and its route parameters. Never add a manual mark or list of kept names. Leave shared content mounted without flicker or refetch.
+6. Check both directions of the switch and a different record. Compare with full visits, then check partial reloads in section 16.
 
 **Choice of value type.** Check `DataResolver` and the page that declares the property.
 

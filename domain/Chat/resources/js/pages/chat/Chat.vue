@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, useTemplateRef } from "vue";
+import ChildCards from "@components/layout/ChildCards.vue";
 import ChatPins from "../../components/pin/ChatPins.vue";
 import ChatConversation from "../../exports/ChatConversation.vue";
 import ChatPageLayout from "../../layouts/ChatPageLayout.vue";
@@ -14,12 +15,19 @@ import type { ChatShowPage } from "@generated/types/chat";
 
 // ----------[ Setup ]----------
 
+defineOptions({
+    inheritAttrs: false,
+});
+
 const props =
     defineProps<
         Pick<
             ChatShowPage,
             | "layout"
             | "panel"
+            | "cards"
+            | "cardBadges"
+            | "cardContents"
             | "openPanel"
             | "conversation"
             | "entries"
@@ -35,10 +43,6 @@ const props =
             | "agentMessageStates"
         >
     >();
-
-defineOptions({
-    inheritAttrs: false,
-});
 
 // ----------[ State ]----------
 
@@ -61,6 +65,14 @@ function followStartShow(isAlone: boolean): void {
 
 <template>
     <ChatPageLayout :layout="layout" :panel="panel" :is-alone="isStartAlone">
+        <template #cards>
+            <ChildCards
+                :cards="cards"
+                :badges="cardBadges"
+                :contents="cardContents"
+                :page-href="panel.closeHref ?? ''"
+            />
+        </template>
         <template #pins>
             <ChatPins :pins="pins" :chat-key="conversation.key" @emptied="conversationView?.focusMessageBox()" />
         </template>
