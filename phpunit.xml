@@ -9,6 +9,7 @@
 >
     <extensions>
         <bootstrap class="Tests\Support\TimeLimits\TimeLimitExtension"/>
+        <bootstrap class="Tests\Support\LeftPrograms\LeftProgramsExtension"/>
     </extensions>
     <testsuites>
         <!-- The engine's own machinery tests. -->
