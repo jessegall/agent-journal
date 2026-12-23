@@ -29,10 +29,12 @@ final readonly class ProjectTasksPart implements ProjectPagePart
             'total' => $tasks->count(),
         ]);
 
-        return $page->withField(ReaderFieldData::from([
+        $field = ReaderFieldData::from([
             'label' => __('tasks.project_part.label'),
             'value' => $count,
-        ]));
+        ]);
+
+        return $page->withField($field);
     }
 
     /**

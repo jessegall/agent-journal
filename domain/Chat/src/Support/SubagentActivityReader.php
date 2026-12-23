@@ -99,7 +99,7 @@ final readonly class SubagentActivityReader
         return SubagentNowData::from([
             'status' => $status,
             'label' => $status->label(),
-            'line' => new Some($this->pastWordsOf($newest)),
+            'line' => $this->pastWordsOf($newest),
             'text' => $text,
             'runningSince' => $since,
         ]);

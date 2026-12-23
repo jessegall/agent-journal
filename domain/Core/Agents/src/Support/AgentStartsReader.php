@@ -66,11 +66,13 @@ final readonly class AgentStartsReader
         $title = self::titleOf($known, $data);
         $description = self::descriptionOf($known);
 
-        return new Some(AgentStartsData::from([
+        $shownStarts = AgentStartsData::from([
             'title' => $title,
             'description' => $description,
             'starts' => $data->values()->all(),
-        ]));
+        ]);
+
+        return new Some($shownStarts);
     }
 
     /**

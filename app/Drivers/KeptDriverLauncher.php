@@ -122,6 +122,7 @@ final readonly class KeptDriverLauncher
             'digest' => $digest,
             'tokenHash' => DriverRun::hashOf($token),
         ]);
+
         $openSeconds = $this->settings->numberOf(self::OPEN_MINUTES) * 60;
 
         $this->writer->write($this->folderOf($start->actorId, $driver), $start);

@@ -46,7 +46,7 @@ final readonly class ProjectTasks implements ProjectRecords
     {
         $count = self::unfinishedIn($projectId);
 
-        if ($count > 0 && ! $this->isDestinationChosen($destination, $actor)) {
+        if ($count > 0 && ! $this->isDestinationChosen($actor, $destination)) {
             throw TaskRefused::projectInUse($count);
         }
 
@@ -56,9 +56,9 @@ final readonly class ProjectTasks implements ProjectRecords
     }
 
     /**
-     * Whether a user said where the tasks go.
+     * Whether a user chose where the tasks go.
      */
-    private function isDestinationChosen(Option $destination, Actor $actor): bool
+    private function isDestinationChosen(Actor $actor, Option $destination = new None()): bool
     {
         return $destination->isDefined() && $this->users->includes($actor);
     }

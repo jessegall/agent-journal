@@ -170,14 +170,12 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
             'stops' => array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
         ]);
 
-        $this->keep(
-            $actorId,
-            TerminalProcessWorkData::from([
-                'starts' => $starts,
-                'stops' => $stops,
-            ]),
-            $this->lentAfter($lent, $starts, $stops, $due),
-        );
+        $kept = TerminalProcessWorkData::from([
+            'starts' => $starts,
+            'stops' => $stops,
+        ]);
+
+        $this->keep($actorId, $kept, $this->lentAfter($lent, $starts, $stops, $due));
 
         return $due;
     }

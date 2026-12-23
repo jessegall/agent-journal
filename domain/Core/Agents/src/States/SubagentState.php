@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -181,7 +182,7 @@ final class SubagentState extends ActorState implements ReplyOwingState
      * @param  Option<DriverRun>  $run
      * @return bool
      */
-    private function hasClosingWords(string $words, Option $run): bool
+    private function hasClosingWords(string $words, Option $run = new None()): bool
     {
         return Option::fromValue($words)->isDefined()
             || $run->flatMap($this->wordsOfRefusedStop(...))->isDefined();

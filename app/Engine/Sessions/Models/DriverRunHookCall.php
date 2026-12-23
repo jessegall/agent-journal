@@ -231,6 +231,17 @@ final class DriverRunHookCall extends ChildModel
         return is_string($target) && Option::fromValue($target)->isDefined() && str_contains($subject, Str::after($target, ':'));
     }
 
+    /**
+     * Whether the agent itself may run what it requested: the states let it through, and no subagent requested it.
+     *
+     * @param  HookCall  $call
+     * @return bool
+     */
+    private function isAllowedToRun(HookCall $call): bool
+    {
+        return $this->isAllowedRequest() && ! $call->isSubagentTool();
+    }
+
     // ----------[ Getters ]----------
 
     /**
@@ -253,17 +264,6 @@ final class DriverRunHookCall extends ChildModel
     public function startedShell(HookCall $call): Option
     {
         return $call->shellCall->filter(fn (): bool => $this->isAllowedToRun($call));
-    }
-
-    /**
-     * Whether the call lets the agent itself run what it asked for, and starts no subagent.
-     *
-     * @param  HookCall  $call
-     * @return bool
-     */
-    private function isAllowedToRun(HookCall $call): bool
-    {
-        return $this->isAllowedRequest() && ! $call->isSubagentTool();
     }
 
     /**

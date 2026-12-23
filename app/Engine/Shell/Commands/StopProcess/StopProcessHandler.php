@@ -7,7 +7,6 @@ namespace App\Engine\Shell\Commands\StopProcess;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Drivers\Contracts\DriverRegistry;
-use App\Engine\Options\None;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
 use App\Engine\Shell\Data\StopProcessData;
@@ -38,7 +37,7 @@ final readonly class StopProcessHandler extends CommandHandler
     public function handle(StopProcessCommand $command, Process $process): Generator
     {
         if ($process->status->is(ProcessStatus::Queued)) {
-            $process->stop(StopProcessData::from(['output' => new None()]));
+            $process->stop(StopProcessData::from([]));
 
             return $process;
         }

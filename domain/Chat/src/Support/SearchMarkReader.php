@@ -130,12 +130,14 @@ final readonly class SearchMarkReader
             ]);
         }
 
-        return new Some(ChatSearchData::from([
+        $search = ChatSearchData::from([
             'words' => $words,
             'place' => $place,
             'count' => count($rows),
             'hits' => $hits,
-        ]));
+        ]);
+
+        return new Some($search);
     }
 
     /**

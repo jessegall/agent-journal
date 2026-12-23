@@ -193,7 +193,7 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the hook tells of a tool, before or after it runs.
+     * Whether the hook is about a tool, before or after it runs.
      */
     private function isToolHook(): bool
     {
@@ -299,7 +299,7 @@ final readonly class HookCall
     }
 
     /**
-     * Whether the agent asks to load a skill.
+     * Whether the agent wants to load a skill.
      */
     private function isSkillRequest(): bool
     {
