@@ -34,9 +34,8 @@ use Override;
 
 /**
  * Waits for one check of a plugin an agent's edits made due in one folder, and adds its result to the agent's next
- * prompt or tool result without ever refusing a stop or a tool. Edits while a run is under way make its result stale:
- * one new run follows when it ends, however many edits came. Only the current run counts, on the checkout and grant it
- * was planned on.
+ * prompt or tool result without ever refusing a stop or a tool. Only the result of the current run counts, on the
+ * checkout and grant it was planned on: edits while it is under way make it stale, and one new run follows.
  */
 #[State(AgentActorType::class, 'plugins.check', uniqueBy: new Some(['pluginId', 'checkKey', 'projectId']))]
 final class PluginCheckState extends ActorState
