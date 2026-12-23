@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Engine\Publishing\Contracts;
 
 /**
- * Names agents the journal uses for itself, which a review of changes shows apart from the user's.
+ * Names agents the journal uses for itself, which no list or total of agents holds and a review of changes shows apart
+ * from the user's.
  */
 interface InternalAgentSource
 {

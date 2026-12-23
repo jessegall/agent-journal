@@ -84,7 +84,7 @@ final readonly class StartSubagent implements ConfiguresAction, DeferredAction
         $parents = [];
         $viewer = $this->current->actor();
         $owner = $this->ownerOf($viewer);
-        $agents = AgentFilters::all()->undismissed()->limit(self::CHOICES);
+        $agents = AgentFilters::all()->listed()->undismissed()->limit(self::CHOICES);
 
         foreach ($this->agents->findMany($agents) as $agent) {
             if ($agent->ownerActorId->select($owner)->isDefined()) {

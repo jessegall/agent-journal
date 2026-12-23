@@ -45,7 +45,7 @@ final readonly class TaskChoices
             self::optionOf(TaskReceivers::ANYONE, __('tasks.holder.anyone')),
         ];
 
-        foreach ($this->agents->findMany(AgentFilters::main()->limit(self::AGENT_MAXIMUM)) as $agent) {
+        foreach ($this->agents->findMany(AgentFilters::main()->listed()->limit(self::AGENT_MAXIMUM)) as $agent) {
             $options[] = self::optionOf($agent->actorId, $agent->name);
         }
 
