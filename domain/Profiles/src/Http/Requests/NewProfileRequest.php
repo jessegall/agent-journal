@@ -7,6 +7,7 @@ namespace Domain\Profiles\Http\Requests;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Data\CreateProfileData;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Http\Requests\Concerns\ValidatesProfileSettings;
 use Domain\Profiles\Support\ProfileGrantRegistry;
 use Illuminate\Container\Attributes\Scoped;
@@ -39,7 +40,7 @@ final class NewProfileRequest extends ProfileRequest
             'driver' => ['required', 'string', Rule::in($providers->keys())],
             'model' => ['required', 'string', 'max:64'],
             'effort' => ['sometimes', 'required', 'string', 'max:32'],
-            ...self::settingRules($tools, $grants),
+            ...self::settingRules($tools, $grants, ProfileAccessData::from()),
         ];
     }
 

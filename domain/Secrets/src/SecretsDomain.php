@@ -14,6 +14,7 @@ use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\InboxesDomain;
+use Domain\Profiles\ProfilesDomain;
 use Domain\Secrets\Chat\InsertSecret;
 use Domain\Secrets\Commands\CreateSecret\CreateSecretCommand;
 use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
@@ -21,7 +22,9 @@ use Domain\Secrets\Commands\ReplaceSecret\ReplaceSecretCommand;
 use Domain\Secrets\Data\SecretChoicesPropsData;
 use Domain\Secrets\Http\Pages\SecretShowPage;
 use Domain\Secrets\Http\Pages\SecretsIndexPage;
+use Domain\Secrets\Instructions\SharedSecretsPlaceholder;
 use Domain\Secrets\Models\Secret;
+use Domain\Secrets\Support\ProfileSecretGrant;
 use Override;
 
 /**
@@ -31,7 +34,7 @@ use Override;
     models: ['secret' => Secret::class],
     commands: [CreateSecretCommand::class, ReplaceSecretCommand::class, DeleteSecretCommand::class],
     pages: [SecretsIndexPage::class, SecretShowPage::class],
-    extensions: [InsertSecret::class],
+    extensions: [InsertSecret::class, ProfileSecretGrant::class, SharedSecretsPlaceholder::class],
 )]
 final readonly class SecretsDomain implements Domain, SharedPropsProvider
 {
@@ -50,7 +53,10 @@ final readonly class SecretsDomain implements Domain, SharedPropsProvider
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration(required: [InboxesDomain::class], optional: [ChatDomain::class]);
+        return new DependencyDeclaration(
+            required: [InboxesDomain::class],
+            optional: [ChatDomain::class, ProfilesDomain::class],
+        );
     }
 
     #[Override]

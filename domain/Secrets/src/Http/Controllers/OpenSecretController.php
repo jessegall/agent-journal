@@ -11,11 +11,12 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Secrets\Http\Requests\SecretOpenRequest;
 use Domain\Secrets\Models\Secret;
+use Domain\Secrets\Support\SharedSecretReader;
 use Illuminate\Http\Response;
 
 /**
  * Gives the value of a secret to the program that runs an agent's command, which fills it in and masks it. The token in
- * a message is the permission: its owner put it in a chat the agent takes part in.
+ * a message is the permission: its owner put it in a chat the agent takes part in, or shared the secret with the agent.
  */
 final readonly class OpenSecretController
 {
@@ -29,6 +30,7 @@ final readonly class OpenSecretController
         private InboxesApi $inboxes,
         private ActorResolver $actors,
         private SegmentOwnerReader $segments,
+        private SharedSecretReader $shared,
     ) {}
 
     /**
@@ -53,10 +55,14 @@ final readonly class OpenSecretController
     }
 
     /**
-     * Whether the owner put the token of the secret in a chat of the agent.
+     * Whether the owner shared the secret with the agent, or put its token in a chat of the agent.
      */
     private function wasGivenTo(Secret $secret, string $agentId): bool
     {
+        if (in_array($secret->id, $this->shared->idsFor($agentId), true)) {
+            return true;
+        }
+
         $filters = MessageFilters::acrossInboxes()
             ->forActor($this->actors->actorOf($agentId))
             ->writtenWith($secret->actor_id, $secret->asResource()->token())

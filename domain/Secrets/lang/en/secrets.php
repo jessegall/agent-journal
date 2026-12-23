@@ -68,4 +68,13 @@ return [
     'frontend.form.value' => 'Value',
     'frontend.menu.label' => 'Insert secret',
     'frontend.menu.new_secret' => 'New secret',
+
+    // ----------[ Grant ]----------
+
+    'grant.label' => 'Secrets',
+
+    // ----------[ Instructions ]----------
+
+    'instructions.placeholders.shared' => 'The secrets shared with the profile of the agent',
+    'instructions.shared' => 'Shared with your profile, for use in any command:',
 ];

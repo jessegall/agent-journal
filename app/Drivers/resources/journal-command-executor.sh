@@ -134,7 +134,7 @@ read_secrets() {
     for id in $1; do
         [ ! -f "$SECRETS_FOLDER/$id" ] || continue
         if ! (umask 077 && fetch_secret "$origin/secret-values/$id" "$2" > "$SECRETS_FOLDER/$id"); then
-            echo "The secret [[secret:$id]] cannot be used here: its owner has to put it in a message of this chat." >&2
+            echo "The secret [[secret:$id]] cannot be used here: its owner has to put it in a message of a chat with you, or share it with your profile." >&2
             return 1
         fi
         (umask 077 && sed 's|[][\\.*^$/]|\\&|g; s|^|s/|; s|$|/[[secret:'"$id"']]/g|' "$SECRETS_FOLDER/$id" >> "$SECRETS_FOLDER/edits")

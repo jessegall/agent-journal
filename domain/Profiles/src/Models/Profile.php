@@ -201,6 +201,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
 
         $profile->keepAddressPermission($actor, ProfileAccessData::from());
         $profile->keepAddresses($actor, ProfileAccessData::from());
+        $profile->keepGrants($actor, ProfileAccessData::from());
         $profile->setActor($actor);
         $profile->saveWhenValid();
 
@@ -646,7 +647,7 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
      */
     private function assertOpenedByUser(Actor $actor): void
     {
-        if ($this->hasAddressAccess() && ! new UserActorType()->includes($actor)) {
+        if ($this->hasUserAccess() && ! new UserActorType()->includes($actor)) {
             throw ProfileRefused::movedByAgent($this->name);
         }
     }
@@ -723,11 +724,13 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
     // ----------[ Internals ]----------
 
     /**
-     * Whether its agents may reach more than the web, or open addresses themselves.
+     * Whether a user gave its agents something of their own: an address, opening addresses, or a grant such as a secret.
      */
-    private function hasAddressAccess(): bool
+    private function hasUserAccess(): bool
     {
-        return $this->access->addresses !== [] || $this->access->canOpenAddresses;
+        return $this->access->addresses !== []
+            || $this->access->canOpenAddresses
+            || array_filter($this->access->grants) !== [];
     }
 
     /**
@@ -755,6 +758,16 @@ final class Profile extends RootModel implements ActionableRecord, ApiRecordProv
         $this->assertPermissionKept($before);
 
         $this->access = $this->access->withAddressPermissionOf($before);
+    }
+
+    /**
+     * Keeps what the agents may use of other parts of the journal as it was, for anyone but a user.
+     */
+    private function keepGrants(Actor $actor, ProfileAccessData $before): void
+    {
+        if (! new UserActorType()->includes($actor)) {
+            $this->access = $this->access->withGrants($before->grants);
+        }
     }
 
     /**

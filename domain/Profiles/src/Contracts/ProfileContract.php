@@ -33,6 +33,14 @@ interface ProfileContract extends ApiRecord
     public string $effort { get; }
 
     /**
+     * What a user chose of the grant with the key; empty when nothing was chosen.
+     *
+     * @param  string  $key
+     * @return list<string>
+     */
+    public function grantsOf(string $key): array;
+
+    /**
      * Whether its agents may change files.
      */
     public function writesFiles(): bool;

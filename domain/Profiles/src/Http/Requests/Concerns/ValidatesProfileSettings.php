@@ -6,6 +6,7 @@ namespace Domain\Profiles\Http\Requests\Concerns;
 
 use App\Engine\Drivers\Enums\ToolType;
 use App\Mcp\Contracts\ToolIndex;
+use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Profiles\Support\ProfileGrantRegistry;
 use Illuminate\Validation\Rule;
 
@@ -19,10 +20,14 @@ trait ValidatesProfileSettings
      *
      * @param  ToolIndex  $tools
      * @param  ProfileGrantRegistry  $grants
+     * @param  ProfileAccessData  $access  what the profile allows before the change
      * @return array<string, mixed>
      */
-    private static function settingRules(ToolIndex $tools, ProfileGrantRegistry $grants): array
-    {
+    private static function settingRules(
+        ToolIndex $tools,
+        ProfileGrantRegistry $grants,
+        ProfileAccessData $access,
+    ): array {
         return [
             'access' => ['sometimes', 'array'],
             'access.tools' => ['array'],
@@ -38,7 +43,7 @@ trait ValidatesProfileSettings
             'access.addresses.*.address' => ['required', 'string'],
             'access.addresses.*.port' => ['required', 'integer'],
             'access.grants' => ['array'],
-            ...self::grantRules($grants),
+            ...self::grantRules($grants, $access),
             'requirements' => ['sometimes', 'array'],
             'requirements.*.name' => ['required', 'string', 'max:60'],
             'requirements.*.command' => ['required', 'string', 'max:500'],
@@ -47,18 +52,21 @@ trait ValidatesProfileSettings
     }
 
     /**
-     * What can be chosen of each grant.
+     * What can be chosen of each grant: what is offered now, and what the profile has already.
      *
      * @param  ProfileGrantRegistry  $grants
+     * @param  ProfileAccessData  $access
      * @return array<string, mixed>
      */
-    private static function grantRules(ProfileGrantRegistry $grants): array
+    private static function grantRules(ProfileGrantRegistry $grants, ProfileAccessData $access): array
     {
         $rules = [];
 
         foreach ($grants->all() as $key => $grant) {
+            $allowed = [...array_column($grant->options(), 'value'), ...$access->chosenOf($key)];
+
             $rules["access.grants.{$key}"] = ['array'];
-            $rules["access.grants.{$key}.*"] = [Rule::in(array_column($grant->options(), 'value'))];
+            $rules["access.grants.{$key}.*"] = [Rule::in($allowed)];
         }
 
         return $rules;

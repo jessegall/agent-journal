@@ -19,7 +19,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(ProfileInstructionFilter::class)]
 final class ProfileInstructionFilterTest extends EngineTestCase
 {
-    public function test_the_filter_the_brief_and_the_dispatch_text_each_read_the_profile_once_however_many_pieces_the_agent_gets(): void
+    public function test_the_filter_the_brief_the_dispatch_text_and_the_shared_secrets_each_read_the_profile_once_however_many_pieces_the_agent_gets(): void
     {
         $this->actor();
 
@@ -54,6 +54,6 @@ final class ProfileInstructionFilterTest extends EngineTestCase
 
         $this->assertNotContains('shell', $keys);
         $this->assertGreaterThan(1, count($keys));
-        $this->assertCount(3, $profileReads);
+        $this->assertCount(4, $profileReads);
     }
 }

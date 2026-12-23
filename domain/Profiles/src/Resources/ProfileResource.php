@@ -91,6 +91,15 @@ final class ProfileResource extends JournalResource implements ActionNotice, Pro
      * {@inheritDoc}
      */
     #[Override]
+    public function grantsOf(string $key): array
+    {
+        return $this->access->chosenOf($key);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function writesFiles(): bool
     {
         return $this->access->writesFiles();

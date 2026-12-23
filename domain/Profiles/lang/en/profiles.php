@@ -268,7 +268,7 @@ return [
     'refused.addresses_without_reason' => 'Send why you need :addresses in reason: your user reads it, and allows or denies the request.',
     'refused.agent_of_hidden' => 'This agent\'s profile cannot be changed.',
     'refused.hidden' => 'There is no such profile.',
-    'refused.moved_by_agent' => ':name may reach or open addresses, so only a user puts a working agent on it. Start a subagent on it with agents_dispatch, or ask your user.',
+    'refused.moved_by_agent' => 'A user gave :name addresses, secrets or integrations, so only a user puts a working agent on it. Start a subagent on it with agents_dispatch, or ask your user.',
     'refused.shipped' => ':name comes with the journal and cannot be changed or deleted. Duplicate it to make your own.',
     'refused.journal_required' => 'Native subagents need Journal subagents on as well.',
 

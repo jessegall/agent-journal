@@ -12,7 +12,10 @@ use App\Engine\Shell\Segments\ShellSegmentCache;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
+use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Secrets\Http\Controllers\OpenSecretController;
+use Domain\Secrets\Support\ProfileSecretGrant;
 use Domain\Secrets\Tests\Support\SeedsSecrets;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -24,6 +27,7 @@ use Tests\Support\EngineTestCase;
 final class OpenSecretControllerTest extends EngineTestCase
 {
     use SeedsAccounts;
+    use SeedsProfiles;
     use SeedsSecrets;
 
     /**
@@ -67,6 +71,20 @@ final class OpenSecretControllerTest extends EngineTestCase
 
         $this->assertSame(self::VALUE, $response->content());
         $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_an_agent_gets_the_value_of_a_secret_shared_with_its_profile(): void
+    {
+        $this->fakeSecrets();
+        $this->withExceptionHandling();
+
+        $agent = $this->runningAgent();
+        $secret = $this->savedSecret(self::VALUE);
+        $profile = $this->profile(['access' => ['grants' => [ProfileSecretGrant::KEY => [$secret->id]]]]);
+
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
+
+        $this->assertSame(self::VALUE, $this->open($secret->id)->assertOk()->content());
     }
 
     public function test_a_token_in_a_chat_without_the_agent_gives_nothing(): void
