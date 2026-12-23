@@ -65,6 +65,15 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
 
     /**
      * {@inheritDoc}
+     */
+    #[Override]
+    public function stopSegments(string $actorId, array $segmentIds): void
+    {
+        $this->queue->addPartStops($actorId, $segmentIds);
+    }
+
+    /**
+     * {@inheritDoc}
      *
      * The program beside the process on the user's machine reports its end until the journal takes it.
      */

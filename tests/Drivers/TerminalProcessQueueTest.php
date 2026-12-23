@@ -78,6 +78,16 @@ final class TerminalProcessQueueTest extends EngineTestCase
         $this->assertFalse($queue->hasWork(self::ACTOR));
     }
 
+    public function test_the_parts_of_a_shell_line_to_end_go_once(): void
+    {
+        $queue = $this->app->make(TerminalProcessQueue::class);
+
+        $queue->addPartStops(self::ACTOR, ['part-1', 'part-2']);
+
+        $this->assertSame(['part-1', 'part-2'], $queue->take(self::ACTOR, [], [])->parts);
+        $this->assertTrue($queue->take(self::ACTOR, [], [])->isEmpty());
+    }
+
     /**
      * The processes the work starts.
      *

@@ -109,6 +109,45 @@ final class TerminalWaiterScriptTest extends EngineTestCase
         $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.stop");
     }
 
+    public function test_a_part_of_a_shell_line_the_journal_stops_ends_and_its_end_is_reported(): void
+    {
+        $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+        $part = (string) Str::ulid();
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/bin");
+        File::copy(base_path('app/Drivers/resources/journal-command-executor.sh'), "{$folder}/bin/journal-command-executor");
+        File::chmod("{$folder}/bin/journal-command-executor", 0755);
+
+        $running = Process::env(['JOURNAL_ORIGIN_FILE' => "{$folder}/no-origin"])
+            ->start(['sh', '-c', "{$folder}/bin/journal-command-executor {$part} sleep 60; touch {$folder}/after"]);
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'PROCESS_COMMAND' => 'true',
+            'STOPPED_PART' => $part,
+        ]);
+
+        File::put("{$folder}/origin", $journal->address()."\n");
+
+        $result = Process::env([
+            'JOURNAL_ORIGIN_FILE' => "{$folder}/origin",
+            'JOURNAL_TOKEN' => self::RUN_TOKEN,
+        ])
+            ->timeout(30)
+            ->run(['sh', '-c', 'sh "$0" codex "$1" & sleep '.self::DRIVER_SECONDS, $this->waiterIn($folder, 'codex'), "{$folder}/chat"]);
+
+        $journal->stop();
+
+        $end = $this->requestsTo($report, "/shell-segments/{$part}")->sole();
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertFalse($running->running());
+        $this->assertFileDoesNotExist("{$folder}/after");
+        $this->assertSame('Bearer '.self::RUN_TOKEN, $end['authorization']);
+        $this->assertStringContainsString('signal=stopped&exitCode=143&at=', $end['body']);
+    }
+
     public function test_a_chat_the_journal_ended_is_marked_disconnected_for_the_command_and_the_display(): void
     {
         $folder = sys_get_temp_dir().'/waiter-'.Str::random(8);

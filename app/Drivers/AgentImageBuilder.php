@@ -127,8 +127,10 @@ final readonly class AgentImageBuilder implements ProviderImageDescriber
         $contents = [...$baseFiles, ...$localFiles, ...$lockTexts];
         $textsScript = base_path('resources/terminal/lib/texts.sh');
         $textsFile = base_path('resources/terminal/texts.tsv');
+        $endScript = base_path('resources/terminal/lib/end-programs.sh');
         $contents['texts.sh'] = $this->files->get($textsScript);
         $contents['texts.tsv'] = $this->files->get($textsFile);
+        $contents['end-programs.sh'] = $this->files->get($endScript);
 
         $dockerfile = $this->dockerfileFor($base, $providerFolder);
 

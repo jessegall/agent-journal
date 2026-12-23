@@ -36,6 +36,11 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
     private const string STOP_EXECUTABLE = '/usr/local/bin/journal-process-stop';
 
     /**
+     * The option of that script for a part of a shell line of the agent, in place of a process.
+     */
+    private const string PART_OPTION = '--part';
+
+    /**
      * The folder of the processes as the container sees it.
      */
     private const string FOLDER_IN_CONTAINER = Mount::DRIVER_STDIO_FOLDER.'/'.AgentContainer::PROCESSES;
@@ -116,6 +121,19 @@ final readonly class DockerProcessLauncher implements ProcessLauncher
         $command = [self::STOP_EXECUTABLE, $processId, self::FOLDER_IN_CONTAINER];
 
         $this->run($actorId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function stopSegments(string $actorId, array $segmentIds): void
+    {
+        foreach ($segmentIds as $segmentId) {
+            $command = [self::STOP_EXECUTABLE, self::PART_OPTION, $segmentId, self::FOLDER_IN_CONTAINER];
+
+            $this->run($actorId, ExecStart::inContainerFolder($command, new EnvironmentVariableBag()));
+        }
     }
 
     /**

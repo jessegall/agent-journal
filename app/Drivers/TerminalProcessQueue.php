@@ -67,6 +67,17 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     }
 
     /**
+     * Adds the end of parts of a shell line for the agent's waiter.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $partIds
+     */
+    public function addPartStops(string $actorId, array $partIds): void
+    {
+        $this->add($actorId, new TerminalProcessWorkData([], [], $partIds));
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -137,7 +148,8 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
     }
 
     /**
-     * Keeps the work the terminal does not have yet, and lends the waiter what of it is due.
+     * Keeps the work the terminal does not have yet, and lends the waiter what of it is due. The parts of shell lines
+     * go once: the journal sees by itself whether they ended.
      *
      * @param  string  $actorId
      * @param  list<string>  $liveIds
@@ -164,6 +176,7 @@ final readonly class TerminalProcessQueue implements Contracts\TerminalProcessQu
         $due = new TerminalProcessWorkData(
             array_values(array_filter($starts, fn (TerminalProcessStartData $start): bool => $this->isDue($lent["start:{$start->process}"] ?? null))),
             array_values(array_filter($stops, fn (string $processId): bool => $this->isDue($lent["stop:{$processId}"] ?? null))),
+            $work->parts,
         );
 
         $this->keep(
