@@ -6,11 +6,14 @@ namespace App\Engine\Shell\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
@@ -80,15 +83,26 @@ use Override;
  * @mixin \Eloquent
  */
 #[Table('processes')]
-final class Process extends RootModel
+#[KeepsNewest(self::KEPT)]
+final class Process extends RootModel implements Prunable
 {
+    use BelongsToOneActor;
+    use ProcessRelationApi;
+
+    /**
+     * The key of the setting that holds how many commands of agents are kept.
+     */
+    public const string KEPT = 'engine.processes_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 1000;
+
     /**
      * The most characters a process name holds, as its column does.
      */
     public const int NAME_CHARACTERS_LIMIT = 120;
-
-    use BelongsToOneActor;
-    use ProcessRelationApi;
 
     /**
      * The values a new row starts with.
@@ -282,6 +296,17 @@ final class Process extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Every command that ended, the one that ended last first; one that runs or waits in the queue is kept.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::query()->ended()->endedLastFirst();
+    }
+
+    /**
      * The driver whose launcher runs the process, as the run it was started in says.
      *
      * @return class-string<Driver>
@@ -389,6 +414,28 @@ final class Process extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the processes to those that ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function ended(Builder $query): void
+    {
+        $query->whereNotIn('status', ProcessStatus::pending());
+    }
+
+    /**
+     * Orders the processes by when they last changed, which for an ended one is its end, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function endedLastFirst(Builder $query): void
+    {
+        $query->orderByDesc('updated_at')->orderByDesc('id');
+    }
 
     /**
      * The id of the run the process ran in.

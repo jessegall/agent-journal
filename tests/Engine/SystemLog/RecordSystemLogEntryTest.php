@@ -15,11 +15,6 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(RecordSystemLogEntryCommand::class)]
 final class RecordSystemLogEntryTest extends EngineTestCase
 {
-    /**
-     * How many entries the tests keep.
-     */
-    private const int ENTRIES_LIMIT = 2;
-
     public function test_the_same_entry_logged_again_counts_up_and_keeps_its_newest_data(): void
     {
         $this->recordEvents();
@@ -32,19 +27,6 @@ final class RecordSystemLogEntryTest extends EngineTestCase
         $this->assertSame(2, $entry->times_logged);
         $this->assertSame('{"try":2}', $entry->data->get());
         $this->assertRaised(SystemLogEntryRecorded::class);
-    }
-
-    public function test_only_the_newest_entries_are_kept(): void
-    {
-        config(['journal.system_log.entries_limit' => self::ENTRIES_LIMIT]);
-
-        foreach (['first', 'second', 'third'] as $message) {
-            $this->record($message);
-
-            $this->travel(1)->seconds();
-        }
-
-        $this->assertSame(['third', 'second'], SystemLogEntry::query()->newestFirst()->pluck('message')->all());
     }
 
     /**

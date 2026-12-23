@@ -7,6 +7,7 @@ namespace App\Engine\Sessions\Models;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
@@ -15,6 +16,8 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Sessions\Data\ToolRefusalData;
 use App\Engine\Sessions\Dto\CreateDriverRunHookCallData;
 use App\Engine\Sessions\Dto\ObservedHookCall;
@@ -74,10 +77,21 @@ use Override;
  */
 #[SequenceNumber('number')]
 #[Table('driver_run_hook_calls')]
-final class DriverRunHookCall extends ChildModel
+#[KeepsNewest(self::KEPT)]
+final class DriverRunHookCall extends ChildModel implements Prunable
 {
     use DriverRunHookCallRelationApi;
     use MatchesNumber;
+
+    /**
+     * The key of the setting that holds how many steps of agents are kept.
+     */
+    public const string KEPT = 'engine.hook_calls_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 1000;
 
     /**
      * {@inheritDoc}
@@ -245,6 +259,18 @@ final class DriverRunHookCall extends ChildModel
     // ----------[ Getters ]----------
 
     /**
+     * The calls nothing reads back. A run that goes on still reads those of its newest turn, its refusals, and what
+     * started or came from a subagent.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::queryUnder(DriverRun::query())->unused()->newestFirst();
+    }
+
+    /**
      * The model the call requests for a subagent; none when it names none.
      *
      * @return Option<string>
@@ -276,6 +302,28 @@ final class DriverRunHookCall extends ChildModel
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * Limits the calls to those before the newest turn of their run that the run is done with.
+     *
+     * @param  Builder<self>  $calls
+     */
+    private static function isOfPastTurn(Builder $calls): void
+    {
+        $calls->forPastTurns();
+    }
+
+    /**
+     * Limits the turns to that of the newest call in the run of the call the query is about.
+     */
+    private static function newestTurnOfRun(Query\Builder $newest): void
+    {
+        $newest->from('driver_run_hook_calls as newest')
+            ->select('newest.turn_id')
+            ->whereColumn('newest.driver_run_id', 'driver_run_hook_calls.driver_run_id')
+            ->orderByDesc('newest.number')
+            ->limit(1);
+    }
 
     /**
      * Whether the decision keeps the driver from going on as it requested.
@@ -327,6 +375,59 @@ final class DriverRunHookCall extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the calls to those nothing reads back: all of ended runs, and those a run that goes on is done with.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function unused(Builder $query): void
+    {
+        $query->where(static fn (Builder $unused): Builder => $unused
+            ->forEndedRuns()
+            ->orWhere(self::isOfPastTurn(...)));
+    }
+
+    /**
+     * Limits the calls to those of runs that ended.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forEndedRuns(Builder $query): void
+    {
+        $query->whereExists(
+            static fn (Query\Builder $runs) => $runs->from('driver_runs')
+                ->whereColumn('driver_runs.id', 'driver_run_hook_calls.driver_run_id')
+                ->where('driver_runs.is_ended', true),
+        );
+    }
+
+    /**
+     * Limits the calls to those before the newest turn of their run, without refusals and what is about a subagent.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forPastTurns(Builder $query): void
+    {
+        $query->whereNull('native_subagent_key')
+            ->whereNull('dispatched_subagent_key')
+            ->unrefused()
+            ->whereNotIn('turn_id', self::newestTurnOfRun(...));
+    }
+
+    /**
+     * Orders the calls newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
+    }
 
     /**
      * Limits the query to the calls numbered after the given number, in their order.

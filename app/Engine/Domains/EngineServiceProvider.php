@@ -40,6 +40,7 @@ use App\Engine\Presence;
 use App\Engine\Presence\Jobs\SetStaleActorsOffline;
 use App\Engine\Presence\Listeners\RecordRunStartSign;
 use App\Engine\Projects;
+use App\Engine\Pruning\RecordPruner;
 use App\Engine\Publishing;
 use App\Engine\Publishing\Attributes\Publishes;
 use App\Engine\Publishing\Jobs\CompareEachPublication;
@@ -58,7 +59,6 @@ use App\Engine\Sessions\Events\FileChangesRecorded;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\IdleImageCleaner;
 use App\Engine\Sessions\Listeners\RecordRefusedToolCall;
-use App\Engine\Sessions\OldActivityCleaner;
 use App\Engine\Sessions\PreparedStartRegistry;
 use App\Engine\Settings;
 use App\Engine\Settings\Events\SettingUpdated;
@@ -327,7 +327,7 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(EndedContainerCleaner::class)->everyMinute()->name('remove-ended-containers');
         $schedule->call(UnreportedProcessFinisher::class)->everyMinute()->name('finish-unreported-processes');
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
-        $schedule->call(OldActivityCleaner::class)->hourly()->name('delete-old-activity')->withoutOverlapping();
+        $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
         $schedule->call(IdleImageCleaner::class)->hourly()->name('remove-idle-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 
