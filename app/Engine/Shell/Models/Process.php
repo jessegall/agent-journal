@@ -419,7 +419,19 @@ final class Process extends RootModel
     #[Scope]
     protected function holdingPlace(Builder $query): void
     {
-        $query->runningInBackground()->where('queue_order', '>', 0);
+        $query->runningInBackground()->startedByTool();
+    }
+
+    /**
+     * Limits the processes to those an agent started with the tool for it, which wait in line, and not the shell commands
+     * its driver moved to the background.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function startedByTool(Builder $query): void
+    {
+        $query->where('queue_order', '>', 0);
     }
 
     /**

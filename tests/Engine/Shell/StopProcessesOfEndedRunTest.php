@@ -87,7 +87,7 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
         $this->assertSame(__('core.engine.shell.unreported_end'), $process->output->get());
     }
 
-    public function test_a_subagent_on_the_users_machine_keeps_its_processes_between_two_turns(): void
+    public function test_the_run_of_a_subagent_on_the_users_machine_stays_open_while_its_processes_wait_or_run(): void
     {
         $run = $this->enterTurnOnUserMachine($this->actor());
         $running = $this->startProcess();
@@ -95,9 +95,31 @@ final class StopProcessesOfEndedRunTest extends AgentContainerTestCase
 
         $this->dispatch(new RecordHookCallCommand($run->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
 
-        $this->assertTrue(DriverRun::query()->findOrFail($run->id)->is_ended);
+        $this->assertFalse(DriverRun::query()->findOrFail($run->id)->is_ended);
         $this->assertNotContains($this->statusOf($running), [ProcessStatus::Stopped, ProcessStatus::Finished]);
         $this->assertNotContains($this->statusOf($queued), [ProcessStatus::Stopped, ProcessStatus::Finished]);
+    }
+
+    public function test_the_run_of_a_subagent_on_the_users_machine_ends_with_the_turn_that_leaves_nothing_running(): void
+    {
+        $run = $this->enterTurnOnUserMachine($this->actor());
+        $process = $this->startProcess();
+        $this->dispatch(new FinishProcessCommand($process->id, FinishProcessData::new(0, 'passed')));
+
+        $this->dispatch(new RecordHookCallCommand($run->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
+
+        $this->assertTrue(DriverRun::query()->findOrFail($run->id)->is_ended);
+    }
+
+    public function test_a_run_that_ends_between_two_turns_leaves_no_process(): void
+    {
+        $run = $this->enterTurnOnUserMachine($this->actor());
+        $process = $this->startProcess();
+        $this->dispatch(new RecordHookCallCommand($run->id, HookCall::ofHookType(HookType::SessionEnded), HookResponse::neutral()));
+
+        $this->dispatch(new EndDriverRunCommand($run->id));
+
+        $this->assertSame(ProcessStatus::Stopped, $this->statusOf($process));
     }
 
     public function test_a_process_that_waited_for_its_place_starts_after_the_turn_that_asked_for_it(): void
