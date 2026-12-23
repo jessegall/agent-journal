@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -58,6 +59,7 @@ final class SubagentResultState extends ActorState
     public function __construct(
         private readonly DriverRunStore $runs,
         private readonly InboxesApi $inboxes,
+        private readonly ActorResolver $actors,
     ) {}
 
     /**
@@ -149,8 +151,8 @@ final class SubagentResultState extends ActorState
     }
 
     /**
-     * Lets go of the answers of the page that were deleted, and reads each one quoted, which lets go of it too; one that
-     * changed since it was quoted stays, to be quoted again.
+     * Lets go of the answers of the page that were deleted or read already, and reads each one quoted, which lets go of
+     * it too; one that changed since it was quoted stays, to be quoted again.
      *
      * @param  array<string, string>  $page
      * @param  Collection<string, covariant MessageContract>  $messages
@@ -158,9 +160,9 @@ final class SubagentResultState extends ActorState
      */
     private function release(array $page, Collection $messages): Generator
     {
-        $deleted = array_diff_key($page, $messages->all());
+        $gone = array_diff_key($page, $messages->all());
 
-        $this->replies = array_diff_key($this->replies, $deleted);
+        $this->replies = array_diff_key($this->replies, $gone);
 
         if ($messages->isNotEmpty()) {
             $inboxIds = array_values(array_unique($messages->pluck('inboxId')->all()));
@@ -170,8 +172,8 @@ final class SubagentResultState extends ActorState
     }
 
     /**
-     * The answers of the page in the order they were written; an answer deleted since is left out. Looking them up opens
-     * nothing: the parent has read them once it was given them.
+     * The answers of the page in the order they were written, without the ones deleted since and the ones the parent
+     * read before they were noted here. Looking them up opens nothing: the parent has read them once it was given them.
      *
      * @param  array<string, string>  $page
      * @return Collection<string, covariant MessageContract>
@@ -179,7 +181,7 @@ final class SubagentResultState extends ActorState
     private function messagesOf(array $page): Collection
     {
         $messageIds = array_map(strval(...), array_keys($page));
-        $filters = MessageFilters::acrossInboxes()->only($messageIds);
+        $filters = MessageFilters::acrossInboxes()->only($messageIds)->unreadBy($this->actors->actorOf($this->actorId));
 
         return $this->inboxes->findMessages($filters);
     }

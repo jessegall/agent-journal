@@ -14,6 +14,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\StateTest;
 use Tests\Support\EngineTestCase;
@@ -89,6 +90,25 @@ final class SubagentResultStateTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $reply = $inboxes->findMessageById($replyId)->get();
         $this->asActor($parent, fn () => $inboxes->read([$inboxId], [$replyId => $reply->version]));
+        $this->openRun($parent, self::INBOX_ID);
+
+        $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
+    }
+
+    public function test_a_reply_read_before_it_was_noted_is_not_quoted(): void
+    {
+        [$parent, $child, $inboxId] = $this->assignedFamily();
+
+        $replyId = $this->asActor($child, fn (): string => $this->write($inboxId, self::REPLY));
+
+        // The state is not told of this read, as when the message was shown before the state noted it.
+        DB::table('message_readers')->insert([
+            'id' => (string) Str::ulid(),
+            'message_id' => $replyId,
+            'actor_id' => $parent->actorId(),
+            'created_at' => now(),
+        ]);
+
         $this->openRun($parent, self::INBOX_ID);
 
         $this->assertStringNotContainsString(self::REPLY, $this->toolRequestOf($parent)->context->getOrElse(''));
