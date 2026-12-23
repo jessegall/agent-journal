@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Records\Contracts\MomentEvent;
+use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
 use App\Engine\Sessions\Events\HookCalled;
@@ -114,11 +115,13 @@ use Domain\Chat\Listeners\MarkTurnDone;
 use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Listeners\RemovePrunedAutomationRuns;
+use Domain\Chat\Listeners\ShowAgentTurn;
 use Domain\Chat\Listeners\ShowAutomationRun;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
 use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Listeners\ShowSubagentStep;
+use Domain\Chat\Listeners\ShowSubagentWork;
 use Domain\Chat\Marks\SearchMark;
 use Domain\Chat\Marks\StartedChatMark;
 use Domain\Chat\Mcp\Tools\CreateChatMarkTool;
@@ -292,6 +295,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
                 ShowSubagentStep::class,
             ],
             DriverRunStarted::class => [ClearAgentActivity::class],
+            DriverRunShownEvent::class => [ShowAgentTurn::class, ShowSubagentWork::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
             AgentWaitEvent::class => [],
             SessionReplyPrepared::class => [MarkSessionCompaction::class, MarkSessionStart::class],

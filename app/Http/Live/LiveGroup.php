@@ -62,7 +62,9 @@ final readonly class LiveGroup
             $names[] = self::nameOfGroup($group);
 
             foreach ($group->findAttribute(PlacedIn::class) as $placedIn) {
-                $names[] = self::nameAt($group->name(), $placedIn->placeOf($event));
+                foreach ($placedIn->placeOf($event) as $place) {
+                    $names[] = self::nameAt($group->name(), $place);
+                }
             }
         }
 

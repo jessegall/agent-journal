@@ -31,6 +31,7 @@ use Domain\Chat\Data\ChatSwitcherData;
 use Domain\Chat\Events\ChatEvent;
 use Domain\Chat\Events\ChatPinEvent;
 use Domain\Chat\Events\ChatPreferenceEvent;
+use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Http\Dialogs\MarkDialog;
 use Domain\Chat\Http\Layouts\Concerns\HasConversation;
 use Domain\Chat\Http\Menus\ChatCardActions;
@@ -83,9 +84,8 @@ abstract class ChatPageLayout extends PageObject implements Screen
     public const array LAYOUT_EVENTS = [
         InboxEvent::class,
         MessageEvent::class,
-        ChatEvent::class,
+        DockItemEvent::class,
         ChatPreferenceEvent::class,
-        DriverRunShownEvent::class,
     ];
 
     #[Hidden, FromContainer(ChatAgentReader::class)]
@@ -144,7 +144,12 @@ abstract class ChatPageLayout extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ChatLayoutData $layout {
-        get => DataResolver::liveReadOf($this->layoutOf(...), self::LAYOUT_EVENTS);
+        get => DataResolver::liveReadAt(
+            $this->layoutOf(...),
+            [DriverRunShownEvent::class],
+            $this->chatRequest->place(),
+            globalSignals: self::LAYOUT_EVENTS,
+        );
     }
 
     /**
@@ -167,9 +172,10 @@ abstract class ChatPageLayout extends PageObject implements Screen
     #[Computed]
     #[TypeScriptType('array<string, '.ChildCardBadgeData::class.'>')]
     public LiveProp|array $cardBadges {
-        get => DataResolver::liveReadOf(
+        get => DataResolver::liveReadAt(
             fn (): array => $this->childCards->badgesOf(ChatCard::class),
             $this->childCards->badgeSignalsOf(ChatCard::class),
+            $this->chatRequest->place(),
         );
     }
 

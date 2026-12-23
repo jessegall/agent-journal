@@ -14,5 +14,10 @@ use App\Engine\Sessions\Dto\RunOrigin;
 #[DisplayOnly]
 final readonly class SessionReplyPrepared implements DriverRunEvent
 {
-    public function __construct(public RunOrigin $origin, public string $hookId) {}
+    public string $actorId;
+
+    public function __construct(public RunOrigin $origin, public string $hookId)
+    {
+        $this->actorId = $origin->actorId;
+    }
 }

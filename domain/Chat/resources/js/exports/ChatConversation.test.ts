@@ -110,6 +110,7 @@ const chat = {
     conversation,
     newestEntries: null,
     agentBar,
+    agentStop: null,
     agentMenu: null,
     agentActivity: [],
     agentText: null,
@@ -488,15 +489,28 @@ it("says at once that the turn stops, before the server answers", async () => {
         stop: { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false },
     };
     const page = shallowMount(ChatConversation, {
-        props: { ...chat, entries: list(), agentBar: working },
+        props: { ...chat, entries: list(), agentBar: working, agentStop: working.stop },
     });
 
     await page.findComponent(ChatComposer).vm.$emit("stop");
 
     expect(optimistic.mock.calls[0][0]()).toEqual({
-        agentBar: { ...working, stop: { ...working.stop, isRequested: true } },
+        agentStop: { ...working.stop, isRequested: true },
     });
     expect(post.mock.calls[0][0]).toBe("/actions/StopDriverRunCommand/r1");
+});
+
+it("shows Working when a stop action arrives on its own", async () => {
+    const page = shallowMount(ChatConversation, { props: { ...chat, entries: list() } });
+    const line = page.findComponent({ name: "ChatAgentLine" });
+    const stop = { url: "/actions/StopDriverRunCommand/r1", label: "Stop", isRequested: false };
+
+    expect(line.props("bar").isWorking).toBe(false);
+    await page.setProps({ agentStop: stop });
+    expect(line.props("bar").isWorking).toBe(true);
+    expect(page.findComponent(ChatComposer).props("stop")).toEqual(stop);
+    await page.setProps({ agentStop: null });
+    expect(line.props("bar").isWorking).toBe(false);
 });
 
 it("draws the card of a record and reads its place in the chat again once the card changed the record", async () => {

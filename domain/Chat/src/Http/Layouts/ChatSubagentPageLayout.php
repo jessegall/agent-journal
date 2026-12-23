@@ -6,12 +6,15 @@ namespace Domain\Chat\Http\Layouts;
 
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
+use App\Engine\Sessions\Events\DriverRunEvent;
 use App\Http\Attributes\DataResolver;
 use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use Closure;
 use Domain\Chat\Data\ChatSubagentData;
 use Domain\Chat\Data\SubagentCallData;
+use Domain\Chat\Events\SubagentWorkEvent;
 use Domain\Chat\Http\Pages\ChatSubagentOverviewPage;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
@@ -41,6 +44,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     private const string INBOX = 'inbox';
 
     private const string RECORD = 'record';
+
+    /** @var list<string> */
+    private array $runEvents;
 
     #[Hidden, FromContainer(ChatSubagentDataResolver::class)]
     public ChatSubagentDataResolver $subagents;
@@ -107,7 +113,41 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
      */
     final protected function liveOfSubagent(Closure $read, array $furtherSignals = []): LiveProp
     {
-        return DataResolver::liveReadOf($read, [...$this->subagentSignals->ofSteps(), ...$furtherSignals]);
+        $furtherEvents = array_map(DataResolver::broadcastNameOf(...), $furtherSignals);
+
+        return DataResolver::liveReadOfNamedEvents(
+            $read,
+            fn (): array => [...($this->runEvents ??= $this->subagentEvents()), ...$furtherEvents],
+        );
+    }
+
+    /**
+     * The selected subagent's runs, including its host for runs recorded by the driver.
+     *
+     * @return list<string>
+     */
+    private function subagentEvents(): array
+    {
+        $agent = $this->subagentRequest->record();
+        $actorIds = [$agent->actorId];
+
+        if ($agent->isNative) {
+            $host = $agent->parentId->flatMap($this->agents->findById(...));
+
+            foreach ($host as $parent) {
+                $actorIds[] = $parent->actorId;
+            }
+        }
+
+        $signals = array_values(array_diff($this->subagentSignals->ofStatus(), [SubagentWorkEvent::class]));
+        $events = array_map(DataResolver::broadcastNameOf(...), $signals);
+
+        foreach ($actorIds as $actorId) {
+            $place = new RecordReference('actor', $actorId);
+            $events[] = DataResolver::broadcastNameAt(DriverRunEvent::class, $place);
+        }
+
+        return $events;
     }
 
     /** {@inheritDoc} */

@@ -34,6 +34,13 @@ interface AgentContract extends Actor, ApiRecord
     public Option $parentId { get; }
 
     /**
+     * The subject the agent was started for, when it was started by another agent.
+     *
+     * @var Option<string>
+     */
+    public Option $originSubject { get; }
+
+    /**
      * The person the agent works for; none for an agent made before agents had owners.
      *
      * @var Option<string>
