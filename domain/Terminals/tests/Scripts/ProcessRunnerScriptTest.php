@@ -177,6 +177,40 @@ final class ProcessRunnerScriptTest extends EngineTestCase
         $this->assertCount(1, $ends);
     }
 
+    public function test_a_start_and_the_last_output_the_journal_did_not_take_go_again_before_the_end(): void
+    {
+        $folder = sys_get_temp_dir().'/process-'.Str::random(8);
+        $report = "{$folder}/report.jsonl";
+
+        File::ensureDirectoryExists("{$folder}/chat");
+        File::ensureDirectoryExists("{$folder}/my project");
+
+        $journal = MockServer::start(base_path('tests/Fixtures/Terminals/process-journal.php'), [
+            'REPORT_FILE' => $report,
+            'IS_BUSY' => '1',
+        ]);
+
+        $result = Process::timeout(20)->input(self::KEY."\n")->run([
+            'sh',
+            $this->runnerIn($folder),
+            $journal->address(),
+            "{$folder}/chat",
+            'process-1',
+            'echo printed',
+            realpath("{$folder}/my project"),
+        ]);
+
+        $journal->stop();
+
+        $signals = $this->requestsTo($report, '/shell-segments/process-1')
+            ->map(static fn (array $request): string => json_decode((string) $request['body'], true)['signal']);
+
+        $this->assertTrue($result->successful(), $result->errorOutput());
+        $this->assertSame(['started', 'started', 'stopped'], $signals->values()->all());
+        $this->assertSame("printed\n", $this->requestsTo($report, '/shell-segments/process-1/output')->last()['body']);
+        $this->assertFileDoesNotExist("{$folder}/chat/processes/process-1.log.exit");
+    }
+
     public function test_a_process_with_a_secret_gets_its_value_prints_its_token_and_reports_its_end_once(): void
     {
         $folder = sys_get_temp_dir().'/process-'.Str::random(8);

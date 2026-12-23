@@ -100,7 +100,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> awaitingStart()
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
- * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> endedLastFirstOfEachKind()
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forRun(string $runId, string $actorId)
@@ -691,14 +691,15 @@ final class Process extends RootModel implements
     // ----------[ Getters ]----------
 
     /**
-     * Every command that ended, the one that ended last first; one that runs or waits in the queue is kept.
+     * Every command that ended, those kept longest first; one that runs or waits in the queue is kept. Commands with a
+     * name and plain shell lines take turns, so the many shell lines never push out what an agent still reads.
      *
      * @return ModelQuery<self>
      */
     #[Override]
     public function prunable(): ModelQuery
     {
-        return self::query()->ended()->endedLastFirst();
+        return self::query()->ended()->endedLastFirstOfEachKind();
     }
 
     /**
@@ -1127,14 +1128,16 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Orders the processes by when they last changed, which for an ended one is its end, the newest first.
+     * Orders the processes by when they last changed, which for an ended one is its end, the newest first, with those
+     * that have a name and those without by turns.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
-    protected function endedLastFirst(Builder $query): void
+    protected function endedLastFirstOfEachKind(Builder $query): void
     {
-        $query->orderByDesc('updated_at')->orderByDesc('id');
+        $query->orderByRaw('row_number() over (partition by name is null order by updated_at desc, id desc)')
+            ->orderByRaw('name is null');
     }
 
     /**
@@ -1214,6 +1217,21 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Limits the processes to the one of the tool call that was stopped, or whose end is requested.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $toolCallId
+     */
+    #[Scope]
+    protected function stoppingOrStoppedInCall(Builder $query, string $toolCallId): void
+    {
+        $query->where('tool_call_id', $toolCallId)->where(
+            static fn (Builder $stopped): Builder => $stopped->whereNotNull('stop_requested_at')
+                ->orWhere('status', ProcessStatus::Stopped),
+        );
+    }
+
+    /**
      * Limits the processes to those an agent started with the tool for it, which wait in line, and not the shell commands
      * its driver moved to the background.
      *
@@ -1233,21 +1251,6 @@ final class Process extends RootModel implements
     #[Scope]
     protected function runningInBackground(Builder $query): void
     {
-    /**
-     * Limits the processes to the one of the tool call that was stopped, or whose end is requested.
-     *
-     * @param  Builder<self>  $query
-     * @param  string  $toolCallId
-     */
-    #[Scope]
-    protected function stoppingOrStoppedInCall(Builder $query, string $toolCallId): void
-    {
-        $query->where('tool_call_id', $toolCallId)->where(
-            static fn (Builder $stopped): Builder => $stopped->whereNotNull('stop_requested_at')
-                ->orWhere('status', ProcessStatus::Stopped),
-        );
-    }
-
         $query->whereNotNull('name')->where('status', ProcessStatus::Running);
     }
 
