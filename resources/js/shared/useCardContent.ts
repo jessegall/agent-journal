@@ -20,10 +20,14 @@ export function useCardContent(
 ): { hasFailed: Ref<boolean>; read: () => void } {
     const page = usePage<{ cardContents?: Record<string, unknown> }>();
     const hasFailed = ref(false);
+    let hasLeft = false;
 
     watch(isOpen, (open) => (open ? read() : letGo()));
     watch(address, () => isOpen() && read());
-    onBeforeUnmount(letGo);
+    onBeforeUnmount(() => {
+        hasLeft = true;
+        letGo();
+    });
     onMounted(() => isOpen() && read());
 
     function read(): void {
@@ -32,7 +36,7 @@ export function useCardContent(
         router.reload({
             only: [cardValueName(key)],
             preserveErrors: true,
-            onSuccess: () => (isOpen() ? undefined : letGo()),
+            onSuccess: () => (isOpen() && !hasLeft ? undefined : letGo()),
             onHttpException: fail,
             onNetworkError: fail,
         });
