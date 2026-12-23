@@ -11,8 +11,10 @@ use Illuminate\Log\LogManager;
 use Illuminate\Support\Facades\DB;
 use Monolog\Handler\TestHandler;
 use Monolog\LogRecord;
+use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
+#[Tests(QueryRecorder::class)]
 final class QueryRecorderTest extends EngineTestCase
 {
     protected function setUp(): void
@@ -22,7 +24,7 @@ final class QueryRecorderTest extends EngineTestCase
         config(['logging.channels.queries' => ['driver' => 'monolog', 'handler' => TestHandler::class]]);
     }
 
-    public function test_a_request_writes_its_queries_with_their_place_once_a_user_switched_it_on(): void
+    public function test_a_request_writes_its_queries_with_their_position_once_a_user_switched_it_on(): void
     {
         $this->actor();
         $this->dispatch(new UpdateSettingCommand(QueryRecorder::SWITCH, true));
@@ -34,7 +36,7 @@ final class QueryRecorderTest extends EngineTestCase
         $this->assertSame('setup.accounts', $record->message);
         $this->assertSame('request', $record->context['type']);
         $this->assertGreaterThan(0, $record->context['queries']);
-        $this->assertMatchesRegularExpression('~^(app|domain)/.+\.php:\d+$~', $record->context['slowest'][0]['places'][0]);
+        $this->assertMatchesRegularExpression('~^(app|domain)/.+\.php:\d+$~', $record->context['slowest'][0]['positions'][0]);
     }
 
     public function test_nothing_is_written_while_the_switch_is_off(): void
@@ -61,9 +63,9 @@ final class QueryRecorderTest extends EngineTestCase
         $recorder->finish('two queries');
 
         [$record] = $this->written();
-        $asked = array_column($record->context['slowest'], 'count', 'sql');
+        $counts = array_column($record->context['slowest'], 'count', 'sql');
 
-        $this->assertSame(2, $asked['select ? as word where 1 = ?']);
+        $this->assertSame(2, $counts['select ? as word where 1 = ?']);
         $this->assertStringNotContainsString('fake-', (string) json_encode($record->context));
     }
 

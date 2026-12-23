@@ -23,19 +23,19 @@ final class QueryRecord
     private const int TEXT_LIMIT = 600;
 
     /**
-     * The most steps back a place is looked for, and the most places kept of one query.
+     * The most steps back a position is looked for.
      */
     private const int STEP_LIMIT = 70;
 
     /**
-     * The most places of the project's code kept of one query.
+     * The most positions of the project's code kept of one query.
      */
-    private const int PLACE_LIMIT = 4;
+    private const int POSITION_LIMIT = 4;
 
     /**
-     * Each query with how often it was asked, how long that took and from where.
+     * Each query with how often it was made, how long that took and from where.
      *
-     * @var array<string, array{count: int, ms: float, places: list<string>}>
+     * @var array<string, array{count: int, ms: float, positions: list<string>}>
      */
     private array $queries = [];
 
@@ -62,12 +62,12 @@ final class QueryRecord
     public function addQuery(QueryExecuted $query): void
     {
         $text = Str::limit((string) preg_replace("/'(?:[^']|'')*'/", '?', $query->sql), self::TEXT_LIMIT);
-        $known = $this->queries[$text] ?? ['count' => 0, 'ms' => 0.0, 'places' => self::places()];
+        $known = $this->queries[$text] ?? ['count' => 0, 'ms' => 0.0, 'positions' => self::positions()];
 
         $this->queries[$text] = [
             'count' => $known['count'] + 1,
             'ms' => $known['ms'] + (float) $query->time,
-            'places' => $known['places'],
+            'positions' => $known['positions'],
         ];
     }
 
@@ -104,8 +104,8 @@ final class QueryRecord
     /**
      * Each query as one line of the summary.
      *
-     * @param  array<string, array{count: int, ms: float, places: list<string>}>  $queries
-     * @return list<array{sql: string, count: int, ms: float, places: list<string>}>
+     * @param  array<string, array{count: int, ms: float, positions: list<string>}>  $queries
+     * @return list<array{sql: string, count: int, ms: float, positions: list<string>}>
      */
     private static function linesOf(array $queries): array
     {
@@ -114,7 +114,7 @@ final class QueryRecord
                 'sql' => $sql,
                 'count' => $query['count'],
                 'ms' => round($query['ms'], 1),
-                'places' => $query['places'],
+                'positions' => $query['positions'],
             ],
             array_keys($queries),
             $queries,
@@ -122,22 +122,22 @@ final class QueryRecord
     }
 
     /**
-     * The nearest places in the project's own code that asked for the query, as file and line.
+     * The nearest positions in the project's own code the query came from, as file and line.
      *
      * @return list<string>
      */
-    private static function places(): array
+    private static function positions(): array
     {
-        $places = [];
+        $positions = [];
 
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, self::STEP_LIMIT) as $step) {
             $file = Str::after($step['file'] ?? '', base_path().'/');
 
             if (Str::startsWith($file, ['app/', 'domain/']) && ! Str::startsWith($file, 'app/Engine/RequestLog/')) {
-                $places[] = $file.':'.($step['line'] ?? 0);
+                $positions[] = $file.':'.($step['line'] ?? 0);
             }
         }
 
-        return array_slice($places, 0, self::PLACE_LIMIT);
+        return array_slice($positions, 0, self::POSITION_LIMIT);
     }
 }
