@@ -15,7 +15,7 @@ import { openAutomationId } from "../../openAutomation";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: ChatEntryData[];
+    entries: Pick<ChatEntryData, "id" | "moment">[];
 }>();
 
 const CARD = "automations";

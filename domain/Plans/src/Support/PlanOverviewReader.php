@@ -7,8 +7,8 @@ namespace Domain\Plans\Support;
 use App\Engine\Records\RecordReference;
 use App\Mcp\OverviewFieldsReader;
 use Domain\Plans\Models\Phase;
-use Domain\Plans\Models\PhaseTask;
 use Domain\Plans\Models\Plan;
+use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Models\Task;
 
 /**
@@ -29,7 +29,7 @@ final readonly class PlanOverviewReader
     {
         $plan = Plan::offeredQuery()->findOrFail($planId);
         $record = RecordReference::to(Plan::class, $plan->id);
-        $phases = $plan->phases()->inOrder()->with('phaseTasksInOrder.task')->get();
+        $plan->load('phases.phaseTasksInOrder');
 
         return [
             'plan' => $record->toText(),
@@ -39,27 +39,47 @@ final readonly class PlanOverviewReader
             'progress' => $plan->progressLine(),
             'brief' => $plan->brief->getOrElse(''),
             ...$this->fields->fieldsOf($record),
-            'phases' => $phases->map(static fn (Phase $phase): array => [
-                'title' => $phase->title,
-                'goal' => $phase->goal,
-                'tasks' => $phase->phaseTasksInOrder->map(self::lineOf(...))->values()->all(),
-            ])->values()->all(),
+            'phases' => $plan->phases->sortBy('position')->map(self::phaseOf($plan, ?))->values()->all(),
+        ];
+    }
+
+    /**
+     * The phase and its remaining tasks in their order.
+     *
+     * @param  Plan  $plan
+     * @param  Phase  $phase
+     * @return array<string, mixed>
+     */
+    private static function phaseOf(Plan $plan, Phase $phase): array
+    {
+        $tasks = [];
+
+        foreach ($phase->phaseTasksInOrder as $place) {
+            foreach ($plan->taskAt($place) as $task) {
+                $tasks[] = self::lineOf($task);
+            }
+        }
+
+        return [
+            'title' => $phase->title,
+            'goal' => $phase->goal,
+            'tasks' => $tasks,
         ];
     }
 
     /**
      * The task's number, title and status.
      *
-     * @param  PhaseTask  $phaseTask
+     * @param  TaskContract  $task
      * @return array<string, mixed>
      */
-    private static function lineOf(PhaseTask $phaseTask): array
+    private static function lineOf(TaskContract $task): array
     {
         return [
-            'task' => RecordReference::to(Task::class, $phaseTask->task_id)->toText(),
-            'number' => $phaseTask->task->number,
-            'title' => $phaseTask->task->title,
-            'status' => $phaseTask->task->status->value,
+            'task' => RecordReference::to(Task::class, $task->id)->toText(),
+            'number' => $task->number,
+            'title' => $task->title,
+            'status' => $task->status->value,
         ];
     }
 }

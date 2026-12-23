@@ -3,8 +3,8 @@ import { computed } from "vue";
 import { Link } from "@inertiajs/vue3";
 import Icon from "@components/icon/Icon.vue";
 import { translate } from "@shared/translate";
-import type { ChatEntryData } from "@generated/types/chat";
 import type { CommentMomentData } from "@generated/types/comments";
+import type { DriverMarkData } from "@generated/types/core";
 import { openedKey } from "../../openComment";
 import CommentAnswer from "./CommentAnswer.vue";
 
@@ -15,13 +15,18 @@ import CommentAnswer from "./CommentAnswer.vue";
 // ----------[ Setup ]----------
 
 const props = defineProps<{
-    entries: ChatEntryData[];
+    entries: {
+        id: string;
+        at: string;
+        href: string | null;
+        mark: DriverMarkData | null;
+        moment: CommentMomentData;
+    }[];
 }>();
 
 // ----------[ Computed ]----------
 
-const comments = computed(() => props.entries.map((entry) => ({ entry, moment: entry.moment as CommentMomentData })));
-const firstMoment = computed(() => comments.value[0].moment);
+const firstMoment = computed(() => props.entries[0].moment);
 const recordHref = computed(() => props.entries[0].href ?? firstMoment.value.href);
 </script>
 
@@ -48,10 +53,12 @@ const recordHref = computed(() => props.entries[0].href ?? firstMoment.value.hre
             </Link>
         </header>
         <CommentAnswer
-            v-for="{ entry, moment } in comments"
-            :key="entry.id"
+            v-for="{ id, at, href, mark, moment } in entries"
+            :key="id"
             class="comment-part"
-            :entry="entry"
+            :at="at"
+            :href="href ?? moment.href"
+            :mark="mark"
             :moment="moment"
             @open="openedKey = moment.comment.id"
         />

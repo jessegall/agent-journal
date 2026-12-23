@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Actors\Concerns;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Options\Option;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -14,6 +15,16 @@ use Illuminate\Database\Eloquent\Builder;
  */
 trait BelongsToOneActor
 {
+    /**
+     * The actor the row belongs to, if it has been linked.
+     *
+     * @return Option<string>
+     */
+    public function ownerActorId(): Option
+    {
+        return Option::fromValue($this->actor_id, '');
+    }
+
     /**
      * Links the row's actor, without saving.
      */

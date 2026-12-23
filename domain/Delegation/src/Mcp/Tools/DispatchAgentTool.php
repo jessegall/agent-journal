@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Delegation\Mcp\Tools;
 
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
+use App\Mcp\Attributes\StartsSubagent;
 use App\Mcp\Attributes\UseWords;
 use App\Mcp\CommandTool;
 use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
@@ -15,6 +16,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 #[Name('agents_dispatch')]
+#[StartsSubagent]
 #[UseWords('delegation.mcp.tools.dispatch.done')]
 #[Description('delegation.mcp.tools.dispatch.description')]
 final class DispatchAgentTool extends CommandTool

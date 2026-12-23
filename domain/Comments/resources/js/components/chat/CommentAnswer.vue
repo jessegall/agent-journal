@@ -5,8 +5,8 @@ import DriverMark from "@components/icon/DriverMark.vue";
 import Icon from "@components/icon/Icon.vue";
 import { clockTime } from "@shared/format";
 import { translate } from "@shared/translate";
-import type { ChatEntryData } from "@generated/types/chat";
 import type { CommentMomentData } from "@generated/types/comments";
+import type { DriverMarkData } from "@generated/types/core";
 import CommentText from "./CommentText.vue";
 
 /**
@@ -16,7 +16,9 @@ import CommentText from "./CommentText.vue";
 // ----------[ Setup ]----------
 
 defineProps<{
-    entry: ChatEntryData;
+    at: string;
+    href: string;
+    mark: DriverMarkData | null;
     moment: CommentMomentData;
 }>();
 
@@ -36,18 +38,18 @@ defineEmits<{
             <time
                 v-if="moment.isUserComment"
                 class="ml-auto flex-none pl-2 text-small text-text-3 tabular-nums"
-                :datetime="entry.at"
+                :datetime="at"
             >
-                {{ clockTime(entry.at) }}
+                {{ clockTime(at) }}
             </time>
             <span v-else class="min-w-0 truncate" :title="moment.comment.text">{{ moment.comment.text }}</span>
         </p>
         <CommentText v-if="moment.isUserComment" :text="moment.comment.text" />
         <div class="flex min-w-0 items-center gap-1.75">
             <template v-if="moment.answer">
-                <template v-if="!moment.isUserComment && entry.author.mark">
+                <template v-if="!moment.isUserComment && mark">
                     <span class="grid size-4.5 flex-none place-items-center" aria-hidden="true">
-                        <DriverMark :mark="entry.author.mark" :size="16" />
+                        <DriverMark :mark="mark" :size="16" />
                     </span>
                 </template>
                 <ActorAvatar v-else :name="moment.answer.writerName" />
@@ -59,12 +61,12 @@ defineEmits<{
             <time
                 v-if="!moment.isUserComment"
                 class="ml-auto flex-none pl-2 text-small text-text-3 tabular-nums"
-                :datetime="entry.at"
+                :datetime="at"
             >
-                {{ clockTime(entry.at) }}
+                {{ clockTime(at) }}
             </time>
             <Link
-                :href="entry.href ?? moment.href"
+                :href="href"
                 preserve-scroll
                 preserve-state
                 class="-my-0.75 -mr-1.5 flex h-6 flex-none items-center gap-0.75 rounded-control pr-1 pl-1.75 text-small text-text-2 hover:bg-hover hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-9"

@@ -11,8 +11,13 @@ use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Mcp\Attributes\KeptByEveryProfile;
+use App\Mcp\Attributes\RunsShellCommand;
+use App\Mcp\Attributes\StartsSubagent;
+use App\Mcp\Contracts\ToolIndex;
 use Domain\Profiles\Attributes\PlainFolders;
 use Domain\Profiles\Attributes\ProjectFolders;
+use Illuminate\Container\Container;
 use Illuminate\Support\Arr;
 use Spatie\LaravelData\Attributes\Validation\AcceptedIf;
 
@@ -21,30 +26,6 @@ use Spatie\LaravelData\Attributes\Validation\AcceptedIf;
  */
 final class ProfileAccessData extends JournalData
 {
-    /**
-     * The journal tools no profile takes away, or its agent could not talk to the user or wait.
-     */
-    private const array KEPT_JOURNAL_TOOLS = [
-        'chat_pins_create',
-        'chat_pins_delete',
-        'dock_items_close',
-        'dock_items_create',
-        'message_reactions_add',
-        'messages_create',
-        'messages_read',
-        'processes_await',
-    ];
-
-    /**
-     * The journal tool that runs a command, which counts as the shell.
-     */
-    private const string PROCESS_TOOL = 'processes_start';
-
-    /**
-     * The journal tool that starts a subagent.
-     */
-    private const string DISPATCH_TOOL = 'agents_dispatch';
-
     /**
      * @param  list<ToolType>  $tools  what the driver's own tools may do
      * @param  list<string>  $journalTools  names of the journal's tools, such as scripts_update
@@ -111,7 +92,7 @@ final class ProfileAccessData extends JournalData
         return $this->folders === []
             && $this->refusalOfTool(ToolType::Write)->isEmpty()
             && $this->refusalOfTool(ToolType::Shell)->isEmpty()
-            && $this->refusalOfJournalTool(self::PROCESS_TOOL)->isEmpty();
+            && $this->refusalOfMarkedTool(RunsShellCommand::class)->isEmpty();
     }
 
     /**
@@ -128,7 +109,7 @@ final class ProfileAccessData extends JournalData
 
         $journalToolName = self::journalToolNameOf($call);
 
-        if ($journalToolName->isSameAs(new Some(self::DISPATCH_TOOL))) {
+        if ($journalToolName->filter(self::startsSubagent(...))->isDefined()) {
             return $this->dispatchRefusal(false);
         }
 
@@ -145,6 +126,16 @@ final class ProfileAccessData extends JournalData
     private static function journalToolNameOf(HookCall $call): Option
     {
         return $call->toolName->filter(JournalTool::isNamed(...))->map(JournalTool::nameOf(...));
+    }
+
+    /**
+     * Whether the registered tool starts a subagent of the journal.
+     */
+    private static function startsSubagent(string $name): bool
+    {
+        $tools = self::toolIndex()->namesWith(StartsSubagent::class);
+
+        return in_array($name, $tools, true);
     }
 
     /**
@@ -172,7 +163,7 @@ final class ProfileAccessData extends JournalData
             return new Some(__('profiles.prompts.dispatch_off'));
         }
 
-        $journal = $this->refusalOfJournalTool(self::DISPATCH_TOOL);
+        $journal = $this->refusalOfMarkedTool(StartsSubagent::class);
 
         if ($journal->isDefined() || ! $isNative) {
             return $journal;
@@ -193,7 +184,9 @@ final class ProfileAccessData extends JournalData
      */
     public function refusalOfJournalTool(string $name): Option
     {
-        if (in_array($name, self::KEPT_JOURNAL_TOOLS, true)) {
+        $tools = self::toolIndex();
+
+        if (in_array($name, $tools->namesWith(KeptByEveryProfile::class), true)) {
             return None::create();
         }
 
@@ -206,11 +199,38 @@ final class ProfileAccessData extends JournalData
             ]));
         }
 
-        if ($name === self::PROCESS_TOOL) {
+        if (in_array($name, $tools->namesWith(RunsShellCommand::class), true)) {
             return $this->refusalOfTool(ToolType::Shell);
         }
 
         return None::create();
+    }
+
+    /**
+     * Why a registered tool with the attribute is refused, if any is refused.
+     *
+     * @param  class-string  $attribute
+     * @return Option<string>
+     */
+    private function refusalOfMarkedTool(string $attribute): Option
+    {
+        foreach (self::toolIndex()->namesWith($attribute) as $name) {
+            $refusal = $this->refusalOfJournalTool($name);
+
+            if ($refusal->isDefined()) {
+                return $refusal;
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * The registered journal tools and their declared attributes.
+     */
+    private static function toolIndex(): ToolIndex
+    {
+        return Container::getInstance()->make(ToolIndex::class);
     }
 
     /**

@@ -11,6 +11,7 @@ use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Records\Contracts\HasWorkers;
@@ -48,7 +49,6 @@ use Domain\Plans\Support\PlanProgressReader;
 use Domain\Tasks\Contracts\TaskContract;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEvent;
-use Domain\Tasks\Models\Task;
 use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -115,6 +115,13 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      * The counts read for this instance of the plan.
      */
     private PlanProgressData $taskProgress;
+
+    /**
+     * The current tasks by id, with deleted tasks omitted.
+     *
+     * @var array<string, TaskContract>
+     */
+    private array $tasks = [];
 
     /**
      * The values a new row starts with.
@@ -274,12 +281,19 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     #[Override]
     public function workerIds(): array
     {
-        $holderIds = $this->phaseTasks()->with('task')->get()
-            ->filter(static fn (PhaseTask $place): bool => $place->task->status->is(TaskStatus::Started))
-            ->flatMap(static fn (PhaseTask $place): array => [...$place->task->holder_actor_id])
-            ->all();
+        $this->taskProgress();
 
-        return array_values(array_unique([$this->actor_id, ...$holderIds]));
+        $workerIds = [$this->actor_id];
+
+        foreach ($this->taskIds() as $id) {
+            $task = $this->tasks[$id] ?? null;
+
+            if ($task?->status === TaskStatus::Started) {
+                array_push($workerIds, ...$task->holderActorId);
+            }
+        }
+
+        return array_values(array_unique($workerIds));
     }
 
     /**
@@ -299,9 +313,9 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function withTaskProgress(array $tasks): self
     {
-        $held = array_intersect_key($tasks, array_flip($this->taskIds()));
+        $this->tasks = array_intersect_key($tasks, array_flip($this->taskIds()));
 
-        $this->taskProgress = PlanProgressData::ofTasks($held);
+        $this->taskProgress = PlanProgressData::ofTasks($this->tasks);
 
         return $this;
     }
@@ -374,19 +388,38 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      * gone is passed over.
      *
      * @param  TaskStatus  ...$statuses
-     * @return Option<Task>
+     * @return Option<TaskContract>
      */
     public function firstTaskIn(TaskStatus ...$statuses): Option
     {
-        $this->loadMissing('phases.phaseTasksInOrder.task');
+        $this->loadMissing('phases.phaseTasksInOrder');
+        $this->taskProgress();
 
-        $tasks = $this->phases
-            ->sortBy('position')
-            ->flatMap(static fn (Phase $phase): Collection => $phase->phaseTasksInOrder)
-            ->map(static fn (PhaseTask $place): Option => Option::fromValue($place->task))
-            ->flatMap(iterator_to_array(?, false));
+        $places = $this->phases->sortBy('position')->flatMap(
+            static fn (Phase $phase): Collection => $phase->phaseTasksInOrder,
+        );
 
-        return Option::fromValue($tasks->first(static fn (Task $task): bool => $task->status->isOneOf(...$statuses)));
+        foreach ($places as $place) {
+            $task = $this->tasks[$place->task_id] ?? null;
+
+            if ($task?->status->isOneOf(...$statuses)) {
+                return Option::fromValue($task);
+            }
+        }
+
+        return new None();
+    }
+
+    /**
+     * The current task at a place in the plan, if it still exists.
+     *
+     * @return Option<TaskContract>
+     */
+    public function taskAt(PhaseTask $place): Option
+    {
+        $this->taskProgress();
+
+        return Option::fromValue($this->tasks[$place->task_id] ?? null);
     }
 
     /**
@@ -411,7 +444,9 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
      */
     public function taskProgress(): PlanProgressData
     {
-        Container::getInstance()->make(PlanProgressReader::class)->count([$this]);
+        if (! $this->hasTaskProgress()) {
+            Container::getInstance()->make(PlanProgressReader::class)->count([$this]);
+        }
 
         return $this->taskProgress;
     }

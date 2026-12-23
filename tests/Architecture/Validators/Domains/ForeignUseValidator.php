@@ -73,7 +73,16 @@ final readonly class ForeignUseValidator extends CodeValidator
         'belongsToMany',
         'hasOneThrough',
         'hasManyThrough',
+        'morphOne',
+        'morphMany',
+        'morphToMany',
+        'morphedByMany',
     ];
+
+    /**
+     * Domains that read their related records through APIs.
+     */
+    private const array API_RELATIONS = ['Plans', 'Tasks', 'Comments'];
 
     /**
      * The class every state extends; a state may yield a command of another domain.
@@ -93,7 +102,7 @@ final readonly class ForeignUseValidator extends CodeValidator
     #[Override]
     public function key(): string
     {
-        return 'foreign-use:4';
+        return 'foreign-use:5';
     }
 
     /**
@@ -185,6 +194,10 @@ final readonly class ForeignUseValidator extends CodeValidator
                     $faults[] = "{$fact['location']}\t{$fact['domain']} relates its records to {$fact['names'][0]}'s {$fact['names'][1]}, a domain it does not require";
                 }
 
+                if ($fact['type'] === 'relation' && in_array($fact['domain'], self::API_RELATIONS, true)) {
+                    $faults[] = "{$fact['location']}\t{$fact['domain']} reads {$fact['names'][0]}'s {$fact['names'][1]} through a relation";
+                }
+
                 if ($isChildRead) {
                     $faults[] = "{$fact['location']}\t{$fact['domain']} reads {$fact['names'][1]} of {$fact['names'][0]}'s record";
                 }
@@ -201,7 +214,8 @@ final readonly class ForeignUseValidator extends CodeValidator
     public function message(): string
     {
         return 'Ask the other domain\'s API for what you need, or let it do the work: a helper, a status, a command and the '
-            .'records below a record are its own. A model relates its records only to those of a domain it requires.';
+            .'records below a record are its own. Plans, Tasks and Comments read related records through APIs. '
+            .'Other models relate their records only to those of a domain they require.';
     }
 
     /**
@@ -590,6 +604,11 @@ final readonly class ForeignUseValidator extends CodeValidator
                             "50\tShades reads bulbIds of Lamps's record",
                             "55\tShades reads Lamps's record through its request with record()",
                         ],
+                    ),
+                    new FixtureCase(
+                        'a relation from Plans also fails when the related domain is required',
+                        ['tests/Fixtures/ForeignRelations'],
+                        ["15\tPlans reads Tasks's Task through a relation"],
                     ),
                 ];
             }

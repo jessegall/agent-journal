@@ -34,6 +34,7 @@ use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
 use Domain\Tasks\Models\TaskProjectChoice;
 use Domain\Tasks\Support\TaskChoices;
+use Domain\Tasks\Support\TaskProjectReader;
 use Domain\Tasks\Support\TaskReceivers;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -75,6 +76,9 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Hidden, FromContainer(ActorNameReader::class)]
     public ActorNameReader $names;
 
+    #[Hidden, FromContainer(TaskProjectReader::class)]
+    public TaskProjectReader $projectNames;
+
     /**
      * The heading of the tasks page.
      */
@@ -90,7 +94,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function query(): ListSource
     {
-        return new ListQuery(Task::query()->withHolderAndProject()->newestNumberFirst());
+        return new ListQuery(Task::query()->with('holder')->withProject()->newestNumberFirst());
     }
 
     /**
@@ -283,34 +287,41 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function landingSections(): array
     {
-        $waiting = $this->firstWith(TaskStatus::Blocked, TaskStatus::Testing)->map(self::stateLineOf(...));
-        $working = $this->startedWithLastLog()->map(self::workLineOf(...));
-        $next = $this->firstWith(TaskStatus::Open)->map(self::stateLineOf(...));
+        $waiting = $this->firstWith(TaskStatus::Blocked, TaskStatus::Testing);
+        $working = $this->startedWithLastLog();
+        $next = $this->firstWith(TaskStatus::Open);
 
-        $finishedTasks = $this->scoped(Task::query())
+        $finished = $this->scoped(Task::query())
             ->withStatuses(TaskStatus::Completed)
             ->lastChangedFirst(self::LANDING_MAXIMUM)
             ->get();
-
-        $finished = $finishedTasks->map(self::resultLineOf(...));
 
         $needing = $this->scoped(Task::query())
             ->needingHolder()
             ->nextFirst()
             ->limit(self::LANDING_MAXIMUM)
-            ->get()
-            ->map(self::stateLineOf(...));
+            ->get();
+
+        $tasks = new Collection([...$waiting, ...$working, ...$next, ...$finished, ...$needing]);
+
+        $this->projectNames->load($tasks);
+
+        $needingLines = $needing->map(self::stateLineOf(...))->values()->all();
+        $waitingLines = $waiting->map(self::stateLineOf(...))->values()->all();
+        $workingLines = $working->map(self::workLineOf(...))->values()->all();
+        $nextLines = $next->map(self::stateLineOf(...))->values()->all();
+        $finishedLines = $finished->map(self::resultLineOf(...))->values()->all();
 
         return [
             ReaderSectionData::from([
                 'title' => __('tasks.old_tasks.section'),
                 'lines' => $this->oldTaskLines(),
             ]),
-            ReaderSectionData::counted(__('tasks.landing.needs_holder'), $needing->values()->all()),
-            ReaderSectionData::counted(__('tasks.landing.waiting'), $waiting->values()->all()),
-            ReaderSectionData::counted(__('tasks.landing.working'), $working->values()->all()),
-            ReaderSectionData::counted(__('tasks.landing.next'), $next->values()->all()),
-            ReaderSectionData::counted(__('tasks.landing.finished'), $finished->values()->all()),
+            ReaderSectionData::counted(__('tasks.landing.needs_holder'), $needingLines),
+            ReaderSectionData::counted(__('tasks.landing.waiting'), $waitingLines),
+            ReaderSectionData::counted(__('tasks.landing.working'), $workingLines),
+            ReaderSectionData::counted(__('tasks.landing.next'), $nextLines),
+            ReaderSectionData::counted(__('tasks.landing.finished'), $finishedLines),
         ];
     }
 

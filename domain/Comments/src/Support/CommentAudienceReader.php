@@ -100,6 +100,6 @@ final readonly class CommentAudienceReader
             return $record->workerIds();
         }
 
-        return array_values(array_filter([$record->getAttributes()['actor_id'] ?? null]));
+        return [...$record->ownerActorId()];
     }
 }

@@ -7,6 +7,8 @@ namespace Domain\Tasks\Tests\Pages;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Enums\RecordCardStatus;
 use Domain\Chat\Support\RecordCardRegistry;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Commands\CreateTaskLog\CreateTaskLogCommand;
 use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
@@ -56,6 +58,30 @@ final class TaskCardTest extends EngineTestCase
 
         $this->assertSame('It matters.', $before);
         $this->assertSame('Wrote the fix.', $this->cardOf($reference)->line);
+    }
+
+    public function test_cards_fetch_their_projects_in_one_query(): void
+    {
+        $this->actor();
+
+        foreach (['Website', 'Archive', 'Inbox'] as $name) {
+            $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new($name)));
+            $data = CreateTaskData::new(title: "Work on {$name}", project: $project->id);
+            $task = $this->dispatch(new CreateTaskCommand($data));
+            $record = RecordReference::to(Task::class, $task->id);
+
+            $records[] = $record;
+            $labels[$record->toText()] = __('tasks.card.from_task.label', [
+                'number' => "{$project->shortName}-{$task->number}",
+            ]);
+        }
+
+        DB::enableQueryLog();
+
+        $cards = $this->domain(RecordCardRegistry::class)->cardsOf($records);
+
+        $this->assertCount(3, DB::getQueryLog());
+        $this->assertSame($labels, array_map(static fn (TaskCardData $card): string => $card->label, $cards));
     }
 
     public function test_a_deleted_task_has_no_card(): void

@@ -46,7 +46,7 @@ final class IndexTasksTool extends IndexTool
             ? Task::query()
             : $this->holders->tasksFor($this->current->actor()->actorId(), $whose);
 
-        return $tasks->with(['holder', 'project'])->newestNumberFirst();
+        return $tasks->with('holder')->withProject()->newestNumberFirst();
     }
 
     #[Override]
