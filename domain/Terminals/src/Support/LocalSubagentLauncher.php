@@ -70,8 +70,8 @@ final readonly class LocalSubagentLauncher
     }
 
     /**
-     * Hands the start to the waiter beside the parent's terminal once everything is saved, so the subagent never reports
-     * to a run that is not there yet.
+     * Hands the start to the waiter beside the parent's terminal, in the transaction that makes the subagent's run, so
+     * neither is there without the other.
      *
      * @param  TerminalChat  $chat
      * @param  OpenedLocalRun  $start
@@ -99,9 +99,9 @@ final readonly class LocalSubagentLauncher
             'previousRun' => $previousRunId->map(strtolower(...))->getOrElse(''),
         ]);
 
-        $chat->getConnection()->afterCommit(fn () => $chat->parent_actor_id->forAll(
-            fn (string $parentActorId) => $this->queue->add($parentActorId, $values),
-        ));
+        foreach ($chat->parent_actor_id as $parentActorId) {
+            $this->queue->add($parentActorId, $start->run->id, $values);
+        }
     }
 
     /**

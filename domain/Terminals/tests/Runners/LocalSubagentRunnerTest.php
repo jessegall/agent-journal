@@ -40,6 +40,7 @@ use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
 use Spatie\LaravelData\Optional;
@@ -293,6 +294,20 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $this->withToken('a-terminal-token')->post(route('terminals.processes'));
         $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertExactJson(['subagents' => []]);
+    }
+
+    public function test_a_waiting_subagent_outlives_the_cache_and_is_handed_over_once(): void
+    {
+        $parent = $this->startedParent();
+        $this->dispatchedBy($parent);
+
+        Cache::clear();
+
+        $starts = $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertOk()->json('starts');
+
+        $this->assertCount(1, $starts);
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonCount(1, 'subagents');
+        $this->withToken('a-terminal-token')->post(route('terminals.subagents'))->assertJsonCount(0, 'subagents');
     }
 
     public function test_a_subagent_the_terminal_never_says_it_started_is_ended_after_three_tries(): void

@@ -14,19 +14,14 @@ use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessStartOptions;
 use App\Engine\Shell\Segments\ShellSegmentCache;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Encryption\Encrypter;
 use Illuminate\Database\ConnectionInterface;
-use Illuminate\Support\Str;
 
 /**
  * Gives a reserved background process to its driver and records a start that failed.
  */
 final readonly class StartProcess implements Job
 {
-    /**
-     * The token length.
-     */
-    private const int TOKEN_LENGTH = 64;
-
     /**
      * The exit code of a command its shell could not start.
      */
@@ -42,8 +37,9 @@ final readonly class StartProcess implements Job
         DriverRegistry $drivers,
         CommandBus $commands,
         ConnectionInterface $database,
+        Encrypter $encrypter,
     ): void {
-        if ($database->transaction(fn (): bool => $this->start($segments, $drivers))) {
+        if ($database->transaction(fn (): bool => $this->start($segments, $drivers, $encrypter))) {
             return;
         }
 
@@ -55,7 +51,7 @@ final readonly class StartProcess implements Job
     /**
      * Starts the reserved process while a stop cannot take its row.
      */
-    private function start(ShellSegmentCache $segments, DriverRegistry $drivers): bool
+    private function start(ShellSegmentCache $segments, DriverRegistry $drivers, Encrypter $encrypter): bool
     {
         $process = Process::query()->lockForUpdate()->findOrFail($this->processId);
 
@@ -67,7 +63,7 @@ final readonly class StartProcess implements Job
             return false;
         }
 
-        $token = Str::random(self::TOKEN_LENGTH);
+        $token = $this->tokenFor($encrypter);
         $start = new ProcessStartOptions(
             $this->processId,
             $process->actor_id,
@@ -81,5 +77,14 @@ final readonly class StartProcess implements Job
         $segments->start($this->processId, CarbonImmutable::now()->getTimestampMs() / 1000);
 
         return $drivers->processLauncherFor($process->processDriver())->start($start);
+    }
+
+    /**
+     * The token the process reports with: the same each time its start is tried again, so a start that was already on its
+     * way still reports.
+     */
+    private function tokenFor(Encrypter $encrypter): string
+    {
+        return hash_hmac('sha256', "process:{$this->processId}", $encrypter->getKey());
     }
 }

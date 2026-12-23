@@ -25,9 +25,11 @@ use App\Engine\Shell\Enums\ProcessStatus;
 use App\Engine\Shell\Enums\ShellSegmentSignal;
 use App\Engine\Shell\Events\ProcessCreated;
 use App\Engine\Shell\Exceptions\ProcessRefused;
+use App\Engine\Shell\Jobs\StartProcess;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\Resources\ProcessResource;
+use App\Engine\Shell\Segments\ShellSegmentCache;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Illuminate\Support\Facades\Queue;
@@ -162,6 +164,20 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->domain(CurrentRun::class)->enter($run);
 
         return $this->asActor($agent, $this->startProcess(...));
+    }
+
+    public function test_a_start_that_is_tried_again_stays_one_start_with_the_same_key(): void
+    {
+        $process = $this->startTerminalProcess('first');
+        $terminalWork = $this->domain(TerminalProcessQueue::class);
+
+        $this->app->call(new StartProcess($process->id)->handle(...));
+
+        $starts = $terminalWork->take($process->runId, [], [])->starts;
+
+        $this->assertCount(1, $starts);
+        $this->assertTrue($this->domain(ShellSegmentCache::class)->acceptsToken($process->id, $starts[0]->key));
+        $this->assertSame(1, Process::query()->count());
     }
 
     public function test_an_agent_whose_run_is_stopping_gets_no_process(): void
