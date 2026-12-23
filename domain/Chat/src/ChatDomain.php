@@ -24,6 +24,9 @@ use App\Enums\Icon;
 use App\Events\ActorLeft;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
 use App\Mcp\Events\ToolRefused;
+use Domain\Automation\AutomationDomain;
+use Domain\Chat\Automation\ChatPlaceAccess;
+use Domain\Chat\Automation\SendMessage;
 use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
@@ -212,6 +215,8 @@ use Override;
         SearchMark::class,
         StartedChatMark::class,
         ChatBelongings::class,
+        ChatPlaceAccess::class,
+        SendMessage::class,
     ],
 )]
 final readonly class ChatDomain implements Domain, SharedPropsProvider
@@ -242,6 +247,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class, AgentsDomain::class, ProfilesDomain::class],
+            optional: [AutomationDomain::class],
         );
     }
 

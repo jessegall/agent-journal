@@ -5,20 +5,41 @@ declare(strict_types=1);
 namespace Domain\Automation\Data;
 
 use App\Engine\Data\JournalData;
-use Spatie\LaravelData\Attributes\Validation\Max;
 
 /**
- * What an automation does: the key of the action and the values it does it with.
+ * What an automation does, as it is kept: the key of the action, the values it does it with, and the person it is for,
+ * fixed when it was chosen.
  */
 final class ActionData extends JournalData
 {
     /**
      * @param  string  $key
      * @param  array<string, string>  $input
+     * @param  string  $recipientId
      */
     public function __construct(
-        #[Max(100)]
         public readonly string $key,
-        public readonly array $input = [],
+        public readonly array $input,
+        public readonly string $recipientId,
     ) {}
+
+    /**
+     * The choice, for the person given.
+     */
+    public static function chosenFor(string $recipientId, ActionChoiceData $choice): self
+    {
+        return new self($choice->key, $choice->input, $recipientId);
+    }
+
+    /**
+     * This action in the place of the one before: the same action stays for the person it was for.
+     */
+    public function inPlaceOf(self $before): self
+    {
+        if ($before->key !== $this->key) {
+            return $this;
+        }
+
+        return new self($this->key, $this->input, $before->recipientId);
+    }
 }

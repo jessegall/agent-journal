@@ -6,6 +6,7 @@ namespace Domain\Automation\Data;
 
 use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
+use App\Engine\Domains\Attributes\ChildValue;
 use App\Engine\Records\Attributes\RecordReferenceText;
 use Spatie\LaravelData\Attributes\Validation\Max;
 
@@ -21,13 +22,14 @@ final class CreateAutomationData extends CommandData
         #[RecordReferenceText]
         public readonly string $place,
         public readonly TimeTriggerData $trigger,
-        public readonly ActionData $action,
+        #[ChildValue]
+        public readonly ActionChoiceData $action,
     ) {}
 
     /**
      * The values, checked by their rules.
      */
-    public static function new(string $title, string $place, TimeTriggerData $trigger, ActionData $action): static
+    public static function new(string $title, string $place, TimeTriggerData $trigger, ActionChoiceData $action): static
     {
         return self::validateAndCreate(get_defined_vars());
     }

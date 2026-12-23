@@ -10,8 +10,9 @@ return [
 
     // ----------[ Refused ]----------
 
-    'refused.action_unavailable' => 'What it does is switched off in the journal. Switch it on, or choose something else.',
+    'refused.action_unavailable' => 'What it does is switched off in the journal. Choose something else.',
     'refused.changed_meanwhile' => ':title changed since you opened it. Open it again to see how it is now.',
+    'refused.maker_may_not_write' => ':maker made this and may no longer write here. Make a new one.',
     'refused.time_passed' => 'Choose a time that is still ahead.',
     'refused.time_skipped' => 'The clock in :timezone skips this time. Choose another.',
 

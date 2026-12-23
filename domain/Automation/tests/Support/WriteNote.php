@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Tests\Support;
 
+use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\Contracts\Action;
@@ -11,6 +12,7 @@ use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Notifications\Contracts\NotificationsApi;
+use Illuminate\Validation\ValidationException;
 use Override;
 use RuntimeException;
 use Tests\Fixtures\DockCards\Bookmark;
@@ -28,11 +30,22 @@ final readonly class WriteNote implements Action
      * {@inheritDoc}
      */
     #[Override]
+    public function assertTakes(array $input): void
+    {
+        if (Option::fromArraysValue($input, 'text')->isEmpty()) {
+            throw ValidationException::withMessages(['text' => 'A note has a text.']);
+        }
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function perform(Execution $execution): OutcomeData
     {
-        $text = $execution->input['text'];
+        $text = $execution->action->input['text'];
 
-        $this->notifications->create($execution->title, $text, $execution->makerId);
+        $this->notifications->create($execution->title, $text, $execution->action->recipientId);
 
         match ($text) {
             'refuse' => throw AutomationRefused::timePassed(),

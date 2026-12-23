@@ -118,13 +118,18 @@ final class Automation extends RootModel
     /**
      * A new automation with the next automation number, on at once.
      */
-    public static function create(Actor $actor, CreateAutomationData $data): self
+    public static function create(Actor $actor, ActionData $action, CreateAutomationData $data): self
     {
         $automation = new self();
 
         $automation->setActor($actor);
+
         $automation->fillFromData($data);
+
+        $automation->action = $action;
+
         $automation->turnOn();
+
         $automation->save();
 
         $automation->raise(new AutomationCreated($automation->id, $automation->place));
@@ -135,14 +140,16 @@ final class Automation extends RootModel
     // ----------[ Mutations ]----------
 
     /**
-     * Takes over what the form sends, from the version it was opened on. One that is off stays off; any other runs again
-     * at its new time.
+     * Takes over what the form sends, from the version it was opened on. The same action stays for the same person, and
+     * another one is for who chose it. One that is off stays off; any other runs again at its new time.
      */
-    public function updateWith(UpdateAutomationData $data): void
+    public function updateWith(ActionData $action, UpdateAutomationData $data): void
     {
         $this->assertVersion($data->version);
 
         $this->fillFromData($data);
+
+        $this->action = $action->inPlaceOf($this->action);
 
         if ($this->status->isNot(AutomationStatus::Off)) {
             $this->turnOn();
