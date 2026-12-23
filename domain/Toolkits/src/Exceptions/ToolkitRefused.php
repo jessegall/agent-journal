@@ -66,6 +66,14 @@ final class ToolkitRefused extends DomainRefusal
     }
 
     /**
+     * Refuses to start an agent on an image without a good build.
+     */
+    public static function imageNotBuilt(string $name): self
+    {
+        return new self('toolkit.image_not_built', __('toolkits.refused.image_not_built', ['name' => $name]));
+    }
+
+    /**
      * Refuses to delete an image profiles still pick, naming them.
      *
      * @param  list<string>  $users

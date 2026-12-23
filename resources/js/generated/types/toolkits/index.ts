@@ -565,6 +565,14 @@ readonly primaryActions: PageActionData[],
 readonly forms: CreationFormData[],
 readonly delete: PageActionData | null,
 };
+export type ToolkitImageChoiceResource = {
+readonly id: string,
+readonly toolkitImageId: string,
+readonly actorId: string,
+readonly createdAt: string,
+readonly updatedAt: string,
+readonly root: ToolkitImageResource | null,
+};
 export type ToolkitImageResource = {
 readonly id: string,
 readonly name: string,

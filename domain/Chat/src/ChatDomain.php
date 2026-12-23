@@ -124,6 +124,7 @@ use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
+use Domain\Toolkits\ToolkitsDomain;
 use Override;
 
 /**
@@ -241,7 +242,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
     public function dependencies(): DependencyDeclaration
     {
         return new DependencyDeclaration(
-            required: [InboxesDomain::class, AgentsDomain::class, ProfilesDomain::class],
+            required: [InboxesDomain::class, AgentsDomain::class, ProfilesDomain::class, ToolkitsDomain::class],
         );
     }
 

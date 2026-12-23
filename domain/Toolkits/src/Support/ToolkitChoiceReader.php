@@ -12,6 +12,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\ReaderLineData;
 use Domain\Toolkits\Contracts\ToolkitChoiceSource;
 use Domain\Toolkits\Models\ToolkitImage;
+use Domain\Toolkits\Models\ToolkitImageChoice;
 
 /**
  * Reads which images use the entries of the catalogue, and which image the running domains picked for their records.
@@ -83,13 +84,19 @@ final readonly class ToolkitChoiceReader
     }
 
     /**
-     * The image the actor's record picked, from the first source that has one.
+     * The image the agent was started on; else the one its record picked, from the first source that has one.
      *
      * @param  string  $actorId
      * @return Option<ToolkitImage>
      */
     public function imageOfActor(string $actorId): Option
     {
+        $chosen = ToolkitImageChoice::query()->where('actor_id', $actorId)->option();
+
+        if ($chosen->isDefined()) {
+            return $chosen->map(static fn (ToolkitImageChoice $choice): ToolkitImage => $choice->root);
+        }
+
         foreach ($this->sources() as $source) {
             $imageId = $source->imageOfActor($actorId);
 

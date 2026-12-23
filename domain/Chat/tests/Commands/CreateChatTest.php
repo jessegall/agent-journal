@@ -34,6 +34,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
@@ -46,6 +47,7 @@ final class CreateChatTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsProfiles;
+    use SeedsToolkitImages;
 
     private const string LABEL = 'Fix the login';
 
@@ -158,6 +160,26 @@ final class CreateChatTest extends EngineTestCase
         $agent = $this->app->make(ActorResolver::class)->actorOf(Agent::query()->firstOrFail()->actor_id);
 
         $this->assertSame($profile->id, Profile::query()->forAgent($agent->actorId())->sole()->id);
+    }
+
+    public function test_the_agent_starts_on_the_chosen_image(): void
+    {
+        $this->actor();
+
+        $accountId = $this->codexAccount('Work');
+        $image = $this->storedImage($this->createImage('Web tools'));
+
+        $image->live_digest = str_repeat('a', 64);
+        $image->save();
+
+        $data = CreateChatData::new(self::LABEL, 'gpt-6-luna', 'high');
+
+        $this->dispatch(new CreateChatCommand($accountId, $data, imageId: new Some($image->id)));
+
+        $this->assertDatabaseHas('toolkit_image_choices', [
+            'actor_id' => Agent::query()->firstOrFail()->actor_id,
+            'toolkit_image_id' => $image->id,
+        ]);
     }
 
     public function test_a_profile_the_journal_uses_itself_is_refused_and_creates_nothing(): void

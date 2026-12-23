@@ -15,6 +15,7 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Toolkits\Commands\ArchiveToolkitEntry\ArchiveToolkitEntryCommand;
 use Domain\Toolkits\Commands\BuildToolkitImage\BuildToolkitImageCommand;
 use Domain\Toolkits\Commands\CheckToolkitArchive\VerifyToolkitArchiveCommand;
+use Domain\Toolkits\Commands\ChooseAgentImage\ChooseAgentImageCommand;
 use Domain\Toolkits\Commands\CopyToolkitEntry\CopyToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitEntry\CreateToolkitEntryCommand;
 use Domain\Toolkits\Commands\CreateToolkitImage\CreateToolkitImageCommand;
@@ -81,6 +82,7 @@ use Override;
         CreateToolkitImageCommand::class,
         UpdateToolkitImageCommand::class,
         DeleteToolkitImageCommand::class,
+        ChooseAgentImageCommand::class,
         BuildToolkitImageCommand::class,
         SaveCustomToolCommand::class,
         TestCustomToolCommand::class,

@@ -20,7 +20,7 @@ use Spatie\LaravelData\Optional;
 
 /**
  * What a parent gives agents_dispatch: the subagent's role, its work, the model and effort it runs on, where it works,
- * a key that finds the same dispatch again and the task it is for.
+ * a key that finds the same dispatch again, the task it is for and the image it starts on.
  */
 final class DispatchAgentData extends CommandData
 {
@@ -33,6 +33,7 @@ final class DispatchAgentData extends CommandData
         'work',
         'model',
         'effort',
+        'image',
         'workspaceMode',
         'requestKey',
         'task',
@@ -57,6 +58,9 @@ final class DispatchAgentData extends CommandData
         #[Trimmed]
         #[Filled, Max(120)]
         public readonly string|Optional $task = new Optional(),
+        #[Trimmed]
+        #[Filled, Max(120)]
+        public readonly string|Optional $image = new Optional(),
     ) {}
 
     /**
@@ -70,6 +74,7 @@ final class DispatchAgentData extends CommandData
         DispatchMode|Optional $workspaceMode = new Optional(),
         string|Optional $requestKey = new Optional(),
         string|Optional $task = new Optional(),
+        string|Optional $image = new Optional(),
     ): static {
         return self::validateAndCreate(get_defined_vars());
     }
@@ -158,6 +163,20 @@ final class DispatchAgentData extends CommandData
     {
         if (is_string($this->effort)) {
             return Some::create($this->effort);
+        }
+
+        return None::create();
+    }
+
+    /**
+     * The image the parent chose, by its id; none for the profile's.
+     *
+     * @return Option<string>
+     */
+    public function imageChoice(): Option
+    {
+        if (is_string($this->image)) {
+            return Some::create($this->image);
         }
 
         return None::create();

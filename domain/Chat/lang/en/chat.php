@@ -214,6 +214,8 @@ return [
     'frontend.agent_menu.context_and_usage' => 'Context and usage',
     'frontend.agent_menu.effort' => 'Effort',
     'frontend.agent_menu.find' => 'Find a model',
+    'frontend.agent_menu.image' => 'Image',
+    'frontend.agent_menu.image_of_profile' => 'From the profile',
     'frontend.agent_menu.label' => 'Agent',
     'frontend.agent_menu.no_account' => 'No account',
     'frontend.agent_menu.no_profile' => 'No profile',

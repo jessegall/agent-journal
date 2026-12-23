@@ -31,8 +31,10 @@ use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\LocalSubagentRunner;
 use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
+use Spatie\LaravelData\Optional;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -41,6 +43,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 {
     use ReadsOverview;
     use ResolvesMessages;
+    use SeedsToolkitImages;
     use StartsTerminalChats;
 
     public function test_a_subagent_of_an_agent_in_a_terminal_is_started_by_that_terminal_and_not_in_a_container(): void
@@ -65,6 +68,22 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertSame([AppServerDriver::class, AppServerDriver::class], [$child->driver, $run->driver]);
         $this->assertSame($parent->agent_actor_id, $chat->parent_actor_id->get());
         $this->assertTrue($receipt->checkout->isEmpty());
+        $this->assertSame([], $this->startsOf($parent));
+    }
+
+    public function test_a_subagent_with_an_image_runs_in_a_container_although_its_parent_works_in_a_terminal(): void
+    {
+        $parent = $this->startedParent();
+        $image = $this->storedImage($this->createImage('Web tools'));
+
+        $image->live_digest = str_repeat('a', 64);
+        $image->save();
+
+        $receipt = $this->dispatchedBy($parent, imageId: $image->id);
+        $child = Agent::query()->findOrFail($receipt->agentId);
+
+        $this->assertTrue($child->worksInAgentContainer());
+        $this->assertTrue(TerminalChat::query()->forAgent($child->actor_id)->doesntExist());
         $this->assertSame([], $this->startsOf($parent));
     }
 
@@ -349,8 +368,11 @@ final class LocalSubagentRunnerTest extends EngineTestCase
      * @param  list<string>  $tools
      * @return DispatchedAgentData
      */
-    private function dispatchedBy(TerminalChat $parent, array $tools = ['read']): DispatchedAgentData
-    {
+    private function dispatchedBy(
+        TerminalChat $parent,
+        array $tools = ['read'],
+        string|Optional $imageId = new Optional(),
+    ): DispatchedAgentData {
         $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
             name: 'Critic',
             driver: new CodexAccountProvider(),
@@ -360,10 +382,12 @@ final class LocalSubagentRunnerTest extends EngineTestCase
             access: ProfileAccessData::from(['tools' => $tools]),
         )));
 
-        return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile): DispatchedAgentData {
+        $data = DispatchAgentData::new('Ada', 'Judge the plan.', image: $imageId);
+
+        return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile, $data): DispatchedAgentData {
             $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
 
-            return $this->dispatch(new DispatchAgentCommand($profile->id, DispatchAgentData::new('Ada', 'Judge the plan.')));
+            return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
         });
     }
 

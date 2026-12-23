@@ -92,10 +92,13 @@ function addAccount(): void {
                     :chosen="values"
                     :profiles="form.profiles"
                     :profile="values.profile"
+                    :images="form.images"
+                    :image="values.image"
                     :disabled="values.processing"
                     @choose-model="chat.chooseModel"
                     @choose-effort="chat.chooseEffort"
                     @choose-profile="chat.chooseProfile"
+                    @choose-image="values.image = $event"
                     @add-account="addAccount"
                 />
             </NewChatComposer>

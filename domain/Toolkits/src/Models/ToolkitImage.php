@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Toolkits\Models;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
@@ -27,10 +28,12 @@ use Domain\Toolkits\Events\ToolkitImageDeleted;
 use Domain\Toolkits\Events\ToolkitImageEvent;
 use Domain\Toolkits\Events\ToolkitImageUpdated;
 use Domain\Toolkits\Exceptions\ToolkitRefused;
+use Domain\Toolkits\Models\Concerns\Api\ToolkitImageRelationApi;
 use Domain\Toolkits\Resources\ToolkitImageResource;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -72,6 +75,8 @@ use Override;
 #[ReloadSignal(ToolkitImageEvent::class, ToolkitBuildEvent::class)]
 final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecordProvider, ListedRecord
 {
+    use ToolkitImageRelationApi;
+
     /**
      * @var array<string, int|string>
      */
@@ -224,6 +229,30 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
         return $deleted;
     }
 
+    /**
+     * Has the agent start on the image; refused while the image has no good build.
+     *
+     * @throws ToolkitRefused
+     */
+    public function chooseFor(Actor $agent): void
+    {
+        $this->assertLive();
+
+        $this->createChoice($agent);
+    }
+
+    // ----------[ Relations ]----------
+
+    /**
+     * The agents started on the image in place of their profile's.
+     *
+     * @return HasMany<ToolkitImageChoice, $this>
+     */
+    public function choices(): HasMany
+    {
+        return $this->hasMany(ToolkitImageChoice::class);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -328,6 +357,18 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     {
         if ($this->toolkits === []) {
             throw ToolkitRefused::emptyImage();
+        }
+    }
+
+    /**
+     * Refuses an image no build of which was good yet.
+     *
+     * @throws ToolkitRefused
+     */
+    private function assertLive(): void
+    {
+        if (! $this->isLive()) {
+            throw ToolkitRefused::imageNotBuilt($this->name);
         }
     }
 

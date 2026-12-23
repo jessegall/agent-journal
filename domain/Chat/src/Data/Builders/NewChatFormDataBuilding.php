@@ -68,6 +68,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the images set.
+     *
+     * @param  array<mixed>  $images
+     * @return self
+     */
+    public function images(array $images): self
+    {
+        return $this->with('images', $images);
+    }
+
+    /**
      * The builder with the start set.
      *
      * @param  NewChatStartData  $start
