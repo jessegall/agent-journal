@@ -68,10 +68,41 @@ abstract readonly class JsonHookProtocol implements ProviderHookProtocol
             $this->toolTypeOf($toolName),
             $this->targetFilesOf($hook, $projectFolder),
             $hook->isFailedTool(),
+            loadedTools: $this->loadedJournalToolsOf($hook),
             toolName: $toolName,
             shellCall: $this->shellCallOf($hook),
             toolSummary: $this->detailOf($hook),
         );
+    }
+
+    /**
+     * The journal's tools whose description the agent has in its conversation, as the finished tool of the hook shows; by
+     * the journal's own names.
+     *
+     * @param  HookPayload  $hook
+     * @return list<string>
+     */
+    private function loadedJournalToolsOf(HookPayload $hook): array
+    {
+        if (! $hook->isEvent(HookType::ToolFinished)) {
+            return [];
+        }
+
+        $journalTools = array_filter($this->loadedToolsOf($hook), JournalTool::isNamed(...));
+
+        return array_values(array_map(JournalTool::nameOf(...), $journalTools));
+    }
+
+    /**
+     * The tools whose description the finished tool of the hook shows the agent to have: the one it used, as an agent looks
+     * a tool up before it uses it.
+     *
+     * @param  HookPayload  $hook
+     * @return list<string>
+     */
+    protected function loadedToolsOf(HookPayload $hook): array
+    {
+        return [...$hook->toolName()];
     }
 
     /**

@@ -122,6 +122,7 @@ final readonly class HookCall
      * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background commands the driver reported
      * @param  list<string>  $refusedCallIds  the driver's ids of earlier calls that never ran, as they were refused
      * @param  bool  $isOfOwnRun  whether the run belongs to the subagent the call is about
+     * @param  list<string>  $loadedTools  the journal's tools the call loaded or used, by the journal's own names
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ShellCall>  $shellCall
      * @param  Option<string>  $toolSummary  the few words of the tool's input that say what the call does
@@ -139,6 +140,7 @@ final readonly class HookCall
         public array $backgroundEnds = [],
         public array $refusedCallIds = [],
         public bool $isOfOwnRun = false,
+        public array $loadedTools = [],
         public Option $toolName = new None(),
         public Option $shellCall = new None(),
         public Option $toolSummary = new None(),
