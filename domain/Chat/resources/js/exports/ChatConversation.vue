@@ -13,7 +13,6 @@ import { useKeptPlace } from "@shared/useKeptPlace";
 import { useGlidingTurns } from "../composables/useGlidingTurns";
 import { useAgentText } from "../composables/useAgentText";
 import { useAgentActivity } from "../composables/useAgentActivity";
-import { isReactionGiven, pressReaction } from "../chatReactions";
 import { standsInChat, turnToJoin } from "../components/conversation/turnEntries";
 import { useCardPlaces } from "../composables/useCardPlaces";
 import { useChatEntries } from "../composables/useChatEntries";
@@ -23,6 +22,7 @@ import { useShownStarts } from "../composables/useShownStarts";
 import { useStartShow } from "../composables/useStartShow";
 import { useSendQueue } from "../composables/useSendQueue";
 import { useMessageEdits } from "../composables/useMessageEdits";
+import { useMessageReactions } from "../composables/useMessageReactions";
 import AgentStarts from "@domain/agents/exports/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
@@ -37,10 +37,6 @@ import { saidDraft, suggestionOf, type AutomationDraft } from "../components/aut
 import { automationFromMessage, pendingAutomationDraft } from "../openAutomation";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
-import {
-    addReaction,
-    removeReaction,
-} from "@generated/routes/chats/messages";
 import { CAUSE_HEADER, AUTOMATIC } from "@shared/automaticRequests";
 import { useDialog } from "@shared/useDialog";
 import type { AgentStartsData } from "@generated/types/agents";
@@ -143,6 +139,7 @@ const { editingKey, isEditing, startEdit, editLast, saveChange, endEdit } = useM
     focus: focusMessageBox,
     queue,
 });
+const { react } = useMessageReactions(() => props.conversation, changeEntry, focusMessageBox);
 
 const {
     shown: shownStarts,
@@ -378,27 +375,6 @@ function stopTurn(): void {
     useForm({})
         .optimistic(() => ({ agentBar: stopping }))
         .post(bar.stop.url, { preserveScroll: true, preserveState: true });
-}
-
-function react(entry: ChatEntryData, reaction: string): void {
-    if (!props.conversation.mayWrite) return;
-
-    const message = { inbox: props.conversation.key, message: entry.id };
-    const { reactions } = entry;
-    const isGiven = isReactionGiven(reactions, reaction);
-    const restore = (): void => changeEntry(entry.id, { reactions });
-    const options = {
-        preserveScroll: true,
-        preserveState: true,
-        preserveUrl: true,
-        only: ["entries"],
-        onError: restore,
-        onHttpException: restore,
-        onNetworkError: restore,
-    };
-    changeEntry(entry.id, { reactions: pressReaction(reactions, reaction) });
-    useForm({ reaction }).submit(isGiven ? removeReaction(message) : addReaction(message), options);
-    void nextTick(() => composer.value?.focus());
 }
 
 function readAgain(entry: ChatEntryData): void {
