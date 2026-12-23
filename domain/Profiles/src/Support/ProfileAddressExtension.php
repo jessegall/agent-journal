@@ -7,7 +7,6 @@ namespace Domain\Profiles\Support;
 use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Drivers\Contracts\ContainerExtension;
 use App\Engine\Drivers\DriverProcessOptions;
-use Domain\Profiles\Models\Profile;
 use Override;
 
 /**
@@ -16,7 +15,7 @@ use Override;
  */
 final readonly class ProfileAddressExtension implements ContainerExtension
 {
-    public function __construct(private HoldingProfiles $profiles) {}
+    public function __construct(private AgentAddressReader $addresses) {}
 
     /**
      * {@inheritDoc}
@@ -24,33 +23,13 @@ final readonly class ProfileAddressExtension implements ContainerExtension
     #[Override]
     public function extend(ContainerStart $container, DriverProcessOptions $start): ContainerStart
     {
-        $addresses = $this->addressesOf($start->actorId);
+        $addresses = $this->addresses->addressesOf($start->actorId);
 
         if ($addresses === []) {
             return $container;
         }
 
         return $container->withAnnotation(ContainerStart::OPEN_ADDRESSES_ANNOTATION, implode(' ', $addresses));
-    }
-
-    /**
-     * The addresses every profile that holds the agent may reach; none for an agent on no profile.
-     *
-     * @param  string  $actorId
-     * @return list<string>
-     */
-    private function addressesOf(string $actorId): array
-    {
-        $lists = array_map(
-            static fn (Profile $profile): array => $profile->access->addressLabels(),
-            $this->profiles->holding($actorId),
-        );
-
-        if ($lists === []) {
-            return [];
-        }
-
-        return array_values(array_unique(array_intersect(...$lists)));
     }
 
     /**

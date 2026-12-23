@@ -43,6 +43,7 @@ use Domain\Automation\Mcp\Tools\SwitchAutomationTool;
 use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Support\AgentCheckRunner;
 use Domain\Automation\Support\CatchUpPacer;
 use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\LookForEventTriggers;
@@ -91,6 +92,7 @@ use Override;
     ],
     pages: [AutomationsIndexPage::class, AutomationShowPage::class],
     extensions: [
+        AgentCheckRunner::class,
         AutomationCommandGuard::class,
         LookForSaidWords::class,
         LookForEventTriggers::class,

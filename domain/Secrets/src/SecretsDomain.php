@@ -12,6 +12,7 @@ use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Enums\Icon;
 use App\Http\AppContext\Contracts\SharedPropsProvider;
+use Domain\Automation\AutomationDomain;
 use Domain\Chat\ChatDomain;
 use Domain\Core\Inboxes\InboxesDomain;
 use Domain\Profiles\ProfilesDomain;
@@ -24,6 +25,7 @@ use Domain\Secrets\Http\Pages\SecretShowPage;
 use Domain\Secrets\Http\Pages\SecretsIndexPage;
 use Domain\Secrets\Instructions\SharedSecretsPlaceholder;
 use Domain\Secrets\Models\Secret;
+use Domain\Secrets\Support\AgentCheckSecrets;
 use Domain\Secrets\Support\ProfileSecretGrant;
 use Override;
 
@@ -34,7 +36,12 @@ use Override;
     models: ['secret' => Secret::class],
     commands: [CreateSecretCommand::class, ReplaceSecretCommand::class, DeleteSecretCommand::class],
     pages: [SecretsIndexPage::class, SecretShowPage::class],
-    extensions: [InsertSecret::class, ProfileSecretGrant::class, SharedSecretsPlaceholder::class],
+    extensions: [
+        InsertSecret::class,
+        ProfileSecretGrant::class,
+        AgentCheckSecrets::class,
+        SharedSecretsPlaceholder::class,
+    ],
 )]
 final readonly class SecretsDomain implements Domain, SharedPropsProvider
 {
@@ -55,7 +62,7 @@ final readonly class SecretsDomain implements Domain, SharedPropsProvider
     {
         return new DependencyDeclaration(
             required: [InboxesDomain::class],
-            optional: [ChatDomain::class, ProfilesDomain::class],
+            optional: [AutomationDomain::class, ChatDomain::class, ProfilesDomain::class],
         );
     }
 

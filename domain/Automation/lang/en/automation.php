@@ -204,9 +204,10 @@ return [
     'check.reason.cannot_start' => 'Command could not start',
     'check.reason.not_executable' => 'Command not executable',
     'check.reason.command_missing' => 'Command not found',
+    'check.reason.secret_missing' => 'Secret not shared with this agent',
     'check.reason.timed_out' => 'Timed out',
-    'check.refused.target' => 'Project unavailable',
+    'check.refused.target' => 'Not available here',
     'check.refused.run_check' => 'Run the check to trigger this automation.',
     'check.mcp.title' => 'Automation name. Omit only for a check named after its command.',
-    'check.mcp.target' => 'Project reference, such as project:01J…',
+    'check.mcp.target' => 'Where it runs: project:01J… in the folder of a project, or agent:01J… as that agent would, on its image, with the addresses its profile may reach and the secrets it can use. A secret goes in the command as its token.',
 ];

@@ -55,6 +55,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Publishing\HiddenProfileAgentSource;
 use Domain\Profiles\States\ProfileRootState;
 use Domain\Profiles\States\ValidateChangesState;
+use Domain\Profiles\Support\AgentCheckAddresses;
 use Domain\Profiles\Support\AutomationPermission;
 use Domain\Profiles\Support\ProfileAddressExtension;
 use Domain\Profiles\Support\ProfileDockerAccess;
@@ -99,6 +100,7 @@ use Override;
         WriteShippedProfiles::class,
         ProfileBriefSource::class,
         ProfileAddressExtension::class,
+        AgentCheckAddresses::class,
         ProfileDockerAccess::class,
         AddressPermissionPlaceholder::class,
         ProfileNamePlaceholder::class,
