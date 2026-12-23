@@ -9,11 +9,13 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
+use Domain\Chat\Data\ChatEntryData;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 
 /**
- * How far a page holds the newest entries of a chat: the time from which a later read brings what changed, and the
- * facts of the chat every entry shows with, such as whether its agent is away.
+ * How far a page holds the newest entries of a chat: the time from which a later read brings what changed, the facts of
+ * the chat every entry shows with, such as whether its agent is away, and a key of each entry a later read makes again,
+ * so one that still looks the same is not sent twice.
  */
 final readonly class ChatChangeCursor
 {
@@ -23,9 +25,17 @@ final readonly class ChatChangeCursor
     private const int COMMIT_DELAY_SECONDS = 45;
 
     /**
-     * What the text of a whole cursor looks like: the chat, the time, whether its agent is away and its members.
+     * What the text of a whole cursor looks like: the chat, the time, whether its agent is away, its members and the
+     * entries the page holds.
      */
-    private const string PATTERN = '/^([0-9A-Za-z]{26})\|([0-9]+)\|(away|here)\|([0-9a-f]{8})$/';
+    private const string PATTERN = '/^([0-9A-Za-z]{26})\|([0-9]+)\|(away|here)\|([0-9a-f]{8})\|((?:[0-9a-f]{8})*)$/';
+
+    /**
+     * The hash that makes a short key, and how long that key is.
+     */
+    private const string KEY_HASH = 'xxh32';
+
+    private const int KEY_LENGTH = 8;
 
     /**
      * The separator.
@@ -47,12 +57,14 @@ final readonly class ChatChangeCursor
      * @param  CarbonImmutable  $checkedAt  the time from which a later read brings what changed
      * @param  bool  $isAgentAway
      * @param  string  $membersKey  a short key of who the members are
+     * @param  list<string>  $heldKeys  the keys of the entries the page holds that a later read makes again
      */
     private function __construct(
         public string $inboxId,
         public CarbonImmutable $checkedAt,
         public bool $isAgentAway,
         public string $membersKey,
+        private array $heldKeys = [],
     ) {}
 
     /**
@@ -64,7 +76,7 @@ final readonly class ChatChangeCursor
 
         sort($members);
 
-        $membersKey = hash('xxh32', implode(',', $members));
+        $membersKey = hash(self::KEY_HASH, implode(',', $members));
         $checkedAt = CarbonImmutable::instance($now)->subSeconds(self::COMMIT_DELAY_SECONDS);
 
         return new self($inbox->id, $checkedAt, $isAgentAway, $membersKey);
@@ -84,7 +96,36 @@ final readonly class ChatChangeCursor
 
         $checkedAt = CarbonImmutable::createFromTimestampUTC((int) $parts[2]);
 
-        return new Some(new self($parts[1], $checkedAt, $parts[3] === self::AWAY, $parts[4]));
+        $heldKeys = $parts[5] === '' ? [] : str_split($parts[5], self::KEY_LENGTH);
+
+        return new Some(new self($parts[1], $checkedAt, $parts[3] === self::AWAY, $parts[4], $heldKeys));
+    }
+
+    /**
+     * The cursor of a page that holds these entries.
+     *
+     * @param  list<ChatEntryData>  $entries
+     * @return self
+     */
+    public function holding(array $entries): self
+    {
+        return clone ($this, ['heldKeys' => array_map(self::keyOf(...), $entries)]);
+    }
+
+    /**
+     * Whether the page holds the entry as it looks now.
+     */
+    public function holds(ChatEntryData $entry): bool
+    {
+        return in_array(self::keyOf($entry), $this->heldKeys, true);
+    }
+
+    /**
+     * A short key of how the entry looks.
+     */
+    private static function keyOf(ChatEntryData $entry): string
+    {
+        return hash(self::KEY_HASH, $entry->toJson());
     }
 
     /**
@@ -94,7 +135,13 @@ final readonly class ChatChangeCursor
     {
         $agent = $this->isAgentAway ? self::AWAY : self::HERE;
 
-        return implode(self::SEPARATOR, [$this->inboxId, $this->checkedAt->getTimestamp(), $agent, $this->membersKey]);
+        return implode(self::SEPARATOR, [
+            $this->inboxId,
+            $this->checkedAt->getTimestamp(),
+            $agent,
+            $this->membersKey,
+            implode('', $this->heldKeys),
+        ]);
     }
 
     /**
