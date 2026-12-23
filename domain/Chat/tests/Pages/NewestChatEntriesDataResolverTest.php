@@ -80,7 +80,8 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
         $cursor = $this->cursorOf($chatId);
 
         $this->travel(1)->minutes();
-        $this->asActor($reader, fn () => $this->domain(InboxesApi::class)->findMessageById($read->id));
+        $inboxes = $this->domain(InboxesApi::class);
+        $this->asActor($reader, fn () => $inboxes->read([$chatId], [$read->id => $read->version]));
 
         $this->assertSame([$read->id], $this->changedIdsOf($chatId, $cursor));
     }

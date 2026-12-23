@@ -125,7 +125,7 @@ interface InboxesApi extends ResourceApi
     public function findMessageById(string $id): Option;
 
     /**
-     * The messages with what they say, in the format given; those given back count as read by the acting actor.
+     * The messages with what they say, in the format given.
      *
      * @param  MessageFilters  $filters
      * @param  ResultFormat  $format
@@ -139,10 +139,10 @@ interface InboxesApi extends ResourceApi
     /**
      * Records the acting actor as a reader of the messages it was shown before; one that changed since stays unread.
      *
-     * @param  string  $inboxId
+     * @param  string|list<string>  $inboxIds
      * @param  array<string, int>  $versions  the version of each message that was shown, by the message's id
      */
-    public function read(string $inboxId, array $versions): void;
+    public function read(string|array $inboxIds, array $versions): void;
 
     /**
      * Writes a message of the acting actor under the key its browser gave it: once, however often it is sent, and with

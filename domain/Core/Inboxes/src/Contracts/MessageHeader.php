@@ -28,6 +28,11 @@ interface MessageHeader extends ApiRecord
     public int $number { get; }
 
     /**
+     * The version of its text, one higher each time the text changes.
+     */
+    public int $version { get; }
+
+    /**
      * When it was written.
      */
     public Carbon $createdAt { get; }

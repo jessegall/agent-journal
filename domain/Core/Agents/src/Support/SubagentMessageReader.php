@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
-use App\Engine\Actors\CurrentActor;
 use App\Engine\Options\Option;
 use Domain\Core\Agents\Dto\SubagentMessageContent;
 use Domain\Core\Agents\Models\SubagentMessage;
@@ -19,7 +18,7 @@ use Illuminate\Support\Collection;
  */
 final readonly class SubagentMessageReader
 {
-    public function __construct(private InboxesApi $inboxes, private CurrentActor $current) {}
+    public function __construct(private InboxesApi $inboxes) {}
 
     /**
      * What the filters find, by its id, in their order; one whose message was deleted is left out.
@@ -82,6 +81,6 @@ final readonly class SubagentMessageReader
 
         $filters = MessageFilters::acrossInboxes()->only($messageIds);
 
-        return $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($filters));
+        return $this->inboxes->findMessages($filters);
     }
 }

@@ -7,7 +7,6 @@ namespace Domain\Terminals\Commands\CreateTerminalMessage;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use App\Engine\Options\Option;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Domain\Core\Agents\InboxSubject;
@@ -40,11 +39,10 @@ final readonly class CreateTerminalMessageHandler extends CommandHandler
             ),
         );
 
+        $versions = [$message->id => $message->version];
+
         foreach ($command->readerIds as $readerId) {
-            $this->current->actingAs(
-                $readerId,
-                fn (): Option => $this->inboxes->findMessageById($message->id),
-            );
+            $this->current->actingAs($readerId, fn () => $this->inboxes->read($message->inboxId, $versions));
         }
 
         return $message;

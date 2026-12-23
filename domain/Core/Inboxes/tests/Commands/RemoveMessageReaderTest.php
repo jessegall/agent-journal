@@ -7,7 +7,6 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use Domain\Core\Inboxes\Commands\RemoveMessageReader\RemoveMessageReaderCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageReaderRemoved;
-use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -29,7 +28,7 @@ final class RemoveMessageReaderTest extends EngineTestCase
             fn () => $inboxes->send($inbox->id, 'Seen'),
         );
 
-        $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($reader));
+        $inboxes->read([$inbox->id], [$message->id => $message->version]);
 
         $this->recordEvents();
 

@@ -131,6 +131,7 @@ readonly inboxId: string,
 readonly actorId: string,
 readonly number: number,
 readonly createdAt: string,
+readonly version: number,
 };
 export type MessageListFilter = 'all' | 'replies';
 export type MessageReactionData = {

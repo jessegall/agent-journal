@@ -6,7 +6,6 @@ namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -38,7 +37,6 @@ final readonly class MessageTextWriter
     public function __construct(
         private LinkedRecordWriter $records,
         private InboxesApi $inboxes,
-        private CurrentActor $current,
         private ActorNameReader $names,
         private OwnerInboxReader $ownerInboxes,
     ) {}
@@ -67,7 +65,7 @@ final readonly class MessageTextWriter
     public function textsOf(string $inboxId, array $messageIds, Actor $reader): MessageBatch
     {
         $filters = MessageFilters::inInbox($inboxId)->only($messageIds)->withQuoteAndFiles();
-        $messages = $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($filters));
+        $messages = $this->inboxes->findMessages($filters);
 
         $subject = $this->records->referencesOf($inboxId);
         $files = $this->filesOf($messages, $reader);
