@@ -77,7 +77,6 @@ function send(): void {
         initial-focus="[data-domain-switch-cancel]"
         @close="stopAsking"
     >
-        <template #mark><Icon name="warning" :size="16" /></template>
         <template #footer>
             <GhostButton data-domain-switch-cancel @click="stopAsking">{{ domainSwitch.cancelLabel }}</GhostButton>
             <DangerButton data-domain-switch-confirm @click="switchOff">{{ domainSwitch.confirmLabel }}</DangerButton>

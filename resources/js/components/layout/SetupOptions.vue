@@ -19,11 +19,17 @@ const emit = defineEmits<{
     choose: [option: SetupOptionData];
 }>();
 
-const CARD = stepHeadingSize() === "dialog" ? ArrowCard : ActionCard;
+const IS_IN_DIALOG = stepHeadingSize() === "dialog";
+const CARD = IS_IN_DIALOG ? ArrowCard : ActionCard;
 </script>
 
 <template>
-    <nav class="flex w-full flex-col gap-2.5" :aria-label="label" data-setup-options>
+    <nav
+        class="flex flex-col"
+        :class="IS_IN_DIALOG ? '-mx-2 self-stretch' : 'w-full gap-2.5'"
+        :aria-label="label"
+        data-setup-options
+    >
         <template v-for="option in options" :key="option.choice">
             <component
                 :is="CARD"

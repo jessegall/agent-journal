@@ -4,6 +4,7 @@ import type { FolderTreeEntry } from "@components/dialog/folderTree";
 import FolderTreeItem from "@components/dialog/FolderTreeItem.vue";
 import { computed, ref, watch } from "vue";
 import Dialog from "@components/dialog/Dialog.vue";
+import DialogTitle from "@components/dialog/DialogTitle.vue";
 import SearchField from "@components/form/SearchField.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
@@ -108,16 +109,24 @@ function search(words: string): void {
 
 <template>
     <Dialog :open="open" :title="title" size="lg" @close="emit('close')">
-        <div class="flex flex-col gap-3 px-4 py-3.5" data-path-picker>
+        <template #header>
+            <DialogTitle class="sr-only">{{ title }}</DialogTitle>
             <SearchField
                 v-model="query"
+                plain
+                class="[&_input]:text-title [&_input]:font-semibold"
                 :label="searchLabel"
-                :placeholder="searchLabel"
+                :placeholder="title"
                 :search-delay="250"
+                data-focus-on-dialog
                 @search="search"
             />
-            <p class="text-small text-text-3" data-path-picker-root>{{ isSearching ? matchesLabel : rootLabel }}</p>
-            <div class="h-72 overflow-y-auto rounded-card border border-border" role="tree" :aria-label="rootLabel">
+        </template>
+        <div class="mx-3 mt-2.5 border-y border-line" data-path-picker>
+            <p class="px-3 pt-2 text-small text-text-3" data-path-picker-root>
+                {{ isSearching ? matchesLabel : rootLabel }}
+            </p>
+            <div class="h-72 overflow-y-auto py-1.5" role="tree" :aria-label="rootLabel">
                 <template v-if="isRootLoading">
                     <LoadingText class="px-3 py-2" :text="loadingText" />
                 </template>
@@ -135,7 +144,7 @@ function search(words: string): void {
             </div>
         </div>
         <template #footer>
-            <span class="min-w-0 flex-1 truncate font-mono text-small text-text-2" data-path-picker-chosen>
+            <span class="min-w-0 flex-1 truncate text-body text-text-2" data-path-picker-chosen>
                 {{ picked ?? noChosenText }}
             </span>
             <GhostButton @click="emit('close')">{{ cancelLabel }}</GhostButton>

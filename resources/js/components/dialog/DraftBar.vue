@@ -30,7 +30,11 @@ const STOP = translate("core.frontend.dialog.creation.stop");
 </script>
 
 <template>
-    <form class="border-b border-line bg-hover pr-3 pl-4" data-creation-draft @submit.prevent="emit('draft')">
+    <form
+        class="mx-4 mt-3 rounded-field bg-hover pr-2 pl-3 focus-within:outline-2 focus-within:outline-focus"
+        data-creation-draft
+        @submit.prevent="emit('draft')"
+    >
         <div class="flex h-11 items-center gap-2">
             <template v-if="isDrafting"><Spinner /></template>
             <Input
@@ -54,7 +58,7 @@ const STOP = translate("core.frontend.dialog.creation.stop");
             </template>
         </div>
         <template v-if="refusal">
-            <p class="m-0 pb-2.5 text-small text-danger" role="alert" data-creation-draft-refusal>{{ refusal }}</p>
+            <p class="m-0 pb-2.5 text-small text-danger-text" role="alert" data-creation-draft-refusal>{{ refusal }}</p>
         </template>
     </form>
 </template>

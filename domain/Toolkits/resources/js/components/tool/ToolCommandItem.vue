@@ -35,7 +35,7 @@ const emit = defineEmits<{
         />
         <span class="text-text-3">{{ translate("toolkits.frontend.tool.runs") }}</span>
         <span
-            class="flex h-7.5 flex-1 items-center rounded-field border border-border-3 bg-raised px-2.5 font-mono text-field text-text-2"
+            class="flex flex-1 items-center self-stretch rounded-field border border-border-3 bg-raised px-2.5 font-mono text-field text-text-2"
         >
             {{ command.program }}
         </span>
