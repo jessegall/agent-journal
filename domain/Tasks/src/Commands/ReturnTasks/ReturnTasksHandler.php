@@ -12,6 +12,8 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Jobs\NotifyTaskChange;
+use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Generator;
 
@@ -24,7 +26,7 @@ final readonly class ReturnTasksHandler extends CommandHandler
      * Gives back each task the subagent still has; nothing when the agent above it is gone too.
      *
      * @param  ReturnTasksCommand  $command
-     * @return Generator<int, NotifyTaskChange>
+     * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice>
      */
     public function handle(ReturnTasksCommand $command): Generator
     {
@@ -36,7 +38,10 @@ final readonly class ReturnTasksHandler extends CommandHandler
         $tasks = Task::query()->heldBy($command->subagentId)->notEnded()->lowestNumberFirst()->lockForUpdate()->get();
 
         foreach ($tasks as $task) {
-            $task->handTo(new Some($parent));
+            $previousHolderId = $task->handTo(new Some($parent));
+
+            yield from WithdrawTaskNotice::forHolder($task->id, $previousHolderId);
+            yield new TellWorkerOfComments($task->id);
 
             yield new NotifyTaskChange($task->id, $parent->actorId(), $command->subagentId, TaskNews::WorkOver);
         }

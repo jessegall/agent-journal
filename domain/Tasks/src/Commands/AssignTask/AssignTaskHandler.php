@@ -11,6 +11,8 @@ use App\Engine\Options\Some;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Jobs\NotifyTaskChange;
+use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskAccess;
 use Domain\Tasks\Support\TaskReceivers;
@@ -28,7 +30,7 @@ final readonly class AssignTaskHandler extends CommandHandler
      * @param  Task  $task
      * @param  Actor  $actor
      * @param  AssignTaskData  $data
-     * @return Generator<int, NotifyTaskChange, mixed, Task>
+     * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice, mixed, Task>
      */
     public function handle(AssignTaskCommand $command, Task $task, Actor $actor, AssignTaskData $data): Generator
     {
@@ -44,7 +46,10 @@ final readonly class AssignTaskHandler extends CommandHandler
             $this->receivers->assertMayGet($holder, $actor);
         }
 
-        $task->handTo($receiver, new Some($actor));
+        $previousHolderId = $task->handTo($receiver, new Some($actor));
+
+        yield from WithdrawTaskNotice::forHolder($task->id, $previousHolderId);
+        yield new TellWorkerOfComments($task->id);
 
         foreach ($receiver as $holder) {
             yield new NotifyTaskChange($command->taskId, $holder->actorId(), $actor->actorId(), TaskNews::Given);

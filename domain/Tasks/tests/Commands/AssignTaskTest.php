@@ -7,12 +7,14 @@ namespace Domain\Tasks\Tests\Commands;
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
+use Domain\Core\Agents\Events\AgentNoticeWithdrawn;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAssignments;
 use Domain\Core\Inboxes\Commands\ArchiveInbox\ArchiveInboxCommand;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
+use Domain\Tasks\Commands\DeleteTask\DeleteTaskCommand;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
 use Domain\Tasks\Data\AssignTaskData;
 use Domain\Tasks\Data\CreateTaskData;
@@ -20,8 +22,10 @@ use Domain\Tasks\Data\UpdateTaskData;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Models\Task;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -79,6 +83,40 @@ final class AssignTaskTest extends EngineTestCase
 
         $this->assertStringNotContainsString("task {$task->number}", $this->heardBy($first));
         $this->assertStringContainsString("task {$task->number}", $this->heardBy($second));
+    }
+
+    #[DataProvider('noticeEndingChanges')]
+    public function test_a_change_that_ends_the_need_for_a_task_notice_withdraws_it(string $change): void
+    {
+        $user = $this->actor();
+        $agent = $this->agentActor();
+        $task = $this->taskOf($user);
+        $this->give($user, $task, $agent->id);
+
+        $withdrawn = [];
+        Event::listen(AgentNoticeWithdrawn::class, static function (AgentNoticeWithdrawn $notice) use (&$withdrawn): void {
+            $withdrawn[] = [$notice->actorId, $notice->source];
+        });
+
+        match ($change) {
+            'start' => $this->moveTo($agent, $task, TaskStatus::Started),
+            'complete' => $this->moveTo($agent, $task, TaskStatus::Completed),
+            'delete' => $this->dispatch(new DeleteTaskCommand($task->id)),
+        };
+
+        $this->assertSame([[$agent->actorId, "task:{$task->id}"]], $withdrawn);
+    }
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function noticeEndingChanges(): array
+    {
+        return [
+            'start' => ['start'],
+            'complete' => ['complete'],
+            'delete' => ['delete'],
+        ];
     }
 
     public function test_a_finished_task_stays_finished_and_a_blocked_one_blocked_with_a_holder(): void

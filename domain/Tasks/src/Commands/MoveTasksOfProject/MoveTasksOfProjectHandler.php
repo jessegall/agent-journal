@@ -11,6 +11,8 @@ use App\Engine\Options\Some;
 use Domain\Tasks\Enums\TaskNews;
 use Domain\Tasks\Exceptions\TaskRefused;
 use Domain\Tasks\Jobs\NotifyTaskChange;
+use Domain\Tasks\Jobs\TellWorkerOfComments;
+use Domain\Tasks\Jobs\WithdrawTaskNotice;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Support\TaskProjects;
 use Generator;
@@ -25,7 +27,7 @@ final readonly class MoveTasksOfProjectHandler extends CommandHandler
      *
      * @param  MoveTasksOfProjectCommand  $command
      * @param  Actor  $actor
-     * @return Generator<int, NotifyTaskChange>
+     * @return Generator<int, NotifyTaskChange|TellWorkerOfComments|WithdrawTaskNotice>
      */
     public function handle(MoveTasksOfProjectCommand $command, Actor $actor): Generator
     {
@@ -38,10 +40,14 @@ final readonly class MoveTasksOfProjectHandler extends CommandHandler
         foreach (Task::query()->ofProject($command->projectId)->lowestNumberFirst()->lockForUpdate()->get() as $task) {
             $wasInHand = $task->status->isWorkedOn();
 
-            $task->moveTo($destination);
+            if ($task->moveTo($destination)) {
+                yield from WithdrawTaskNotice::whenStarted($task);
+            }
 
             if ($task->holder_actor_id->isEmpty() && ! $task->hasEnded()) {
                 $task->handTo(new Some($actor));
+
+                yield new TellWorkerOfComments($task->id);
             }
 
             foreach ($task->holder_actor_id->filter(static fn (): bool => $wasInHand) as $holderId) {
