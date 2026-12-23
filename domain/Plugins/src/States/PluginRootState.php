@@ -25,8 +25,6 @@ final class PluginRootState extends ActorState
         private readonly AdvisoryCheckPlanner $planner,
     ) {}
 
-    // ----------[ Events ]----------
-
     /**
      * Starts or renews the state of each check the agent's changed files make due.
      *
