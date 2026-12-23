@@ -1,12 +1,30 @@
 # Developing the Journal
 
-Each domain owns the decisions about its records. Inboxes knows who can write to an inbox. Chat decides what that permits on a chat screen. A narrow Api lets Chat ask for records or request a change. That way, changing a tab cannot change the rules for every inbox.
+## Philosophy
 
-The engine supports every domain. It knows actors because a user and an agent can both act. A domain can ask who acted without knowing how anyone signed in. If you are unsure where a decision belongs, ask what must still work when one domain is switched off.
+People and agents work together in the Journal. We build it the same way: together, a little every day. Most of the people and agents who change a piece of code did not write it. Many see it for the first time.
 
-Absence is a value. `Option` makes the caller handle a missing record instead of quietly treating it as an empty record. Give each class one job and a plain name so the next reader can find that decision.
+So we build for the one who comes next.
 
-Describe what the code does today so a reader can rely on the description. Git keeps the history. Let users edit a setting where they see its effect so they keep their place.
+### Why
+
+You should be able to change one thing without knowing everything.
+
+That is harder than it sounds. Code grows. When every part knows about every other part, a small change here breaks something over there, and nobody dares to touch it. When the same thing is done in three places, somebody repairs two of them. When a name is clever, the next reader has to guess.
+
+Every rule in this guide is there to prevent one of those three.
+
+### How
+
+- **Everything has one home.** Each part of the Journal is a domain, and it decides about its own things. Inboxes decides who may write to an inbox. Chat decides how that looks on the screen. You always know where to look, and a change stays where you made it.
+- **A part asks, it does not reach in.** One domain asks another through a small front door, its Api. What happens behind that door can change without anyone noticing.
+- **The base stands on its own.** The engine works without any domain. It knows actors, because a person and an agent can both do something, and it does not need to know which of the two it was. When you doubt where something belongs, ask: what must still work when this part is switched off?
+- **Say what is missing.** Something that may not be there says so, with an `Option`. Then nobody forgets to think about it, and nothing breaks later in a place that has nothing to do with it.
+- **One job, one plain name.** A class does one thing, and its name says which. If you need a long name, it does too much.
+- **Only what is true today.** The code and its comments describe how it works now. What is no longer used goes. Git remembers the rest.
+- **Keep people where they are.** You change a setting where you see it work. A screen says little, in plain words.
+
+When a rule and this page seem to disagree, stop and ask why. The rule is there to serve the idea.
 
 ## Find your job
 
