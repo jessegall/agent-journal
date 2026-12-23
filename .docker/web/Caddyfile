@@ -46,7 +46,8 @@
 		}
 		lb_try_duration 30s
 		lb_try_interval 250ms
-		fail_duration 10s
+		# A request the closing app dropped passes it over only for a moment: at an update the new app has the same name.
+		fail_duration 1s
 		# What a form sends is kept until an app took it, so it can be sent again; a larger body is sent once.
 		request_buffers 1MiB
 	}
