@@ -44,6 +44,11 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     private const string PIPED_VARIABLE = 'JOURNAL_LINE_PIPED';
 
     /**
+     * The variable of a segment whose arguments go to its program as they are, with the token of a secret and all.
+     */
+    private const string LITERAL_VARIABLE = 'JOURNAL_LINE_LITERAL';
+
+    /**
      * The token of a secret, with its id.
      */
     private const string SECRET_TOKEN = '/\[\[secret:([0-9a-z]{26})]]/';
@@ -97,7 +102,7 @@ final readonly class LineWrapper implements Contracts\LineWrapper
      * {@inheritDoc}
      */
     #[Override]
-    public function wrap(ShellLine $line): WrappedLine
+    public function wrap(ShellLine $line, bool $fillsSecrets = true): WrappedLine
     {
         if ($line->outcome->isNot(LineOutcome::Complete)) {
             return new WrappedLine($line->source, []);
@@ -107,7 +112,9 @@ final readonly class LineWrapper implements Contracts\LineWrapper
         $wrappable = array_values($filtered);
         $segments = array_map($this->wrappedSegmentOf($line), $wrappable);
 
-        return new WrappedLine($this->rewrite($line->source, $wrappable, $segments), $segments);
+        $secrets = self::wordsFor($line->source, $fillsSecrets);
+
+        return new WrappedLine($this->rewrite($line->source, $wrappable, $segments, $secrets), $segments);
     }
 
     /**
@@ -143,17 +150,17 @@ final readonly class LineWrapper implements Contracts\LineWrapper
      * @param  string  $source
      * @param  list<CommandSegment>  $wrappable
      * @param  list<WrappedSegmentData>  $segments
+     * @param  list<string>  $secrets  the words that say what the wrapper does with secrets
      * @return string
      */
-    private function rewrite(string $source, array $wrappable, array $segments): string
+    private function rewrite(string $source, array $wrappable, array $segments, array $secrets): string
     {
         $rewritten = $source;
-        $secretIds = self::secretIdsIn($source);
 
         foreach (array_reverse(array_keys($wrappable)) as $index) {
             $segment = $wrappable[$index];
             $position = $segment->program->get()->span->start;
-            $prefix = $this->prefixOf($segment, $segments[$index], $secretIds);
+            $prefix = $this->prefixOf($segment, $segments[$index], $secrets);
             $rewritten = substr_replace($rewritten, $prefix, $position, 0);
         }
 
@@ -161,36 +168,54 @@ final readonly class LineWrapper implements Contracts\LineWrapper
     }
 
     /**
-     * The ids of the secrets whose tokens stand in the source, once each.
+     * The words that say what the wrapper does with the tokens in the source: fill them in, or leave them as they are.
+     *
+     * @param  string  $source
+     * @param  bool  $fillsSecrets
+     * @return list<string>
+     */
+    private static function wordsFor(string $source, bool $fillsSecrets): array
+    {
+        if (! $fillsSecrets) {
+            return [self::LITERAL_VARIABLE.'=yes'];
+        }
+
+        return self::secretWordsFor($source);
+    }
+
+    /**
+     * The words that name the secrets whose tokens stand in the source, once each; none without a token.
      *
      * @param  string  $source
      * @return list<string>
      */
-    private static function secretIdsIn(string $source): array
+    private static function secretWordsFor(string $source): array
     {
         preg_match_all(self::SECRET_TOKEN, $source, $tokens);
 
-        return array_values(array_unique($tokens[1]));
+        $ids = array_unique($tokens[1]);
+
+        if ($ids === []) {
+            return [];
+        }
+
+        return [self::SECRETS_VARIABLE."='".implode(' ', $ids)."'"];
     }
 
     /**
-     * What goes before a segment's program: the wrapper, a session of its own for a background segment, the secrets of
-     * the line, and its id.
+     * What goes before a segment's program: the wrapper, a session of its own for a background segment, what it does with
+     * secrets, and its id.
      *
      * @param  CommandSegment  $segment
      * @param  WrappedSegmentData  $wrapped
-     * @param  list<string>  $secretIds
+     * @param  list<string>  $secrets
      * @return string
      */
-    private function prefixOf(CommandSegment $segment, WrappedSegmentData $wrapped, array $secretIds): string
+    private function prefixOf(CommandSegment $segment, WrappedSegmentData $wrapped, array $secrets): string
     {
-        $words = [];
+        $words = $secrets;
 
-        if ($secretIds !== []) {
-            $words[] = self::SECRETS_VARIABLE."='".implode(' ', $secretIds)."'";
-        }
-
-        if ($secretIds !== [] && ($segment->join->is(Join::Pipe) || $segment->join->is(Join::PipeWithErrors))) {
+        if ($secrets !== [] && ($segment->join->is(Join::Pipe) || $segment->join->is(Join::PipeWithErrors))) {
             $words[] = self::PIPED_VARIABLE.'=yes';
         }
 

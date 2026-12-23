@@ -13,7 +13,7 @@ use SensitiveParameter;
 interface SegmentOwnerReader
 {
     /**
-     * The actor whose segment it is; none when the token was not made for it.
+     * The actor that runs the segment itself; none when the token was not made for it, or a native child runs it.
      *
      * @param  string  $segmentId
      * @param  string  $token

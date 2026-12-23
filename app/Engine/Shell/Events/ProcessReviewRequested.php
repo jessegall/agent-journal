@@ -18,6 +18,7 @@ final readonly class ProcessReviewRequested implements ProcessEvent
      * @param  string  $name  the words the process is shown by
      * @param  ProcessActivityData  $activity
      * @param  int  $stopsAfterMinutes  without a reply
+     * @param  bool  $isOfSubagent  whether a native child of the agent runs it
      */
     public function __construct(
         public string $processId,
@@ -26,5 +27,6 @@ final readonly class ProcessReviewRequested implements ProcessEvent
         public string $name,
         public ProcessActivityData $activity,
         public int $stopsAfterMinutes,
+        public bool $isOfSubagent,
     ) {}
 }

@@ -42,12 +42,12 @@ trait MovesCommandsToBackground
     }
 
     /**
-     * Records the notice of the driver to the agent that the moved command ended with the code.
+     * Records the notice of the driver to the agent that the moved command ended with the code and the status.
      */
-    protected function notifyMovedCommandEnded(string $runId, int $exitCode): void
+    protected function notifyMovedCommandEnded(string $runId, int $exitCode, string $status = 'completed'): void
     {
         $notice = '<task-notification><tool-use-id>'.self::MOVED_CALL.'</tool-use-id>'
-            ."<summary>Background command ended (exit code {$exitCode})</summary></task-notification>";
+            ."<status>{$status}</status><summary>Background command ended (exit code {$exitCode})</summary></task-notification>";
         $prompt = new HookCall('UserPromptSubmit', ['prompt' => $notice], ToolType::Other);
 
         $this->dispatch(new RecordHookCallCommand(
@@ -55,6 +55,40 @@ trait MovesCommandsToBackground
             $prompt->withHookId((string) Str::ulid()),
             HookResponse::neutral(),
         ));
+    }
+
+    /**
+     * Records the shell command a native child of the run requests, and gives the id of the request.
+     */
+    protected function requestShellOfSubagent(string $runId, string $command = 'node shot.cjs'): string
+    {
+        return $this->recordShellHook($runId, 'PreToolUse', $this->subagentPayload($command), $command);
+    }
+
+    /**
+     * Records the end of that command, or its move to the background, as the tool replied.
+     */
+    protected function finishShellOfSubagent(string $runId, string $reply, string $command = 'node shot.cjs'): void
+    {
+        $payload = [...$this->subagentPayload($command), 'tool_response' => $reply];
+
+        $this->recordShellHook($runId, 'PostToolUse', $payload, $command);
+    }
+
+    /**
+     * What the driver sends with a shell command of a native child.
+     *
+     * @param  string  $command
+     * @return array<string, mixed>
+     */
+    private function subagentPayload(string $command): array
+    {
+        return [
+            'tool_use_id' => 'subagent-'.hash('crc32b', $command),
+            'session_id' => 'one',
+            'agent_id' => 'a63b',
+            'tool_input' => ['command' => $command],
+        ];
     }
 
     /**

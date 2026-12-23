@@ -10,6 +10,7 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Casts\DriverCast;
 use App\Engine\Drivers\Contracts\Driver;
+use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -85,6 +86,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> pendingInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queuedInBackground()
+ * @method static \App\Engine\Domains\ModelQuery<static> inLineWithRuns()
  * @method static \App\Engine\Domains\ModelQuery<static> runIdOf(string $processId)
  * @method static \App\Engine\Domains\ModelQuery<static> runningInBackground()
  * @method static \App\Engine\Domains\ModelQuery<static> runningInFolders(list<string> $folders)
@@ -182,6 +184,26 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
+     * Creates the background process of a shell command a native child runs since its request.
+     */
+    public static function createOfSubagent(Actor $actor, DriverRun $run, DriverRunHookCall $request): self
+    {
+        $process = new self();
+
+        $process->tool_call_id = $request->id;
+        $process->command = $request->shellCommand()->get();
+        $process->name = self::nameOf($process->command);
+        $process->native_subagent_key = $request->native_subagent_key;
+        $process->started_at = $request->created_at;
+
+        $process->saveIn($actor, $run);
+
+        $process->raise(new BackgroundProcessCreated($process->id, $process->actor_id, $process->isOfSubagent()));
+
+        return $process;
+    }
+
+    /**
      * Creates a process that runs beside the agent's turns; its own id stands in for the tool call a shell command has.
      *
      * @param  Actor  $actor
@@ -262,7 +284,7 @@ final class Process extends RootModel implements Prunable
             return;
         }
 
-        $this->name = mb_strimwidth($this->command, 0, self::NAME_CHARACTERS_LIMIT, '…');
+        $this->name = self::nameOf($this->command);
 
         $this->save();
 
@@ -319,6 +341,7 @@ final class Process extends RootModel implements Prunable
             $this->shownName(),
             $activity,
             $stopsAfterMinutes,
+            $this->isOfSubagent(),
         ));
     }
 
@@ -507,6 +530,30 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
+     * The whole minutes since the process was put in line.
+     */
+    public function minutesQueued(): int
+    {
+        return (int) $this->created_at?->diffInMinutes(now());
+    }
+
+    /**
+     * What makes the agent that waits for the process one agent: its actor, with the native child that started it.
+     */
+    public function waitingAgentKey(): string
+    {
+        return "{$this->actor_id}:{$this->native_subagent_key->getOrElse('')}";
+    }
+
+    /**
+     * The words the process is shown by: its name, or its command while it has none.
+     */
+    public function shownName(): string
+    {
+        return $this->name->getOrElse($this->command);
+    }
+
+    /**
      * The driver whose launcher runs the process, as the run it was started in says.
      *
      * @return class-string<Driver>
@@ -572,6 +619,14 @@ final class Process extends RootModel implements Prunable
     // ----------[ Internals ]----------
 
     /**
+     * The name of a process that got none: the start of its command.
+     */
+    private static function nameOf(string $command): string
+    {
+        return mb_strimwidth($command, 0, self::NAME_CHARACTERS_LIMIT, '…');
+    }
+
+    /**
      * Whether the time is known and not after the limit.
      *
      * @param  Carbon  $limit
@@ -616,14 +671,6 @@ final class Process extends RootModel implements Prunable
             ->requestedSince(Carbon::parse($time))
             ->mentioning($this->id)
             ->exists();
-    }
-
-    /**
-     * The words the process is shown by: its name, or its command while it has none.
-     */
-    private function shownName(): string
-    {
-        return $this->name->getOrElse($this->command);
     }
 
     /**
@@ -798,6 +845,31 @@ final class Process extends RootModel implements Prunable
     }
 
     /**
+     * Limits the processes to the run's command still running in the background that its driver gave the id as it moved
+     * it there.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     * @param  string  $backgroundId
+     */
+    #[Scope]
+    protected function movedToBackgroundAs(Builder $query, string $runId, string $backgroundId): void
+    {
+        $calls = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId));
+
+        $moves = $calls->clone()
+            ->toolFinishesNewestFirst()
+            ->forToolTypes([ToolType::Shell])
+            ->mentioning($backgroundId)
+            ->reorder()
+            ->select('driver_call_id');
+
+        $requests = $calls->whereIn('driver_call_id', $moves)->select('id');
+
+        $query->runningInBackground()->where('run_id', $runId)->whereIn('tool_call_id', $requests);
+    }
+
+    /**
      * Limits the processes to the run's shell calls that still run in the foreground.
      *
      * @param  Builder<self>  $query
@@ -848,6 +920,17 @@ final class Process extends RootModel implements Prunable
     protected function queuedInBackground(Builder $query): void
     {
         $query->where('status', ProcessStatus::Queued);
+    }
+
+    /**
+     * Gives the processes that wait for a running slot in the order of the line, each with its run.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inLineWithRuns(Builder $query): void
+    {
+        $query->queuedInBackground()->with('run')->oldest('queue_order');
     }
 
     /**
