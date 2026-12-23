@@ -33,7 +33,7 @@ function ownMessage(state: ChatEntryData["delivery"]["state"], label: string): C
 function draw(entry: ChatEntryData) {
     return shallowMount(ChatTurn, {
         props: {
-            turn: { entry, marks: [entry], showsName: false, showsReplyTo: true, isNewest: false },
+            turn: { entry, marks: [entry], showsName: false, isNewest: false },
             conversation: conversation as never,
             agentMessageStates: [],
             subagentStates: [],

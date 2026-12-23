@@ -7,15 +7,13 @@ import WrittenText from "../display/WrittenText.vue";
 
 /**
  * Whom a message of somebody else answers: a filled label for the viewer, so an answer to them stands out, and plain
- * words for anyone else. The start of the answered message stands behind it, unless that is the message right above.
- * Pressing it goes to that message.
+ * words for anyone else. The start of the answered message stands behind it. Pressing it goes to that message.
  */
 
 // ----------[ Setup ]----------
 
 const props = defineProps<{
     message: ChatReplyData;
-    showsQuote: boolean;
 }>();
 
 // ----------[ Computed ]----------
@@ -45,6 +43,6 @@ const quote = computed(() => props.message.text || translate("chat.frontend.conv
             <Icon name="reply" :size="12" :class="{ 'text-text-3': !message.isByViewer }" />
             {{ label }}
         </span>
-        <WrittenText v-if="showsQuote" class="truncate leading-5" :text="quote" />
+        <WrittenText class="truncate leading-5" :text="quote" />
     </a>
 </template>

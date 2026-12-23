@@ -11,7 +11,8 @@ export function cardValueName(key: string, value?: string): string {
 
 /**
  * Reads what a floating card shows when it opens and lets go of it when it closes, so nothing keeps it up to date while
- * nobody sees it. One that stays open while its page changes is read again for the new page.
+ * nobody sees it. One that stays open while its page changes is read again, as a visit brings a page without it, also when
+ * the visit only opens a record beside the same page.
  */
 export function useCardContent(
     key: string,
@@ -23,7 +24,9 @@ export function useCardContent(
     let hasLeft = false;
 
     watch(isOpen, (open) => (open ? read() : letGo()));
-    watch(address, () => isOpen() && read());
+    watch([address, () => pathOf(page.url), isMissing], ([place], [placeBefore]) => {
+        if (isOpen() && (place !== placeBefore || isMissing())) read();
+    });
     onBeforeUnmount(() => {
         hasLeft = true;
         letGo();
@@ -42,6 +45,10 @@ export function useCardContent(
         });
     }
 
+    function isMissing(): boolean {
+        return page.props.cardContents?.[key] === undefined;
+    }
+
     function fail(): false {
         hasFailed.value = true;
 
@@ -50,10 +57,14 @@ export function useCardContent(
 
     /** Leaves alone a page that holds nothing of the card, such as the one the viewer went to. */
     function letGo(): void {
-        if (page.props.cardContents?.[key] === undefined) return;
+        if (isMissing()) return;
 
         router.replaceProp(cardValueName(key), () => undefined);
     }
 
     return { hasFailed, read };
+}
+
+function pathOf(address: string): string {
+    return address.split("?")[0];
 }

@@ -166,7 +166,7 @@ describe("ChatMessage", () => {
         expect(newest.get("[data-chat-message-actions]").classes()).toContain("opacity-100");
     });
 
-    it("marks an answer to the viewer, also when the answered message stands right above and is not repeated", () => {
+    it("marks an answer to the viewer, with the start of the message it answers", () => {
         const replyTo = {
             id: "01JCCCCCCCCCCCCCCCCCCCCCCC",
             authorName: "Grace",
@@ -174,14 +174,11 @@ describe("ChatMessage", () => {
             isByViewer: true,
         };
         const answer = { ...agentMessage, replyTo };
-        const apart = draw({ message: answer, showsName: false });
-        const below = draw({ message: answer, showsName: false, showsReplyTo: false });
+        const shown = draw({ message: answer, showsName: false });
         const picture = draw({ message: { ...answer, replyTo: { ...replyTo, text: "" } }, showsName: false });
 
-        expect(apart.get("[data-to-viewer]").text()).toBe("To you");
-        expect(apart.get("[data-chat-reply-to]").text()).toContain("Run the tests");
-        expect(below.get("[data-to-viewer]").text()).toBe("To you");
-        expect(below.get("[data-chat-reply-to]").text()).not.toContain("Run the tests");
+        expect(shown.get("[data-to-viewer]").text()).toBe("To you");
+        expect(shown.get("[data-chat-reply-to]").text()).toContain("Run the tests");
         expect(picture.get("[data-chat-reply-to]").text()).toContain("Picture");
     });
 

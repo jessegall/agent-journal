@@ -153,10 +153,6 @@ function entry(id: string, type: ChatEntryData["type"], given: Partial<ChatEntry
     return { ...base, ...given } as ChatEntryData;
 }
 
-function replyingTo(id: string): Partial<ChatEntryData> {
-    return { replyTo: { id } } as Partial<ChatEntryData>;
-}
-
 const COMPOSER = defineComponent({
     name: "ChatComposer",
     props: ChatComposer.props,
@@ -339,35 +335,6 @@ it("sends a quote with its reply and both files in the order attached", async ()
     expect(post).toHaveBeenCalledOnce();
     expect(reload).not.toHaveBeenCalled();
     expect(visit).not.toHaveBeenCalled();
-});
-
-it("shows the reply line of the viewer's own message always", () => {
-    const own = { isByViewer: true } as Partial<ChatEntryData>;
-    const entries = [entry("m1", "message"), entry("m2", "message", { ...replyingTo("m1"), ...own })];
-    const page = shallowMount(ChatConversation, {
-        props: { ...chat, entries: list(entries) },
-        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
-    });
-
-    expect(page.findAllComponents(ChatTurn).at(1)?.props("turn").showsReplyTo).toBe(true);
-});
-
-it("shows the reply line of another's message only when it replies to another than the message before it", () => {
-    const entries = [
-        entry("m1", "message"),
-        entry("m2", "message", replyingTo("m1")),
-        entry("x1", "mark"),
-        entry("m3", "message", replyingTo("m2")),
-        entry("m4", "message", replyingTo("m1")),
-    ];
-    const page = shallowMount(ChatConversation, {
-        props: { ...chat, entries: list(entries) },
-        global: { renderStubDefaultSlot: true, stubs: { InfiniteScroll: false } },
-    });
-
-    const shown = page.findAllComponents(ChatTurn).map((turn) => turn.props("turn").showsReplyTo);
-
-    expect(shown).toEqual([true, false, true, false, true]);
 });
 
 it("gives someone who reads along no message box and no reactions", async () => {

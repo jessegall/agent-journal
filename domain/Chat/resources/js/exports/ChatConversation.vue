@@ -54,7 +54,6 @@ type Turn = {
     entry: ChatEntryData;
     marks: ChatEntryData[];
     continuesRun: boolean;
-    showsReplyTo: boolean;
     isNewest: boolean;
     showsName: boolean;
     timeLine: string | null;
@@ -62,24 +61,23 @@ type Turn = {
 
 // ----------[ Setup ]----------
 
-const props =
-    defineProps<
-        Pick<
-            ChatShowPage,
-            | "conversation"
-            | "entries"
-            | "newestEntries"
-            | "agentBar"
-            | "agentStop"
-            | "agentMenu"
-            | "agentActivity"
-            | "agentText"
-            | "agentStarts"
-            | "dock"
-            | "agentMessageStates"
-            | "subagentStates"
-        > & { automationChoices?: ChatAutomationChoicesData | null; automationHref?: string }
-    >();
+const props = defineProps<
+    Pick<
+        ChatShowPage,
+        | "conversation"
+        | "entries"
+        | "newestEntries"
+        | "agentBar"
+        | "agentStop"
+        | "agentMenu"
+        | "agentActivity"
+        | "agentText"
+        | "agentStarts"
+        | "dock"
+        | "agentMessageStates"
+        | "subagentStates"
+    > & { automationChoices?: ChatAutomationChoicesData | null; automationHref?: string }
+>();
 
 defineOptions({
     inheritAttrs: false,
@@ -214,7 +212,6 @@ const turns = computed(() => {
     const folded: Turn[] = [];
     const now = new Date();
     let previous: ChatEntryData | undefined;
-    let previousMessage: ChatEntryData | undefined;
     let previousSpeaker: ChatEntryData | undefined;
     const others = new Set(shownEntries.value.filter(isOthersMessage).map((entry) => entry.actorId));
     const hasSeveralOthers = others.size > 1;
@@ -231,7 +228,6 @@ const turns = computed(() => {
                 entry,
                 marks: [entry],
                 continuesRun: timeLine === null && isSameAuthorMessage(previous, entry),
-                showsReplyTo: !isOthersMessage(entry) || !isReplyTo(previousMessage, entry),
                 isNewest: entry.id === newestMessageId.value,
                 showsName: isNewSpeaker(previousSpeaker, entry, hasSeveralOthers),
                 timeLine,
@@ -239,7 +235,6 @@ const turns = computed(() => {
         }
 
         previous = entry;
-        if (entry.type === "message") previousMessage = entry;
         if (isOthersMessage(entry)) previousSpeaker = entry;
     }
 
@@ -461,10 +456,6 @@ function isSameAuthorMessage(previous: ChatEntryData | undefined, entry: ChatEnt
     );
 }
 
-function isReplyTo(previousMessage: ChatEntryData | undefined, entry: ChatEntryData): boolean {
-    return entry.replyTo !== null && previousMessage?.id === entry.replyTo.id;
-}
-
 function landsAnew({ id, subagentMessage }: ChatEntryData): boolean {
     // A subagent that starts has a moment of its own.
     return arrivedIds.value.has(id) && !writtenIds.value.has(id) && subagentMessage?.type !== "job";
@@ -520,8 +511,7 @@ defineExpose({
     >
         <template v-if="isFileAbove">
             <div
-                class="pointer-events-none absolute inset-2 z-(--z-strip) flex items-center
-                    justify-center rounded-field border-2 border-dashed border-border-2 bg-bg/85"
+                class="pointer-events-none absolute inset-2 z-(--z-strip) flex items-center justify-center rounded-field border-2 border-dashed border-border-2 bg-bg/85"
                 data-file-drop
             >
                 <IconText icon="file" :text="translate('chat.frontend.exports.conversation.drop_files')" />
@@ -654,8 +644,7 @@ defineExpose({
         </div>
         <template v-if="startShown">
             <div
-                class="absolute inset-0 flex items-center justify-center px-[clamp(12px,4%,24px)]
-                    transition-opacity duration-[600ms]"
+                class="absolute inset-0 flex items-center justify-center px-[clamp(12px,4%,24px)] transition-opacity duration-[600ms]"
                 :class="isStartFading ? 'pointer-events-none opacity-0' : 'opacity-100'"
                 data-chat-start-show
             >

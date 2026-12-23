@@ -34,11 +34,9 @@ const props = withDefaults(
         message: ChatEntryData;
         showsName: boolean;
         controls: MenuItemData[];
-        showsReplyTo?: boolean;
         isNewest?: boolean;
     }>(),
     {
-        showsReplyTo: true,
         isNewest: false,
     },
 );
@@ -106,7 +104,7 @@ function run(item: MenuItemData): void {
         </template>
         <ChatBubble :is-own="message.isByViewer" :is-person="message.author.isPerson" class="flex flex-col gap-0.5">
             <template v-if="message.replyTo && !message.isByViewer">
-                <AnswerLine :message="message.replyTo" :shows-quote="showsReplyTo" />
+                <AnswerLine :message="message.replyTo" />
             </template>
             <ChatMessageBody
                 :text="message.text"
