@@ -11,16 +11,20 @@ use App\Engine\Docker\Dto\ContainerStart;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Docker\Exceptions\ImageBuildFailed;
+use Carbon\CarbonImmutable;
+use Closure;
 use Domain\Plugins\Contracts\PluginChecker;
 use Domain\Plugins\Dto\CheckoutSnapshot;
 use Domain\Plugins\Dto\CheckReport;
 use Domain\Plugins\Dto\PluginManifest;
 use Domain\Plugins\Models\PluginRelease;
 use Override;
+use Psr\Log\LoggerInterface;
 
 /**
  * Checks the PHP files of a snapshot with the Code Commandments the journal builds from one exact commit, in a container
- * of its own without network, keys or anything to write to but its scratch folder.
+ * of its own without network, keys or anything to write to but its scratch folder. Each container checks a batch of the
+ * files, one after the other, as each file is judged by itself.
  */
 final readonly class CodeCommandmentsChecker implements PluginChecker
 {
@@ -35,9 +39,35 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
     private const string DOCKERFILE = 'domain/Plugins/resources/checker/Dockerfile';
 
     /**
-     * The seconds limit.
+     * How many files one container checks, which keeps it within its memory and its time.
+     */
+    private const int FILES_PER_BATCH = 500;
+
+    /**
+     * The seconds one container may take for its batch of files.
      */
     private const int SECONDS_LIMIT = 300;
+
+    /**
+     * The seconds in which every batch has to begin. With the copy before it and the last batch after it the check ends
+     * before the worker of long jobs is stopped.
+     */
+    private const int STARTS_SECONDS_LIMIT = 1200;
+
+    /**
+     * The reason of a batch that did not end or begin in time.
+     */
+    private const string OUT_OF_TIME = 'checker-timeout';
+
+    /**
+     * The megabytes of its report Docker keeps for one container; a longer one loses its start and cannot be read.
+     */
+    private const int LOG_MEGABYTES = 16;
+
+    /**
+     * How many of the last lines of the checker's errors the system log keeps.
+     */
+    private const int ERROR_LINES_KEPT = 20;
 
     /**
      * The most bytes the list of files may take once packed, below what one environment variable holds.
@@ -49,14 +79,18 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
      */
     private const array REPORT_EXIT_CODES = [0, 3];
 
-    public function __construct(private ShortLivedContainerRunner $containers) {}
+    public function __construct(private ShortLivedContainerRunner $containers, private LoggerInterface $log) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function reportOn(PluginRelease $release, string $checkKey, CheckoutSnapshot $snapshot): CheckReport
-    {
+    public function reportOn(
+        PluginRelease $release,
+        string $checkKey,
+        CheckoutSnapshot $snapshot,
+        Closure $advance,
+    ): CheckReport {
         $manifest = PluginManifest::of($release->manifest);
         $files = $snapshot->filesToCheck($manifest->pathsOf($checkKey));
 
@@ -64,17 +98,78 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
             return CheckReport::incomplete('no-php-files');
         }
 
-        $changes = base64_encode((string) gzencode((string) json_encode($files)));
-
-        if (strlen($changes) > self::CHANGES_BYTES_LIMIT) {
-            return CheckReport::incomplete('too-many-files');
-        }
-
         try {
-            return self::reportIn($this->checked($snapshot->folder, $changes));
+            return $this->joinedReport($snapshot->folder, $files, $advance);
         } catch (ImageBuildFailed) {
             return CheckReport::incomplete('checker-unavailable');
         }
+    }
+
+    /**
+     * The one report of all files, checked a batch at a time. The batches that did not begin in time are left out, and
+     * nothing more is checked once the closure says the check does not go on.
+     *
+     * @param  string  $folder
+     * @param  non-empty-list<array{path: string, lines?: list<array{int, int}>}>  $files
+     * @param  Closure(int, int): bool  $advance
+     * @return CheckReport
+     */
+    private function joinedReport(string $folder, array $files, Closure $advance): CheckReport
+    {
+        $latestStart = CarbonImmutable::now()->addSeconds(self::STARTS_SECONDS_LIMIT);
+        $total = count($files);
+        $checked = 0;
+        $reports = [];
+
+        foreach (array_chunk($files, self::FILES_PER_BATCH) as $batch) {
+            if (! $advance($checked, $total)) {
+                return CheckReport::withoutFiles($files, 'check-ended');
+            }
+
+            $reports[] = $this->batchReport($folder, $batch, $latestStart);
+
+            $checked += count($batch);
+        }
+
+        return CheckReport::joined($reports);
+    }
+
+    /**
+     * The report on one batch of files. A batch that begins after the latest start is left out, and so is one without
+     * a report from the checker, whose last errors go to the system log.
+     *
+     * @param  string  $folder
+     * @param  list<array{path: string, lines?: list<array{int, int}>}>  $files
+     * @param  CarbonImmutable  $latestStart
+     * @return CheckReport
+     */
+    private function batchReport(string $folder, array $files, CarbonImmutable $latestStart): CheckReport
+    {
+        if ($latestStart->isPast()) {
+            return CheckReport::withoutFiles($files, self::OUT_OF_TIME);
+        }
+
+        $changes = base64_encode((string) gzencode((string) json_encode($files)));
+
+        if (strlen($changes) > self::CHANGES_BYTES_LIMIT) {
+            return CheckReport::withoutFiles($files, 'too-many-files');
+        }
+
+        $result = $this->checked($folder, $changes);
+        $report = self::reportIn($result);
+
+        foreach ($report->reason() as $reason) {
+            $this->log->warning('The checker gave no report on a batch of files.', [
+                'reason' => $reason,
+                'files' => count($files),
+                'exitCode' => $result->exitCode->getOrElse(null),
+                'errors' => $result->errors->map(self::lastLinesOf(...))->getOrElse(null),
+            ]);
+
+            return CheckReport::withoutFiles($files, $reason);
+        }
+
+        return $report;
     }
 
     /**
@@ -88,24 +183,33 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
 
         $snapshots = MountSource::of(CheckoutSnapshotter::VOLUME)->readOnlyAt('/snapshots');
         $limit = ContainerLimit::of(cores: 2, memory: 1);
-        $start = ContainerStart::shortLived(self::IMAGE, $environment, [$snapshots])->isolatedWithin($limit);
+        $start = ContainerStart::shortLived(self::IMAGE, $environment, [$snapshots])
+            ->isolatedWithin($limit)
+            ->withLogOf(self::LOG_MEGABYTES);
 
         return $this->containers->resultOfBuild(self::DOCKERFILE, $start, self::SECONDS_LIMIT);
     }
 
     /**
-     * The report the checker printed; an incomplete one with the reason when it ran out of time or printed none.
+     * The report the checker printed; an incomplete one with the reason when it printed none.
      */
     private static function reportIn(ContainerResult $result): CheckReport
     {
-        if ($result->exitCode->isEmpty()) {
-            return CheckReport::incomplete('checker-timeout');
-        }
+        return match (true) {
+            array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...)) => CheckReport::fromPrinted($result->output),
+            $result->isOutOfMemory => CheckReport::incomplete('checker-out-of-memory'),
+            $result->exitCode->isEmpty() => CheckReport::incomplete(self::OUT_OF_TIME),
+            default => CheckReport::incomplete('checker-failed'),
+        };
+    }
 
-        if (array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...))) {
-            return CheckReport::fromPrinted($result->output);
-        }
+    /**
+     * The last lines of what the checker printed as its errors.
+     */
+    private static function lastLinesOf(string $errors): string
+    {
+        $lines = explode("\n", trim($errors));
 
-        return CheckReport::incomplete('checker-failed');
+        return implode("\n", array_slice($lines, -self::ERROR_LINES_KEPT));
     }
 }
