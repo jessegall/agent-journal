@@ -122,18 +122,18 @@ final readonly class SubagentActivityReader
             static fn (): ChatTerminalLineData => self::commandOf($newest),
         );
 
-        return SubagentActivityData::from([
-            'key' => array_last($calls)->request->id,
-            'icon' => self::iconOf($newest),
-            'words' => $names === [] ? $this->wordsOfOne($newest) : self::wordsOfFiles($newest, $names),
-            'isRawCommand' => $command->isDefined() && $newest->purpose->isEmpty(),
-            'names' => count($names) > 1 ? $names : [],
-            'command' => $command,
-            'opensToCall' => $command->isEmpty() && $names === [] && $newest->hasInput(),
-            'failure' => self::failureOf($newest),
-            'startedAt' => CarbonImmutable::parse($request->createdAt),
-            'finishedAt' => $newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()),
-        ]);
+        return SubagentActivityData::builder()
+            ->key(array_last($calls)->request->id)
+            ->icon(self::iconOf($newest))
+            ->words($names === [] ? $this->wordsOfOne($newest) : self::wordsOfFiles($newest, $names))
+            ->isRawCommand($command->isDefined() && $newest->purpose->isEmpty())
+            ->names(count($names) > 1 ? $names : [])
+            ->command($command)
+            ->opensToCall($command->isEmpty() && $names === [] && $newest->hasInput())
+            ->failure(self::failureOf($newest))
+            ->startedAt(CarbonImmutable::parse($request->createdAt))
+            ->finishedAt($newest->finishedAt->map(static fn (CarbonInterface $at): string => $at->toIso8601String()))
+            ->build();
     }
 
     /**

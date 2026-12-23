@@ -4,18 +4,23 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use Carbon\CarbonImmutable;
+use Domain\Chat\Data\Builders\SubagentActivityDataBuilder;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One step of a subagent, in words: a command with what it printed, or one or more files it read or changed in a row.
  */
 #[TypeScript]
+#[Buildable]
 final class SubagentActivityData extends JournalData
 {
+    use SubagentActivityDataBuilder;
+
     /**
      * @param  string  $key
      * @param  Icon  $icon

@@ -1,0 +1,22 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data\Builders;
+
+use App\Engine\Attributes\Generated;
+
+/**
+ * Gives SubagentActivityData its builder; written by data-builder, do not edit by hand.
+ */
+#[Generated('data-builder')]
+trait SubagentActivityDataBuilder
+{
+    /**
+     * A builder of a SubagentActivityData, one value at a time.
+     */
+    public static function builder(): SubagentActivityDataBuilding
+    {
+        return new SubagentActivityDataBuilding();
+    }
+}
