@@ -20,6 +20,11 @@ interface InboxContract extends ApiRecord
     public string $label { get; }
 
     /**
+     * How often it was given another name.
+     */
+    public int $labelRevision { get; }
+
+    /**
      * Whether it is in the archive, out of the list of active ones.
      */
     public bool $isArchived { get; }

@@ -92,6 +92,26 @@ final class NameChatByFirstMessageTest extends AgentContainerTestCase
         $this->assertSame([], $this->docker->startedContainers);
     }
 
+    public function test_a_chat_the_user_named_back_and_a_later_message_get_no_other_name(): void
+    {
+        $this->agentRepliesWithAName();
+
+        Queue::fake([NameChat::class]);
+
+        $this->inboxes()->send($this->chatId, self::MESSAGE);
+        $this->inboxes()->send($this->chatId, 'And one more thing');
+
+        $job = Queue::pushed(NameChat::class)->sole();
+
+        $this->inboxes()->rename($this->chatId, 'Mine');
+        $this->inboxes()->rename($this->chatId, __('chat.unnamed'));
+
+        $this->app->call([$job, 'handle']);
+
+        $this->assertSame(__('chat.unnamed'), $this->nameOf($this->chatId));
+        $this->assertSame([], $this->docker->startedContainers);
+    }
+
     /**
      * Connects an account whose driver replies with a name.
      */

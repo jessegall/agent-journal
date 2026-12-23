@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Accounts\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Min;
@@ -25,27 +26,36 @@ final class UsageLimitData extends JournalData
     ) {}
 
     /**
-     * The limit as a driver reports it, its percent cut off at 100 and its end in seconds since 1970.
+     * The limit as a driver reports it, its percent cut off at 100 and its end in seconds since 1970. It is 100 only
+     * when all of it is used, never by rounding.
      */
     public static function ofReport(int $windowMinutes, float $usedPercent, int $resetsAt): self
     {
         return self::from([
             'windowMinutes' => $windowMinutes,
-            'usedPercent' => (int) min(100, max(0, round($usedPercent))),
+            'usedPercent' => $usedPercent >= 100 ? 100 : (int) min(99, max(0, round($usedPercent))),
             'resetsAt' => CarbonImmutable::createFromTimestamp($resetsAt),
             'reportedAt' => CarbonImmutable::now(),
         ]);
     }
 
     /**
-     * The newest report of each window, the shortest window first.
+     * The newest report of each window, the shortest window first; an older report that comes in late changes nothing.
      *
-     * @param  self  ...$limits  oldest report first
+     * @param  self  ...$limits  the one that came in first first
      * @return list<self>
      */
     public static function newestOf(self ...$limits): array
     {
-        $newest = array_column($limits, null, 'windowMinutes');
+        $newest = [];
+
+        foreach ($limits as $limit) {
+            $known = Option::fromArraysValue($newest, $limit->windowMinutes);
+
+            if ($known->filter($limit->isReportedBefore(...))->isEmpty()) {
+                $newest[$limit->windowMinutes] = $limit;
+            }
+        }
 
         ksort($newest);
 
@@ -58,5 +68,32 @@ final class UsageLimitData extends JournalData
     public function isOver(): bool
     {
         return $this->resetsAt->isPast();
+    }
+
+    /**
+     * Whether nothing of it is left.
+     */
+    public function isUsedUp(): bool
+    {
+        return $this->usedPercent >= 100;
+    }
+
+    /**
+     * Whether it says what the earlier report did not: that nothing is left, or that the window started again.
+     */
+    public function isNewsTo(self $earlier): bool
+    {
+        $wasOver = $earlier->resetsAt->lessThanOrEqualTo($this->reportedAt);
+        $isRestarted = $this->resetsAt->isAfter($earlier->resetsAt);
+
+        return ($wasOver && $isRestarted) || $this->isUsedUp() !== $earlier->isUsedUp();
+    }
+
+    /**
+     * Whether it was reported before the other one.
+     */
+    private function isReportedBefore(self $other): bool
+    {
+        return $this->reportedAt->isBefore($other->reportedAt);
     }
 }

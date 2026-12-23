@@ -117,9 +117,12 @@ final readonly class SessionRunner implements Contracts\SessionRunner
         $start = $this->imagedStartOf($agent, $settings)->withInstructions($this->installer->folderInUseOf($agent));
         $collector = new TurnCollector();
 
-        $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector);
-
-        $this->recordUsage($settings, $collector);
+        try {
+            $this->runTurn($agent, $start, $settings, $prompt, $delivery, $collector);
+        } finally {
+            // A turn that failed used its tokens all the same.
+            $this->recordUsage($settings, $collector);
+        }
 
         $this->recordUsageLimits($settings, $collector);
 

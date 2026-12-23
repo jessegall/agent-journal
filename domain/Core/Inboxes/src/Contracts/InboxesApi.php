@@ -9,6 +9,7 @@ use App\Engine\Domains\ById;
 use App\Engine\Domains\Contracts\ResourceApi;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\Paginated;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Sessions\Dto\RunOrigin;
 use Carbon\CarbonInterface;
@@ -48,6 +49,11 @@ interface InboxesApi extends ResourceApi
     public function memberActorIds(string $inboxId): array;
 
     /**
+     * The id of the newest inbox only these two actors are in, made when they have none.
+     */
+    public function sharedBy(Actor $actor, Actor $other): string;
+
+    /**
      * Creates an inbox with these members.
      *
      * @param  string  $label
@@ -67,9 +73,13 @@ interface InboxesApi extends ResourceApi
     public function createFor(Actor $owner, string $label, Actor|array ...$members): InboxContract;
 
     /**
-     * Gives the inbox another label.
+     * Gives the inbox another label, unless it got one since the revision expected.
+     *
+     * @param  string  $inboxId
+     * @param  string  $label
+     * @param  Option<int>  $expectedRevision  none for a label a user gives
      */
-    public function rename(string $inboxId, string $label): void;
+    public function rename(string $inboxId, string $label, Option $expectedRevision = new None()): void;
 
     /**
      * Puts the inbox in the archive, out of the list of active ones.

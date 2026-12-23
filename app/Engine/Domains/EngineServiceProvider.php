@@ -29,7 +29,10 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\Exceptions\RecordTypeTaken;
 use App\Engine\Drivers;
 use App\Engine\Drivers\Accounts\Listeners\GiveAccountsOfDeletedUser;
+use App\Engine\Drivers\Accounts\UsageReceiptLog;
 use App\Engine\Drivers\Contracts\HookLog;
+use App\Engine\Drivers\DisposableAgents\DisposableAttemptLog;
+use App\Engine\Drivers\DisposableAgents\DisposableUsageRecorder;
 use App\Engine\Drivers\Events\AgentContainerStopped;
 use App\Engine\Files;
 use App\Engine\Http;
@@ -332,6 +335,12 @@ final class EngineServiceProvider extends ServiceProvider
         $schedule->call(LeftMessageSender::class)->everyMinute()->name('send-left-messages')->withoutOverlapping();
         $schedule->call(RecordPruner::class)->everyFiveMinutes()->name('prune-records')->withoutOverlapping();
         $schedule->call([HookReceiptLog::class, 'deleteOld'])->hourly()->name('delete-old-hook-receipts');
+        $schedule->call([UsageReceiptLog::class, 'deleteOld'])->daily()->name('delete-old-usage-receipts');
+        $schedule->call([DisposableAttemptLog::class, 'deleteOld'])->daily()->name('delete-old-disposable-attempts');
+        $schedule->call(DisposableUsageRecorder::class)
+            ->everyFiveMinutes()
+            ->name('count-disposable-usage')
+            ->withoutOverlapping();
         $schedule->call(IdleImageCleaner::class)->hourly()->name('remove-idle-images')->withoutOverlapping();
         $schedule->call($this->dispatchScheduledJob(...), ['job' => CompareEachPublication::class])->everyFiveMinutes()->name('compare-publications');
 

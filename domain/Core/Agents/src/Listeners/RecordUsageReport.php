@@ -16,7 +16,7 @@ use Domain\Core\Agents\Models\Agent;
 final readonly class RecordUsageReport
 {
     /**
-     * How long a report stands before the next one is recorded, in minutes.
+     * How long a report stands before the next one is recorded, in minutes; one with news is recorded at once.
      */
     private const int REPORT_MINUTES = 5;
 
@@ -29,7 +29,9 @@ final readonly class RecordUsageReport
     {
         foreach ($event->usageReport as $report) {
             foreach (Agent::query()->forActorIds([$event->actorId])->option() as $agent) {
-                if (! $agent->account->hasUsageReportSince(now()->subMinutes(self::REPORT_MINUTES))) {
+                $isRecent = $agent->account->hasUsageReportSince(now()->subMinutes(self::REPORT_MINUTES));
+
+                if (! $isRecent || $agent->account->learnsFrom($report)) {
                     $this->commands->dispatch(new RecordUsageLimitsCommand($agent->account_id, $report));
                 }
             }

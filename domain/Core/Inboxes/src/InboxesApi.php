@@ -95,6 +95,15 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
+    public function sharedBy(Actor $actor, Actor $other): string
+    {
+        return $this->shared->inboxIdBetween($actor, $other);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function create(string $label, Actor|array ...$members): InboxContract
     {
         $actors = ArgumentReader::itemsOf($members);
@@ -120,9 +129,9 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function rename(string $inboxId, string $label): void
+    public function rename(string $inboxId, string $label, Option $expectedRevision = new None()): void
     {
-        $this->commands->dispatch(new RenameInboxCommand($inboxId, RenameInboxData::new($label)));
+        $this->commands->dispatch(new RenameInboxCommand($inboxId, RenameInboxData::new($label), $expectedRevision));
     }
 
     /**

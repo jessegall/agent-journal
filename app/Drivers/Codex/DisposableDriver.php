@@ -9,6 +9,8 @@ use App\Engine\Docker\Dto\Mount;
 use App\Engine\Drivers\Contracts;
 use App\Engine\Drivers\Contracts\DriverEffort;
 use App\Engine\Drivers\Contracts\DriverModel;
+use App\Engine\Drivers\DisposableAgents\PromptOutcome;
+use App\Engine\Drivers\Enums\PromptFailure;
 use App\Engine\Options\Option;
 use Override;
 
@@ -48,6 +50,15 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
         'project_doc_max_bytes=0',
         'approval_policy="never"',
     ];
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public static function provider(): string
+    {
+        return CodexAccountProvider::class;
+    }
 
     /**
      * {@inheritDoc}
@@ -93,14 +104,27 @@ final readonly class DisposableDriver implements Contracts\DisposableDriver
      * {@inheritDoc}
      */
     #[Override]
-    public function replyIn(string $printed): Option
+    public function outcomeOf(string $printed): PromptOutcome
     {
         $events = array_map(static fn (JsonLine $line): ExecEvent => new ExecEvent($line), JsonLine::linesOf($printed));
         $messages = array_filter($events, static fn (ExecEvent $event): bool => $event->isAgentMessage());
+        $end = Option::fromValue(array_last($events));
+        $completed = $end->filter(static fn (ExecEvent $event): bool => $event->isTurnCompleted());
+        $usedTokens = $end->flatMap(static fn (ExecEvent $event): Option => $event->measuredTokens());
 
-        return Option::fromValue(array_last($messages))
+        if (JsonLine::isCutOff($printed)) {
+            return PromptOutcome::failed(PromptFailure::CutOff, $usedTokens);
+        }
+
+        if ($completed->isEmpty()) {
+            return PromptOutcome::failed(PromptFailure::Failed, $usedTokens);
+        }
+
+        $values = Option::fromValue(array_last($messages))
             ->flatMap(static fn (ExecEvent $event): Option => $event->agentText())
             ->flatMap(self::valuesIn(...));
+
+        return PromptOutcome::answered($values, $usedTokens);
     }
 
     /**

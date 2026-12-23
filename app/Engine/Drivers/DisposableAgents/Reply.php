@@ -6,6 +6,7 @@ namespace App\Engine\Drivers\DisposableAgents;
 
 use App\Engine\Data\JournalDto;
 use App\Engine\Drivers\Exceptions\ReplyPropertyUnsupported;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Reflection\ReflectedProperty;
 use App\Engine\Reflection\Reflector;
@@ -37,16 +38,44 @@ abstract class Reply extends JournalDto
     }
 
     /**
-     * The reply with the values; none when they break its validation.
+     * The reply with the values; none when they break its validation, or are not exactly its properties, each of its
+     * own type: nothing is made of a value that is almost right.
      *
      * @param  array<array-key, mixed>  $values
      * @return Option<static>
      */
     final public static function ofValues(array $values): Option
     {
+        if (! self::isOfSchema($values)) {
+            return new None();
+        }
+
         $validator = Container::getInstance()->make(Factory::class)->make($values, static::getValidationRules($values));
 
         return Option::when($validator->passes(), static fn (): static => static::from($values));
+    }
+
+    /**
+     * Whether the values are exactly the properties, each of its own type and no text without words.
+     *
+     * @param  array<array-key, mixed>  $values
+     * @return bool
+     */
+    private static function isOfSchema(array $values): bool
+    {
+        $types = [];
+
+        foreach (Reflector::of(static::class)->declaredProperties() as $property) {
+            $types[$property->name()] = $property->namedType()->getOrElse('mixed');
+        }
+
+        $isEachOfItsType = array_all(
+            $values,
+            static fn (mixed $value, int|string $name): bool => get_debug_type($value) === ($types[$name] ?? null)
+                && (! is_string($value) || trim($value) !== ''),
+        );
+
+        return $isEachOfItsType && count($values) === count($types);
     }
 
     /**

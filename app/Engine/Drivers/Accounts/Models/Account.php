@@ -205,13 +205,18 @@ final class Account extends RootModel
     }
 
     /**
-     * Adds the tokens a turn used to this week's; a new week starts again from them.
+     * Adds the tokens a turn used to this week's; a new week starts again from them, and those measured in an earlier
+     * week are left out of this one.
      */
-    public function recordUsage(RecordAccountUsageData $data): void
+    public function recordUsage(RecordAccountUsageData $data, CarbonInterface $measuredAt): void
     {
+        if (! self::isCurrentWeek(self::weekOf($measuredAt))) {
+            return;
+        }
+
         $this->fillFromData($data, $this->addedToCurrentWeek(...));
 
-        $this->usage_week = self::currentWeek();
+        $this->usage_week = self::weekOf(now());
 
         $this->save();
 
@@ -293,6 +298,31 @@ final class Account extends RootModel
     {
         return $this->usage_limits->toCollection()->contains(
             static fn (UsageLimitData $limit): bool => $limit->reportedAt->isAfter($moment),
+        );
+    }
+
+    /**
+     * Whether a driver reported that a limit of the subscription is used up, and its window did not start again since.
+     */
+    public function isUsedUp(): bool
+    {
+        return $this->usage_limits->toCollection()->contains(
+            static fn (UsageLimitData $limit): bool => $limit->isUsedUp() && ! $limit->isOver(),
+        );
+    }
+
+    /**
+     * Whether the report says a limit is used up or its window started again, which the account does not know yet.
+     */
+    public function learnsFrom(RecordUsageLimitsData $report): bool
+    {
+        $known = $this->usage_limits->toCollection()->keyBy('windowMinutes');
+
+        return array_any(
+            $report->usageLimits,
+            static fn (UsageLimitData $limit): bool => Option::fromValue($known->get($limit->windowMinutes))
+                ->filterNot($limit->isNewsTo(...))
+                ->isEmpty(),
         );
     }
 
@@ -412,15 +442,15 @@ final class Account extends RootModel
      */
     private static function isCurrentWeek(string $week): bool
     {
-        return $week === self::currentWeek();
+        return $week === self::weekOf(now());
     }
 
     /**
-     * The date of the first day of the current week.
+     * The date of the first day of the week the moment is in.
      */
-    private static function currentWeek(): string
+    private static function weekOf(CarbonInterface $moment): string
     {
-        return CarbonImmutable::now()->startOfWeek()->toDateString();
+        return CarbonImmutable::instance($moment)->setTimezone(now()->getTimezone())->startOfWeek()->toDateString();
     }
 
     /**

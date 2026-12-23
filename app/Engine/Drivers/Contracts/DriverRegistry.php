@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Engine\Drivers\Contracts;
 
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Drivers\Accounts\Providers\AccountProvider;
 use App\Engine\Drivers\Data\DriverMarkData;
+use App\Engine\Options\Option;
 use App\Engine\Shell\Contracts\ProcessLauncher;
 
 /**
@@ -30,6 +32,14 @@ interface DriverRegistry
      * @return LaunchableDriver
      */
     public function launchableFor(string $class, Account $account): LaunchableDriver;
+
+    /**
+     * What answers one prompt on the provider's accounts; none for a provider that cannot do that.
+     *
+     * @param  AccountProvider  $provider
+     * @return Option<DisposableDriver>
+     */
+    public function disposableFor(AccountProvider $provider): Option;
 
     /**
      * Whether a driver of the class is listed.

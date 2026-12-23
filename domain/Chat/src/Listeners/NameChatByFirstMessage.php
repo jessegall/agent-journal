@@ -21,14 +21,16 @@ final readonly class NameChatByFirstMessage
     ) {}
 
     /**
-     * Queues the naming while the chat has no name yet.
+     * Queues the naming for the first message of a chat without a name; a later message never asks for another one.
      */
     public function handle(MessageCreated $created): void
     {
-        $isUnnamed = $this->inboxes->findById($created->inboxId)->filter(self::isUnnamed(...))->isDefined();
+        if ($created->number !== 1) {
+            return;
+        }
 
-        if ($isUnnamed) {
-            $this->jobs->dispatch(new NameChat($created->inboxId, $created->messageId));
+        foreach ($this->inboxes->findById($created->inboxId)->filter(self::isUnnamed(...)) as $inbox) {
+            $this->jobs->dispatch(new NameChat($inbox->id, $created->messageId, $inbox->labelRevision));
         }
     }
 

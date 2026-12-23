@@ -269,11 +269,29 @@ final readonly class DockerClient
      */
     public function containerLogs(string $containerId): string
     {
-        $query = [
+        return $this->printedBy($containerId, [
             'stdout' => 1,
             'stderr' => 1,
-        ];
+        ]);
+    }
 
+    /**
+     * What the container printed so far as its output, without its errors.
+     */
+    public function containerOutput(string $containerId): string
+    {
+        return $this->printedBy($containerId, ['stdout' => 1]);
+    }
+
+    /**
+     * What the container printed so far in the streams asked for.
+     *
+     * @param  string  $containerId
+     * @param  array<string, int>  $query
+     * @return string
+     */
+    private function printedBy(string $containerId, array $query): string
+    {
         $body = $this->containers()->get("{$containerId}/logs", $query)->throw()->body();
 
         return DockerLogText::of($body);

@@ -53,6 +53,16 @@ final readonly class JsonLine
     }
 
     /**
+     * Whether the printed text stops in the middle: its last line holds no JSON.
+     */
+    public static function isCutOff(string $printed): bool
+    {
+        $lines = array_filter(explode("\n", $printed), static fn (string $line): bool => trim($line) !== '');
+
+        return ! json_validate((string) array_last($lines));
+    }
+
+    /**
      * Makes a line from an already decoded value.
      *
      * @param  array<array-key, mixed>  $value
@@ -113,6 +123,43 @@ final readonly class JsonLine
         }
 
         return 0;
+    }
+
+    /**
+     * The count at this path; none when it was not measured, which is not the same as zero.
+     *
+     * @param  string  ...$path
+     * @return Option<int>
+     */
+    public function countAt(string ...$path): Option
+    {
+        $value = $this->at($path);
+
+        return Option::when(is_int($value) && $value >= 0, $value);
+    }
+
+    /**
+     * The sum of the counts of the names in the object at this path; none when one of them was not measured.
+     *
+     * @param  list<string>  $names
+     * @param  string  ...$path
+     * @return Option<int>
+     */
+    public function sumAt(array $names, string ...$path): Option
+    {
+        $sum = 0;
+
+        foreach ($names as $name) {
+            $count = $this->countAt(...$path, ...[$name]);
+
+            if ($count->isEmpty()) {
+                return new None();
+            }
+
+            $sum += $count->get();
+        }
+
+        return new Some($sum);
     }
 
     /**

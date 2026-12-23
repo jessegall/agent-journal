@@ -6,6 +6,7 @@ namespace Tests\Engine;
 
 use App\Engine\Docker\DockerClient;
 use App\Engine\Docker\Support\DockerLogText;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
@@ -31,5 +32,17 @@ final class DockerLogTextTest extends EngineTestCase
         Http::fake(['docker/containers/01jc/logs*' => Http::response($body)]);
 
         $this->assertSame(self::SAMPLE_TEXT, $this->app->make(DockerClient::class)->containerLogs('01jc'));
+    }
+
+    public function test_the_answer_of_a_container_asks_for_its_output_without_its_errors(): void
+    {
+        Http::fake(['docker/containers/01jc/logs*' => Http::response("pear\n")]);
+
+        $this->assertSame("pear\n", $this->app->make(DockerClient::class)->containerOutput('01jc'));
+
+        Http::assertSent(
+            static fn (Request $request): bool => $request->data() === ['stdout' => '1']
+                || str_ends_with($request->url(), 'logs?stdout=1'),
+        );
     }
 }

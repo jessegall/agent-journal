@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Contracts\DisposableAgent;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Chat\Dto\ChatNameReply;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
@@ -26,6 +27,11 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
      * How many characters of the message the agent reads.
      */
     private const int MESSAGE_LENGTH_LIMIT = 2000;
+
+    /**
+     * How many characters of the names of its files the agent reads.
+     */
+    private const int FILES_LENGTH_LIMIT = 500;
 
     /**
      * The agent takes some ten seconds, so it runs with the workers for long work and holds no ordinary job.
@@ -50,6 +56,7 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
     public function __construct(
         public readonly string $inboxId,
         public readonly string $messageId,
+        public readonly int $labelRevision,
     ) {}
 
     /**
@@ -61,28 +68,36 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * Gives the chat the name, or the message's first words when no name comes; a name it was given meanwhile stays.
+     * Gives the chat the name, or the message's first words when no name comes; a name it was given meanwhile stays,
+     * and is not paid for when it came first.
      */
     public function handle(InboxesApi $inboxes, CurrentActor $current, DisposableAgent $disposableAgent): void
     {
+        if (! $this->isUnnamed($inboxes)) {
+            return;
+        }
+
+        $revision = new Some($this->labelRevision);
+        $requestKey = new Some("chat-name:{$this->inboxId}");
+
         foreach ($this->messageOf($inboxes, $current) as $message) {
             $prompt = self::promptOf($message);
             $firstWords = ChatNameReply::ofFirstWords($message);
-            $reply = $disposableAgent->ask($prompt, ChatNameReply::class)->getOrElse($firstWords);
+            $reply = $disposableAgent->ask($prompt, ChatNameReply::class, $requestKey)->getOrElse($firstWords);
 
             if ($this->isUnnamed($inboxes)) {
-                $inboxes->rename($this->inboxId, $reply->name);
+                $inboxes->rename($this->inboxId, $reply->name, $revision);
             }
         }
     }
 
     /**
-     * Whether the chat is still there without a name.
+     * Whether the chat is still there with the name it had when this was asked.
      */
     private function isUnnamed(InboxesApi $inboxes): bool
     {
         foreach ($inboxes->findById($this->inboxId) as $inbox) {
-            return $inbox->label === __('chat.unnamed');
+            return $inbox->labelRevision === $this->labelRevision;
         }
 
         return false;
@@ -110,7 +125,10 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
     {
         return __('chat.prompts.name', [
             'message' => Str::limit($message->body, self::MESSAGE_LENGTH_LIMIT),
-            'files' => $message->attachedUploads()->pluck('name')->implode(', '),
+            'files' => Str::limit(
+                $message->attachedUploads()->pluck('name')->implode(', '),
+                self::FILES_LENGTH_LIMIT,
+            ),
         ]);
     }
 }
