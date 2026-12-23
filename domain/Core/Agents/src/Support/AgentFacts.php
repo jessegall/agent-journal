@@ -37,7 +37,10 @@ final class AgentFacts
      */
     public static function placeOf(AgentContract $agent): string
     {
-        return $agent->worksInAgentContainer ? __('agents.facts.container') : __('agents.facts.local');
+        if ($agent->worksInAgentContainer) {
+            return __('agents.facts.container');
+        }
+        return __('agents.facts.local');
     }
 
     /**

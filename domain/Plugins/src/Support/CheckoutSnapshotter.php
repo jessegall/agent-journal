@@ -71,9 +71,9 @@ final readonly class CheckoutSnapshotter
             $source->readOnlyAt('/folder'),
             MountSource::of(self::VOLUME)->mountAt('/snapshots', false),
         ], self::SECONDS_LIMIT);
-
-        return $result->hasExitedWith(0)
-            ? CheckoutSnapshot::fromPrinted($folder, $result->output)
-            : CheckoutSnapshot::unavailable($folder);
+        if ($result->hasExitedWith(0)) {
+            return CheckoutSnapshot::fromPrinted($folder, $result->output);
+        }
+        return CheckoutSnapshot::unavailable($folder);
     }
 }

@@ -40,8 +40,10 @@ final readonly class AssignmentAnswer implements AnsweredMessageSource
         $received = $this->inboxes->messageHeaders(
             MessageFilters::inInbox($work->inbox_id)->only($work->instructionId()),
         );
-
-        return $received->isEmpty() ? $work->message_id : $work->instructionId();
+        if ($received->isEmpty()) {
+            return $work->message_id;
+        }
+        return $work->instructionId();
     }
 
     /**

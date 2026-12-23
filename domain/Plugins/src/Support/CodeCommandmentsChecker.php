@@ -100,9 +100,9 @@ final readonly class CodeCommandmentsChecker implements PluginChecker
         if ($result->exitCode->isEmpty()) {
             return CheckReport::incomplete('checker-timeout');
         }
-
-        return array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...))
-            ? CheckReport::fromPrinted($result->output)
-            : CheckReport::incomplete('checker-failed');
+        if (array_any(self::REPORT_EXIT_CODES, $result->hasExitedWith(...))) {
+            return CheckReport::fromPrinted($result->output);
+        }
+        return CheckReport::incomplete('checker-failed');
     }
 }

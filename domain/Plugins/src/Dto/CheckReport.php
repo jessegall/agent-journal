@@ -162,6 +162,9 @@ final readonly class CheckReport
      */
     private static function textOf(array $row, string $key): string
     {
-        return is_string($row[$key] ?? null) ? $row[$key] : '';
+        if (is_string($row[$key] ?? null)) {
+            return $row[$key];
+        }
+        return '';
     }
 }

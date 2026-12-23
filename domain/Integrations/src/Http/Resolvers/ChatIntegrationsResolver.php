@@ -113,7 +113,9 @@ final readonly class ChatIntegrationsResolver implements PageResolver
         ]);
         $reloaded = [IntegrationsCard::valueName('integrations')];
         $action = PageActionData::post(__('integrations.frontend.chat_panel.allow_all'), $href, $reloaded);
-
-        return $isOwner ? $action : $action->withDisabledReason(__('integrations.frontend.chat_panel.owner_only'));
+        if ($isOwner) {
+            return $action;
+        }
+        return $action->withDisabledReason(__('integrations.frontend.chat_panel.owner_only'));
     }
 }

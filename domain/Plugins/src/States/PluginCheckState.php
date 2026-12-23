@@ -363,6 +363,9 @@ final class PluginCheckState extends ActorState
      */
     private function scope(): CheckoutScope
     {
-        return $this->isShared ? CheckoutScope::Shared : CheckoutScope::Own;
+        if ($this->isShared) {
+            return CheckoutScope::Shared;
+        }
+        return CheckoutScope::Own;
     }
 }

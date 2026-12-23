@@ -105,7 +105,9 @@ final readonly class CheckPanels
     {
         $key = "plugins.{$group}.{$code}";
         $isKnown = preg_match(self::CODE_PATTERN, $code) === 1 && $this->translator->has($key);
-
-        return $isKnown ? (string) $this->translator->get($key) : $code;
+        if ($isKnown) {
+            return (string) $this->translator->get($key);
+        }
+        return $code;
     }
 }
