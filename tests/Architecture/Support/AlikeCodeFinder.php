@@ -55,12 +55,13 @@ final readonly class AlikeCodeFinder
     public static function groupsOf(array $shapes): array
     {
         $runs = array_map(self::runsOf(...), $shapes);
+        $runCounts = array_map(array_sum(...), $runs);
         $holders = self::holdersOf($runs);
         $groups = [];
 
         foreach ($shapes as $index => $shape) {
             foreach (self::sharedRunsOf($index, $runs, $holders) as $alike => $count) {
-                $share = $count / max(array_sum($runs[$index]), array_sum($runs[$alike]));
+                $share = $count / max($runCounts[$index], $runCounts[$alike]);
 
                 if ($share >= max($shape['least'], $shapes[$alike]['least'])) {
                     $groups = self::joined($groups, $index, $alike);
