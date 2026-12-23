@@ -244,6 +244,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
      * Has the agent start on the image; refused while the image has no good build.
      *
      * @param  Actor  $agent
+     *
      * @throws ToolkitRefused
      */
     public function chooseFor(Actor $agent): void
