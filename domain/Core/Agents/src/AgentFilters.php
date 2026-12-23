@@ -110,6 +110,14 @@ final readonly class AgentFilters extends ResourceFilters
     }
 
     /**
+     * The agents without those the journal uses for itself, as every list, picker and total has them.
+     */
+    public function listed(): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->listed());
+    }
+
+    /**
      * The agents still shown in the lists.
      */
     public function undismissed(): self

@@ -40,19 +40,36 @@ final class AddProfileAgentTest extends EngineTestCase
         );
     }
 
-    public function test_another_profile_replaces_the_first(): void
+    public function test_an_agent_keeps_the_profile_it_has(): void
     {
         $this->actor();
 
         $agent = $this->agentActor();
 
-        $this->dispatch(new AddProfileAgentCommand($this->profile()->id, $agent->actorId()));
-
+        $worker = $this->profile();
         $reviewer = $this->profile(['name' => 'Reviewer']);
 
-        $this->dispatch(new AddProfileAgentCommand($reviewer->id, $agent->actorId()));
+        $this->dispatch(new AddProfileAgentCommand($worker->id, $agent->actorId()));
 
-        $this->assertSame($reviewer->id, Profile::query()->forAgent($agent->actorId())->sole()->id);
+        $this->assertThrows(
+            fn () => $this->dispatch(new AddProfileAgentCommand($reviewer->id, $agent->actorId())),
+            ProfileRefused::class,
+            __('profiles.refused.chosen_once', ['name' => $worker->name]),
+        );
+
+        $this->assertSame($worker->id, Profile::query()->forAgent($agent->actorId())->sole()->id);
+    }
+
+    public function test_the_profile_an_agent_has_is_added_once(): void
+    {
+        $this->actor();
+
+        $agent = $this->agentActor();
+        $profile = $this->profile();
+
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
+        $this->dispatch(new AddProfileAgentCommand($profile->id, $agent->actorId()));
+
         $this->assertDatabaseCount('agent_profiles', 1);
     }
 

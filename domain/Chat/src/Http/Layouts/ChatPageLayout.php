@@ -23,6 +23,7 @@ use App\Http\Screens\Data\ChildCardData;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
 use Domain\Chat\Contracts\AutomationDraftChoices;
+use Domain\Chat\Contracts\ChatNoticeSource;
 use Domain\Chat\Contracts\ChatStepEvent;
 use Domain\Chat\Data\ChatAutomationChoicesData;
 use Domain\Chat\Data\ChatLayoutData;
@@ -246,7 +247,7 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
     {
         $inbox = $this->chatRequest->record();
         $listHref = route('chats.index');
-        $offlineNotice = $this->offlineNoticeOf($inbox);
+        $offlineNotice = $this->offlineNoticeOf($inbox)->orElse($this->terminalNoticeOf($inbox));
 
         return ChatLayoutData::builder()
             ->title($inbox->label)
@@ -386,6 +387,26 @@ abstract class ChatPageLayout extends PageObject implements RootPageLayout, Scre
             ->filter(self::isLocalAgent(...))
             ->filterNot(fn (AgentContract $agent): bool => $this->runs->hasActiveRunIn($agent->actorId, $subject))
             ->map(static fn (): string => __('chat.layout_of.offline_notice'));
+    }
+
+    /**
+     * What another domain has the chat say about the terminal of its agent, such as that it runs older files; none
+     * otherwise.
+     *
+     * @param  InboxContract  $inbox
+     * @return Option<string>
+     */
+    private function terminalNoticeOf(InboxContract $inbox): Option
+    {
+        $sources = $this->journal->extensions()->implementing(ChatNoticeSource::class);
+
+        foreach ($this->chatAgents->agentOf($inbox)->filter(self::isLocalAgent(...)) as $agent) {
+            foreach ($sources->make() as $source) {
+                return $source->noticeOf($inbox->id, $agent->actorId);
+            }
+        }
+
+        return new None();
     }
 
     /**

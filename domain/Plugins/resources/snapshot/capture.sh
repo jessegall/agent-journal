@@ -7,6 +7,9 @@ set -eu
 NEWLINE='
 '
 
+CONFIG=.commandments/config.json
+CONFIG_BYTES_MOST=65536
+
 main() {
     local folder=${FOLDER:?} target=${TARGET:?} before after
     mkdir -p "$target"
@@ -21,6 +24,7 @@ main() {
     printf 'head\t%s\n' "$(head_of_checkout)"
     git_plainly status --porcelain=v1 --untracked-files=all | sed 's/^\(..\) /change	\1	/' | leave_out_private_changes
     print_changed_lines
+    print_config
     copy_allowed "$target"
     after=$(state_of_checkout)
     if [ "$before" != "$after" ] || ! is_copy_current; then
@@ -97,6 +101,19 @@ print_changed_lines() {
     git_plainly diff --name-only --no-ext-diff --no-textconv --diff-filter=d HEAD | while IFS= read -r path; do
         is_private "$path" || print_lines "$path"
     done
+}
+
+# The project's own settings for the checker, packed on one line. Git ignores the file in most projects, and a worktree
+# has none, so it uses the one of the folder its repository stands in.
+print_config() {
+    local file common
+    file=$CONFIG
+    if [ ! -f "$file" ]; then
+        common=$(git_plainly rev-parse --path-format=absolute --git-common-dir 2> /dev/null) || return 0
+        file=${common%/.git}/$CONFIG
+    fi
+    [ -f "$file" ] && [ ! -L "$file" ] && [ "$(wc -c < "$file")" -le "$CONFIG_BYTES_MOST" ] || return 0
+    printf 'config\t%s\n' "$(base64 < "$file" | tr -d '\n')"
 }
 
 print_lines() {

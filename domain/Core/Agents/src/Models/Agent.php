@@ -11,6 +11,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -27,6 +28,7 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Projects\Dto\WorkingFolder;
 use App\Engine\Publishing\Events\PublicationEvent;
+use App\Engine\Publishing\InternalAgentReader;
 use App\Engine\Publishing\Models\AgentPublication;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Reflection\Reflector;
@@ -71,6 +73,7 @@ use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Support\AgentNameChooser;
 use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
+use Illuminate\Container\Container;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -128,6 +131,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> givenWorkIn(string $inboxId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> inSubject(string $subject)
+ * @method static \App\Engine\Domains\ModelQuery<static> listed()
  * @method static \App\Engine\Domains\ModelQuery<static> main()
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> native()
@@ -623,6 +627,17 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
     // ----------[ Getters ]----------
 
     /**
+     * The agents the journal does not use for itself.
+     *
+     * @return ModelQuery<static>
+     */
+    #[Override]
+    public static function offeredQuery(): ModelQuery
+    {
+        return self::query()->listed();
+    }
+
+    /**
      * Who an agent made by the actor works for: the actor's own owner when the actor is an agent, else the actor.
      */
     public static function ownerIdFor(Actor $actor): string
@@ -985,6 +1000,19 @@ final class Agent extends RootModel implements ActionableRecord, Actor, Addresse
                 ->orWhereIn('actor_id', $waitingActorIds)
                 ->orWhereHas('assignment', static fn (Builder $work): Builder => $work->withoutReport());
         });
+    }
+
+    /**
+     * Leaves out the agents the journal uses for itself, which stand in no list, picker or total.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function listed(Builder $query): void
+    {
+        $internalIds = Container::getInstance()->make(InternalAgentReader::class)->actorIds();
+
+        $query->whereNotIn('actor_id', $internalIds);
     }
 
     /**

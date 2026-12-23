@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Tests\Engine;
 
 use App\Drivers\Claude\StreamJsonDriver;
+use App\Drivers\Claude\TerminalDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Instructions\InstructionComposer;
+use App\Engine\Projects\WorkingFolderReader;
 use App\Mcp\ToolIndex;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
@@ -41,6 +43,19 @@ final class InstructionComposerTest extends EngineTestCase
         $this->assertStringStartsWith(self::heading('access'), $text);
         $this->assertLessThan(strpos($text, self::heading('processes')), strpos($text, self::heading('journal')));
         $this->assertStringNotContainsString('{{', $text);
+    }
+
+    public function test_only_an_agent_in_a_container_reads_which_folder_of_it_stays(): void
+    {
+        $this->actor();
+
+        $composer = $this->app->make(InstructionComposer::class);
+
+        $inContainer = $composer->textFor($this->agentOn(StreamJsonDriver::class));
+        $onMachine = $composer->textFor($this->agentOn(TerminalDriver::class));
+
+        $this->assertStringContainsString(WorkingFolderReader::SCRATCH_FOLDER, $inContainer);
+        $this->assertStringNotContainsString(WorkingFolderReader::SCRATCH_FOLDER, $onMachine);
     }
 
     public function test_every_tool_the_instructions_name_is_a_tool_of_the_journal(): void

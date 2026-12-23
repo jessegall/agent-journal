@@ -24,7 +24,6 @@ use Domain\Core\Agents\Enums\TurnDeliveryStatus;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\ReplyToNotice;
-use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
@@ -335,7 +334,7 @@ final class TerminalAgentRunnerTest extends EngineTestCase
         $this->assertSame($notices, array_values($held->data['heldNotices']));
     }
 
-    public function test_a_version_published_to_a_terminal_agent_has_it_read_its_overview_again_once(): void
+    public function test_a_version_published_to_a_terminal_agent_gives_it_only_what_changed_once(): void
     {
         Bus::fake([InstallAgentPublication::class]);
 
@@ -376,12 +375,15 @@ final class TerminalAgentRunnerTest extends EngineTestCase
 
         $this->app->call([new InstallAgentPublication($run->actorId, 2), 'handle']);
 
-        $notice = __('agents.prompts.instructions_changed', ['tool' => ReadOverviewTool::NAME]);
-        $published = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context->getOrElse('');
+        $notice = 'Deploy only from the main branch.';
+        $response = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall));
+        $published = $response->context->getOrElse('');
         $again = $this->dispatch(new ListenHookCommand($run->actorId, $toolCall))->context->getOrElse('');
 
         $this->assertStringNotContainsString($notice, $unchanged);
         $this->assertStringContainsString($notice, $published);
+        $this->assertStringNotContainsString('=== processes ===', $published);
+        $this->assertTrue($response->reason->isEmpty(), 'What changed counts as read.');
         $this->assertStringNotContainsString($notice, $again);
 
         $this->readOverviewAs($agent);

@@ -275,7 +275,7 @@ return [
     'engine.settings.declaration_registry.engine_settings.file_changes_kept' => 'File edits kept',
     'engine.settings.declaration_registry.engine_settings.file_changes_kept_description' => 'The newest file edits of all agents together. Older ones are deleted.',
     'engine.settings.declaration_registry.engine_settings.hook_calls_kept' => 'Steps kept',
-    'engine.settings.declaration_registry.engine_settings.hook_calls_kept_description' => 'The newest steps of all agents together. Older ones are deleted, but never one a working agent still needs.',
+    'engine.settings.declaration_registry.engine_settings.hook_calls_kept_description' => 'The newest steps of all agents together. Older ones are deleted, but never one of the last day or one a working agent still needs.',
     'engine.settings.declaration_registry.engine_settings.hot_reload' => 'Hot reload',
     'engine.settings.declaration_registry.engine_settings.hot_reload_description' => 'Restarts the journal after each change to its code. Leave it off while an agent works in this journal; Update now brings in new commits.',
     'engine.settings.declaration_registry.engine_settings.idle_command_stop' => 'Stop an idle command after',
@@ -1058,6 +1058,8 @@ return [
 
     // ----------[ Instructions ]----------
 
+    'instructions.container' => 'You work in a container. It holds the programs of the toolkits on its image, and Docker when the project allows it: try `docker info`. `/tmp` is emptied with each new container, so keep your own files in `:folder`.',
+    'instructions.placeholders.container' => 'What an agent in a container finds there, and the folder that stays',
     'instructions.placeholders.journal_tools' => 'The journal tools the agent may use',
     'instructions.preview.access' => 'Shown as :name sees it. Anything its profile does not allow is left out.',
     'instructions.preview.no_agent' => 'There is no agent yet. Create one to see what it reads.',
@@ -1106,9 +1108,9 @@ return [
     'mcp.tools.learn_shell_classification.description' => 'Classifies a shell command the journal could not classify: give the command as the journal showed it and every action it takes. The journal then knows every command of its shape.',
     'mcp.tools.learn_shell_classification.done' => 'Explained a command',
     'mcp.tools.learn_shell_classification.segment.description' => 'The command as the journal showed it.',
-    'mcp.tools.read_process.description' => 'Reads how far a process from processes_start is, with its queue place with what runs now, its running time or who stopped it and why, its exit code and its last lines. Of its command it shows the first line.',
+    'mcp.tools.read_process.description' => 'Reads how far a process from processes_start is, with its queue place with what runs now, its running time or who stopped it and why, its exit code and its last lines.',
     'mcp.tools.read_process.done' => 'Read the output of a process',
-    'mcp.tools.read_process.lines.description' => 'How many of the last lines to read; 200 when left out, 2000 at most.',
+    'mcp.tools.read_process.lines.description' => 'How many of the last lines to read; 60 when left out, 2000 at most.',
     'mcp.tools.read_process.process.description' => 'The process number or id.',
     'mcp.tools.read_tool_description.description' => 'Reads how a tool of the journal works now: what it does and what each of its inputs takes. Use it when a tool changed since you loaded it.',
     'mcp.tools.read_tool_description.done' => 'Read how a tool works',

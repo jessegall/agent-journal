@@ -15,17 +15,23 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Contracts\StateBuilder;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Dto\InstructionPieces;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\WalkedAgentReader;
 
 /**
- * Gives an agent that runs in a place of its own the journal's text at the start of each turn, and a newer pinned text
- * at its next tool.
+ * Keeps which text of the journal an agent that runs in a place of its own read, and gives it what changed in a newer
+ * pinned one at its next tool.
  */
 #[State(AgentActorType::class, 'agents.published_text', uniqueBy: new Some([]))]
 final class PublishedTextState extends ActorState
 {
+    /**
+     * How many characters of changed pieces go with a hook; with more the agent reads its overview again.
+     */
+    private const int CHANGED_CHARACTERS_LIMIT = 8_000;
+
     /**
      * The digest of the text the agent was last given; none before the first.
      *
@@ -39,6 +45,13 @@ final class PublishedTextState extends ActorState
      * @var Option<string>
      */
     public Option $comparedVersion;
+
+    /**
+     * The digest of each piece of that text by its name; empty when the agent was given none since they are kept.
+     *
+     * @var array<string, string>
+     */
+    public array $sentPieceDigests = [];
 
     public function __construct(
         private readonly PublishedTextReader $publishedText,
@@ -58,14 +71,16 @@ final class PublishedTextState extends ActorState
     public function onSessionStarted(HookCall $call): array
     {
         if ($this->runsOutsideContainer()) {
-            $this->sentTextDigest = $this->publishedText->textOf($this->actorId)->map(self::digestOf(...));
+            foreach ($this->publishedText->textOf($this->actorId) as $text) {
+                $this->keepSent($text);
+            }
         }
 
         return [];
     }
 
     /**
-     * Has the agent read its overview again when its pinned text is newer than the one it was given.
+     * Gives the agent the pieces that changed when its pinned text is newer than the one it was given.
      *
      * @param  HookCall  $call
      * @return list<ActorState|ContextLine>
@@ -86,18 +101,60 @@ final class PublishedTextState extends ActorState
         $this->comparedVersion = $version;
 
         foreach ($this->publishedText->pinnedTextOf($this->actorId)->filter($this->isNewer(...)) as $text) {
-            $this->sentTextDigest = new Some(self::digestOf($text));
+            $effects = $this->changesIn(InstructionPieces::ofText($text));
 
-            return [
-                new ContextLine(__('agents.prompts.instructions_changed', ['tool' => ReadOverviewTool::NAME])),
-                $this->states->build(ReadOverviewState::class, [], $this->actorId),
-            ];
+            $this->keepSent($text);
+
+            return $effects;
         }
 
         return [];
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * What the agent reads of the newer pieces: those that changed, or a line that sends it to its whole overview when
+     * they are too long or the journal has no digests of those it read.
+     *
+     * @param  InstructionPieces  $pieces
+     * @return list<ActorState|ContextLine>
+     */
+    private function changesIn(InstructionPieces $pieces): array
+    {
+        $changed = $pieces->changedSince($this->sentPieceDigests);
+        $isTooLong = mb_strlen($changed) > self::CHANGED_CHARACTERS_LIMIT;
+
+        if (blank($this->sentPieceDigests) || $isTooLong) {
+            return [
+                new ContextLine(__('agents.prompts.instructions_changed', ['tool' => ReadOverviewTool::NAME])),
+                $this->states->build(ReadOverviewState::class, [], $this->actorId),
+            ];
+        }
+
+        $lines = [];
+
+        if (filled($changed)) {
+            $lines[] = new ContextLine(__('agents.prompts.instructions_replaced', ['pieces' => $changed]));
+        }
+
+        $gone = $pieces->goneSince($this->sentPieceDigests);
+
+        if (filled($gone)) {
+            $lines[] = new ContextLine(__('agents.prompts.instructions_gone', ['names' => implode(', ', $gone)]));
+        }
+
+        return $lines;
+    }
+
+    /**
+     * Keeps that the agent was given the text.
+     */
+    private function keepSent(string $text): void
+    {
+        $this->sentTextDigest = new Some(self::digestOf($text));
+        $this->sentPieceDigests = InstructionPieces::ofText($text)->digests();
+    }
 
     /**
      * Whether the agent's driver works outside the agent's container, such as a terminal on the user's machine, where

@@ -199,6 +199,7 @@ use Tests\Architecture\Validators\Facts\NamespacesDeclared;
 use Tests\Architecture\Validators\Facts\TraitsUsed;
 use Tests\Architecture\Validators\Facts\TypesDeclared;
 use Tests\Architecture\Validators\Frontend\AddressQueryReadValidator;
+use Tests\Architecture\Validators\Frontend\BareReloadValidator;
 use Tests\Architecture\Validators\Frontend\ButtonElementValidator;
 use Tests\Architecture\Validators\Frontend\ComponentSectionValidator;
 use Tests\Architecture\Validators\Frontend\ConditionChainValidator;
@@ -611,6 +612,7 @@ final class CodeValidatorRegistry
         HandWrittenScreenValidator::class,
         ScreenWriteValidator::class,
         RouterWriteValidator::class,
+        BareReloadValidator::class,
         MenuKeyActionValidator::class,
         ScriptChoiceValidator::class,
         ScriptKeyValidator::class,

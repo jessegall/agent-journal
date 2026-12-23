@@ -26,6 +26,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Projects\Contracts\WorkingProjectReader;
 use Domain\Tasks\Commands\StartNextTask\StartNextTaskCommand;
 use Domain\Tasks\Enums\TaskNews;
+use Domain\Tasks\Enums\TaskStart;
 use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Events\TaskEnded;
 use Domain\Tasks\Events\TaskHandedOut;
@@ -248,8 +249,8 @@ final class NextTaskState extends ActorState implements RemindsAtStop
     }
 
     /**
-     * Shows the agent the open tasks the journal does not start by itself: those of other projects, and those nobody
-     * chose the project of; nothing while it works on a task or has none of them.
+     * Shows the agent the open tasks the journal does not start by itself: those of other projects, those nobody chose
+     * the project of, and those left to a choice; nothing while it works on a task or has none of them.
      *
      * @return Option<ContextLine>
      */
@@ -265,7 +266,11 @@ final class NextTaskState extends ActorState implements RemindsAtStop
             'tasks.prompts.other_projects' => $open->clone()
                 ->ofOtherProjects($this->projects->projectOf($this->actorId))
                 ->count(),
-            'tasks.prompts.unknown_project' => $open->ofUnknownProject()->count(),
+            'tasks.prompts.unknown_project' => $open->clone()->ofUnknownProject()->count(),
+            'tasks.prompts.left_to_choice' => $open
+                ->workableIn($this->projects->projectOf($this->actorId))
+                ->starting(TaskStart::ByChoice)
+                ->count(),
         ];
 
         $lines = array_map(trans_choice(...), array_keys(array_filter($counts)), array_filter($counts));

@@ -183,7 +183,7 @@ final class RecordPrunerTest extends EngineTestCase
         $this->assertSame(['second.php', 'third.php'], $kept);
     }
 
-    public function test_steps_of_ended_runs_beyond_the_newest_kept_go_and_those_of_a_run_that_goes_on_stay(): void
+    public function test_steps_of_ended_runs_beyond_the_newest_kept_go_after_a_day_and_those_of_a_run_that_goes_on_stay(): void
     {
         $this->actor();
         $older = $this->runWithCommand('older');
@@ -193,6 +193,11 @@ final class RecordPrunerTest extends EngineTestCase
         $this->dispatch(new EndDriverRunCommand($older));
         $this->dispatch(new EndDriverRunCommand($newest));
 
+        $this->travel(23)->hours();
+        $this->pruneKeeping(DriverRunHookCall::KEPT, 1);
+        $this->assertDatabaseCount('driver_run_hook_calls', 3);
+
+        $this->travel(1)->hours();
         $this->pruneKeeping(DriverRunHookCall::KEPT, 1);
 
         $kept = DB::table('driver_run_hook_calls')->pluck('driver_run_id')->all();
@@ -227,6 +232,7 @@ final class RecordPrunerTest extends EngineTestCase
         DB::table('driver_run_hook_calls')->where('id', $ids[1])->update(['native_subagent_key' => 'child']);
         DB::table('driver_run_hook_calls')->where('id', $ids[3])->update(['turn_id' => '01JTURNBBBBBBBBBBBBBBBBBBB']);
 
+        $this->travel(1)->days();
         $this->pruneKeeping(DriverRunHookCall::KEPT, 1);
 
         $kept = DB::table('driver_run_hook_calls')->orderBy('number')->pluck('id')->all();

@@ -44,6 +44,12 @@ return [
     'agent_compaction.title' => 'Compact window',
     'agent_compaction.window' => ':size',
 
+    // ----------[ Agent Profile ]----------
+
+    'agent_profile.addresses' => 'Addresses',
+    'agent_profile.count' => ':label :count',
+    'agent_profile.none' => 'None',
+
     // ----------[ Agent Chat ]----------
 
     'agent_chat.open_chat' => 'Open chat',

@@ -36,22 +36,19 @@ final class ValidateChangesStateTest extends EngineTestCase
         $this->agent = $this->agentActor();
     }
 
-    public function test_an_agent_that_changed_nothing_or_has_no_requirements_stops_at_once(): void
+    public function test_an_agent_that_changed_nothing_stops_at_once(): void
     {
         $this->putOnProfile(['requirements' => [self::TESTS]]);
 
-        $withoutChanges = $this->stop();
+        $this->assertSame(HookDecision::Neutral, $this->stop()->decision);
+    }
 
+    public function test_an_agent_without_requirements_stops_at_once_after_a_change(): void
+    {
         $this->putOnProfile([]);
-
         $this->changeFile();
 
-        $withoutRequirements = $this->stop();
-
-        $this->assertSame([HookDecision::Neutral, HookDecision::Neutral], [
-            $withoutRequirements->decision,
-            $withoutChanges->decision,
-        ]);
+        $this->assertSame(HookDecision::Neutral, $this->stop()->decision);
     }
 
     public function test_a_stop_after_a_change_is_refused_with_the_requirements_that_have_not_passed(): void

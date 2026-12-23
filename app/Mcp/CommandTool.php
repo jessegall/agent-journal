@@ -12,6 +12,7 @@ use App\Engine\Bus\Command;
 use App\Engine\Bus\CommandBuilder;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use App\Engine\Data\JournalResource;
 use App\Engine\Domains\ChildModel;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
@@ -33,7 +34,7 @@ use Laravel\Mcp\Response;
 use Throwable;
 
 /**
- * An MCP tool that runs one command as the current actor and gives back what the command gave. A tool names itself
+ * An MCP tool that runs one command as the current actor and answers with what is new to the agent. A tool names itself
  * <subject>_<verb> and names its command, which is filled from the tool's arguments.
  */
 abstract class CommandTool extends JournalTool
@@ -71,7 +72,13 @@ abstract class CommandTool extends JournalTool
             return $this->refusalOf($refusal, $run, $events);
         }
 
-        return self::responseOf($this->outputOf($result));
+        $output = $this->outputOf($result);
+
+        if ($output instanceof JournalResource) {
+            $output = ToolReceipt::ofCall($this, $request)->fieldsOf($output);
+        }
+
+        return self::responseOf($output);
     }
 
     /**
@@ -226,7 +233,7 @@ abstract class CommandTool extends JournalTool
 
     /**
      * What the tool answers with: what its command gave back, or that it is done when that is nothing, unless the tool
-     * says more.
+     * says more. Of a record the agent only gets the receipt.
      */
     protected function outputOf(mixed $result): mixed
     {

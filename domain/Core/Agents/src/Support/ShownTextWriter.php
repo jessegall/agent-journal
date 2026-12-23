@@ -8,6 +8,7 @@ use App\Engine\Bus\AtomicCommandBatch;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -138,8 +139,9 @@ final readonly class ShownTextWriter
 
         foreach ($this->unwrittenTextOf($origin) as $text) {
             $writtenAt = $this->texts->stayingSince($origin);
+            $key = new Some($this->texts->sendKeyOf($origin, $texts));
 
-            yield new WriteShownTextCommand($origin->actorId, $inboxId, $text, $writtenAt);
+            yield new WriteShownTextCommand($origin->actorId, $inboxId, $text, $writtenAt, $key);
 
             $this->texts->markWritten($origin, $texts);
         }

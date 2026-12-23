@@ -13,7 +13,7 @@ use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Resources\ProfileResource;
 
 /**
- * Makes an agent work by a profile, in place of the one it had.
+ * Makes an agent that has no profile work by this one.
  *
  * @extends ProfileCommand<ProfileResource>
  */

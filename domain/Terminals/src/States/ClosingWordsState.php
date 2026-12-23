@@ -285,7 +285,7 @@ final class ClosingWordsState extends ActorState
 
     /**
      * Every text of the turn in its order, the closing words last. What stands in a message already, as someone else wrote
-     * in the chat meanwhile, is left out.
+     * in the chat meanwhile, is left out, and so is a text another holds.
      */
     private function bodyOf(TerminalChat $chat, string $closingWords, bool $hasJustAnswered): string
     {
@@ -313,7 +313,38 @@ final class ClosingWordsState extends ActorState
             static fn (string $text): bool => Option::fromValue($text)->isDefined(),
         );
 
-        return implode("\n\n", $filled);
+        return implode("\n\n", self::withoutRepeats(array_values($filled)));
+    }
+
+    /**
+     * The texts without one that another holds as whole paragraphs, as an agent that closes its turn again repeats its
+     * report with a line added; of two that are the same the last stays.
+     *
+     * @param  list<string>  $texts
+     * @return list<string>
+     */
+    private static function withoutRepeats(array $texts): array
+    {
+        $kept = [];
+
+        foreach ($texts as $index => $text) {
+            $later = array_slice($texts, $index + 1);
+            $longer = array_filter($texts, static fn (string $other): bool => strlen($other) > strlen($text));
+
+            if (! array_any([...$later, ...$longer], self::holdsParagraphs(?, $text))) {
+                $kept[] = $text;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * Whether the text holds the other as whole paragraphs.
+     */
+    private static function holdsParagraphs(string $text, string $paragraphs): bool
+    {
+        return str_contains("\n\n{$text}\n\n", "\n\n".trim($paragraphs)."\n\n");
     }
 
     /**

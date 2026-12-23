@@ -19,7 +19,7 @@ final class FolderResultToolTest extends EngineTestCase
 {
     use PlaysFolderMachine;
 
-    public function test_a_command_that_still_runs_is_followed_and_stopped(): void
+    public function test_a_command_that_still_runs_is_followed(): void
     {
         [$project, $agent] = $this->agentOnMachine();
 
@@ -33,12 +33,6 @@ final class FolderResultToolTest extends EngineTestCase
         $queue->keepOutput($digest, $work, 'so far');
 
         $this->follow($agent, ['id' => $work])->assertOk()->assertSee('running')->assertSee('so far');
-        $this->follow($agent, [
-            'id' => $work,
-            'stop' => true,
-        ])->assertOk();
-
-        $this->assertFalse($queue->keepOutput($digest, $work, 'so far'));
     }
 
     public function test_a_command_of_another_agent_is_refused(): void
@@ -49,6 +43,28 @@ final class FolderResultToolTest extends EngineTestCase
         $work = $this->app->make(FolderWorkQueue::class)->add($digest, $this->newActor()->actorId(), 'ls');
 
         $this->follow($agent, ['id' => $work])->assertHasErrors([__('projects.refused.unknown_folder_work')]);
+    }
+
+    public function test_an_agent_that_knows_no_stop_tool_yet_stops_only_its_own_command(): void
+    {
+        [$project, $agent] = $this->agentOnMachine();
+
+        $this->isMachineBusy = true;
+
+        $queue = $this->app->make(FolderWorkQueue::class);
+        $digest = ProjectLink::digestOf($this->agentsKeyOf($project));
+        $workId = $queue->add($digest, $agent->actorId(), 'sleep 60');
+        $foreignId = $queue->add($digest, $this->newActor()->actorId(), 'sleep 60');
+
+        $queue->take($digest);
+        $queue->take($digest);
+
+        $this->follow($agent, ['id' => $workId, 'stop' => true])->assertOk();
+        $this->follow($agent, ['id' => $foreignId, 'stop' => true])
+            ->assertHasErrors([__('projects.refused.unknown_folder_work')]);
+
+        $this->assertFalse($queue->keepOutput($digest, $workId, 'so far'));
+        $this->assertTrue($queue->keepOutput($digest, $foreignId, 'so far'));
     }
 
     /**

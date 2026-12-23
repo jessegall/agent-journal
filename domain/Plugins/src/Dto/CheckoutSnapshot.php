@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Dto;
 
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Plugins\Enums\SnapshotResult;
 use Domain\Plugins\Support\PathPattern;
 use Illuminate\Support\Str;
@@ -22,6 +25,7 @@ final readonly class CheckoutSnapshot
      * @param  array<string, list<array{int, int}>>  $lines  the first and last line of each changed part, by path
      * @param  array<string, string>  $files  the sha256 of each file copied, by its path
      * @param  array<string, string>  $denied  the reason each file was left out, by its path
+     * @param  Option<string>  $config  the project's own settings for the checker, as they stand in its file
      */
     private function __construct(
         public string $folder,
@@ -31,6 +35,7 @@ final readonly class CheckoutSnapshot
         public array $lines,
         public array $files,
         public array $denied,
+        public Option $config = new None(),
     ) {}
 
     /**
@@ -44,6 +49,7 @@ final readonly class CheckoutSnapshot
         $lines = [];
         $files = [];
         $denied = [];
+        $config = new None();
 
         foreach (explode("\n", $printed) as $line) {
             $fields = explode("\t", $line);
@@ -54,6 +60,7 @@ final readonly class CheckoutSnapshot
                 'lines' => $lines[$fields[3] ?? ''][] = [(int) ($fields[1] ?? 0), (int) ($fields[2] ?? 0)],
                 'file' => $files[$fields[3] ?? ''] = $fields[1] ?? '',
                 'denied' => $denied[$fields[2] ?? ''] = $fields[1] ?? '',
+                'config' => $config = new Some((string) base64_decode($fields[1] ?? '')),
                 'result' => $result = SnapshotResult::tryFrom($fields[1] ?? '') ?? SnapshotResult::Unavailable,
                 default => null,
             };
@@ -69,6 +76,7 @@ final readonly class CheckoutSnapshot
             $lines,
             $copied,
             $denied,
+            $config,
         );
     }
 

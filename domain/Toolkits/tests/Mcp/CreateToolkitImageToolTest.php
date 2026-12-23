@@ -32,12 +32,11 @@ final class CreateToolkitImageToolTest extends EngineTestCase
         JournalServer::tool(CreateToolkitImageTool::class, [
             'name' => 'Web tools',
             'toolkits' => ['demo-kit'],
-        ])
-            ->assertHasNoErrors()
-            ->assertSee('"name":"Web tools"');
+        ])->assertHasNoErrors();
 
         $image = ToolkitImage::query()->sole();
 
+        $this->assertSame('Web tools', $image->name);
         $this->assertSame(['demo-kit'], $image->toolkits);
         $this->assertTrue($image->status->is(ImageStatus::NotBuilt));
     }

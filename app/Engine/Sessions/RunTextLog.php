@@ -20,6 +20,7 @@ use Closure;
 use Generator;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -189,12 +190,34 @@ final readonly class RunTextLog implements Contracts\RunTextLog
             $since = $this->waitingIn($origin)->since()->map(CarbonImmutable::parse(...));
             $writtenAt = $this->firstWrittenAtOf($origin)->orElse($since);
 
-            if ($texts === [] || ! $write($texts, $writtenAt)) {
+            if ($texts === [] || ! $write($texts, $writtenAt, $this->sendKeyOf($origin, $texts))) {
                 return;
             }
 
             $this->markWritten($origin, $texts);
         });
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function sendKeyOf(RunOrigin $origin, array $texts): string
+    {
+        $open = $this->unwrittenIn($origin) + $this->newOf($origin);
+        $firstText = array_first($texts);
+        $openId = array_find_key($open, static fn (string $text): bool => $text === $firstText);
+        $textId = Option::fromValue($openId)->getOrElse($firstText);
+        $start = Option::fromArraysValue($this->lengthsInMessagesOf($origin), $textId)->getOrElse(0);
+
+        // The driver may give its texts the same ids again after they were cleared.
+        $period = $this->cache->remember(
+            self::periodKeyOf($origin),
+            self::KEPT_SECONDS_LIMIT,
+            static fn (): string => (string) Str::ulid(),
+        );
+
+        return hash('sha256', "{$period}:{$textId}:{$start}");
     }
 
     /**
@@ -288,6 +311,7 @@ final readonly class RunTextLog implements Contracts\RunTextLog
         $this->cache->forget(self::piecesKeyOf($origin));
         $this->cache->forget(self::lengthsKeyOf($origin));
         $this->cache->forget(self::toldKeyOf($origin));
+        $this->cache->forget(self::periodKeyOf($origin));
 
         $this->keepWaiting($origin, $this->waitingIn($origin)->afterTurn());
 
@@ -545,6 +569,14 @@ final readonly class RunTextLog implements Contracts\RunTextLog
     private static function waitingKeyOf(RunOrigin $origin): string
     {
         return "run-texts-waiting:{$origin->runId}";
+    }
+
+    /**
+     * The cache key of the name of the time since the texts were cleared last.
+     */
+    private static function periodKeyOf(RunOrigin $origin): string
+    {
+        return "run-texts-period:{$origin->runId}";
     }
 
     /**

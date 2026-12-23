@@ -36,7 +36,7 @@ import QuoteOffer from "../components/conversation/QuoteOffer.vue";
 import { saidDraft, suggestionOf, type AutomationDraft } from "../components/automation/automationDraft";
 import { automationFromMessage, pendingAutomationDraft } from "../openAutomation";
 import { timeLineOf } from "../components/conversation/chatTimes";
-import { open as openedChat } from "@generated/routes/chats";
+import { automations as automationsPage, open as openedChat } from "@generated/routes/chats";
 import type {
     AgentStartsData,
     ChatAutomationChoicesData,
@@ -81,7 +81,7 @@ const props = defineProps<
         | "agentMessageStates"
         | "missedReplies"
         | "subagentStates"
-    > & { automationChoices?: ChatAutomationChoicesData | null; automationHref?: string }
+    > & { automationChoices?: ChatAutomationChoicesData | null }
 >();
 
 defineOptions({
@@ -214,7 +214,7 @@ provide(automationFromMessage, openSaidDraft);
 
 // ----------[ Computed ]----------
 
-const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props.automationHref);
+const canDraftAutomation = computed(() => props.conversation.mayWrite && !!props.automationChoices);
 const shownAgentBar = computed(() => ({
     ...props.agentBar,
     stop: props.agentStop,
@@ -432,9 +432,9 @@ function openSaidDraft(words: string, authorId: string): void {
 }
 
 function openDraft(draft: AutomationDraft): void {
-    if (props.automationHref && canDraftAutomation.value) {
+    if (canDraftAutomation.value) {
         pendingAutomationDraft.value = { place: `inbox:${props.conversation.key}`, draft };
-        router.visit(props.automationHref, { preserveScroll: true, preserveState: true });
+        router.visit(automationsPage(props.conversation.key), { preserveScroll: true, preserveState: true });
     }
 }
 

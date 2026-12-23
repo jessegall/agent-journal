@@ -28,6 +28,7 @@ use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Enums\Reaction;
+use Domain\Core\Inboxes\Events\MessageCreated;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
 use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
@@ -252,6 +253,45 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $this->assertSame(['Do the tests pass?'], $inShared->pluck('body')->values()->all());
         $this->assertSame([self::SAMPLE_CLOSING_WORDS], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_what_the_agent_wrote_stands_there_once_when_the_message_after_it_is_sent_again(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $texts = $this->app->make(RunTextLog::class);
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $send = fn () => $this->asActor(
+            $chat->owner_id,
+            fn () => $this->domain(InboxesApi::class)->send($chat->inbox_id, 'Call it notes.'),
+        );
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+
+        $texts->add($origin, RunTextPieceData::new('first', 0, 'I look at the folder.'));
+
+        $isCutOff = true;
+
+        // The request ends right after the text is stored, before the journal knows that it stands in a message.
+        Event::listen(MessageCreated::class, static function () use (&$isCutOff): void {
+            if ($isCutOff) {
+                throw new RuntimeException('The request took too long.');
+            }
+        });
+
+        $this->assertThrows($send, RuntimeException::class);
+
+        $isCutOff = false;
+
+        $texts->add($origin, RunTextPieceData::new('last', 0, 'It is there.'));
+
+        $send();
+
+        $this->assertSame(
+            ['Rename the folder.', "I look at the folder.\n\nIt is there.", 'Call it notes.'],
+            array_column($this->messagesOf($chat), 'body'),
+        );
+        $this->assertSame([], $texts->textsOf($origin));
     }
 
     public function test_what_the_agent_wrote_also_stands_before_a_message_someone_else_sends_with_the_tool(): void
@@ -594,6 +634,27 @@ final class ClosingWordsStateTest extends EngineTestCase
         $this->assertSame(HookDecision::Deny, $refused->decision);
         $this->assertSame(
             ['Rename the folder.', "It is renamed.\n\nLogged it."],
+            array_column($this->messagesOf($chat), 'body'),
+        );
+    }
+
+    public function test_a_report_the_agent_repeats_after_a_refused_stop_stands_once_in_the_message(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(MemoryRootState::TOOL_USES_BEFORE_MEMORY_REQUIRED, 0));
+
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+        $report = "It is renamed.\n\nThe links still work.";
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+        $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('report', 0, $report));
+        $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('memory', 0, 'I keep a memory.'));
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => $report]);
+        $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => "{$report}\n\nMemory kept."]);
+
+        $this->assertSame(
+            ['Rename the folder.', "I keep a memory.\n\n{$report}\n\nMemory kept."],
             array_column($this->messagesOf($chat), 'body'),
         );
     }

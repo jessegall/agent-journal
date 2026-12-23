@@ -194,13 +194,10 @@ final class Mount extends JournalDto
     }
 
     /**
-     * The session's temporary folder, one volume shared by its turns and its work container, so a file a turn writes
-     * there is found by the process it starts.
+     * The volume seen as the container's temporary folder.
      */
-    public static function temporaryOf(string $sessionId): self
+    public static function temporary(string $volume): self
     {
-        $volume = "journal-tmp-{$sessionId}";
-
         return self::writable($volume, self::TEMPORARY);
     }
 }

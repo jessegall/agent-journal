@@ -21,11 +21,14 @@ use Domain\Chat\Data\SubagentMessageData;
 use Domain\Chat\Dto\SubagentTalk;
 use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Enums\MessageDelivery;
+use Domain\Chat\Http\Requests\AgentMessagesRequest;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\AgentPlaceBadge;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
 use Domain\Chat\Support\RecordPanelRegistry;
+use Domain\Core\Agents\Dto\SubagentMessageContent;
+use Domain\Core\Agents\Enums\SubagentMessageType;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Contracts\MessageReactionContract;
 use Domain\Core\Inboxes\Enums\Reaction;
@@ -197,6 +200,7 @@ final readonly class ChatEntryFactory
             route('chats.agent-messages.show', [
                 'inbox' => $mark->inbox_id,
                 'record' => $newest->inboxId,
+                AgentMessagesRequest::OPENED_MESSAGE => $newest->id,
             ]),
             new AgentMessageData(
                 $newest->inboxId,
@@ -227,10 +231,7 @@ final readonly class ChatEntryFactory
             $text,
             $this->shownTexts[$mark->id],
             $mark->created_at->toIso8601String(),
-            route('chats.subagents.show', [
-                'inbox' => $mark->inbox_id,
-                'record' => $content->agentId,
-            ]),
+            $this->addressOfTalk($mark, $content),
             new SubagentMessageData(
                 $content->agentId,
                 $talk->subagent->name,
@@ -245,6 +246,20 @@ final readonly class ChatEntryFactory
             ),
             $content->requestsAnswer,
         );
+    }
+
+    /**
+     * Where the card of what was written leads: the job to the subagent, everything after it to that message in its chat.
+     */
+    private function addressOfTalk(ChatMark $mark, SubagentMessageContent $content): string
+    {
+        $parameters = ['inbox' => $mark->inbox_id, 'record' => $content->agentId];
+
+        if ($content->type->is(SubagentMessageType::Job)) {
+            return route('chats.subagents.show', $parameters);
+        }
+
+        return route('chats.subagents.chat', [...$parameters, AgentMessagesRequest::OPENED_MESSAGE => $mark->id]);
     }
 
     /**

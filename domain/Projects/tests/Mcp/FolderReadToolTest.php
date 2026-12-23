@@ -9,6 +9,7 @@ use App\Mcp\JournalServer;
 use Domain\Projects\Mcp\Tools\FolderReadTool;
 use Domain\Projects\Mcp\Tools\FolderResultTool;
 use Domain\Projects\Mcp\Tools\FolderRunTool;
+use Domain\Projects\Mcp\Tools\FolderStopTool;
 use Domain\Projects\Mcp\Tools\FolderWriteTool;
 use Domain\Projects\Tests\Support\PlaysFolderMachine;
 use Illuminate\Support\Facades\DB;
@@ -52,7 +53,13 @@ final class FolderReadToolTest extends EngineTestCase
     public function test_the_tools_of_such_a_folder_look_once_whether_the_agent_has_one(): void
     {
         $agent = $this->newActor();
-        $tools = [new FolderReadTool(), new FolderResultTool(), new FolderRunTool(), new FolderWriteTool()];
+        $tools = [
+            new FolderReadTool(),
+            new FolderResultTool(),
+            new FolderRunTool(),
+            new FolderStopTool(),
+            new FolderWriteTool(),
+        ];
 
         DB::enableQueryLog();
 
