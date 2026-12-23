@@ -40,4 +40,19 @@ final class DeleteStorageLocksTest extends EngineTestCase
         $this->assertDatabaseMissing('storage_locks', ['actor_id' => $writerActorId]);
         $this->assertDatabaseHas('storage_locks', ['actor_id' => $secondActorId]);
     }
+
+    public function test_an_actor_that_started_work_again_keeps_its_folder(): void
+    {
+        $actor = $this->actor();
+        $project = $this->readyProject();
+        $data = CreateStorageLockData::new($actor->name());
+
+        $this->workInRun($actor, 'x');
+        $this->dispatch(
+            new CreateStorageLockCommand($project->id, $project->getFolderStorage()->id, $actor->actorId(), $data),
+        );
+
+        $this->assertSame([], $this->dispatch(new DeleteStorageLocksCommand($actor->actorId())));
+        $this->assertDatabaseHas('storage_locks', ['actor_id' => $actor->actorId()]);
+    }
 }

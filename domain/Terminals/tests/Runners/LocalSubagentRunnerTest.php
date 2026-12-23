@@ -11,9 +11,14 @@ use App\Drivers\Codex\TerminalDriver;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Drivers\Accounts\Commands\CreateLocalAccount\CreateLocalAccountCommand;
 use App\Engine\Drivers\Accounts\Data\CreateLocalAccountData;
+use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\HookResponse;
+use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\ReadsOverview;
@@ -166,6 +171,23 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertTrue($chat->is_in_copy);
         $this->assertStringStartsWith('journal/ada-', $first);
         $this->assertSame($first, $this->startsOf($parent)[0]->branch);
+    }
+
+    public function test_the_run_of_a_subagent_in_a_copy_gets_its_folder_from_its_driver_and_not_from_the_project(): void
+    {
+        $receipt = $this->dispatchedBy($this->startedParent(), ['write']);
+        $actorId = Agent::query()->findOrFail($receipt->agentId)->actor_id;
+        $run = DriverRun::query()->where('actor_id', $actorId)->sole();
+
+        $this->assertTrue($run->working_folder->isEmpty());
+
+        $start = new HookCall(HookType::SessionStarted->value, ['cwd' => '/copies/ada'], ToolType::Other);
+        $elsewhere = new HookCall(HookType::SessionStarted->value, ['cwd' => '/elsewhere'], ToolType::Other);
+
+        $this->dispatch(new RecordHookCallCommand($run->id, $start, HookResponse::neutral()));
+        $this->dispatch(new RecordHookCallCommand($run->id, $elsewhere, HookResponse::neutral()));
+
+        $this->assertSame('/copies/ada', $run->refresh()->working_folder->get());
     }
 
     public function test_a_message_to_a_subagent_whose_program_ended_starts_it_again_on_its_session(): void

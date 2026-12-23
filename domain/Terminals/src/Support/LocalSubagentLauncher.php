@@ -45,13 +45,15 @@ final readonly class LocalSubagentLauncher
     ) {}
 
     /**
-     * Opens the run the subagent's hooks and tools report to, on the provider's headless driver.
+     * Opens the run the subagent's hooks and tools report to, on the provider's headless driver. Of one that works in a
+     * copy of the project the folder is known once its driver starts there.
      */
     public function openRun(
         string $agentActorId,
         string $inboxId,
         ProjectContract $project,
         AccountProvider $provider,
+        bool $isInCopy,
     ): OpenedLocalRun {
         $token = Str::random(self::TOKEN_LENGTH);
 
@@ -61,7 +63,7 @@ final readonly class LocalSubagentLauncher
             DriverRun::hashOf($token),
             $provider->relayDriver(),
             DriverRunType::Terminal,
-            workingFolder: $project->folderLocation,
+            workingFolder: $project->folderLocation->filterNot(static fn (): bool => $isInCopy),
         ));
 
         return new OpenedLocalRun(DriverRun::query()->whereKey($created->id)->firstOrFail(), $token);

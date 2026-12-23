@@ -104,7 +104,7 @@ final readonly class StartTerminalSessionHandler extends CommandHandler
             $command->tokenHash,
             $command->data->driver,
             DriverRunType::Terminal,
-            workingFolder: $project->folderLocation,
+            workingFolder: $project->folderLocation->filterNot(static fn (): bool => $command->chat->isInCopy),
         ));
 
         $agent = $this->actors->actorOf($agentActorId);

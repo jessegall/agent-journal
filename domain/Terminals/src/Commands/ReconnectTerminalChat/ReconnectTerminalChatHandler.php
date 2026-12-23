@@ -40,7 +40,7 @@ final readonly class ReconnectTerminalChatHandler extends CommandHandler
             $command->tokenHash,
             $command->driver,
             DriverRunType::Terminal,
-            workingFolder: $project->folderLocation,
+            workingFolder: $project->folderLocation->filterNot(static fn (): bool => $terminalChat->is_in_copy),
         ));
 
         $run = DriverRun::query()->whereKey($createdRun->id)->firstOrFail();

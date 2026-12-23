@@ -59,7 +59,15 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
         );
 
         $agentActorId = $conversation->agentActorId;
-        $start = $this->launcher->openRun($agentActorId, $conversation->inbox->id, $project, $options->provider);
+        $isInCopy = $options->isWriter || $parentChat->is_in_copy;
+
+        $start = $this->launcher->openRun(
+            $agentActorId,
+            $conversation->inbox->id,
+            $project,
+            $options->provider,
+            $isInCopy,
+        );
 
         $chat = TerminalChat::create(
             $this->actors->actorOf($parentChat->owner_id),
@@ -72,7 +80,7 @@ final readonly class StartLocalSubagentHandler extends CommandHandler
                 skipsPermissions: $parentChat->skips_permissions,
                 parentActorId: $command->parentActorId,
                 copyBranch: $options->isWriter ? LocalSubagentLauncher::branchFor($options->role, $agentActorId) : null,
-                isInCopy: $options->isWriter || $parentChat->is_in_copy,
+                isInCopy: $isInCopy,
             ),
         );
 

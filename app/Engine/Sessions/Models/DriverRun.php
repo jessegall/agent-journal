@@ -271,6 +271,7 @@ final class DriverRun extends RootModel
         // What a native child reports is about its own context, never about that of the agent.
         if ($nativeSubagentKey->isEmpty()) {
             $this->context_percent = $call->contextPercent()->orElse($this->context_percent);
+            $this->working_folder = $this->working_folder->orElse($this->reportedFolderOf($call));
         }
 
         $this->save();
@@ -284,6 +285,19 @@ final class DriverRun extends RootModel
         $this->linkDispatchedSubagent($hookCall, $call);
 
         return $hookCall;
+    }
+
+    /**
+     * The folder a terminal's driver says it starts in, for a run that began before its copy of the project was there.
+     *
+     * @param  HookCall  $call
+     * @return Option<string>
+     */
+    private function reportedFolderOf(HookCall $call): Option
+    {
+        $isStart = $this->type->is(DriverRunType::Terminal) && $call->isOf(HookType::SessionStarted);
+
+        return $call->workingFolder()->filter(static fn (): bool => $isStart);
     }
 
     /**

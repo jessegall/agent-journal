@@ -799,7 +799,7 @@ stop_unconfigured() {
 }
 
 run_driver() {
-    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first
+    local driver=$1 config=$2 model=$4 effort=$5 skip_flag=$6 remaining argument status first left
     local JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
     JOURNAL_TOKEN=$3
     JOURNAL_ORIGIN_FILE="$JOURNAL_SERVER_FOLDER/origin"
@@ -849,16 +849,19 @@ run_driver() {
     remove_work_folder
     # Ctrl-C belongs to the driver; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
-    trap 'forget_run "$config"; end_chat_run; exit 129' HUP TERM
+    trap 'end_left_processes "$config"; forget_run "$config"; end_chat_run; exit 129' HUP TERM
     if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
         run_headless "$driver" "$config" "$model" "$effort" "$@"
-        remove_finished_copy
+        # The copy goes last: only once nothing writes in it any more and the journal knows the subagent ended.
+        end_left_processes "$config"
+        left=$?
         forget_run "$config"
-        end_chat_run "$HEADLESS_FAILURE"
+        end_chat_run "$HEADLESS_FAILURE" && [ "$left" -eq 0 ] && remove_finished_copy
         exit 0
     fi
     run_provider "$config" "$model" "$effort" "$@"
     status=$?
+    end_left_processes "$config"
     forget_run "$config"
     end_chat_run
     if [ -e "$config/disconnected" ]; then
@@ -950,12 +953,12 @@ run_shown() {
 }
 
 # The run the token was made for ends, so the chat shows offline at once; closing twice does no harm. Of a subagent that
-# could not go on its parent is told why: end_chat_run [why]
+# could not go on its parent is told why. Fails when the journal did not take it: end_chat_run [why]
 end_chat_run() {
     local origin
-    origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 0
-    printf 'header = "Authorization: Bearer %s"\n' "$JOURNAL_TOKEN" | curl -q --config - --silent --max-time 10 \
-        --data-urlencode "failure=${1:-}" --output /dev/null "$origin/terminal/sessions/end" || return 0
+    origin=$(head -n 1 "$JOURNAL_ORIGIN_FILE") || return 1
+    printf 'header = "Authorization: Bearer %s"\n' "$JOURNAL_TOKEN" | curl -q --config - --silent --fail --max-time 10 \
+        --data-urlencode "failure=${1:-}" --output /dev/null "$origin/terminal/sessions/end"
 }
 
 main "$@"

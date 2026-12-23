@@ -226,6 +226,23 @@ copy_missing() {
     fi
 }
 
+# Ends the commands the journal ran beside the chat, each with everything it started; fails when one still runs.
+#   end_left_processes <chat folder>
+end_left_processes() {
+    local file left=0
+    # One whose command did not start yet finds the stop and never runs.
+    for file in "$1"/processes/*.log.runner; do
+        [ ! -f "$file" ] || : > "${file%.runner}.stop"
+    done
+    for file in "$1"/processes/*.log.pid; do
+        [ -f "$file" ] || continue
+        # Beside this script, as reading the other would give this one its names.
+        sh -c '. "$1" && end_tree "$2" && ! kill -0 "$2" 2> /dev/null' \
+            - "$JOURNAL_BUNDLE/lib/end-programs.sh" "$(cat "$file")" || left=1
+    done
+    return "$left"
+}
+
 # Takes the copy and its branch away once nothing in them is missing from the project; git itself keeps both otherwise.
 remove_finished_copy() {
     [ -n "${SUBAGENT_BRANCH:-}" ] || return 0
