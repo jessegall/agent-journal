@@ -58,7 +58,7 @@ final class InboxMember extends ChildModel
 
     /** @var array<string, mixed> */
     protected $attributes = [
-        'access' => InboxAccess::Full->value,
+        'access' => InboxAccess::Full,
         'is_hidden' => false,
     ];
 

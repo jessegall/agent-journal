@@ -73,7 +73,7 @@ final class ToolkitImage extends RootModel implements ApiRecordProvider, ListedR
      */
     protected $attributes = [
         'toolkits' => '[]',
-        'status' => 'not_built',
+        'status' => ImageStatus::NotBuilt,
         'version' => 0,
         'build_pins' => '[]',
         'live_pins' => '[]',
