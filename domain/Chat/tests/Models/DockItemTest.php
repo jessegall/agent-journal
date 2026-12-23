@@ -1,0 +1,66 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Models;
+
+use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Models\Process;
+use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
+use Domain\Chat\Commands\UndockItem\UndockItemCommand;
+use Domain\Chat\Data\CreateDockItemData;
+use Domain\Chat\Data\UndockItemData;
+use Domain\Chat\Enums\DockItemCloser;
+use Domain\Chat\Models\DockItem;
+use Domain\Chat\Tests\Support\SeedsDockItems;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
+use Tests\Support\PrunesRecords;
+
+#[Tests(DockItem::class)]
+final class DockItemTest extends EngineTestCase
+{
+    use PrunesRecords;
+    use SeedsDockItems;
+
+    public function test_only_the_command_cards_closed_last_stay_beside_open_cards_and_cards_of_records(): void
+    {
+        $chatId = $this->dockChat();
+        $task = $this->dockTask($chatId);
+
+        $this->close($chatId, $task->id);
+
+        $cardIds = array_map(fn (int $number): string => $this->dockCommand($chatId, "call-{$number}"), range(1, 4));
+
+        foreach ([$cardIds[1], $cardIds[2], $cardIds[0]] as $cardId) {
+            $this->travel(1)->seconds();
+
+            $this->close($chatId, $cardId);
+        }
+
+        $this->pruneKeeping(DockItem::KEPT, 1);
+
+        $this->assertEqualsCanonicalizing(
+            [$task->id, $cardIds[0], $cardIds[3]],
+            DockItem::query()->pluck('id')->all(),
+        );
+    }
+
+    /**
+     * Docks a new command in the chat, and gives the id of its card.
+     */
+    private function dockCommand(string $chatId, string $toolCallId): string
+    {
+        $record = RecordReference::to(Process::class, $this->commandIn($chatId, $toolCallId));
+
+        return $this->dispatch(new CreateDockItemCommand($chatId, CreateDockItemData::new($record->toText())))->id;
+    }
+
+    /**
+     * Closes the card as a user does.
+     */
+    private function close(string $chatId, string $cardId): void
+    {
+        $this->dispatch(new UndockItemCommand($chatId, $cardId, UndockItemData::new(DockItemCloser::User, 1)));
+    }
+}

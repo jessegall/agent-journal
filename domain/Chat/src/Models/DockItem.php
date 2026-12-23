@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Models;
 
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Pruning\Attributes\KeepsNewest;
+use App\Engine\Pruning\Contracts\Prunable;
 use App\Engine\Records\RecordReference;
+use App\Engine\Shell\Models\Process;
 use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UndockItemsData;
@@ -60,9 +64,20 @@ use Spatie\LaravelData\Optional;
  * @mixin \Eloquent
  */
 #[Table('chat_dock_items')]
-final class DockItem extends RootModel
+#[KeepsNewest(self::KEPT)]
+final class DockItem extends RootModel implements Prunable
 {
     use DockItemRelationApi;
+
+    /**
+     * The key of the setting that holds how many closed cards of commands are kept.
+     */
+    public const string KEPT = 'chat.closed_command_cards_kept';
+
+    /**
+     * How many are kept unless a user says otherwise.
+     */
+    public const int KEPT_DEFAULT = 1000;
 
     /**
      * The most cards a chat shows at once.
@@ -239,6 +254,18 @@ final class DockItem extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * The closed cards of commands, the one closed last first. The closed card of any other record is kept: it lists
+     * the record in its chat and keeps it from being docked there again.
+     *
+     * @return ModelQuery<self>
+     */
+    #[Override]
+    public function prunable(): ModelQuery
+    {
+        return self::query()->closed()->forCommands()->closedLastFirst();
+    }
+
+    /**
      * {@inheritDoc}
      */
     #[Override]
@@ -342,6 +369,39 @@ final class DockItem extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the cards to those that were closed.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function closed(Builder $query): void
+    {
+        $query->whereNotNull('closed_at');
+    }
+
+    /**
+     * Limits the cards to those of commands.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forCommands(Builder $query): void
+    {
+        $query->whereLike('record', RecordReference::to(Process::class, '%')->toText());
+    }
+
+    /**
+     * Orders the cards by when they were closed, the newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function closedLastFirst(Builder $query): void
+    {
+        $query->orderByDesc('closed_at')->orderByDesc('id');
+    }
 
     /**
      * The card of a record in one inbox, open or closed.

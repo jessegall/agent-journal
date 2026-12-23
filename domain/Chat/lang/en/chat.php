@@ -592,6 +592,15 @@ return [
     'search_mark.record_unknown' => 'in a record',
     'search_mark.type' => 'in :type',
 
+    // ----------[ Settings ]----------
+
+    'settings.steps_kept.label' => 'Steps kept in chats',
+    'settings.steps_kept.description' => 'The newest steps of agents in all chats together. Older ones are deleted; messages and cards always stay.',
+    'settings.steps_kept.unit' => 'steps',
+    'settings.closed_command_cards_kept.label' => 'Closed command cards kept',
+    'settings.closed_command_cards_kept.description' => 'The newest closed cards of commands in all chats together. Older ones are deleted.',
+    'settings.closed_command_cards_kept.unit' => 'cards',
+
     // ----------[ Stop ]----------
 
     'stop.label' => 'Stop',
