@@ -27,6 +27,11 @@ final class TerminalBundleTest extends EngineTestCase
     ];
 
     /**
+     * The address of the files that say when work waits, which the web server answers without the app.
+     */
+    private const string WORK_SIGNAL = 'hooks/journal/terminal-work/x';
+
+    /**
      * The curl reach.
      */
     private const int CURL_REACH = 5;
@@ -38,8 +43,9 @@ final class TerminalBundleTest extends EngineTestCase
 
         $this->assertContains('terminal/sessions', $addresses);
         $this->assertContains('hooks/x', $addresses);
+        $this->assertContains(self::WORK_SIGNAL, $addresses);
 
-        foreach ($addresses as $address) {
+        foreach (array_diff($addresses, [self::WORK_SIGNAL]) as $address) {
             $this->assertTrue($this->hasRoute($patterns, $address), "No route for {$address}");
         }
     }
