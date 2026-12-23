@@ -341,13 +341,3 @@ terminal.head = (args: { inbox: string | number, record: string | number } | [in
     method: 'head',
 })
 
-const subagents = {
-    show: Object.assign(show, show),
-    overview: Object.assign(overview, overview),
-    chat: Object.assign(chat, chat),
-    activity: Object.assign(activity, activity),
-    files: Object.assign(files, files),
-    terminal: Object.assign(terminal, terminal),
-}
-
-export default subagents

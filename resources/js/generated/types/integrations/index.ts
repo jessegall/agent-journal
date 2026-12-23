@@ -1,6 +1,5 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, PagePanelData, BreadcrumbData, SetupStepLayoutData, NextStepData, SetupHeaderData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderLineData } from '../core';
-import { ChatSwitcherData, ChatPinData, ChatLayoutData, ChatPanelData, ChatAgentBarData, ChatEntryListData, ChatEntryChangesData, AgentMessageStateData, SubagentStateData, ChatAgentActivityData, ChatAgentTextData, ChatDockData, ChatAgentMenuData, ChatConversationData, RecordCardStatus, RecordCardValueData } from '../chat';
-import { AgentStartsData } from '../agents';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderLineData } from '../core';
+import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
 dialogTitle: string,
@@ -65,27 +64,6 @@ readonly ownerName: string,
 readonly isOwner: boolean,
 readonly items: ChatIntegrationData[],
 readonly manageHref: string,
-};
-export type ChatIntegrationsPage = {
-integrations: ChatIntegrationsData,
-chatSwitcher?: ChatSwitcherData,
-pins: ChatPinData[],
-layout: ChatLayoutData,
-panel: PagePanelData,
-openPanel: ChatPanelData | null,
-agentBar: ChatAgentBarData,
-agentStarts: AgentStartsData | null,
-entries: ChatEntryListData,
-newestEntries: ChatEntryChangesData | null,
-agentMessageStates: AgentMessageStateData[],
-subagentStates: SubagentStateData[],
-agentActivity: ChatAgentActivityData[],
-agentText: ChatAgentTextData | null,
-dock: ChatDockData,
-agentMenu: ChatAgentMenuData | null,
-conversation: ChatConversationData,
-breadcrumbs: BreadcrumbData[],
-hasTopBar: boolean,
 };
 export type CloneAttempt = {
 readonly containerName: string,
@@ -582,6 +560,10 @@ readonly purpose: string,
 readonly source: string,
 readonly title: string,
 readonly detail: string,
+};
+export type IntegrationsCard = {
+integrations: ChatIntegrationsData,
+panel: ChatPanelData,
 };
 export type IntegrationsIndexPage = {
 results: ListResultsData,

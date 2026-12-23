@@ -6,6 +6,8 @@ namespace App\Engine\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
+use App\Engine\Reflection\Reflector;
+use App\Engine\States\Attributes\State;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Dto\KnownStack;
 use App\Engine\States\Models\ActorFrame;
@@ -84,6 +86,22 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
     public function statesOf(Actor $actor): array
     {
         return array_map($this->stateOf(...), $this->framesOf($actor));
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function holdersOf(string $state, array $actorIds): array
+    {
+        $type = Reflector::of($state)->attribute(State::class)->name;
+
+        return ActorFrame::query()
+            ->forTypes([$type])
+            ->whereIn('actor_id', $actorIds)
+            ->distinct()
+            ->pluck('actor_id')
+            ->all();
     }
 
     /**

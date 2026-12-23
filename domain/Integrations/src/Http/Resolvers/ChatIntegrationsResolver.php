@@ -16,11 +16,12 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Data\ChatIntegrationData;
 use Domain\Integrations\Data\ChatIntegrationsData;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
+use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Models\IntegrationAccount;
 use Override;
 
 /**
- * The integrations of the chat's owner, as the chat's Integrations tab lists them.
+ * The integrations of the chat's owner, as the chat's Integrations card lists them.
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class ChatIntegrationsResolver implements PageResolver
@@ -54,6 +55,20 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             ))->values()->all(),
             manageHref: route('integrations.index'),
         );
+    }
+
+    /**
+     * Whether the viewer owns the chat and has to sign in to one of the integrations.
+     */
+    public function needsSignIn(): bool
+    {
+        $viewerId = $this->current->actor()->actorId();
+
+        return $this->request->record()->ownerActorId->select($viewerId)->isDefined()
+            && IntegrationAccount::query()
+                ->where('owner_actor_id', $viewerId)
+                ->withStatus(IntegrationAccountStatus::Waiting)
+                ->exists();
     }
 
     /**
@@ -93,7 +108,8 @@ final readonly class ChatIntegrationsResolver implements PageResolver
     ): PageActionData {
         $route = $allowsAll ? 'chats.integrations.stop' : 'chats.integrations.allow';
         $href = route($route, ['inbox' => $chatId, 'integration' => $account->id]);
-        $action = PageActionData::post(__('integrations.frontend.chat_panel.allow_all'), $href, ['integrations']);
+        $reloaded = [IntegrationsCard::valueName('integrations')];
+        $action = PageActionData::post(__('integrations.frontend.chat_panel.allow_all'), $href, $reloaded);
 
         return $isOwner ? $action : $action->withDisabledReason(__('integrations.frontend.chat_panel.owner_only'));
     }

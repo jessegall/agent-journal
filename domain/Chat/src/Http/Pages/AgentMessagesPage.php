@@ -10,6 +10,7 @@ use App\Http\Screens\Attributes\ChildAddress;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Attributes\SharedTab;
 use Domain\Chat\Data\AgentMessagesData;
+use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Resolvers\AgentMessagesDataResolver;
 use Domain\Core\Inboxes\Events\MessageEvent;
@@ -20,7 +21,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * What the agent of a chat and other agents write to each other, beside the chat, to read along.
  */
 #[TypeScript]
-#[SharedTab(ChatSubagentsPage::class)]
+#[SharedTab(SubagentsCard::class)]
 #[PanelComponent('components/panel/AgentMessagesPanel')]
 #[ChildAddress('agent-messages/{record}', 'chats.agent-messages.show')]
 final class AgentMessagesPage extends ChatPanelPageLayout

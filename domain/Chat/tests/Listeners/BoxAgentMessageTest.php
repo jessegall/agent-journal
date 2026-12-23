@@ -12,7 +12,9 @@ use Domain\Chat\Data\ChatEntryData;
 use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Enums\ChatEntryType;
+use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Listeners\BoxAgentMessage;
+use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
@@ -28,6 +30,7 @@ use Tests\Support\EngineTestCase;
 #[ListenerTest(BoxAgentMessage::class)]
 final class BoxAgentMessageTest extends EngineTestCase
 {
+    use OpensCards;
     use SeedsAccounts;
 
     /**
@@ -103,9 +106,7 @@ final class BoxAgentMessageTest extends EngineTestCase
             ->where('agentMessages.entries.items.0.text', 'Do the tests pass?')
             ->where('agentMessages.reader.title', 'Atlas and Hermes'));
 
-        $this->get(route('chats.subagents', ['inbox' => $chatId]))
-            ->assertInertia(static fn (AssertableInertia $page): AssertableInertia => $page
-                ->has('items.items', 0));
+        $this->assertSame([], $this->cardIn($chatId, SubagentsCard::class)['items']['items']);
     }
 
     /**

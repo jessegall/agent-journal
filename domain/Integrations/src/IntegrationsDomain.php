@@ -39,11 +39,11 @@ use Domain\Integrations\Commands\UpdateIntegrationAccount\UpdateIntegrationAccou
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryPublication\UpdateRepositoryPublicationCommand;
 use Domain\Integrations\Http\AccountRecipientReaderExtension;
+use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Http\IntegrationChangeCard;
 use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
-use Domain\Integrations\Http\Pages\ChatIntegrationsPage;
 use Domain\Integrations\Http\Pages\IntegrationChangePage;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Http\Pages\IntegrationShowPage;
@@ -122,7 +122,7 @@ use Override;
     ],
     pages: [
         IntegrationsIndexPage::class,
-        ChatIntegrationsPage::class,
+        IntegrationsCard::class,
         IntegrationListPage::class,
         IntegrationShowPage::class,
         IntegrationChangePage::class,

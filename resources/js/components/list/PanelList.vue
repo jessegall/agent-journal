@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { usePage } from "@inertiajs/vue3";
 import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import ListGroup from "@components/list/ListGroup.vue";
@@ -10,6 +9,7 @@ import { keepStored, readStored } from "@shared/browserStorage";
 import { keepListPosition, takeListPosition, type ListPosition } from "@shared/listPositions";
 import { translate } from "@shared/translate";
 import { showPanelViewOptions } from "@shared/panelViewOptions";
+import { usePanelListPlace } from "@shared/panelListPlace";
 import { usePanelListPages } from "@shared/usePanelListPages";
 import { usePanelListView } from "@shared/usePanelListView";
 import { useSettledItems } from "@shared/useSettledItems";
@@ -49,13 +49,10 @@ const isResizing = ref(false);
 
 // ----------[ Composables ]----------
 
-const ADDRESS = usePage().url.split("?")[0];
-const PANEL = ADDRESS.split("/").pop();
+const PLACE = usePanelListPlace();
 const settled = useSettledItems(() => props.items.filter((item) => !isBeingDeleted(item.key)));
-const { showOlder } = usePanelListPages();
-const { size, parts, options } = usePanelListView(PANEL ?? "", () => props.items);
-
-showPanelViewOptions(() => options.value);
+const { showOlder } = usePanelListPages(PLACE.valueName("items"));
+const { size, parts, options } = usePanelListView(PLACE.name, () => props.items);
 
 // ----------[ Computed ]----------
 
@@ -84,6 +81,7 @@ watch([size, parts], keepPlace);
 
 // ----------[ Lifecycle ]----------
 
+showPanelViewOptions(() => options.value);
 onMounted(readFolds);
 onMounted(returnToPosition);
 
@@ -104,7 +102,7 @@ function readFolds(): void {
 }
 
 function storageKeyOf(group: string): string {
-    return `panel-group.${PANEL}.${group}`;
+    return `panel-group.${PLACE.name}.${group}`;
 }
 
 function setOpen(key: string, isGroupOpen: boolean): void {
@@ -113,11 +111,11 @@ function setOpen(key: string, isGroupOpen: boolean): void {
 }
 
 function keepPosition(itemKey: string): void {
-    keepListPosition(ADDRESS, { itemKey, scrollTop: scroller()?.scrollTop ?? 0 });
+    keepListPosition(PLACE.address, { itemKey, scrollTop: scroller()?.scrollTop ?? 0 });
 }
 
 function returnToPosition(): void {
-    const position = takeListPosition(ADDRESS);
+    const position = takeListPosition(PLACE.address);
 
     if (position === undefined) return;
 

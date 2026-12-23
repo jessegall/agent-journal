@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Menus;
 
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Engine\Reflection\Reflector;
 use App\Http\Data\PageActionData;
 use App\Http\Menus\Attributes\ExtendsMenu;
 use App\Http\Menus\Contracts\MenuExtension;
@@ -68,7 +69,7 @@ final readonly class AgentChatMenuExtension implements MenuExtension
         $actions = [];
 
         foreach ($this->screens->childrenOf(ChatPanelPageLayout::class) as $page) {
-            $screen = ChildScreen::of($page);
+            $screen = Reflector::of($page)->attribute(ChildScreen::class);
 
             if (! $screen->isTab) {
                 $label = __('chat.agent_chat.show_panel', ['panel' => Str::lower($screen->label())]);

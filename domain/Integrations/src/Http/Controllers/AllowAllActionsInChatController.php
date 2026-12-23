@@ -20,12 +20,14 @@ final readonly class AllowAllActionsInChatController
     ) {}
 
     /**
-     * Lets the chat's agents do everything with the account, and goes back to the tab.
+     * Lets the chat's agents do everything with the account, and goes back to the chat.
      */
     public function __invoke(string $inbox, string $integration): RedirectResponse
     {
         $this->commands->dispatch(new AllowAllActionsInChatCommand($integration, $inbox));
 
-        return $this->redirect->route('chats.integrations', ['inbox' => $inbox]);
+        $cardHref = route('chats.integrations', ['inbox' => $inbox]);
+
+        return $this->redirect->back(fallback: $cardHref);
     }
 }

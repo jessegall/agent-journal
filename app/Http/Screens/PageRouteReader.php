@@ -7,7 +7,7 @@ namespace App\Http\Screens;
 use App\Engine\Reflection\Contracts\ReflectorFactory;
 use App\Http\Middleware\CloseMissingPanel;
 use App\Http\Screens\Attributes\ChildAddress;
-use App\Http\Screens\Attributes\ChildScreen;
+use App\Http\Screens\Attributes\ChildPlace;
 use App\Http\Screens\Attributes\ParentPage;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Attributes\SharedTab;
@@ -45,25 +45,39 @@ final readonly class PageRouteReader
     {
         $reflector = $this->reflectors->make($page);
 
-        $isChild = $reflector->hasAttribute(ChildScreen::class) || $reflector->hasAttribute(SharedTab::class);
+        $isChild = $reflector->attributesImplementing(ChildPlace::class)->first()->isDefined()
+            || $reflector->hasAttribute(SharedTab::class);
 
         if (! $isChild) {
             throw ScreenRefused::withoutRoute($page);
         }
 
-        foreach ($reflector->inheritedAttributes(ParentPage::class) as $parent) {
-            $route = $this->routeOf($parent->page);
-            $address = $reflector->findAttribute(ChildAddress::class);
+        $route = $this->parentRouteOf($page);
+        $address = $reflector->findAttribute(ChildAddress::class);
 
-            $path = $address->map(self::pathOf(...))->getOrCall(static fn (): string => ChildScreen::of($page)->key);
-            $name = $address->map(self::nameOf(...))->getOrCall(static fn (): string => ChildScreen::of($page)->route);
+        $path = $address->map(self::pathOf(...))->getOrCall(static fn (): string => ChildPlace::of($page)->key);
+        $name = $address->map(self::nameOf(...))->getOrCall(static fn (): string => ChildPlace::of($page)->route);
 
-            $closing = $address->map(static fn (): string => CloseMissingPanel::class.":{$route->name}");
+        $closing = $address->map(static fn (): string => CloseMissingPanel::class.":{$route->name}");
 
-            return new Route("{$route->path}/{$path}", $name, [...$route->middleware, ...$closing]);
+        return new Route("{$route->path}/{$path}", $name, [...$route->middleware, ...$closing]);
+    }
+
+    /**
+     * The route of the page a child belongs to.
+     *
+     * @param  class-string  $child
+     * @return Route
+     *
+     * @throws ScreenRefused when the child stands beside no page that has a route
+     */
+    public function parentRouteOf(string $child): Route
+    {
+        foreach ($this->reflectors->make($child)->inheritedAttributes(ParentPage::class) as $parent) {
+            return $this->routeOf($parent->page);
         }
 
-        throw ScreenRefused::withoutRoute($page);
+        throw ScreenRefused::withoutRoute($child);
     }
 
     /**

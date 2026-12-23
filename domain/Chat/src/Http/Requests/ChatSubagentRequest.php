@@ -23,13 +23,14 @@ final class ChatSubagentRequest extends RecordRequest
     use ReadsFileEditKeys;
 
     /**
-     * The subagent the address names; not found when it was not started in the chat.
+     * The subagent the address names; not found when neither the chat nor a subagent of it started
+     * it.
      */
     #[Override]
     public function record(): AgentContract
     {
         $subject = InboxSubject::of((string) $this->route('inbox'));
-        $filters = AgentFilters::startedIn($subject)->only([$this->recordId()]);
+        $filters = AgentFilters::startedUnder($subject)->only([$this->recordId()]);
 
         return $this->makeApi(AgentsApi::class)->findMany($filters)->first() ?? throw new NotFoundHttpException();
     }

@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Override;
@@ -167,6 +168,16 @@ final class AgentAssignment extends RootModel
     }
 
     /**
+     * The messages of the inbox the work is done in.
+     *
+     * @return HasMany<Message, $this>
+     */
+    public function messages(): HasMany
+    {
+        return $this->hasMany(Message::class, 'inbox_id', 'inbox_id');
+    }
+
+    /**
      * The newest message of the inbox the work is done in.
      *
      * @return HasOne<Message, $this>
@@ -287,6 +298,23 @@ final class AgentAssignment extends RootModel
     protected function forChildren(Builder $query, array $childIds): void
     {
         $query->whereIn('child_id', $childIds);
+    }
+
+    /**
+     * Limits the query to the receipts of work whose inbox does not end with a message of the child.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withoutReport(Builder $query): void
+    {
+        $query->whereDoesntHave('messages', static function (Builder $messages): void {
+            $messages
+                ->whereColumn('messages.actor_id', 'agent_assignments.child_actor_id')
+                ->whereRaw(
+                    'messages.number = (select max(newest.number) from messages newest where newest.inbox_id = messages.inbox_id)',
+                );
+        });
     }
 
     /**

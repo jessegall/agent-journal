@@ -19,4 +19,13 @@ interface KnownFrameReader
      * @return list<ActorState>
      */
     public function statesOf(Actor $actor): array;
+
+    /**
+     * Which of the actors have the state on their stack, by their ids.
+     *
+     * @param  class-string<ActorState>  $state
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    public function holdersOf(string $state, array $actorIds): array;
 }

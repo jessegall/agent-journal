@@ -19,6 +19,7 @@ use Carbon\CarbonInterface;
 use Domain\Core\Agents\Contracts\SubagentWaitSource;
 use Domain\Core\Agents\Dto\SubagentActivity;
 use Domain\Core\Agents\Dto\SubagentProgress;
+use Domain\Core\Agents\Dto\SubagentWait;
 use Domain\Core\Agents\Enums\SubagentStatus;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\AssignmentReader;
@@ -57,6 +58,47 @@ final readonly class SubagentProgressReader
         }
 
         return [...$this->nativeProgressOf($agents), ...$this->journalProgressOf($agents)];
+    }
+
+    /**
+     * How far each subagent is that starts, works or waits among those started in the subject and those they started
+     * themselves, by its id. The ones that are over for sure are left out first, as reading how far one is takes a few
+     * queries.
+     *
+     * @param  string  $subject
+     * @return array<string, SubagentProgress>
+     */
+    public function atWorkUnder(string $subject): array
+    {
+        $shown = Agent::query()->underSubject($subject)->undismissed();
+        $actorIds = $shown->clone()->pluck('actor_id')->all();
+
+        if ($actorIds === []) {
+            return [];
+        }
+
+        $agents = $shown->possiblyAtWork($this->waitingActorIds($actorIds))->get();
+
+        return collect($this->progressOf($agents))
+            ->reject(static fn (SubagentProgress $progress): bool => $progress->status->isOver())
+            ->all();
+    }
+
+    /**
+     * Which of the actors wait for a process or for a user, by their ids.
+     *
+     * @param  list<string>  $actorIds
+     * @return list<string>
+     */
+    private function waitingActorIds(array $actorIds): array
+    {
+        $waiting = $this->frames->holdersOf(WaitingState::class, $actorIds);
+
+        foreach ($this->waitSources() as $source) {
+            array_push($waiting, ...$source->waitingActorIds($actorIds));
+        }
+
+        return array_values(array_unique($waiting));
     }
 
     /**
@@ -277,13 +319,13 @@ final readonly class SubagentProgressReader
      * @param  Agent  $child
      * @param  string  $subject
      * @param  Option<DriverRun>  $run
-     * @return Option<string>
+     * @return Option<SubagentWait>
      */
     private function waitingFor(AgentAssignment $assignment, Agent $child, string $subject, Option $run): Option
     {
         foreach ($this->frames->statesOf($child) as $state) {
             if ($state instanceof WaitingState && $state->isWaitingIn($assignment->inbox_id)) {
-                return new Some(__('agents.subagent_status.wait.process'));
+                return new Some(new SubagentWait(__('agents.subagent_status.wait.process')));
             }
         }
 
@@ -293,7 +335,9 @@ final readonly class SubagentProgressReader
 
         foreach ($this->waitSources() as $source) {
             if ($source->waitsForUser($child, $assignment->inbox_id)) {
-                return new Some($this->waitingForUser($child, $assignment->inbox_id));
+                $words = $this->waitingForUser($child, $assignment->inbox_id);
+
+                return new Some(new SubagentWait($words, isForUser: true));
             }
         }
 
@@ -307,9 +351,9 @@ final readonly class SubagentProgressReader
         $working = $children->first(static fn (Agent $agent): bool => isset($progress[$agent->id])
             && ! $progress[$agent->id]->status->isOver());
 
-        return Option::fromValue($working)->map(
-            static fn (Agent $agent): string => __('agents.subagent_status.wait.agent', ['name' => $agent->name]),
-        );
+        return Option::fromValue($working)
+            ->map(static fn (Agent $agent): string => __('agents.subagent_status.wait.agent', ['name' => $agent->name]))
+            ->map(static fn (string $words): SubagentWait => new SubagentWait($words));
     }
 
     /**

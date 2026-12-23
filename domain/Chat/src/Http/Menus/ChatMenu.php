@@ -12,8 +12,11 @@ use App\Http\Menus\Contracts\LazyMenu;
 use App\Http\Menus\Data\MenuData;
 use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\MenuRequest;
+use App\Http\Screens\Contracts\ChildCardRegistry;
+use App\Http\Screens\Data\ChildCardData;
 use Domain\Chat\Data\ChatActionsData;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
+use Domain\Chat\Http\Layouts\ChatCard;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatPreferences;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -22,7 +25,8 @@ use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
 /**
- * The menu of a chat: its actions, with Delete last; none for a chat that is gone.
+ * The menu of a chat: its actions, the cards that have no button in its bar on a phone, and Delete last; none for a chat
+ * that is gone.
  */
 #[ContextMenu(self::KEY)]
 #[Dialog(ChatUsersDialog::class)]
@@ -33,7 +37,11 @@ final readonly class ChatMenu implements LazyMenu
      */
     public const string KEY = 'chat.chat';
 
-    public function __construct(private InboxesApi $inboxes, private ChatPolicy $policy) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private ChatPolicy $policy,
+        private ChildCardRegistry $cards,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -59,11 +67,13 @@ final readonly class ChatMenu implements LazyMenu
         $isFavorite = $preferences?->is_favorite ?? false;
         $isPinned = $preferences?->isPinned() ?? false;
         $tabs = ChatActionsData::tabActionsOf($chat, $isPinned);
+        $cards = ChatCardActions::groupOf($this->cardsOutsideBarOf($chat));
 
         if (! $this->policy->write($chat->id)) {
             return MenuData::forSubject(self::KEY, $chat->id, [
                 MenuGroupData::ofActions('related', ChatActionsData::forReader($chat, $isFavorite)->actions),
                 MenuGroupData::items('tab', $tabs),
+                $cards,
             ]);
         }
 
@@ -72,7 +82,24 @@ final readonly class ChatMenu implements LazyMenu
         return MenuData::forSubject(self::KEY, $chat->id, [
             MenuGroupData::ofActions('related', $actions->actions),
             MenuGroupData::items('tab', $tabs),
+            $cards,
             MenuGroupData::ofDelete($actions->delete),
         ], $actions->forms);
+    }
+
+    /**
+     * The cards of the chat that leave its bar on a phone.
+     *
+     * @param  InboxContract  $chat
+     * @return list<ChildCardData>
+     */
+    private function cardsOutsideBarOf(InboxContract $chat): array
+    {
+        $cards = $this->cards->cardsOf(ChatCard::class, ['inbox' => $chat->id]);
+
+        return collect($cards)
+            ->reject(static fn (ChildCardData $card): bool => $card->staysOnPhone)
+            ->values()
+            ->all();
     }
 }

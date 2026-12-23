@@ -88,7 +88,9 @@ function openSwitcherFromKeyboard(): void {
                         @close-tab="close"
                         @move-tab="move"
                         @open-switcher="openSwitcher"
-                    />
+                    >
+                        <slot name="cards" />
+                    </ChatHeader>
                     <template v-if="layout.offlineNotice">
                         <NoticeBar :text="layout.offlineNotice">
                             <CopyableText v-if="layout.offlineCommand" :text="layout.offlineCommand" />

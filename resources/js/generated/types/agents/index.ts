@@ -469,7 +469,7 @@ readonly currentTool: ToolType | null,
 readonly result: string | null,
 readonly startedAt: string,
 readonly changedAt: string,
-readonly waitingFor: string | null,
+readonly waitingFor: SubagentWait | null,
 };
 export type SubagentStartOptions = {
 readonly provider: string,
@@ -480,6 +480,10 @@ readonly isWriter: boolean,
 };
 export type SubagentStatus = 'starting' | 'running' | 'waiting' | 'interrupted' | 'stopped' | 'finished';
 export type SubagentType = 'journal' | 'native';
+export type SubagentWait = {
+readonly words: string,
+readonly isForUser: boolean,
+};
 export type SubagentWords = {
 readonly type: SubagentMessageType,
 readonly isBySubagent: boolean,

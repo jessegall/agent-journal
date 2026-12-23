@@ -6,6 +6,7 @@ namespace Domain\Chat\Http\Requests;
 
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
+use App\Http\Controllers\OpenChildCardController;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use App\Http\Requests\RecordRequest;
 use Domain\Chat\Data\ChatEntryListData;
@@ -49,6 +50,11 @@ final class ChatRequest extends RecordRequest
      * The before field.
      */
     private const string BEFORE_FIELD = 'before';
+
+    /**
+     * The card field.
+     */
+    private const string CARD_FIELD = OpenChildCardController::CARD;
 
     /**
      * The inbox the address names, read once for the request.
@@ -129,6 +135,16 @@ final class ChatRequest extends RecordRequest
     }
 
     /**
+     * The key of the floating card the chat opens with; none when the address names none.
+     *
+     * @return Option<string>
+     */
+    public function cardKey(): Option
+    {
+        return Option::fromValue($this->validated(self::CARD_FIELD));
+    }
+
+    /**
      * A cursor that is not whole is refused.
      */
     #[Override]
@@ -136,6 +152,7 @@ final class ChatRequest extends RecordRequest
     {
         return [
             ChatEntryListData::PAGE_NAME => ['nullable', 'regex:'.ChatEntryCursor::PATTERN],
+            self::CARD_FIELD => ['nullable', 'string', 'max:40'],
             self::FIND_FIELD => ['nullable', 'string', 'max:120'],
             self::AFTER_FIELD => ['nullable', 'ulid'],
             self::BEFORE_FIELD => ['nullable', 'ulid'],

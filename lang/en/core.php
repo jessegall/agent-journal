@@ -442,6 +442,7 @@ return [
     'frontend.instructions.instruction_preview_dialog.agent' => 'Choose an agent',
     'frontend.instructions.instruction_preview_dialog.close' => 'Close',
     'frontend.instructions.instruction_preview_dialog.title' => 'Agent instructions',
+    'frontend.layout.child_card_button.needs_you' => 'Needs you',
     'frontend.layout.pan_zoom_area.fit_it_all' => 'Fit to view',
     'frontend.layout.pan_zoom_area.zoom_in' => 'Zoom in',
     'frontend.layout.pan_zoom_area.zoom_out' => 'Zoom out',
