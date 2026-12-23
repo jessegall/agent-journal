@@ -106,6 +106,7 @@ use ValueError;
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> lowestNumberFirst()
+ * @method static \App\Engine\Domains\ModelQuery<static> namedByAny(list<string> $names)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -1025,6 +1026,22 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     protected function ended(Builder $query): void
     {
         $query->whereIn('status', TaskStatus::endedCases());
+    }
+
+    /**
+     * Keeps the tasks one of the names stands for, each the id of a task or its number.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $names
+     */
+    #[Scope]
+    protected function namedByAny(Builder $query, array $names): void
+    {
+        $numbers = array_filter($names, ctype_digit(...));
+
+        $query->where(static fn (Builder $tasks): Builder => $tasks
+            ->whereIn('id', array_diff($names, $numbers))
+            ->orWhereIn('number', $numbers));
     }
 
     /**

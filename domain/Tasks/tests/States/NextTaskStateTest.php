@@ -10,6 +10,7 @@ use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Tasks\Commands\UpdateTask\UpdateTaskCommand;
@@ -158,6 +159,44 @@ final class NextTaskStateTest extends EngineTestCase
         $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
     }
 
+    public function test_an_agent_is_handed_the_first_task_its_newest_message_names_before_a_more_urgent_one(): void
+    {
+        $agent = $this->agentWithStartedTask();
+        $first = $this->taskOf($agent, 'Write the docs');
+        $second = $this->taskOf($agent, 'Fix the footer');
+        $urgent = $this->taskOf($agent, 'Fix the login', TaskPriority::High);
+
+        $this->tell($agent, "First task:{$first->id}, then task {$second->number}.");
+        $this->tell($agent, 'Take your time.');
+
+        $this->finishStartedTaskOf($agent);
+        $this->linesAfter($agent, ToolType::Journal);
+
+        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($first->id)->status);
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($second->id)->status);
+
+        $this->finishStartedTaskOf($agent);
+        $this->linesAfter($agent, ToolType::Journal);
+
+        $this->assertSame(TaskStatus::Started, Task::query()->findOrFail($second->id)->status);
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($urgent->id)->status);
+    }
+
+    public function test_an_agent_whose_message_asks_for_an_open_task_of_another_is_handed_none(): void
+    {
+        $agent = $this->agentWithStartedTask();
+        $own = $this->taskOf($agent, 'Write the docs');
+        $asked = $this->taskOf($this->agentActor(), 'Fix the login');
+
+        $this->tell($agent, "Next is task:{$asked->id}.");
+
+        $this->finishStartedTaskOf($agent);
+
+        $this->assertSame('', $this->linesAfter($agent, ToolType::Journal));
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($own->id)->status);
+        $this->assertSame(TaskStatus::Open, Task::query()->findOrFail($asked->id)->status);
+    }
+
     public function test_an_agent_with_another_task_started_or_that_chooses_itself_is_handed_none(): void
     {
         $agent = $this->agentWithStartedTask();
@@ -252,6 +291,18 @@ final class NextTaskStateTest extends EngineTestCase
         $this->linesAfter($agent, ToolType::Shell);
 
         $this->assertFalse($this->isOnStackOf($agent, NextTaskState::class));
+    }
+
+    /**
+     * Writes a message to the agent as the signed-in user, without starting a turn of the agent.
+     */
+    private function tell(Actor $agent, string $text): void
+    {
+        Queue::fake([ReplyToMessage::class, StartWithNotice::class]);
+
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $inboxes->send($inboxes->sharedBy($this->actor(), $agent), $text);
     }
 
     /**

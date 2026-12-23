@@ -288,7 +288,7 @@ final class NextTaskState extends ActorState implements RemindsAtStop
             return new None();
         }
 
-        return $this->tasks->startableBy($this->actorId);
+        return $this->tasks->openTaskOf($this->actorId);
     }
 
     /**
