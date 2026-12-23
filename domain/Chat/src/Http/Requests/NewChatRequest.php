@@ -10,7 +10,7 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The address of the page that starts a chat: the project it was opened for, and whether it waits on a chat started elsewhere.
+ * The name and project from the address of the page that starts a chat.
  */
 #[Scoped]
 final class NewChatRequest extends FormRequest
@@ -26,11 +26,6 @@ final class NewChatRequest extends FormRequest
      * The project.
      */
     private const string PROJECT = 'project';
-
-    /**
-     * Whether the page waits on a chat started elsewhere.
-     */
-    private const string CONNECTING = 'connecting';
 
     /**
      * The project the page was opened for; none when the address names none.
@@ -50,25 +45,6 @@ final class NewChatRequest extends FormRequest
     public function requestedName(): Option
     {
         return $this->optionalString(self::NAME);
-    }
-
-    /**
-     * Whether the page waits on the chat a local start opens from a terminal.
-     */
-    public function isConnecting(): bool
-    {
-        return $this->boolean(self::CONNECTING);
-    }
-
-    /**
-     * The address of the same page while it waits on that chat.
-     */
-    public function connectingAddress(): string
-    {
-        return route('chats.new', [
-            ...$this->query(),
-            self::CONNECTING => 1,
-        ], absolute: false);
     }
 
     /**

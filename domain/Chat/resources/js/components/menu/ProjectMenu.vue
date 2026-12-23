@@ -9,7 +9,8 @@ import Popover from "@components/menu/Popover.vue";
 import SegmentedControl from "@components/tabs/SegmentedControl.vue";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
-import type { LocalProjectStartData, ProjectChoiceData } from "@generated/types/chat";
+import type { ProjectChoiceData } from "@generated/types/chat";
+import type { CreationOptionData } from "@generated/types/core";
 import ProjectChoiceItems from "./ProjectChoiceItems.vue";
 import ProjectOptionItem from "./ProjectOptionItem.vue";
 import ProjectWayItem from "./ProjectWayItem.vue";
@@ -23,7 +24,7 @@ import ProjectWayItem from "./ProjectWayItem.vue";
 
 const props = defineProps<{
     projects: ProjectChoiceData[];
-    localStarts: LocalProjectStartData[];
+    extra?: CreationOptionData;
     chosen: string;
     folder: string;
     disabled?: boolean;
@@ -32,7 +33,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     choose: [project: string];
     chooseFolder: [folder: string];
-    connect: [start: LocalProjectStartData];
+    chooseExtra: [];
     adding: [];
 }>();
 
@@ -55,7 +56,6 @@ const project = computed(() => openable.value.find((candidate) => candidate.opti
 const chosenOption = computed(() => project.value?.option);
 const folders = computed(() => project.value?.folders ?? []);
 const isSearching = computed(() => words.value.trim() !== "");
-const shownStarts = computed(() => (isSearching.value ? [] : props.localStarts));
 
 const note = computed(() => {
     const [matching] = folders.value;
@@ -99,9 +99,9 @@ function leave(): void {
     emit("adding");
 }
 
-function connect(start: LocalProjectStartData): void {
+function chooseExtra(): void {
     isOpen.value = false;
-    emit("connect", start);
+    emit("chooseExtra");
 }
 </script>
 
@@ -136,8 +136,8 @@ function connect(start: LocalProjectStartData): void {
                     @leave="leave"
                 />
             </template>
-            <template v-for="start in shownStarts" :key="start.option.value">
-                <ProjectOptionItem :option="start.option" fallback-icon="laptop" @click="connect(start)" />
+            <template v-if="extra && !isSearching">
+                <ProjectOptionItem :option="extra" @click="chooseExtra" />
             </template>
             <template v-if="workspaces.length > 1 && !isSearching">
                 <MenuSeparator />

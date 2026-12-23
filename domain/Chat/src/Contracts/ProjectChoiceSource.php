@@ -7,10 +7,10 @@ namespace Domain\Chat\Contracts;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Chat\Data\LocalProjectStartData;
+use Domain\Chat\Data\NewChatStartSectionData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
-use Illuminate\Contracts\Session\Session;
+use Illuminate\Http\Request;
 
 /**
  * The projects an actor can choose from, such as one for a new agent to work in; its #[ReloadSignal] names the event
@@ -19,7 +19,7 @@ use Illuminate\Contracts\Session\Session;
 interface ProjectChoiceSource
 {
     /**
-     * The projects the actor can choose, each with its source and the folders it offers, those with Git first, and the ways to connect one last.
+     * The projects the actor can choose, with their folders and ways to connect one.
      *
      * @param  Actor  $actor
      * @return list<ProjectChoiceData>
@@ -27,10 +27,9 @@ interface ProjectChoiceSource
     public function choicesFor(Actor $actor): array;
 
     /**
-     * The item that starts the work in a folder on the user's machine that is no project yet, with the command of the
-     * project the session made for it.
+     * The source's controls for starting a chat.
      */
-    public function localStart(Session $session): LocalProjectStartData;
+    public function startSection(Request $request): NewChatStartSectionData;
 
     /**
      * Whether the actor can choose the project and the folder of it, checked for the one project alone.

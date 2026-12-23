@@ -11,6 +11,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\DialogReferenceData;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatStartData;
+use Domain\Chat\Data\NewChatStartSectionData;
 
 /**
  * Builds a NewChatFormData one value at a time; written by data-builder, do not edit by hand.
@@ -21,7 +22,7 @@ final class NewChatFormDataBuilding extends ValueBuilding
     /**
      * The values the class cannot be built without.
      */
-    private const array REQUIRED = ['start', 'connectingHref', 'accountDialog', 'sendHref'];
+    private const array REQUIRED = ['start', 'accountDialog', 'sendHref'];
 
     /**
      * The builder with the name set.
@@ -90,47 +91,14 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
-     * The builder with the local starts set.
+     * The builder with the start section set.
      *
-     * @param  array<mixed>  $localStarts
+     * @param  Option<NewChatStartSectionData>|NewChatStartSectionData  $startSection
      * @return self
      */
-    public function localStarts(array $localStarts): self
+    public function startSection(mixed $startSection): self
     {
-        return $this->with('localStarts', $localStarts);
-    }
-
-    /**
-     * The builder with the is connecting set.
-     *
-     * @param  bool  $isConnecting
-     * @return self
-     */
-    public function isConnecting(bool $isConnecting): self
-    {
-        return $this->with('isConnecting', $isConnecting);
-    }
-
-    /**
-     * The builder with the connecting href set.
-     *
-     * @param  string  $connectingHref
-     * @return self
-     */
-    public function connectingHref(string $connectingHref): self
-    {
-        return $this->with('connectingHref', $connectingHref);
-    }
-
-    /**
-     * The builder with the started chat href set.
-     *
-     * @param  Option<string>|string  $startedChatHref
-     * @return self
-     */
-    public function startedChatHref(mixed $startedChatHref): self
-    {
-        return $this->with('startedChatHref', $startedChatHref);
+        return $this->with('startSection', $startSection);
     }
 
     /**

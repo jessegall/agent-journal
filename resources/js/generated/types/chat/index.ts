@@ -1214,24 +1214,6 @@ readonly files: undefined[],
 export type FloatingDockItemsPropsData = {
 floatingDockItems?: DockItemData[],
 };
-export type LocalProjectStartData = {
-readonly option: CreationOptionData,
-readonly startLabel: string,
-readonly createHref: string,
-readonly command: string | null,
-readonly expiresAt: string | null,
-readonly renewal: PageActionData | null,
-readonly endedTitle: string,
-readonly endedText: string,
-readonly connectingTitle: string,
-readonly commandLine: string,
-readonly waitingLabel: string,
-readonly expiresLabel: string,
-readonly cancelLabel: string,
-readonly cancelHref: string,
-readonly project: string | null,
-readonly startedAt: number | null,
-};
 export type MarkDialogData = {
 readonly id: string,
 readonly facts: ChatMarkDetailData[],
@@ -1272,10 +1254,7 @@ readonly accounts: AgentAccountChoiceData[],
 readonly profiles: NewChatProfileData[],
 readonly images: NewChatImageData[],
 readonly start: NewChatStartData,
-readonly localStarts: LocalProjectStartData[],
-readonly isConnecting: boolean,
-readonly connectingHref: string,
-readonly startedChatHref: string | null,
+readonly startSection: NewChatStartSectionData | null,
 readonly accountDialog: DialogReferenceData,
 readonly sendHref: string,
 };
@@ -1296,6 +1275,9 @@ readonly model: string | null,
 readonly effort: string | null,
 readonly profile: string | null,
 readonly project: string | null,
+};
+export type NewChatStartSectionData = {
+readonly component: PageComponentData,
 };
 export type OpenPinMenuActionData = {
 type: string,

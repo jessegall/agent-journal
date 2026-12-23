@@ -10,10 +10,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use Domain\Chat\Contracts\ProjectChoiceSource;
-use Domain\Chat\Data\LocalProjectStartData;
+use Domain\Chat\Data\NewChatStartSectionData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
-use Illuminate\Contracts\Session\Session;
+use Illuminate\Http\Request;
 
 /**
  * Reads the projects an actor can choose from the enabled domains that offer them; none while no domain does.
@@ -43,20 +43,18 @@ final readonly class ProjectChoiceReader
     }
 
     /**
-     * The items that start the work in a folder on the user's machine, one from each domain that offers projects.
+     * The controls for starting a chat, when a domain supplies them.
      *
-     * @param  Session  $session
-     * @return list<LocalProjectStartData>
+     * @param  Request  $request
+     * @return Option<NewChatStartSectionData>
      */
-    public function localStarts(Session $session): array
+    public function startSection(Request $request): Option
     {
-        $starts = [];
+        $source = Option::fromArraysValue($this->sources(), 0);
 
-        foreach ($this->sources() as $source) {
-            $starts[] = $source->localStart($session);
-        }
-
-        return $starts;
+        return $source->map(
+            static fn (ProjectChoiceSource $source): NewChatStartSectionData => $source->startSection($request),
+        );
     }
 
     /**
