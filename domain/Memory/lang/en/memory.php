@@ -77,7 +77,7 @@ return [
     // ----------[ Mcp ]----------
 
     'mcp.tools.create.description' => 'Creates a memory with the next memory number.',
-    'mcp.tools.create.permanent.description' => 'Whether it never fades and is never weighed. Only in very rare cases: for what stays true for you as long as you live.',
+    'mcp.tools.create.permanent.description' => 'Whether it never fades and is never weighed. True when the user asked you to remember it. Otherwise only in very rare cases: for what stays true for you as long as you live.',
     'mcp.tools.create.text.description' => 'What to keep, in one or two plain sentences.',
     'mcp.tools.create.weight.description' => 'How long it lasts, from 0 to 9.',
     'mcp.tools.delete.description' => 'Deletes a memory.',
