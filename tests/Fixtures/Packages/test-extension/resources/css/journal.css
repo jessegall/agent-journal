@@ -1,0 +1,8 @@
+/* The colours of the journal while this package is there. */
+:root {
+    --brand: #0f766e;
+}
+
+.dark {
+    --brand: #5eead4;
+}

@@ -216,14 +216,32 @@ download_branch() {
     echo "Downloading Agent Journal ($2)"
     status=$(curl -fsL --retry 3 --connect-timeout 15 -w '%{http_code}' "$1/archive/refs/heads/$2.tar.gz" -o "$3") ||
         code=$?
-    # A missing archive answers 404 over the web, and curl ends with 37 for a file address that is not there.
+    # A missing archive answers 404 over the web, and curl ends with 37 for a file address that is not there. GitHub also
+    # answers 404 for a private repository.
     case "$code:$status" in
         0:*) ;;
+        *:404) download_private_branch "$1" "$2" "$3" ;;
         # A text before the journal's files are on this machine, so no texts file can hold it.
-        *:404 | 37:*) fail "There is no version $2 of Agent Journal: check the install line, then run it again." ;;
+        37:*) fail "There is no version $2 of Agent Journal: check the install line, then run it again." ;;
         # A text before the journal's files are on this machine, so no texts file can hold it.
         *) fail "Agent Journal could not be downloaded: check this machine's internet connection, then run the install line again." ;;
     esac
+}
+
+# Downloads the branch's tarball from a private repository on GitHub, with the key of GitHub's own command on this machine.
+# curl reads the key from a pipe, so it stands in no command line.
+download_private_branch() {
+    local key name=${1#https://github.com/}
+    if [ "$name" != "$1" ] && key=$(gh auth token 2> /dev/null) &&
+        printf 'user = "x-access-token:%s"\n' "$key" |
+        curl -fsL --retry 3 --connect-timeout 15 -K - "https://api.github.com/repos/$name/tarball/$2" -o "$3"; then
+        return 0
+    fi
+    # A text before the journal's files are on this machine, so no texts file can hold it.
+    echo "There is no version $2 of Agent Journal: check the install line, then run it again." >&2
+    # A text before the journal's files are on this machine, so no texts file can hold it.
+    echo "Is its repository private? Sign in with gh auth login first. Without gh, install the public journal, connect GitHub there, and put your repository in its .env as JOURNAL_REPOSITORY." >&2
+    exit 1
 }
 
 # The release keeps the modes its files have in the repository: the install's narrow umask is for what it writes itself.
@@ -431,7 +449,14 @@ list_build_steps() {
 
 # Downloads the images and builds the journal's own, as one run the bar follows.
 fetch_images() {
-    docker compose pull --ignore-buildable && docker compose build
+    docker compose pull --ignore-buildable && { docker compose build || build_private_images; }
+}
+
+# Builds once more with the key of GitHub's own command, for a private package; fails when it is not signed in.
+build_private_images() {
+    local key
+    key=$(read_gh_key) || return 1
+    JOURNAL_GITHUB_KEY=$key docker compose build
 }
 
 # What the install could not set up, under the journal's address.

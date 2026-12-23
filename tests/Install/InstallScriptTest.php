@@ -786,6 +786,41 @@ final class InstallScriptTest extends EngineTestCase
         $this->assertDirectoryDoesNotExist($this->folder($docker));
     }
 
+    public function test_a_private_repository_and_package_install_with_the_sign_in_of_gh_whose_key_stays_nowhere(): void
+    {
+        $docker = $this->installedDocker();
+
+        $this->repositoryOf($docker);
+
+        $github = PrivateGithub::in($docker);
+
+        $github->signInCommand();
+        $docker->respondOnceFrom($this->recording('build-failed'), 'compose build');
+
+        $run = $this->install($docker, ['JOURNAL_REPOSITORY' => PrivateGithub::ADDRESS]);
+
+        $this->assertTrue($run->hasSucceeded(), $run->errorOutput);
+        $this->assertSame(PrivateGithub::ADDRESS, $this->settings($docker)['JOURNAL_REPOSITORY']);
+        $this->assertTrue($github->hasBuiltWithKey());
+        $this->assertFalse(PrivateGithub::isKeyIn($run->output.$run->errorOutput));
+        $this->assertSame([], $github->filesWithKey());
+    }
+
+    public function test_a_private_repository_without_gh_installs_nothing_and_says_what_to_do(): void
+    {
+        $docker = $this->installedDocker();
+
+        $this->repositoryOf($docker);
+
+        PrivateGithub::in($docker);
+
+        $run = $this->install($docker, ['JOURNAL_REPOSITORY' => PrivateGithub::ADDRESS]);
+
+        $this->assertNotSame(0, $run->exitCode);
+        $this->assertStringContainsString('gh auth login', $run->errorOutput);
+        $this->assertDirectoryDoesNotExist($this->folder($docker));
+    }
+
     public function test_nothing_is_installed_when_docker_is_missing(): void
     {
         $docker = RecordedDocker::missing();

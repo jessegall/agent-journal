@@ -22,6 +22,7 @@
 !vite.config.ts
 !vite.install-restarts.ts
 !vite.quiet-reloads.ts
+!vite.replaced-files.ts
 domain/*/tests
 domain/Core/*/tests
 **/*.test.ts
