@@ -1,4 +1,4 @@
-import type { CancelToken, VisitOptions } from "@inertiajs/core";
+import type { ActiveVisit, CancelToken, VisitOptions } from "@inertiajs/core";
 import { isBackgroundReload, reloadAutomatically } from "@shared/automaticRequests";
 import { opensPage } from "@shared/childPage";
 import { addressOfCall, shownAddress, type NextVisit, type RouterCall, type RouterMiddleware } from "./routerMiddleware";
@@ -12,16 +12,24 @@ interface PageRead {
 }
 
 /**
+ * A read that waits for the same one under way.
+ */
+interface WaitingRead {
+    call: RouterCall;
+    next: NextVisit;
+}
+
+/**
  * Keeps the reads of a page to that page. Opening another page cancels every read of the page left, and holds the ones the
  * journal starts by itself until the other page shows. The same read never runs twice at once: a read the user asks for
  * takes the place of the one under way, and one the journal starts by itself waits for it. Only reads are cancelled; what
- * is being saved always goes on.
+ * is being saved always goes on. A read that is not sent ends for whoever asked for it, as a clock may wait for that end.
  */
 export class PageReadsMiddleware implements RouterMiddleware {
     private readonly reads = new Map<string, PageRead>();
 
     /** The reads to send once more when the same one under way is done. */
-    private readonly repeats = new Map<string, () => void>();
+    private readonly repeats = new Map<string, WaitingRead>();
 
     /** The props whose read was cancelled or held since the last page showed. */
     private readonly unread = new Set<string>();
@@ -85,11 +93,19 @@ export class PageReadsMiddleware implements RouterMiddleware {
         const { only } = partsOf(options);
         const isAutomatic = isOwnRead(options);
 
-        if (isAutomatic && this.opening) return only.forEach((name) => this.unread.add(name));
+        if (isAutomatic && this.opening) {
+            only.forEach((name) => this.unread.add(name));
+
+            return endUnsent(call);
+        }
 
         const key = keyOf(call);
 
-        if (isAutomatic && this.reads.has(key)) return void this.repeats.set(key, () => this.read(call, next));
+        if (isAutomatic && this.reads.has(key)) {
+            this.dropRepeat(key);
+
+            return void this.repeats.set(key, { call, next });
+        }
 
         this.cancel(key);
 
@@ -118,7 +134,8 @@ export class PageReadsMiddleware implements RouterMiddleware {
 
         this.reads.delete(key);
         this.repeats.delete(key);
-        repeat?.();
+
+        if (repeat) this.read(repeat.call, repeat.next);
     }
 
     private cancelReads(): void {
@@ -132,8 +149,19 @@ export class PageReadsMiddleware implements RouterMiddleware {
         const read = this.reads.get(key);
 
         this.reads.delete(key);
-        this.repeats.delete(key);
+        this.dropRepeat(key);
         read?.token.cancel();
+    }
+
+    /**
+     * Lets go of the read that waits for the one under way.
+     */
+    private dropRepeat(key: string): void {
+        const repeat = this.repeats.get(key);
+
+        this.repeats.delete(key);
+
+        if (repeat) endUnsent(repeat.call);
     }
 
     /**
@@ -167,6 +195,13 @@ function isOwnRead(options: VisitOptions): boolean {
     const isPoll = "poll" in options && options.poll === true;
 
     return isPoll || isBackgroundReload(partsOf(options));
+}
+
+/**
+ * Tells whoever asked for a read that it ended without being sent.
+ */
+function endUnsent({ options }: RouterCall): void {
+    options.onFinish?.({ ...options, completed: false, cancelled: true, interrupted: false } as ActiveVisit);
 }
 
 /**
