@@ -1077,15 +1077,15 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Limits the processes to those that hold a place in the line: the running ones, except one that could not be stopped,
-     * as its end may never be known.
+     * Limits the processes to those that hold a place in the line: the running ones, except a server, which stays on for
+     * the others, and one that could not be stopped, as its end may never be known.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function usingQueueSlot(Builder $query): void
     {
-        $query->runningInBackground()->whereNull('stop_failed_at');
+        $query->runningInBackground()->whereNull('stop_failed_at')->where('type', '!=', ProcessType::Server);
     }
 
     /**
@@ -1182,6 +1182,17 @@ final class Process extends RootModel implements
     protected function queuedInBackground(Builder $query): void
     {
         $query->where('status', ProcessStatus::Queued);
+    }
+
+    /**
+     * Limits the processes to servers.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function servers(Builder $query): void
+    {
+        $query->where('type', ProcessType::Server);
     }
 
     /**
