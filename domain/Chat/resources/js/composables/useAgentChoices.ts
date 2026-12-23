@@ -45,7 +45,7 @@ export function useAgentChoices(choices: () => ChatAgentChoicesData) {
         saving = undefined;
 
         values.post(choices().saveHref, {
-            only: ["agentBar", "agentMenu"],
+            only: ["agentBar", "agentMenu", "agentUsage"],
             preserveScroll: true,
             preserveState: true,
             onError: () => Object.assign(values, savedValues()),

@@ -621,7 +621,7 @@ final class ChatShowPageTest extends EngineTestCase
         $this->assertStringContainsString('.ChatPreferenceEvent', $listeners);
     }
 
-    public function test_the_conversation_reloads_when_a_message_or_mark_of_its_own_chat_changes_or_any_process(): void
+    public function test_the_conversation_reloads_when_a_message_or_mark_of_its_own_chat_changes_and_on_no_process(): void
     {
         $actor = $this->actor();
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$actor]);
@@ -632,7 +632,7 @@ final class ChatShowPageTest extends EngineTestCase
 
         $this->assertStringContainsString(".MessageEvent@{$place}\"", $listeners);
         $this->assertStringContainsString(".ChatEvent@{$place}\"", $listeners);
-        $this->assertStringContainsString('.ProcessEvent"', $listeners);
+        $this->assertStringNotContainsString('.ProcessEvent', $listeners);
         $this->assertStringNotContainsString('.MessageEvent"', $listeners);
     }
 
@@ -1166,7 +1166,7 @@ final class ChatShowPageTest extends EngineTestCase
         $chat = $this->chatWithAgentOn(StreamJsonDriver::class);
 
         $this->get("/chats/{$chat['chat']}")
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('agentBar.agent.context', null));
+            ->assertInertia(fn (AssertableInertia $page) => $page->where('agentUsage', null));
 
         $runId = $this->startChatRun($chat['agent'], $chat['chat']);
 
@@ -1181,8 +1181,8 @@ final class ChatShowPageTest extends EngineTestCase
         $this->dispatch(new RecordHookCallCommand($runId, $call, HookResponse::neutral()));
 
         $this->get("/chats/{$chat['chat']}")->assertInertia(fn (AssertableInertia $page) => $page
-            ->where('agentBar.agent.context.percent', 42)
-            ->where('agentBar.agent.context.label', UsageData::ofContext(42)->label));
+            ->where('agentUsage.context.percent', 42)
+            ->where('agentUsage.context.label', UsageData::ofContext(42)->label));
     }
 
     public function test_a_chat_whose_driver_keeps_its_model_says_where_to_change_it_in_place_of_the_choices(): void

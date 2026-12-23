@@ -24,7 +24,9 @@ use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
+use Domain\Questions\Commands\UpdateQuestion\UpdateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
+use Domain\Questions\Data\UpdateQuestionData;
 use Domain\Questions\Models\Question;
 use Inertia\Support\Header;
 use Tests\Support\Attributes\Tests;
@@ -111,12 +113,13 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
         $cursor = $this->cursorOf($chatId);
 
         $this->travel(1)->minutes();
-        $this->dispatch(new UpdateChatMarkCommand($mark->id, UpdateChatMarkData::new('Results', '3')));
+        $result = UpdateChatMarkData::new(__('chat.listeners.mark_tool_use.result_label'), '3');
+        $this->dispatch(new UpdateChatMarkCommand($mark->id, $result));
 
         $this->assertSame([$mark->id], $this->changedIdsOf($chatId, $cursor));
     }
 
-    public function test_a_card_of_a_record_comes_every_time_as_its_record_changes_without_its_mark(): void
+    public function test_a_card_of_a_record_comes_only_when_what_it_shows_changed(): void
     {
         $chatId = $this->chat();
         $asked = CreateQuestionData::new('Which database?', 'It matters later.');
@@ -124,8 +127,16 @@ final class NewestChatEntriesDataResolverTest extends EngineTestCase
         $record = RecordReference::to(Question::class, $question->id)->toText();
         $card = $this->markChat($chatId, CreateChatMarkData::new(ChatMarkType::Record, $record));
         $this->writeMessages($chatId, 2);
+        $cursor = $this->cursorOf($chatId);
 
-        $this->assertSame([$card->id], $this->changedIdsOf($chatId, $this->cursorOf($chatId)));
+        $this->assertSame([], $this->changedIdsOf($chatId, $cursor));
+
+        $this->dispatch(new UpdateQuestionCommand($question->id, UpdateQuestionData::new(title: 'Which queue?')));
+
+        $newest = $this->newestOf($chatId, $cursor);
+
+        $this->assertSame([$card->id], array_column($newest['items'], 'id'));
+        $this->assertSame([], $this->changedIdsOf($chatId, $newest['changeCursor']));
     }
 
     public function test_a_message_and_a_mark_that_are_gone_are_no_longer_kept(): void

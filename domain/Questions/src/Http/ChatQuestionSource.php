@@ -26,4 +26,13 @@ final readonly class ChatQuestionSource implements ChatRecordSource
     {
         return Question::query()->inInbox($inboxId)->pluck('id')->values()->all();
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function additionEventsIn(string $inboxId): array
+    {
+        return [];
+    }
 }

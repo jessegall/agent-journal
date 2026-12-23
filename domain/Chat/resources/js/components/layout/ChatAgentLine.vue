@@ -15,6 +15,7 @@ defineProps<{
     bar: ChatShowPage["agentBar"];
     activity: ChatShowPage["agentActivity"];
     menu: ChatShowPage["agentMenu"];
+    usage: ChatShowPage["agentUsage"];
     isStartInSight?: boolean;
 }>();
 </script>
@@ -42,7 +43,7 @@ defineProps<{
         </template>
         <template v-if="menu">
             <span class="flex flex-none" :class="{ 'ml-auto': !bar.location }" data-chat-agent-menu>
-                <ChatAgentMenu :menu="menu" />
+                <ChatAgentMenu :menu="menu" :usage="usage" />
             </span>
         </template>
     </div>

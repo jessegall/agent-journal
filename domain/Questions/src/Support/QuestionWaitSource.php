@@ -6,7 +6,6 @@ namespace Domain\Questions\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use Domain\Core\Agents\Contracts\SubagentWaitSource;
-use Domain\Questions\Events\QuestionEvent;
 use Domain\Questions\Models\Question;
 use Override;
 
@@ -24,12 +23,8 @@ final readonly class QuestionWaitSource implements SubagentWaitSource
     #[Override]
     public function waitingActorIds(array $actorIds): array
     {
-        return Question::query()->open()->whereIn('actor_id', $actorIds)->distinct()->pluck('actor_id')->all();
-    }
+        $questions = Question::query()->open()->whereIn('actor_id', $actorIds);
 
-    #[Override]
-    public function reloadSignals(): array
-    {
-        return [QuestionEvent::class];
+        return $questions->distinct()->pluck('actor_id')->map(strval(...))->values()->all();
     }
 }

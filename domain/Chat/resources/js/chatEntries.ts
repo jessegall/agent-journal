@@ -37,8 +37,7 @@ export function joinChanges(entries: readonly ChatEntryData[], changes: ChatEntr
     const changedIds = new Set(changes.items.map((entry) => entry.id));
     const keptIds = new Set(changes.keptIds);
     const kept = entries.filter(
-        (entry) =>
-            !changedIds.has(entry.id) && (keptIds.has(entry.id) || !isAfter(entry, changes.previousPosition)),
+        (entry) => !changedIds.has(entry.id) && (keptIds.has(entry.id) || !isAfter(entry, changes.previousPosition)),
     );
 
     return [...kept, ...changes.items].sort((one, other) => (one.position < other.position ? -1 : 1));
@@ -49,6 +48,22 @@ export function lacksEntries(entries: readonly ChatEntryData[], changes: ChatEnt
     const shownIds = new Set(entries.map((entry) => entry.id));
 
     return changes.keptIds.some((id) => !shownIds.has(id));
+}
+
+/** The entries with the step at its place, in the place of how it looked before. */
+export function joinStep(entries: readonly ChatEntryData[], step: ChatEntryData): ChatEntryData[] {
+    const others = entries.filter((entry) => entry.id !== step.id);
+
+    return [...others, step].sort((one, other) => (one.position < other.position ? -1 : 1));
+}
+
+/** The entries with the steps among the newest ones at their places, which a read on its way did not know yet. */
+export function joinSteps(
+    entries: readonly ChatEntryData[],
+    steps: readonly ChatEntryData[],
+    previousPosition: string | null,
+): ChatEntryData[] {
+    return steps.filter((step) => isAfter(step, previousPosition)).reduce(joinStep, [...entries]);
 }
 
 /** Whether the entry stands after the position; every entry does after none, the start of the chat. */

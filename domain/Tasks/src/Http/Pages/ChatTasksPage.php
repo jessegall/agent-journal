@@ -17,12 +17,15 @@ use Domain\Chat\Attributes\ListsRecords;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Http\Layouts\ChatRecordsPanelPageLayout;
 use Domain\Tasks\Data\CurrentTaskData;
-use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Http\Requests\ChatTasksRequest;
 use Domain\Tasks\Http\Resolvers\CurrentTaskResolver;
 use Domain\Tasks\Models\Task;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
  * One chat with the tasks linked to it listed in the panel beside it, and what its agent works on now above them.
@@ -42,6 +45,15 @@ final class ChatTasksPage extends ChatRecordsPanelPageLayout
      *
      * @var LiveProp|Option<CurrentTaskData>
      */
-    #[DataResolver(CurrentTaskResolver::class, reloadSignals: [TaskEvent::class])]
-    public LiveProp|Option $currentTask;
+    #[Computed]
+    #[TypeScriptType(Option::class.'<'.CurrentTaskData::class.'>')]
+    public LiveProp|Option $currentTask {
+        get => DataResolver::liveReadOfNamedEvents(
+            $this->currentTasks->resolve(...),
+            $this->currentTasks->reloadEvents(...),
+        );
+    }
+
+    #[Hidden, FromContainer(CurrentTaskResolver::class)]
+    public CurrentTaskResolver $currentTasks;
 }

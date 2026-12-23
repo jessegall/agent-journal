@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Drivers\Enums\ToolType;
+use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Dto\DriverRunToolCall;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Chat\Data\ChatActivityData;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Chat\Support\ToolLabelReader;
@@ -18,7 +20,7 @@ use Override;
  *
  * @implements PageResolver<list<ChatActivityData>>
  */
-final readonly class ChatToolCallsDataResolver implements PageResolver
+final readonly class ChatToolCallsDataResolver implements PageResolver, PlacedResolver
 {
     /**
      * @param  ChatRequest  $request
@@ -44,6 +46,15 @@ final readonly class ChatToolCallsDataResolver implements PageResolver
         $calls = $this->runs->toolCallsOfTypes($this->request->runSubject(), $this->types);
 
         return array_map($this->activityOf(...), $calls);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return $this->request->place();
     }
 
     /**

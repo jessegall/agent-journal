@@ -4,10 +4,20 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Events;
 
+use App\Engine\Bus\Contracts\ChoosesItsGroups;
+use Domain\Chat\Events\Concerns\TellsStepsApart;
+
 /**
  * A chat mark was drawn.
  */
-final readonly class ChatMarkCreated implements ChatEvent
+final readonly class ChatMarkCreated implements ChatEvent, ChatStepEvent, ChoosesItsGroups
 {
-    public function __construct(public string $inboxId, public string $markId) {}
+    use TellsStepsApart;
+
+    /**
+     * @param  string  $inboxId
+     * @param  string  $markId
+     * @param  bool  $isStep  whether the mark is a step of an agent, such as a command it ran
+     */
+    public function __construct(public string $inboxId, public string $markId, public bool $isStep) {}
 }

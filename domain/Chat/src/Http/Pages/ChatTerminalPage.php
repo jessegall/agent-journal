@@ -11,12 +11,14 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use Domain\Chat\Attributes\EmptyNotice;
 use Domain\Chat\Data\ChatTerminalLineData;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Layouts\ChatPanelPageLayout;
 use Domain\Chat\Http\Requests\ChatTerminalRequest;
 use Domain\Chat\Http\Resolvers\ChatTerminalDataResolver;
 use Inertia\LiveProp;
+use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\FromContainer;
+use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -35,6 +37,11 @@ final class ChatTerminalPage extends ChatPanelPageLayout
      * @var list<ChatTerminalLineData>
      */
     #[DataCollectionOf(ChatTerminalLineData::class)]
-    #[DataResolver(ChatTerminalDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
-    public LiveProp|array $items;
+    #[Computed]
+    public LiveProp|array $items {
+        get => DataResolver::liveReadOfNamedEvents($this->lines->resolve(...), $this->lines->reloadEvents(...));
+    }
+
+    #[Hidden, FromContainer(ChatTerminalDataResolver::class)]
+    public ChatTerminalDataResolver $lines;
 }

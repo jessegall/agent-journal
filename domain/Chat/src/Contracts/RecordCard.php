@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Contracts;
 
 use App\Engine\Domains\RootModel;
+use App\Engine\Records\RecordReference;
 use App\Engine\Reflection\Reflector;
 use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\Data\RecordCardData;
@@ -29,6 +30,18 @@ abstract readonly class RecordCard
     public function isWaiting(string $recordId): bool
     {
         return false;
+    }
+
+    /**
+     * The records whose events change the cards of these records: the records themselves, and for a card that also shows
+     * other records those too.
+     *
+     * @param  list<RecordReference>  $records
+     * @return list<RecordReference>
+     */
+    public function shownRecords(array $records): array
+    {
+        return $records;
     }
 
     /**

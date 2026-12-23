@@ -11,6 +11,7 @@ use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
 use App\Engine\Records\Contracts\MomentEvent;
+use App\Engine\Sessions\Events\DriverRunEnded;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use App\Engine\Sessions\Events\DriverRunStarted;
 use App\Engine\Sessions\Events\DriverRunStopRequested;
@@ -59,6 +60,9 @@ use Domain\Chat\Commands\UpdateDockItem\UpdateDockItemCommand;
 use Domain\Chat\Commands\WriteChatMark\WriteChatMarkCommand;
 use Domain\Chat\Data\ComposerPropsData;
 use Domain\Chat\Data\FloatingDockItemsPropsData;
+use Domain\Chat\Events\ChatMarkCreated;
+use Domain\Chat\Events\ChatMarkReplyRecorded;
+use Domain\Chat\Events\ChatMarkUpdated;
 use Domain\Chat\Http\AgentCompactionSetting;
 use Domain\Chat\Http\AutomationRunMoments;
 use Domain\Chat\Http\Cards\AutomationsCard;
@@ -116,8 +120,10 @@ use Domain\Chat\Listeners\NameChatByFirstMessage;
 use Domain\Chat\Listeners\PinMessageLinks;
 use Domain\Chat\Listeners\RemovePrunedAutomationRuns;
 use Domain\Chat\Listeners\ShowAgentTurn;
+use Domain\Chat\Listeners\ShowAgentUsage;
 use Domain\Chat\Listeners\ShowAutomationRun;
 use Domain\Chat\Listeners\ShowBackgroundProcess;
+use Domain\Chat\Listeners\ShowChatStep;
 use Domain\Chat\Listeners\ShowMoment;
 use Domain\Chat\Listeners\ShowSubagentMessage;
 use Domain\Chat\Listeners\ShowSubagentStep;
@@ -139,6 +145,8 @@ use Domain\Chat\States\ChatRootState;
 use Domain\Chat\Support\AgentTextFeed;
 use Domain\Chat\Support\ChatBelongings;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentStartEvent;
 use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Agents\Events\SubagentMessageCreated;
 use Domain\Core\Inboxes\Events\MessageCreated;
@@ -293,11 +301,15 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
                 LogAgentToolCall::class,
                 MarkPanic::class,
                 ShowSubagentStep::class,
+                ShowAgentUsage::class,
             ],
             DriverRunStarted::class => [ClearAgentActivity::class],
+            DriverRunEnded::class => [ShowAgentUsage::class],
             DriverRunShownEvent::class => [ShowAgentTurn::class, ShowSubagentWork::class],
             ShellSegmentStarted::class => [LogAgentShellSegment::class],
-            AgentWaitEvent::class => [],
+            AgentEvent::class => [ShowSubagentWork::class],
+            AgentStartEvent::class => [ShowSubagentWork::class],
+            AgentWaitEvent::class => [ShowSubagentWork::class],
             SessionReplyPrepared::class => [MarkSessionCompaction::class, MarkSessionStart::class],
             ToolRefused::class => [MarkToolRefusal::class],
             DriverRunStopRequested::class => [MarkStoppedRun::class],
@@ -305,6 +317,9 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
             SubagentMessageCreated::class => [ShowSubagentMessage::class],
             MessageCreated::class => [NameChatByFirstMessage::class, BoxAgentMessage::class, PinMessageLinks::class],
             MomentEvent::class => [ShowMoment::class],
+            ChatMarkCreated::class => [ShowChatStep::class],
+            ChatMarkUpdated::class => [ShowChatStep::class],
+            ChatMarkReplyRecorded::class => [ShowChatStep::class],
             ProcessCreated::class => [MarkProcessOfChat::class],
             BackgroundProcessCreated::class => [ShowBackgroundProcess::class],
             ProcessFinished::class => [ExpireEndedProcessDock::class],

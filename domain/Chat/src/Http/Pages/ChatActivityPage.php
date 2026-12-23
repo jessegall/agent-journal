@@ -38,7 +38,7 @@ final class ChatActivityPage extends ChatPanelPageLayout
     #[DataCollectionOf(ChatActivityData::class)]
     #[DataResolver(
         ChatToolCallsDataResolver::class,
-        reloadSignals: ChatPageLayout::CONVERSATION_EVENTS,
+        reloadSignals: ChatPageLayout::STEP_EVENTS,
         parameters: ['types' => [ToolType::Journal, ToolType::Subagent]],
     )]
     public LiveProp|array $items;

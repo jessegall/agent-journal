@@ -6,16 +6,22 @@ namespace Domain\Chat\Listeners;
 
 use App\Engine\Bus\Attributes\DisplayOnly;
 use App\Engine\Bus\Contracts\ChoosesItsGroups;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Sessions\Events\DriverRunShownEvent;
 use Domain\Chat\Events\SubagentWorkChanged;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Events\AgentDeleted;
+use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentStartEvent;
+use Domain\Core\Agents\Events\AgentWaitEvent;
 use Domain\Core\Agents\InboxSubject;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Refreshes the progress and badges in the chats that show a subagent working on its assignment.
+ * Refreshes the progress and badges in the chats that show a subagent: as it starts, works, waits, writes or is gone.
  */
 #[DisplayOnly]
 final readonly class ShowSubagentWork
@@ -23,40 +29,96 @@ final readonly class ShowSubagentWork
     public function __construct(private AgentsApi $agents, private Dispatcher $events) {}
 
     /**
-     * Signals the chats of the subagent and its ancestors when a displayed run fact changes.
+     * Signals the chats of the subagent and its ancestors when something they show of it changes.
      */
-    public function handle(DriverRunShownEvent $event): void
+    public function handle(DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitEvent $event): void
     {
-        if ($event instanceof ChoosesItsGroups && ! $event->isInGroup(DriverRunShownEvent::class)) {
+        if ($event instanceof AgentDeleted) {
+            $this->showIn([...$event->originSubject, ...$this->subjectsAbove($event->parentActorId)]);
+
             return;
         }
 
-        foreach (InboxSubject::inboxIdOf($event->subject) as $inboxId) {
-            $assignments = $this->agents->findMany(AgentFilters::givenWorkIn($inboxId));
-            $child = $assignments->firstWhere('actorId', $event->actorId);
+        foreach ($this->subagentOf($event) as $child) {
+            $parents = $this->agents->findMany(AgentFilters::above($child->actorId));
 
-            if ($child instanceof AgentContract) {
-                $this->showWorkOf($child);
-            }
+            $this->showIn(self::originsOf([$child, ...$parents->values()]));
         }
     }
 
     /**
-     * Signals each originating chat once, including those that show indirect descendants.
+     * The subagent the event is about: for a run the one that got its work in the run's chat; none for any other agent.
+     *
+     * @param  DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitEvent  $event
+     * @return Option<AgentContract>
      */
-    private function showWorkOf(AgentContract $child): void
+    private function subagentOf(DriverRunShownEvent|AgentEvent|AgentStartEvent|AgentWaitEvent $event): Option
     {
-        $parents = $this->agents->findMany(AgentFilters::above($child->actorId));
-        $subjects = [];
+        if (! $event instanceof DriverRunShownEvent) {
+            $agents = $this->agents->findMany(AgentFilters::forActors($event->actorId));
 
-        foreach ([$child, ...$parents->values()] as $agent) {
-            foreach ($agent->originSubject->flatMap(InboxSubject::inboxIdOf(...)) as $inboxId) {
-                $subjects[$inboxId] = true;
-            }
+            return Option::fromValue($agents->first())->filter(
+                static fn (AgentContract $agent): bool => $agent->originSubject->isDefined(),
+            );
         }
 
-        foreach (array_keys($subjects) as $inboxId) {
-            $this->events->dispatch(new SubagentWorkChanged($inboxId));
+        if ($event instanceof ChoosesItsGroups && ! $event->isInGroup(DriverRunShownEvent::class)) {
+            return new None();
+        }
+
+        return InboxSubject::inboxIdOf($event->subject)->flatMap(fn (string $inboxId): Option => Option::fromValue(
+            $this->agents->findMany(AgentFilters::givenWorkIn($inboxId))->firstWhere('actorId', $event->actorId),
+        ));
+    }
+
+    /**
+     * Where the agent of the actor and those above it were started; empty without an actor.
+     *
+     * @param  Option<string>  $actorId
+     * @return list<string>
+     */
+    private function subjectsAbove(Option $actorId): array
+    {
+        $subjects = [];
+
+        foreach ($actorId as $id) {
+            $agents = $this->agents->findMany(AgentFilters::forActors($id));
+            $parents = $this->agents->findMany(AgentFilters::above($id));
+
+            $subjects = self::originsOf([...$agents->values(), ...$parents->values()]);
+        }
+
+        return $subjects;
+    }
+
+    /**
+     * Where the agents were started.
+     *
+     * @param  list<AgentContract>  $agents
+     * @return list<string>
+     */
+    private static function originsOf(array $agents): array
+    {
+        $subjects = [];
+
+        foreach ($agents as $agent) {
+            $subjects = [...$subjects, ...$agent->originSubject];
+        }
+
+        return $subjects;
+    }
+
+    /**
+     * Signals each originating chat once, including those that show indirect descendants.
+     *
+     * @param  list<string>  $subjects
+     */
+    private function showIn(array $subjects): void
+    {
+        foreach (array_unique($subjects) as $subject) {
+            foreach (InboxSubject::inboxIdOf($subject) as $inboxId) {
+                $this->events->dispatch(new SubagentWorkChanged($inboxId));
+            }
         }
     }
 }

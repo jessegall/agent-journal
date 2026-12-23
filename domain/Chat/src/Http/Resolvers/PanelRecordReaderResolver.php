@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http\Resolvers;
 
-use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use App\Http\Pages\Contracts\ReadableRecord;
 use App\Http\Support\ReaderDecorator;
 use Domain\Chat\Http\Requests\ChatPanelRecordRequest;
@@ -19,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  *
  * @implements PageResolver<RecordReaderData>
  */
-final readonly class PanelRecordReaderResolver implements PageResolver
+final readonly class PanelRecordReaderResolver implements PageResolver, PlacedResolver
 {
     public function __construct(
         private ChatPanelRecordRequest $request,
@@ -28,13 +30,25 @@ final readonly class PanelRecordReaderResolver implements PageResolver
     ) {}
 
     /**
-     * The event groups that change what the domains add to the record's reader.
+     * The broadcasts that change what the domains add to the record's reader, each as it happens in the record where it
+     * can.
      *
-     * @return list<class-string<BusMessage>>
+     * @return list<string>
      */
-    public function reloadSignals(): array
+    public function additionEvents(): array
     {
-        return $this->decorator->reloadSignals($this->request->record());
+        $groups = $this->decorator->reloadSignals($this->request->record());
+
+        return array_map(DataResolver::broadcastNameAt(?, $this->place()), $groups);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::of($this->request->record());
     }
 
     /**

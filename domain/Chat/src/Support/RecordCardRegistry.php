@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Domain\Chat\Support;
 
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\ReloadSignalReader;
 use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Menus\RecordMenu;
 use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\Contracts\RecordCard;
@@ -29,6 +31,13 @@ final readonly class RecordCardRegistry
      */
     private array $cards;
 
+    /**
+     * The models by the type of their record.
+     *
+     * @var array<string, class-string<DomainModel>>
+     */
+    private array $models;
+
     public function __construct(Journal $journal, private ReloadSignalReader $reloadSignals)
     {
         $types = [];
@@ -45,6 +54,7 @@ final readonly class RecordCardRegistry
         }
 
         $this->cards = $ofTypes;
+        $this->models = array_flip($types);
     }
 
     /**
@@ -123,21 +133,51 @@ final readonly class RecordCardRegistry
     }
 
     /**
-     * The event groups after which a card of one of the records is read again: only those of the records' types.
+     * The broadcasts after which a card of one of the records is read again: the events of its type, only as they happen
+     * in a record the card shows.
      *
      * @param  list<RecordReference>  $records
-     * @return list<class-string>
+     * @return list<string>
      */
-    public function eventGroupsOf(array $records): array
+    public function eventsOf(array $records): array
     {
-        $types = array_unique(array_map(static fn (RecordReference $record): string => $record->type, $records));
-        $cards = array_intersect_key($this->cards, array_flip($types));
+        $events = [];
 
-        if ($cards === []) {
-            return [];
+        foreach ($this->cards as $type => $card) {
+            $ofType = self::ofType($type, $records);
+
+            if ($ofType !== []) {
+                $groups = $this->reloadSignals->signalsOf($card->name);
+
+                array_push($events, ...DataResolver::broadcastNamesAt($groups, $card->make()->shownRecords($ofType)));
+            }
         }
 
-        return $this->reloadSignals->signalsOf(...array_column($cards, 'name'));
+        return array_values(array_unique($events));
+    }
+
+    /**
+     * The broadcasts after which what a page shows of one of the records is read again: those of its card, or the events
+     * of its model for a type without a card.
+     *
+     * @param  list<RecordReference>  $records
+     * @return list<string>
+     */
+    public function eventsOfEvery(array $records): array
+    {
+        $events = $this->eventsOf($records);
+
+        foreach (array_diff_key($this->models, $this->cards) as $type => $model) {
+            $ofType = self::ofType($type, $records);
+
+            if ($ofType !== []) {
+                $groups = $this->reloadSignals->signalsOf($model);
+
+                array_push($events, ...DataResolver::broadcastNamesAt($groups, $ofType));
+            }
+        }
+
+        return $events;
     }
 
     /**
@@ -181,8 +221,20 @@ final readonly class RecordCardRegistry
      */
     private static function idsOfType(string $type, array $records): array
     {
-        $ofType = array_filter($records, static fn (RecordReference $record): bool => $record->type === $type);
+        return array_column(self::ofType($type, $records), 'id');
+    }
 
-        return array_column($ofType, 'id');
+    /**
+     * The records of the type.
+     *
+     * @param  string  $type
+     * @param  list<RecordReference>  $records
+     * @return list<RecordReference>
+     */
+    private static function ofType(string $type, array $records): array
+    {
+        return array_values(
+            array_filter($records, static fn (RecordReference $record): bool => $record->type === $type),
+        );
     }
 }

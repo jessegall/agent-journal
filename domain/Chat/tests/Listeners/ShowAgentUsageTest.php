@@ -1,0 +1,75 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Tests\Listeners;
+
+use Domain\Chat\Broadcasts\ChatAgentUsageShown;
+use Domain\Chat\Listeners\ShowAgentUsage;
+use Domain\Chat\Tests\Support\SeedsToolCalls;
+use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Support\Facades\Event;
+use Tests\Support\Attributes\ListenerTest;
+use Tests\Support\EngineTestCase;
+
+#[ListenerTest(ShowAgentUsage::class)]
+final class ShowAgentUsageTest extends EngineTestCase
+{
+    use RecordsNativeChildren;
+    use SeedsToolCalls;
+
+    public function test_the_open_page_takes_what_the_agent_reports_in_use_from_the_broadcast_itself(): void
+    {
+        $user = $this->actor();
+        $agent = $this->hostOn('claude');
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$user, $agent])->id;
+        $run = $this->startChatRun($agent, $chatId);
+
+        $this->play($run, 'claude', 'shell command', changes: ['tool_use_id' => 'toolu-first']);
+
+        $events = $this->get(route('chats.show', $chatId))->viewData('page')['liveProps']['agentUsage']['listeners'][0]['events'];
+
+        Event::fake([ChatAgentUsageShown::class]);
+
+        $call = ['tool_use_id' => 'toolu-ls', 'tool_input' => ['command' => 'ls']];
+
+        $this->play($run, 'claude', 'shell command', changes: $call);
+        Event::assertNotDispatched(ChatAgentUsageShown::class);
+
+        $usage = [
+            'journal_context_tokens' => 40_000,
+            'journal_context_window' => 200_000,
+            'journal_usage_limits' => [['window_minutes' => 300, 'used_percent' => 12, 'resets_at' => 1_800_000_000]],
+        ];
+
+        $this->play($run, 'claude', 'tool finished', changes: [...$call, ...$usage]);
+
+        $sent = Event::dispatched(ChatAgentUsageShown::class)->sole()[0];
+        $shown = $this->get(route('chats.show', $chatId))->viewData('page')['props']['agentUsage'];
+
+        $this->assertSame([$user->actorId()], $sent->viewerIds);
+        $this->assertSame(ChatAgentUsageShown::nameAt(InboxSubject::of($chatId)), $sent->broadcastAs());
+        $this->assertContains('.'.$sent->broadcastAs(), $events);
+        $this->assertNotNull($shown['context']);
+        $this->assertEquals($shown, json_decode((string) json_encode($sent->broadcastWith()['__inertia']['props']['agentUsage']), true));
+    }
+
+    public function test_the_end_of_a_turn_sends_the_context_of_an_agent_without_limits(): void
+    {
+        $agent = $this->hostOn('claude');
+        $chatId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$this->actor(), $agent])->id;
+        $run = $this->startChatRun($agent, $chatId);
+
+        $this->play($run, 'claude', 'shell command');
+        Event::fake([ChatAgentUsageShown::class]);
+
+        $usage = ['journal_context_tokens' => 40_000, 'journal_context_window' => 200_000];
+        $this->play($run, 'claude', 'stop', changes: $usage);
+
+        $sent = Event::dispatched(ChatAgentUsageShown::class)->sole()[0];
+
+        $this->assertTrue($sent->usage->isDefined());
+    }
+}

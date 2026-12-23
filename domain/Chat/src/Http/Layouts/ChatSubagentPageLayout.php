@@ -14,12 +14,14 @@ use App\Http\Screens\Data\ChildScreenTabData;
 use Closure;
 use Domain\Chat\Data\ChatSubagentData;
 use Domain\Chat\Data\SubagentCallData;
-use Domain\Chat\Events\SubagentWorkEvent;
 use Domain\Chat\Http\Pages\ChatSubagentOverviewPage;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
 use Domain\Chat\Http\Resolvers\ChatSubagentDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentCallResolver;
+use Domain\Core\Agents\Events\AgentEvent;
+use Domain\Core\Agents\Events\AgentStartEvent;
+use Domain\Core\Agents\Events\AgentWaitEvent;
 use Inertia\Inertia;
 use Inertia\LiveProp;
 use Inertia\OptionalProp;
@@ -44,6 +46,16 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     private const string INBOX = 'inbox';
 
     private const string RECORD = 'record';
+
+    /**
+     * The event groups that change what the open subagent does or how it stands.
+     */
+    private const array SUBAGENT_EVENTS = [
+        AgentEvent::class,
+        AgentStartEvent::class,
+        AgentWaitEvent::class,
+        DriverRunEvent::class,
+    ];
 
     /** @var list<string> */
     private array $runEvents;
@@ -105,7 +117,8 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
     }
 
     /**
-     * A prop about the subagent, read again whenever what it does changes, or one of the further event groups.
+     * A prop about the subagent, read again whenever what it does changes, or one of the further event groups as it happens
+     * to the subagent.
      *
      * @param  Closure  $read
      * @param  list<class-string>  $furtherSignals
@@ -113,12 +126,14 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
      */
     final protected function liveOfSubagent(Closure $read, array $furtherSignals = []): LiveProp
     {
-        $furtherEvents = array_map(DataResolver::broadcastNameOf(...), $furtherSignals);
+        return DataResolver::liveReadOfNamedEvents($read, function () use ($furtherSignals): array {
+            $actor = new RecordReference('actor', $this->subagentRequest->record()->actorId);
 
-        return DataResolver::liveReadOfNamedEvents(
-            $read,
-            fn (): array => [...($this->runEvents ??= $this->subagentEvents()), ...$furtherEvents],
-        );
+            return [
+                ...($this->runEvents ??= $this->subagentEvents()),
+                ...array_map(DataResolver::broadcastNameAt(?, $actor), $furtherSignals),
+            ];
+        });
     }
 
     /**
@@ -139,15 +154,9 @@ abstract class ChatSubagentPageLayout extends ChatPanelPageLayout
             }
         }
 
-        $signals = array_values(array_diff($this->subagentSignals->ofStatus(), [SubagentWorkEvent::class]));
-        $events = array_map(DataResolver::broadcastNameOf(...), $signals);
+        $places = array_map(static fn (string $id): RecordReference => new RecordReference('actor', $id), $actorIds);
 
-        foreach ($actorIds as $actorId) {
-            $place = new RecordReference('actor', $actorId);
-            $events[] = DataResolver::broadcastNameAt(DriverRunEvent::class, $place);
-        }
-
-        return $events;
+        return DataResolver::broadcastNamesAt(self::SUBAGENT_EVENTS, $places);
     }
 
     /** {@inheritDoc} */

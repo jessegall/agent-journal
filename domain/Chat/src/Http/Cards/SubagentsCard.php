@@ -12,11 +12,11 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\PanelComponent;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Chat\Attributes\EmptyNotice;
+use Domain\Chat\Events\SubagentWorkEvent;
 use Domain\Chat\Http\Layouts\ChatCard;
 use Domain\Chat\Http\Requests\ChatSubagentsRequest;
 use Domain\Chat\Http\Resolvers\ChatSubagentsDataResolver;
 use Domain\Chat\Http\Resolvers\SubagentsBadgeResolver;
-use Domain\Chat\Support\SubagentReloadSignals;
 use Inertia\LiveProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -41,9 +41,6 @@ final class SubagentsCard extends ChatCard
     #[Hidden, FromContainer(SubagentsBadgeResolver::class)]
     public SubagentsBadgeResolver $subagentsBadge;
 
-    #[Hidden, FromContainer(SubagentReloadSignals::class)]
-    public SubagentReloadSignals $subagentSignals;
-
     /**
      * The subagents in the groups of their status, the newest first.
      */
@@ -51,7 +48,7 @@ final class SubagentsCard extends ChatCard
     public LiveProp|PanelListData $items {
         get => DataResolver::liveReadAt(
             $this->subagentItems->resolve(...),
-            $this->subagentSignals->ofStatus(),
+            $this->badgeSignals(),
             $this->chatRequest->place(),
         );
     }
@@ -71,6 +68,6 @@ final class SubagentsCard extends ChatCard
     #[Override]
     public function badgeSignals(): array
     {
-        return $this->subagentSignals->ofStatus();
+        return [SubagentWorkEvent::class];
     }
 }

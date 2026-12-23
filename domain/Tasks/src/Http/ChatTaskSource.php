@@ -31,4 +31,13 @@ final readonly class ChatTaskSource implements ChatRecordSource
     {
         return $this->links->idsLinkedTo(RecordReference::to(Inbox::class, $inboxId), Task::class);
     }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function additionEventsIn(string $inboxId): array
+    {
+        return [];
+    }
 }

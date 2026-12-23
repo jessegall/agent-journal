@@ -6,6 +6,7 @@ import type { ChatEntryChangesData, ChatEntryData, ChatEntryListData } from "@ge
 
 const reload = vi.fn();
 const replaceProp = vi.fn();
+const channel = vi.hoisted(() => ({ take: (_: unknown): void => undefined, gather: vi.fn() }));
 const requestHandlers: ((config: HttpRequestConfig) => HttpRequestConfig)[] = [];
 
 vi.mock("@inertiajs/vue3", () => ({
@@ -16,6 +17,13 @@ vi.mock("@inertiajs/vue3", () => ({
 
             return () => requestHandlers.splice(requestHandlers.indexOf(handler), 1);
         },
+    },
+}));
+
+vi.mock("@shared/liveReloadQueue", () => ({ gatherLiveProps: channel.gather }));
+vi.mock("@shared/useViewerEvent", () => ({
+    useViewerEvent: (_event: string, listener: (payload: unknown) => void) => {
+        channel.take = listener;
     },
 }));
 
@@ -57,10 +65,11 @@ function used(entries: ChatEntryListData, newestEntries?: null) {
 }
 
 function headersOfRead(only: string): Record<string, unknown> | undefined {
-    const config = requestHandlers.reduce(
-        (sent, handler) => handler(sent),
-        { url: "/chats/c1", method: "get", headers: { "X-Inertia-Partial-Data": only } } as HttpRequestConfig,
-    );
+    const config = requestHandlers.reduce((sent, handler) => handler(sent), {
+        url: "/chats/c1",
+        method: "get",
+        headers: { "X-Inertia-Partial-Data": only },
+    } as HttpRequestConfig);
 
     return config.headers;
 }
@@ -68,6 +77,8 @@ function headersOfRead(only: string): Record<string, unknown> | undefined {
 describe("useChatEntries", () => {
     beforeEach(() => {
         requestHandlers.splice(0);
+        channel.gather.mockReset();
+        reload.mockReset();
     });
 
     it("shows what others add below as arriving, never the entries a chat opens with or an older page", async () => {
@@ -182,5 +193,51 @@ describe("useChatEntries", () => {
         chat.scope.stop();
 
         expect(headersOfRead("newestEntries")?.["Journal-Chat-Change-Cursor"]).toBeUndefined();
+    });
+
+    it("shows a step from its broadcast, in the place of how it looked before, without asking for anything", () => {
+        const chat = used(list([entry(1)]));
+
+        channel.take({ inboxId: "c1", entry: entry(2) });
+        channel.take({ inboxId: "c1", entry: entry(2, "Changed") });
+        channel.take({ inboxId: "other", entry: entry(3) });
+
+        expect(chat.entries.value.map(({ text }) => text)).toEqual(["Entry 1", "Changed"]);
+        expect([...chat.arrivedIds.value]).toEqual(["e2"]);
+        expect(channel.gather).not.toHaveBeenCalled();
+        expect(reload).not.toHaveBeenCalled();
+    });
+
+    it("asks for the newest entries when a step was too big for its broadcast", () => {
+        used(list([entry(1)]));
+
+        channel.take({ inboxId: "c1" });
+
+        expect(channel.gather).toHaveBeenCalledWith(["newestEntries"]);
+    });
+
+    it("keeps a step that came while a read was on its way, and follows the read that came after it", async () => {
+        const chat = used(list([entry(1)]));
+
+        headersOfRead("newestEntries");
+        channel.take({ inboxId: "c1", entry: entry(3) });
+        chat.props.newestEntries = changes([entry(2)], ["e1", "e2"]);
+        await nextTick();
+
+        expect(chat.ids()).toEqual(["e1", "e2", "e3"]);
+
+        headersOfRead("newestEntries");
+        chat.props.newestEntries = changes([], ["e1", "e2"], { changeCursor: "later" });
+        await nextTick();
+
+        expect(chat.ids()).toEqual(["e1", "e2"]);
+    });
+
+    it("leaves a step to the read of the end while the reader is further back", () => {
+        const chat = used(list([entry(1)], { isAtEnd: false }), null);
+
+        channel.take({ inboxId: "c1", entry: entry(2) });
+
+        expect(chat.ids()).toEqual(["e1"]);
     });
 });

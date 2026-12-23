@@ -8,7 +8,9 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\LinkReader;
+use App\Engine\Records\Events\LinkEvent;
 use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Core\Agents\AgentFilters;
@@ -20,6 +22,7 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Models\Document;
 use Illuminate\Support\Collection;
 use Override;
@@ -47,6 +50,24 @@ final readonly class ChatDocumentSource implements ChatRecordSource
         $written = Document::offeredQuery()->writtenBy($actorIds)->pluck('id');
 
         return $written->concat($linked)->concat($mentioned)->unique()->values()->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function additionEventsIn(string $inboxId): array
+    {
+        $agents = $this->agentsIn($inboxId);
+
+        $places = [];
+
+        foreach ($agents as $agent) {
+            $places[] = new RecordReference('actor', $agent->actorId);
+            $places[] = RecordReference::to(Agent::class, $agent->id);
+        }
+
+        return DataResolver::broadcastNamesAt([DocumentEvent::class, LinkEvent::class], $places);
     }
 
     /**

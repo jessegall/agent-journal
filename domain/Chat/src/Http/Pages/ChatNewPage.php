@@ -20,7 +20,6 @@ use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatStartData;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Chat\Data\ProjectLocationData;
-use Domain\Chat\Http\Layouts\ChatPageLayout;
 use Domain\Chat\Http\Requests\NewChatRequest;
 use Domain\Chat\Support\ChatAgentReader;
 use Domain\Chat\Support\ChatTabReader;
@@ -83,6 +82,13 @@ final class ChatNewPage extends PageObject implements Screen
     #[Hidden, FromContainer(ChatTabReader::class)]
     public ChatTabReader $tabs;
 
+    /**
+     * The tabs, read once for the request.
+     *
+     * @var list<ChatTabData>
+     */
+    private array $chatTabs;
+
     #[Hidden, FromContainer(ChatAgentReader::class)]
     public ChatAgentReader $chatAgents;
 
@@ -91,7 +97,10 @@ final class ChatNewPage extends PageObject implements Screen
      */
     #[Computed]
     public LiveProp|ChatLayoutData $layout {
-        get => DataResolver::liveReadOf($this->layoutOf(...), ChatPageLayout::LAYOUT_EVENTS);
+        get => DataResolver::liveReadOfNamedEvents(
+            $this->layoutOf(...),
+            fn (): array => $this->tabs->reloadEventsOf($this->current->actor(), $this->chatTabs()),
+        );
     }
 
     /**
@@ -183,13 +192,23 @@ final class ChatNewPage extends PageObject implements Screen
     }
 
     /**
+     * The tabs of the viewer's chats, with that of the new one last.
+     *
+     * @return list<ChatTabData>
+     */
+    private function chatTabs(): array
+    {
+        return $this->chatTabs ??= $this->tabs->tabsWithNewChat($this->current->actor());
+    }
+
+    /**
      * The tabs, without a menu, as there is no chat yet.
      */
     private function layoutOf(): ChatLayoutData
     {
         return ChatLayoutData::builder()
             ->title($this->title())
-            ->tabs($this->tabs->tabsWithNewChat($this->current->actor()))
+            ->tabs($this->chatTabs())
             ->currentKey(ChatTabData::NEW_CHAT)
             ->tabsLabel(__('chat.layout_of.tabs_label'))
             ->listHref(route('chats.index'))

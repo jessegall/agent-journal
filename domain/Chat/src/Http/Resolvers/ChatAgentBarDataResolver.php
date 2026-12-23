@@ -5,16 +5,13 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Resolvers;
 
 use App\Engine\Domains\Contracts\Journal;
-use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Presence\Contracts\PresenceReader;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Contracts\DriverRunStore;
-use App\Http\Data\AccountLimitsData;
 use App\Http\Data\ReaderSettingData;
-use App\Http\Data\UsageData;
 use App\Http\Menus\RecordMenu;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\Contracts\AgentMenuSetting;
@@ -207,12 +204,7 @@ final class ChatAgentBarDataResolver implements PageResolver
             'model' => $agent->model->label(),
         ]);
 
-        $context = $this->runs->contextPercentOf([$agent->actorId])->map(UsageData::ofContext(...));
-
-        $account = Account::findById($agent->accountId);
-
         $contextMenu = RecordMenu::referenceTo(RecordReference::to(Agent::class, $agent->id));
-        $accountLimits = $account->flatMap(AccountLimitsData::ofAccount(...));
 
         return ChatAgentData::builder()
             ->actorId($agent->actorId)
@@ -224,8 +216,6 @@ final class ChatAgentBarDataResolver implements PageResolver
             ->choices($choices)
             ->contextMenu($contextMenu)
             ->settingsNote($agent->driver::settingsNote())
-            ->context($context)
-            ->accountLimits($accountLimits)
             ->build();
     }
 

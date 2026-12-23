@@ -6,14 +6,19 @@ namespace Domain\Tasks\Http\Resolvers;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use App\Http\Pages\Contracts\PageResolver;
 use Domain\Chat\ChatDomain;
+use Domain\Chat\Events\SubagentWorkEvent;
 use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Inboxes\Events\InboxEvent;
 use Domain\Tasks\Data\CurrentTaskData;
 use Domain\Tasks\Data\CurrentTaskLineData;
 use Domain\Tasks\Enums\TaskStatus;
+use Domain\Tasks\Events\TaskEvent;
 use Domain\Tasks\Models\Task;
 use Domain\Tasks\Models\TaskLog;
 use Illuminate\Support\Carbon;
@@ -27,7 +32,7 @@ use Override;
  * @implements PageResolver<Option<CurrentTaskData>>
  */
 #[RequiresOptionalDomain(ChatDomain::class)]
-final readonly class CurrentTaskResolver implements PageResolver
+final class CurrentTaskResolver implements PageResolver
 {
     /**
      * The most started tasks looked at.
@@ -39,7 +44,21 @@ final readonly class CurrentTaskResolver implements PageResolver
      */
     private const int OTHERS_SHOWN = 3;
 
-    public function __construct(private ChatRequest $request, private AgentsApi $agents) {}
+    /**
+     * The names of the agents in the chat by their actor.
+     *
+     * @var Collection<string, string>
+     */
+    private Collection $memberNames;
+
+    /**
+     * The names of the subagents started in the chat by their actor.
+     *
+     * @var Collection<string, string>
+     */
+    private Collection $subagentNames;
+
+    public function __construct(private readonly ChatRequest $request, private readonly AgentsApi $agents) {}
 
     /**
      * The task and those of the others; none while the agent of the chat has no started task.
@@ -49,11 +68,9 @@ final readonly class CurrentTaskResolver implements PageResolver
     #[Override]
     public function resolve(): Option
     {
-        $members = $this->agents->findMany(AgentFilters::forActors($this->request->record()->memberActorIds()));
-        $subagents = $this->agents->findMany(AgentFilters::startedIn($this->request->runSubject()));
-        $memberNames = $members->pluck('name', 'actorId');
-        $names = $subagents->pluck('name', 'actorId')->merge($memberNames);
-        $tasks = self::currentTasksOf(array_map(strval(...), $names->keys()->all()));
+        $memberNames = $this->memberNames();
+        $names = $this->subagentNames()->merge($memberNames);
+        $tasks = self::currentTasksOf($names->keys()->values()->all());
 
         // While only subagents work, the newest of their tasks leads the card, so their work always shows.
         $current = $tasks->first(static fn (Task $task): bool => $memberNames->has(self::holderIdOf($task)))
@@ -62,6 +79,51 @@ final readonly class CurrentTaskResolver implements PageResolver
         return Option::fromValue($current)->map(
             fn (Task $task): CurrentTaskData => $this->dataOf($task, $tasks->reject($task->is(...)), $names),
         );
+    }
+
+    /**
+     * The broadcasts after which the task is read again: a task of one of the agents changes, or the chat gets another
+     * agent.
+     *
+     * @return list<string>
+     */
+    public function reloadEvents(): array
+    {
+        $agents = $this->subagentNames()->merge($this->memberNames())->keys()->map(
+            static fn (string $actorId): RecordReference => new RecordReference('actor', $actorId),
+        );
+
+        return [
+            ...DataResolver::broadcastNamesAt(
+                [InboxEvent::class, SubagentWorkEvent::class],
+                [$this->request->place()],
+            ),
+            ...DataResolver::broadcastNamesAt([TaskEvent::class], $agents->values()->all()),
+        ];
+    }
+
+    /**
+     * The names of the agents in the chat, read once for the request.
+     *
+     * @return Collection<string, string>
+     */
+    private function memberNames(): Collection
+    {
+        return $this->memberNames ??= $this->agents
+            ->findMany(AgentFilters::forActors($this->request->record()->memberActorIds()))
+            ->pluck('name', 'actorId');
+    }
+
+    /**
+     * The names of the subagents started in the chat, read once for the request.
+     *
+     * @return Collection<string, string>
+     */
+    private function subagentNames(): Collection
+    {
+        return $this->subagentNames ??= $this->agents
+            ->findMany(AgentFilters::startedIn($this->request->runSubject()))
+            ->pluck('name', 'actorId');
     }
 
     /**

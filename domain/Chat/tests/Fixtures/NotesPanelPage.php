@@ -30,6 +30,6 @@ final class NotesPanelPage extends ChatPanelPageLayout
      * @var list<ChatTerminalLineData>
      */
     #[DataCollectionOf(ChatTerminalLineData::class)]
-    #[DataResolver(ChatTerminalDataResolver::class, reloadSignals: ChatPageLayout::CONVERSATION_EVENTS)]
+    #[DataResolver(ChatTerminalDataResolver::class, reloadSignals: ChatPageLayout::STEP_EVENTS)]
     public LiveProp|array $items;
 }

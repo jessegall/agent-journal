@@ -9,8 +9,6 @@ use App\Engine\Data\Exceptions\BuildIncomplete;
 use App\Engine\Data\ValueBuilding;
 use App\Engine\Drivers\Data\DriverMarkData;
 use App\Engine\Options\Option;
-use App\Http\Data\AccountLimitsData;
-use App\Http\Data\UsageData;
 use App\Http\Menus\Data\MenuReferenceData;
 use Domain\Chat\Data\ChatAgentChoicesData;
 use Domain\Chat\Data\ChatAgentData;
@@ -123,28 +121,6 @@ final class ChatAgentDataBuilding extends ValueBuilding
     public function settingsNote(mixed $settingsNote): self
     {
         return $this->with('settingsNote', $settingsNote);
-    }
-
-    /**
-     * The builder with the context set.
-     *
-     * @param  Option<UsageData>|UsageData  $context
-     * @return self
-     */
-    public function context(mixed $context): self
-    {
-        return $this->with('context', $context);
-    }
-
-    /**
-     * The builder with the account limits set.
-     *
-     * @param  Option<AccountLimitsData>|AccountLimitsData  $accountLimits
-     * @return self
-     */
-    public function accountLimits(mixed $accountLimits): self
-    {
-        return $this->with('accountLimits', $accountLimits);
     }
 
     /**

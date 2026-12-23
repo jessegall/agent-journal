@@ -8,11 +8,18 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use App\Engine\Records\RecordReference;
+use App\Http\Attributes\DataResolver;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Events\ChatPreferenceEvent;
+use Domain\Chat\Events\DockItemEvent;
 use Domain\Chat\Models\DockItem;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\InboxEvent;
+use Domain\Core\Inboxes\Events\MessageEvent;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Collection;
 
 /**
@@ -20,6 +27,16 @@ use Illuminate\Support\Collection;
  */
 final readonly class ChatTabReader
 {
+    /**
+     * The event groups that change a tab as they happen in its chat.
+     */
+    private const array TAB_EVENTS = [
+        InboxEvent::class,
+        MessageEvent::class,
+        DockItemEvent::class,
+        ChatPreferenceEvent::class,
+    ];
+
     public function __construct(private InboxesApi $inboxes, private ChatAgentMarkReader $agentMarks) {}
 
     /**
@@ -54,6 +71,30 @@ final readonly class ChatTabReader
         $inboxes = new Collection([...$open, ...$this->inboxes->findMany($shown)->values()]);
 
         return $this->tabsFrom($actor, $inboxes, new Some($openInboxId));
+    }
+
+    /**
+     * The broadcasts after which the tabs are read again: something happens in the chat of a tab, or the actor gets, opens
+     * or closes a chat.
+     *
+     * @param  Actor  $actor
+     * @param  list<ChatTabData>  $tabs
+     * @return list<string>
+     */
+    public function reloadEventsOf(Actor $actor, array $tabs): array
+    {
+        $chats = [];
+
+        foreach ($tabs as $tab) {
+            if ($tab->key !== ChatTabData::NEW_CHAT) {
+                $chats[] = RecordReference::to(Inbox::class, $tab->key);
+            }
+        }
+
+        return [
+            ...DataResolver::broadcastNamesAt(self::TAB_EVENTS, $chats),
+            DataResolver::broadcastNameAt(InboxEvent::class, new RecordReference('actor', $actor->actorId())),
+        ];
     }
 
     /**

@@ -22,10 +22,20 @@ final readonly class ChatViewerReader
      */
     public function idsOf(string $inboxId, string $agentActorId): array
     {
-        $memberIds = $this->inboxes->findById($inboxId)
-            ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
+        return $this->inboxes->findById($inboxId)
+            ->map(static fn (InboxContract $inbox): array => self::idsIn($inbox, $agentActorId))
             ->getOrElse([]);
+    }
 
-        return array_values(array_diff($memberIds, [$agentActorId]));
+    /**
+     * The ids of the members of the inbox but the agent itself.
+     *
+     * @param  InboxContract  $inbox  read with its members
+     * @param  string  $agentActorId
+     * @return list<string>
+     */
+    public static function idsIn(InboxContract $inbox, string $agentActorId): array
+    {
+        return array_values(array_diff($inbox->memberActorIds(), [$agentActorId]));
     }
 }

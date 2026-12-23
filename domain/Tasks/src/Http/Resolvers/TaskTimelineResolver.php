@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Tasks\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\PageResolver;
+use App\Http\Pages\Contracts\PlacedResolver;
 use Domain\Tasks\Data\TimelineData;
 use Domain\Tasks\Data\TimelineEntryData;
 use Domain\Tasks\Http\Requests\TaskRequest;
@@ -18,7 +20,7 @@ use Override;
  *
  * @implements PageResolver<TimelineData>
  */
-final readonly class TaskTimelineResolver implements PageResolver
+final readonly class TaskTimelineResolver implements PageResolver, PlacedResolver
 {
     public function __construct(private TaskRequest $request, private ActorNameReader $names) {}
 
@@ -33,6 +35,15 @@ final readonly class TaskTimelineResolver implements PageResolver
         $logs = $task->getLogsShownIn($view);
 
         return TimelineData::builder()->title(__('tasks.reader_log'))->entries($this->entriesOf($logs))->count($task->countLogs())->hasImportant($task->hasImportantLogs())->isImportantOnly($view->isImportantOnly)->nextLineCount($view->nextLineCount($logs->count()))->moreLabel(__('tasks.reader.more_log'))->importantLabel(__('tasks.reader.important'))->importantOnlyLabel(__('tasks.reader.important_only'))->emptyText(__('tasks.reader.empty_log'))->build();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function place(): RecordReference
+    {
+        return RecordReference::of($this->request->record());
     }
 
     /**

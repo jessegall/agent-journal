@@ -98,8 +98,9 @@ final class CommentMomentsTest extends EngineTestCase
         $answer = $this->asActor($agent, fn () => $this->dispatch($reply));
 
         $this->assertSame("comment:{$answer->id}", ChatMark::query()->inInbox($work->id)->sole()->subject);
-        $this->assertStringContainsString('.MomentEvent', json_encode($page->viewData('page')['liveProps']['newestEntries']));
-        Event::assertDispatched(RecordsChanged::class, fn (RecordsChanged $change): bool => $change->group === 'MomentEvent'
+        $signal = "CommentEvent@comment:{$comment->id}";
+        $this->assertContains('.'.$signal, $page->viewData('page')['liveProps']['newestEntries']['listeners'][0]['events']);
+        Event::assertDispatched(RecordsChanged::class, fn (RecordsChanged $change): bool => $change->group === $signal
             && $change->userId === $user->actorId());
         $page->assertInertia(fn (AssertableInertia $props) => $props
             ->has('entries.items', 1)

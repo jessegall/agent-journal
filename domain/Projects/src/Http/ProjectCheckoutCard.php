@@ -6,11 +6,13 @@ namespace Domain\Projects\Http;
 
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ReloadSignal;
+use App\Engine\Records\RecordReference;
 use Domain\Chat\Attributes\CardOf;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\RecordCard;
 use Domain\Projects\Data\ProjectCheckoutCardData;
 use Domain\Projects\Events\ProjectEvent;
+use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Override;
 
@@ -22,6 +24,17 @@ use Override;
 #[CardOf(ProjectCheckout::class, ProjectCheckoutCardData::class)]
 final readonly class ProjectCheckoutCard extends RecordCard
 {
+    /**
+     * The projects of the folders, whose events tell what happens to a folder.
+     */
+    #[Override]
+    public function shownRecords(array $records): array
+    {
+        $projectIds = ProjectCheckout::query()->findMany(array_column($records, 'id'))->pluck('project_id')->all();
+
+        return array_map(RecordReference::to(Project::class, ?), array_values(array_unique($projectIds)));
+    }
+
     #[Override]
     protected function recordsOf(array $recordIds): iterable
     {
