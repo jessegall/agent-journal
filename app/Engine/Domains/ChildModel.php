@@ -28,6 +28,16 @@ abstract class ChildModel extends DomainModel
         return new static()->root()->getRelated()->getMorphClass();
     }
 
+    /**
+     * The class of the record every child of this class belongs to.
+     *
+     * @return class-string<DomainModel>
+     */
+    public static function rootClass(): string
+    {
+        return new static()->root()->getRelated()::class;
+    }
+
     // ----------[ Relations ]----------
 
     /**

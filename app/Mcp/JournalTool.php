@@ -39,7 +39,7 @@ abstract class JournalTool extends Tool
         $gate = $this->gate();
 
         $policies = array_filter(
-            Reflector::of($this)->attributes(Policy::class),
+            [...Reflector::of($this)->attributes(Policy::class)],
             static fn (Policy $policy): bool => is_a($subject, $policy->model, true),
         );
 
