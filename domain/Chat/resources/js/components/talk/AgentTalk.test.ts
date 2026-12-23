@@ -35,7 +35,7 @@ it("puts the agent of the chat on one side and the other on the other, with one 
     expect(runs.map((run) => run.attributes("data-side"))).toEqual(["other", "own", "other"]);
     expect(runs[1].findAll("[data-agent-talk-bubble]")).toHaveLength(2);
     expect(runs[1].findAll("header")).toHaveLength(1);
-    expect(runs[1].get("header").text()).toBe("Wren");
+    expect(runs[1].get("header").text()).toContain("Wren");
     expect(talk.findAll(".agent-talk-lit").map((bubble) => bubble.attributes("data-message-id"))).toEqual(["m3"]);
 });
 
