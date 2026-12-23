@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Domain\Automation\Resources;
 
 use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Carbon\CarbonImmutable;
 use Domain\Automation\Contracts\AutomationRunContract;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
+use Domain\Automation\Models\Automation;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
@@ -37,6 +39,8 @@ final class AutomationRunResource extends JournalResource implements AutomationR
      * @param  int  $times
      * @param  Option<string>  $scheduledUntil
      * @param  RunCause  $cause
+     * @param  Option<string>  $actionKey
+     * @param  Option<AutomationResource>  $automation
      */
     public function __construct(
         public readonly string $id,
@@ -53,5 +57,8 @@ final class AutomationRunResource extends JournalResource implements AutomationR
         public readonly int $times,
         public readonly Option $scheduledUntil,
         public readonly RunCause $cause,
+        public readonly Option $actionKey,
+        #[RelatedResourceOf(Automation::class)]
+        public readonly Option $automation,
     ) {}
 }

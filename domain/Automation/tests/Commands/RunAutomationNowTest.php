@@ -62,7 +62,7 @@ final class RunAutomationNowTest extends EngineTestCase
     {
         $this->actor();
 
-        $automation = $this->automationAt('2027-02-01T10:30', limit: Limit::Hourly);
+        $automation = $this->automationAt('2027-02-01T10:30');
 
         $first = $this->runNow($automation->id, 'first');
         $second = $this->runNow($automation->id, 'first');
@@ -83,6 +83,17 @@ final class RunAutomationNowTest extends EngineTestCase
         $this->runNow($automation->id, 'first');
 
         $this->assertRefused('automation.still_running', $automation->id, 'second');
+    }
+
+    public function test_a_failed_immediate_run_is_recorded_and_its_partial_work_is_rolled_back(): void
+    {
+        $this->actor();
+
+        $automation = $this->automationAt('2027-02-01T10:30', 'break');
+        $run = $this->runNow($automation->id, 'first');
+
+        $this->assertSame(RunStatus::Failed, AutomationRun::query()->findOrFail($run->id)->status);
+        $this->assertDatabaseCount('notifications', 0);
     }
 
     public function test_an_hour_after_the_last_run_it_may_run_again_and_not_a_second_sooner(): void
@@ -119,7 +130,7 @@ final class RunAutomationNowTest extends EngineTestCase
         $this->assertTrue(self::moment($kept->slot_at->get())->equalTo('2027-02-01T10:30:00+01:00'));
     }
 
-    public function test_the_one_run_of_an_automation_is_used_until_it_is_switched_on_again(): void
+    public function test_the_one_run_of_an_automation_stays_used_after_a_switch(): void
     {
         $this->actor();
 
@@ -134,10 +145,10 @@ final class RunAutomationNowTest extends EngineTestCase
         $this->assertTrue($done->next_at->isEmpty());
         $this->assertRefused('automation.used_once', $automation->id, 'second');
 
-        $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(true, $done->version)));
-        $this->runNow($automation->id, 'second');
+        $this->dispatch(new SwitchAutomationCommand($automation->id, SwitchAutomationData::new(false, $done->version)));
+        $this->assertRefused('automation.used_once', $automation->id, 'second');
 
-        $this->assertDatabaseCount('notifications', 2);
+        $this->assertDatabaseCount('notifications', 1);
     }
 
     public function test_the_history_keeps_the_newest_runs_of_each_automation(): void

@@ -26,11 +26,6 @@ use Domain\Automation\Support\ActionRegistry;
  */
 final readonly class AutomationHistoryReader
 {
-    /**
-     * What the request to run it now is named after when it never ran.
-     */
-    private const string NO_RUN = 'none';
-
     public function __construct(
         private ActionRegistry $actions,
         private AutomationPolicy $policy,
@@ -43,11 +38,13 @@ final readonly class AutomationHistoryReader
     public function historyOf(Automation $automation): AutomationHistoryData
     {
         $canChange = $this->policy->update($this->current->actor(), $automation);
-        $action = Option::fromArraysValue($this->actions->all(), $automation->action->key);
+        $actions = $this->actions->all();
         $rows = [];
 
         foreach ($automation->runs()->latest('id')->get() as $run) {
-            $isTriable = $canChange && $run->status->is(RunStatus::Failed);
+            $actionKey = $run->action_key->getOrElse($automation->action->key);
+            $action = Option::fromArraysValue($actions, $actionKey);
+            $isTriable = $canChange && $automation->canTryAgain($run);
 
             $rows[] = AutomationRunRowData::ofRun(
                 $run,
@@ -59,7 +56,7 @@ final readonly class AutomationHistoryReader
 
         return new AutomationHistoryData(
             $rows,
-            Option::when($canChange, static fn (): PageActionData => self::runNow($automation, $rows)),
+            Option::when($canChange, static fn (): PageActionData => self::runNow($automation)),
         );
     }
 
@@ -117,24 +114,22 @@ final readonly class AutomationHistoryReader
     /**
      * The action that runs the automation now, named after its newest run: pressed twice it asks for one run. It is
      * confirmed when it uses up the one run the automation has.
-     *
-     * @param  Automation  $automation
-     * @param  list<AutomationRunRowData>  $rows
-     * @return PageActionData
      */
-    private static function runNow(Automation $automation, array $rows): PageActionData
+    private static function runNow(Automation $automation): PageActionData
     {
-        $newest = array_first($rows)->id ?? self::NO_RUN;
-
         $action = PageActionData::ofCommand(
             __('automation.run.now'),
             RunAutomationNowCommand::class,
             $automation->id,
-            ['requestKey' => "after:{$newest}"],
+            ['requestKey' => $automation->runNowKey()],
         );
 
         if ($automation->limit->isNot(Limit::Once)) {
             return $action;
+        }
+
+        if ($automation->hasUsedOnce()) {
+            return $action->withDisabledReason(__('automation.refused.used_once'));
         }
 
         return $action->withConfirm(__('automation.run.now_uses_once'));

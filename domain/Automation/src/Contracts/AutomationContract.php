@@ -49,6 +49,11 @@ interface AutomationContract extends ApiRecord
     public Limit $limit { get; }
 
     /**
+     * Which state of the run history the card represents.
+     */
+    public int $historyVersion { get; }
+
+    /**
      * Which version of it this is.
      */
     public int $version { get; }

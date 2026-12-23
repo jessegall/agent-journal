@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import PageActionButton from "@components/button/PageActionButton.vue";
-import TextLink from "@components/button/TextLink.vue";
+import TextLink from "@components/text/TextLink.vue";
 import type { AutomationRunRowData } from "@generated/types/automation";
 import { dayTime } from "@shared/format";
 import { translate } from "@shared/translate";
@@ -30,7 +30,11 @@ const details = computed(() => {
     const { cause, startedAt, until, at } = props.run;
 
     if (until !== null) {
-        return until === at ? "" : translate("automation.frontend.history.until", { time: dayTime(until, now.value) });
+        if (until === at) return cause;
+
+        const rangeEnd = translate("automation.frontend.history.until", { time: dayTime(until, now.value) });
+
+        return `${cause} · ${rangeEnd}`;
     }
 
     if (startedAt === null) return cause;

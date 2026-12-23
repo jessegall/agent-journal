@@ -9,10 +9,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Carbon\CarbonImmutable;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * How often an automation may run at most, whatever sets it off.
  */
+#[TypeScript]
 enum Limit: string
 {
     use ComparesSelf;
@@ -23,19 +25,17 @@ enum Limit: string
     case Daily = 'daily';
 
     /**
-     * The first time another run may start after the last one; none when the limit sets no time between two. A day ends
-     * at the same time on the clock of the time zone, also when the clock changes.
+     * The first time another run may start after the last one, measured in elapsed hours.
      *
      * @param  CarbonImmutable  $lastRun
-     * @param  string  $timezone
      * @return Option<CarbonImmutable>
      */
-    public function nextStartAfter(CarbonImmutable $lastRun, string $timezone): Option
+    public function nextStartAfter(CarbonImmutable $lastRun): Option
     {
         return match ($this) {
             self::None, self::Once => None::create(),
             self::Hourly => new Some($lastRun->utc()->addHour()),
-            self::Daily => new Some($lastRun->setTimezone($timezone)->addDay()->utc()),
+            self::Daily => new Some($lastRun->utc()->addHours(24)),
         };
     }
 }

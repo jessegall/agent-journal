@@ -27,7 +27,7 @@ final readonly class TryAutomationRunAgainHandler extends CommandHandler
 
         $automation->tryAgain($run);
 
-        yield new PerformAutomationRun($run->id);
+        yield new PerformAutomationRun($run->id)->onConnection('sync');
 
         return $run;
     }

@@ -6,32 +6,26 @@ namespace Domain\Automation\Commands\RunAutomationNow;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Jobs\PerformAutomationRun;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
-use Domain\Automation\Support\HistoryPruner;
 use Generator;
 
 #[Handles(RunAutomationNowCommand::class)]
 final readonly class RunAutomationNowHandler extends CommandHandler
 {
-    public function __construct(private HistoryPruner $history) {}
-
     /**
      * Stores the run, and has its work done once it is stored.
      *
+     * @param  RunAutomationNowCommand  $command
      * @param  Automation  $automation
-     * @param  RunNowData  $data
      * @return Generator<int, PerformAutomationRun, mixed, AutomationRun>
      */
-    public function handle(Automation $automation, RunNowData $data): Generator
+    public function handle(RunAutomationNowCommand $command, Automation $automation): Generator
     {
-        $run = $automation->runNow($data->requestKey);
+        $run = $automation->runNow($command->data->requestKey);
 
-        $this->history->prune($automation);
-
-        yield new PerformAutomationRun($run->id);
+        yield new PerformAutomationRun($run->id)->onConnection('sync');
 
         return $run;
     }

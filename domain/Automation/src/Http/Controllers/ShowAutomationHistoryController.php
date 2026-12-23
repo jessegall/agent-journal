@@ -13,7 +13,7 @@ use Domain\Automation\Models\Automation;
 /**
  * Shows every run an automation keeps, to who may see it.
  */
-#[Policy(Automation::class, Authorize::View)]
+#[Policy(Automation::class, Authorize::Read)]
 final readonly class ShowAutomationHistoryController
 {
     /**

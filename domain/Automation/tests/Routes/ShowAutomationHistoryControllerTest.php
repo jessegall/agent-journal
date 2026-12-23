@@ -59,6 +59,7 @@ final class ShowAutomationHistoryControllerTest extends EngineTestCase
         $this->post($history->json('runs.0.tryAgain.href'))->assertSessionHasNoErrors();
         $this->assertDatabaseCount('notifications', 1);
 
+        $history = $this->getJson("/automations/{$automation->id}/history");
         $this->post($history->json('runNow.href'))->assertSessionHasNoErrors();
         $this->post($history->json('runNow.href'))->assertSessionHasNoErrors();
 

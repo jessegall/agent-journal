@@ -10,15 +10,15 @@ return [
 
     // ----------[ Frontend ]----------
 
-    'frontend.history.empty' => 'It has not run yet.',
-    'frontend.history.failed' => 'The runs could not be read. Open it again.',
+    'frontend.history.empty' => 'No runs yet',
+    'frontend.history.failed' => 'History unavailable',
     'frontend.history.label' => 'Runs',
     'frontend.history.more' => 'Show all :count',
     'frontend.history.open' => 'Open',
     'frontend.history.started_at' => 'Ran :time',
     'frontend.history.until' => 'to :time',
     'frontend.limit.daily' => 'Once a day',
-    'frontend.limit.hint_once' => 'It is done after its first run.',
+    'frontend.limit.hint_once' => 'Ends after the first run',
     'frontend.limit.hourly' => 'Once an hour',
     'frontend.limit.label' => 'At most',
     'frontend.limit.none' => 'No limit',
@@ -58,8 +58,10 @@ return [
     // ----------[ Run ]----------
 
     'run.failed' => 'Something went wrong. Try it again at another time.',
+    'run.changed' => 'Automation changed',
+    'run.missed_time' => 'Missed schedule',
     'run.now' => 'Run now',
-    'run.now_uses_once' => 'It runs one time only. Use that run now?',
+    'run.now_uses_once' => 'Use the only run?',
     'run.skipped' => ':count time skipped|:count times skipped',
     'run.try_again' => 'Try again',
 

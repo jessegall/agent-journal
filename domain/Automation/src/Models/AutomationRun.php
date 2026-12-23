@@ -44,6 +44,7 @@ use Override;
  * @property int $times
  * @property ClearableOption<string> $scheduled_until
  * @property RunCause $cause
+ * @property ClearableOption<string> $action_key
  * @property-read Automation $automation
  *
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
@@ -81,6 +82,7 @@ final class AutomationRun extends RootModel
      * @column reason \App\Engine\Options\ClearableOption<string>
      * @column finished_at \App\Engine\Options\ClearableOption<string>
      * @column scheduled_until \App\Engine\Options\ClearableOption<string>
+     * @column action_key \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -97,6 +99,7 @@ final class AutomationRun extends RootModel
             'times' => 'integer',
             'scheduled_until' => ClearableOption::class,
             'cause' => RunCause::class,
+            'action_key' => ClearableOption::class,
         ];
     }
 
@@ -115,6 +118,7 @@ final class AutomationRun extends RootModel
         $run->scheduled_at = $occurrence->scheduledAt;
         $run->version = $occurrence->version;
         $run->cause = $occurrence->cause;
+        $run->action_key = $automation->action->key;
 
         $run->save();
 
@@ -134,6 +138,7 @@ final class AutomationRun extends RootModel
 
         $run->occurrence = "skipped:{$automation->version}:{$skipped->scheduledAt->toIso8601ZuluString()}";
         $run->version = $automation->version;
+        $run->reason = __('automation.run.missed_time');
 
         $run->endAs(RunStatus::Skipped);
 
@@ -167,6 +172,8 @@ final class AutomationRun extends RootModel
      */
     public function cancel(): void
     {
+        $this->reason = __('automation.run.changed');
+
         $this->endAs(RunStatus::Cancelled);
     }
 

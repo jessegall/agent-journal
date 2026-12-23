@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Support;
 
 use App\Engine\Options\Option;
-use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;

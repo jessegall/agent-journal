@@ -13,12 +13,14 @@ use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
+use Domain\Automation\Commands\PruneAutomationHistory\PruneAutomationHistoryCommand;
 use Domain\Automation\Commands\RunAutomation\RunAutomationCommand;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\TryAutomationRunAgain\TryAutomationRunAgainCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Http\AutomationCommandGuard;
+use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
@@ -44,8 +46,9 @@ use Override;
         TryAutomationRunAgainCommand::class,
         PerformAutomationRunCommand::class,
         FailAutomationRunCommand::class,
+        PruneAutomationHistoryCommand::class,
     ],
-    extensions: [AutomationCommandGuard::class, StartDueAutomations::class],
+    extensions: [AutomationCommandGuard::class, StartDueAutomations::class, PruneAutomationHistories::class],
 )]
 final readonly class AutomationDomain implements Domain
 {

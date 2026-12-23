@@ -1,3 +1,4 @@
+import { PageActionData } from '../core';
 export type ActionData = {
 readonly key: string,
 readonly input: Record<string, string>,
@@ -7,6 +8,10 @@ export type ActionDescriptionData = {
 readonly label: string,
 readonly doneLabel: string,
 readonly needsText: boolean,
+};
+export type AutomationHistoryData = {
+readonly runs: AutomationRunRowData[],
+readonly runNow: PageActionData | null,
 };
 export type AutomationResource = {
 readonly id: string,
@@ -22,6 +27,11 @@ readonly version: number,
 readonly createdAt: string,
 readonly updatedAt: string,
 readonly slotAt: string | null,
+readonly limit: Limit,
+readonly lastRunAt: string | null,
+readonly editedVersion: number,
+readonly historyVersion: number,
+readonly runs: AutomationRunResource[] | null,
 };
 export type AutomationRunResource = {
 readonly id: string,
@@ -37,6 +47,21 @@ readonly createdAt: string,
 readonly updatedAt: string,
 readonly times: number,
 readonly scheduledUntil: string | null,
+readonly cause: RunCause,
+readonly actionKey: string | null,
+readonly automation: AutomationResource | null,
+};
+export type AutomationRunRowData = {
+readonly id: string,
+readonly at: string,
+readonly until: string | null,
+readonly startedAt: string | null,
+readonly cause: string,
+readonly outcome: string,
+readonly hasFailed: boolean,
+readonly reason: string | null,
+readonly href: string | null,
+readonly tryAgain: PageActionData | null,
 };
 export type AutomationStatus = 'on' | 'off' | 'needs_you' | 'done';
 export type CatchUp = 'only-last' | 'every-one';
@@ -49,6 +74,7 @@ readonly title: string,
 readonly place: string,
 readonly trigger: TimeTriggerData,
 readonly action: ChosenActionData,
+readonly limit: Limit,
 };
 export type Execution = {
 readonly runId: string,
@@ -60,6 +86,7 @@ readonly action: ActionData,
 export type FailureData = {
 readonly reason: string,
 };
+export type Limit = 'none' | 'once' | 'hourly' | 'daily';
 export type NextTimeData = {
 readonly at: string,
 readonly isMoved: boolean,
@@ -71,6 +98,7 @@ export type OccurrenceData = {
 readonly key: string,
 readonly scheduledAt: string,
 readonly version: number,
+readonly cause: RunCause,
 };
 export type OutcomeData = {
 readonly receipt: string,
@@ -83,6 +111,10 @@ readonly missedTimes: CatchUp,
 readonly until: string | null,
 };
 export type RepeatType = 'once' | 'every_day' | 'weekdays' | 'chosen_days' | 'every_month' | 'hours';
+export type RunCause = 'time' | 'run_now';
+export type RunNowData = {
+readonly requestKey: string,
+};
 export type RunStatus = 'waiting' | 'succeeded' | 'failed' | 'cancelled' | 'skipped';
 export type SkippedTimesData = {
 readonly times: number,
@@ -103,4 +135,5 @@ readonly title: string,
 readonly trigger: TimeTriggerData,
 readonly action: ChosenActionData,
 readonly version: number,
+readonly limit: Limit,
 };

@@ -234,10 +234,10 @@ final class StartDueAutomationsTest extends EngineTestCase
         $waiting = $this->stored($automation->id);
 
         $this->assertSame(['14:00'], $this->timesThatRan()->all());
-        $this->assertTrue(self::moment($waiting->next_at->get())->equalTo('2027-02-02T14:00:00+01:00'));
+        $this->assertTrue(self::moment($waiting->next_at->get())->equalTo('2027-02-02T14:00:40+01:00'));
     }
 
-    public function test_a_limit_of_a_day_leaves_a_daily_time_alone_also_when_the_clock_changes(): void
+    public function test_a_daily_limit_waits_for_twenty_four_elapsed_hours_when_the_clock_changes(): void
     {
         $this->actor();
 
@@ -249,7 +249,11 @@ final class StartDueAutomationsTest extends EngineTestCase
         $this->travelTo('2027-03-27T09:00:50+01:00');
         $this->tick();
 
-        $this->travelTo('2027-03-28T09:00:00+02:00');
+        $this->travelTo('2027-03-28T10:00:49+02:00');
+        $this->tick();
+        $this->assertSame(['09:00'], $this->timesThatRan()->all());
+
+        $this->travelTo('2027-03-28T10:00:50+02:00');
         $this->tick();
 
         $this->assertSame(['09:00', '09:00'], $this->timesThatRan()->all());

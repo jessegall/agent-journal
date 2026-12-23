@@ -11,10 +11,12 @@ use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Models\AutomationRun;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * One run in the history of an automation: when and why it went off, and what it did or why not.
  */
+#[TypeScript]
 final class AutomationRunRowData extends JournalData
 {
     /**
@@ -61,7 +63,7 @@ final class AutomationRunRowData extends JournalData
             cause: $run->cause->label(),
             outcome: $outcome,
             hasFailed: $run->status->is(RunStatus::Failed),
-            reason: $run->reason->map(static fn (string $reason): string => $reason),
+            reason: $run->reason,
             href: $href,
             tryAgain: $tryAgain,
         );
