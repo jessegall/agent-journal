@@ -10,6 +10,7 @@ use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
+use App\Engine\Domains\TransactionLock;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -72,6 +73,7 @@ use Override;
  * @property ClearableOption<string> $slot_at
  * @property Limit $limit
  * @property ClearableOption<string> $last_run_at
+ * @property ClearableOption<string> $request_key
  * @property int $edited_version
  * @property int $history_version
  * @property-read Collection<int, AutomationRun> $runs
@@ -116,6 +118,9 @@ final class Automation extends RootModel implements ApiRecordProvider
         'history_version' => 0,
     ];
 
+    /** @var list<string> */
+    protected $hidden = ['request_key'];
+
     /**
      * {@inheritDoc}
      *
@@ -124,6 +129,7 @@ final class Automation extends RootModel implements ApiRecordProvider
      * @column next_at \App\Engine\Options\ClearableOption<string>
      * @column slot_at \App\Engine\Options\ClearableOption<string>
      * @column last_run_at \App\Engine\Options\ClearableOption<string>
+     * @column request_key \App\Engine\Options\ClearableOption<string>
      *
      * @return array<string, string>
      */
@@ -138,6 +144,7 @@ final class Automation extends RootModel implements ApiRecordProvider
             'slot_at' => ClearableOption::class,
             'limit' => Limit::class,
             'last_run_at' => ClearableOption::class,
+            'request_key' => ClearableOption::class,
             'version' => 'integer',
             'edited_version' => 'integer',
             'history_version' => 'integer',
@@ -151,6 +158,21 @@ final class Automation extends RootModel implements ApiRecordProvider
      */
     public static function create(Actor $actor, ActionData $action, CreateAutomationData $data): self
     {
+        foreach ($data->requestKey as $key) {
+            $actorId = $actor->actorId();
+            $lock = "automation-create:{$actorId}:{$data->place}:{$key}";
+            TransactionLock::named(self::query()->getConnection(), $lock)->acquire();
+
+            $stored = self::query()->forActorId($actorId)
+                ->where('place', $data->place)
+                ->where('request_key', $key)
+                ->option();
+
+            foreach ($stored as $existing) {
+                return $existing;
+            }
+        }
+
         $automation = new self();
 
         $automation->setActor($actor);
@@ -264,13 +286,21 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * The run a user asked for, which counts for the limit and leaves the times it waits for as they are. The same
      * request gives the same run; another is refused while a run is not done, or its limit does not let it run yet.
+     *
+     * @param  string  $requestKey
+     * @param  Option<int>  $version
+     * @return AutomationRun
      */
-    public function runNow(string $requestKey): AutomationRun
+    public function runNow(string $requestKey, Option $version = new None()): AutomationRun
     {
         $occurrence = OccurrenceData::ofRequest($requestKey, $this->version);
 
         foreach ($this->runs()->forOccurrence($occurrence->key)->get() as $run) {
             return $run;
+        }
+
+        foreach ($version as $expected) {
+            $this->assertVersion($expected);
         }
 
         if (str_starts_with($requestKey, 'after:') && $requestKey !== $this->runNowKey()) {
@@ -481,7 +511,7 @@ final class Automation extends RootModel implements ApiRecordProvider
     /**
      * Refuses a change made on another version of the automation than it has now.
      */
-    private function assertVersion(int $version): void
+    public function assertVersion(int $version): void
     {
         if ($this->version !== $version) {
             throw AutomationRefused::changedMeanwhile($this->title);

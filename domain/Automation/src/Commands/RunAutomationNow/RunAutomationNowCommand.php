@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Automation\Commands\RunAutomationNow;
 
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use Domain\Automation\Commands\AutomationCommand;
 use Domain\Automation\Data\RunNowData;
 use Domain\Automation\Models\Automation;
@@ -17,9 +19,15 @@ use Domain\Automation\Resources\AutomationRunResource;
  */
 final readonly class RunAutomationNowCommand extends AutomationCommand
 {
+    /**
+     * @param  string  $automationId
+     * @param  RunNowData  $data
+     * @param  Option<int>  $version
+     */
     public function __construct(
         #[Target(Automation::class)]
         public string $automationId,
         public RunNowData $data,
+        public Option $version = new None(),
     ) {}
 }

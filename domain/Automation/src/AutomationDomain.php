@@ -22,10 +22,19 @@ use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Http\AutomationCommandGuard;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
+use Domain\Automation\Mcp\Tools\CreateAutomationTool;
+use Domain\Automation\Mcp\Tools\DeleteAutomationTool;
+use Domain\Automation\Mcp\Tools\IndexAutomationsTool;
+use Domain\Automation\Mcp\Tools\ReadAutomationTool;
+use Domain\Automation\Mcp\Tools\RunAutomationTool;
+use Domain\Automation\Mcp\Tools\SwitchAutomationTool;
+use Domain\Automation\Mcp\Tools\UpdateAutomationTool;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Support\CatchUpPacer;
 use Domain\Automation\Support\HistoryPruner;
+use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
 /**
@@ -48,6 +57,15 @@ use Override;
         FailAutomationRunCommand::class,
         PruneAutomationHistoryCommand::class,
     ],
+    tools: [
+        IndexAutomationsTool::class,
+        ReadAutomationTool::class,
+        CreateAutomationTool::class,
+        UpdateAutomationTool::class,
+        SwitchAutomationTool::class,
+        RunAutomationTool::class,
+        DeleteAutomationTool::class,
+    ],
     extensions: [AutomationCommandGuard::class, StartDueAutomations::class, PruneAutomationHistories::class],
 )]
 final readonly class AutomationDomain implements Domain
@@ -67,7 +85,7 @@ final readonly class AutomationDomain implements Domain
     #[Override]
     public function dependencies(): DependencyDeclaration
     {
-        return new DependencyDeclaration();
+        return new DependencyDeclaration(required: [AgentsDomain::class, InboxesDomain::class]);
     }
 
     #[Override]

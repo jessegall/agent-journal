@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Mcp\Tools;
+
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
+use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
+use Domain\Automation\Mcp\AutomationCommandTool;
+use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Models\Automation;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+/** Changes the definition of an automation in the verified home. */
+#[Name('automations_update')]
+#[Description('automation.mcp.tools.update.description')]
+#[Policy(Automation::class, Authorize::Update)]
+final class UpdateAutomationTool extends AutomationCommandTool
+{
+    protected string $command = UpdateAutomationCommand::class;
+
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return [...AutomationToolFields::versionedTarget($schema), ...AutomationToolFields::definition($schema)];
+    }
+}

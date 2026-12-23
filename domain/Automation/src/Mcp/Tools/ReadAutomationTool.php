@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Automation\Mcp\Tools;
+
+use App\Engine\Options\Option;
+use App\Engine\Records\Contracts\RecordTypeRegistry;
+use App\Engine\Records\Exceptions\RecordNamedByNumber;
+use App\Mcp\JournalTool;
+use Domain\Automation\Data\NextTimesData;
+use Domain\Automation\Exceptions\AutomationRefused;
+use Domain\Automation\Mcp\AutomationToolAccess;
+use Domain\Automation\Mcp\AutomationToolFields;
+use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationRun;
+use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Laravel\Mcp\Request;
+use Laravel\Mcp\Response;
+use Laravel\Mcp\Server\Attributes\Description;
+use Laravel\Mcp\Server\Attributes\Name;
+use Override;
+
+/** Reads the definition and latest result of an automation in the verified home. */
+#[Name('automations_read')]
+#[Description('automation.mcp.tools.read.description')]
+final class ReadAutomationTool extends JournalTool
+{
+    #[Override]
+    public function schema(JsonSchema $schema): array
+    {
+        return AutomationToolFields::target($schema);
+    }
+
+    /** The definition, available actions and latest outcome. */
+    public function handle(Request $request, RecordTypeRegistry $records, AutomationToolAccess $access): Response
+    {
+        try {
+            $home = $access->readableHome();
+            $id = $records->idOf(Automation::class, $request->string('automation')->toString());
+            $automation = $access->automationIn($home, $id);
+        } catch (RecordNamedByNumber|ModelNotFoundException) {
+            return Response::error(__('core.policy.unavailable'));
+        } catch (AutomationRefused $refusal) {
+            return Response::error($refusal->getMessage());
+        }
+
+        $latest = $automation->runs()->latest('id')->option()->map(self::outcomeOf(?, $access));
+
+        return Response::json([
+            'id' => $automation->id,
+            'number' => $automation->number,
+            'title' => $automation->title,
+            'version' => $automation->version,
+            'status' => $automation->status->value,
+            'place' => $automation->place,
+            'trigger' => $automation->trigger,
+            'limit' => $automation->limit->value,
+            'action' => self::actionOf($automation, $access),
+            'nextAt' => $automation->next_at->getOrElse(null),
+            'upcomingTriggerTimes' => NextTimesData::ofTrigger($automation->trigger)->times,
+            'lastRun' => $latest->getOrElse(null),
+            'availableActions' => $access->actionsInHome(),
+        ]);
+    }
+
+    /**
+     * The current action, with inputs when the action stays in the chat.
+     *
+     * @return array<string, mixed>
+     */
+    private static function actionOf(Automation $automation, AutomationToolAccess $access): array
+    {
+        $key = $automation->action->key;
+
+        if ($access->actsInHome($key)) {
+            return ['key' => $key, 'input' => $automation->action->input];
+        }
+
+        return ['key' => $key];
+    }
+
+    /** @return array<string, mixed> */
+    private static function outcomeOf(AutomationRun $run, AutomationToolAccess $access): array
+    {
+        return [
+            'id' => $run->id,
+            'cause' => $run->cause->value,
+            'status' => $run->status->value,
+            'scheduledAt' => $run->scheduled_at->toIso8601String(),
+            'reason' => $run->reason->getOrElse(null),
+            'receipt' => $run->action_key->filter($access->actsInHome(...))
+                ->flatMap(static fn (): Option => $run->receipt)
+                ->getOrElse(null),
+        ];
+    }
+}
