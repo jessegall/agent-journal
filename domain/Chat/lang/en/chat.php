@@ -68,6 +68,7 @@ return [
 
     'automations.action_gone' => 'Not available now',
     'automations.trigger_gone' => 'Trigger unavailable',
+    'automations.choice_gone' => 'Unavailable',
     'automations.delete_question' => 'Delete :title? Its runs go too.',
     'automations.deleted' => 'Automation deleted',
     'automations.empty_notice.text' => 'Let the journal send a message or notify you, at a time or when someone says a word.',

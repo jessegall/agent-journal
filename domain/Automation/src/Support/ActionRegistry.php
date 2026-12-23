@@ -8,8 +8,10 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\JournalClass;
 use App\Engine\Options\Option;
+use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\Contracts\Action;
+use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Data\ActionData;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -26,9 +28,16 @@ final readonly class ActionRegistry
      * What the actor chose, for themselves; refused when no domain supplies the action, or when it cannot work with the
      * values.
      */
-    public function chosenBy(Actor $actor, ChosenActionData $choice): ActionData
+    public function chosenBy(Actor $actor, ChosenActionData $choice, RecordReference $place): ActionData
     {
-        $this->actionOf($choice->key)->assertTakes($choice->input);
+        $action = $this->actionOf($choice->key);
+
+        if ($action instanceof ConfiguresAction) {
+            $input = $action->choose($actor, $place, $choice->input);
+            $choice = new ChosenActionData($choice->key, $input);
+        } else {
+            $action->assertTakes($choice->input);
+        }
 
         return ActionData::chosenFor($actor->actorId(), $choice);
     }

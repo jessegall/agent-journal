@@ -5,19 +5,25 @@ declare(strict_types=1);
 namespace Domain\Automation\Mcp;
 
 use Closure;
+use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Enums\CatchUp;
 use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RepeatType;
 use Domain\Automation\Enums\TriggerType;
 use Domain\Automation\Exceptions\AutomationRefused;
+use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\TriggerRegistry;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\JsonSchema as JsonSchemaFactory;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
+use Illuminate\JsonSchema\Types\AnyOfType;
 use Laravel\Mcp\Request;
 
 /** The definition fields shared by the create and update tools. */
 final class AutomationToolFields
 {
+    public function __construct(private readonly ActionRegistry $actions, private readonly TriggerRegistry $triggers) {}
+
     /**
      * Validates write arguments against the tool's schema before building its command.
      *
@@ -38,7 +44,7 @@ final class AutomationToolFields
     }
 
     /** @return array<string, mixed> */
-    public static function definition(JsonSchema $schema): array
+    public function definition(JsonSchema $schema): array
     {
         $repeat = $schema->object([
             'type' => $schema->string()->enum(RepeatType::class),
@@ -60,17 +66,19 @@ final class AutomationToolFields
             'phrase' => $schema->string()->max(80)->description(__('automation.mcp.phrase'))->required(),
             'actorId' => $schema->string()->max(64)->nullable()->description(__('automation.mcp.speaker')),
         ])->withoutAdditionalProperties();
-        $event = $schema->object([
-            'type' => $schema->string()->enum([TriggerType::Event->value])->required(),
-            'key' => $schema->string()->description(__('automation.mcp.event_key'))->required(),
-            'subject' => $schema->string()->max(100)->description(__('automation.mcp.event_subject')),
-        ])->withoutAdditionalProperties();
-        $trigger = $schema->anyOf([$time, $said, $event]);
-        $action = $schema->object([
-            'key' => $schema->string()->description(__('automation.mcp.action_key'))->required(),
-            'input' => $schema->object(['text' => $schema->string()->required()])
-                ->withoutAdditionalProperties()->required(),
-        ])->withoutAdditionalProperties();
+        $triggers = [$time, $said];
+        $eventKeys = array_keys($this->triggers->labels());
+
+        if ($eventKeys !== []) {
+            $triggers[] = $schema->object([
+                'type' => $schema->string()->enum([TriggerType::Event->value])->required(),
+                'key' => $schema->string()->enum($eventKeys)->description(__('automation.mcp.event_key'))->required(),
+                'subject' => $schema->string()->max(100)->description(__('automation.mcp.event_subject')),
+            ])->withoutAdditionalProperties();
+        }
+
+        $trigger = $schema->anyOf($triggers);
+        $action = $this->actionSchema($schema);
 
         return [
             'title' => $schema->string()->required(),
@@ -78,6 +86,37 @@ final class AutomationToolFields
             'limit' => $schema->string()->enum(Limit::class),
             'action' => $action->required(),
         ];
+    }
+
+    /** The existing text action and any installed actions that describe their own fields. */
+    private function actionSchema(JsonSchema $schema): AnyOfType
+    {
+        $text = $schema->object([
+            'key' => $schema->string()->description(__('automation.mcp.action_key'))->required(),
+            'input' => $schema->object(['text' => $schema->string()->required()])
+                ->withoutAdditionalProperties()->required(),
+        ])->withoutAdditionalProperties();
+        $choices = [$text];
+
+        foreach ($this->actions->all() as $key => $action) {
+            if (! $action instanceof ConfiguresAction) {
+                continue;
+            }
+
+            $fields = [];
+
+            foreach ($action->inputFields() as $name => $required) {
+                $field = $schema->string();
+                $fields[$name] = $required ? $field->required() : $field;
+            }
+
+            $choices[] = $schema->object([
+                'key' => $schema->string()->enum([$key])->required(),
+                'input' => $schema->object($fields)->withoutAdditionalProperties()->required(),
+            ])->withoutAdditionalProperties();
+        }
+
+        return $schema->anyOf($choices);
     }
 
     /** @return array<string, mixed> */

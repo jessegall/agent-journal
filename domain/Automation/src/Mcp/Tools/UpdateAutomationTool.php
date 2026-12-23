@@ -8,6 +8,7 @@ use App\Authorization\Authorize;
 use App\Authorization\Policy;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Mcp\AutomationCommandTool;
+use Domain\Automation\Mcp\AutomationToolAccess;
 use Domain\Automation\Mcp\AutomationToolFields;
 use Domain\Automation\Models\Automation;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
@@ -23,9 +24,14 @@ final class UpdateAutomationTool extends AutomationCommandTool
 {
     protected string $command = UpdateAutomationCommand::class;
 
+    public function __construct(AutomationToolAccess $access, private readonly AutomationToolFields $fields)
+    {
+        parent::__construct($access);
+    }
+
     #[Override]
     public function schema(JsonSchema $schema): array
     {
-        return [...AutomationToolFields::versionedTarget($schema), ...AutomationToolFields::definition($schema)];
+        return [...AutomationToolFields::versionedTarget($schema), ...$this->fields->definition($schema)];
     }
 }

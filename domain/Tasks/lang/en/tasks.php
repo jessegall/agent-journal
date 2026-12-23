@@ -4,6 +4,10 @@ declare(strict_types=1);
 
 return [
     'automation.completed' => 'Task completed',
+    'automation.make' => 'Make task',
+    'automation.made' => 'Task created',
+    'automation.needs_chat' => 'Choose a chat.',
+    'refused.chat_unavailable' => 'Chat unavailable',
     // ----------[ Actions ]----------
 
     'actions.copy_reference' => 'Copy reference',

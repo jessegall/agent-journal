@@ -27,13 +27,16 @@ final class CreateAutomationTool extends CommandTool
 {
     protected string $command = CreateAutomationCommand::class;
 
-    public function __construct(private readonly AutomationToolAccess $access) {}
+    public function __construct(
+        private readonly AutomationToolAccess $access,
+        private readonly AutomationToolFields $fields,
+    ) {}
 
     #[Override]
     public function schema(JsonSchema $schema): array
     {
         return [
-            ...AutomationToolFields::definition($schema),
+            ...$this->fields->definition($schema),
             'place' => $schema->string()->description(__('automation.mcp.place')),
             'requestKey' => $schema->string()->max(100)->description(__('automation.mcp.request_key'))->required(),
         ];

@@ -4,6 +4,8 @@ import { computed } from "vue";
 import ChipButton from "@components/button/ChipButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
+import CreationField from "@components/dialog/CreationField.vue";
+import type { CreationValue } from "@components/dialog/creationValues";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
@@ -42,6 +44,7 @@ const form = useForm({
     limit: props.automation?.limit ?? "none",
     actionKey: props.automation?.actionKey ?? props.draft?.actionKey ?? props.automations.actions[0]?.value ?? "",
     text: props.automation?.text ?? props.draft?.text ?? "",
+    actionInput: { ...props.automation?.actionInput } as Record<string, CreationValue>,
     title: props.automation?.title ?? props.draft?.title ?? "",
 });
 
@@ -62,7 +65,8 @@ const isWhole = computed(
         (form.trigger.type !== "time" || isRepeatWhole.value) &&
         form.title.trim() !== "" &&
         action.value !== undefined &&
-        (form.text.trim() !== "" || !action.value.needsText),
+        (form.text.trim() !== "" || !action.value.needsText) &&
+        action.value.required.every((name) => actionValue(name).trim() !== ""),
 );
 
 const textLabel = computed(() =>
@@ -73,6 +77,19 @@ const textLabel = computed(() =>
 
 // ----------[ Methods ]----------
 
+function actionValue(name: string): string {
+    const value = form.actionInput[name];
+    return typeof value === "string" ? value : "";
+}
+
+function sentInput(): Record<string, string> {
+    const fields = action.value?.fields ?? [];
+
+    if (fields.length === 0) return { text: form.text };
+
+    return Object.fromEntries(fields.map(({ name }) => [name, actionValue(name)]));
+}
+
 function save(): void {
     if (!isWhole.value || form.processing) return;
 
@@ -81,7 +98,7 @@ function save(): void {
         place: props.automations.place,
         trigger: sentTrigger(values.trigger, values.repeat),
         limit: values.limit,
-        action: { key: values.actionKey, input: { text: values.text } },
+        action: { key: values.actionKey, input: sentInput() },
         version: VERSION,
     })).post(props.automation?.updateHref ?? props.automations.createHref, {
         preserveScroll: true,
@@ -122,7 +139,18 @@ function save(): void {
                 </ChipButton>
             </div>
         </Field>
+        <CreationField
+            v-for="field in action?.fields ?? []"
+            :key="field.name"
+            :field="field"
+            :options="field.options"
+            :error="errors[`action.input.${field.name}`]"
+            :model-value="actionValue(field.name)"
+            @update:model-value="form.actionInput[field.name] = $event"
+            @submit="save"
+        />
         <Field
+            v-if="!action?.fields.length"
             v-model="form.text"
             :label="textLabel"
             :error="errors.text ?? errors['action.input.text']"
@@ -130,6 +158,7 @@ function save(): void {
             data-automation-text
             @submit="save"
         />
+        <FieldNote v-if="errors['action.input']" tone="error" role="alert">{{ errors["action.input"] }}</FieldNote>
         <Field
             v-model="form.title"
             :label="translate('chat.frontend.automations.name')"

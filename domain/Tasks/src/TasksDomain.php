@@ -29,6 +29,7 @@ use Domain\Projects\Events\ProjectFolderLinked;
 use Domain\Projects\ProjectsDomain;
 use Domain\Scripts\ScriptsDomain;
 use Domain\Tasks\Automation\CompletedTrigger;
+use Domain\Tasks\Automation\MakeTask;
 use Domain\Tasks\Commands\AssignTask\AssignTaskCommand;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
@@ -138,6 +139,7 @@ use Override;
     ],
     extensions: [
         CompletedTrigger::class,
+        MakeTask::class,
         TaskEndedSource::class,
         TaskOverviewSection::class,
         TaskCreatedTrigger::class,

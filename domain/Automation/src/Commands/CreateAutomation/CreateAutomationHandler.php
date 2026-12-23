@@ -26,7 +26,7 @@ final readonly class CreateAutomationHandler extends CommandHandler
         $place = RecordReference::fromText($data->place);
         $this->triggers->assertFits($data->trigger, $place);
 
-        $action = $this->actions->chosenBy($actor, $data->action);
+        $action = $this->actions->chosenBy($actor, $data->action, $place);
 
         return Automation::create($actor, $action, $data);
     }

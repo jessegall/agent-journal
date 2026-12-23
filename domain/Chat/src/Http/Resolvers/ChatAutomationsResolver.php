@@ -10,7 +10,10 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Data\CreationFieldData;
+use App\Http\Data\CreationOptionData;
 use App\Http\Data\PageActionData;
+use App\Http\Enums\CreationFieldType;
 use App\Http\Pages\Contracts\PageResolver;
 use App\Http\Screens\Data\ChildCardBadgeData;
 use Domain\Automation\AutomationDomain;
@@ -71,6 +74,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         $place = $this->request->place();
         $automations = $this->automationsOfChat();
         $actions = $this->automations->actions();
+        $fields = $this->automations->actionFields();
         $events = $this->automations->eventTriggers();
         $memberIds = $this->inboxes->memberActorIds($place->id);
         $names = $this->names->namesOf([...$memberIds, ...self::speakersIn($automations)]);
@@ -84,12 +88,13 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         foreach ($automations as $automation) {
             $action = Option::fromArraysValue($actions, $automation->action->key);
 
-            $items[] = self::itemOf($automation, $names, $events, $action);
+            $details = self::detailsOf($automation, $fields[$automation->action->key]['fields'] ?? []);
+            $items[] = self::itemOf($automation, $names, $events, $details, $action);
         }
 
         return new ChatAutomationsData(
             $items,
-            self::choicesOf($actions),
+            self::choicesOf($actions, $fields),
             self::speakersOf($memberIds, $names),
             $this->policy->write($place->id),
             $place->toText(),
@@ -152,17 +157,58 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
      * What the form lets someone choose from.
      *
      * @param  array<string, ActionDescriptionData>  $actions
+     * @param  array<string, array{fields: list<CreationFieldData>, required: list<string>}>  $fields
      * @return list<ChatAutomationActionData>
      */
-    private static function choicesOf(array $actions): array
+    private static function choicesOf(array $actions, array $fields): array
     {
         $choices = [];
 
         foreach ($actions as $key => $action) {
-            $choices[] = new ChatAutomationActionData($key, $action->label, $action->needsText);
+            $choices[] = new ChatAutomationActionData(
+                $key,
+                $action->label,
+                $action->needsText,
+                $fields[$key]['fields'] ?? [],
+                $fields[$key]['required'] ?? [],
+            );
         }
 
         return $choices;
+    }
+
+    /**
+     * What the saved action will do, in the labels the form uses.
+     *
+     * @param  AutomationContract  $automation
+     * @param  list<CreationFieldData>  $fields
+     * @return array<string, string>
+     */
+    private static function detailsOf(AutomationContract $automation, array $fields): array
+    {
+        $details = [];
+
+        foreach ($fields as $field) {
+            $value = $automation->action->input[$field->name] ?? '';
+
+            if ($value !== '') {
+                $details[$field->label] = self::displayedValue($field, $value);
+            }
+        }
+
+        return $details;
+    }
+
+    /** The text of a field or the label of its saved choice. */
+    private static function displayedValue(CreationFieldData $field, string $value): string
+    {
+        if ($field->type !== CreationFieldType::Choice) {
+            return $value;
+        }
+
+        $option = array_find($field->options, static fn (CreationOptionData $one): bool => $one->value === $value);
+
+        return $option->label ?? __('chat.automations.choice_gone');
     }
 
     /**
@@ -170,7 +216,6 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
      *
      * @param  list<string>  $memberIds
      * @param  array<string, string>  $names
-     * @param  array<string, string>  $events
      * @return list<ChatAutomationSpeakerData>
      */
     private static function speakersOf(array $memberIds, array $names): array
@@ -184,7 +229,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
     /**
      * The ids of those whose words the automations wait for, who may have left the chat.
      *
-     * @param  Collection<string, AutomationContract>  $automations
+     * @param  Collection<string, covariant AutomationContract>  $automations
      * @return list<string>
      */
     private static function speakersIn(Collection $automations): array
@@ -205,6 +250,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
      *
      * @param  AutomationContract  $automation
      * @param  array<string, string>  $names
+     * @param  array<string, string>  $events
      * @return ChatAutomationTriggerData
      */
     private static function triggerOf(
@@ -229,6 +275,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
      * @param  AutomationContract  $automation
      * @param  array<string, string>  $names  the name of each actor by its id
      * @param  array<string, string>  $events  event labels by key
+     * @param  array<string, string>  $details  saved values by their field labels
      * @param  Option<ActionDescriptionData>  $action  none while its domain is off
      * @return ChatAutomationData
      */
@@ -236,6 +283,7 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
         AutomationContract $automation,
         array $names,
         array $events,
+        array $details,
         Option $action = new None(),
     ): ChatAutomationData {
         $isOn = $automation->status->is(AutomationStatus::On);
@@ -272,6 +320,8 @@ final readonly class ChatAutomationsResolver implements AutomationDraftChoices, 
                 __('chat.automations.delete_question', ['title' => $automation->title]),
                 __('chat.automations.deleted'),
             ),
+            actionInput: $automation->action->input,
+            actionDetails: $details,
         );
     }
 

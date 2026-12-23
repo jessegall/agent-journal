@@ -87,6 +87,12 @@ function flip(): void {
                 <template v-if="automation.text">
                     <p class="m-0 wrap-anywhere whitespace-pre-line text-text-2" v-text="automation.text" />
                 </template>
+                <dl v-if="Object.keys(automation.actionDetails).length" class="grid gap-1">
+                    <div v-for="(value, label) in automation.actionDetails" :key="label">
+                        <dt class="font-medium">{{ label }}</dt>
+                        <dd class="m-0 wrap-anywhere whitespace-pre-line text-text-2">{{ value }}</dd>
+                    </div>
+                </dl>
                 <AutomationRuns :automation="automation" />
                 <template v-if="canChange">
                     <div class="flex gap-2">

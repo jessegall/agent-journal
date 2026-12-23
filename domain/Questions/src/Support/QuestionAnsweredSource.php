@@ -26,10 +26,6 @@ final readonly class QuestionAnsweredSource implements EventSource
     #[Override]
     public function routesOf(BusMessage $event): array
     {
-        if (! isset($event->origin)) {
-            return [];
-        }
-
         $subject = RecordReference::to(Question::class, $event->questionId);
 
         foreach ($event->inboxId as $inboxId) {

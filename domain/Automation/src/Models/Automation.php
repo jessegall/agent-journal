@@ -949,7 +949,14 @@ final class Automation extends RootModel implements ApiRecordProvider
                 ->orWhere('said_actor_id', $actorId));
     }
 
-    /** Keeps automations in the place that listen for the named event. */
+    /**
+     * Keeps automations in the place that listen for the named event.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $place
+     * @param  string  $key
+     * @return void
+     */
     #[Scope]
     protected function waitingForEvent(Builder $query, string $place, string $key): void
     {
@@ -958,7 +965,12 @@ final class Automation extends RootModel implements ApiRecordProvider
         $query->where('place', $place)->where('event_key', $key);
     }
 
-    /** Includes used Once rules so their skip history can count later matches. */
+    /**
+     * Includes used Once rules so their skip history can count later matches.
+     *
+     * @param  Builder<self>  $query
+     * @return void
+     */
     private static function keepEventListeners(Builder $query): void
     {
         $query->where(static fn (Builder $waiting) => $waiting->where('status', AutomationStatus::On)

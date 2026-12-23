@@ -9,6 +9,7 @@ use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\AutomationRunContract;
+use Domain\Automation\Contracts\ConfiguresAction;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
@@ -54,6 +55,23 @@ final readonly class AutomationsApi implements Contracts\AutomationsApi, DomainA
     public function actions(): array
     {
         return array_map(static fn (Action $action) => $action->describe(), $this->registry->all());
+    }
+
+    #[Override]
+    public function actionFields(): array
+    {
+        $fields = [];
+
+        foreach ($this->registry->all() as $key => $action) {
+            if ($action instanceof ConfiguresAction) {
+                $fields[$key] = [
+                    'fields' => $action->fields(),
+                    'required' => array_keys(array_filter($action->inputFields())),
+                ];
+            }
+        }
+
+        return $fields;
     }
 
     /**

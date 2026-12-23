@@ -32,7 +32,9 @@ final readonly class TaskEndedSource implements EventSource
     #[Override]
     public function routesOf(BusMessage $event): array
     {
-        if (! isset($event->origin) || $event->status->isNot(TaskStatus::Completed)) {
+        $hasOrigin = array_key_exists('origin', get_object_vars($event));
+
+        if (! $hasOrigin || $event->status->isNot(TaskStatus::Completed)) {
             return [];
         }
 

@@ -25,7 +25,7 @@ final readonly class UpdateAutomationHandler extends CommandHandler
         $place = $automation->placeReference();
         $this->triggers->assertFits($data->trigger, $place);
 
-        $action = $this->actions->chosenBy($actor, $data->action);
+        $action = $this->actions->chosenBy($actor, $data->action, $place);
 
         $automation->updateWith($action, $data);
 

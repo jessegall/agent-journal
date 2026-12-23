@@ -16,6 +16,8 @@ use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Data\CreateProjectData;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -151,6 +153,39 @@ final class AutomationsCardTest extends EngineTestCase
         $history->assertJsonCount(1, 'runs')->assertJsonPath('runs.0.hasFailed', false);
         $this->assertStringContainsString('message=', $history->json('runs.0.href'));
         $this->assertSame(0, $this->badgeIn($chat->id, AutomationsCard::class)['count']);
+    }
+
+    public function test_the_card_saves_and_shows_the_values_of_a_task_action(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->inboxWith($actor);
+        $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new('Website')));
+        $card = $this->automationsIn($chat->id);
+        $actions = array_column($card['actions'], null, 'value');
+
+        $fields = array_column($actions['tasks.create']['fields'], 'name');
+        $this->assertSame(['title', 'brief', 'holder', 'project'], $fields);
+        $this->assertContains('tasks.completed', array_column($card['events'], 'value'));
+        $this->assertContains('questions.answered', array_column($card['events'], 'value'));
+
+        $input = [
+            'title' => 'Check the release',
+            'brief' => 'Record the result.',
+            'holder' => $actor->actorId(),
+            'project' => $project->id,
+        ];
+        $this->fromChat($chat->id)->post($card['createHref'], [
+            'title' => 'Release watch',
+            'place' => $card['place'],
+            'trigger' => ['type' => 'event', 'key' => 'tasks.completed'],
+            'action' => ['key' => 'tasks.create', 'input' => $input],
+        ])->assertSessionHasNoErrors();
+
+        $made = $this->automationsIn($chat->id)['items'][0];
+
+        $this->assertSame('tasks.completed', $made['trigger']['eventKey']);
+        $this->assertEquals($input, $made['actionInput']);
+        $this->assertContains($project->name, $made['actionDetails']);
     }
 
     public function test_the_button_is_marked_while_one_failed_and_only_for_who_may_change_it(): void

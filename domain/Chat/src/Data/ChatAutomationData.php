@@ -10,6 +10,7 @@ use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Enums\Limit;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -36,6 +37,8 @@ final class ChatAutomationData extends JournalData
      * @param  string  $updateHref
      * @param  Option<PageActionData>  $switch  turns it on or off; none when it has to get another time first
      * @param  PageActionData  $delete
+     * @param  array<string, string>  $actionInput
+     * @param  array<string, string>  $actionDetails
      */
     public function __construct(
         public readonly string $id,
@@ -54,5 +57,9 @@ final class ChatAutomationData extends JournalData
         public readonly string $updateHref,
         public readonly Option $switch,
         public readonly PageActionData $delete,
+        #[LiteralTypeScriptType('Record<string, string>')]
+        public readonly array $actionInput = [],
+        #[LiteralTypeScriptType('Record<string, string>')]
+        public readonly array $actionDetails = [],
     ) {}
 }

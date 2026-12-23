@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Contracts;
 
 use App\Engine\Domains\Contracts\ResourceApi;
+use App\Http\Data\CreationFieldData;
 use Domain\Automation;
 use Domain\Automation\AutomationFilters;
 use Domain\Automation\Data\ActionDescriptionData;
@@ -32,6 +33,13 @@ interface AutomationsApi extends ResourceApi
      * @return array<string, ActionDescriptionData>
      */
     public function actions(): array;
+
+    /**
+     * The form inputs of actions with their own fields, by action key.
+     *
+     * @return array<string, array{fields: list<CreationFieldData>, required: list<string>}>
+     */
+    public function actionFields(): array;
 
     /**
      * The labels of the event triggers supplied by enabled domains, by key.
