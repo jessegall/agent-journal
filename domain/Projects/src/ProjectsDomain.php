@@ -68,6 +68,7 @@ use Domain\Projects\Commands\UpdateProject\UpdateProjectCommand;
 use Domain\Projects\Commands\UpdateProjectLink\UpdateProjectLinkCommand;
 use Domain\Projects\Commands\UpdateProjectTransfer\UpdateProjectTransferCommand;
 use Domain\Projects\Commands\UpdateStorageOperation\UpdateStorageOperationCommand;
+use Domain\Projects\Commands\WriteFolderFile\WriteFolderFileCommand;
 use Domain\Projects\Files\PrivateFilesFile;
 use Domain\Projects\Http\AgentProjectSetting;
 use Domain\Projects\Http\FolderCommandMark;
@@ -161,6 +162,7 @@ use Override;
         AddProjectFolderAgentCommand::class,
         AllowFolderAgentsCommand::class,
         StopFolderAgentsCommand::class,
+        WriteFolderFileCommand::class,
         UpdateProjectLinkCommand::class,
         StartStorageInspectionCommand::class,
         RecordStorageInspectionCommand::class,

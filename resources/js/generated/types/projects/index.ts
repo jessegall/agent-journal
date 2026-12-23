@@ -977,6 +977,12 @@ readonly review: PageActionData | null,
 readonly startedAt: undefined | null,
 readonly badge: BadgeData | null,
 };
+export type WriteFolderFileData = {
+readonly filePath: string,
+readonly version: string,
+readonly text: string,
+readonly replace?: string,
+};
 export type WrittenBackupData = {
 readonly location: string,
 readonly digest: string,

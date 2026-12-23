@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
-namespace Domain\Integrations\Actions;
+namespace Domain\Integrations\Commands\CallIntegrationAction;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Attributes\Handles;
+use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Core\Agents\Contracts\CurrentInbox;
+use Domain\Integrations\Actions\ActionRequestBuilder;
+use Domain\Integrations\Actions\ActionSender;
+use Domain\Integrations\Actions\OfferedAction;
+use Domain\Integrations\Actions\OfferedActionReader;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
 use Domain\Integrations\Data\CreateIntegrationChangeData;
 use Domain\Integrations\Data\PreparedRequestData;
@@ -20,7 +26,8 @@ use Domain\Profiles\ProfilesDomain;
  * Does an action for an agent: sends a read at once, and prepares anything its owner allows first.
  */
 #[RequiresOptionalDomain(ProfilesDomain::class)]
-final readonly class IntegrationActionCaller
+#[Handles(CallIntegrationActionCommand::class)]
+final readonly class CallIntegrationActionHandler extends CommandHandler
 {
     public function __construct(
         private OfferedActionReader $offers,
@@ -34,18 +41,18 @@ final readonly class IntegrationActionCaller
     /**
      * The answer of the service, or where the owner decides about the prepared change.
      *
+     * @param  CallIntegrationActionCommand  $command
      * @param  Actor  $actor
-     * @param  string  $reference
-     * @param  array<array-key, mixed>  $arguments
      * @return array<string, mixed>
      *
      * @throws ActionRefused
      * @throws IntegrationChangeRefused
      */
-    public function call(Actor $actor, string $reference, array $arguments): array
+    public function handle(CallIntegrationActionCommand $command, Actor $actor): array
     {
+        $reference = $command->data->action;
         $offer = $this->offers->get($actor->actorId(), $reference);
-        $request = $this->requests->build($offer->action, $arguments);
+        $request = $this->requests->build($offer->action, $command->data->arguments);
 
         if ($offer->needsApproval) {
             return $this->prepare($offer, $request);
