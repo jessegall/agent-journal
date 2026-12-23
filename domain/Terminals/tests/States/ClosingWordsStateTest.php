@@ -185,7 +185,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $sent = $this->asActor($chat->owner_id, fn () => $inboxes->send($chat->inbox_id, 'Call it notes.'));
 
         $this->asActor($chat->agent_actor_id, function () use ($inboxes, $chat, $sent): void {
-            $inboxes->findMessageById($sent->id);
+            $inboxes->read([$chat->inbox_id], [$sent->id => $sent->version]);
             $inboxes->addReaction($chat->inbox_id, $sent->id, Reaction::ThumbsUp);
         });
 
@@ -362,7 +362,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $question = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
 
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => '']);
-        $this->asActor($agent, static fn () => $inboxes->findMessageById($question->id));
+        $this->asActor($agent, static fn () => $inboxes->read([$shared->id], [$question->id => $question->version]));
         $this->hook($chat, 'Stop', ['last_assistant_message' => 'All of them.']);
 
         $answer = $inboxes->findMessages(MessageFilters::inInbox($shared->id)->withQuoteAndFiles()->last(1))->first();
@@ -393,8 +393,9 @@ final class ClosingWordsStateTest extends EngineTestCase
 
         $prompt = JournalPrompt::of("[inbox={$asking->id}, message={$question->id}, from=Ada]\n\nDo the tests pass?");
         $this->hook($chat, 'UserPromptSubmit', ['prompt' => $prompt]);
-        $this->asActor($agent, static fn () => $inboxes->findMessageById($question->id));
-        $this->asActor($agent, static fn () => $inboxes->findMessageById($later->id));
+        $inboxIds = [$asking->id, $other->id];
+        $versions = [$question->id => $question->version, $later->id => $later->version];
+        $this->asActor($agent, static fn () => $inboxes->read($inboxIds, $versions));
         $this->hook($chat, 'Stop', ['last_assistant_message' => 'All of them.']);
 
         $answer = $inboxes->findMessages(MessageFilters::inInbox($asking->id)->withQuoteAndFiles()->last(1))->first();
@@ -420,7 +421,7 @@ final class ClosingWordsStateTest extends EngineTestCase
         $question = $this->asActor($other, static fn () => $inboxes->send($shared->id, 'Do the tests pass?'));
 
         $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => '']);
-        $this->asActor($agent, static fn () => $inboxes->findMessageById($question->id));
+        $this->asActor($agent, static fn () => $inboxes->read([$shared->id], [$question->id => $question->version]));
         $refused = $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => 'All of them.']);
         $this->receivedHook($run->id, $chat, 'Stop', ['last_assistant_message' => '']);
 

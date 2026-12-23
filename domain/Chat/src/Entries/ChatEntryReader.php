@@ -112,6 +112,8 @@ final readonly class ChatEntryReader
     {
         $viewer = $this->current->actor();
         $messages = $this->messagesOf($inbox, $page, $viewer);
+        $this->readShown($inbox, $viewer, $messages);
+
         $factory = $this->factoryFor($inbox, $page, $messages, $viewer, $cursor->isAgentAway);
 
         $items = [];
@@ -123,6 +125,23 @@ final readonly class ChatEntryReader
         }
 
         return $items;
+    }
+
+    /**
+     * Records the version of each unread message shown on this page.
+     *
+     * @param  InboxContract  $inbox
+     * @param  Actor  $viewer
+     * @param  Collection<string, covariant MessageContract>  $messages
+     */
+    private function readShown(InboxContract $inbox, Actor $viewer, Collection $messages): void
+    {
+        $versions = $messages->pluck('version', 'id')->all();
+        $filters = MessageFilters::inInbox($inbox->id)->only(array_keys($versions))->unreadBy($viewer);
+        $unread = $this->inboxes->messageHeaders($filters);
+        $shown = array_intersect_key($versions, $unread->all());
+
+        $this->inboxes->read([$inbox->id], $shown);
     }
 
     /**

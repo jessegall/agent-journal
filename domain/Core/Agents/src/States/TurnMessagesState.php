@@ -17,11 +17,11 @@ use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Dto\MessageBatch;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
-use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\MessageFilters;
@@ -201,11 +201,11 @@ final class TurnMessagesState extends ActorState
      * Records that the agent read the messages it was given.
      *
      * @param  array<string, int>  $versions
-     * @return Generator<mixed, ReadMessagesCommand>
+     * @return Generator<mixed, ReadShownMessagesCommand>
      */
     private function read(array $versions): Generator
     {
-        yield new ReadMessagesCommand([$this->inboxId], $versions);
+        yield new ReadShownMessagesCommand([$this->inboxId], $versions);
     }
 
     /**

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Jobs;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\Job;
 use App\Engine\Drivers\Contracts\DisposableAgent;
 use App\Engine\Options\Option;
@@ -15,7 +14,6 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
 /**
@@ -71,7 +69,7 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
      * Gives the chat the name, or the message's first words when no name comes; a name it was given meanwhile stays,
      * and is not paid for when it came first.
      */
-    public function handle(InboxesApi $inboxes, CurrentActor $current, DisposableAgent $disposableAgent): void
+    public function handle(InboxesApi $inboxes, DisposableAgent $disposableAgent): void
     {
         if (! $this->isUnnamed($inboxes)) {
             return;
@@ -80,7 +78,7 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
         $revision = new Some($this->labelRevision);
         $requestKey = new Some("chat-name:{$this->inboxId}");
 
-        foreach ($this->messageOf($inboxes, $current) as $message) {
+        foreach ($this->messageOf($inboxes) as $message) {
             $prompt = self::promptOf($message);
             $firstWords = ChatNameReply::ofFirstWords($message);
             $reply = $disposableAgent->ask($prompt, ChatNameReply::class, $requestKey)->getOrElse($firstWords);
@@ -104,16 +102,15 @@ final class NameChat implements Job, ShouldBeUnique, ShouldQueue
     }
 
     /**
-     * The message with its files; reading it here opens it for nobody.
+     * The message with its files, if it is still there.
      *
      * @param  InboxesApi  $inboxes
-     * @param  CurrentActor  $current
      * @return Option<MessageContract>
      */
-    private function messageOf(InboxesApi $inboxes, CurrentActor $current): Option
+    private function messageOf(InboxesApi $inboxes): Option
     {
         $filters = MessageFilters::inInbox($this->inboxId)->only([$this->messageId])->withQuoteAndFiles();
-        $messages = $current->withoutActor(static fn (): Collection => $inboxes->findMessages($filters));
+        $messages = $inboxes->findMessages($filters);
 
         return Option::fromValue($messages->first());
     }

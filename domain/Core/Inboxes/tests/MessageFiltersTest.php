@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Tests;
 
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Exceptions\InvalidSelection;
 use App\Engine\Domains\Exceptions\RelationNotSelected;
 use App\Engine\Options\Option;
@@ -78,7 +77,7 @@ final class MessageFiltersTest extends EngineTestCase
         );
 
         $this->assertTrue($found->isEmpty());
-        $this->assertDatabaseCount('message_readers', 0);
+        $this->assertDatabaseCount('message_receipts', 0);
     }
 
     public function test_messages_come_once_in_the_order_of_their_ids_and_one_that_is_gone_is_left_out(): void
@@ -95,31 +94,36 @@ final class MessageFiltersTest extends EngineTestCase
         $this->assertSame([$second->id, $first->id], $found->keys()->all());
     }
 
-    public function test_a_colleague_who_fetches_a_message_has_read_it_once_and_headers_open_nothing(): void
+    public function test_looking_up_messages_leaves_them_unread_until_the_reader_marks_them(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $reader = $this->newActor();
         $inbox = $this->inboxWith($this->actor(), $reader);
+        $otherInbox = $this->inboxWith($this->actor(), $reader);
         $message = $inboxes->send($inbox->id, 'Hello');
-        $filters = MessageFilters::inInbox($inbox->id)->last(5);
+        $other = $inboxes->send($otherInbox->id, 'Elsewhere');
+        $filters = MessageFilters::acrossInboxes()->only([$message->id, $other->id]);
 
         $this->recordEvents();
 
         $inboxes = $this->domain(InboxesApi::class);
+        $headers = $this->asActor($reader, fn () => $inboxes->messageHeaders($filters));
+        $messages = $this->asActor($reader, fn () => $inboxes->findMessages($filters));
+        $byId = $this->asActor($reader, fn () => $inboxes->findMessageById($message->id))->get();
+        $versions = $headers->pluck('version', 'id')->all();
+        $inboxIds = [$inbox->id, $otherInbox->id];
 
-        $this->asActor($reader, fn () => $inboxes->messageHeaders($filters));
-
+        $this->assertCount(2, $messages);
+        $this->assertSame($message->id, $byId->id);
         $this->assertNotRaised(MessageRead::class);
+        $this->assertDatabaseCount('message_receipts', 0);
 
-        $this->asActor($reader, fn () => $inboxes->findMessages($filters));
-        $this->asActor($reader, fn () => $inboxes->findMessages($filters));
+        $this->asActor($reader, fn () => $inboxes->read($inboxIds, $versions));
+        $this->asActor($reader, fn () => $inboxes->read($inboxIds, $versions));
 
-        $this->assertRaisedTimes(MessageRead::class, 1);
-
-        $this->assertDatabaseHas('message_receipts', [
-            'message_id' => $message->id,
-            'actor_id' => $reader->actorId(),
-        ]);
+        $this->assertRaisedTimes(MessageRead::class, 2);
+        $this->assertDatabaseCount('message_receipts', 2);
+        $this->assertCount(0, $inboxes->messageHeaders($filters->unreadBy($reader)));
     }
 
     public function test_a_fact_that_was_not_selected_is_refused_and_a_selected_one_that_is_none_is_none(): void
@@ -173,15 +177,13 @@ final class MessageFiltersTest extends EngineTestCase
         $this->assertThrows(fn () => $inboxes->messageHeaders($filters->withQuoteAndFiles()), InvalidSelection::class);
     }
 
-    public function test_the_writer_and_the_journal_itself_open_nothing(): void
+    public function test_the_writer_does_not_get_a_receipt_for_their_own_message(): void
     {
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $this->inboxWith($this->actor(), $this->newActor());
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $inboxes->findMessageById($message->id);
-
-        $this->app->make(CurrentActor::class)->withoutActor(fn () => $inboxes->findMessageById($message->id));
+        $inboxes->read([$inbox->id], [$message->id => $message->version]);
 
         $this->assertDatabaseCount('message_readers', 0);
     }
@@ -193,9 +195,9 @@ final class MessageFiltersTest extends EngineTestCase
         $inbox = $this->inboxWith($this->actor(), $reader);
         $message = $inboxes->send($inbox->id, 'Hello');
 
-        $this->asActor($reader, fn () => $inboxes->findMessageById($message->id));
+        $this->asActor($reader, fn () => $inboxes->read([$inbox->id], [$message->id => $message->version]));
         $this->asActor($reader, fn () => $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $message->id)));
-        $this->asActor($reader, fn () => $inboxes->findMessageById($message->id));
+        $this->asActor($reader, fn () => $inboxes->read([$inbox->id], [$message->id => $message->version]));
 
         $this->assertDatabaseCount('message_readers', 1);
         $this->assertDatabaseCount('message_receipts', 1);
@@ -217,7 +219,10 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->assertSame('Why?', $found->quotedMessage()->get()->body);
 
+        $this->asActor($reader, fn () => $inboxes->read([$inbox->id], [$found->id => $found->version]));
+
         $this->assertDatabaseMissing('message_readers', ['message_id' => $question->id]);
+        $this->assertDatabaseHas('message_readers', ['message_id' => $reply->id, 'actor_id' => $reader->actorId()]);
     }
 
     public function test_what_was_not_selected_fails_when_it_is_read(): void
@@ -262,7 +267,7 @@ final class MessageFiltersTest extends EngineTestCase
 
         $this->assertSame([$first->id, $second->id], $inboxes->messageHeaders($filters)->keys()->all());
 
-        $this->asActor($agent, fn () => $inboxes->findMessageById($first->id));
+        $this->asActor($agent, fn () => $inboxes->read([$inbox->id], [$first->id => $first->version]));
 
         $this->assertSame([$second->id], $inboxes->messageHeaders($filters)->keys()->all());
     }
@@ -351,14 +356,14 @@ final class MessageFiltersTest extends EngineTestCase
         $unreacted = $inboxes->send($inbox->id, 'Unreacted');
         $untouched = $inboxes->send($inbox->id, 'Untouched');
 
-        $this->asActor($reader, fn () => $inboxes->findMessageById($unread->id));
+        $this->asActor($reader, fn () => $inboxes->read([$inbox->id], [$unread->id => $unread->version]));
         $inboxes->addReaction($inbox->id, $unreacted->id, Reaction::cases()[0]);
 
         $this->travel(1)->minutes();
         $since = now();
 
         $this->dispatch(new UpdateMessageCommand($inbox->id, $edited->id, UpdateMessageData::new('Edited again')));
-        $this->asActor($reader, fn () => $inboxes->findMessageById($read->id));
+        $this->asActor($reader, fn () => $inboxes->read([$inbox->id], [$read->id => $read->version]));
         $inboxes->addReaction($inbox->id, $reacted->id, Reaction::cases()[0]);
         $answer = $inboxes->send($inbox->id, 'Answer', $answered->id);
         $this->asActor($reader, fn () => $this->dispatch(new RemoveMessageReaderCommand($inbox->id, $unread->id)));

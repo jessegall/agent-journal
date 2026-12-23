@@ -153,9 +153,9 @@ final class SwitchAgentAccountTest extends EngineTestCase
         $inboxes = $this->domain(InboxesApi::class);
         $inbox = $inboxes->create(label: 'Talk', members: [$user, $agent]);
 
-        $inboxes->send($inbox->id, 'Hello.');
+        $message = $inboxes->send($inbox->id, 'Hello.');
 
-        $this->asActor($agent, fn () => $inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($agent)));
+        $this->asActor($agent, fn () => $inboxes->read([$inbox->id], [$message->id => $message->version]));
         $this->workInRun($agent, $inbox->id);
 
         $this->assertStringNotContainsString('Hello.', $this->startOf($agent));

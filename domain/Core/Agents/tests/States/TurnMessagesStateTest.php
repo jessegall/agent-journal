@@ -17,6 +17,7 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
+use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\States\TurnMessagesState;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
@@ -72,7 +73,14 @@ final class TurnMessagesStateTest extends EngineTestCase
     {
         $this->startTurnIn($this->inboxId);
 
-        $this->write($this->inboxId);
+        $messageId = $this->write($this->inboxId);
+        $filters = MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent);
+        $writer = $this->app->make(MessageTextWriter::class);
+
+        $written = $this->asActor($this->agent, fn () => $writer->textsOf($this->inboxId, [$messageId], $this->agent));
+
+        $this->assertArrayHasKey($messageId, $written->versions);
+        $this->assertSame([$messageId], $this->inboxes()->messageHeaders($filters)->keys()->all());
 
         $first = $this->listen(HookType::ToolFinished);
         $second = $this->listen(HookType::ToolFinished);
@@ -80,15 +88,7 @@ final class TurnMessagesStateTest extends EngineTestCase
         $this->assertStringContainsString(self::TEXT, $first->context->getOrElse(''));
         $this->assertStringNotContainsString(self::TEXT, $second->context->getOrElse(''));
 
-        $actual = $this->inboxes()
-            ->messageHeaders(MessageFilters::inInbox($this->inboxId)->unreadBy($this->agent))
-            ->keys()
-            ->all();
-
-        $this->assertSame(
-            [],
-            $actual,
-        );
+        $this->assertCount(0, $this->inboxes()->messageHeaders($filters));
     }
 
     public function test_a_message_that_came_after_the_last_tool_keeps_the_agent_working(): void

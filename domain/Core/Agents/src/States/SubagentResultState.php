@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -18,10 +17,10 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
+use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
-use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -59,7 +58,6 @@ final class SubagentResultState extends ActorState
     public function __construct(
         private readonly DriverRunStore $runs,
         private readonly InboxesApi $inboxes,
-        private readonly CurrentActor $current,
     ) {}
 
     /**
@@ -156,7 +154,7 @@ final class SubagentResultState extends ActorState
      *
      * @param  array<string, string>  $page
      * @param  Collection<string, covariant MessageContract>  $messages
-     * @return Generator<mixed, ReadMessagesCommand>
+     * @return Generator<mixed, ReadShownMessagesCommand>
      */
     private function release(array $page, Collection $messages): Generator
     {
@@ -165,7 +163,9 @@ final class SubagentResultState extends ActorState
         $this->replies = array_diff_key($this->replies, $deleted);
 
         if ($messages->isNotEmpty()) {
-            yield ReadMessagesCommand::ofMessages($messages);
+            $inboxIds = array_values(array_unique($messages->pluck('inboxId')->all()));
+
+            yield new ReadShownMessagesCommand($inboxIds, $messages->pluck('version', 'id')->all());
         }
     }
 
@@ -181,7 +181,7 @@ final class SubagentResultState extends ActorState
         $messageIds = array_map(strval(...), array_keys($page));
         $filters = MessageFilters::acrossInboxes()->only($messageIds);
 
-        return $this->current->withoutActor(fn (): Collection => $this->inboxes->findMessages($filters));
+        return $this->inboxes->findMessages($filters);
     }
 
     /**

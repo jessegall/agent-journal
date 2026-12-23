@@ -18,11 +18,11 @@ use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
 use Domain\Core\Agents\Events\AgentNoticesShown;
 use Domain\Core\Agents\Events\AgentNoticeWithdrawn;
 use Domain\Core\Agents\States\Concerns\ForgetsLeftInboxes;
 use Domain\Core\Agents\States\Concerns\ForgetsReadMessages;
-use Domain\Core\Inboxes\Commands\ReadMessages\ReadMessagesCommand;
 use Domain\Core\Inboxes\Events\MessageDeleted;
 use Domain\Core\Inboxes\Models\Message;
 use Generator;
@@ -216,7 +216,7 @@ final class HeldNoticesState extends ActorState
     /**
      * Lets go of every held notice, with the read of each message one was about.
      *
-     * @return Generator<mixed, AgentNoticesShown|ReadMessagesCommand>
+     * @return Generator<mixed, AgentNoticesShown|ReadShownMessagesCommand>
      */
     private function release(): Generator
     {
@@ -234,7 +234,7 @@ final class HeldNoticesState extends ActorState
         $this->heldVersions = [];
 
         if ($versions !== []) {
-            yield new ReadMessagesCommand($inboxIds, $versions);
+            yield new ReadShownMessagesCommand($inboxIds, $versions);
         }
     }
 

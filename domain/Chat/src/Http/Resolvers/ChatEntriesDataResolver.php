@@ -18,8 +18,7 @@ use Domain\Core\Inboxes\MessageFilters;
 use Override;
 
 /**
- * One page of the chat the address names: the one its cursor names, else the one with the first message the viewer has
- * not read, else the newest.
+ * One page of the chat the address names: the one its cursor or message names, else the newest.
  *
  * @implements PageResolver<ChatEntryListData>
  */
@@ -73,7 +72,11 @@ final readonly class ChatEntriesDataResolver implements PageResolver
     private function firstPageOf(InboxContract $inbox): ChatEntryListData
     {
         foreach ($this->current->acting() as $viewer) {
-            $this->inboxes->findMessages(MessageFilters::inInbox($inbox->id)->unreadBy($viewer));
+            $filters = MessageFilters::inInbox($inbox->id)->unreadBy($viewer);
+            $unread = $this->inboxes->messageHeaders($filters);
+            $versions = $unread->pluck('version', 'id')->all();
+
+            $this->inboxes->read([$inbox->id], $versions);
         }
 
         return $this->reader->listOf($inbox, $this->pager->newest($inbox));

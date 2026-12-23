@@ -159,6 +159,7 @@ use Tests\Architecture\Validators\Domains\DomainListValidator;
 use Tests\Architecture\Validators\Domains\DomainRequirementValidator;
 use Tests\Architecture\Validators\Domains\EventGroupValidator;
 use Tests\Architecture\Validators\Domains\FixedFactMethodValidator;
+use Tests\Architecture\Validators\Domains\ForeignCommandValidator;
 use Tests\Architecture\Validators\Domains\ForeignCreationValidator;
 use Tests\Architecture\Validators\Domains\ForeignMessageValidator;
 use Tests\Architecture\Validators\Domains\ForeignUseValidator;
@@ -464,6 +465,7 @@ final class CodeValidatorRegistry
         RecordTypeNameValidator::class,
         RecordVerbValidator::class,
         ForeignUseValidator::class,
+        ForeignCommandValidator::class,
         ForeignWriteValidator::class,
         GlobalEventValidator::class,
         FluentChainValidator::class,

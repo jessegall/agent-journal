@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\ById;
@@ -54,6 +53,7 @@ use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Support\InboxPreparer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Override;
 
@@ -69,7 +69,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
 
     public function __construct(
         private CommandBus $commands,
-        private CurrentActor $current,
         private SharedInboxResolver $shared,
         private InboxPreparer $preparer,
     ) {}
@@ -214,24 +213,23 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         MessageFilters $filters,
         ResultFormat $format = new ById(),
     ): Collection|LengthAwarePaginator {
-        $messages = $format->read(
+        return $format->read(
             $filters,
             Message::queryUnder(Inbox::query()),
             static fn (Message $message): MessageResource => $message->asResource(),
         );
-
-        $this->openFor(new Collection(iterator_to_array($messages))->keyBy('id'), $this->current->acting());
-
-        return $messages;
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function read(string $inboxId, array $versions): void
+    public function read(string|array $inboxIds, array $versions): void
     {
-        $this->commands->dispatch(new ReadMessagesCommand([$inboxId], $versions));
+        if ($inboxIds !== [] && $versions !== []) {
+            $ids = Arr::wrap($inboxIds);
+            $this->commands->dispatch(new ReadMessagesCommand($ids, $versions));
+        }
     }
 
     /**
@@ -429,26 +427,5 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     private function unfiltered(): InboxFilters
     {
         return InboxFilters::all();
-    }
-
-    /**
-     * Records the actor as a reader of those of the messages it has not read; nothing while nobody acts.
-     *
-     * @param  Collection<string, MessageResource>  $messages
-     * @param  Option<Actor>  $reader
-     */
-    private function openFor(Collection $messages, Option $reader = new None()): void
-    {
-        foreach ($reader as $actor) {
-            $messageIds = $messages->keys()->values()->all();
-            $filters = MessageFilters::acrossInboxes()->only($messageIds)->unreadBy($actor);
-            $unread = $filters->recordsOf(Message::queryUnder(Inbox::query())->onlyHeaderColumns());
-
-            if ($unread->isNotEmpty()) {
-                $shown = $messages->only($unread->keys()->all());
-
-                $this->commands->dispatch(ReadMessagesCommand::ofMessages($shown));
-            }
-        }
     }
 }
