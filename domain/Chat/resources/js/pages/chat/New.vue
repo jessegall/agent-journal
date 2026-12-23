@@ -43,6 +43,7 @@ const { values, project, refusal, isAwaitingProject } = chat;
 const startSection = computed(() =>
     props.form.startSection ? pageComponent(props.form.startSection.component) : CHAT_FIELDS,
 );
+
 const startCommand = computed(() => project.value?.startCommand ?? null);
 const isUnavailable = computed(() => project.value?.option.isUnavailable ?? false);
 const isSendable = computed(() => props.form.accounts.length > 0 && !isUnavailable.value && !startCommand.value);

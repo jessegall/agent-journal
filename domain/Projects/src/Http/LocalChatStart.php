@@ -52,10 +52,12 @@ final readonly class LocalChatStart
         $command = $project->flatMap(static fn (Project $waiting): Option => $waiting->linkAndOpenCommand());
         $expiresAt = $command->flatMap(static fn (): Option => $project->get()->linkCodeExpiry());
         $renewal = $project->filter(self::hasEndedCommand(...))->map(self::renewalOf(...));
+
         $query = [
             ...$request->query(),
             'connecting' => 1,
         ];
+
         $connectingHref = route('chats.new', $query, absolute: false);
 
         return LocalChatStartData::from([
