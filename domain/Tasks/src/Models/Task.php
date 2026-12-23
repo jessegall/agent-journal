@@ -781,7 +781,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     #[Scope]
     protected function needingHolder(Builder $query): void
     {
-        $query->where('needs_holder', true)->whereNotIn('status', TaskStatus::endedCases());
+        $query->notEnded()->where('needs_holder', true);
     }
 
     /**
@@ -938,7 +938,7 @@ final class Task extends RootModel implements ActionableRecord, AddressedRecord,
     #[Scope]
     protected function free(Builder $query): void
     {
-        $query->whereNull('holder_actor_id')->where('needs_holder', false)->where('status', TaskStatus::Open);
+        $query->forAnyone()->where('status', TaskStatus::Open);
     }
 
     /**

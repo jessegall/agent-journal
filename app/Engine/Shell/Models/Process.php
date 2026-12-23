@@ -438,7 +438,7 @@ final class Process extends RootModel
             ->where('driver_call_id', $driverCallId)
             ->select('id');
 
-        $query->whereNotNull('name')->where('run_id', $runId)->where('status', ProcessStatus::Running)
+        $query->runningInBackground()->where('run_id', $runId)
             ->whereIn('tool_call_id', $requests);
     }
 
