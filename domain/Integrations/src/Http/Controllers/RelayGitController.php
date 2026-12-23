@@ -12,6 +12,8 @@ use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Data\IntegrationManifestData;
+use Domain\Integrations\Http\Requests\IntegrationGitRelayRequest;
+use Domain\Integrations\Http\Requests\IntegrationGitTransferRequest;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -42,10 +44,25 @@ final readonly class RelayGitController
     ) {}
 
     /**
-     * GitHub's answer; not found for anything but a list of branches, a fetch or a push, and for a fetch or push whose
-     * account was disconnected or changed since its list of branches.
+     * Relays Git's discovery request to GitHub.
      */
-    public function __invoke(RelayGitRequest $request): Response
+    public function discover(IntegrationGitRelayRequest $request): Response
+    {
+        return $this->relay($request);
+    }
+
+    /**
+     * Relays Git's transfer request to GitHub.
+     */
+    public function transfer(IntegrationGitTransferRequest $request): Response
+    {
+        return $this->relay($request);
+    }
+
+    /**
+     * GitHub's answer while the caller still uses the account that served discovery.
+     */
+    private function relay(RelayGitRequest $request): Response
     {
         $service = $request->service()->getOrCall(static fn (): never => abort(404));
         $agent = $this->current->actor();

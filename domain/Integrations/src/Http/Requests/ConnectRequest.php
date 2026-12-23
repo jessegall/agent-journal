@@ -7,13 +7,12 @@ namespace Domain\Integrations\Http\Requests;
 use App\Engine\Options\Option;
 use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The connect script's post: the one-time code as the bearer value and the token as its one field.
  */
 #[Scoped]
-final class ConnectRequest extends FormRequest
+final class ConnectRequest extends IntegrationRequest
 {
     /**
      * The token is the one field the script sends.

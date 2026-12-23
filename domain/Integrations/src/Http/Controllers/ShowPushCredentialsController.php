@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use Domain\Integrations\Http\Requests\CloneCredentialsRequest;
+use Domain\Integrations\Http\Requests\IntegrationPublicationCredentialsRequest;
 use Domain\Integrations\Http\Support\RepositoryLoginResponder;
 use Domain\Integrations\Models\RepositoryPublication;
 use Illuminate\Http\Response;
@@ -19,7 +19,7 @@ final readonly class ShowPushCredentialsController
     /**
      * The login lines Git reads; not found for a token of no pushing publication or another repository.
      */
-    public function __invoke(CloneCredentialsRequest $request): Response
+    public function __invoke(IntegrationPublicationCredentialsRequest $request): Response
     {
         $publication = RepositoryPublication::query()
             ->pushingWithToken($request->tokenDigest())

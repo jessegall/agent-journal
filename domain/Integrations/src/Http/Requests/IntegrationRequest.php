@@ -6,6 +6,7 @@ namespace Domain\Integrations\Http\Requests;
 
 use App\Http\Requests\RecordRequest;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationChange;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
 
@@ -13,13 +14,21 @@ use Override;
  * The request of a page about one integration account.
  */
 #[Scoped]
-final class IntegrationRequest extends RecordRequest
+class IntegrationRequest extends RecordRequest
 {
     /**
      * The account the address names, read once for the visit; not found when it does not exist.
      */
     #[Override]
-    public function record(): IntegrationAccount
+    public function record(): IntegrationAccount|IntegrationChange
+    {
+        return $this->account();
+    }
+
+    /**
+     * The integration account the address names, read once for the visit.
+     */
+    public function account(): IntegrationAccount
     {
         return once(fn (): IntegrationAccount => IntegrationAccount::query()->findOrFail($this->recordId()));
     }

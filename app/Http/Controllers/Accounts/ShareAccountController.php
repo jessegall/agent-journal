@@ -10,8 +10,8 @@ use App\Engine\Drivers\Accounts\Commands\ShareAccount\ShareAccountCommand;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Http\Actions\Contracts\PageCommandDispatcher;
+use App\Http\Requests\ShareAccountRequest;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 
 /**
  * Chooses who may use an account, for its owner alone.
@@ -24,7 +24,7 @@ final readonly class ShareAccountController
     /**
      * Shares the account with the user, or with everyone when none is named, or stops sharing it.
      */
-    public function __invoke(Request $request, Account $target): RedirectResponse
+    public function __invoke(ShareAccountRequest $request, Account $target): RedirectResponse
     {
         $userId = Option::when($request->filled('user'), $request->string('user')->toString());
 

@@ -22,6 +22,7 @@ use App\Http\Contracts\PageCommandGuard;
 use App\Http\Pages\Contracts\ActionNotice;
 use App\Http\Pages\Contracts\CreatedAddress;
 use App\Http\Pages\Contracts\CreatedNotice;
+use App\Http\Requests\ActionRunRequest;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -64,7 +65,7 @@ final readonly class RunReaderActionController
      * or to the page of the record it created when that record names one. A request for JSON, sent by a
      * page that is already left, gets nothing back.
      */
-    public function __invoke(Request $request, PageCommandInput $input, string $command): RedirectResponse|Response
+    public function __invoke(ActionRunRequest $request, PageCommandInput $input, string $command): RedirectResponse|Response
     {
         $class = $this->handlers->commandNamed($command)->getOrThrow(new NotFoundHttpException());
         $built = $this->builder->build($class, $input);

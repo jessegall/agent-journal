@@ -9,14 +9,13 @@ use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 
 /**
  * What a service is read from: a text or an address in the field, or a file.
  */
 #[Scoped]
-final class ReadServiceRequest extends FormRequest
+final class ReadServiceRequest extends IntegrationRequest
 {
     use ParsesOptionalInput;
 

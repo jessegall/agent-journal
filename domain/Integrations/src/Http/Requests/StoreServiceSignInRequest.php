@@ -11,13 +11,12 @@ use Domain\Integrations\Data\SignInFieldData;
 use Domain\Integrations\Enums\SignInType;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The way to sign in that was chosen, with a value for each of its fields.
  */
 #[Scoped]
-final class StoreServiceSignInRequest extends FormRequest
+final class StoreServiceSignInRequest extends IntegrationRequest
 {
     /**
      * What a value looks like: one printable line.

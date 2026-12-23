@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * Git's request for a login, as the clone's credential script passes it on: the clone's token and Git's key=value lines.
  */
 #[Scoped]
-final class CloneCredentialsRequest extends FormRequest
+class CloneCredentialsRequest extends IntegrationRequest
 {
     /**
      * Git's lines are read as they are; nothing is validated as a form.

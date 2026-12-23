@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
-use App\Http\Requests\RecordRequest;
 use Domain\Integrations\Models\IntegrationChange;
 use Illuminate\Container\Attributes\Scoped;
 use Override;
@@ -13,7 +12,7 @@ use Override;
  * The request of a page about one prepared change.
  */
 #[Scoped]
-final class IntegrationChangeRequest extends RecordRequest
+final class IntegrationChangeRequest extends IntegrationRequest
 {
     /**
      * The change the address names; not found when it does not exist.

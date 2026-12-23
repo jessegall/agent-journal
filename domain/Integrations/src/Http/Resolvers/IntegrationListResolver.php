@@ -37,7 +37,7 @@ final readonly class IntegrationListResolver implements PageResolver
     #[Override]
     public function resolve(): RecordReaderData
     {
-        $account = $this->request->record();
+        $account = $this->request->account();
         $service = $this->shownServiceOf($account);
         $tool = $service->tool($this->request->listKey());
         $accountHref = route('integrations.show', $account->id);

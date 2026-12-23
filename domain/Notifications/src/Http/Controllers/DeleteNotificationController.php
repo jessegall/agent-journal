@@ -9,6 +9,7 @@ use App\Authorization\Policy;
 use App\Http\Actions\Contracts\PageCommandDispatcher;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Notifications\Commands\DeleteNotification\DeleteNotificationCommand;
+use Domain\Notifications\Http\Requests\DeleteNotificationRequest;
 use Domain\Notifications\Models\Notification;
 use Illuminate\Http\RedirectResponse;
 
@@ -23,7 +24,7 @@ final readonly class DeleteNotificationController
     /**
      * Deletes the notification.
      */
-    public function __invoke(Notification $target): RedirectResponse
+    public function __invoke(DeleteNotificationRequest $request, Notification $target): RedirectResponse
     {
         $this->commands->dispatch(new DeleteNotificationCommand($target->id));
 

@@ -125,11 +125,41 @@ final class EndpointSyntax
             }
 
             foreach (self::controller($call) as $route) {
-                $routes[] = $route;
+                foreach (self::verbsOf($call, $route['verb']) as $verb) {
+                    $routes[] = [...$route, 'verb' => $verb];
+                }
             }
         }
 
         return $routes;
+    }
+
+    /**
+     * The distinct HTTP methods stated by the declaration.
+     *
+     * @return list<string>
+     */
+    private static function verbsOf(StaticCall $call, string $verb): array
+    {
+        if ($verb === 'any') {
+            return ['get', 'post', 'put', 'patch', 'delete', 'options'];
+        }
+
+        $argument = $call->getArgs()[0]->value ?? null;
+
+        if ($verb !== 'match' || ! $argument instanceof Array_) {
+            return [$verb];
+        }
+
+        $verbs = [];
+
+        foreach ($argument->items as $item) {
+            if ($item?->value instanceof String_) {
+                $verbs[] = strtolower($item->value->value);
+            }
+        }
+
+        return array_values(array_unique($verbs));
     }
 
     /**

@@ -11,14 +11,13 @@ use Domain\Integrations\Data\IntegrationManifestData;
 use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * The service a token is connected to and, for an account that waits, that account; both from the address.
  */
 #[Scoped]
-final class IntegrationTokenRequest extends FormRequest
+class IntegrationTokenRequest extends IntegrationRequest
 {
     /**
      * The waiting account, read once for the request.

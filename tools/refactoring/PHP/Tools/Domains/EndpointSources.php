@@ -38,15 +38,27 @@ final class EndpointSources
     {
         $words = ['Request', 'Controller', 'Page', 'Card', 'NotFoundResponder'];
 
-        foreach ($tree->nodesOf(Class_::class, $words) as [$file, $class]) {
-            if (str_contains($file->path, '/tests/') && ! str_contains($file->path, '/tests/Fixtures/')) {
-                continue;
-            }
+        $root = $tree->root();
+        $classes = $tree->nodesOf(Class_::class, $words, within: self::holdsSourceClass($root, ?));
 
+        foreach ($classes as [$file, $class]) {
             if ($class->namespacedName instanceof Name) {
                 $this->remember($class->namespacedName->toString(), $file, $class);
             }
         }
+    }
+
+    /**
+     * Whether the path can hold an application class or a class in a selected fixture.
+     */
+    private static function holdsSourceClass(string $root, string $path): bool
+    {
+        if (str_contains($path, '/tests/Fixtures/')) {
+            return true;
+        }
+
+        return str_starts_with($path, $root.'/app/')
+            || (str_starts_with($path, $root.'/domain/') && str_contains($path, '/src/'));
     }
 
     /**
@@ -150,11 +162,13 @@ final class EndpointSources
 
         $engine = $tree->root().'/app/';
 
-        foreach ($tree->files('Route::') as $file) {
-            if (! str_ends_with($file->path, '/routes/web.php') && ! str_starts_with($file->path, $engine)) {
-                continue;
-            }
+        $routes = $tree->files(
+            'Route::',
+            within: static fn (string $path): bool => str_ends_with($path, '/routes/web.php')
+                || str_starts_with($path, $engine),
+        );
 
+        foreach ($routes as $file) {
             foreach (EndpointSyntax::controllers($file->statements) as $route) {
                 foreach ($this->find($route['class']) as [$source, $class]) {
                     yield new EndpointSource(
