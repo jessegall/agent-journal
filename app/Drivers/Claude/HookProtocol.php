@@ -61,6 +61,12 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string BACKGROUND_ENDS = 'journal_background_ends';
 
     /**
+     * The payload key of the ids of the calls Claude itself or the user refused after the journal allowed them, found by
+     * the hook relay in the agent's transcript.
+     */
+    private const string REFUSED_CALLS = 'journal_refused_calls';
+
+    /**
      * The tool that runs a command.
      */
     private const string SHELL_TOOL = 'Bash';
@@ -139,7 +145,8 @@ final readonly class HookProtocol extends JsonHookProtocol
     ];
 
     /**
-     * The call with Claude's reports of background commands, in a prompt or found in the transcript of an agent at work.
+     * The call with Claude's reports of background commands, in a prompt or in the transcript of an agent at work, and
+     * with the calls it refused.
      */
     #[Override]
     public function callOf(array $payload, Option $projectFolder = new None()): HookCall
@@ -150,7 +157,9 @@ final readonly class HookProtocol extends JsonHookProtocol
         $isMoved = $this->isMovedToBackground($call);
         $stoppedId = $this->stoppedBackgroundId($call);
 
-        return $call->withBackgroundWork($isMoved, $ends, $stoppedId);
+        $refusedIds = array_filter((array) ($payload[self::REFUSED_CALLS] ?? []), is_string(...));
+
+        return $call->withBackgroundWork($isMoved, $ends, $stoppedId)->withRefusedCalls(array_values($refusedIds));
     }
 
     /**

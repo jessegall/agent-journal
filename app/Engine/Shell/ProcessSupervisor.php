@@ -168,6 +168,10 @@ final readonly class ProcessSupervisor
     {
         $segments = $this->segmentsOf($process);
 
+        if ($process->isStopOverdue()) {
+            return $this->overdueStepFor($process, $segments);
+        }
+
         if ($segments->isRunning()) {
             return $this->timedStepFor($process);
         }
@@ -183,6 +187,30 @@ final readonly class ProcessSupervisor
         }
 
         return $this->timedStepFor($process);
+    }
+
+    /**
+     * What a process needs that did not end in the time a stop takes: a notice to its agent, once, while something of
+     * it is seen running, and else its end.
+     *
+     * @param  Process  $process
+     * @param  ShellCallProgress  $segments
+     * @return Option<Command<mixed>>
+     */
+    private function overdueStepFor(Process $process, ShellCallProgress $segments): Option
+    {
+        $isSeenRunning = $this->drivers->processLauncherFor($process->processDriver())
+            ->isSeenRunning($process->machineActorId(), [$process->id, ...$segments->ids()]);
+
+        if (! $isSeenRunning) {
+            return new Some(new StopProcessCommand($process->id));
+        }
+
+        if ($process->isStopFailed()) {
+            return new None();
+        }
+
+        return new Some(new RecordFailedStopCommand($process->id));
     }
 
     /**
@@ -203,9 +231,8 @@ final readonly class ProcessSupervisor
     }
 
     /**
-     * What the time the process runs requires: a notice to the agent when it could not be stopped, more time when the
-     * agent replied, the stop when it did not for long or when its terminal is gone, and another review after every few
-     * minutes.
+     * What the time the process runs requires: more time when the agent replied, the stop when it did not for long, and
+     * another review after every few minutes.
      *
      * @param  Process  $process
      * @return Option<Command<mixed>>
@@ -216,8 +243,6 @@ final readonly class ProcessSupervisor
         $reviewEvery = max(1, $this->settings->numberOf(self::REVIEW_EVERY_MINUTES));
 
         return match (true) {
-            $process->isLostWithTerminal() => new Some(new StopProcessCommand($process->id)),
-            $process->hasFailedToStop() => new Some(new RecordFailedStopCommand($process->id)),
             $process->isStopRequested(), $process->isServer() => new None(),
             $process->hasNewReply() => new Some(new KeepProcessCommand($process->id)),
             $process->hasRunUnansweredFor($stopAfter) => new Some(new StopProcessCommand($process->id)),

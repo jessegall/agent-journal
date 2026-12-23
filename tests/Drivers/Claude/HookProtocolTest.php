@@ -77,6 +77,15 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertSame(0, $call->backgroundEnds[0]->exitCode->get());
     }
 
+    public function test_the_calls_claude_refused_are_reported_with_the_next_hook(): void
+    {
+        $payload = ['hook_event_name' => 'PreToolUse', 'tool_name' => 'Read'];
+        $call = new HookProtocol()->callOf([...$payload, 'journal_refused_calls' => ['toolu_1', 7, 'toolu_2']]);
+
+        $this->assertSame(['toolu_1', 'toolu_2'], $call->refusedCallIds);
+        $this->assertSame([], new HookProtocol()->callOf($payload)->refusedCallIds);
+    }
+
     public function test_a_background_answer_can_be_in_text_blocks(): void
     {
         $call = new HookProtocol()->callOf([

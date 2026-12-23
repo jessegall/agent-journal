@@ -408,6 +408,40 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertLessThan(400, strlen($ends[0]));
     }
 
+    public function test_a_call_claude_refused_after_the_journal_allowed_it_is_sent_along_but_no_failed_one(): void
+    {
+        $folder = sys_get_temp_dir().'/journal-refused-'.Str::random(8);
+        $result = static fn (string $id, mixed $content, bool $isError = true): array => [
+            'type' => 'user',
+            'message' => ['content' => [
+                ['type' => 'tool_result', 'content' => $content, 'is_error' => $isError, 'tool_use_id' => $id],
+            ]],
+        ];
+
+        $lines = [
+            $result('toolu_refused', 'Dangerous rm operation detected in `rm -f $FOLDER/*`.'),
+            $result('toolu_denied', [['type' => 'text', 'text' => 'The user does not want to run this.']]),
+            $result('toolu_failed', "Exit code 1\nnot found"),
+            $result('toolu_fine', 'done', isError: false),
+        ];
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/session.jsonl", implode("\n", array_map(json_encode(...), $lines))."\n");
+
+        $payload = json_encode([
+            'hook_event_name' => 'PostToolUse',
+            'transcript_path' => "{$folder}/session.jsonl",
+        ], JSON_THROW_ON_ERROR);
+
+        $this->relay(['exitCode' => 0], 'PostToolUse', $payload, "{$folder}/received.json");
+
+        $refused = File::json("{$folder}/received.json")['journal_refused_calls'];
+
+        File::deleteDirectory($folder);
+
+        $this->assertSame(['toolu_refused', 'toolu_denied'], $refused);
+    }
+
     public function test_the_context_size_an_earlier_turn_reported_is_passed_on(): void
     {
         $received = sys_get_temp_dir().'/journal-sized-'.Str::random(8).'.json';

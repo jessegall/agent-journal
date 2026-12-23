@@ -173,7 +173,7 @@ final class Process extends RootModel implements
     public const int NAME_CHARACTERS_LIMIT = 120;
 
     /**
-     * The seconds a command has to end after its end was requested, before the stop counts as failed.
+     * The seconds a command has to end after its end was requested, before its stop is overdue.
      */
     private const int STOP_SECONDS = 120;
 
@@ -450,6 +450,18 @@ final class Process extends RootModel implements
     }
 
     /**
+     * Records that the end of the command was requested, unless it was before; refuses one that ended.
+     */
+    public function requestStopOnce(): void
+    {
+        $this->assertRunning();
+
+        if (! $this->isStopRequested()) {
+            $this->requestStop();
+        }
+    }
+
+    /**
      * Records that the command still runs after its end was requested.
      */
     public function failStop(): void
@@ -537,25 +549,21 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whether the end of the command was requested long enough ago that the stop failed, and nobody recorded that yet.
+     * Whether the end of the command was requested so long ago that it should be known by now.
      */
-    public function hasFailedToStop(): bool
+    public function isStopOverdue(): bool
     {
         $latest = now()->subSeconds(self::STOP_SECONDS);
 
-        return $this->stop_failed_at->isEmpty() && self::isPast($latest, $this->stop_requested_at);
+        return self::isPast($latest, $this->stop_requested_at);
     }
 
     /**
-     * Whether the stop request has expired and the terminal run no longer exists.
+     * Whether the agent was notified that the command still runs after its end was requested.
      */
-    public function isLostWithTerminal(): bool
+    public function isStopFailed(): bool
     {
-        $latest = now()->subSeconds(self::STOP_SECONDS);
-
-        return ! $this->worksInAgentContainer()
-            && $this->getRun()->machineRun()->is_ended
-            && self::isPast($latest, $this->stop_requested_at);
+        return $this->stop_failed_at->isDefined();
     }
 
     /**
@@ -1134,15 +1142,19 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Limits the processes to those that hold a place in the line: the running ones, except a server, which stays on for
-     * the others, and one that could not be stopped, as its end may never be known.
+     * Limits the processes to those that hold a place in the line: the running ones that waited in it, except a server,
+     * which stays on for the others, and one that could not be stopped. A shell command its driver moved to the
+     * background started at once, so it holds none.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function usingQueueSlot(Builder $query): void
     {
-        $query->runningInBackground()->whereNull('stop_failed_at')->where('type', '!=', ProcessType::Server);
+        $query->runningInBackground()
+            ->startedByTool()
+            ->whereNull('stop_failed_at')
+            ->where('type', '!=', ProcessType::Server);
     }
 
     /**
@@ -1155,11 +1167,24 @@ final class Process extends RootModel implements
     #[Scope]
     protected function movedToBackgroundBy(Builder $query, string $runId, string $driverCallId): void
     {
+        $query->runningInBackground()->forDriverCalls($runId, [$driverCallId]);
+    }
+
+    /**
+     * Limits the processes to those of the run's tool calls with one of the driver's ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $runId
+     * @param  list<string>  $driverCallIds
+     */
+    #[Scope]
+    protected function forDriverCalls(Builder $query, string $runId, array $driverCallIds): void
+    {
         $requests = DriverRunHookCall::queryUnder(DriverRun::query()->whereKey($runId))
-            ->where('driver_call_id', $driverCallId)
+            ->whereIn('driver_call_id', $driverCallIds)
             ->select('id');
 
-        $query->runningInBackground()->where('run_id', $runId)->whereIn('tool_call_id', $requests);
+        $query->where('run_id', $runId)->whereIn('tool_call_id', $requests);
     }
 
     /**

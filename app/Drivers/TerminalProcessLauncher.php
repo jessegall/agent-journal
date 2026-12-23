@@ -94,6 +94,15 @@ final readonly class TerminalProcessLauncher implements ProcessLauncher
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isSeenRunning(string $actorId, array $ids): bool
+    {
+        return array_any($ids, $this->queue->isSeenRunning(...));
+    }
+
+    /**
      * The run whose waiter runs the process.
      */
     private static function runIdOf(string $processId): string

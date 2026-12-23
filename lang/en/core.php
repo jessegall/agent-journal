@@ -320,6 +320,7 @@ return [
     'engine.setups.run_status.label.skipped' => 'Skipped',
     'engine.shell.console.signal_listener_runner.description' => 'Record the signals of agents\' commands as they come, until stopped',
     'engine.shell.console.signal_listener_runner.started' => 'Waiting for signals.',
+    'engine.shell.refused_call' => 'Refused, so it never ran.',
     'engine.shell.unreported_end' => 'Ended unseen: the agent went on without reporting how this command ended.',
     'engine.shell.jobs.start_process.not_started' => 'The command could not start because the agent is not running.',
     'engine.shell.parsing.grammar.parse_cursor.non_empty_command_list.refuse' => 'A command is missing here.',

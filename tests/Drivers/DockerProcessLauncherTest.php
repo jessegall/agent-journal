@@ -54,13 +54,15 @@ final class DockerProcessLauncherTest extends AgentContainerTestCase
     {
         $actorId = $this->workingAgent();
 
-        $this->launcher()->stop($actorId, self::PROCESS);
+        $this->assertFalse($this->launcher()->stop($actorId, self::PROCESS));
 
         $this->assertSame([
             '/usr/local/bin/journal-process-stop',
             self::PROCESS,
             '/run/journal-driver/processes',
         ], $this->lastExec()->command);
+
+        $this->assertTrue($this->launcher()->stop($this->newActor()->actorId(), self::PROCESS));
     }
 
     public function test_a_process_that_left_its_code_or_whose_container_is_gone_is_finished_without_a_report(): void

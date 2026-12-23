@@ -17,6 +17,7 @@ codex-journal-prompt.md	resources/terminal-drivers/codex/codex-journal-prompt.md
 commands/journal-send.md	domain/Projects/resources/terminal/commands/journal-send.md
 continue/waiting-for-owner.json	domain/Terminals/resources/terminal/continue/waiting-for-owner.json
 curl-values.jq	domain/Terminals/resources/terminal/curl-values.jq
+end-commands.sh	resources/terminal/end-commands.sh
 folder-work/Dockerfile	domain/Projects/resources/terminal/folder-work/Dockerfile
 folder-work/journal-agents.plist.in	domain/Projects/resources/terminal/folder-work/journal-agents.plist.in
 folder-work/journal-agents.service.in	domain/Projects/resources/terminal/folder-work/journal-agents.service.in
@@ -32,6 +33,7 @@ lib/agent-guides.sh	domain/Projects/resources/checkout/lib/agent-guides.sh
 lib/claude-login.sh	resources/terminal-drivers/claude/lib/claude-login.sh
 lib/client-update.sh	domain/Terminals/resources/terminal/lib/client-update.sh
 lib/connection-check.sh	domain/Terminals/resources/terminal/lib/connection-check.sh
+lib/container-programs.sh	resources/terminal/lib/container-programs.sh
 lib/drivers/claude.sh	resources/terminal-drivers/claude/lib/drivers/claude.sh
 lib/drivers/codex.sh	resources/terminal-drivers/codex/lib/drivers/codex.sh
 lib/end-programs.sh	resources/terminal/lib/end-programs.sh
@@ -69,6 +71,7 @@ offline/running-conversations.json	domain/Terminals/resources/terminal/offline/r
 offline/switch-key.json	domain/Terminals/resources/terminal/offline/switch-key.json
 offline/unknown-folder.json	domain/Projects/resources/terminal/offline/unknown-folder.json
 private-files	domain/Projects/resources/terminal/private-files
+programs/docker	resources/terminal/programs/docker
 project-command.sh	domain/Projects/resources/terminal/project-command.sh
 project-tools.sh	domain/Projects/resources/terminal/project-tools.sh
 run-newest.sh	domain/Terminals/resources/terminal/run-newest.sh

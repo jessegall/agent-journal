@@ -120,6 +120,7 @@ final readonly class HookCall
      * @param  bool  $isFailedTool  whether the call reports a tool that failed
      * @param  bool  $isMovedToBackground  whether the driver moved the shell command to the background
      * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background commands the driver reported
+     * @param  list<string>  $refusedCallIds  the driver's ids of earlier calls that never ran, as they were refused
      * @param  bool  $isOfOwnRun  whether the run belongs to the subagent the call is about
      * @param  Option<string>  $toolName  the tool the call is about; none for a call about no tool
      * @param  Option<ShellCall>  $shellCall
@@ -136,6 +137,7 @@ final readonly class HookCall
         public bool $isFailedTool = false,
         public bool $isMovedToBackground = false,
         public array $backgroundEnds = [],
+        public array $refusedCallIds = [],
         public bool $isOfOwnRun = false,
         public Option $toolName = new None(),
         public Option $shellCall = new None(),
@@ -193,6 +195,17 @@ final readonly class HookCall
             'backgroundEnds' => $backgroundEnds,
             'stoppedBackgroundId' => $stoppedBackgroundId,
         ]);
+    }
+
+    /**
+     * The call with the earlier calls its driver refused to run after the journal allowed them.
+     *
+     * @param  list<string>  $driverCallIds
+     * @return self
+     */
+    public function withRefusedCalls(array $driverCallIds): self
+    {
+        return clone ($this, ['refusedCallIds' => $driverCallIds]);
     }
 
     /**

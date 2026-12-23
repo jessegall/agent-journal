@@ -1,7 +1,8 @@
 #!/bin/sh
 # Runs a process the journal started for a terminal chat's agent in the project folder the agent works in, and reports
 # its start, its output and its exit code with the process's own key, read from the input so no other program sees it.
-# What it prints and the marks of the process are kept in the chat's folder.
+# What it prints and the marks of the process are kept in the chat's folder. The end is reported once nothing of the
+# command runs any more, here and in the containers it reached.
 #   run-process.sh <journal address> <chat folder> <process id> <command> <project folder>
 set -u
 
@@ -11,6 +12,8 @@ BUNDLE=$(cd "$(dirname "$0")" && pwd)
 JOURNAL_BUNDLE=$BUNDLE
 
 . "$BUNDLE/lib/texts.sh"
+. "$BUNDLE/lib/end-programs.sh"
+. "$BUNDLE/lib/container-programs.sh"
 
 main() {
     local origin folder process root key log pid code
@@ -20,6 +23,11 @@ main() {
     root=${5:-}
     read -r key
     log=$(log_file "$folder" "$process")
+    # The terminal may close while this ends what the command left.
+    trap '' HUP
+    JOURNAL_COMMANDS_FOLDER="$folder/commands"
+    export JOURNAL_COMMANDS_FOLDER
+    mkdir -p "$JOURNAL_COMMANDS_FOLDER"
     # The journal sends a start again until it sees it arrived; one this terminal already has never runs twice. Making
     # the folder is the claim: of two that try at once only one succeeds.
     [ ! -e "$log" ] && [ ! -e "$log.runner" ] && mkdir "$log.claim" 2> /dev/null || return 0
@@ -48,6 +56,9 @@ main() {
     post_output_while_running "$origin" "$process" "$key" "$pid" "$log"
     wait "$pid"
     code=$?
+    end_group "$pid"
+    end_until_gone "$JOURNAL_COMMANDS_FOLDER" "$process"
+    rm -f -- "$JOURNAL_COMMANDS_FOLDER/$process"
     post_output "$origin" "$process" "$key" "$log"
     post_end "$origin" "$process" "$key" "{\"signal\":\"stopped\",\"exitCode\":$code,\"at\":$(now)}"
     rm -f -- "$log.pid" "$log.end" "$log.origin" "$log.runner" "$log.stop"
@@ -67,17 +78,42 @@ now() {
     date +%s
 }
 
-# The command runs in the project folder with nothing to read, beside this script, which waits for it. One with the
-# token of a secret runs in the journal's own wrapper, which fills in the value and masks it.
+# The command runs in the project folder with nothing to read, beside this script, which waits for it. It gets a process
+# group of its own and the mark of the process, by which all it started is found. One with the token of a secret runs in
+# the journal's own wrapper, which fills in the value and masks it.
 start_command() {
+    : > "$JOURNAL_COMMANDS_FOLDER/$5"
+    # A Mac has no setsid; its shell makes the group itself.
+    command -v setsid > /dev/null 2>&1 || set -m
     case "$2" in
         *'[[secret:'*)
             printf '%s\n' "$4" > "$3.origin"
-            (cd "$1" && JOURNAL_TOKEN=$6 JOURNAL_ORIGIN_FILE="$3.origin" exec "$BUNDLE/bin/journal-command-executor" \
-                --unreported "$5" sh -c "$2") > "$3" 2>&1 < /dev/null &
+            (
+                trap - HUP
+                cd "$1" && JOURNAL_TOKEN=$6 JOURNAL_ORIGIN_FILE="$3.origin" \
+                    run_in_group "$BUNDLE/bin/journal-command-executor" --unreported "$5" sh -c "$2"
+            ) > "$3" 2>&1 < /dev/null &
             ;;
-        *) (cd "$1" && exec sh -c "$2") > "$3" 2>&1 < /dev/null & ;;
+        *)
+            (
+                trap - HUP
+                add_programs
+                export JOURNAL_SEGMENT="$5"
+                cd "$1" && run_in_group sh -c "$2"
+            ) > "$3" 2>&1 < /dev/null &
+            ;;
     esac
+    set +m
+}
+
+# Puts the journal's docker before the machine's own on the path, which marks what the command starts in a container.
+add_programs() {
+    [ ! -x "$BUNDLE/programs/docker" ] || ! command -v docker > /dev/null 2>&1 || PATH=$BUNDLE/programs:$PATH
+}
+
+run_in_group() {
+    ! command -v setsid > /dev/null 2>&1 || exec setsid "$@"
+    exec "$@"
 }
 
 # What the command printed goes to the journal every two seconds, only when it grew since it last went.
@@ -89,7 +125,16 @@ post_output_while_running() {
         if [ "${size:-0}" != "$sent" ]; then
             post_output "$1" "$2" "$3" "$5" && sent=${size:-0}
         fi
-        sleep 2
+        wait_two_seconds "$4"
+    done
+}
+
+# Waits until the next look at the output, but no longer than the command runs.
+wait_two_seconds() {
+    local tries=0
+    while [ "$tries" -lt 4 ] && kill -0 "$1" 2> /dev/null; do
+        sleep 0.5
+        tries=$((tries + 1))
     done
 }
 

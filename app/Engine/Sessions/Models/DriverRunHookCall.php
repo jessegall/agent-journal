@@ -171,6 +171,7 @@ final class DriverRunHookCall extends ChildModel implements Prunable
             subagentMessage: $run->subagentMessageOf($call->payload),
             isMovedToBackground: $call->isMovedToBackground,
             backgroundEnds: $call->backgroundEnds,
+            refusedCallIds: $call->refusedCallIds,
             stoppedBackgroundId: $call->stoppedBackgroundId,
             changesWhatShows: self::changesWhatShows($call),
         );

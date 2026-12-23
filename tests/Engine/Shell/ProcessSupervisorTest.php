@@ -16,12 +16,14 @@ use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\RecordShellSegments\RecordShellSegmentsCommand;
 use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
 use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\RecordShellSegmentSignalData;
@@ -37,6 +39,7 @@ use App\Engine\Shell\ProcessQueue;
 use App\Engine\Shell\ProcessSupervisor;
 use App\Engine\Shell\Resources\ProcessResource;
 use App\Engine\Shell\Wrapping\Data\WrappedSegmentData;
+use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -52,10 +55,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
 
     public function test_a_command_whose_last_segment_stopped_a_minute_ago_ends_with_its_code(): void
     {
-        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
-
         [$moved, $first, $second] = $this->movedCommandWithSegments($this->containerRun(), 2);
-        $waiting = $this->startProcess();
 
         $this->signal($first, ShellSegmentSignal::Started);
         $this->signal($first, ShellSegmentSignal::Stopped, 1);
@@ -66,13 +66,11 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->travel(30)->seconds();
         $this->superviseAll();
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
-        $this->assertSame(ProcessStatus::Queued, $waiting->status);
 
         $this->travel(30)->seconds();
         $this->superviseAll();
         $this->assertSame(ProcessStatus::Finished, $moved->refresh()->status);
         $this->assertSame(3, $moved->exit_code->get());
-        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
     }
 
     public function test_a_command_stays_while_a_segment_runs_also_one_that_runs_again_in_a_loop(): void
@@ -130,18 +128,16 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertTrue($moved->refresh()->isStopRequested());
     }
 
-    public function test_a_command_without_an_answer_is_stopped_in_its_container_and_keeps_its_place_until_then(): void
+    public function test_a_command_without_an_answer_is_stopped_in_its_container_and_runs_until_it_is_gone(): void
     {
-        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
-
         $runId = $this->containerRun();
         [$moved, $segment] = $this->movedCommandWithSegments($runId, 1);
-        $waiting = $this->startProcess();
+        $other = $this->startProcess();
 
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(30)->minutes();
         $this->superviseAll();
-        $this->useJournalTool($runId, 'processes_read', ['process' => $waiting->id]);
+        $this->useJournalTool($runId, 'processes_read', ['process' => $other->id]);
         $this->travel(30)->minutes();
         $this->superviseAll();
 
@@ -150,7 +146,6 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
             $this->lastExec()->command,
         );
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
-        $this->assertSame(ProcessStatus::Queued, Process::query()->findOrFail($waiting->id)->status);
 
         $root = config()->string('journal.accounts.driver_stdio_root');
         $folder = new AgentContainer($moved->actor_id)->processesFolderIn($root);
@@ -160,7 +155,6 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->superviseAll();
 
         $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
-        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
     }
 
     public function test_a_command_in_a_terminal_is_stopped_by_its_waiter_and_ends_with_its_report(): void
@@ -234,9 +228,13 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->assertCount($execs, $this->docker->execs);
     }
 
-    public function test_the_agent_is_told_once_that_a_command_could_not_be_stopped_and_it_keeps_its_place(): void
+    public function test_the_agent_is_told_once_that_a_command_still_runs_after_its_stop_until_it_is_gone(): void
     {
         [$moved, $segment] = $this->movedCommandWithSegments($this->containerRun(), 1);
+        $folder = new AgentContainer($moved->actor_id)->processesFolderIn(config('journal.accounts.driver_stdio_root'));
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$folder}/{$segment}.left", "running\n");
 
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(30)->minutes();
@@ -254,6 +252,61 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->superviseAll();
         $this->assertNotRaised(ProcessStopFailed::class);
         $this->assertSame(ProcessStatus::Running, $moved->refresh()->status);
+
+        File::delete("{$folder}/{$segment}.left");
+
+        $this->superviseAll();
+        $this->assertSame(ProcessStatus::Stopped, $moved->refresh()->status);
+    }
+
+    public function test_a_stop_nobody_can_confirm_ends_the_process_after_two_minutes_and_frees_its_place(): void
+    {
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 1));
+
+        $process = $this->processAtTerminal();
+        $waiting = $this->startProcess();
+
+        $this->dispatch(new StopProcessCommand($process->id));
+
+        // The cache with what runs is gone, as after a restart of Docker.
+        $this->app->make(Repository::class)->clear();
+
+        $this->travel(1)->minutes();
+        $this->superviseAll();
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($process->id)->status);
+
+        $this->recordEvents();
+        $this->travel(1)->minutes();
+        $this->superviseAll();
+
+        $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($process->id)->status);
+        $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
+        $this->assertRaised(
+            BackgroundProcessEnded::class,
+            static fn (BackgroundProcessEnded $ended): bool => $ended->isEndUnknown,
+        );
+    }
+
+    public function test_a_process_whose_stop_failed_before_ends_once_nothing_of_it_is_seen(): void
+    {
+        $process = $this->processAtTerminal();
+        $queue = $this->domain(TerminalProcessQueue::class);
+
+        $this->dispatch(new StopProcessCommand($process->id));
+
+        $this->travel(2)->minutes();
+        $queue->noteRunning([$process->id]);
+        $this->superviseAll();
+
+        $failed = Process::query()->findOrFail($process->id);
+
+        $this->assertSame(ProcessStatus::Running, $failed->status);
+        $this->assertTrue($failed->isStopFailed());
+
+        $this->travel(2)->minutes();
+        $this->superviseAll();
+
+        $this->assertSame(ProcessStatus::Stopped, $failed->refresh()->status);
     }
 
     public function test_a_command_nothing_is_known_of_is_let_go_at_its_limit_as_one_that_may_still_run(): void
@@ -284,6 +337,11 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->useJournalTool($runId, 'processes_await', ['process' => $replied->id]);
         $this->travel(10)->minutes();
         $this->superviseAll();
+
+        $this->assertTrue(Process::query()->findOrFail($silent->id)->isStopRequested());
+        $this->assertFalse(Process::query()->findOrFail($replied->id)->isStopRequested());
+
+        $this->signal($silent->id, ShellSegmentSignal::Stopped, 143);
 
         $this->assertSame(ProcessStatus::Stopped, Process::query()->findOrFail($silent->id)->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($replied->id)->status);
@@ -472,6 +530,29 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->workingAgent();
 
         return DriverRun::query()->issuedToken('run-token')->firstOrFail()->id;
+    }
+
+    /**
+     * A process an agent started at a terminal, which its waiter took.
+     */
+    private function processAtTerminal(): ProcessResource
+    {
+        $run = $this->dispatch(new CreateDriverRunCommand(
+            $this->actor()->actorId(),
+            'chat',
+            DriverRun::hashOf('terminal-token'),
+            TerminalDriver::class,
+            DriverRunType::Terminal,
+            workingFolder: None::create(),
+        ));
+
+        $this->domain(CurrentRun::class)->enter($run);
+
+        $process = $this->startProcess();
+
+        $this->domain(TerminalProcessQueue::class)->take($run->id, [], []);
+
+        return $process;
     }
 
     /**

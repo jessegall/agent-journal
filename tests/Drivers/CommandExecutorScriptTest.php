@@ -61,6 +61,20 @@ final class CommandExecutorScriptTest extends EngineTestCase
         $this->assertSame("segment-1\nsegment-2\n", $result->output());
     }
 
+    public function test_a_command_runs_as_ever_when_it_may_not_write_its_file(): void
+    {
+        $folder = $this->scriptFolder();
+
+        // Root may write everywhere, so a folder stands in the place of the file.
+        File::ensureDirectoryExists("{$folder}/commands/segment-1");
+
+        $result = Process::env([...$this->environmentIn($folder), 'JOURNAL_COMMANDS_FOLDER' => "{$folder}/commands"])
+            ->run(['journal-command-executor', 'segment-1', 'echo', 'ran']);
+
+        $this->assertSame("ran\n", $result->output());
+        $this->assertSame('', $result->errorOutput());
+    }
+
     public function test_both_signals_go_to_the_signals_redis_on_one_connection(): void
     {
         $folder = $this->scriptFolder();

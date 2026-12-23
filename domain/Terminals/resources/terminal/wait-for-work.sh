@@ -4,7 +4,10 @@
 # Usage: wait-for-work.sh <driver> <chat folder> <project folder>
 set -u
 
+JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
+
 . "$(dirname "$0")/lib/end-programs.sh"
+. "$(dirname "$0")/lib/container-programs.sh"
 . "$(dirname "$0")/lib/processor-times.sh"
 
 STOPPED_CODE=143
@@ -66,6 +69,7 @@ main() {
             times=$(processor_times "$folder" "$driver_pid")
             last_times=$now
             report_left_ends "$origin" "$folder"
+            check_commands "$origin" "$folder"
         fi
         last_poll=$now
         status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
@@ -162,8 +166,8 @@ is_driver_running() {
     kill -0 "$1" 2> /dev/null
 }
 
-# The processes whose runner or command still lives or whose end still has to be reported, as ids=<id>,<id>, so the
-# journal ends those whose end never reached it.
+# The processes whose runner or command still lives or whose end still has to be reported, and the parts of shell lines
+# that could not be ended, as ids=<id>,<id>, so the journal ends those whose end never reached it.
 live_processes() {
     local file pid ids
     ids=''
@@ -176,7 +180,34 @@ live_processes() {
         [ -n "$pid" ] && kill -0 "$pid" 2> /dev/null || continue
         ids="$ids,$(basename "${file%.*}" .log)"
     done
+    for file in "$1"/processes/*.log.left; do
+        [ ! -f "$file" ] || ids="$ids,$(basename "$file" .log.left)"
+    done
     printf 'ids=%s\n' "${ids#,}"
+}
+
+# Looks beside the waiter whether a command that ended left something running, and tries again to end the parts of shell
+# lines that still ran after their stop: check_commands <origin> <chat folder>
+check_commands() {
+    local parts
+    forget_lost_runners "$2"
+    parts=$(for file in "$2"/processes/*.log.left; do [ ! -f "$file" ] || basename "$file" .log.left; done)
+    [ -z "$parts" ] || stop_parts "$1" "$parts" "$2" &
+    sh "$JOURNAL_BUNDLE/end-commands.sh" --check "$(dirname "$2")" > /dev/null 2>&1 &
+}
+
+# Takes the process id of a runner away when another program has it now, such as after the machine was started again.
+forget_lost_runners() {
+    local file processes
+    processes=
+    for file in "$1"/processes/*.log.runner; do
+        [ -f "$file" ] || continue
+        [ -n "$processes" ] || processes=$(list_processes)
+        # A list without this script itself is not whole, so it does not show that a runner is gone.
+        [ -n "$(parent_of "$processes" "$$")" ] || return 0
+        printf '%s\n' "$processes" | grep -q "^$(cat "$file") .*run-process\.sh" ||
+            rm -f -- "$file" "${file%.runner}.pid"
+    done
 }
 
 # Reports the ends the journal did not take from their runner, which gave up: report_left_ends <origin> <chat folder>
@@ -213,7 +244,7 @@ take_reply() {
     local parts
     stop_processes "$2" "$3"
     parts=$(jq -r '.segments // [] | .[]' "$3")
-    [ -z "$parts" ] || stop_parts "$1" "$parts" &
+    [ -z "$parts" ] || stop_parts "$1" "$parts" "$2" &
     start_processes "$1" "$2" "$3" "$4"
     jq -rj '.line // empty' "$3" > "$3.line"
     [ ! -s "$3.line" ] || wake_driver "$(read_wake_way "$3.headers" "$2")" "$2" "$3.line"
@@ -248,12 +279,23 @@ stop_processes() {
     return 0
 }
 
-# Ends the parts of the agent's own shell lines the journal names. Once nothing of a part runs, its end is reported in
-# its place; one that still runs is not, so the journal notifies the agent.
+# Ends the parts of the agent's own shell lines the journal names, also in the containers they reached. Once nothing of a
+# part runs, its end is reported in its place. One that still runs is kept among the live processes and tried again;
+# the journal gets nothing of one Docker does not answer for. stop_parts <origin> <parts> <chat folder>
 stop_parts() {
-    local part
+    local part outcome
+    mkdir -p "$3/processes"
     for part in $2; do
-        end_part "$part" && report_part_stopped "$1" "$part"
+        outcome=1
+        if end_part "$part"; then
+            end_in_containers "$3/commands" "$part"
+            outcome=$?
+        fi
+        case "$outcome" in
+            0) rm -f -- "$3/processes/$part.log.left"; report_part_stopped "$1" "$part" ;;
+            1) : > "$3/processes/$part.log.left" ;;
+            *) rm -f -- "$3/processes/$part.log.left" ;;
+        esac
     done
     return 0
 }

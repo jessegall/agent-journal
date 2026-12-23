@@ -143,7 +143,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->assertSame($third->id, $terminalWork->take($third->runId, [], [])->starts[0]->process);
     }
 
-    public function test_a_command_its_driver_moved_to_the_background_takes_a_place_and_frees_it_once_it_ends(): void
+    public function test_a_command_its_driver_moved_to_the_background_takes_no_place_in_the_line(): void
     {
         $this->workingAgent();
         $runId = DriverRun::query()->sole()->id;
@@ -153,11 +153,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $waiting = $this->startProcess();
 
         $this->assertTrue($moved->name->isDefined());
-        $this->assertSame(ProcessStatus::Queued, $waiting->status);
-
-        $this->notifyMovedCommandEnded($runId, 0);
-
-        $this->assertSame(ProcessStatus::Finished, $moved->refresh()->status);
+        $this->assertSame(ProcessStatus::Running, $moved->status);
         $this->assertSame(ProcessStatus::Running, Process::query()->findOrFail($waiting->id)->status);
     }
 

@@ -783,8 +783,8 @@ write_chat_config() (
     umask 077
     mkdir -p "$homes" && chmod 700 "$homes" || return 1
     mkdir "$config" || return 1
-    # The archive keeps no file modes, so the segment wrapper the rewritten shell lines run is made runnable here.
-    chmod 0755 "$JOURNAL_BUNDLE/bin/journal-command-executor" || return 1
+    # The archive keeps no file modes, so the programs the rewritten shell lines run are made runnable here.
+    chmod 0755 "$JOURNAL_BUNDLE/bin/journal-command-executor" "$JOURNAL_BUNDLE/programs/docker" || return 1
     prepare_driver "$config" "$origin" || return 1
     printf '%s\n' "$config"
 )
@@ -807,6 +807,11 @@ run_driver() {
     JOURNAL_CONTEXT_USAGE_READER=$(print_usage_reader)
     shift 6
     export JOURNAL_TOKEN JOURNAL_ORIGIN_FILE JOURNAL_CONTEXT_USAGE_READER
+    # The commands of this chat are found by what they leave here; the driver itself is no part of a command.
+    JOURNAL_COMMANDS_FOLDER="$config/commands"
+    export JOURNAL_COMMANDS_FOLDER
+    mkdir -p "$JOURNAL_COMMANDS_FOLDER"
+    unset JOURNAL_SEGMENT
 
     remaining=$#
     first=yes
@@ -850,13 +855,15 @@ run_driver() {
     remove_work_folder
     # Ctrl-C belongs to the driver; a closed terminal or a stop still ends the chat's run.
     trap ':' INT
-    trap 'end_left_processes "$config"; forget_run "$config"; end_chat_run; exit 129' HUP TERM
+    trap 'end_left_processes "$config"; forget_run "$config"; end_commands_beside "$config"; end_chat_run; exit 129' \
+        HUP TERM
     if [ "${JOURNAL_HEADLESS:-}" = yes ]; then
         run_headless "$driver" "$config" "$model" "$effort" "$@"
         # The copy goes last: only once nothing writes in it any more and the journal knows the subagent ended.
         end_left_processes "$config"
         left=$?
         forget_run "$config"
+        sh "$JOURNAL_BUNDLE/end-commands.sh" --ended "$config" > /dev/null 2>&1 || left=1
         end_chat_run "$HEADLESS_FAILURE" && [ "$left" -eq 0 ] && remove_finished_copy
         exit 0
     fi
@@ -864,12 +871,22 @@ run_driver() {
     status=$?
     end_left_processes "$config"
     forget_run "$config"
+    end_commands_beside "$config"
     end_chat_run
     if [ -e "$config/disconnected" ]; then
         rm -f -- "$config/disconnected"
         offer_reconnect "$driver"
     fi
     exit "$status"
+}
+
+# Ends what the commands of the ended chat left, here and in containers. Docker can take its time, so this command does
+# not wait for it, and a terminal that closes does not end it.
+end_commands_beside() {
+    (
+        trap '' HUP INT TERM
+        sh "$JOURNAL_BUNDLE/end-commands.sh" --ended "$1" < /dev/null > /dev/null 2>&1 &
+    )
 }
 
 # The run's token and folder stay in its own chat folder while it runs, so journal settings in another terminal of

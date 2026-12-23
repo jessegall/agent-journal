@@ -63,12 +63,14 @@ final readonly class LostProcesses
     }
 
     /**
-     * Ends the run's processes that no longer live at the terminal, leaving those whose start still waits to arrive
-     * there; without a list from the waiter it ends none.
+     * Notes what still lives at the terminal and ends the run's processes that no longer do, leaving those whose start
+     * still waits to arrive there; without a list from the waiter it ends none.
      */
     public function endFor(DriverRun $run, Request $request): void
     {
         foreach ($this->liveIdsIn($request) as $live) {
+            $this->queue->noteRunning($live);
+
             $seen = [...$live, ...$this->queue->waitingStartsOf($run->id)];
             $before = now()->subSeconds(self::SECONDS_TO_START);
             $lost = Process::query()->runningUnseenBy($run->id, $seen, $before)->pluck('id');
@@ -95,7 +97,7 @@ final readonly class LostProcesses
         }
 
         $processes = Process::query()->whereKey($processIds);
-        $started = $processes->clone()->reportedStarted()->pluck('id')->map(strval(...))->all();
+        $started = $processes->clone()->reportedStarted()->pluck('id')->map(strval(...))->values()->all();
         $others = array_diff($processIds, $processes->pluck('id')->map(strval(...))->all());
 
         return [...$started, ...array_filter($others, $this->hasReportedStart(...))];

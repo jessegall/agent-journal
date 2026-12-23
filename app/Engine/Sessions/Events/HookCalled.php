@@ -50,6 +50,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
      * @param  Option<NativeSubagentMessageData>  $subagentMessage  what the agent and a native child of it wrote each other
      * @param  bool  $isMovedToBackground  whether the driver moved the tool's shell command to the background
      * @param  list<BackgroundEnd>  $backgroundEnds  the ends of background shell commands the driver tells of
+     * @param  list<string>  $refusedCallIds  the driver's ids of earlier calls that never ran, as they were refused
      * @param  bool  $changesWhatShows
      * @param  Option<string>  $stoppedBackgroundId  the driver's id of the background work the agent just stopped
      */
@@ -79,6 +80,7 @@ final readonly class HookCalled implements ChoosesItsGroups, DriverRunEvent, Dri
         public Option $subagentMessage = new None(),
         public bool $isMovedToBackground = false,
         public array $backgroundEnds = [],
+        public array $refusedCallIds = [],
         public bool $changesWhatShows = false,
         public Option $stoppedBackgroundId = new None(),
     ) {}

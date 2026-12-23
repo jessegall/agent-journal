@@ -44,8 +44,8 @@ interface ProcessLauncher
     public function lastPrintedAt(string $actorId, string $processId): Option;
 
     /**
-     * Ends the process with everything it started, and gives whether it is certain to have ended. When it is not, the
-     * process reports its end itself.
+     * Ends the process with everything it started, also in the containers it reached, and gives whether it is certain
+     * to have ended. When it is not, the process reports its end itself once nothing of it runs any more.
      */
     public function stop(string $actorId, string $processId): bool;
 
@@ -68,4 +68,13 @@ interface ProcessLauncher
      * @return Option<int>
      */
     public function unreportedEndOf(string $actorId, string $processId): Option;
+
+    /**
+     * Whether one of these processes or segments was still seen running after its stop.
+     *
+     * @param  string  $actorId
+     * @param  list<string>  $ids
+     * @return bool
+     */
+    public function isSeenRunning(string $actorId, array $ids): bool;
 }

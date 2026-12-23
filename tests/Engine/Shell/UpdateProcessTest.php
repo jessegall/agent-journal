@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Tests\Engine\Shell;
 
 use App\Engine\Sessions\Models\DriverRun;
-use App\Engine\Shell\Commands\StopProcess\StopProcessCommand;
+use App\Engine\Shell\Commands\FinishProcess\FinishProcessCommand;
 use App\Engine\Shell\Commands\UpdateProcess\UpdateProcessCommand;
+use App\Engine\Shell\Data\FinishProcessData;
 use App\Engine\Shell\Data\UpdateProcessData;
 use App\Engine\Shell\Enums\ProcessType;
 use App\Engine\Shell\Events\ProcessTypeUpdated;
@@ -45,7 +46,7 @@ final class UpdateProcessTest extends AgentContainerTestCase
         $this->dispatch(new UpdateProcessCommand($moved->id, $server));
         $this->assertSame(ProcessType::Server, $moved->refresh()->type);
 
-        $this->dispatch(new StopProcessCommand($ended->id));
+        $this->dispatch(new FinishProcessCommand($ended->id, FinishProcessData::new(0)));
         $this->expectException(ProcessRefused::class);
         $this->dispatch(new UpdateProcessCommand($ended->id, $server));
     }
