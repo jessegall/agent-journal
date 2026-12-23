@@ -117,13 +117,14 @@ final readonly class SettingDeclaration
     }
 
     /**
-     * A setting that is off until a user switches it on.
+     * A setting a user switches on or off; off until then, unless it is on by default.
      */
     public static function switch(
         string $key,
         string $label,
         string $description,
         SettingGroup $group,
+        bool $isOnByDefault = false,
     ): self {
         return new self(
             $key,
@@ -131,7 +132,7 @@ final readonly class SettingDeclaration
             $description,
             $group,
             SettingType::Switch,
-            default: false,
+            default: $isOnByDefault,
             isForUsers: true,
         );
     }

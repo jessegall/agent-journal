@@ -81,6 +81,18 @@ final readonly class DriverRunStore implements Contracts\DriverRunStore, HookLog
      * {@inheritDoc}
      */
     #[Override]
+    public function createdFilesNamed(string $actorId, string $name): array
+    {
+        return DriverRunFileChange::queryUnder(DriverRun::query()->forActors([$actorId]))
+            ->createdUnderName($name)
+            ->pluck('path')
+            ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function toolCallOf(string $subject, array $types, string $requestId): Option
     {
         $run = DriverRun::query()->withSubject($subject)->withHookCall($requestId)->option();

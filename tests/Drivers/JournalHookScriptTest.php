@@ -407,6 +407,37 @@ final class JournalHookScriptTest extends EngineTestCase
         $this->assertArrayNotHasKey('journal_branch', File::json($received));
     }
 
+    public function test_the_manifests_of_the_project_are_sent_when_a_session_starts_and_at_no_other_moment(): void
+    {
+        $received = "{$this->checkout}/received.json";
+        $folder = "{$this->checkout}/web";
+
+        File::ensureDirectoryExists($folder);
+        File::put("{$this->checkout}/Makefile", "seed:\n\t./seed\n");
+        File::put("{$this->checkout}/package.json", '{"name": "top"}');
+        File::put("{$folder}/package.json", '{"name": "web"}');
+        File::put("{$folder}/composer.json", str_repeat(' ', 70000));
+
+        Process::path($this->checkout)->run('git init -q .')->throw();
+
+        $payload = ['hook_event_name' => 'SessionStart', 'cwd' => $folder];
+
+        $this->relay(['exitCode' => 0], 'SessionStart', json_encode($payload), $received);
+
+        $this->assertSame([
+            'package.json' => '{"name": "web"}',
+            'Makefile' => "seed:\n\t./seed\n",
+        ], File::json($received)['journal_manifests']);
+
+        $this->relay(['exitCode' => 0], 'SessionStart', json_encode([...$payload, 'agent_id' => 'child']), $received);
+
+        $this->assertArrayNotHasKey('journal_manifests', File::json($received));
+
+        $this->relay(['exitCode' => 0], 'PreToolUse', json_encode([...$payload, 'hook_event_name' => 'PreToolUse']), $received);
+
+        $this->assertArrayNotHasKey('journal_manifests', File::json($received));
+    }
+
     /**
      * The tokens the hook reports for the transcript; none when it found none.
      *

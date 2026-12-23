@@ -55,6 +55,16 @@ interface DriverRunStore
     public function fileChangesOfActor(string $actorId): array;
 
     /**
+     * The paths of the files with the name that the runs of the actor made, native children of it included: whole, or from
+     * the root of the project.
+     *
+     * @param  string  $actorId
+     * @param  string  $name
+     * @return list<string>
+     */
+    public function createdFilesNamed(string $actorId, string $name): array;
+
+    /**
      * One tool call of the given types among the newest of the subject's runs; none for one that is not among them.
      *
      * @param  string  $subject

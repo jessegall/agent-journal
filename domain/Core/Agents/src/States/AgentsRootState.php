@@ -38,6 +38,7 @@ use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Overview\AgentOverview;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
+use Domain\Core\Agents\Support\ProjectCommandReader;
 use Domain\Core\Agents\Support\ShownTextWriter;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
@@ -57,6 +58,7 @@ final class AgentsRootState extends ActorState
         private readonly ActorResolver $actors,
         private readonly ShownTextWriter $shownTexts,
         private readonly KnownFrameReader $frames,
+        private readonly ProjectCommandReader $projectCommands,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -77,7 +79,8 @@ final class AgentsRootState extends ActorState
     // ----------[ Hooks ]----------
 
     /**
-     * Has the agent read its overview first when it holds anything for it, also after a compaction.
+     * Has the agent read its overview first when it holds anything for it, also after a compaction, and starts the
+     * stretch of work in which it is asked once about a script of its own.
      *
      * @param  HookCall  $call
      * @return Generator<mixed, ActorState|ContextLine>
@@ -85,6 +88,12 @@ final class AgentsRootState extends ActorState
     #[Hook(HookType::SessionStarted)]
     public function onSessionStarted(HookCall $call): Generator
     {
+        if (! $call->isSubagentStart()) {
+            $values = ['projectCommands' => $this->projectCommands->commandsIn($call->projectManifests())];
+
+            yield $this->states->build(OwnScriptState::class, $values, $this->actorId);
+        }
+
         $actor = $this->actors->actorOf($this->actorId);
 
         if ($this->overview->textsFor($actor, $this->inbox->id()) !== []) {

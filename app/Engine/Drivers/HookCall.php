@@ -55,6 +55,11 @@ final readonly class HookCall
     private const string BRANCH = 'journal_branch';
 
     /**
+     * The payload key the hook relay adds at the start of a session with the texts of the manifests of the project.
+     */
+    private const string MANIFESTS = 'journal_manifests';
+
+    /**
      * The payload key the hook relay adds with why an agent started a panic.
      */
     private const string PANIC = 'journal_panic';
@@ -495,6 +500,18 @@ final readonly class HookCall
         $branch = $this->payload[self::BRANCH] ?? null;
 
         return Option::fromValue(is_string($branch) && Option::fromValue($branch)->isDefined() ? $branch : null);
+    }
+
+    /**
+     * The texts of the files in which the project declares its commands, by the name of the file.
+     *
+     * @return array<string, string>
+     */
+    public function projectManifests(): array
+    {
+        $manifests = $this->payload[self::MANIFESTS] ?? [];
+
+        return is_array($manifests) ? array_filter($manifests, is_string(...)) : [];
     }
 
     /**

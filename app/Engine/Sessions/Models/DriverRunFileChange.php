@@ -38,6 +38,7 @@ use Override;
  * @property Carbon|null $updated_at
  * @property-read DriverRun $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> createdUnderName(string $name)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
@@ -140,6 +141,22 @@ final class DriverRunFileChange extends ChildModel implements Prunable
     protected function oldestFirst(Builder $query): void
     {
         $query->orderBy('created_at')->orderBy('id');
+    }
+
+    /**
+     * Limits the changes to those that made a file with the name, in any folder.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $name
+     */
+    #[Scope]
+    protected function createdUnderName(Builder $query, string $name): void
+    {
+        $escapedName = addcslashes($name, '\\%_');
+
+        $query->where('type', FileChangeType::Create)->where(
+            static fn (Builder $paths): Builder => $paths->where('path', $name)->orWhereLike('path', "%/{$escapedName}"),
+        );
     }
 
     /**
