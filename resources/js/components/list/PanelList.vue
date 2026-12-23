@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { hasEnded } from "@components/list/hasEnded";
 import { computed, nextTick, onMounted, reactive, ref, useTemplateRef, watch } from "vue";
 import BaseButton from "@components/button/BaseButton.vue";
 import ListGroup from "@components/list/ListGroup.vue";
@@ -56,7 +57,7 @@ const { size, parts, options } = usePanelListView(PLACE.name, () => props.items)
 
 // ----------[ Computed ]----------
 
-const hasAllEnded = computed(() => settled.value.every((item) => item.group?.isFolded === true));
+const hasAllEnded = computed(() => settled.value.every(hasEnded));
 
 const groups = computed<ShownGroup[]>(() =>
     [...Map.groupBy(settled.value, (item) => item.group?.key ?? UNGROUPED)].map(([key, items]) => {

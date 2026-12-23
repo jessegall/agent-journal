@@ -19,7 +19,8 @@ const OFF = "off";
 
 /**
  * How the user wants the list to look: its size, and the parts its lines show, which every list keeps for each size
- * apart. A part is offered from the moment an item of the list has it.
+ * apart. A part is offered from the moment an item of the list has it. A compact list of items with a mark starts with
+ * what happens now, which stands on their one line.
  */
 export function usePanelListView(
     panel: string,
@@ -29,7 +30,8 @@ export function usePanelListView(
     const chosenParts = reactive(new Map<PanelListSize, PanelListPart[]>());
     const offered = reactive(new Set<PanelListPart>());
 
-    const parts = computed(() => chosenParts.get(size.value) ?? startingParts(size.value));
+    const hasMarks = computed(() => items().some(({ mark }) => mark !== null));
+    const parts = computed(() => chosenParts.get(size.value) ?? startingParts(size.value, hasMarks.value));
 
     const options = computed<ViewOption[]>(() => [
         {
@@ -104,8 +106,8 @@ export function usePanelListView(
 }
 
 /** A compact line starts as an icon, a name and a number; on a phone the complexity would cost the title a line. */
-function startingParts(size: PanelListSize): PanelListPart[] {
-    if (size === "compact") return [];
+function startingParts(size: PanelListSize, hasMarks: boolean): PanelListPart[] {
+    if (size === "compact") return hasMarks ? ["line"] : [];
 
     return window.matchMedia(PHONE_WIDTH).matches ? ["line", "priority"] : [...PARTS];
 }
