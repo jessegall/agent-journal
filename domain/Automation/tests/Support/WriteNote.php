@@ -8,6 +8,7 @@ use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\Contracts\Action;
+use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Domain\Automation\Exceptions\AutomationRefused;
@@ -25,6 +26,15 @@ use Tests\Fixtures\DockCards\Bookmark;
 final readonly class WriteNote implements Action
 {
     public function __construct(private NotificationsApi $notifications) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function describe(): ActionDescriptionData
+    {
+        return new ActionDescriptionData('Write a note', 'Written', needsText: true);
+    }
 
     /**
      * {@inheritDoc}

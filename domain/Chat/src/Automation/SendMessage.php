@@ -8,7 +8,8 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\Action;
-use Domain\Automation\Data\ActionChoiceData;
+use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Override;
@@ -30,9 +31,18 @@ final readonly class SendMessage implements Action
     /**
      * The choice to say the text.
      */
-    public static function saying(string $text): ActionChoiceData
+    public static function saying(string $text): ChosenActionData
     {
-        return new ActionChoiceData(self::KEY, ['text' => $text]);
+        return new ChosenActionData(self::KEY, ['text' => $text]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function describe(): ActionDescriptionData
+    {
+        return new ActionDescriptionData(__('chat.automations.send_message.label'), __('chat.automations.send_message.done'), needsText: true);
     }
 
     /**

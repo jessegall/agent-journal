@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Automation\Tests\Commands;
 
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
-use Domain\Automation\Data\ActionChoiceData;
+use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
@@ -117,7 +117,7 @@ final class CreateAutomationTest extends EngineTestCase
             title: 'Release watch',
             place: $this->deskOf($this->actor()),
             trigger: self::timeIn('2027-02-01T10:30'),
-            action: new ActionChoiceData('nowhere.nothing'),
+            action: new ChosenActionData('nowhere.nothing'),
         );
 
         $this->assertThrows(fn () => $this->dispatch(new CreateAutomationCommand($values)), AutomationRefused::class);
@@ -136,7 +136,7 @@ final class CreateAutomationTest extends EngineTestCase
             'no record to stand in' => [['place' => 'nowhere']],
             'no time' => [['trigger' => new TimeTriggerData('tomorrow', 'Europe/Amsterdam')]],
             'no time zone' => [['trigger' => new TimeTriggerData('2027-02-01T10:30', 'Mars')]],
-            'no action' => [['action' => new ActionChoiceData('')]],
+            'no action' => [['action' => new ChosenActionData('')]],
         ];
     }
 }

@@ -4,24 +4,19 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Automation;
 
-use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Records\Contracts\LinkReader;
 use App\Engine\Records\RecordReference;
-use Carbon\CarbonImmutable;
-use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
-use Domain\Automation\Data\CreateAutomationData;
-use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\AutomationStatus;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Jobs\PerformAutomationRun;
-use Domain\Automation\Jobs\StartDueAutomations;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Resources\AutomationResource;
 use Domain\Chat\Automation\AutomatedMessageData;
 use Domain\Chat\Automation\AutomatedMessageWriter;
 use Domain\Chat\Automation\SendMessage;
+use Domain\Chat\Tests\Support\AutomatesChats;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -36,6 +31,7 @@ use Tests\Support\EngineTestCase;
 #[CoversClass(AutomatedMessageWriter::class)]
 final class SendMessageTest extends EngineTestCase
 {
+    use AutomatesChats;
     use SeedsInbox;
 
     public function test_the_message_stands_once_in_the_chat_and_is_the_receipt_of_the_run(): void
@@ -85,32 +81,5 @@ final class SendMessageTest extends EngineTestCase
         $this->assertSame(RunStatus::Failed, AutomationRun::query()->sole()->status);
         $this->assertSame(AutomationStatus::NeedsYou, Automation::query()->findOrFail($automation->id)->status);
         $this->assertTrue(Inbox::query()->findOrFail($chat->id)->messages()->doesntExist());
-    }
-
-    /**
-     * An automation of the actor that says the text in the chat, a minute from now.
-     */
-    private function saying(string $text, string $chatId): AutomationResource
-    {
-        $data = CreateAutomationData::new(
-            title: 'Release watch',
-            place: RecordReference::to(Inbox::class, $chatId)->toText(),
-            trigger: TimeTriggerData::at(CarbonImmutable::now()->addMinutes(2), 'Europe/Amsterdam'),
-            action: SendMessage::saying($text),
-        );
-
-        return $this->dispatch(new CreateAutomationCommand($data));
-    }
-
-    /**
-     * Goes on to the time of the automation, and runs it as the clock does.
-     */
-    private function runWhatIsDue(): void
-    {
-        $this->travel(5)->minutes();
-
-        $this->app->make(CurrentActor::class)->withoutActor(
-            fn () => $this->app->call([new StartDueAutomations(), 'handle']),
-        );
     }
 }

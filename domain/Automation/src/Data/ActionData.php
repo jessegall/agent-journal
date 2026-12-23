@@ -26,7 +26,7 @@ final class ActionData extends JournalData
     /**
      * The choice, for the person given.
      */
-    public static function chosenFor(string $recipientId, ActionChoiceData $choice): self
+    public static function chosenFor(string $recipientId, ChosenActionData $choice): self
     {
         return new self($choice->key, $choice->input, $recipientId);
     }

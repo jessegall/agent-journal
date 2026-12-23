@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Chat\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Domains\Attributes\RequiresOptionalDomain;
+use Domain\Automation\AutomationDomain;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * The automations of a chat, and what a new one is made with.
+ */
+#[TypeScript]
+#[RequiresOptionalDomain(AutomationDomain::class)]
+final class ChatAutomationsData extends JournalData
+{
+    /**
+     * @param  list<ChatAutomationData>  $items
+     * @param  list<ChatAutomationActionData>  $actions
+     * @param  bool  $canChange  whether the viewer may make, change and delete them
+     * @param  string  $place  the chat, as a new one names it
+     * @param  string  $createHref
+     */
+    public function __construct(
+        #[DataCollectionOf(ChatAutomationData::class)]
+        public readonly array $items,
+        #[DataCollectionOf(ChatAutomationActionData::class)]
+        public readonly array $actions,
+        public readonly bool $canChange,
+        public readonly string $place,
+        public readonly string $createHref,
+    ) {}
+}

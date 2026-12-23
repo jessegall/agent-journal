@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Contracts;
 
+use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Illuminate\Validation\ValidationException;
@@ -13,6 +14,11 @@ use Illuminate\Validation\ValidationException;
  */
 interface Action
 {
+    /**
+     * The words a user chooses the action by.
+     */
+    public function describe(): ActionDescriptionData;
+
     /**
      * Refuses values the action cannot work with, as an automation is saved with them.
      *

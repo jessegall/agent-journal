@@ -20,6 +20,13 @@ return [
 
     'run.failed' => 'Something went wrong. Try it again at another time.',
 
+    // ----------[ Run Status ]----------
+
+    'run_status.cancelled' => 'Did not run',
+    'run_status.failed' => 'Failed',
+    'run_status.succeeded' => 'Done',
+    'run_status.waiting' => 'Running',
+
     // ----------[ Status ]----------
 
     'status.done' => 'Done',

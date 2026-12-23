@@ -10,7 +10,7 @@ use Spatie\LaravelData\Attributes\Validation\Max;
 /**
  * What someone chose an automation to do: the key of the action and the values it does it with.
  */
-final class ActionChoiceData extends JournalData
+final class ChosenActionData extends JournalData
 {
     /**
      * @param  string  $key

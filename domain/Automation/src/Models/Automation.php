@@ -8,6 +8,7 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
+use App\Engine\Domains\Contracts\ApiRecordProvider;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -47,6 +48,8 @@ use Override;
  * Something the journal does by itself: when it runs, what it does then, and the record it stands in. The root of the
  * Automation domain.
  *
+ * @implements ApiRecordProvider<AutomationResource>
+ *
  * @property string $id
  * @property string $actor_id
  * @property int $number
@@ -65,6 +68,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> due(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> in(\App\Engine\Records\RecordReference $place)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestNumberFirst()
@@ -76,7 +80,7 @@ use Override;
 #[Table('automations')]
 #[SequenceNumber('number')]
 #[ReloadSignal(AutomationEvent::class)]
-final class Automation extends RootModel
+final class Automation extends RootModel implements ApiRecordProvider
 {
     use AutomationRelationApi;
     use BelongsToOneActor;
@@ -377,6 +381,18 @@ final class Automation extends RootModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Keeps the automations that stand in the record.
+     *
+     * @param  Builder<self>  $query
+     * @param  RecordReference  $place
+     */
+    #[Scope]
+    protected function in(Builder $query, RecordReference $place): void
+    {
+        $query->where('place', $place->toText());
+    }
 
     /**
      * Keeps the automations that are on and whose time has come.

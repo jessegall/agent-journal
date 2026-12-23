@@ -1,0 +1,97 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import BaseButton from "@components/button/BaseButton.vue";
+import PageActionButton from "@components/button/PageActionButton.vue";
+import SecondaryButton from "@components/button/SecondaryButton.vue";
+import Toggle from "@components/form/Toggle.vue";
+import type { ChatAutomationData } from "@generated/types/chat";
+import { dayTime } from "@shared/format";
+import { translate } from "@shared/translate";
+import { useHostedActions } from "@shared/usePageActions";
+import { useNow } from "@shared/useNow";
+import AutomationRuns from "./AutomationRuns.vue";
+
+/**
+ * An automation in the card of a chat: its name with when it runs next, and its switch. It opens in place, on what it
+ * says and how its last runs ended, with Edit and Delete. One whose time is over is switched on by giving it another.
+ */
+
+// ----------[ Setup ]----------
+
+const props = defineProps<{
+    automation: ChatAutomationData;
+    canChange: boolean;
+    isOpen: boolean;
+}>();
+
+const emit = defineEmits<{
+    toggle: [];
+    edit: [];
+}>();
+
+// ----------[ Composables ]----------
+
+const { choose } = useHostedActions();
+const now = useNow();
+
+// ----------[ Computed ]----------
+
+const line = computed(() => {
+    const { nextAt, status, actionLabel } = props.automation;
+
+    return [nextAt === null ? status : dayTime(nextAt, now.value), actionLabel].join(" · ");
+});
+
+// ----------[ Methods ]----------
+
+function flip(): void {
+    if (props.automation.switch === null) return emit("edit");
+
+    choose(props.automation.switch);
+}
+</script>
+
+<template>
+    <li :data-automation="automation.id">
+        <div class="flex min-h-12 items-center gap-3 px-4 hover:bg-hover pointer-coarse:min-h-14">
+            <BaseButton
+                class="min-w-0 flex-1 py-2 text-left outline-none focus-visible:outline-2 focus-visible:outline-focus"
+                :aria-expanded="isOpen"
+                @click="emit('toggle')"
+            >
+                <span class="block truncate text-field font-medium text-text">{{ automation.title }}</span>
+                <span
+                    class="block truncate text-meta"
+                    :class="automation.needsSomeone ? 'text-tone-warn' : 'text-text-3'"
+                    data-automation-line
+                >
+                    {{ line }}
+                </span>
+            </BaseButton>
+            <template v-if="canChange">
+                <Toggle
+                    :model-value="automation.isOn"
+                    :label="automation.switch?.label ?? translate('chat.frontend.automations.turn_on_again')"
+                    data-automation-switch
+                    @update:model-value="flip"
+                />
+            </template>
+        </div>
+        <template v-if="isOpen">
+            <div class="grid gap-3 px-4 pt-1 pb-4 text-small" data-automation-details>
+                <template v-if="automation.text">
+                    <p class="m-0 wrap-anywhere whitespace-pre-line text-text-2" v-text="automation.text" />
+                </template>
+                <AutomationRuns :runs="automation.runs" />
+                <template v-if="canChange">
+                    <div class="flex gap-2">
+                        <SecondaryButton size="touch" data-automation-edit @click="emit('edit')">
+                            {{ translate("chat.frontend.automations.edit") }}
+                        </SecondaryButton>
+                        <PageActionButton :action="automation.delete" size="touch" is-outlined data-automation-delete />
+                    </div>
+                </template>
+            </div>
+        </template>
+    </li>
+</template>

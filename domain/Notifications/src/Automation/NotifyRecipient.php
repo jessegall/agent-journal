@@ -10,7 +10,8 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Attributes\ActionKey;
 use Domain\Automation\AutomationDomain;
 use Domain\Automation\Contracts\Action;
-use Domain\Automation\Data\ActionChoiceData;
+use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
 use Domain\Notifications\Commands\CreateNotification\CreateNotificationCommand;
@@ -35,9 +36,18 @@ final readonly class NotifyRecipient implements Action
     /**
      * The choice to notify who makes it, with the text.
      */
-    public static function saying(string $text): ActionChoiceData
+    public static function saying(string $text): ChosenActionData
     {
-        return new ActionChoiceData(self::KEY, ['text' => $text]);
+        return new ChosenActionData(self::KEY, ['text' => $text]);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function describe(): ActionDescriptionData
+    {
+        return new ActionDescriptionData(__('notifications.automation.label'), __('notifications.automation.done'), needsText: false);
     }
 
     /**

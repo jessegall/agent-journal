@@ -9,7 +9,7 @@ use App\Engine\Records\RecordReference;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
-use Domain\Automation\Data\ActionChoiceData;
+use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Models\Automation;
@@ -88,9 +88,9 @@ trait MakesAutomations
     /**
      * What the automations of a test do.
      */
-    private static function action(string $text = 'What is missing?'): ActionChoiceData
+    private static function action(string $text = 'What is missing?'): ChosenActionData
     {
-        return new ActionChoiceData('desks.note', ['text' => $text]);
+        return new ChosenActionData('desks.note', ['text' => $text]);
     }
 
     /**
