@@ -45,11 +45,13 @@ final class IndexAutomationsTool extends IndexTool
     #[Override]
     protected function itemOf(Model $record): array
     {
+        $visible = $this->access->mayReadReach($record->reach());
+
         return [
-            'title' => $record->title,
+            'title' => $visible ? $record->title : __('automation.restricted'),
             'version' => $record->version,
             'status' => $record->status->value,
-            'nextAt' => $record->next_at->getOrElse(null),
+            'nextAt' => $visible ? $record->next_at->getOrElse(null) : null,
             'needsYou' => $record->status->is(AutomationStatus::NeedsYou),
         ];
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Http;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Moments\Contracts\RecordMoments;
 use Domain\Automation\AutomationDomain;
@@ -19,7 +20,10 @@ use Override;
 #[RequiresOptionalDomain(AutomationDomain::class)]
 final readonly class AutomationRunMoments implements RecordMoments
 {
-    public function __construct(private AutomationsApi $automations) {}
+    public function __construct(
+        private AutomationsApi $automations,
+        private CurrentActor $current,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -36,7 +40,8 @@ final readonly class AutomationRunMoments implements RecordMoments
     #[Override]
     public function momentsOf(array $recordIds): array
     {
-        $runs = $this->automations->runsOfIds($recordIds);
+        $viewer = $this->current->actor();
+        $runs = $this->automations->runsOfIds($viewer, $recordIds);
         $automationIds = array_values(array_unique(array_column($runs, 'automationId')));
         $automations = $this->automations->findManyById($automationIds);
         $actions = $this->automations->actions();

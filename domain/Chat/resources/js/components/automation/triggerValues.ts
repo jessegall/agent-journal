@@ -9,6 +9,7 @@ export type TriggerValues = {
     timezone: string;
     phrase: string;
     actorId: string | null;
+    source: string;
 };
 
 /** The values a form starts from, those of the automation it changes or those of a new one. */
@@ -19,6 +20,7 @@ export function triggerValues(trigger?: ChatAutomationTriggerData): TriggerValue
         timezone: trigger?.timezone ?? viewerZone(),
         phrase: trigger?.phrase ?? "",
         actorId: trigger?.actorId ?? null,
+        source: "",
     };
 }
 
@@ -28,6 +30,8 @@ export function isWholeTrigger({ type, localTime, phrase }: TriggerValues): bool
 }
 
 /** The trigger as it is saved, with the values of its own type only. */
-export function sentTrigger({ type, localTime, timezone, phrase, actorId }: TriggerValues, repeat: RepeatData) {
-    return type === "time" ? { type, localTime, timezone, repeat } : { type, phrase, actorId };
+export function sentTrigger({ type, localTime, timezone, phrase, actorId, source }: TriggerValues, repeat: RepeatData) {
+    return type === "time"
+        ? { type, localTime, timezone, repeat }
+        : { type, phrase, actorId, ...(source ? { source } : {}) };
 }

@@ -13,6 +13,9 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\PlaceAccess;
 use Domain\Automation\Exceptions\RegistrationConflict;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Models\Inbox;
 
 /**
  * Who may see and change the automations of a record, as the domain of that record decides. Nobody may in a record of
@@ -20,7 +23,11 @@ use Domain\Automation\Exceptions\RegistrationConflict;
  */
 final readonly class PlaceAccessRegistry
 {
-    public function __construct(private Journal $journal, private RecordTypeRegistry $types) {}
+    public function __construct(
+        private Journal $journal,
+        private RecordTypeRegistry $types,
+        private InboxesApi $inboxes,
+    ) {}
 
     /**
      * Whether the actor may read in the place.
@@ -40,6 +47,13 @@ final readonly class PlaceAccessRegistry
         return $this->accessOf($place)
             ->filter(static fn (PlaceAccess $access): bool => $access->mayWrite($actor, $place->id))
             ->isDefined();
+    }
+
+    /** Whether the actor currently takes part in the inbox the definition listens to. */
+    public function mayListen(Actor $actor, RecordReference $place): bool
+    {
+        return $place->isOf(Inbox::class)
+            && $this->inboxes->findMany(InboxFilters::forActor($actor)->only($place->id))->isNotEmpty();
     }
 
     /**

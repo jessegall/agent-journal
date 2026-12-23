@@ -9,7 +9,9 @@ use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Settings\SettingDeclaration;
+use Domain\Automation\Commands\CheckAutomationReach\CheckAutomationReachCommand;
 use Domain\Automation\Commands\CreateAutomation\CreateAutomationCommand;
+use Domain\Automation\Commands\DecideAutomationReach\DecideAutomationReachCommand;
 use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\FailAutomationRun\FailAutomationRunCommand;
 use Domain\Automation\Commands\PerformAutomationRun\PerformAutomationRunCommand;
@@ -22,6 +24,7 @@ use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
 use Domain\Automation\Http\AutomationCommandGuard;
 use Domain\Automation\Jobs\PruneAutomationHistories;
 use Domain\Automation\Jobs\StartDueAutomations;
+use Domain\Automation\Listeners\CheckChangedInbox;
 use Domain\Automation\Mcp\Tools\CreateAutomationTool;
 use Domain\Automation\Mcp\Tools\DeleteAutomationTool;
 use Domain\Automation\Mcp\Tools\IndexAutomationsTool;
@@ -35,6 +38,9 @@ use Domain\Automation\Support\CatchUpPacer;
 use Domain\Automation\Support\HistoryPruner;
 use Domain\Automation\Support\LookForSaidWords;
 use Domain\Core\Agents\AgentsDomain;
+use Domain\Core\Inboxes\Events\InboxDeleted;
+use Domain\Core\Inboxes\Events\InboxMemberRemoved;
+use Domain\Core\Inboxes\Events\InboxMemberUpdated;
 use Domain\Core\Inboxes\InboxesDomain;
 use Override;
 
@@ -49,6 +55,8 @@ use Override;
     ],
     commands: [
         CreateAutomationCommand::class,
+        DecideAutomationReachCommand::class,
+        CheckAutomationReachCommand::class,
         UpdateAutomationCommand::class,
         SwitchAutomationCommand::class,
         DeleteAutomationCommand::class,
@@ -98,7 +106,11 @@ final readonly class AutomationDomain implements Domain
     #[Override]
     public function listeners(): array
     {
-        return [];
+        return [
+            InboxDeleted::class => [CheckChangedInbox::class],
+            InboxMemberRemoved::class => [CheckChangedInbox::class],
+            InboxMemberUpdated::class => [CheckChangedInbox::class],
+        ];
     }
 
     #[Override]

@@ -36,6 +36,13 @@ final class ChatAutomationData extends JournalData
      * @param  string  $updateHref
      * @param  Option<PageActionData>  $switch  turns it on or off; none when it has to get another time first
      * @param  PageActionData  $delete
+     * @param  bool  $restricted
+     * @param  bool  $hasReview
+     * @param  Option<ChatAutomationPlaceData>  $source
+     * @param  Option<ChatAutomationPlaceData>  $destination
+     * @param  Option<PageActionData>  $approve
+     * @param  Option<PageActionData>  $decline
+     * @param  Option<string>  $recipient
      */
     public function __construct(
         public readonly string $id,
@@ -54,5 +61,12 @@ final class ChatAutomationData extends JournalData
         public readonly string $updateHref,
         public readonly Option $switch,
         public readonly PageActionData $delete,
+        public readonly bool $restricted,
+        public readonly bool $hasReview,
+        public readonly Option $source,
+        public readonly Option $destination,
+        public readonly Option $approve,
+        public readonly Option $decline,
+        public readonly Option $recipient,
     ) {}
 }

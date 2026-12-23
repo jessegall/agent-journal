@@ -10,7 +10,6 @@ use Domain\Automation\Commands\DeleteAutomation\DeleteAutomationCommand;
 use Domain\Automation\Commands\RunAutomationNow\RunAutomationNowCommand;
 use Domain\Automation\Commands\SwitchAutomation\SwitchAutomationCommand;
 use Domain\Automation\Commands\UpdateAutomation\UpdateAutomationCommand;
-use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
 use Laravel\Mcp\Request;
 use LogicException;
@@ -39,7 +38,6 @@ abstract class AutomationCommandTool extends CommandTool
         $automation = $this->access->automationIn($home, $command->automationId);
 
         match (true) {
-            $command instanceof UpdateAutomationCommand => $this->access->assertActsInHome($command->data->action->key),
             $command instanceof SwitchAutomationCommand => $this->checkSwitch($automation, $command),
             $command instanceof RunAutomationNowCommand => $this->checkRun($automation, $command),
             default => null,
@@ -48,23 +46,31 @@ abstract class AutomationCommandTool extends CommandTool
         return $command;
     }
 
+    #[Override]
+    protected function outputOf(mixed $result): mixed
+    {
+        return parent::outputOf($this->access->safeResult($result));
+    }
+
     /** Checks what will happen when the tool turns the automation on. */
     private function checkSwitch(Automation $automation, SwitchAutomationCommand $command): void
     {
         $automation->assertVersion($command->data->version);
 
         if ($command->data->isOn) {
-            $this->access->assertActsInHome($automation->action->key);
+            $this->access->assertMayStart($automation);
         }
     }
 
     /** Checks the action in the version the tool can observe before admission locks it. */
     private function checkRun(Automation $automation, RunAutomationNowCommand $command): void
     {
-        if ($command->version->get() > $automation->version) {
-            throw AutomationRefused::changedMeanwhile($automation->title);
+        $version = $command->version->get();
+
+        if ($version > $automation->version) {
+            $automation->assertVersion($version);
         }
 
-        $this->access->assertActsInHome($automation->action->key);
+        $this->access->assertMayStart($automation);
     }
 }

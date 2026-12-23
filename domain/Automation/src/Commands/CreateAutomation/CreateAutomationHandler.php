@@ -7,22 +7,22 @@ namespace Domain\Automation\Commands\CreateAutomation;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
-use Domain\Automation\Data\CreateAutomationData;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Support\ActionRegistry;
+use Domain\Automation\Support\AutomationAccess;
 
 #[Handles(CreateAutomationCommand::class)]
 final readonly class CreateAutomationHandler extends CommandHandler
 {
-    public function __construct(private ActionRegistry $actions) {}
+    public function __construct(private ActionRegistry $actions, private AutomationAccess $access) {}
 
     /**
      * The new automation of the actor.
      */
-    public function handle(Actor $actor, CreateAutomationData $data): Automation
+    public function handle(CreateAutomationCommand $command, Actor $actor): Automation
     {
-        $action = $this->actions->chosenBy($actor, $data->action);
+        $action = $this->actions->chosenBy($actor, $command->data->action);
 
-        return Automation::create($actor, $action, $data);
+        return Automation::create($actor, $action, $command->data, $this->access);
     }
 }

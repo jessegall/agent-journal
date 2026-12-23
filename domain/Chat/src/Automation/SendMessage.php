@@ -17,12 +17,15 @@ use Domain\Automation\Data\ActionDescriptionData;
 use Domain\Automation\Data\ChosenActionData;
 use Domain\Automation\Data\OutcomeData;
 use Domain\Automation\Dto\Execution;
+use Domain\Chat\Policies\ChatPolicy;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
 use Override;
 
 /**
- * Sends a message in the chat the automation stands in.
+ * Sends a message in the home chat or in the chosen destination.
  */
 #[ActionKey(self::KEY)]
 #[RequiresOptionalDomain(AutomationDomain::class)]
@@ -33,7 +36,11 @@ final readonly class SendMessage implements ActsInPlace, LinksReceipts
      */
     public const string KEY = 'chat.send_message';
 
-    public function __construct(private AutomatedMessageWriter $writer) {}
+    public function __construct(
+        private AutomatedMessageWriter $writer,
+        private InboxesApi $inboxes,
+        private ChatPolicy $policy,
+    ) {}
 
     /**
      * The choice to say the text.
@@ -68,7 +75,8 @@ final readonly class SendMessage implements ActsInPlace, LinksReceipts
     public function perform(Execution $execution): OutcomeData
     {
         $said = AutomatedMessageData::validateAndCreate($execution->action->input);
-        $message = $this->writer->write($execution->place->id, $execution->runId, $said->text);
+        $to = $said->to->getOrElse($execution->place->id);
+        $message = $this->writer->write($to, $execution->runId, $said->text);
 
         return OutcomeData::completed($message);
     }
@@ -80,11 +88,16 @@ final readonly class SendMessage implements ActsInPlace, LinksReceipts
             return None::create();
         }
 
-        $address = route('chats.show', [
-            'inbox' => $place->id,
-            'message' => $receipt->id,
-        ]);
+        $filters = MessageFilters::acrossInboxes()->only($receipt->id);
 
-        return new Some($address);
+        foreach ($this->inboxes->messageHeaders($filters) as $message) {
+            if ($this->policy->view($message->inboxId)) {
+                $address = route('chats.show', ['inbox' => $message->inboxId, 'message' => $receipt->id]);
+
+                return new Some($address);
+            }
+        }
+
+        return None::create();
     }
 }

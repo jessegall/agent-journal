@@ -12,6 +12,18 @@ use Carbon\CarbonImmutable;
  */
 final class AutomationRefused extends DomainRefusal
 {
+    /** One of the places cannot be used by the actor. */
+    public static function unavailableReach(): self
+    {
+        return new self('automation.unavailable_reach', __('automation.refused.unavailable_reach'), 'form');
+    }
+
+    /** The current definition cannot run without a human decision. */
+    public static function decisionRequired(): self
+    {
+        return new self('automation.decision_required', __('automation.refused.decision_required'), 'form');
+    }
+
     /** A tool call supplied fields that the journal sets itself. */
     public static function unexpectedToolFields(): self
     {

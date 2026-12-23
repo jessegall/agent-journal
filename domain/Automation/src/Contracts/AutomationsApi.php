@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Contracts;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\ResourceApi;
 use Domain\Automation;
 use Domain\Automation\AutomationFilters;
 use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Data\ReachReview;
 use Illuminate\Container\Attributes\Bind;
 
 /**
@@ -19,12 +21,12 @@ use Illuminate\Container\Attributes\Bind;
 interface AutomationsApi extends ResourceApi
 {
     /**
-     * The runs with the ids, by their id; one that is gone is left out.
+     * The runs whose home and reach the viewer may read, by their id.
      *
      * @param  list<string>  $runIds
      * @return array<string, AutomationRunContract>
      */
-    public function runsOfIds(array $runIds): array;
+    public function runsOfIds(Actor $viewer, array $runIds): array;
 
     /**
      * Every action an automation can do, by its key.
@@ -32,4 +34,12 @@ interface AutomationsApi extends ResourceApi
      * @return array<string, ActionDescriptionData>
      */
     public function actions(): array;
+
+    /**
+     * The decisions available for the blocked automations visible to the viewer, by automation id.
+     *
+     * @param  list<string>  $ids
+     * @return array<string, ReachReview>
+     */
+    public function reviewsFor(Actor $viewer, array $ids): array;
 }

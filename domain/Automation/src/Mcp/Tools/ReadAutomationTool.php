@@ -46,7 +46,18 @@ final class ReadAutomationTool extends JournalTool
             return Response::error($refusal->getMessage());
         }
 
-        $latest = $automation->runs()->latest('id')->option()->map(self::outcomeOf(?, $access));
+        if (! $access->mayReadReach($automation->reach())) {
+            return Response::json([
+                'id' => $automation->id,
+                'number' => $automation->number,
+                'version' => $automation->version,
+                'status' => $automation->status->value,
+            ]);
+        }
+
+        $latest = $automation->runs()->latest('id')->option()
+            ->filter($access->mayReadRun(...))
+            ->map(self::outcomeOf(?, $access));
         $upcoming = $automation->trigger->time()->map(NextTimesData::ofTrigger(...))
             ->map(static fn (NextTimesData $times): array => $times->times)
             ->getOrElse([]);

@@ -68,6 +68,8 @@ return [
     // ----------[ Automations ]----------
 
     'automations.action_gone' => 'Not available now',
+    'automations.approve' => 'Approve',
+    'automations.decline' => 'Decline',
     'automations.delete_question' => 'Delete :title? Its runs go too.',
     'automations.deleted' => 'Automation deleted',
     'automations.empty_notice.text' => 'Let the journal send a message or notify you, at a time or when someone says a word.',
@@ -102,6 +104,8 @@ return [
     'frontend.automations.make' => 'Make automation',
     'frontend.automations.when_this_is_said' => 'When this is said…',
     'frontend.automations.find_zone' => 'Find a time zone',
+    'frontend.automations.in' => 'In',
+    'frontend.automations.interval' => 'Every :hours h',
     'frontend.automations.name' => 'Name',
     'frontend.automations.name_placeholder' => 'Release watch',
     'frontend.automations.new' => 'New',
@@ -113,7 +117,9 @@ return [
     'frontend.automations.said_by' => 'Said by',
     'frontend.automations.save' => 'Save',
     'frontend.automations.text' => 'Message',
+    'frontend.automations.this_chat' => 'This chat',
     'frontend.automations.time' => 'Time',
+    'frontend.automations.to' => 'To',
     'frontend.automations.turn_on_again' => 'Choose a new time',
     'frontend.automations.when' => 'When',
     'frontend.automations.zone' => 'Time zone',

@@ -6,6 +6,7 @@ import GhostButton from "@components/button/GhostButton.vue";
 import PrimaryButton from "@components/button/PrimaryButton.vue";
 import Field from "@components/form/Field.vue";
 import FieldNote from "@components/form/FieldNote.vue";
+import Select from "@components/form/Select.vue";
 import StepButtons from "@components/layout/StepButtons.vue";
 import type { ChatAutomationData, ChatAutomationsData } from "@generated/types/chat";
 import LimitField from "@domain/automation/exports/LimitField.vue";
@@ -33,22 +34,32 @@ const emit = defineEmits<{
 }>();
 
 const VERSION = props.automation?.version;
+const SEND = "chat.send_message";
 
 // ----------[ State ]----------
 
 const form = useForm({
-    trigger: { ...triggerValues(props.automation?.trigger), ...props.draft?.trigger },
+    trigger: {
+        ...triggerValues(props.automation?.trigger),
+        source: props.automation?.source?.value ?? "",
+        ...props.draft?.trigger,
+    },
     repeat: props.automation?.trigger.repeat ?? props.draft?.repeat ?? ONCE,
     limit: props.automation?.limit ?? "none",
-    actionKey: props.automation?.actionKey ?? props.draft?.actionKey ?? props.automations.actions[0]?.value ?? "",
+    actionKey: props.automation?.actionKey || props.draft?.actionKey || props.automations.actions[0]?.value || "",
     text: props.automation?.text ?? props.draft?.text ?? "",
-    title: props.automation?.title ?? props.draft?.title ?? "",
+    to: props.automation?.destination?.value ?? "",
+    title: props.automation?.restricted ? "" : props.automation?.title ?? props.draft?.title ?? "",
 });
 
 // ----------[ Computed ]----------
 
 const errors = computed<Record<string, string | undefined>>(() => form.errors);
 const action = computed(() => props.automations.actions.find(({ value }) => value === form.actionKey));
+const destinations = computed(() => [
+    { value: "", label: translate("chat.frontend.automations.this_chat") },
+    ...props.automations.destinations,
+]);
 
 const isRepeatWhole = computed(
     () =>
@@ -81,7 +92,13 @@ function save(): void {
         place: props.automations.place,
         trigger: sentTrigger(values.trigger, values.repeat),
         limit: values.limit,
-        action: { key: values.actionKey, input: { text: values.text } },
+        action: {
+            key: values.actionKey,
+            input: {
+                text: values.text,
+                ...(values.actionKey === SEND && values.to ? { to: values.to } : {}),
+            },
+        },
         version: VERSION,
     })).post(props.automation?.updateHref ?? props.automations.createHref, {
         preserveScroll: true,
@@ -93,7 +110,12 @@ function save(): void {
 
 <template>
     <form class="flex flex-col gap-4 p-4" data-automation-form @submit.prevent="save">
-        <TriggerFields v-model="form.trigger" :speakers="automations.speakers" :errors="errors" />
+        <TriggerFields
+            v-model="form.trigger"
+            :speakers="automations.speakers"
+            :sources="automations.sources"
+            :errors="errors"
+        />
         <RepeatFields
             v-if="form.trigger.type === 'time'"
             v-model="form.repeat"
@@ -116,6 +138,22 @@ function save(): void {
                     {{ choice.label }}
                 </ChipButton>
             </div>
+        </Field>
+        <Field
+            v-if="form.actionKey === SEND"
+            v-slot="{ id, invalid }"
+            :label="translate('chat.frontend.automations.to')"
+            :error="errors['action.input.to'] ?? errors.to"
+        >
+            <Select
+                :id="id"
+                :model-value="form.to"
+                :options="destinations"
+                :placeholder="translate('chat.frontend.automations.this_chat')"
+                :invalid="invalid"
+                data-automation-to
+                @update:model-value="form.to = String($event ?? '')"
+            />
         </Field>
         <Field
             v-model="form.text"

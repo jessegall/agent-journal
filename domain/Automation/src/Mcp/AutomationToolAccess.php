@@ -10,12 +10,18 @@ use App\Engine\Records\RecordReference;
 use Domain\Automation\Contracts\Action;
 use Domain\Automation\Contracts\ActsInPlace;
 use Domain\Automation\Data\ActionDescriptionData;
+use Domain\Automation\Enums\ReachDecision;
 use Domain\Automation\Exceptions\AutomationRefused;
 use Domain\Automation\Models\Automation;
+use Domain\Automation\Models\AutomationRun;
+use Domain\Automation\Resources\AutomationResource;
+use Domain\Automation\Resources\AutomationRunResource;
 use Domain\Automation\Support\ActionRegistry;
 use Domain\Automation\Support\PlaceAccessRegistry;
+use Domain\Automation\Support\Reach;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Models\Inbox;
+use Illuminate\Support\Str;
 
 /** Limits automation tools to the verified home of the acting agent. */
 final readonly class AutomationToolAccess
@@ -58,10 +64,81 @@ final readonly class AutomationToolAccess
         return Automation::query()->in($home)->whereKey($automationId)->firstOrFail();
     }
 
-    /** Checks that an action stays within the verified home. */
-    public function assertActsInHome(string $key): void
+    /**
+     * Keeps the verified home and interprets an additional inbox as part of the definition.
+     *
+     * @param  array<string, mixed>  $arguments
+     * @return array<string, mixed>
+     */
+    public function definitionInHome(array $arguments): array
     {
-        if (! $this->actions->actionOf($key) instanceof ActsInPlace) {
+        $home = $this->home();
+        $given = $arguments['place'] ?? $home->toText();
+        $arguments['place'] = $home->toText();
+
+        if ($given === '' || $given === $home->toText() || $given === $home->id) {
+            return $arguments;
+        }
+
+        $other = Str::isUlid($given)
+            ? RecordReference::to(Inbox::class, $given)
+            : RecordReference::findInText($given)->getOrThrow(AutomationRefused::outsideHome());
+
+        if (! $other->isOf(Inbox::class)) {
+            throw AutomationRefused::outsideHome();
+        }
+
+        if (($arguments['trigger']['type'] ?? '') === 'said') {
+            $arguments['trigger']['source'] ??= $other->id;
+        } else {
+            $arguments['action']['input']['to'] ??= $other->id;
+        }
+
+        return $arguments;
+    }
+
+    /** Whether the tool actor may read the other places in this definition. */
+    public function mayReadReach(Reach $reach): bool
+    {
+        return $reach->isReadableBy($this->current->actor(), $this->places);
+    }
+
+    /** Whether the tool actor may read the recorded places of a run. */
+    public function mayReadRun(AutomationRun $run): bool
+    {
+        return $run->reachIsReadableBy($this->current->actor(), $this->places);
+    }
+
+    /** Omits details of places the agent cannot read. */
+    public function safeResult(mixed $result): mixed
+    {
+        if ($result instanceof AutomationResource) {
+            $home = RecordReference::fromText($result->place);
+            $reach = Reach::of($result->trigger, $result->action, $home);
+
+            if (! $this->mayReadReach($reach)) {
+                return ['id' => $result->id, 'version' => $result->version, 'status' => $result->status->value];
+            }
+        }
+
+        if ($result instanceof AutomationRunResource) {
+            $readable = AutomationRun::findById($result->id)->filter($this->mayReadRun(...));
+
+            if ($readable->isEmpty()) {
+                return ['id' => $result->id, 'status' => $result->status->value];
+            }
+        }
+
+        return $result;
+    }
+
+    /** Refuses agent control of work outside the chat without a decision on its reach. */
+    public function assertMayStart(Automation $automation): void
+    {
+        $automation->assertDecisionAllowsWork();
+
+        if ($automation->decision === ReachDecision::None
+            && ($automation->reach()->leavesHome() || ! $this->actsInHome($automation->action->key))) {
             throw AutomationRefused::outsideHome();
         }
     }
