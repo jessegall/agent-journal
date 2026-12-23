@@ -158,7 +158,7 @@ export type ArithmeticCommandToken = {
 readonly sourceSpan: undefined,
 };
 export type AttributeMatch = 'exact' | 'implementing';
-export type Authorize = 'view' | 'create' | 'update' | 'delete';
+export type Authorize = 'view' | 'create' | 'update' | 'delete' | 'use';
 export type BackupCodeChallengePage = {
 codeLabel: string,
 switchLabel: string,

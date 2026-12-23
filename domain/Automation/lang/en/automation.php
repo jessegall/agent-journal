@@ -43,6 +43,22 @@ return [
     'frontend.repeat.type.weekdays' => 'Weekdays',
     'frontend.repeat.until' => 'Ends after',
     'frontend.repeat.until_hint' => 'Leave empty to go on.',
+    'frontend.check.label' => 'Check fails',
+    'frontend.check.command' => 'Command',
+    'frontend.check.every' => 'Every',
+    'frontend.check.project' => 'Project',
+    'frontend.check.minutes' => 'Minutes',
+    'frontend.check.hours' => 'Hours',
+    'frontend.check.hand' => 'Only by hand',
+    'frontend.check.run' => 'Run check',
+    'frontend.check.output' => 'Output',
+    'frontend.check.running' => 'Running',
+    'frontend.check.passing' => 'Passed',
+    'frontend.check.failing' => 'Failed',
+    'frontend.check.could_not_run' => 'Could not run',
+    'frontend.check.waiting' => 'Waiting for machine',
+    'frontend.check.name' => 'Name (optional)',
+    'frontend.check.interval' => 'Every :minutes min',
 
     // ----------[ Mcp ]----------
 
@@ -173,7 +189,7 @@ return [
 
     'time_trigger.list_label.iso_format' => 'll · LT',
 
-    // ----------[ Checks ]----------
+    // ----------[ Check ]----------
 
     'check.label' => 'Check fails',
     'check.default_title' => 'When :command fails',
@@ -193,20 +209,4 @@ return [
     'check.refused.run_check' => 'Run the check to trigger this automation.',
     'check.mcp.title' => 'Automation name. Omit only for a check named after its command.',
     'check.mcp.target' => 'Project reference, such as project:01J…',
-    'frontend.check.label' => 'Check fails',
-    'frontend.check.command' => 'Command',
-    'frontend.check.every' => 'Every',
-    'frontend.check.project' => 'Project',
-    'frontend.check.minutes' => 'Minutes',
-    'frontend.check.hours' => 'Hours',
-    'frontend.check.hand' => 'Only by hand',
-    'frontend.check.run' => 'Run check',
-    'frontend.check.output' => 'Output',
-    'frontend.check.running' => 'Running',
-    'frontend.check.passing' => 'Passed',
-    'frontend.check.failing' => 'Failed',
-    'frontend.check.could_not_run' => 'Could not run',
-    'frontend.check.waiting' => 'Waiting for machine',
-    'frontend.check.name' => 'Name (optional)',
-    'frontend.check.interval' => 'Every :minutes min',
 ];

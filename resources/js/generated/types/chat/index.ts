@@ -1436,6 +1436,7 @@ readonly message: string,
 readonly model?: string,
 readonly effort?: string,
 readonly project?: string,
+readonly profile?: string,
 };
 export type SubagentActivityData = {
 readonly key: string,

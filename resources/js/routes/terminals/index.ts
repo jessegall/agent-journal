@@ -166,6 +166,37 @@ subagents.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
 /**
+* @see \Domain\Terminals\Http\Controllers\TakeSubagentLoginController::__invoke
+* @route '/terminal/sessions/login'
+*/
+export const login = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: login.url(options),
+    method: 'post',
+})
+
+login.definition = {
+    methods: ["post"],
+    url: '/terminal/sessions/login',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Terminals\Http\Controllers\TakeSubagentLoginController::__invoke
+* @route '/terminal/sessions/login'
+*/
+login.url = (options?: RouteQueryOptions) => {
+    return login.definition.url + queryParams(options)
+}
+
+/**
+* @see \Domain\Terminals\Http\Controllers\TakeSubagentLoginController::__invoke
+* @route '/terminal/sessions/login'
+*/
+login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: login.url(options),
+    method: 'post',
+})
+
+/**
 * @see \Domain\Terminals\Http\Controllers\SignTerminalChatController::__invoke
 * @route '/terminal/sessions/sign'
 */
@@ -235,6 +266,7 @@ const terminals = {
     wake: Object.assign(wake, wake),
     processes: Object.assign(processes, processes),
     subagents: Object.assign(subagents, subagents),
+    login: Object.assign(login, login),
     sign: Object.assign(sign, sign),
     end: Object.assign(end, end),
 }
