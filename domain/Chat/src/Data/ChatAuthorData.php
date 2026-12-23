@@ -52,9 +52,9 @@ final class ChatAuthorData extends JournalData
     }
 
     /**
-     * Who is gone since, such as a deleted agent, by the name it had.
+     * Whoever is no user or agent any more, such as a deleted agent, by the name it had.
      */
-    public static function ofFormerActor(string $name): self
+    public static function ofName(string $name): self
     {
         return new self($name, self::initialsOf($name), None::create(), false);
     }

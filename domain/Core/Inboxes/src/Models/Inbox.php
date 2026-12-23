@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Models;
 
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\JournalActor;
+use App\Engine\Actors\JournalActorType;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\Contracts\ApiRecordProvider;
@@ -211,9 +211,7 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
      */
     public function addMember(Actor $actor, InboxAccess $access = InboxAccess::Full): void
     {
-        if (JournalActor::hasId($actor->actorId())) {
-            throw InboxRefused::journalIsNoMember();
-        }
+        self::assertNotJournal($actor);
 
         $this->assertNotMember($actor);
         $this->createMember($actor, $access);
@@ -583,6 +581,16 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
     {
         if ($this->hasMember($actor)) {
             throw InboxRefused::alreadyMember($this->id, $actor->actorId());
+        }
+    }
+
+    /**
+     * Fails for the journal itself, which writes in any inbox and is a member of none.
+     */
+    private static function assertNotJournal(Actor $actor): void
+    {
+        if (new JournalActorType()->includes($actor)) {
+            throw InboxRefused::journalIsNoMember();
         }
     }
 

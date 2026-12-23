@@ -232,9 +232,7 @@ final readonly class ChatEntryReader
         $authors = [];
 
         foreach ($this->names->namesOf($actorIds) as $actorId => $name) {
-            $authors[$actorId] = JournalActor::hasId($actorId)
-                ? ChatAuthorData::journal()
-                : ChatAuthorData::ofFormerActor($name);
+            $authors[$actorId] = self::authorByName($actorId, $name);
         }
 
         foreach (User::query()->findMany($actorIds) as $user) {
@@ -246,5 +244,17 @@ final readonly class ChatEntryReader
         }
 
         return $authors;
+    }
+
+    /**
+     * The author an actor shows as by its name alone: the journal as itself, anyone else by the name it had.
+     */
+    private static function authorByName(string $actorId, string $name): ChatAuthorData
+    {
+        if (JournalActor::hasId($actorId)) {
+            return ChatAuthorData::journal();
+        }
+
+        return ChatAuthorData::ofName($name);
     }
 }

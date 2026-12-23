@@ -240,9 +240,9 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->current()->actingAsJournal(function () use ($chatId, $question): void {
             $message = $this->writeMessages($chatId, 1);
             $source = RecordReference::to(Message::class, $message->id)->toText();
-            $maker = RecordReference::to(Question::class, $question->id)->toText();
+            $subject = RecordReference::to(Question::class, $question->id)->toText();
 
-            $this->dispatch(new CreateLinkCommand($source, $maker));
+            $this->dispatch(new CreateLinkCommand($source, $subject));
         });
 
         $entry = $this->entriesOf($chatId)['items'][0];
