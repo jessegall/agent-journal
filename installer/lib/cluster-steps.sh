@@ -48,13 +48,14 @@ await_certificate() {
 
 # One stage of the chart, waited for; a part of it that keeps stopping ends the wait, as it never gets ready.
 start_cluster_stage() {
-    local stage seconds=0 stopping
+    local stage looks=0 stopping
     install_chart_stage "$release/installer/helm/journal" "$namespace" "$values" "$1" &
     stage=$!
     while kill -0 "$stage" 2> /dev/null; do
-        sleep 1
-        seconds=$((seconds + 1))
-        [ "$((seconds % 5))" -eq 0 ] || continue
+        sleep 0.2
+        looks=$((looks + 1))
+        # The parts are looked at after a second, and every five seconds from then on.
+        [ "$((looks % 25))" -eq 5 ] || continue
         stopping=$(find_stopping_part "$namespace")
         [ -z "$stopping" ] || end_stopping_stage "$stage" "$stopping"
     done
