@@ -31,6 +31,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         protected StackWalk $walk,
         protected KnownFrameReader $knownFrames,
         private StackLock $lock,
+        private PreparedStates $prepared,
     ) {}
 
     /**
@@ -136,7 +137,7 @@ abstract readonly class StateStackHandler extends CommandHandler
         $held = array_map(static fn (ActorFrame $frame): string => $frame->type, $stack->frames);
         $pushedAny = false;
 
-        foreach (array_reverse($this->types->rootsOf($actor)) as $class) {
+        foreach (array_reverse($this->prepared->rootsOf($actor)) as $class) {
             if (in_array(StateTypeRegistry::nameOfClass($class), $held, true)) {
                 continue;
             }

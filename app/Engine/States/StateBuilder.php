@@ -31,7 +31,11 @@ final class StateBuilder implements Contracts\StateBuilder
      */
     private const string ACTOR_ID = 'actorId';
 
-    public function __construct(private readonly Container $container, private readonly ReflectorFactory $reflectors) {}
+    public function __construct(
+        private readonly Container $container,
+        private readonly ReflectorFactory $reflectors,
+        private readonly PreparedStates $prepared,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -52,13 +56,30 @@ final class StateBuilder implements Contracts\StateBuilder
     #[Override]
     public function buildWithoutActor(string $class, array $values = []): ActorState
     {
-        $state = $this->container->make($class);
+        $state = $this->withoutValues($class);
 
         foreach ($this->valuePropertiesOf($state) as $property) {
             self::fill($state, $property, $values);
         }
 
         return $state;
+    }
+
+    /**
+     * A state of the class that holds no values yet: one prepared before the lock, or a new one.
+     *
+     * @template TState of ActorState
+     *
+     * @param  class-string<TState>  $class
+     * @return TState
+     */
+    private function withoutValues(string $class): ActorState
+    {
+        foreach ($this->prepared->take($class) as $prepared) {
+            return $prepared;
+        }
+
+        return $this->container->make($class);
     }
 
     /**

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorDriverReader;
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -37,6 +36,7 @@ use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Support\FolderReach;
 use Domain\Core\Agents\Support\ShellLineRefusal;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Generator;
 
 /**
@@ -63,7 +63,7 @@ final class ShellLineState extends ActorState
         private readonly SegmentShape $shapes,
         private readonly StateBuilder $states,
         private readonly ActorDriverReader $drivers,
-        private readonly ActorResolver $actors,
+        private readonly WalkedAgentReader $agents,
         private readonly DriverRunStore $runs,
         private readonly AccountProviderRegistry $providers,
     ) {}
@@ -171,7 +171,7 @@ final class ShellLineState extends ActorState
             ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
             ->getOrElse($this->actorId);
 
-        return Agent::query()->forActorId($machineActorId)->option()
+        return $this->agents->agentOf($machineActorId)
             ->filter(static fn (Agent $agent): bool => $agent->parent_id->isDefined() && $agent->isLocal())
             ->flatMap(static fn (): Option => $call->workingFolder())
             ->map($this->folderReach(...));
@@ -204,7 +204,7 @@ final class ShellLineState extends ActorState
      */
     private function runsRewrittenShellLines(): bool
     {
-        $provider = $this->drivers->providerOf($this->actors->actorOf($this->actorId));
+        $provider = $this->agents->agentOf($this->actorId)->flatMap($this->drivers->providerOf(...));
 
         return $provider->filter(self::runsRewrittenShellLinesOn(...))->isDefined();
     }

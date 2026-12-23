@@ -17,6 +17,7 @@ use App\Engine\States\Enums\HookType;
 use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 
 /**
  * Gives an agent that runs in a place of its own the journal's text at the start of each turn, and a newer pinned text
@@ -35,6 +36,7 @@ final class PublishedTextState extends ActorState
     public function __construct(
         private readonly PublishedTextReader $publishedText,
         private readonly StateBuilder $states,
+        private readonly WalkedAgentReader $agents,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -88,7 +90,7 @@ final class PublishedTextState extends ActorState
      */
     private function runsOutsideContainer(): bool
     {
-        $agent = Agent::query()->forActorIds([$this->actorId])->option();
+        $agent = $this->agents->agentOf($this->actorId);
 
         return $agent->filter(self::worksOutsideAgentContainer(...))->isDefined();
     }

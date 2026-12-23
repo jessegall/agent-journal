@@ -20,11 +20,14 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Shell\Models\Process;
 use App\Engine\States\Enums\HookType;
+use Closure;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Database\Events\TransactionCommitted;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
+use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -155,6 +158,26 @@ final class ReceiveHookCallTest extends EngineTestCase
         $this->assertDatabaseCount('bus_outbox', 0);
     }
 
+    /**
+     * Eight calls side by side each wait for this work of the seven before them.
+     */
+    #[TestWith([HookType::ToolRequested, 13])]
+    #[TestWith([HookType::ToolFinished, 9])]
+    public function test_the_other_calls_of_the_agent_wait_for_few_queries_and_one_read_of_it(
+        HookType $type,
+        int $most,
+    ): void {
+        $runId = $this->startRun();
+
+        $this->receiveShell($runId, 'first', $type);
+
+        $queries = $this->queriesUnderLock(fn (): HookResponse => $this->receiveShell($runId, 'second', $type));
+        $agentReads = array_filter($queries, static fn (string $sql): bool => str_contains($sql, 'from "agents"'));
+
+        $this->assertLessThanOrEqual($most, count($queries), implode("\n", $queries));
+        $this->assertCount(1, $agentReads);
+    }
+
     public function test_an_answer_no_hook_asks_for_any_more_is_let_go_after_a_day(): void
     {
         $this->actor();
@@ -244,5 +267,33 @@ final class ReceiveHookCallTest extends EngineTestCase
             ->map(static fn (DriverRunHookCall $call): string => "{$call->event} {$call->detail->getOrElse('')}")
             ->values()
             ->all();
+    }
+
+    /**
+     * The queries a call makes from the lock of its agent to the commit that frees it.
+     *
+     * @param  Closure(): HookResponse  $receive
+     * @return list<string>
+     */
+    private function queriesUnderLock(Closure $receive): array
+    {
+        $queries = [];
+        $isLocked = false;
+        $isCommitted = false;
+
+        Event::listen(QueryExecuted::class, static function (QueryExecuted $query) use (&$queries, &$isLocked, &$isCommitted): void {
+            if ($isLocked && ! $isCommitted) {
+                $queries[] = $query->sql;
+            }
+
+            $isLocked = $isLocked || str_contains($query->sql, 'pg_advisory_xact_lock');
+        });
+        Event::listen(TransactionCommitted::class, static function () use (&$isCommitted, &$isLocked): void {
+            $isCommitted = $isCommitted || $isLocked;
+        });
+
+        $receive();
+
+        return $queries;
     }
 }

@@ -55,6 +55,7 @@ use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
 use Domain\Core\Agents\Support\SubagentStandingReader;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Collection;
 use Override;
@@ -85,6 +86,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private Dispatcher $jobs,
         private AgentStartsReader $starts,
         private SubagentMessageReader $subagentMessages,
+        private WalkedAgentReader $walkedAgents,
     ) {}
 
     // ----------[ Agents ]----------
@@ -387,7 +389,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     public function nativeGiversOf(string $actorId): array
     {
         $giverIds = [];
-        $agent = Agent::query()->forActorId($actorId)->option();
+        $agent = $this->walkedAgents->agentOf($actorId);
 
         while ($agent->filter(static fn (Agent $child): bool => $child->isNative())->isDefined()) {
             $agent = $agent->flatMap(static fn (Agent $child): Option => Option::fromValue($child->parent));

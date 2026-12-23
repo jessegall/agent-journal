@@ -297,10 +297,10 @@ final class StateTypeRegistry
     }
 
     /**
-     * The names of the states that handle the event, worked out anew.
+     * The properties of the event that name the actors each state acts for, by the name of the state, worked out anew.
      *
      * @param  class-string  $event
-     * @return list<string>
+     * @return array<string, list<string>>
      */
     private function boundListenersFor(string $event): array
     {

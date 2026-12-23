@@ -201,6 +201,7 @@ final class EngineServiceProvider extends ServiceProvider
         Shell\Contracts\KnownCommandReader::class => Shell\Classifying\KnownCommandReader::class,
         Shell\Contracts\SegmentShape::class => Shell\Classifying\Embedding\SegmentShape::class,
         Shell\Contracts\ShellLineReader::class => Shell\Parsing\ShellLineReader::class,
+        States\Contracts\CurrentWalk::class => States\CurrentWalk::class,
         States\Contracts\KnownFrameReader::class => States\KnownFrameReader::class,
         States\Contracts\StateBuilder::class => States\StateBuilder::class,
         SystemBridge\Contracts\SystemBridge::class => SystemBridge\SystemBridge::class,
@@ -482,7 +483,9 @@ final class EngineServiceProvider extends ServiceProvider
 
         $this->app->bind(Contracts\ActorNameReader::class, ActorNameReader::class);
         $this->app->bind(Contracts\UserReader::class, UserReader::class);
-        $this->app->bind(Contracts\ActorResolver::class, ActorResolver::class);
+        $this->app->scoped(ActorResolver::class);
+
+        $this->app->alias(ActorResolver::class, Contracts\ActorResolver::class);
 
         $this->app->scoped(RefusableCommandRegistry::class);
         $this->app->scoped(CommandBus::class);

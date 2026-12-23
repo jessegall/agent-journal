@@ -42,6 +42,7 @@ use Domain\Core\Agents\Overview\AgentOverview;
 use Domain\Core\Agents\Support\ManifestCommandReader;
 use Domain\Core\Agents\Support\ProcessReviewPrompt;
 use Domain\Core\Agents\Support\ShownTextWriter;
+use Domain\Core\Agents\Support\WalkedAgentReader;
 use Domain\Core\Inboxes\Events\TaggedReplyDropped;
 use Generator;
 use Override;
@@ -61,6 +62,7 @@ final class AgentsRootState extends ActorState
         private readonly ShownTextWriter $shownTexts,
         private readonly KnownFrameReader $frames,
         private readonly ManifestCommandReader $manifestCommands,
+        private readonly WalkedAgentReader $agents,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -382,7 +384,7 @@ final class AgentsRootState extends ActorState
      */
     private function modelChangeOf(HookCall $call): array
     {
-        $agent = Agent::query()->forActorIds([$this->actorId])->option()
+        $agent = $this->agents->agentOf($this->actorId)
             ->filterNot(static fn (Agent $agent): bool => $agent->worksInAgentContainer());
 
         return [...$agent->flatMap(self::modelChangeFor(?, $call))];
@@ -430,7 +432,7 @@ final class AgentsRootState extends ActorState
      */
     private function branchChangeTo(string $branch): Option
     {
-        return Agent::query()->forActorIds([$this->actorId])->option()
+        return $this->agents->agentOf($this->actorId)
             ->filterNot(static fn (Agent $agent): bool => $agent->isOnBranch($branch))
             ->map(
                 static fn (Agent $agent): RecordAgentBranchCommand => new RecordAgentBranchCommand($agent->id, $branch),

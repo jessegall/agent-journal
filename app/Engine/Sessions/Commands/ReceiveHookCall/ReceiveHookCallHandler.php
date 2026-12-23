@@ -18,6 +18,7 @@ use App\Engine\Sessions\Dto\HookRequest;
 use App\Engine\Sessions\HookReceiptLog;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
+use App\Engine\States\PreparedStates;
 use App\Engine\States\StackLock;
 use Generator;
 use Illuminate\Support\Str;
@@ -30,6 +31,7 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         private HookReceiptLog $receipts,
         private ActorResolver $actors,
         private StackLock $lock,
+        private PreparedStates $prepared,
     ) {}
 
     /**
@@ -44,11 +46,18 @@ final readonly class ReceiveHookCallHandler extends CommandHandler
         // The row of the run stays free: its lock would make the actor's calls wait for each other's recording.
         $run = DriverRun::query()->findOrFail($command->runId);
 
-        $this->lock->acquire($this->actors->actorOf($run->actor_id));
+        $actor = $this->actors->actorOf($run->actor_id);
+
+        // The states are built before the lock, so the actor's other calls do not wait for that. What they decide on is
+        // read under it.
+        $this->prepared->prepareFor($actor);
+        $this->lock->acquire($actor);
 
         $call = $command->call->fromRun($run->id, $run->isObserved());
         $kept = $command->request->flatMap($this->receipts->receiptOf($run->id, ?));
         $receipt = $kept->getOrCall(fn (): HookReceipt => $this->decide($run, $call, $command->request));
+
+        $this->prepared->clear();
 
         yield new RecordHookCallCommand($run->id, $call->withHookId($receipt->hookId), $receipt->response);
 

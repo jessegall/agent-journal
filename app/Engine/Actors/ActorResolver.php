@@ -9,17 +9,33 @@ use App\Engine\Options\Option;
 use Override;
 
 /**
- * Reads an actor by its id: the actor of a user or of an agent.
+ * Reads an actor by its id: the actor of a user or of an agent. One request or job reads each actor once, as many parts
+ * of it ask for the same one.
  */
-final readonly class ActorResolver implements Contracts\ActorResolver
+final class ActorResolver implements Contracts\ActorResolver
 {
+    /**
+     * The actors read so far, by their id.
+     *
+     * @var array<string, Models\Actor>
+     */
+    private array $actors = [];
+
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function actorOf(string $id): Actor
     {
-        return Models\Actor::query()->findOrFail($id);
+        return $this->actors[$id] ??= Models\Actor::query()->findOrFail($id);
+    }
+
+    /**
+     * Has the actor read again, as it changed.
+     */
+    public function forget(string $id): void
+    {
+        unset($this->actors[$id]);
     }
 
     /**

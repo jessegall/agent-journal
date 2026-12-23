@@ -15,10 +15,12 @@ use Override;
  */
 final readonly class AgentDriverSource implements ActorDriverSource
 {
+    public function __construct(private WalkedAgentReader $agents) {}
+
     #[Override]
     public function driverOf(Actor $actor): Option
     {
-        $agent = Agent::query()->forActorIds([$actor->actorId()])->option();
+        $agent = $this->agents->agentOf($actor->actorId());
 
         return $agent->map(static fn (Agent $found): string => $found->driver);
     }
@@ -26,7 +28,7 @@ final readonly class AgentDriverSource implements ActorDriverSource
     #[Override]
     public function worksInAgentContainer(Actor $actor): bool
     {
-        $agent = Agent::query()->forActorIds([$actor->actorId()])->option();
+        $agent = $this->agents->agentOf($actor->actorId());
 
         return $agent->filter(static fn (Agent $found): bool => $found->worksInAgentContainer())->isDefined();
     }

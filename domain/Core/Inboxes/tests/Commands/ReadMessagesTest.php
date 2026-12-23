@@ -98,7 +98,7 @@ final class ReadMessagesTest extends EngineTestCase
         $this->assertDatabaseCount('message_readers', 1);
     }
 
-    public function test_many_messages_are_recorded_with_as_many_writes_as_one_and_each_is_announced(): void
+    public function test_many_messages_are_recorded_with_no_more_queries_than_one_and_each_is_announced(): void
     {
         $writer = $this->newActor();
         $reader = $this->actor();
@@ -112,7 +112,7 @@ final class ReadMessagesTest extends EngineTestCase
         $queriesForOne = $this->queriesOfReading($inbox->id, [$messageIds[0]]);
         $queriesForRest = $this->queriesOfReading($inbox->id, $messageIds);
 
-        $this->assertSame($queriesForOne, $queriesForRest);
+        $this->assertLessThanOrEqual($queriesForOne, $queriesForRest);
         $this->assertDatabaseCount('message_readers', 12);
         $this->assertDatabaseCount('message_receipts', 12);
 

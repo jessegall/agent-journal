@@ -27,6 +27,8 @@ final class StackWalk
      */
     private static array $hookMethods = [];
 
+    public function __construct(private readonly CurrentWalk $walk) {}
+
     /**
      * Passes the input to the states from the top down until one answers.
      *
@@ -39,15 +41,7 @@ final class StackWalk
     {
         $result = new WalkResult();
 
-        foreach ($states as $state) {
-            if (! $state->isFinished()) {
-                $this->callFrame($result, $state, $handler, $input);
-            }
-
-            if ($result->finishFrame()) {
-                break;
-            }
-        }
+        $this->walk->during(fn () => $this->callFrames($result, $states, $handler, $input));
 
         $result->settle();
 
@@ -76,6 +70,27 @@ final class StackWalk
         $this->addYields($result, $state, $state->onExit());
 
         return $result;
+    }
+
+    /**
+     * Gives the input to each frame from the top down, until one allowed or refused.
+     *
+     * @param  WalkResult  $result
+     * @param  list<ActorState>  $states
+     * @param  string|HookType  $handler
+     * @param  object  $input
+     */
+    private function callFrames(WalkResult $result, array $states, string|HookType $handler, object $input): void
+    {
+        foreach ($states as $state) {
+            if (! $state->isFinished()) {
+                $this->callFrame($result, $state, $handler, $input);
+            }
+
+            if ($result->finishFrame()) {
+                return;
+            }
+        }
     }
 
     /**

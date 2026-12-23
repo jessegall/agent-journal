@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Actors\Concerns;
 
+use App\Engine\Actors\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -87,6 +88,8 @@ trait ActsAsActor
             $record->actor->name = $record->name;
 
             $record->actor->save();
+
+            app(ActorResolver::class)->forget($record->actor->id);
         }
     }
 }

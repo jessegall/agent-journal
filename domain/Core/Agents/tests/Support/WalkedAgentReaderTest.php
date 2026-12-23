@@ -1,0 +1,86 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\Tests\Support;
+
+use App\Engine\States\CurrentWalk;
+use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\Support\WalkedAgentReader;
+use Tests\Support\Attributes\EngineTest;
+use Tests\Support\CountsDatabaseQueries;
+use Tests\Support\EngineTestCase;
+
+#[EngineTest(WalkedAgentReader::class)]
+final class WalkedAgentReaderTest extends EngineTestCase
+{
+    use CountsDatabaseQueries;
+    use SeedsAccounts;
+
+    public function test_the_states_of_one_walk_read_the_agent_once(): void
+    {
+        $this->actor();
+
+        $actorId = $this->agentActor()->actorId();
+        $reader = $this->app->make(WalkedAgentReader::class);
+
+        $queries = $this->queriesOn('agents', function () use ($reader, $actorId): void {
+            $this->app->make(CurrentWalk::class)->during(static function () use ($reader, $actorId): void {
+                $reader->agentOf($actorId);
+                $reader->agentOf($actorId);
+            });
+        });
+
+        $this->assertCount(1, $queries);
+    }
+
+    public function test_the_next_walk_and_a_read_between_walks_see_what_changed(): void
+    {
+        $this->actor();
+
+        $actorId = $this->agentActor()->actorId();
+        $reader = $this->app->make(WalkedAgentReader::class);
+        $walk = $this->app->make(CurrentWalk::class);
+        $names = [];
+
+        $read = static function () use ($reader, $actorId, &$names): void {
+            $names[] = $reader->agentOf($actorId)->get()->name;
+        };
+
+        $walk->during($read);
+
+        Agent::query()->forActorId($actorId)->update(['name' => 'Ada']);
+
+        $read();
+
+        Agent::query()->forActorId($actorId)->update(['name' => 'Grace']);
+
+        $walk->during($read);
+
+        $this->assertSame(['Ada', 'Grace'], array_slice($names, 1));
+    }
+
+    public function test_a_walk_inside_another_reads_for_itself(): void
+    {
+        $this->actor();
+
+        $actorId = $this->agentActor()->actorId();
+        $reader = $this->app->make(WalkedAgentReader::class);
+        $walk = $this->app->make(CurrentWalk::class);
+        $names = [];
+
+        $walk->during(static function () use ($reader, $walk, $actorId, &$names): void {
+            $reader->agentOf($actorId);
+
+            Agent::query()->forActorId($actorId)->update(['name' => 'Ada']);
+
+            $walk->during(static function () use ($reader, $actorId, &$names): void {
+                $names[] = $reader->agentOf($actorId)->get()->name;
+            });
+
+            $names[] = $reader->agentOf($actorId)->get()->name;
+        });
+
+        $this->assertSame(['Ada', 'Ada'], $names);
+    }
+}

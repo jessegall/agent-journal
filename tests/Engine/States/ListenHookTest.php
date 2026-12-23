@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
+use App\Engine\States\PreparedStates;
 use Tests\Engine\Fixtures\BoxValidationState;
 use Tests\Engine\Fixtures\StockBoxCommand;
 use Tests\Engine\TestDomainTestCase;
@@ -46,6 +47,22 @@ final class ListenHookTest extends TestDomainTestCase
 
         $this->assertSame(HookDecision::Deny, $response->decision);
         $this->assertSame(BoxValidationState::refusalOf('Rm'), $response->reason->get());
+    }
+
+    public function test_a_state_put_on_the_stack_after_the_others_were_prepared_still_decides(): void
+    {
+        $actor = $this->actor();
+
+        $this->listen($actor->actorId(), 'SessionStart');
+
+        $this->app->make(PreparedStates::class)->prepareFor($actor);
+
+        $this->dispatch(new StockBoxCommand('First'));
+        $this->dispatch(new StockBoxCommand('Second'));
+
+        $response = $this->listen($actor->actorId(), 'PreToolUse', 'Rm');
+
+        $this->assertSame(HookDecision::Deny, $response->decision);
     }
 
     public function test_a_hook_no_state_yields_anything_for_reads_the_stack_once(): void
