@@ -162,6 +162,14 @@ Create a class with `#[Name('<subject>_<verb>')]` in the domain’s `Mcp/Tools`.
 4. Prove both a fresh install and an upgrade with existing rows. Check the saved choices afterwards.
 5. Before committing, preview `php tools/refactor list-migrations`. Read the diff and run it with `--apply`. `ShippedMigrationValidator` checks names and contents.
 
+### A table that grows by itself keeps only its newest rows
+
+Steps, commands and log lines come in all day, without a user who asks for each. Never keep them by age: keep a number of them, as a setting, for the whole journal together.
+
+1. Let the model implement `Prunable`, like `Process`. `prunable()` gives the rows that may go, the newest first. Leave out each row something still needs, such as a command that runs. `#[KeepsNewest]` names the setting that holds the number.
+2. Name the model among the `extensions` of its domain, and declare the setting there. `RecordPruner` deletes the rest every five minutes.
+3. A model that keeps every row, such as what a user wrote, goes in `GrowingTableValidator::KEPT` under its reason.
+
 ## 9. Change how an agent works
 
 The agent keeps its identity and work when it changes drivers. Only name a driver where a user chooses one or signs in. Ask the driver for capabilities. Never branch on its name.
@@ -286,7 +294,7 @@ The browser may keep a shared `LiveProp`, `ScrollProp` or `OnceProp` only while 
 
 **Choice of setting owner.** Trace the code that reads the value. After choosing, read through `Settings` and show the control in place. See `SettingsPageLayout`.
 
-1. **Does the engine read it?** Add a `SettingDeclaration` to `SettingDeclarationRegistry::engineSettings()`. For “Steps kept”, `OldActivityCleaner` reads `KEPT_HOOK_CALLS` through `Settings::numberOf`. Check `OldActivityCleanerTest`.
+1. **Does the engine read it?** Add a `SettingDeclaration` to `SettingDeclarationRegistry::engineSettings()`. For “Processes at once”, `ProcessQueue` reads `LIMIT` through `Settings::numberOf`.
 2. **Does a domain read it?** Declare it in that domain’s `settings()`, as `ProjectsDomain` does for volume cleanup.
 
 **Choice of menu**
