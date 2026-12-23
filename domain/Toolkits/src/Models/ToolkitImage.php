@@ -78,7 +78,7 @@ final class ToolkitImage extends RootModel implements ActionableRecord, ApiRecor
     use ToolkitImageRelationApi;
 
     /**
-     * @var array<string, int|string>
+     * @var array<string, ImageStatus|int|string>
      */
     protected $attributes = [
         'toolkits' => '[]',
