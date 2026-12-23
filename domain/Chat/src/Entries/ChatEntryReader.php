@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Domain\Chat\Entries;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -59,6 +61,7 @@ final readonly class ChatEntryReader
         private LinkReader $links,
         private SubagentTalkReader $talks,
         private RecordMomentRegistry $moments,
+        private ActorNameReader $names,
     ) {}
 
     /**
@@ -218,7 +221,8 @@ final readonly class ChatEntryReader
     }
 
     /**
-     * The author each actor shows as: an agent by its name and driver's mark, a user by their name.
+     * The author each actor shows as: an agent by its name and driver's mark, a user by their name, the journal as
+     * itself, and who is gone since by the name it had.
      *
      * @param  list<string>  $actorIds
      * @return array<string, ChatAuthorData>
@@ -226,6 +230,10 @@ final readonly class ChatEntryReader
     private function authorsOf(array $actorIds): array
     {
         $authors = [];
+
+        foreach ($this->names->namesOf($actorIds) as $actorId => $name) {
+            $authors[$actorId] = self::authorByName($actorId, $name);
+        }
 
         foreach (User::query()->findMany($actorIds) as $user) {
             $authors[$user->actorId()] = ChatAuthorData::ofUser($user->name);
@@ -236,5 +244,17 @@ final readonly class ChatEntryReader
         }
 
         return $authors;
+    }
+
+    /**
+     * The author an actor shows as by its name alone: the journal as itself, anyone else by the name it had.
+     */
+    private static function authorByName(string $actorId, string $name): ChatAuthorData
+    {
+        if (JournalActor::hasId($actorId)) {
+            return ChatAuthorData::journal();
+        }
+
+        return ChatAuthorData::ofName($name);
     }
 }

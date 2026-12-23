@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Engine;
 
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\CurrentActor;
+use App\Engine\Actors\Exceptions\ActorRefused;
+use App\Engine\Actors\JournalActor;
 use Illuminate\Log\Context\Repository;
 use RuntimeException;
 use Tests\Support\Attributes\EngineTest;
@@ -34,6 +37,25 @@ final class CurrentActorTest extends EngineTestCase
         );
 
         $this->assertTrue($this->current()->acting()->isEmpty());
+    }
+
+    public function test_the_journal_acts_through_its_own_method_and_never_by_its_id(): void
+    {
+        $user = $this->actor();
+        $journal = $this->app->make(ActorResolver::class)->actorOf(JournalActor::ID);
+
+        $this->assertThrows(fn () => $this->current()->actAs($journal), ActorRefused::class);
+        $this->assertThrows(
+            fn () => $this->current()->actingAs(JournalActor::ID, static fn () => null),
+            ActorRefused::class,
+        );
+
+        $this->assertSame($user->actorId(), $this->current()->actor()->actorId());
+
+        $during = $this->current()->actingAsJournal(fn () => $this->current()->actor()->actorId());
+
+        $this->assertSame(JournalActor::ID, $during);
+        $this->assertSame($user->actorId(), $this->current()->actor()->actorId());
     }
 
     public function test_a_queued_job_acts_as_whoever_queued_it(): void

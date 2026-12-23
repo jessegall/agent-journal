@@ -32,7 +32,7 @@ final class ActorTest extends EngineTestCase
         $user->save();
 
         $this->assertSame('Grace', $this->app->make(ActorResolver::class)->actorOf($user->id)->name());
-        $this->assertDatabaseCount('actors', 1);
+        $this->assertDatabaseCount('actors', 2);
     }
 
     public function test_an_actor_that_does_not_exist_is_refused(): void
@@ -58,6 +58,6 @@ final class ActorTest extends EngineTestCase
         $migration->up();
 
         $this->assertSame($user->name, $this->app->make(ActorResolver::class)->actorOf($user->id)->name());
-        $this->assertDatabaseCount('actors', 1);
+        $this->assertDatabaseCount('actors', 2);
     }
 }

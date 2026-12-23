@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Tests\Pages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Data\ChatEntryListData;
@@ -14,19 +15,25 @@ use Domain\Chat\Entries\ChatEntryPager;
 use Domain\Chat\Entries\ChatEntryReader;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Http\Resolvers\ChatEntriesDataResolver;
+use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
+use Domain\Core\Agents\Data\DeleteAgentData;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Domain\Core\Inboxes\MessageFilters;
+use Domain\Core\Inboxes\Models\Message;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Commands\DeleteQuestion\DeleteQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Models\Question;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Override;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\Attributes\WritesRecords;
 use Tests\Support\EngineTestCase;
@@ -40,6 +47,17 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
      * Enough messages for three pages.
      */
     private const int MESSAGE_COUNT = 2 * ChatEntryPager::PAGE_SIZE + 5;
+
+    /**
+     * Leaves out the search for the records each message names, which runs in the queue and shows on no page here.
+     */
+    #[Override]
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Queue::fake([MentionLinker::class]);
+    }
 
     public function test_a_chat_that_is_read_opens_at_its_newest_entries_and_goes_back_page_by_page(): void
     {
@@ -226,6 +244,39 @@ final class ChatEntriesDataResolverTest extends EngineTestCase
         $this->asActor($user, fn () => $this->dispatch(new DeleteQuestionCommand($question->id)));
 
         $this->assertSame([], $this->entriesOf($inboxId)['items']);
+    }
+
+    public function test_a_message_of_the_journal_shows_the_journal_and_opens_what_made_it(): void
+    {
+        $chatId = $this->chatWith($this->actor());
+        $question = $this->dispatch(
+            new CreateQuestionCommand(CreateQuestionData::new('Which database?', 'It matters later.')),
+        );
+
+        $this->current()->actingAsJournal(function () use ($chatId, $question): void {
+            $message = $this->writeMessages($chatId, 1);
+            $source = RecordReference::to(Message::class, $message->id)->toText();
+            $subject = RecordReference::to(Question::class, $question->id)->toText();
+
+            $this->dispatch(new CreateLinkCommand($source, $subject));
+        });
+
+        $entry = $this->entriesOf($chatId)['items'][0];
+
+        $this->assertSame(__('chat.author.journal_name'), $entry['author']['name']);
+        $this->assertFalse($entry['author']['isPerson']);
+        $this->assertSame(['Which database?'], array_column($entry['records'], 'title'));
+    }
+
+    public function test_a_message_of_an_agent_that_is_gone_keeps_the_name_of_its_writer(): void
+    {
+        $agent = $this->agentActor();
+        $chatId = $this->chatWith($this->actor(), $agent);
+
+        $this->asActor($agent, fn () => $this->writeMessages($chatId, 1));
+        $this->dispatch(new DeleteAgentCommand($agent->id, new DeleteAgentData()));
+
+        $this->assertSame($agent->name(), $this->entriesOf($chatId)['items'][0]['author']['name']);
     }
 
     /**

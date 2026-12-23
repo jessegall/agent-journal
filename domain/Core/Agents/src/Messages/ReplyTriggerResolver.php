@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Messages;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalActor;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Closure;
@@ -46,11 +47,11 @@ final readonly class ReplyTriggerResolver
     }
 
     /**
-     * Whether the actor is a user and no agent.
+     * Whether the actor is a user, and neither an agent nor the journal itself.
      */
     public function isUser(string $actorId): bool
     {
-        return Agent::query()->forActorIds([$actorId])->doesntExist();
+        return ! JournalActor::hasId($actorId) && Agent::query()->forActorIds([$actorId])->doesntExist();
     }
 
     /**

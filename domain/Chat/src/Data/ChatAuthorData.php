@@ -52,7 +52,15 @@ final class ChatAuthorData extends JournalData
     }
 
     /**
-     * The journal itself, for an entry no agent or user wrote.
+     * Whoever is no user or agent any more, such as a deleted agent, by the name it had.
+     */
+    public static function ofName(string $name): self
+    {
+        return new self($name, self::initialsOf($name), None::create(), false);
+    }
+
+    /**
+     * The journal itself, for a message it wrote and for an entry nobody did.
      */
     public static function journal(): self
     {
