@@ -8,7 +8,6 @@ use Domain\Instructions\InstructionsDomain;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Instructions\ProfileBriefSource;
 use Domain\Profiles\Instructions\ProfileInstructionAudience;
-use Domain\Profiles\Models\Profile;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -36,7 +35,7 @@ final class ProfileBriefSourceTest extends EngineTestCase
         $child = $this->startedChildOf($host, $this->runOf($host->actorId, 'claude'));
         $source = $this->app->make(ProfileBriefSource::class);
 
-        $mainProfile = Profile::query()->forMainAgent()->firstOrFail();
+        $mainProfile = $this->profile(['isMainAgent' => true, 'brief' => 'You are the main agent.']);
         $reviewProfile = $this->profile(['brief' => 'Review the change.']);
 
         foreach ([$host->actorId, $child->actorId] as $actorId) {
