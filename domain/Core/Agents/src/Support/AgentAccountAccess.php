@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -35,6 +36,32 @@ final readonly class AgentAccountAccess
      */
     public function accountsFor(string $actorId, AccountProvider $provider): Collection
     {
+        return $this->usableAccounts($actorId, $provider)->get();
+    }
+
+    /**
+     * The newest account the actor may use with the provider. None when no account is available.
+     *
+     * @param  string  $actorId
+     * @param  AccountProvider  $provider
+     * @return Option<string>
+     */
+    public function newestUsableAccountId(string $actorId, AccountProvider $provider): Option
+    {
+        $account = $this->usableAccounts($actorId, $provider)->first(['id']);
+
+        return Option::fromValue($account?->id);
+    }
+
+    /**
+     * Accounts the actor may use with the provider, newest first.
+     *
+     * @param  string  $actorId
+     * @param  AccountProvider  $provider
+     * @return ModelQuery<Account>
+     */
+    private function usableAccounts(string $actorId, AccountProvider $provider): ModelQuery
+    {
         $accounts = Account::query()->heldFor($provider)->newestFirst();
 
         foreach (Agent::query()->forActorId($actorId)->option() as $agent) {
@@ -42,10 +69,10 @@ final readonly class AgentAccountAccess
 
             return $accounts->where(static fn (Builder $usable) => $usable
                 ->where('id', $agent->account_id)
-                ->orWhere(static fn (Builder $shared) => $shared->allowedFor(...$userIds)))->get();
+                ->orWhere(static fn (Builder $shared) => $shared->allowedFor(...$userIds)));
         }
 
-        return $accounts->allowedFor($actorId)->get();
+        return $accounts->allowedFor($actorId);
     }
 
     /**

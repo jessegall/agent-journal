@@ -24,9 +24,11 @@ final class DeleteTerminalChatTest extends EngineTestCase
     use SeedsAccounts;
     use StartsTerminalChats;
 
-    public function test_the_agent_goes_on_in_the_journal_on_an_account_it_holds(): void
+    public function test_the_agent_goes_on_in_the_journal_on_the_newest_account_it_may_use(): void
     {
         $chat = $this->closedChat();
+        $this->codexAccount('Earlier');
+        $this->travel(1)->second();
         $accountId = $this->codexAccount('Work');
 
         $this->recordEvents();

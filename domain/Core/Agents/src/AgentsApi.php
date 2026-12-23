@@ -154,6 +154,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
+    public function newestUsableAccountId(string $actorId, AccountProvider $provider): Option
+    {
+        return $this->access->newestUsableAccountId($actorId, $provider);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function accountsFor(string $actorId, AccountProvider $provider): Collection
     {
         return $this->access->accountsFor($actorId, $provider);

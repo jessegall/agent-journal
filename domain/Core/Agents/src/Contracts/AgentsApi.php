@@ -58,8 +58,16 @@ interface AgentsApi extends ResourceApi
     public function findWaitingTurnDeliveries(string $inboxId, array $actorIds): Collection;
 
     /**
-     * The accounts of the provider the actor may start an agent on, the newest first: for an agent its own account and
-     * those every user in its chat may use.
+     * The newest account the actor may use with the provider. None when no account is available.
+     *
+     * @param  string  $actorId
+     * @param  AccountProvider  $provider
+     * @return Option<string>
+     */
+    public function newestUsableAccountId(string $actorId, AccountProvider $provider): Option;
+
+    /**
+     * The accounts the actor may use with the provider, the newest first.
      *
      * @param  string  $actorId
      * @param  AccountProvider  $provider
