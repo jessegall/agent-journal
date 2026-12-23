@@ -11,7 +11,6 @@ use App\Engine\Domains\ArgumentReader;
 use App\Engine\Domains\ById;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
-use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Domains\Contracts\ResultFormat;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Options\None;
@@ -35,7 +34,6 @@ use Domain\Core\Inboxes\Commands\UpdateUpload\UpdateUploadCommand;
 use Domain\Core\Inboxes\Commands\WriteTurnReply\WriteTurnReplyCommand;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
-use Domain\Core\Inboxes\Contracts\MessagePreparation;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\Data\CreateInboxData;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -49,6 +47,7 @@ use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
+use Domain\Core\Inboxes\Support\InboxPreparer;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
@@ -68,7 +67,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         private CommandBus $commands,
         private CurrentActor $current,
         private SharedInboxResolver $shared,
-        private Journal $journal,
+        private InboxPreparer $preparer,
     ) {}
 
     // ----------[ Inboxes ]----------
@@ -237,7 +236,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
         $inboxId = $this->shared->inboxIdOf($recipient);
         $repliesTo = Option::ensure($repliesToMessageId);
 
-        $this->prepareFor($inboxId);
+        $this->preparer->prepare($inboxId);
 
         $command = Option::ensure($origin)
             ->map(static fn (RunOrigin $run): WriteTurnReplyCommand => new WriteTurnReplyCommand(
@@ -265,7 +264,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     ): MessageHeader {
         $data = CreateMessageData::new($body, files: $files);
 
-        $this->prepareFor($inboxId);
+        $this->preparer->prepare($inboxId);
 
         $command = new CreateMessageCommand(
             $inboxId,
@@ -284,7 +283,7 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
     #[Override]
     public function sendWritten(string $inboxId, string $body, Option $writtenAt): MessageHeader
     {
-        $this->prepareFor($inboxId);
+        $this->preparer->prepare($inboxId);
 
         $command = new CreateMessageCommand($inboxId, CreateMessageData::new($body), writtenAt: $writtenAt);
 
@@ -410,16 +409,6 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
 
                 $this->commands->dispatch(ReadMessagesCommand::ofMessages($shown));
             }
-        }
-    }
-
-    /**
-     * Lets the domains make the inbox ready before a message is written in it.
-     */
-    private function prepareFor(string $inboxId): void
-    {
-        foreach ($this->journal->extensions()->implementing(MessagePreparation::class)->make() as $preparation) {
-            $preparation->prepare($inboxId);
         }
     }
 }

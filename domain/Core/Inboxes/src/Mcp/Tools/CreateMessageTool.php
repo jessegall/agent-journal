@@ -16,6 +16,7 @@ use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Contracts\AnsweredMessageSource;
 use Domain\Core\Inboxes\Data\CreateMessageData;
 use Domain\Core\Inboxes\SharedInboxResolver;
+use Domain\Core\Inboxes\Support\InboxPreparer;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Laravel\Mcp\Request;
 use Laravel\Mcp\Server\Attributes\Description;
@@ -33,6 +34,7 @@ final class CreateMessageTool extends CommandTool
         private readonly SharedInboxResolver $inboxes,
         private readonly Journal $journal,
         private readonly CurrentActor $current,
+        private readonly InboxPreparer $preparer,
     ) {}
 
     /**
@@ -66,6 +68,8 @@ final class CreateMessageTool extends CommandTool
         CreateMessageData::from($request);
 
         $inboxId = $this->inboxes->inboxIdOf($request->string('to')->toString());
+
+        $this->preparer->prepare($inboxId);
 
         $arguments = [
             ...$request->all(),

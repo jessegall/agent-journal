@@ -20,11 +20,13 @@ use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Models\ActorFrame;
+use App\Mcp\JournalServer;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Events\TurnReplyWritten;
+use Domain\Core\Inboxes\Mcp\Tools\CreateMessageTool;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Memory\States\MemoryRootState;
@@ -199,6 +201,26 @@ final class ClosingWordsStateTest extends EngineTestCase
             'Call it notes.',
             'Now it is called notes.',
         ], array_column($this->messagesOf($chat), 'body'));
+    }
+
+    public function test_what_the_agent_wrote_also_stands_before_a_message_someone_else_sends_with_the_tool(): void
+    {
+        $run = $this->startedChat();
+        $chat = TerminalChat::query()->forRun($run->id)->firstOrFail();
+        $origin = DriverRun::query()->findOrFail($run->id)->origin();
+
+        $this->receivedHook($run->id, $chat, 'UserPromptSubmit', ['prompt' => 'Rename the folder.']);
+        $this->app->make(RunTextLog::class)->add($origin, RunTextPieceData::new('first', 0, 'I look at the folder.'));
+
+        $this->asActor($chat->owner_id, fn () => JournalServer::tool(CreateMessageTool::class, [
+            'to' => $chat->inbox_id,
+            'body' => 'Call it notes.',
+        ])->assertHasNoErrors());
+
+        $this->assertSame(
+            ['Rename the folder.', 'I look at the folder.', 'Call it notes.'],
+            array_column($this->messagesOf($chat), 'body'),
+        );
     }
 
     public function test_what_the_agent_wrote_before_a_tool_stands_in_the_chat_at_that_moment_once(): void
