@@ -228,8 +228,20 @@ final readonly class AgentCheckRunner implements CheckRunner
     {
         $owner = new Some($this->ownerIdOf($actor));
 
-        return Option::fromValue($this->agents->findMany(AgentFilters::all()->only($target->id))->first())
+        return $this->agentNamed($target->id)
             ->filter(static fn (AgentContract $agent): bool => $agent->ownerActorId->isSameAs($owner));
+    }
+
+    /**
+     * The agent with the id, or with the id it goes by as a member of a chat.
+     *
+     * @param  string  $id
+     * @return Option<AgentContract>
+     */
+    private function agentNamed(string $id): Option
+    {
+        return Option::fromValue($this->agents->findMany(AgentFilters::all()->only($id))->first())
+            ->orElse(Option::fromValue($this->agents->findMany(AgentFilters::forActors($id))->first()));
     }
 
     /**

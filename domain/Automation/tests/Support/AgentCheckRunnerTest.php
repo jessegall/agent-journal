@@ -90,10 +90,12 @@ final class AgentCheckRunnerTest extends EngineTestCase
     public function test_only_the_user_who_owns_the_agent_runs_a_check_as_it(): void
     {
         $owner = $this->actor();
-        $target = RecordReference::to(Agent::class, $this->ownedAgent($owner)->id);
+        $agent = $this->ownedAgent($owner);
+        $target = RecordReference::to(Agent::class, $agent->id);
         $runner = $this->domain(AgentCheckRunner::class);
 
         $this->assertTrue($runner->allows($owner, $target));
+        $this->assertTrue($runner->allows($owner, RecordReference::to(Agent::class, $agent->actor_id)));
         $this->assertFalse($runner->allows($this->newActor(), $target));
         $this->assertSame([$target->toText()], array_column($runner->choices($owner, $target), 'value'));
     }

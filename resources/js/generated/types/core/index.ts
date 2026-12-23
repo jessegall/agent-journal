@@ -1559,6 +1559,7 @@ readonly isCounted: boolean,
 readonly isInSidebar: boolean,
 readonly icon: Icon,
 readonly url: string,
+readonly entryUrl: string,
 readonly group: string,
 };
 export type NavigationSection = 'main' | 'work' | 'knowledge' | 'projects';

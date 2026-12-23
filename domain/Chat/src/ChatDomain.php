@@ -10,6 +10,7 @@ use App\Engine\Domains\DependencyDeclaration;
 use App\Engine\Domains\Navigation;
 use App\Engine\Domains\NavigationItem;
 use App\Engine\Domains\NavigationSection;
+use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\MomentEvent;
 use App\Engine\Sessions\Events\DriverRunCutOff;
 use App\Engine\Sessions\Events\DriverRunEnded;
@@ -405,6 +406,7 @@ final readonly class ChatDomain implements Domain, SharedPropsProvider
                 Icon::Speech,
                 section: NavigationSection::Main,
                 position: 10,
+                entryRoute: new Some('chats.last'),
             ),
             new NavigationItem(
                 'files.index',

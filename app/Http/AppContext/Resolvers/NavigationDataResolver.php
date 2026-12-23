@@ -175,6 +175,7 @@ final readonly class NavigationDataResolver implements PageResolver
             'isInSidebar' => $page->isInSidebar,
             'icon' => $page->icon,
             'url' => $url,
+            'entryUrl' => $page->entryRoute->map($this->urls->route(?, absolute: false))->getOrElse($url),
             'group' => $group,
         ]);
     }

@@ -53,6 +53,7 @@ function item(fields: Partial<NavigationItemData> & Pick<NavigationItemData, "ke
         isInSidebar: true,
         icon: "home",
         url: "/",
+        entryUrl: fields.url ?? "/",
         group: "",
         ...fields,
     };

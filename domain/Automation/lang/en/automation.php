@@ -209,7 +209,7 @@ return [
     'check.reason.secret_missing' => 'Secret not shared with this agent',
     'check.reason.secret_unsaved' => 'Save it to run it with a secret',
     'check.reason.timed_out' => 'Timed out',
-    'check.refused.target' => 'Not available here',
+    'check.refused.target' => 'Agent or project not found, or not one of yours',
     'check.refused.run_check' => 'Run the check to trigger this automation.',
     'check.mcp.title' => 'Automation name. Omit only for a check named after its command.',
     'check.mcp.target' => 'Where it runs: project:01J… in the folder of a project, or agent:01J… as that agent would, on its image, with the addresses its profile may reach and the secrets it can use. A secret goes in the command as its token.',
