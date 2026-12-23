@@ -23,6 +23,7 @@ use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\ReloadRequest;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -37,7 +38,7 @@ final class AutomationsCardTest extends EngineTestCase
     public function test_the_responsible_user_approves_from_the_card_and_leaving_the_destination_stops_the_rule(): void
     {
         [$home, $destination, $agentId] = $this->askToSendElsewhere();
-        $pending = $this->automationsIn($home)['items'][0];
+        $pending = $this->reachCardIn($home)['items'][0];
         $this->assertSame(AutomationStatus::NeedsYou->label(), $pending['status']);
         $this->assertSame($destination, $pending['destination']['value']);
         $this->assertNotNull($pending['decline']);
@@ -65,14 +66,14 @@ final class AutomationsCardTest extends EngineTestCase
         [$home, $destination] = $this->askToSendElsewhere();
         $inboxes = $this->domain(InboxesApi::class);
         $inboxes->addMember($home, $viewer->actorId());
-        $pending = $this->automationsIn($home)['items'][0];
+        $pending = $this->reachCardIn($home)['items'][0];
         $this->fromChat($home)->post($pending['approve']['href'])->assertSessionHasNoErrors();
         $inboxes->send($home, 'Ready');
 
         $this->actingAs($viewer);
         $this->current()->actAs($viewer);
 
-        $shown = $this->automationsIn($home);
+        $shown = $this->reachCardIn($home);
         $this->assertTrue($shown['items'][0]['restricted']);
         $this->assertNull($shown['items'][0]['approve']);
         $this->assertNull($shown['items'][0]['text']);
@@ -85,7 +86,7 @@ final class AutomationsCardTest extends EngineTestCase
     public function test_declining_keeps_the_automation_off(): void
     {
         [$home, $destination] = $this->askToSendElsewhere();
-        $pending = $this->automationsIn($home)['items'][0];
+        $pending = $this->reachCardIn($home)['items'][0];
         $this->fromChat($home)->post($pending['decline']['href'])->assertSessionHasNoErrors();
 
         $automation = Automation::query()->sole();
@@ -102,7 +103,7 @@ final class AutomationsCardTest extends EngineTestCase
         $user = $this->actor();
         $home = $this->inboxWith($user);
         $source = $this->inboxWith($user);
-        $card = $this->automationsIn($home->id);
+        $card = $this->reachCardIn($home->id);
 
         $this->fromChat($home->id)->post($card['createHref'], [
             'title' => 'Release watch',
@@ -146,6 +147,21 @@ final class AutomationsCardTest extends EngineTestCase
         });
 
         return [$home->id, $destination->id, $agent->actorId()];
+    }
+
+    /**
+     * Reads only the card, as the browser does when opening it.
+     *
+     * @return array<string, mixed>
+     */
+    private function reachCardIn(string $home): array
+    {
+        $url = route('chats.show', $home);
+        $name = AutomationsCard::contentName();
+        $reload = new ReloadRequest($url, 'chat/Chat', '', only: $name, app: $this->app);
+        $page = $reload()->assertSuccessful()->viewData('page');
+
+        return data_get($page['props'], "{$name}.automations");
     }
 
     public function test_the_form_of_the_card_makes_changes_switches_and_deletes_an_automation(): void
