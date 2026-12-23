@@ -29,7 +29,7 @@ final readonly class RecordHookCallHandler extends CommandHandler
     /**
      * Records the hook call on the driver run, with the files the run's driver says it changed and the native child that
      * did, and gives it back; a shell command it lets through becomes a process only while the run works and nobody
-     * requested it to stop, and a terminal's driver that ends its session ends the run.
+     * requested it to stop, and a terminal's driver that ends its session ends the run once nothing keeps it open.
      */
     public function handle(RecordHookCallCommand $command, DriverRun $run): DriverRunHookCall
     {
@@ -42,11 +42,22 @@ final readonly class RecordHookCallHandler extends CommandHandler
 
         $run->recordFileChanges($this->changesOf($run, $command->call), $hookCall->native_subagent_key);
 
-        if ($run->isEndedBy($command->call)) {
+        if ($run->isEndedBy($command->call) && ! $this->keepsOpen($run)) {
             $run->end();
         }
 
         return $hookCall;
+    }
+
+    /**
+     * Whether the run outlives its turn: a subagent on the user's own machine that still has a process waiting or running,
+     * as the terminal's waiter starts and stops those only while the run is open.
+     */
+    private function keepsOpen(DriverRun $run): bool
+    {
+        $pending = Process::query()->pendingInBackground()->startedByTool()->forRun($run->id, $run->actor_id);
+
+        return $run->isTurnOnUserMachine() && $pending->exists();
     }
 
     /**
