@@ -26,8 +26,6 @@ final readonly class ProjectCheckoutCard extends RecordCard
 {
     /**
      * The projects of the folders, whose events also cover their folders.
-     *
-     * {@inheritDoc}
      */
     #[Override]
     public function shownRecords(array $records): array
