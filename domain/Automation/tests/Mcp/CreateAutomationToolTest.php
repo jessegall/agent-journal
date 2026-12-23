@@ -41,6 +41,7 @@ final class CreateAutomationToolTest extends EngineTestCase
         unset($definition['title']);
         $definition['trigger'] = [
             'type' => 'check',
+            'explanation' => 'Looks and changes nothing.',
             'target' => "project:{$project->id}",
             'command' => 'npm test',
             'everyMinutes' => 5,

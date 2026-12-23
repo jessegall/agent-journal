@@ -42,6 +42,7 @@ use Domain\Chat\Data\ChatAutomationsData;
 use Domain\Chat\Data\ChatAutomationSpeakerData;
 use Domain\Chat\Data\ChatAutomationTriggerData;
 use Domain\Chat\Policies\ChatPolicy;
+use Domain\Chat\Support\InsertedTextNames;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
@@ -60,6 +61,7 @@ final readonly class ChatAutomationReader
         private InboxesApi $inboxes,
         private ActorNameReader $names,
         private CurrentActor $current,
+        private InsertedTextNames $insertedTexts,
     ) {}
 
     /**
@@ -333,15 +335,19 @@ final readonly class ChatAutomationReader
      * @param  AutomationContract  $automation
      * @param  array<string, string>  $names
      * @param  array<string, string>  $events
+     * @param  Option<CheckDisplayData>  $display  how its check stands
      * @return ChatAutomationTriggerData
      */
-    private static function triggerOf(
+    private function triggerOf(
         AutomationContract $automation,
         array $names,
         array $events,
+        Option $display,
     ): ChatAutomationTriggerData {
         foreach ($automation->trigger->check() as $check) {
-            return ChatAutomationTriggerData::ofCheck($check, $automation->title);
+            $targetName = $display->flatMap(static fn (CheckDisplayData $one): Option => $one->targetName);
+
+            return ChatAutomationTriggerData::ofCheck($check, $automation->title, $this->insertedTexts->all(), $targetName);
         }
 
         foreach ($automation->trigger->event() as $event) {
@@ -392,7 +398,7 @@ final readonly class ChatAutomationReader
 
         $trigger = $restricted
             ? new ChatAutomationTriggerData(TriggerType::Time)
-            : self::triggerOf($automation, $names, $events);
+            : $this->triggerOf($automation, $names, $events, $check);
 
         $label = $action->map(static fn (ActionDescriptionData $one): string => $one->label)
             ->getOrElse(__('chat.automations.action_gone'));

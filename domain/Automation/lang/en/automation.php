@@ -45,6 +45,11 @@ return [
     'frontend.repeat.until_hint' => 'Leave empty to go on.',
     'frontend.check.label' => 'Check fails',
     'frontend.check.command' => 'Command',
+    'frontend.check.explained_by_nobody' => 'No explanation',
+    'frontend.check.runs' => 'Runs',
+    'frontend.check.runs_as' => 'Runs as',
+    'frontend.check.runs_in' => 'Runs in',
+    'frontend.check.secrets' => 'Uses',
     'frontend.check.every' => 'Every',
     'frontend.check.project' => 'Project',
     'frontend.check.minutes' => 'Minutes',
@@ -212,5 +217,6 @@ return [
     'check.refused.target' => 'Agent or project not found, or not one of yours',
     'check.refused.run_check' => 'Run the check to trigger this automation.',
     'check.mcp.title' => 'Automation name. Omit only for a check named after its command.',
+    'check.mcp.explanation' => 'What the command does, for a user who reads no shell: one short line, then a line starting with "- " for each thing it checks. Say whether it changes anything.',
     'check.mcp.target' => 'Where it runs: project:01J… in the folder of a project, or agent:01J… as that agent would, on its image, with the addresses its profile may reach and the secrets it can use. A secret goes in the command as its token.',
 ];

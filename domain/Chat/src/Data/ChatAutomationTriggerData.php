@@ -16,6 +16,7 @@ use Domain\Automation\Data\RepeatData;
 use Domain\Automation\Data\SaidTriggerData;
 use Domain\Automation\Data\TimeTriggerData;
 use Domain\Automation\Enums\TriggerType;
+use Domain\Core\Agents\Models\Agent;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -39,6 +40,11 @@ final class ChatAutomationTriggerData extends JournalData
      * @param  Option<string>  $target
      * @param  int  $everyMinutes
      * @param  bool  $hasDefaultName
+     * @param  string  $explanation  what the command of a check does, in plain words; blank when nobody said
+     * @param  string  $shownCommand  the command with the name of each secret in place of its token
+     * @param  list<string>  $secretNames  the secrets the command uses
+     * @param  Option<string>  $targetName  the project the check runs in, or the agent it runs as
+     * @param  bool  $runsAsAgent
      */
     public function __construct(
         public readonly TriggerType $type,
@@ -54,6 +60,11 @@ final class ChatAutomationTriggerData extends JournalData
         public readonly Option $target = new None(),
         public readonly int $everyMinutes = 0,
         public readonly bool $hasDefaultName = false,
+        public readonly string $explanation = '',
+        public readonly string $shownCommand = '',
+        public readonly array $secretNames = [],
+        public readonly Option $targetName = new None(),
+        public readonly bool $runsAsAgent = false,
     ) {}
 
     /**
@@ -89,15 +100,38 @@ final class ChatAutomationTriggerData extends JournalData
         return new self($event->type, line: new Some($label), eventKey: new Some($event->key), subject: $event->subject);
     }
 
-    /** The command, interval and target of a check. */
-    public static function ofCheck(CheckTriggerData $check, string $title): self
-    {
+    /**
+     * What a check runs, where and how often, to read before it is approved.
+     *
+     * @param  CheckTriggerData  $check
+     * @param  string  $title
+     * @param  array<string, string>  $insertedNames  the name of each secret by its token
+     * @param  Option<string>  $targetName
+     * @return self
+     */
+    public static function ofCheck(
+        CheckTriggerData $check,
+        string $title,
+        array $insertedNames,
+        Option $targetName,
+    ): self {
+        $used = array_filter(
+            $insertedNames,
+            static fn (string $token): bool => str_contains($check->command, $token),
+            ARRAY_FILTER_USE_KEY,
+        );
+
         return new self(
             $check->type,
             command: new Some($check->command),
             target: new Some($check->target),
             everyMinutes: $check->everyMinutes,
             hasDefaultName: $check->defaultTitle() === $title,
+            explanation: $check->explanation,
+            shownCommand: strtr($check->command, $used),
+            secretNames: array_values($used),
+            targetName: $targetName,
+            runsAsAgent: $check->targetReference()->isOf(Agent::class),
         );
     }
 }

@@ -324,6 +324,11 @@ readonly command: string | null,
 readonly target: string | null,
 readonly everyMinutes: number,
 readonly hasDefaultName: boolean,
+readonly explanation: string,
+readonly shownCommand: string,
+readonly secretNames: string[],
+readonly targetName: string | null,
+readonly runsAsAgent: boolean,
 };
 export type ChatAutomationsData = {
 readonly items: ChatAutomationData[],

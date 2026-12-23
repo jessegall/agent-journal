@@ -28,6 +28,8 @@ final class CheckTriggerData extends TriggerData
         #[Min(0)]
         #[Max(525600)]
         public readonly int $everyMinutes = 0,
+        #[Max(600)]
+        public readonly string $explanation = '',
     ) {
         parent::__construct(TriggerType::Check);
     }

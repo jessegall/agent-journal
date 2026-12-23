@@ -71,6 +71,11 @@ const TIME: ChatAutomationTriggerData = {
     target: null,
     everyMinutes: 0,
     hasDefaultName: false,
+    explanation: "",
+    shownCommand: "",
+    secretNames: [],
+    targetName: null,
+    runsAsAgent: false,
 };
 
 const SWITCH = { label: "Turn off", disabledReason: null };
