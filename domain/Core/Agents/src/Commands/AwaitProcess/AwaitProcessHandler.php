@@ -26,7 +26,7 @@ final readonly class AwaitProcessHandler extends CommandHandler
      */
     public function handle(AwaitProcessCommand $command): Generator
     {
-        $process = $this->ownProcessOf($command)->getOrThrow(AgentRefused::processNotRunning($command->processId));
+        $process = $this->processOf($command)->getOrThrow(AgentRefused::processNotRunning($command->processId));
 
         if (! $process->status->isPending()) {
             return AwaitOutcome::Ended;
@@ -53,9 +53,9 @@ final readonly class AwaitProcessHandler extends CommandHandler
      * @param  AwaitProcessCommand  $command
      * @return Option<Process>
      */
-    private function ownProcessOf(AwaitProcessCommand $command): Option
+    private function processOf(AwaitProcessCommand $command): Option
     {
-        return Process::query()->forActor($command->authenticatedActorId)->whereKey($command->processId)
+        return Process::query()->forActor($command->authenticatedActorId)->withReference($command->processId)
             ->lockForUpdate()
             ->option()
             ->filter(static fn (Process $process): bool => $process->name->isDefined());

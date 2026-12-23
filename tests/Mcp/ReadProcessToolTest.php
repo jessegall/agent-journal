@@ -28,7 +28,7 @@ final class ReadProcessToolTest extends AgentContainerTestCase
         $this->writeOutput($process, "first\nsecond\nthird\n");
 
         JournalServer::tool(ReadProcessTool::class, [
-            'process' => $process->id,
+            'process' => "process {$process->number->get()}",
             'lines' => 2,
         ])
             ->assertHasNoErrors()

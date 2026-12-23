@@ -1075,7 +1075,7 @@ return [
     'mcp.tools.read_process.description' => 'Reads the status, queue place or running time, exit code and last lines of a process from processes_start.',
     'mcp.tools.read_process.done' => 'Read the output of a process',
     'mcp.tools.read_process.lines.description' => 'How many of the last lines to read; 200 when left out, 2000 at most.',
-    'mcp.tools.read_process.process.description' => 'The id of the process.',
+    'mcp.tools.read_process.process.description' => 'The process number or id.',
     'mcp.tools.reset_setting.description' => 'Gives a setting its default back.',
     'mcp.tools.reset_setting.key.description' => 'The setting\'s key.',
     'mcp.tools.search.attribute.description' => 'The one attribute of the type or record to look in. What can be searched: :attributes.',
@@ -1085,14 +1085,16 @@ return [
     'mcp.tools.search.type.description' => 'The one type of record to look in.',
     'mcp.tools.search.words.description' => 'The words to find, as they stand in the text.',
     'mcp.tools.start_process.command.description' => 'The command as you would write it in the shell. It starts in your working folder.',
-    'mcp.tools.start_process.description' => 'Starts a command that keeps running while you go on, such as a server, a build or a long test run. It answers at once with the id of the process: read what it prints with processes_read, wait for its end with processes_await and stop it with processes_stop.',
+    'mcp.tools.start_process.description' => 'Starts a command that keeps running while you go on. '
+        .'It answers at once with the process number and id. '
+        .'Read it with processes_read, wait with processes_await or stop it with processes_stop.',
     'mcp.tools.start_process.name.description' => 'A few words on what it is, such as frontend test suite.',
     'mcp.tools.start_process.type.description' => 'What it is, which the user sees before its name: test for tests and checks such as a type check or a linter, build for what makes files such as a bundle, an image or a generator, server for what has to stay on until you stop it, command for anything else.',
     'mcp.tools.start_process.type.missing' => 'Give type as well: test, build, server or command.',
     'mcp.tools.stop_process.description' => 'Stops a process that was started with processes_start, with everything it started itself.',
-    'mcp.tools.stop_process.process.description' => 'The id of the process.',
+    'mcp.tools.stop_process.process.description' => 'The process number or id.',
     'mcp.tools.update_process.description' => 'Changes what a running process is. You are asked every few minutes to check on a running process, which is stopped after a while without an answer; a server is left alone.',
-    'mcp.tools.update_process.process.description' => 'The id of the process.',
+    'mcp.tools.update_process.process.description' => 'The process number or id.',
     'mcp.tools.update_setting.description.gives_a_setting' => 'Gives a setting a value.',
     'mcp.tools.update_setting.description.its_new_value' => 'Its new value.',
     'mcp.tools.update_setting.key.description' => 'The setting\'s key, such as agents.default_model.',
@@ -1104,6 +1106,12 @@ return [
 
     'page_action.delete' => 'Delete',
     'page_action.menu_label' => 'More actions',
+
+    // ----------[ Processes ]----------
+
+    'process.open' => 'Open process',
+    'process.number' => 'Process :number',
+    'process.search_title' => ':process · :name',
 
     // ----------[ Support ]----------
 

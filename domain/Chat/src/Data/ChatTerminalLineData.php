@@ -34,6 +34,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
      * @param  Option<string>  $refusal
      * @param  Option<MenuReferenceData>  $contextMenu
      * @param  bool  $isOutputLeftOut  whether it printed something that is read when the line opens
+     * @param  Option<string>  $processLabel
      */
     public function __construct(
         #[Ulid]
@@ -44,6 +45,7 @@ final class ChatTerminalLineData extends JournalData implements Contextual
         public readonly Option $refusal,
         public readonly Option $contextMenu = new None(),
         public readonly bool $isOutputLeftOut = false,
+        public readonly Option $processLabel = new None(),
     ) {}
 
     /**
@@ -99,7 +101,11 @@ final class ChatTerminalLineData extends JournalData implements Contextual
             static fn (string $printed): bool => Option::fromValue($printed)->isEmpty(),
         );
 
-        return new self($process->id, ChatTerminalPrompt::Shell, $text, $output, None::create());
+        $label = $process->number->map(
+            static fn (int $number): string => __('core.process.number', ['number' => $number]),
+        );
+
+        return new self($process->id, ChatTerminalPrompt::Shell, $text, $output, None::create(), processLabel: $label);
     }
 
     /**

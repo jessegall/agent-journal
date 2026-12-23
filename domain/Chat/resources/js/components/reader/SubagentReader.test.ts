@@ -54,6 +54,7 @@ const WHOLE_COMMAND: ChatTerminalLineData = {
     refusal: null,
     contextMenu: null,
     isOutputLeftOut: false,
+    processLabel: null,
 };
 
 const FILES: SubagentActivityData = {

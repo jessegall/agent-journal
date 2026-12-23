@@ -12,6 +12,7 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Records\Exceptions\RecordReferenceMalformed;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Override;
 
 /**
@@ -50,7 +51,10 @@ final readonly class RecordReference implements InstanceComparator
             return None::create();
         }
 
-        return new Some(new self($segments[0], $segments[1]));
+        $class = Relation::getMorphedModel($segments[0]);
+        $type = $class === null ? $segments[0] : Relation::getMorphAlias($class);
+
+        return new Some(new self((string) $type, $segments[1]));
     }
 
     /**

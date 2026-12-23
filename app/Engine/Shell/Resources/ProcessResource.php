@@ -39,6 +39,7 @@ final class ProcessResource extends JournalResource
      * @param  class-string<Driver>  $driver
      * @param  Option<string>  $startedAt
      * @param  ProcessType  $type
+     * @param  Option<int>  $number
      */
     public function __construct(
         public readonly string $id,
@@ -57,6 +58,7 @@ final class ProcessResource extends JournalResource
         public readonly string $driver,
         public readonly Option $startedAt,
         public readonly ProcessType $type,
+        public readonly Option $number,
     ) {}
 
     /**

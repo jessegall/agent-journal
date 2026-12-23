@@ -65,7 +65,7 @@ interface RecordTypeRegistry
     public function referenceOf(string $text): RecordReference;
 
     /**
-     * The id of the record of the class an agent names, with its type before it or not; a number is refused.
+     * The id of the record the agent names. A number is accepted for records that support numbered references.
      *
      * @param  class-string<DomainModel>  $class
      * @param  string|int  $given

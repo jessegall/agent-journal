@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Shell\Events;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
@@ -19,6 +20,7 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
      * @param  bool  $isOfSubagent  whether a native child of the agent started it, which reads its end itself
      * @param  Option<int>  $exitCode  the code it ended with; none for one that was stopped
      * @param  bool  $isEndUnknown  whether its program could not be reached, so nobody knows that it ended
+     * @param  Option<int>  $number
      */
     public function __construct(
         public string $processId,
@@ -28,5 +30,6 @@ final readonly class BackgroundProcessEnded implements ProcessEvent
         public bool $isOfSubagent,
         public Option $exitCode,
         public bool $isEndUnknown = false,
+        public Option $number = new None(),
     ) {}
 }

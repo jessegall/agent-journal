@@ -40,14 +40,16 @@ final class StartProcessToolTest extends AgentContainerTestCase
 
         $this->recordEvents();
 
-        JournalServer::tool(StartProcessTool::class, [
+        $result = JournalServer::tool(StartProcessTool::class, [
             'name' => 'tests',
             'command' => self::COMMAND,
             'type' => 'test',
         ])->assertHasNoErrors();
 
         $process = Process::query()->runningInBackground()->forActor($actorId)->firstOrFail();
+        $number = $process->number->get();
 
+        $result->assertSee('"number":'.$number);
         $this->assertSame(ProcessStatus::Running, $process->status);
         $this->assertContains($process->id, $this->lastExec()->command);
         $this->assertSame($process->id, $this->runningSegmentOf($actorId, self::COMMAND)->get()->id);

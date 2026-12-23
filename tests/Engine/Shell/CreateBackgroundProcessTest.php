@@ -82,7 +82,7 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
         $this->assertSame($askingRun->id, Process::query()->findOrFail($started->id)->run_id);
     }
 
-    public function test_one_shared_slot_runs_three_actors_processes_in_order(): void
+    public function test_one_shared_slot_preserves_waiting_order_after_the_queue_sequence_is_added(): void
     {
         Queue::fake([ReplyToNotice::class]);
 
@@ -91,6 +91,12 @@ final class CreateBackgroundProcessTest extends AgentContainerTestCase
 
         $first = $this->startProcess();
         $second = $this->startTerminalProcess('second');
+
+        $path = base_path('app/Engine/Shell/migrations/2027_01_08_160300_create_process_queue_order_sequence.php');
+        $migration = require $path;
+        $migration->down();
+        $migration->up();
+
         $third = $this->startTerminalProcess('third');
 
         $read = $this->domain(ProcessReader::class);

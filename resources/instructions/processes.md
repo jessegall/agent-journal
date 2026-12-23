@@ -14,6 +14,6 @@ Use your shell for quick reads such as `ls` and `git status`.
   its type with `processes_update`.
 - Go on with other work. The journal tells you when it ends, and starts you again when you ended your turn: never wait
   for it with `sleep` or a loop.
-- With nothing else to do while you hold a started task, wait for it with `processes_await`, given the id
-  `processes_start` gave, and end your turn.
+- Use the process number or id with `processes_read`, `processes_update`, `processes_stop` and `processes_await`.
+  With nothing else to do while you hold a started task, use `processes_await` and end your turn.
 - Read it with `processes_read` before you report its result. Stop a server you no longer need with `processes_stop`.

@@ -7,6 +7,7 @@ namespace Tests\Engine;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Events\LinkCreated;
 use App\Engine\Records\Exceptions\LinkRefused;
+use App\Engine\Records\Models\Link;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
 
@@ -35,5 +36,23 @@ final class CreateLinkTest extends EngineTestCase
 
         $this->assertThrows(fn () => $this->dispatch($command), LinkRefused::class);
         $this->assertDatabaseCount('record_links', 0);
+    }
+
+    public function test_links_to_and_from_processes_keep_their_ends_on_upgrade(): void
+    {
+        $this->actor();
+        $process = 'process:01JAAAAAAAAAAAAAAAAAAAAAAA';
+        $task = 'task:01JBBBBBBBBBBBBBBBBBBBBBBB';
+        $plan = 'plan:01JCCCCCCCCCCCCCCCCCCCCCCC';
+        $from = $this->dispatch(new CreateLinkCommand($process, $task));
+        $to = $this->dispatch(new CreateLinkCommand($plan, $process));
+
+        $path = base_path('app/Engine/Records/migrations/2027_01_08_160200_rename_linked_process_references.php');
+        $migration = require $path;
+        $migration->down();
+        $migration->up();
+
+        $this->assertSame($process, Link::query()->findOrFail($from->id)->source()->toText());
+        $this->assertSame($process, Link::query()->findOrFail($to->id)->target()->toText());
     }
 }

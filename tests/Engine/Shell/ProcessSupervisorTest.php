@@ -117,7 +117,7 @@ final class ProcessSupervisorTest extends AgentContainerTestCase
         $this->signal($segment, ShellSegmentSignal::Started);
         $this->travel(50)->minutes();
         $this->superviseAll();
-        $this->useJournalTool($runId, 'processes_read', ['process' => $moved->id]);
+        $this->useJournalTool($runId, 'processes_read', ['process' => (string) $moved->number->get()]);
         $this->superviseAll();
 
         $this->travel(59)->minutes();

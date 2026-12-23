@@ -184,6 +184,7 @@ final class CommandCardTest extends EngineTestCase
             'type' => $type,
             'started_at' => $status->is(ProcessStatus::Queued) ? null : now()->subMinute()->toDateTimeString(),
             'updated_at' => now(),
+            'number' => new None(),
         ]);
 
         return new ProcessObservation($process, 'call-1', 2);

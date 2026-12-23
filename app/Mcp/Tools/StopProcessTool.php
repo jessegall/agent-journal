@@ -24,7 +24,9 @@ final class StopProcessTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'process' => $schema->string()->description(__('core.mcp.tools.stop_process.process.description'))->required(),
+            'process' => $schema->anyOf([$schema->integer()->min(1), $schema->string()])
+                ->description(__('core.mcp.tools.stop_process.process.description'))
+                ->required(),
         ];
     }
 }

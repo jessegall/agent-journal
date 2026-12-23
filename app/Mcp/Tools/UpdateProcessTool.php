@@ -25,7 +25,7 @@ final class UpdateProcessTool extends CommandTool
     public function schema(JsonSchema $schema): array
     {
         return [
-            'process' => $schema->string()
+            'process' => $schema->anyOf([$schema->integer()->min(1), $schema->string()])
                 ->description(__('core.mcp.tools.update_process.process.description'))
                 ->required(),
             'type' => $schema->string()
