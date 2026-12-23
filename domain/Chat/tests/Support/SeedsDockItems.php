@@ -11,6 +11,7 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Models\Process;
 use Domain\Chat\Commands\CreateChatMark\CreateChatMarkCommand;
 use Domain\Chat\Commands\CreateDockItem\CreateDockItemCommand;
@@ -19,6 +20,7 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Enums\ChatMarkType;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Resources\DockItemResource;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
@@ -110,8 +112,7 @@ trait SeedsDockItems
      */
     private function commandIn(string $chatId, string $toolCallId): string
     {
-        $actor = $this->current()->actor();
-        $run = $this->workInRun($actor, $chatId);
+        $run = $this->openRunIn($chatId);
         $call = ShellCall::requested($toolCallId, 'make');
         $process = $this->runShellCommand($run->id, $call);
 
@@ -122,6 +123,17 @@ trait SeedsDockItems
         );
 
         return $process->id;
+    }
+
+    /**
+     * The run the signed-in actor works with in the chat, made when it has none open there: another one would end it.
+     */
+    private function openRunIn(string $chatId): DriverRun
+    {
+        $actor = $this->current()->actor();
+        $open = DriverRun::query()->forOrigin($actor->actorId(), InboxSubject::of($chatId))->notEnded()->first();
+
+        return $open ?? $this->workInRun($actor, $chatId);
     }
 
     /**

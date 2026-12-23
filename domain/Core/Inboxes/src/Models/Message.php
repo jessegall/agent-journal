@@ -483,13 +483,13 @@ final class Message extends ChildModel implements ApiRecordProvider
     }
 
     /**
-     * The message's uploads.
+     * The message's uploads, in the order they were sent.
      *
      * @return HasMany<Upload, $this>
      */
     public function uploads(): HasMany
     {
-        return $this->hasMany(Upload::class);
+        return $this->hasMany(Upload::class)->orderBy('id');
     }
 
     /**
