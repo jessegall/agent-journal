@@ -8,8 +8,8 @@ use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The state an icon shows of its record by its own form; Testing and Waiting also carry a yellow ! on the corner, and
- * Failed a red cross.
+ * The state an icon shows of its record by its own form; Testing and Waiting also carry a yellow ! on the corner, as
+ * somebody is needed, Failed a red cross, and Resting an open circle, as its wait needs nobody.
  */
 #[TypeScript]
 enum IconStatus: string
@@ -20,6 +20,7 @@ enum IconStatus: string
     case Working = 'working';
     case Testing = 'testing';
     case Waiting = 'waiting';
+    case Resting = 'resting';
     case Done = 'done';
     case Cancelled = 'cancelled';
     case Failed = 'failed';

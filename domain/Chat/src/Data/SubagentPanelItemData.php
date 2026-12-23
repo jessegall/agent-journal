@@ -8,7 +8,6 @@ use App\Engine\Drivers\Data\DriverMarkData;
 use App\Enums\Icon;
 use App\Http\Data\PanelItemData;
 use App\Http\Data\PanelItemMarkData;
-use App\Http\Enums\IconStatus;
 use Domain\Chat\Support\CurrentToolWords;
 use Domain\Chat\Support\SubagentFacts;
 use Domain\Chat\Support\WorkingTime;
@@ -24,7 +23,7 @@ final class SubagentPanelItemData extends PanelItemData
 {
     /**
      * The subagent in the group of its status, by its name and its role: led by the mark of its driver, with what it
-     * does now or how it ended, since when, and always the model it runs on. It opens at the address.
+     * does now or how it ended, since when, and always what it runs on. It opens at the address.
      */
     public static function ofSubagent(
         AgentContract $agent,
@@ -34,9 +33,11 @@ final class SubagentPanelItemData extends PanelItemData
     ): PanelItemData {
         $isDashed = $progress->status->isOneOf(SubagentStatus::Starting, SubagentStatus::Interrupted);
 
+        $mark = PanelItemMarkData::from(['driver' => $driver, 'isDashed' => $isDashed]);
+
         $item = self::of($agent->id, $agent->name, Icon::Agents, $href)
-            ->withIconStatus(self::iconStatusOf($progress->status), $progress->label())
-            ->withMark(new PanelItemMarkData($driver, $isDashed))
+            ->withIconStatus($progress->iconStatus(), $progress->label())
+            ->withMark($mark)
             ->withAside($agent->role)
             ->inGroup($progress->status->group())
             ->withLine(self::lineOf($progress))
@@ -58,22 +59,14 @@ final class SubagentPanelItemData extends PanelItemData
     }
 
     /**
-     * The state of its ring: one that is starting needs nobody, unlike one that waits.
-     */
-    private static function iconStatusOf(SubagentStatus $status): IconStatus
-    {
-        if ($status->is(SubagentStatus::Starting)) {
-            return IconStatus::Open;
-        }
-
-        return $status->iconStatus();
-    }
-
-    /**
-     * What a running subagent does now, or the words for the status of another.
+     * What a running subagent does now, that a user is needed, or the words for the status of another.
      */
     private static function lineOf(SubagentProgress $progress): string
     {
+        if ($progress->waitsForUser()) {
+            return __('chat.pages.subagents.needs_you');
+        }
+
         if (! $progress->isRunning()) {
             return $progress->label();
         }

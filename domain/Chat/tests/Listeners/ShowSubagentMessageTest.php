@@ -13,6 +13,8 @@ use App\Engine\Sessions\Contracts\CurrentRun;
 use App\Engine\Sessions\Enums\DriverRunType;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Http\Actions\ReaderActionAddress;
+use App\Http\Enums\IconStatus;
+use App\Http\Enums\StateTone;
 use App\Http\Live\RecordsChanged;
 use App\Http\Support\SafeMarkdown;
 use App\Mcp\JournalServer;
@@ -185,9 +187,13 @@ final class ShowSubagentMessageTest extends EngineTestCase
                 ->where('cardBadges.subagents.needsViewer', true),
         ));
 
-        $this->assertSame($label, $this->cardIn($this->chatId, SubagentsCard::class)['items']['items'][0]['line']);
+        $item = $this->cardIn($this->chatId, SubagentsCard::class)['items']['items'][0];
+        $this->assertSame(__('chat.pages.subagents.needs_you'), $item['line']);
+        $this->assertSame(IconStatus::Waiting->value, $item['iconStatus']);
         $this->get(route('chats.subagents.show', [$this->chatId, $this->child->id]))
-            ->assertInertia(fn (AssertableInertia $page) => $page->where('subagent.reader.state.label', $label));
+            ->assertInertia(fn (AssertableInertia $page) => $page
+                ->where('subagent.reader.state.label', $label)
+                ->where('subagent.reader.state.tone', StateTone::Warn->value));
     }
 
     public function test_dismissal_hides_the_subagent_in_the_lists_and_keeps_its_view_and_messages(): void

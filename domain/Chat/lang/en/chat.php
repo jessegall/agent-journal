@@ -614,6 +614,7 @@ return [
     'pages.subagents.empty_notice.title' => 'No agents yet',
     'pages.subagents.interrupted_reason' => 'Parent session ended · No report',
     'pages.subagents.label' => 'Agents',
+    'pages.subagents.needs_you' => 'Needs you',
     'pages.subagents.now.journal' => 'Uses the journal',
     'pages.subagents.now.other' => 'Uses a tool',
     'pages.subagents.now.read' => 'Reads files',

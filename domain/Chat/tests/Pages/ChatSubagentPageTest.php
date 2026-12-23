@@ -16,6 +16,7 @@ use App\Http\Screens\Attributes\ChildScreen;
 use App\Http\Support\SafeMarkdown;
 use Domain\Chat\Http\Cards\SubagentsCard;
 use Domain\Chat\Http\Pages\ChatSubagentPage;
+use Domain\Chat\Support\SubagentFacts;
 use Domain\Chat\Tests\Support\SeedsToolCalls;
 use Domain\Core\Agents\Commands\AssignSubagent\AssignSubagentCommand;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
@@ -59,6 +60,7 @@ final class ChatSubagentPageTest extends EngineTestCase
         $this->writeFile($runId, self::RUN_FOLDER.'/routes.php');
 
         $child = $this->newestSubagentIn($chatId);
+        $runsOn = SubagentFacts::ofModel($child);
 
         $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
             ->where('panel.openKey', ChildScreen::of(SubagentsCard::class)->key)
@@ -68,6 +70,7 @@ final class ChatSubagentPageTest extends EngineTestCase
             ->where('subagentTabs.0.href', route('chats.subagents.overview', ['inbox' => $chatId, 'record' => $child->id]))
             ->where('subagent.reader.title', $child->name)
             ->where('subagent.reader.facts.1', static fn (string $facts): bool => str_contains($facts, self::RECORDED_TITLE))
+            ->where('subagent.reader.facts.1', static fn (string $facts): bool => str_contains($facts, $runsOn))
             ->where('subagent.reader.state.label', SubagentStatus::Running->label())
             ->where('subagent.reader.menu.groups.0.items.0.action.page.href', route('agents.show', $child->id))
             ->where('subagent.now.status', SubagentStatus::Running->value)
@@ -254,9 +257,9 @@ final class ChatSubagentPageTest extends EngineTestCase
 
         $runId = $this->startChatRun($child, $inboxId);
         $input = ['query' => 'routes'];
-        $answer = ['title' => 'Read the routes'];
+        $output = ['title' => 'Read the routes'];
 
-        $this->finishTool($runId, 'call-1', $input, $answer, 'mcp__journal__search', ToolType::Journal);
+        $this->finishTool($runId, 'call-1', $input, $output, 'mcp__journal__search', ToolType::Journal);
 
         $activity = $this->open($chatId, $child, 'chats.subagents.activity');
         $activity->assertInertia(fn (AssertableInertia $page) => $page
