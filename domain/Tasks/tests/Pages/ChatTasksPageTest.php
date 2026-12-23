@@ -206,12 +206,12 @@ final class ChatTasksPageTest extends EngineTestCase
 
         $this->workInRun($user, $chatId);
 
-        $openIds = array_map(fn (): string => $this->taskWith(TaskStatus::Open), range(1, 27));
+        $openIds = array_map(fn (): string => $this->taskWith(TaskStatus::Open), range(1, 12));
         $startedId = $this->taskWith(TaskStatus::Started);
 
         $first = $this->listRead($chatId);
 
-        $this->assertSame([$startedId, ...array_slice($openIds, 0, 25)], array_column($first['items'], 'key'));
+        $this->assertSame([$startedId, ...array_slice($openIds, 0, 10)], array_column($first['items'], 'key'));
         $this->assertSame([TaskStatus::Open->value => 2], $first['olderCounts']);
 
         $renamed = array_last($openIds);

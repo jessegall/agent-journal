@@ -162,17 +162,17 @@ describe("ChatDock", () => {
         shown.unmount();
     });
 
-    it("opens again when a card arrives that it was folded without, and that card arrives open", async () => {
+    it("opens again when a card arrives that it was folded without, and that card arrives collapsed", async () => {
         const shown = mount(hosted(ChatDock), { props: { dock: dock([item("4"), item("5")], "chat-2") } });
 
         await shown.get("[data-dock-fold]").trigger("click");
         await shown.setProps({ dock: dock([item("4"), item("5"), item("6")], "chat-2") });
 
         expect(shown.get("[data-dock-fold]").attributes("aria-expanded")).toBe("true");
-        expect(shown.findAll("[data-record-card-toggle]")[2].attributes("aria-expanded")).toBe("true");
+        expect(shown.findAll("[data-record-card-toggle]")[2].attributes("aria-expanded")).toBe("false");
     });
 
-    it("folds one card alone, and remembers it", async () => {
+    it("starts with every card collapsed, opens one alone, and remembers it", async () => {
         const shown = mount(hosted(ChatDock), { props: { dock: dock([item("7"), item("8")], "chat-3") } });
 
         await shown.findAll("[data-record-card-toggle]")[0].trigger("click");
@@ -180,13 +180,13 @@ describe("ChatDock", () => {
         const toggles = shown.findAll("[data-record-card-toggle]");
 
         expect([toggles[0].attributes("aria-expanded"), toggles[1].attributes("aria-expanded")]).toEqual([
-            "false",
             "true",
+            "false",
         ]);
 
         const again = mount(hosted(ChatDock), { props: { dock: dock([item("7"), item("8")], "chat-3") } });
 
-        expect(again.findAll("[data-record-card-toggle]")[0].attributes("aria-expanded")).toBe("false");
+        expect(again.findAll("[data-record-card-toggle]")[0].attributes("aria-expanded")).toBe("true");
     });
 
     it("puts the cards that are done on one line, folded, with a way to close them all", async () => {

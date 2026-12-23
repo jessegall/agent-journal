@@ -68,20 +68,21 @@ describe("DockedCard", () => {
         expect(visit.mock.calls[0][0]).toBe("/actions/Close");
     });
 
-    it("folds once the viewer answered, and opens when its record waits for them", async () => {
+    it("stays collapsed when its record waits for the viewer, and folds once they answered", async () => {
         const waiting = item("2");
         const value = { text: "Waits", elapsedMs: null, isCounting: false, phrase: null, tone: "waiting" as const };
         const shown = mount(hosted(DockedCard), { props: { item: { ...waiting, card: { ...waiting.card, value } } } });
         const isOpen = (): string | undefined => shown.get("[data-record-card-toggle]").attributes("aria-expanded");
+
+        expect(isOpen()).toBe("false");
+        expect(shown.text()).toContain("Waits");
+
+        await shown.get("[data-record-card-toggle]").trigger("click");
 
         expect(isOpen()).toBe("true");
 
         await shown.setProps({ item: { ...waiting, card: { ...waiting.card, status: "ended" as const } } });
 
         expect(isOpen()).toBe("false");
-
-        await shown.setProps({ item: { ...waiting, card: { ...waiting.card, value } } });
-
-        expect(isOpen()).toBe("true");
     });
 });
