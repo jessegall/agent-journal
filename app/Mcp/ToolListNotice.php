@@ -25,7 +25,12 @@ final class ToolListNotice
      */
     private const int DAYS = 30;
 
-    private string|null $digest = null;
+    /**
+     * The short value of each list of tools, made once per worker, as building every tool takes longer than most calls.
+     *
+     * @var array<string, string>
+     */
+    private static array $digests = [];
 
     public function __construct(
         private readonly Repository $cache,
@@ -79,8 +84,10 @@ final class ToolListNotice
      */
     private function digest(): string
     {
-        return $this->digest ??= hash('sha256', json_encode(
-            array_map(static fn (string $class): array => app($class)->toArray(), $this->index->classes()),
+        $classes = $this->index->classes();
+
+        return self::$digests[implode('|', $classes)] ??= hash('sha256', json_encode(
+            array_map(static fn (string $class): array => app($class)->toArray(), $classes),
             JSON_THROW_ON_ERROR,
         ));
     }

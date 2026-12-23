@@ -8,8 +8,11 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Models\DriverRun;
+use App\Engine\Sessions\Resources\DriverRunResource;
 use App\Mcp\ToolListNotice;
+use Domain\Core\Agents\Mcp\Tools\ReadOverviewTool;
 use Illuminate\Support\Facades\Cache;
+use Laravel\Mcp\Server\Tool;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -29,13 +32,7 @@ final class ToolListNoticeTest extends EngineTestCase
 
     public function test_a_session_is_told_once_that_the_tools_changed_since_it_read_their_list(): void
     {
-        $run = $this->dispatch(new CreateDriverRunCommand(
-            $this->actor()->actorId(),
-            '01JAAAAAAAAAAAAAAAAAAAAAAA',
-            DriverRun::hashOf(self::TOKEN),
-            driver: StreamJsonDriver::class,
-            workingFolder: None::create(),
-        ));
+        $run = $this->startRun();
 
         $this->assertStringNotContainsString(self::NOTICE, $this->callTool());
 
@@ -50,6 +47,37 @@ final class ToolListNoticeTest extends EngineTestCase
         $this->assertStringContainsString(self::NOTICE, $told);
         $this->assertStringContainsString('"result"', $told);
         $this->assertStringNotContainsString(self::NOTICE, $this->callTool());
+    }
+
+    public function test_a_call_builds_only_the_tool_it_uses_once_the_list_is_known(): void
+    {
+        $this->startRun();
+        $this->ask('tools/list');
+
+        $built = [];
+
+        $this->app->resolving(Tool::class, static function (Tool $tool) use (&$built): void {
+            $built[$tool::class] = true;
+        });
+
+        $this->callTool();
+
+        $this->assertArrayHasKey(ReadOverviewTool::class, $built);
+        $this->assertLessThan(5, count($built));
+    }
+
+    /**
+     * A run whose token the calls carry.
+     */
+    private function startRun(): DriverRunResource
+    {
+        return $this->dispatch(new CreateDriverRunCommand(
+            $this->actor()->actorId(),
+            '01JAAAAAAAAAAAAAAAAAAAAAAA',
+            DriverRun::hashOf(self::TOKEN),
+            driver: StreamJsonDriver::class,
+            workingFolder: None::create(),
+        ));
     }
 
     /**
