@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Instructions;
 
-use App\Engine\Domains\Attributes\RequiresOptionalDomain;
-use Domain\Instructions\InstructionsDomain;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Instructions\Contracts\InstructionSource;
 use App\Engine\Instructions\Dto\Instruction;
@@ -21,7 +19,6 @@ use Override;
  * The brief of the profile an agent is on, the last of the journal's text; none for an agent on no profile or with an
  * empty brief.
  */
-#[RequiresOptionalDomain(InstructionsDomain::class)]
 final readonly class ProfileBriefSource implements InstructionSource
 {
     /**
