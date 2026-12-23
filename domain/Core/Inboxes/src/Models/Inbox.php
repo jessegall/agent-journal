@@ -369,7 +369,8 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
             $uploads[] = $this->createUpload($actor, $upload);
         }
 
-        $message = $this->createMessage($actor, $repliesTo, $data, $writtenAt);
+        $place = $writtenAt->map(fn (CarbonInterface $moment): CarbonInterface => $this->placeFor($actor, $moment));
+        $message = $this->createMessage($actor, $repliesTo, $data, $place);
 
         foreach ($uploads as $upload) {
             $upload->assignMessage($message);
@@ -380,6 +381,19 @@ final class Inbox extends RootModel implements ActionableRecord, ApiRecordProvid
         }
 
         return $message;
+    }
+
+    /**
+     * Where a message that arrives late stands: at the moment its writer wrote it, before what they sent since, but never
+     * above a message of someone else, which already stood there without it.
+     */
+    private function placeFor(Actor $writer, CarbonInterface $writtenAt): CarbonInterface
+    {
+        $newest = $this->messages()->writtenByOthersThan($writer)->writtenSince($writtenAt)->max('created_at');
+
+        return Option::fromValue($newest)
+            ->map(static fn (string $moment): CarbonInterface => Carbon::parse($moment))
+            ->getOrElse($writtenAt);
     }
 
     /**

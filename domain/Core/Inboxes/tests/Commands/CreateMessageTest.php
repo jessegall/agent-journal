@@ -7,6 +7,7 @@ namespace Domain\Core\Inboxes\Tests\Commands;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\CreateMessage\CreateMessageCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
@@ -21,6 +22,7 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(CreateMessageCommand::class)]
 final class CreateMessageTest extends EngineTestCase
 {
+    use SeedsAccounts;
     use SeedsInbox;
 
     public function test_a_member_writes_numbered_messages(): void
@@ -70,6 +72,25 @@ final class CreateMessageTest extends EngineTestCase
         $order = Inbox::query()->findOrFail($inbox->id)->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
 
         $this->assertSame([$earlier->id, $later->id], $order);
+    }
+
+    public function test_a_message_that_arrives_late_never_moves_above_one_of_someone_else(): void
+    {
+        $writer = $this->actor();
+        $reader = $this->agentActor();
+        $inbox = $this->inboxWith($writer, $reader);
+        $inboxes = $this->domain(InboxesApi::class);
+
+        $question = $this->asActor($reader, static fn () => $inboxes->send($inbox->id, 'Will you make it?'));
+
+        $this->travel(5)->seconds();
+
+        $answer = $inboxes->send($inbox->id, 'Yes');
+        $late = $inboxes->sendWritten($inbox->id, 'What it wrote before', new Some(now()->subMinute()));
+
+        $order = Inbox::query()->findOrFail($inbox->id)->messages()->orderBy('created_at')->orderBy('id')->pluck('id')->all();
+
+        $this->assertSame([$question->id, $late->id, $answer->id], $order);
     }
 
     public function test_an_attachment_that_is_no_file_is_refused(): void

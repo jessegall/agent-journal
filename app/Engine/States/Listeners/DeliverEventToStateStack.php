@@ -64,16 +64,33 @@ final readonly class DeliverEventToStateStack
             $actorIds = ActorFrame::query()->forTypes($unbound)->distinct()->pluck('actor_id')->all();
         }
 
-        foreach ($named as $name => $properties) {
-            $namedIds = self::actorIdsNamedIn($event, $properties);
+        $namedIds = array_filter(array_map(self::actorIdsNamedIn($event, ?), $named));
 
-            if ($namedIds !== []) {
-                $holders = ActorFrame::query()->forTypes([$name])->forActors($namedIds)->distinct()->pluck('actor_id');
-                $actorIds = [...$actorIds, ...$holders->all()];
-            }
+        return array_values(array_unique([...$actorIds, ...$this->holdersAmong($namedIds)]));
+    }
+
+    /**
+     * The actors named for a state that hold it, asked for all the states at once.
+     *
+     * @param  array<string, list<string>>  $namedIds  by the name of the state
+     * @return list<string>
+     */
+    private function holdersAmong(array $namedIds): array
+    {
+        if ($namedIds === []) {
+            return [];
         }
 
-        return array_values(array_unique($actorIds));
+        $frames = ActorFrame::query()
+            ->forTypes(array_keys($namedIds))
+            ->forActors(array_values(array_unique(array_merge(...array_values($namedIds)))))
+            ->get(['actor_id', 'type']);
+
+        return $frames
+            ->filter(static fn (ActorFrame $frame): bool => in_array($frame->actor_id, $namedIds[$frame->type], true))
+            ->map(static fn (ActorFrame $frame): string => $frame->actor_id)
+            ->values()
+            ->all();
     }
 
     /**
