@@ -395,6 +395,8 @@ Keep hot reload off while agents work. The owner can apply a commit with Update 
 7. Read the diff and search for remaining callers. Remove dead code, replaced paths and obsolete tests. Keep lines within 120 characters. Follow section 17 for calls, spacing, imports, comments and Laravel conventions.
 8. Say what now holds in the commit message. Report the evidence and any gaps. For example, “The Files tab loads edit details only when opened.”
 
+**Where the running journal gets its code.** A journal in development runs from its own checkout, so changing files in the project changes nothing in it. It takes over what is committed on `version-6` once an update is started. `sh .docker/dev/run-from.sh checkout` chooses the checkout and `local` the files of the project.
+
 ## 17. Code style
 
 `composer lint` runs Pint, and nothing else. The architecture rules find the rest and name the tool that fixes it. What neither can decide:
