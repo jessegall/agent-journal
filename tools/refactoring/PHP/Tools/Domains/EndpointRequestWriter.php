@@ -82,6 +82,12 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
             foreach ($this->requestTakenBy($sources, $endpoint) as [, $request]) {
                 $uses[$request] = ($uses[$request] ?? 0) + 1;
             }
+
+            if ($endpoint->method === '') {
+                foreach ($sources->pageRequest($endpoint->class) as $request) {
+                    $uses[$request] = ($uses[$request] ?? 0) + 1;
+                }
+            }
         }
 
         foreach ($this->families ?: array_keys($byFamily) as $family) {
@@ -154,7 +160,7 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         $existing = EndpointSyntax::attribute($endpoint->class, PageRequest::class)
             ->flatMap(static fn (Attribute $attribute) => EndpointSyntax::argument($attribute->args, 0, 'class'))
             ->flatMap(EndpointSyntax::className(...));
-        $previous = $existing->getOrElse($parameters[0][1] ?? FormRequest::class);
+        $previous = $existing->getOrElse($parameters[0][1] ?? $this->pageParent($sources, $endpoint, $base));
         $short = $this->nameOf($endpoint, ClassNameText::shortName($base));
         $named = "{$namespace}\\{$short}";
         $keepsPrevious = $previous !== $base && ($uses[$previous] ?? 0) === 1
@@ -183,6 +189,20 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         }
 
         $this->bindEndpoint($endpoint, $own, $parameters);
+    }
+
+    /**
+     * Keeps a page's compatible branch so its layout still gets the same request.
+     */
+    private function pageParent(EndpointSources $sources, EndpointSource $endpoint, string $base): string
+    {
+        if ($endpoint->method !== '') {
+            return FormRequest::class;
+        }
+
+        return $sources->pageRequest($endpoint->class)
+            ->filter(static fn (string $request): bool => $sources->extends($request, $base))
+            ->getOrElse($base);
     }
 
     /**
@@ -326,13 +346,13 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
      */
     private function nameOf(EndpointSource $endpoint, string $base): string
     {
+        $class = (string) $endpoint->class->name;
+        $entry = str_replace(['Controller', 'Responder'], '', $class);
+
         if ($endpoint->name === '') {
-            $class = str_ends_with((string) $endpoint->class->name, 'Controller')
-                ? substr((string) $endpoint->class->name, 0, -strlen('Controller'))
-                : (string) $endpoint->class->name;
             $method = $endpoint->method === '__invoke' ? '' : ucfirst($endpoint->method);
 
-            return $class.$method.'Request';
+            return $entry.$method.'Request';
         }
 
         $words = explode('.', $endpoint->name);
@@ -342,7 +362,11 @@ final class EndpointRequestWriter extends RefactorTool implements ArgumentReceiv
         $words = array_map(Str::studly(...), $words);
         $name = implode('', $words).'Request';
 
-        return $name === $base ? implode('', $words).'ShowRequest' : $name;
+        if ($name !== $base) {
+            return $name;
+        }
+
+        return $entry.'Request' === $base ? $entry.'ShowRequest' : $entry.'Request';
     }
 
     /**

@@ -81,6 +81,30 @@ final class EndpointSources
     }
 
     /**
+     * The form request a page or its nearest layout reads as its request.
+     *
+     * @return Option<string>
+     */
+    public function pageRequest(Class_ $page): Option
+    {
+        $type = $page->getProperty('request')?->type;
+
+        if ($type instanceof Name) {
+            return Option::fromValue(CodebaseTree::resolvedNameOf($type));
+        }
+
+        foreach (Option::fromValue($page->extends) as $parent) {
+            $name = CodebaseTree::resolvedNameOf($parent);
+
+            foreach ($this->find($name) as [, $layout]) {
+                return $this->pageRequest($layout);
+            }
+        }
+
+        return Option::fromValue(null);
+    }
+
+    /**
      * Every page and routed controller method in the supplied tree.
      *
      * @return Generator<int, EndpointSource>

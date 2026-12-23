@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\SignIn;
 
+use App\Http\Requests\SignOutRequest;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Inertia\ResponseFactory;
 
@@ -24,7 +24,7 @@ final readonly class SignOutController
     /**
      * Signs the user out and goes to the sign-in page, where the browser forgets every page it showed.
      */
-    public function __invoke(Request $request): RedirectResponse
+    public function __invoke(SignOutRequest $request): RedirectResponse
     {
         $this->guard->logout();
 

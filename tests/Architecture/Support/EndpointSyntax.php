@@ -86,7 +86,15 @@ final class EndpointSyntax
      */
     public static function baseName(string $family): string
     {
-        return Str::studly(Str::singular($family)).'Request';
+        return match ($family) {
+            'files' => 'UploadRequest',
+            'images' => 'ToolkitImageRequest',
+            'records' => 'RecordRouteRequest',
+            'setup' => 'SetupStepRequest',
+            'setups' => 'SetupProgressRequest',
+            'uploads' => 'TextFileRequest',
+            default => Str::studly(Str::singular($family)).'Request',
+        };
     }
 
     /**

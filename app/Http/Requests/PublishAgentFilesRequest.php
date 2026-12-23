@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use Illuminate\Container\Attributes\Scoped;
-use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * The agents a user publishes the newest files to.
  */
 #[Scoped]
-final class PublishAgentFilesRequest extends FormRequest
+final class PublishAgentFilesRequest extends PublicationRequest
 {
     /**
      * The agents must be a list of actor ids.

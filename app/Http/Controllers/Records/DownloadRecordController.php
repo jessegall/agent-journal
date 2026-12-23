@@ -10,6 +10,7 @@ use App\Engine\Options\Some;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Pages\Contracts\DownloadableRecord;
+use App\Http\Requests\RecordDownloadRequest;
 use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\HttpFoundation\Response;
@@ -28,7 +29,7 @@ final readonly class DownloadRecordController
     /**
      * The record's text as a file to save; not found for a record that is gone or cannot be a file.
      */
-    public function __invoke(string $type, string $id): Response
+    public function __invoke(RecordDownloadRequest $request, string $type, string $id): Response
     {
         $reference = new RecordReference($type, $id);
 
