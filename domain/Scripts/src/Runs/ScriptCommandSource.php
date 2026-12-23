@@ -5,19 +5,18 @@ declare(strict_types=1);
 namespace Domain\Scripts\Runs;
 
 use App\Engine\Bus\Contracts\RefusableCommandSource;
-use Domain\Scripts\Language\ScriptRegistry;
 use Override;
 
 /**
- * The commands a script can refuse: those a trigger of the script language waits for.
+ * The commands a script can refuse: those a block of a saved script waits for.
  */
 final readonly class ScriptCommandSource implements RefusableCommandSource
 {
-    public function __construct(private ScriptRegistry $registry) {}
+    public function __construct(private ScriptTriggerRunner $scripts) {}
 
     #[Override]
     public function isRefusable(string $command): bool
     {
-        return $this->registry->triggersFor($command) !== [];
+        return $this->scripts->isWaitedFor($command);
     }
 }

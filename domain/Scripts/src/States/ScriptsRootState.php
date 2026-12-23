@@ -66,10 +66,6 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
     #[Override]
     public function onCommandRequested(Command $command): Generator
     {
-        if (! $this->scripts->isWaitedFor($command::class)) {
-            return;
-        }
-
         try {
             yield from $this->scripts->evaluate(
                 $this->actorId,
@@ -93,10 +89,6 @@ final class ScriptsRootState extends ActorState implements AnyEventReceiver, Com
     #[Override]
     public function onEvent(BusMessage $event): iterable
     {
-        if (! $this->scripts->isWaitedFor($event::class)) {
-            return [];
-        }
-
         $delivery = ScriptDeliveryData::ofOccurrence($event::class, $event);
 
         return $this->scripts->evaluate($this->actorId, $event::class, $event, $delivery);
