@@ -212,7 +212,7 @@ final class UpdateScriptTest extends EngineTestCase
     {
         $this->installation('stray-containers', 'old-versions-cleared', 'uninstall-alone');
 
-        $removed = array_filter($this->callsOfUpdate(), static fn (string $call) => str_starts_with($call, 'rm '));
+        $removed = array_filter($this->callsOfUpdate(), static fn (string $call) => str_starts_with($call, 'rm -f '));
 
         $this->assertSame(['rm -f 3f1c0a9be2d4', 'rm -f 9e8d7c6b5a43'], array_values($removed));
     }

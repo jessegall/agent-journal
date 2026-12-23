@@ -150,6 +150,9 @@ export default defineConfig({
         },
     },
     test: {
+        // One file at a time: a worker for every core would hold up all other work on the machine.
+        maxWorkers: 1,
+        fileParallelism: false,
         include: [
             'resources/js/**/*.test.ts',
             'domain/*/resources/js/**/*.test.ts',
