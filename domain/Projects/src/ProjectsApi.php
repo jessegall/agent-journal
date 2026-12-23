@@ -9,9 +9,7 @@ use App\Engine\Docker\Dto\MountSource;
 use App\Engine\Domains\Concerns\AccessesResources;
 use App\Engine\Domains\Contracts\DomainApi;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
 use Domain\Projects\Commands\ImportProject\ImportProjectCommand;
 use Domain\Projects\Commands\ReserveImportDestination\ReserveImportDestinationCommand;
@@ -26,7 +24,6 @@ use Domain\Projects\Data\UpdateProjectData;
 use Domain\Projects\Data\UpdateStorageOperationData;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\ProjectName;
-use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
@@ -63,21 +60,6 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
                 $project->short_name,
             ),
         );
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function transferStateOf(string $projectId, string $transferId): Option
-    {
-        $project = Project::query()->findOrFail($projectId);
-
-        if (! $project->hasTransfer($transferId)) {
-            return None::create();
-        }
-
-        return new Some(TransferState::from($project->getTransfer($transferId)));
     }
 
     /**
@@ -177,7 +159,11 @@ final readonly class ProjectsApi implements Contracts\ProjectsApi, DomainApi
     public function checkoutSourceOf(string $projectId, string $checkoutId): Option
     {
         return Project::findById($projectId)
-            ->flatMap(static fn (Project $project): Option => $project->checkouts()->whereKey($checkoutId)->option())
+            ->flatMap(static function (Project $project) use ($checkoutId): Option {
+                $checkout = $project->getCheckouts([$checkoutId])->first();
+
+                return Option::fromValue($checkout);
+            })
             ->map(fn (ProjectCheckout $checkout): MountSource => $this->folderSources->sourceOf(
                 $checkout->storage->asResource(),
             ));

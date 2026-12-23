@@ -16,7 +16,9 @@ use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Agents\Dto\RecordNotice;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Questions\Models\Question;
 
 /**
@@ -39,9 +41,8 @@ final readonly class WriteQuestionAnswer implements Job
     ) {}
 
     /**
-     * Writes the answer once in the question's chat, so its agent always has it; an answer given by someone outside the
-     * chat is written by the chat's user and names who gave it. An agent asked where no user reads along gets it as a
-     * notice, and nobody else does. Nothing for a question with no chat.
+     * Delivers the answer to the agent in the question's chat or as a notice.
+     * An answer from outside the chat names its author.
      */
     public function handle(
         ChatApi $chat,
@@ -54,8 +55,13 @@ final readonly class WriteQuestionAnswer implements Job
 
         foreach ($this->inboxId as $inboxId) {
             $writerId = $current->actor()->actorId();
-            $isMember = in_array($writerId, $inboxes->memberActorIds($inboxId), true);
-            $writer = $isMember ? new Some($writerId) : $chats->userIn($inboxId);
+            $filters = InboxFilters::all()->withMembers()->only($inboxId);
+            $inbox = $inboxes->findMany($filters)->get($inboxId);
+            $access = Option::fromValue($inbox)->flatMap(
+                static fn (InboxContract $found): Option => $found->memberAccessOf($writerId),
+            );
+            $isMember = $access->isDefined();
+            $writer = $this->writerFor($chats, $inboxId, $writerId, $isMember);
 
             if ($question->shown_inbox_id->isDefined() || $writer->isEmpty()) {
                 $agents->startWith(new RecordNotice($question->actor_id, $this->record(), $this->answerOf($current)));
@@ -63,12 +69,42 @@ final readonly class WriteQuestionAnswer implements Job
                 continue;
             }
 
-            $body = $isMember ? self::messageOf($this->number, $this->answer) : $this->answerOf($current);
+            $body = $this->messageFor($current, $isMember);
 
             $current->actingAs($writer->get(), function () use ($chat, $inboxId, $body): void {
                 $chat->writeReply($inboxId, $this->record(), $body);
             });
         }
+    }
+
+    /**
+     * The writer who delivers the answer in the chat.
+     *
+     * @param  UserChats  $chats
+     * @param  string  $inboxId
+     * @param  string  $writerId
+     * @param  bool  $isMember
+     * @return Option<string>
+     */
+    private function writerFor(UserChats $chats, string $inboxId, string $writerId, bool $isMember): Option
+    {
+        if ($isMember) {
+            return new Some($writerId);
+        }
+
+        return $chats->userIn($inboxId);
+    }
+
+    /**
+     * The answer as it is written in the chat.
+     */
+    private function messageFor(CurrentActor $current, bool $isMember): string
+    {
+        if ($isMember) {
+            return self::messageOf($this->number, $this->answer);
+        }
+
+        return $this->answerOf($current);
     }
 
     /**

@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Data;
+namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Data\StartProgressData;
 use Domain\Core\Agents\Enums\StartStepStatus;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 

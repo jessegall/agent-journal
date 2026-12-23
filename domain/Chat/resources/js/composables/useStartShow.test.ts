@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { effectScope, nextTick, shallowRef, type EffectScope } from "vue";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AgentStartsData } from "@generated/types/agents";
+import type { AgentStartsData } from "@generated/types/chat";
 import { useStartShow } from "./useStartShow";
 
 let scope: EffectScope;

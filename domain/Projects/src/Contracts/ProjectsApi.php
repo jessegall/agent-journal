@@ -10,7 +10,6 @@ use App\Engine\Options\Option;
 use Domain\Projects;
 use Domain\Projects\Dto\ImportDestination;
 use Domain\Projects\Dto\ProjectName;
-use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\ProjectFilters;
 use Illuminate\Container\Attributes\Bind;
@@ -30,15 +29,6 @@ interface ProjectsApi extends ResourceApi
      * @return Collection<string, ProjectName>
      */
     public function findNames(ProjectFilters $filters): Collection;
-
-    /**
-     * Where a transfer of the project stands; none when the project has no transfer of that id.
-     *
-     * @param  string  $projectId
-     * @param  string  $transferId
-     * @return Option<TransferState>
-     */
-    public function transferStateOf(string $projectId, string $transferId): Option;
 
     /**
      * Chooses a file of a transfer, or leaves it out.

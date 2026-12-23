@@ -8,6 +8,8 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
+use Domain\Projects\Models\ProjectTransfer;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Which projects to read.
@@ -76,5 +78,28 @@ final readonly class ProjectFilters extends ResourceFilters
     public function withOpenCheckouts(): self
     {
         return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('workingCheckouts'));
+    }
+
+    /**
+     * Gives each project with its transfers among the ids.
+     */
+    public function withTransfers(string ...$ids): self
+    {
+        $selected = array_values($ids);
+
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with([
+            'transfers' => self::selectTransfers(?, $selected),
+        ]));
+    }
+
+    /**
+     * Keeps the selected transfers of the project.
+     *
+     * @param  HasMany<ProjectTransfer, Project>  $transfers
+     * @param  list<string>  $ids
+     */
+    private static function selectTransfers(HasMany $transfers, array $ids): void
+    {
+        $transfers->whereKey($ids);
     }
 }

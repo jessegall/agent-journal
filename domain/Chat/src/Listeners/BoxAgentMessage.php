@@ -17,8 +17,10 @@ use Domain\Chat\Support\AgentUserChat;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Contracts\CurrentInbox;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -42,7 +44,7 @@ final readonly class BoxAgentMessage
      */
     public function handle(MessageCreated $created): void
     {
-        $memberIds = $this->inboxes->memberActorIds($created->inboxId);
+        $memberIds = $this->membersIn($created->inboxId);
 
         if (count($memberIds) < 2 || new UserActorType()->includesAnyOf($memberIds) || $this->isShownAsSubagent($created->inboxId)) {
             return;
@@ -114,7 +116,7 @@ final readonly class BoxAgentMessage
 
         $working = $this->currentInbox->id()
             ->filter(
-                fn (string $inboxId): bool => $isWriter && new UserActorType()->includesAnyOf($this->inboxes->memberActorIds($inboxId)),
+                fn (string $id): bool => $isWriter && new UserActorType()->includesAnyOf($this->membersIn($id)),
             );
 
         if ($working->isDefined()) {
@@ -131,6 +133,23 @@ final readonly class BoxAgentMessage
     }
 
     /**
+     * The actors in the chat. An inbox that is gone has no members.
+     *
+     * @param  string  $inboxId
+     * @return list<string>
+     */
+    private function membersIn(string $inboxId): array
+    {
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+
+        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+
+        return Option::fromValue($inbox)
+            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
+            ->getOrElse([]);
+    }
+
+    /**
      * The chat that holds the agent's newest box for the inbox; none when no chat has one.
      *
      * @param  Actor  $agent
@@ -141,7 +160,7 @@ final readonly class BoxAgentMessage
     {
         return ChatMark::query()
             ->messageBoxesOf($inboxId)
-            ->where('actor_id', $agent->actorId())
+            ->forActor($agent)
             ->latest('id')
             ->option()
             ->map(static fn (ChatMark $box): string => $box->inbox_id);

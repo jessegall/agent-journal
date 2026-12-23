@@ -9,7 +9,6 @@ use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\ResourceFilters;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\Models\Inbox;
-use Illuminate\Database\Query\Builder;
 
 /**
  * Which inboxes to read, and which facts come with them.
@@ -81,20 +80,17 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
-     * Keeps the inboxes selected by an id subquery.
+     * Orders the inboxes with the given ids first, then each group newest first.
+     *
+     * @param  list<string>  $ids
+     * @return self
      */
-    public function matchingIds(Builder $ids): self
+    public function prioritizingIds(array $ids): self
     {
-        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->whereIn('inboxes.id', $ids));
-    }
+        $encodedIds = json_encode($ids, JSON_THROW_ON_ERROR);
 
-    /**
-     * Orders the inboxes selected by an id subquery first, then each group newest first.
-     */
-    public function prioritizingIds(Builder $ids): self
-    {
         return $this->inOrder(
-            static fn (ModelQuery $query): ModelQuery => $query->prioritizingIds($ids)->newestFirst(),
+            static fn (ModelQuery $query): ModelQuery => $query->prioritizingIds($encodedIds)->newestFirst(),
         );
     }
 
@@ -132,7 +128,7 @@ final readonly class InboxFilters extends ResourceFilters
      */
     public function withMembers(): self
     {
-        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->with('members'));
+        return $this->loading(static fn (ModelQuery $query): ModelQuery => $query->withSelectedMembers());
     }
 
     /**

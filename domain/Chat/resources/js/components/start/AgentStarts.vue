@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
-import StartFailure from "../components/start/StartFailure.vue";
-import StartList from "../components/start/StartList.vue";
-import StartDrawing from "../components/start/StartDrawing.vue";
-import StartSteps from "../components/start/StartSteps.vue";
-import type { AgentStartsData } from "@generated/types/agents";
+import StartFailure from "./StartFailure.vue";
+import StartList from "./StartList.vue";
+import StartDrawing from "./StartDrawing.vue";
+import StartSteps from "./StartSteps.vue";
+import type { AgentStartsData } from "@generated/types/chat";
 
 /**
  * The agents of a chat that get ready for the first time: one line at first, and after a few seconds what happens, the

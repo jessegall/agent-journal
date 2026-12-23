@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Chat\Entries\Dto\ChatEntryPage;
 use Domain\Chat\Entries\Dto\MessageBox;
 use Domain\Chat\Models\ChatMark;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\Collection;
 
@@ -40,21 +43,26 @@ final readonly class MessageBoxReader
             return [];
         }
 
+        $subjects = $boxes->pluck('subject')->unique()->values()->all();
         $all = ChatMark::query()
             ->inInbox($boxes->firstOrFail()->inbox_id)
-            ->messageBoxesOf($boxes->pluck('subject')->unique()->values()->all())
-            ->orderBy('id')
+            ->messageBoxesOf($subjects)
+            ->newestFirst()
             ->get()
             ->groupBy('subject');
 
         $read = [];
-        $members = [];
+        $filters = InboxFilters::all()->withMembers()->only($subjects);
+        $members = $this->inboxes->findMany($filters)
+            ->map(static fn (InboxContract $inbox): array => $inbox->memberActorIds());
 
         foreach ($boxes as $box) {
-            $next = $all[$box->subject]->first(static fn (ChatMark $other): bool => $other->id > $box->id);
-            $members[$box->subject] ??= $this->inboxes->memberActorIds($box->subject);
+            $next = $all[$box->subject]->last(static fn (ChatMark $other): bool => $other->id > $box->id);
+            $memberIds = $members->get($box->subject, []);
 
-            foreach ($this->boxOf($box, Option::fromValue($next), $members[$box->subject]) as $held) {
+            $nextBox = Option::fromValue($next);
+
+            foreach ($this->boxOf($box, $memberIds, $nextBox) as $held) {
                 $read[$box->id] = $held;
             }
         }
@@ -66,11 +74,11 @@ final readonly class MessageBoxReader
      * What the box holds until the next one; none when nothing of it is left.
      *
      * @param  ChatMark  $box
-     * @param  Option<ChatMark>  $next
      * @param  list<string>  $memberIds  the actors in the box's inbox
+     * @param  Option<ChatMark>  $next
      * @return Option<MessageBox>
      */
-    private function boxOf(ChatMark $box, Option $next, array $memberIds): Option
+    private function boxOf(ChatMark $box, array $memberIds, Option $next = new None()): Option
     {
         $filters = MessageFilters::inInbox($box->subject);
 
@@ -86,14 +94,20 @@ final readonly class MessageBoxReader
                 static fn (MessageContract $message): bool => ChatEntryPage::positionOf($message)->toText() >= $first,
             );
 
-        $count = $newest->isEmpty() ? 0 : $this->inboxes
-            ->messageHeaders($filters->last(self::COUNT_LIMIT))
-            ->filter(static fn ($message): bool => ChatEntryPage::positionOf($message)->toText() >= $first)
-            ->count();
+        $count = 0;
+
+        if ($newest->isDefined()) {
+            $counted = $filters->last(self::COUNT_LIMIT);
+            $count = $this->inboxes->messageHeaders($counted)
+                ->filter(static fn ($message): bool => ChatEntryPage::positionOf($message)->toText() >= $first)
+                ->count();
+        }
+
+        $previous = Option::fromValue($held->first())->filter(static fn (): bool => $held->count() > 1);
 
         return $newest->map(fn (MessageContract $message): MessageBox => new MessageBox(
             $message,
-            Option::fromValue($held->count() > 1 ? $held->first() : null),
+            $previous,
             $count,
             $memberIds,
             $next->isEmpty(),

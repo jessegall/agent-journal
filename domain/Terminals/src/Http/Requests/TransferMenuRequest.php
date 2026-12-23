@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Domain\Terminals\Http\Requests;
 
 use Domain\Projects\Contracts\ProjectsApi;
-use Domain\Projects\Dto\TransferState;
+use Domain\Projects\ProjectFilters;
+use Domain\Terminals\Dto\TransferState;
 use Domain\Terminals\Menus\TransferMenuReader;
 use Illuminate\Container\Attributes\Scoped;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -14,10 +15,10 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * A terminal asking for the screen of one of its project's transfers, or choosing a row of it.
  */
 #[Scoped]
-final class TransferMenuRequest extends TerminalRequest
+abstract class TransferMenuRequest extends TerminalRequest
 {
     /**
-     * A choice names the row; the screen's values come back with it.
+     * The row and values accepted by the transfer menu.
      *
      * @return array<string, list<string>>
      */
@@ -32,20 +33,16 @@ final class TransferMenuRequest extends TerminalRequest
     /**
      * Where the transfer the address names stands, among those of the folder's project; not found otherwise.
      */
-    public function transfer(): TransferState
+    final public function transfer(): TransferState
     {
         $transferId = (string) $this->route('transfer');
-        $state = $this->container->make(ProjectsApi::class)->transferStateOf($this->project()->id, $transferId);
+        $projectId = $this->project()->id;
+        $filters = ProjectFilters::all()->only($projectId)->withTransfers($transferId);
+        $projects = $this->container->make(ProjectsApi::class);
+        $project = $projects->findMany($filters)->get($projectId) ?? throw new NotFoundHttpException();
+        $transfer = $project->transferById($transferId)->getOrThrow(new NotFoundHttpException());
 
-        return $state->getOrThrow(new NotFoundHttpException());
-    }
-
-    /**
-     * The row chosen.
-     */
-    public function button(): string
-    {
-        return $this->string('button')->value();
+        return TransferState::fromTransfer($transfer);
     }
 
     /**

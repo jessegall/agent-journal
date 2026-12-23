@@ -13,7 +13,8 @@ import {
     walls,
     words,
 } from "./drawingShapes";
-import type { AgentStartData, StartStepStatus } from "@generated/types/agents";
+import type { StartStepStatus } from "@generated/types/agents";
+import type { AgentStartData } from "@generated/types/chat";
 
 /**
  * The container of an agent as a small line drawing that its start builds: papers for the project, blocks for its

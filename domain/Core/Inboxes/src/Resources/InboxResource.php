@@ -88,6 +88,17 @@ final class InboxResource extends JournalResource implements ActionNotice, Inbox
      * {@inheritDoc}
      */
     #[Override]
+    public function memberAccessOf(string $actorId): Option
+    {
+        $member = $this->members->getOrThrow(RelationNotSelected::named('members'))->firstWhere('actorId', $actorId);
+
+        return Option::fromValue($member?->access);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
     public function memberActorIds(): array
     {
         return $this->members

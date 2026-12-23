@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Models;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Data\DataCollection;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Domains\RootModel;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Options\ClearableOption;
@@ -51,6 +52,8 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> withStatus(\Domain\Core\Agents\Enums\AgentStartStatus $status)
+ * @method static ModelQuery<static> exceptCauseUnlessStatus(StartCause $cause, AgentStartStatus $status)
+ * @method static ModelQuery<static> overlappingStatuses(list<AgentStartStatus> $statuses)
  *
  * @mixin \Eloquent
  */
@@ -150,11 +153,12 @@ final class AgentStart extends RootModel
      */
     public function stepsThatAre(StartStepStatus $status): array
     {
-        return $this->steps->toCollection()
-            ->filter(static fn (StartProgressData $progress): bool => $progress->status->is($status))
-            ->map(static fn (StartProgressData $progress): StartStep => $progress->step)
-            ->values()
-            ->all();
+        $matching = array_filter(
+            $this->steps->items(),
+            static fn (StartProgressData $progress): bool => $progress->status->is($status),
+        );
+
+        return array_map(static fn (StartProgressData $progress): StartStep => $progress->step, array_values($matching));
     }
 
     /**
@@ -199,7 +203,11 @@ final class AgentStart extends RootModel
      */
     private function fillFrom(StartObservation $observation): void
     {
-        $before = $this->exists ? $this->steps->values()->all() : [];
+        $before = [];
+
+        if ($this->exists) {
+            $before = $this->steps->items();
+        }
 
         $this->steps = DataCollection::of(StartProgressData::class, $observation->stepsAfter($before));
         $this->status = $observation->status;
@@ -230,5 +238,38 @@ final class AgentStart extends RootModel
     protected function withStatus(Builder $query, AgentStartStatus $status): void
     {
         $query->where('status', $status);
+    }
+
+    /**
+     * Leaves out starts with the cause unless they have the given status.
+     *
+     * @param  Builder<self>  $query
+     * @param  StartCause  $cause
+     * @param  AgentStartStatus  $status
+     */
+    #[Scope]
+    protected function exceptCauseUnlessStatus(Builder $query, StartCause $cause, AgentStartStatus $status): void
+    {
+        $query->where(
+            static fn (Builder $group): Builder => $group->whereNot('cause', $cause)->orWhere('status', $status),
+        );
+    }
+
+    /**
+     * Keeps the starts in the statuses and starts updated since the earliest of them.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<AgentStartStatus>  $statuses
+     */
+    #[Scope]
+    protected function overlappingStatuses(Builder $query, array $statuses): void
+    {
+        $earliest = (clone $query)->whereIn('status', $statuses)->selectRaw('min(created_at)');
+
+        $query->where(
+            static fn (Builder $group): Builder => $group
+                ->whereIn('status', $statuses)
+                ->orWhere('updated_at', '>=', $earliest),
+        );
     }
 }

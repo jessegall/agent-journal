@@ -2,7 +2,8 @@
 import { computed } from "vue";
 import DriverIcon from "@components/icon/DriverIcon.vue";
 import StartDrawing from "./StartDrawing.vue";
-import type { AgentStartData, AgentStartStatus } from "@generated/types/agents";
+import type { AgentStartStatus } from "@generated/types/agents";
+import type { AgentStartData } from "@generated/types/chat";
 
 /**
  * Several agents that start at once: a drawing for each of up to three, and a line for each of more.

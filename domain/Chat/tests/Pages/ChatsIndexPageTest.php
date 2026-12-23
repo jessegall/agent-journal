@@ -9,6 +9,7 @@ use Domain\Chat\Commands\AddFavoriteChat\AddFavoriteChatCommand;
 use Domain\Chat\Http\Pages\ChatsIndexPage;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Illuminate\Support\Facades\DB;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
@@ -79,7 +80,22 @@ final class ChatsIndexPageTest extends EngineTestCase
 
         $this->dispatch(new AddFavoriteChatCommand($favorite->id));
 
-        $this->get('/chats')->assertInertia(fn (AssertableInertia $page) => $page
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+
+        try {
+            $response = $this->get('/chats');
+            $preferenceReads = array_filter(
+                DB::getQueryLog(),
+                static fn (array $query): bool => str_contains($query['query'], '"chat_preferences"')
+                    && str_contains($query['query'], '"is_favorite"'),
+            );
+        } finally {
+            DB::disableQueryLog();
+        }
+
+        $this->assertCount(1, $preferenceReads);
+        $response->assertInertia(fn (AssertableInertia $page) => $page
             ->where('results.items.0.key', $favorite->id)
             ->where('results.items.0.section', 'favorites')
             ->where('results.items.0.isFavorite', true)

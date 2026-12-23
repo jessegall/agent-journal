@@ -8,9 +8,9 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\TerminalMenus\Data\MenuResponseData;
 use Domain\Projects\Contracts\ProjectContract;
 use Domain\Projects\Contracts\ProjectsApi;
-use Domain\Projects\Data\TransferChoiceData;
-use Domain\Projects\Dto\TransferState;
-use Domain\Terminals\Http\Requests\TransferMenuRequest;
+use Domain\Terminals\Dto\TransferChoice;
+use Domain\Terminals\Dto\TransferState;
+use Domain\Terminals\Http\Requests\ChooseTransferMenuRequest;
 use Domain\Terminals\Menus\TransferMenuReader;
 
 /**
@@ -27,7 +27,7 @@ final readonly class ChooseTransferMenuController
     /**
      * The transfer's screen with the row turned around.
      */
-    public function __invoke(TransferMenuRequest $request): MenuResponseData
+    public function __invoke(ChooseTransferMenuRequest $request): MenuResponseData
     {
         $project = $request->project();
         $transfer = $request->transfer();
@@ -44,8 +44,10 @@ final readonly class ChooseTransferMenuController
     /**
      * Leaves a chosen file out of the transfer, and chooses one that was left out.
      */
-    private function turnAround(ProjectContract $project, TransferState $transfer, TransferChoiceData $choice): void
+    private function turnAround(ProjectContract $project, TransferState $transfer, TransferChoice $choice): void
     {
-        $this->projects->chooseTransferFile($project->id, $transfer->transferId, $choice->path, ! $choice->isChosen);
+        $isChosen = ! $choice->isChosen;
+
+        $this->projects->chooseTransferFile($project->id, $transfer->transferId, $choice->change->path, $isChosen);
     }
 }

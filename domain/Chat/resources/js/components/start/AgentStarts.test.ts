@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { shallowMount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import type { AgentStartData, AgentStartsData } from "@generated/types/agents";
-import StartFailure from "../components/start/StartFailure.vue";
-import StartList from "../components/start/StartList.vue";
-import StartSteps from "../components/start/StartSteps.vue";
+import type { AgentStartData, AgentStartsData } from "@generated/types/chat";
+import StartFailure from "./StartFailure.vue";
+import StartList from "./StartList.vue";
+import StartSteps from "./StartSteps.vue";
 import AgentStarts from "./AgentStarts.vue";
 
 beforeEach(() => vi.useFakeTimers());

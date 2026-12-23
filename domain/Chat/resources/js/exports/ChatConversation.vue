@@ -20,7 +20,7 @@ import { useStartShow } from "../composables/useStartShow";
 import { useSendQueue } from "../composables/useSendQueue";
 import { useMessageEdits } from "../composables/useMessageEdits";
 import { useMessageReactions } from "../composables/useMessageReactions";
-import AgentStarts from "@domain/agents/exports/AgentStarts.vue";
+import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
 import ChatAgentLine from "../components/layout/ChatAgentLine.vue";
 import ChatDock from "../components/dock/ChatDock.vue";
@@ -34,8 +34,13 @@ import { saidDraft, suggestionOf, type AutomationDraft } from "../components/aut
 import { automationFromMessage, pendingAutomationDraft } from "../openAutomation";
 import { timeLineOf } from "../components/conversation/chatTimes";
 import { open as openedChat } from "@generated/routes/chats";
-import type { AgentStartsData } from "@generated/types/agents";
-import type { ChatAutomationChoicesData, ChatEntryData, ChatReplyData, ChatShowPage } from "@generated/types/chat";
+import type {
+    AgentStartsData,
+    ChatAutomationChoicesData,
+    ChatEntryData,
+    ChatReplyData,
+    ChatShowPage,
+} from "@generated/types/chat";
 
 /**
  * The conversation of one chat in any page or panel: its messages and marks in order, following the newest, with the

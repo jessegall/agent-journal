@@ -7,8 +7,7 @@ namespace Domain\Projects\Data;
 use App\Engine\Data\JournalData;
 use App\Http\Data\PageActionData;
 use Domain\Projects\Commands\ChooseProjectTransfer\ChooseProjectTransferCommand;
-use Domain\Projects\Enums\TransferChangeType;
-use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Resources\ProjectTransferResource;
 use Illuminate\Support\Number;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -30,11 +29,11 @@ final class TransferChoiceData extends JournalData
     /**
      * The change of the transfer, chosen or not, with the action that turns its choice around.
      */
-    public static function of(ProjectTransfer $transfer, TransferChangeData $change, bool $isChosen): self
+    public static function of(ProjectTransferResource $transfer, TransferChangeData $change, bool $isChosen): self
     {
         return self::from([
             'path' => $change->path,
-            'change' => self::changeLabelOf($change->type),
+            'change' => $change->type->label(),
             'size' => Number::fileSize($change->bytes),
             'isChosen' => $isChosen,
             'choiceAction' => self::choiceActionOf($transfer, $change->path, $isChosen),
@@ -42,27 +41,17 @@ final class TransferChoiceData extends JournalData
     }
 
     /**
-     * What happens to the file, in words.
-     */
-    private static function changeLabelOf(TransferChangeType $type): string
-    {
-        return match ($type) {
-            TransferChangeType::Added => __('projects.transfer_dialog.change.added'),
-            TransferChangeType::Changed => __('projects.transfer_dialog.change.changed'),
-            TransferChangeType::ChangedOnBothSides => __('projects.transfer_dialog.change.changed_on_both_sides'),
-            TransferChangeType::Deleted => __('projects.transfer_dialog.change.deleted'),
-        };
-    }
-
-    /**
      * The action that leaves a chosen file out, or chooses another.
      */
-    private static function choiceActionOf(ProjectTransfer $transfer, string $path, bool $isChosen): PageActionData
-    {
+    private static function choiceActionOf(
+        ProjectTransferResource $transfer,
+        string $path,
+        bool $isChosen,
+    ): PageActionData {
         $label = self::choiceLabelOf($isChosen);
         $isChosenAfter = $isChosen ? 0 : 1;
 
-        return PageActionData::ofCommand($label, ChooseProjectTransferCommand::class, $transfer->project_id, [
+        return PageActionData::ofCommand($label, ChooseProjectTransferCommand::class, $transfer->projectId, [
             'transfer' => $transfer->id,
             'path' => $path,
             'isChosen' => $isChosenAfter,

@@ -12,7 +12,9 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Drivers\Accounts\Models\Account;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\CurrentRun;
 use Domain\Chat\Commands\CreateChat\CreateChatCommand;
 use Domain\Chat\Data\CreateChatData;
@@ -23,8 +25,11 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Generator;
+use Spatie\LaravelData\Optional;
 
 #[Handles(StartChatCommand::class)]
 final readonly class StartChatHandler extends CommandHandler
@@ -100,13 +105,26 @@ final readonly class StartChatHandler extends CommandHandler
      */
     private function createCommandOf(AgentContract $agent, Account $account, StartChatData $data): CreateChatCommand
     {
-        $chat = CreateChatData::new(
-            $data->title,
-            is_string($data->model) ? $data->model : $agent->model->value,
-            is_string($data->effort) ? $data->effort : $agent->effort->value,
-        );
+        $model = is_string($data->model) ? $data->model : $agent->model->key();
+        $effort = is_string($data->effort) ? $data->effort : $agent->effort->key();
+        $chat = CreateChatData::new($data->title, $model, $effort);
 
-        return new CreateChatCommand($account->id, $chat, Option::when(is_string($data->project), $data->project));
+        return new CreateChatCommand($account->id, $chat, self::suppliedText($data->project));
+    }
+
+    /**
+     * The supplied text, if the tool gave a value for it.
+     *
+     * @param  string|Optional  $value
+     * @return Option<string>
+     */
+    private static function suppliedText(string|Optional $value): Option
+    {
+        if ($value instanceof Optional) {
+            return new None();
+        }
+
+        return new Some($value);
     }
 
     /**
@@ -118,7 +136,12 @@ final readonly class StartChatHandler extends CommandHandler
      */
     private function userOf(string $inboxId, string $accountId): Option
     {
-        $members = array_map($this->actors->actorOf(...), $this->inboxes->memberActorIds($inboxId));
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+        $memberIds = Option::fromValue($inbox)
+            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
+            ->getOrElse([]);
+        $members = array_map($this->actors->actorOf(...), $memberIds);
 
         $users = array_values(array_filter($members, new UserActorType()->includes(...)));
         $account = Account::query()->findOrFail($accountId);

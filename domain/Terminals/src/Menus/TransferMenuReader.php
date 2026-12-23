@@ -20,11 +20,12 @@ use App\Http\TerminalMenus\Enums\MenuRole;
 use App\Http\TerminalMenus\Enums\MenuTarget;
 use App\Http\TerminalMenus\Menu;
 use Domain\Projects\Contracts\ProjectContract;
-use Domain\Projects\Data\TransferChoiceData;
-use Domain\Projects\Dto\TransferState;
 use Domain\Projects\Enums\TransferDirection;
 use Domain\Projects\Enums\TransferStep;
+use Domain\Terminals\Dto\TransferChoice;
+use Domain\Terminals\Dto\TransferState;
 use Illuminate\Container\Attributes\Config;
+use Illuminate\Support\Number;
 
 /**
  * Reads the screen of a transfer of files at the step it is at. The files chosen are kept with the transfer, as the
@@ -63,13 +64,14 @@ final readonly class TransferMenuReader
      *
      * @param  TransferState  $transfer
      * @param  string  $key
-     * @return Option<TransferChoiceData>
+     * @return Option<TransferChoice>
      */
     public function choiceOf(TransferState $transfer, string $key): Option
     {
-        $choices = $transfer->view->choices;
-
-        $chosen = array_find($choices, static fn (TransferChoiceData $choice): bool => self::keyOf($choice) === $key);
+        $chosen = array_find(
+            $transfer->choices,
+            static fn (TransferChoice $choice): bool => self::keyOf($choice) === $key,
+        );
 
         return Option::fromValue($chosen);
     }
@@ -127,17 +129,16 @@ final readonly class TransferMenuReader
      */
     private static function choosingStepsOf(TransferState $transfer, bool $includesHistory): array
     {
-        $view = $transfer->view;
-        $unsupportedNotices = self::unsupportedNoticesOf($view->unsupported);
+        $unsupportedNotices = self::unsupportedNoticesOf($transfer->unsupported);
 
-        if ($view->choices === []) {
+        if ($transfer->choices === []) {
             return [self::nothingNoticeOf($transfer->direction), ...$unsupportedNotices];
         }
 
         $address = route('terminals.menus.transfer-choose', $transfer->transferId, false);
         $fileItems = [];
 
-        foreach ($view->choices as $choice) {
+        foreach ($transfer->choices as $choice) {
             $fileItems[] = self::itemOf($choice, $address);
         }
 
@@ -145,7 +146,7 @@ final readonly class TransferMenuReader
             Menu::pagedList('files', $fileItems),
             ...self::historyListsOf($transfer->direction, $includesHistory, $address),
             ...$unsupportedNotices,
-            ...self::moveButtonsOf($transfer->direction, $view->choices),
+            ...self::moveButtonsOf($transfer->direction, $transfer->choices),
         ];
     }
 
@@ -192,18 +193,19 @@ final readonly class TransferMenuReader
     /**
      * A file as a row: what happens to it, or that it is left out; choosing it puts it in or leaves it out.
      */
-    private static function itemOf(TransferChoiceData $choice, string $address): TerminalMenuItemData
+    private static function itemOf(TransferChoice $choice, string $address): TerminalMenuItemData
     {
         $key = self::keyOf($choice);
+        $item = self::toggleItemOf($key, $choice->change->path, $address);
 
         if ($choice->isChosen) {
-            return self::toggleItemOf($key, $choice->path, $address)->withMark(
-                MenuItemMark::Ticked,
-                "{$choice->change} · {$choice->size}",
-            );
+            $label = $choice->change->type->label();
+            $size = Number::fileSize($choice->change->bytes);
+
+            return $item->withMark(MenuItemMark::Ticked, "{$label} · {$size}");
         }
 
-        return self::toggleItemOf($key, $choice->path, $address)->withMark(
+        return $item->withMark(
             MenuItemMark::Unticked,
             __('terminals.menus.transfer.left_out'),
         );
@@ -212,9 +214,9 @@ final readonly class TransferMenuReader
     /**
      * The key of a file's row, short whatever the length of its path.
      */
-    private static function keyOf(TransferChoiceData $choice): string
+    private static function keyOf(TransferChoice $choice): string
     {
-        return hash('xxh128', $choice->path);
+        return hash('xxh128', $choice->change->path);
     }
 
     /**
@@ -264,12 +266,12 @@ final readonly class TransferMenuReader
      * Send 3 files or Get 3 files; nothing while no file is chosen.
      *
      * @param  TransferDirection  $direction
-     * @param  list<TransferChoiceData>  $choices
+     * @param  list<TransferChoice>  $choices
      * @return list<MenuButtonData>
      */
     private static function moveButtonsOf(TransferDirection $direction, array $choices): array
     {
-        $chosen = array_filter($choices, static fn (TransferChoiceData $choice): bool => $choice->isChosen);
+        $chosen = array_filter($choices, static fn (TransferChoice $choice): bool => $choice->isChosen);
         $count = count($chosen);
 
         if ($count === 0) {

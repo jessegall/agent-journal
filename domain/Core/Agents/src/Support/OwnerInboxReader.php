@@ -46,7 +46,11 @@ final readonly class OwnerInboxReader
      */
     public function isOwnerIn(string $inboxId, string $agentActorId): bool
     {
-        $memberIds = $this->inboxes->memberActorIds($inboxId);
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+        $memberIds = Option::fromValue($inbox)
+            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
+            ->getOrElse([]);
 
         return self::ownerIdOf($agentActorId)->filter(in_array(?, $memberIds, true))->isDefined();
     }
@@ -59,7 +63,7 @@ final readonly class OwnerInboxReader
      */
     public function inboxOwnerOf(string $inboxId): Option
     {
-        return Option::fromValue($this->inboxes->findMany(InboxFilters::all()->only($inboxId))->first())
+        return $this->inboxes->findById($inboxId)
             ->flatMap(static fn (InboxContract $inbox): Option => $inbox->ownerActorId)
             ->map($this->actors->actorOf(...));
     }

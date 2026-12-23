@@ -7,6 +7,7 @@ namespace Domain\Chat\Policies;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\JournalOwners;
+use App\Engine\Options\Option;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
@@ -32,41 +33,49 @@ final readonly class ChatPolicy
      */
     public function view(string $chatId): bool
     {
-        $memberIds = $this->inboxes->memberActorIds($chatId);
-        $viewer = $this->current->actor();
-
-        if (in_array($viewer->actorId(), $memberIds, true) || $this->owners->includes($viewer)) {
-            return true;
-        }
-
-        return $this->agents->findMany(AgentFilters::forActors($memberIds))->count() === count($memberIds);
+        return $this->visibleAmong([$chatId]) !== [];
     }
 
     /**
-     * The readable chats among the named ids, with members and agents read in batches.
+     * The existing chats the acting user may view, in the requested order.
+     *
+     * @param  list<string>  $chatIds
+     * @return list<string>
+     */
+    public function visibleAmong(array $chatIds): array
+    {
+        return array_keys($this->visibleInboxes($this->current->actor(), $chatIds)->all());
+    }
+
+    /**
+     * The existing chats among the ids that the viewer may read, with members and agents read in batches.
      *
      * @param  list<string>  $ids
      * @return Collection<string, covariant InboxContract>
      */
     public function visibleInboxes(Actor $viewer, array $ids): Collection
     {
-        $filters = InboxFilters::all()->only($ids);
+        $ids = array_values(array_filter($ids, self::hasId(...)));
 
-        if ($this->owners->includes($viewer)) {
-            return $this->inboxes->findMany($filters);
+        if ($ids === []) {
+            return new Collection();
         }
 
-        $inboxes = $this->inboxes->findMany($filters->withMembers());
-        $members = $inboxes->flatMap(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
-            ->unique()->values()->all();
-        $agents = $this->agents->findMany(AgentFilters::forActors($members))->pluck('actorId')->all();
-        $viewerId = $viewer->actorId();
+        $chats = $this->inboxes->findMany(InboxFilters::all()->withMembers()->only($ids));
+        $members = $chats->map(static fn (InboxContract $chat): array => $chat->memberActorIds());
+        $others = $members->filter(
+            static fn (array $actorIds): bool => $actorIds !== [] && ! in_array($viewer->actorId(), $actorIds, true),
+        );
 
-        return $inboxes->filter(static function (InboxContract $inbox) use ($viewerId, $agents): bool {
-            $members = $inbox->memberActorIds();
+        if ($others->isEmpty() || $this->owners->includes($viewer)) {
+            return $chats;
+        }
 
-            return in_array($viewerId, $members, true) || array_diff($members, $agents) === [];
-        });
+        $actorIds = $others->flatten()->unique()->values()->all();
+        $agentIds = $this->agents->findMany(AgentFilters::forActors($actorIds))->pluck('actorId')->all();
+        $private = $others->filter(static fn (array $actorIds): bool => array_diff($actorIds, $agentIds) !== []);
+
+        return $chats->except($private->keys()->all());
     }
 
     /**
@@ -74,6 +83,18 @@ final readonly class ChatPolicy
      */
     public function write(string $chatId): bool
     {
+        if (! self::hasId($chatId)) {
+            return false;
+        }
+
         return $this->inboxes->findMany(InboxFilters::writableBy($this->current->actor())->only($chatId))->isNotEmpty();
+    }
+
+    /**
+     * Whether an id has a value.
+     */
+    private static function hasId(string $id): bool
+    {
+        return Option::fromValue(trim($id))->isDefined();
     }
 }

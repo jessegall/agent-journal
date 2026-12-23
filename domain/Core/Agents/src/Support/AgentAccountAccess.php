@@ -7,6 +7,7 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\ModelQuery;
 use App\Engine\Drivers\Accounts\Exceptions\AccountRefused;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -35,6 +36,18 @@ final readonly class AgentAccountAccess
      */
     public function accountsFor(string $actorId, AccountProvider $provider): Collection
     {
+        return $this->usableAccounts($actorId, $provider)->get();
+    }
+
+    /**
+     * Accounts the actor may use with the provider, newest first.
+     *
+     * @param  string  $actorId
+     * @param  AccountProvider  $provider
+     * @return ModelQuery<Account>
+     */
+    public function usableAccounts(string $actorId, AccountProvider $provider): ModelQuery
+    {
         $accounts = Account::query()->heldFor($provider)->newestFirst();
 
         foreach (Agent::query()->forActorId($actorId)->option() as $agent) {
@@ -42,10 +55,10 @@ final readonly class AgentAccountAccess
 
             return $accounts->where(static fn (Builder $usable) => $usable
                 ->where('id', $agent->account_id)
-                ->orWhere(static fn (Builder $shared) => $shared->allowedFor(...$userIds)))->get();
+                ->orWhere->allowedFor(...$userIds));
         }
 
-        return $accounts->allowedFor($actorId)->get();
+        return $accounts->allowedFor($actorId);
     }
 
     /**
@@ -119,7 +132,9 @@ final readonly class AgentAccountAccess
         }
 
         foreach ($agent->parent_id as $parentId) {
-            return $this->userIdsOf(Agent::query()->findOrFail($parentId));
+            $parent = Agent::query()->findOrFail($parentId);
+
+            return $this->userIdsOf($parent);
         }
 
         return [];

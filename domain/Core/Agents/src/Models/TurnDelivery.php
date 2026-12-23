@@ -60,6 +60,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> sending()
  * @method static \App\Engine\Domains\ModelQuery<static> unsettled()
  * @method static \App\Engine\Domains\ModelQuery<static> waiting()
+ * @method static \App\Engine\Domains\ModelQuery<static> newestWaitingForActors(list<string> $actorIds)
  *
  * @mixin \Eloquent
  */
@@ -320,6 +321,18 @@ final class TurnDelivery extends RootModel implements Prunable
     protected function waiting(Builder $query): void
     {
         $query->where('status', TurnDeliveryStatus::Waiting);
+    }
+
+    /**
+     * Keeps the newest waiting delivery of each of the actors.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function newestWaitingForActors(Builder $query, array $actorIds): void
+    {
+        $query->waiting()->whereIn('actor_id', $actorIds)->distinct('actor_id')->orderBy('actor_id')->latest('id');
     }
 
     /**

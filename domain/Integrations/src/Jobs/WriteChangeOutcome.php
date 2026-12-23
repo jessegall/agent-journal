@@ -11,6 +11,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Models\IntegrationChange;
 
 /**
@@ -28,10 +29,17 @@ final readonly class WriteChangeOutcome implements Job
     public function handle(ChatApi $chat, InboxesApi $inboxes, CurrentActor $current): void
     {
         foreach (IntegrationChange::findById($this->changeId) as $change) {
-            foreach ($change->inbox_id->filter($inboxes->exists(...)) as $inboxId) {
+            foreach ($change->inbox_id as $inboxId) {
+                $filters = InboxFilters::all()->withMembers()->only($inboxId);
+                $inbox = $inboxes->findMany($filters)->get($inboxId);
+
+                if ($inbox === null) {
+                    continue;
+                }
+
                 $ownerId = $change->getAccount()->owner_actor_id;
 
-                if (! in_array($ownerId, $inboxes->memberActorIds($inboxId), true)) {
+                if (! in_array($ownerId, $inbox->memberActorIds(), true)) {
                     continue;
                 }
 

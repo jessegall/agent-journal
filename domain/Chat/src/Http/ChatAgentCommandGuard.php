@@ -16,6 +16,7 @@ use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\InboxFilters;
 use Override;
 
@@ -57,9 +58,15 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
             return false;
         }
 
-        return $agents->every(fn (AgentContract $agent): bool => $this->userChat->of($agent)
-            ->map(fn (string $chatId): bool => $this->mayChange($chatId, $user))
-            ->getOrElse(true));
+        return $agents->every($this->mayChangeAgent(?, $user));
+    }
+
+    /**
+     * Whether the user may change the agent in the chat it uses with a user.
+     */
+    private function mayChangeAgent(AgentContract $agent, Actor $user): bool
+    {
+        return $this->userChat->of($agent)->map($this->mayChange(?, $user))->getOrElse(true);
     }
 
     /**
@@ -75,17 +82,20 @@ final readonly class ChatAgentCommandGuard implements PageCommandGuard
      */
     private function mayChange(string $inboxId, Actor $user): bool
     {
-        return $this->inboxes->findMany(InboxFilters::writableBy($user)->only($inboxId))->isNotEmpty()
-            || $this->isOfAgentsAlone($inboxId);
-    }
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $chat = $this->inboxes->findMany($filters)->get($inboxId);
 
-    /**
-     * Whether no user is in the chat.
-     */
-    private function isOfAgentsAlone(string $inboxId): bool
-    {
-        $memberIds = $this->inboxes->memberActorIds($inboxId);
+        if ($chat === null) {
+            return false;
+        }
 
-        return $this->agents->findMany(AgentFilters::forActors($memberIds))->count() === count($memberIds);
+        if ($chat->memberAccessOf($user->actorId())->select(InboxAccess::Full)->isDefined()) {
+            return true;
+        }
+
+        $memberIds = $chat->memberActorIds();
+        $agentsFilters = AgentFilters::forActors($memberIds);
+
+        return $this->agents->findMany($agentsFilters)->count() === count($memberIds);
     }
 }

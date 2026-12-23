@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use Domain\Projects\Enums\ProjectTransferStatus;
 use Domain\Projects\Enums\TransferDirection;
-use Domain\Projects\Models\ProjectTransfer;
+use Domain\Projects\Resources\ProjectTransferResource;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -45,7 +45,7 @@ final class TransferViewData extends JournalData
      * The newest transfer of the direction, or the start of one when there is none.
      *
      * @param  TransferDirection  $direction
-     * @param  Option<ProjectTransfer>  $newest
+     * @param  Option<ProjectTransferResource>  $newest
      * @return self
      */
     public static function of(TransferDirection $direction, Option $newest): self
@@ -65,7 +65,7 @@ final class TransferViewData extends JournalData
     /**
      * Whether the transfer's preview waits for the owner's choice.
      */
-    private static function isPreviewed(ProjectTransfer $transfer): bool
+    private static function isPreviewed(ProjectTransferResource $transfer): bool
     {
         return $transfer->status->is(ProjectTransferStatus::Previewed);
     }
@@ -84,7 +84,7 @@ final class TransferViewData extends JournalData
     /**
      * Where the newest transfer stands, in words.
      *
-     * @param  Option<ProjectTransfer>  $newest
+     * @param  Option<ProjectTransferResource>  $newest
      * @return string
      */
     private static function lineOf(Option $newest): string
@@ -107,9 +107,9 @@ final class TransferViewData extends JournalData
     /**
      * Which files the machine left alone, and how to look again.
      */
-    private static function incompleteLineOf(ProjectTransfer $transfer): string
+    private static function incompleteLineOf(ProjectTransferResource $transfer): string
     {
-        $paths = implode(', ', $transfer->left_paths);
+        $paths = implode(', ', $transfer->leftPaths);
 
         return __('projects.transfer_dialog.line.incomplete', ['paths' => $paths]);
     }
@@ -118,7 +118,7 @@ final class TransferViewData extends JournalData
      * The command the machine runs next: moving the chosen files once there is a preview, else making one.
      *
      * @param  TransferDirection  $direction
-     * @param  Option<ProjectTransfer>  $previewed
+     * @param  Option<ProjectTransferResource>  $previewed
      * @return string
      */
     private static function commandOf(TransferDirection $direction, Option $previewed): string
@@ -136,12 +136,13 @@ final class TransferViewData extends JournalData
     /**
      * Each file the transfer would move, with the action that chooses it or leaves it out.
      *
-     * @param  ProjectTransfer  $transfer
+     * @param  ProjectTransferResource  $transfer
      * @return list<TransferChoiceData>
      */
-    private static function choicesOf(ProjectTransfer $transfer): array
+    private static function choicesOf(ProjectTransferResource $transfer): array
     {
-        $chosen = $transfer->chosenPaths();
+        $chosen = $transfer->selectedPaths();
+
         $choices = [];
 
         foreach ($transfer->previewedChanges() as $change) {
@@ -154,10 +155,10 @@ final class TransferViewData extends JournalData
     /**
      * The transfer's preview, once made.
      *
-     * @param  ProjectTransfer  $transfer
+     * @param  ProjectTransferResource  $transfer
      * @return Option<TransferPreviewData>
      */
-    private static function previewOf(ProjectTransfer $transfer): Option
+    private static function previewOf(ProjectTransferResource $transfer): Option
     {
         return $transfer->preview;
     }

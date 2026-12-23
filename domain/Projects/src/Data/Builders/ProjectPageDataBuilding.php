@@ -96,7 +96,7 @@ final class ProjectPageDataBuilding extends ValueBuilding
      * @param  (ProjectFilesData | Optional)  $files
      * @return self
      */
-    public function files(ProjectFilesData | Optional $files): self
+    public function files(ProjectFilesData|Optional $files): self
     {
         return $this->with('files', $files);
     }
@@ -107,7 +107,7 @@ final class ProjectPageDataBuilding extends ValueBuilding
      * @param  (ProjectSectionData | Optional)  $agents
      * @return self
      */
-    public function agents(ProjectSectionData | Optional $agents): self
+    public function agents(ProjectSectionData|Optional $agents): self
     {
         return $this->with('agents', $agents);
     }
@@ -118,7 +118,7 @@ final class ProjectPageDataBuilding extends ValueBuilding
      * @param  (ProjectSectionData | Optional)  $chats
      * @return self
      */
-    public function chats(ProjectSectionData | Optional $chats): self
+    public function chats(ProjectSectionData|Optional $chats): self
     {
         return $this->with('chats', $chats);
     }
@@ -129,7 +129,7 @@ final class ProjectPageDataBuilding extends ValueBuilding
      * @param  (ProjectSectionData | Optional)  $docker
      * @return self
      */
-    public function docker(ProjectSectionData | Optional $docker): self
+    public function docker(ProjectSectionData|Optional $docker): self
     {
         return $this->with('docker', $docker);
     }
@@ -140,7 +140,7 @@ final class ProjectPageDataBuilding extends ValueBuilding
      * @param  (ProjectSectionData | Optional)  $backups
      * @return self
      */
-    public function backups(ProjectSectionData | Optional $backups): self
+    public function backups(ProjectSectionData|Optional $backups): self
     {
         return $this->with('backups', $backups);
     }

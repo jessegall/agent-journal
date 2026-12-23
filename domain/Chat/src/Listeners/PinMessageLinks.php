@@ -10,6 +10,7 @@ use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ChronologicalPosition;
+use App\Engine\Options\Option;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
 use Domain\Chat\Commands\DeleteChatPin\DeleteChatPinCommand;
 use Domain\Chat\Data\CreateChatPinData;
@@ -17,9 +18,11 @@ use Domain\Chat\Models\ChatPin;
 use Domain\Chat\Support\MessageLinkReader;
 use Domain\Chat\Support\PinSpaceReader;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -54,7 +57,9 @@ final readonly class PinMessageLinks
 
         foreach ($this->inboxes->findMessageById($created->messageId) as $message) {
             $isNew = $this->isNew(?, $created->inboxId, $message);
-            $pins = array_slice(array_filter($this->links->pinsOf($message->body), $isNew), 0, self::MESSAGE_LINK_LIMIT);
+            $candidates = $this->links->pinsOf($message->body);
+            $new = array_filter($candidates, $isNew);
+            $pins = array_slice($new, 0, self::MESSAGE_LINK_LIMIT);
 
             // The pin made last stands first, so the first link of the message is pinned last.
             foreach (array_reverse($pins) as $pin) {
@@ -68,7 +73,13 @@ final readonly class PinMessageLinks
      */
     private function hasUser(string $inboxId): bool
     {
-        return new UserActorType()->includesAnyOf($this->inboxes->memberActorIds($inboxId));
+        $filters = InboxFilters::all()->withMembers()->only($inboxId);
+        $inbox = $this->inboxes->findMany($filters)->get($inboxId);
+        $members = Option::fromValue($inbox)
+            ->map(static fn (InboxContract $record): array => $record->memberActorIds())
+            ->getOrElse([]);
+
+        return new UserActorType()->includesAnyOf($members);
     }
 
     /**

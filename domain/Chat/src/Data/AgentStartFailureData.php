@@ -2,11 +2,12 @@
 
 declare(strict_types=1);
 
-namespace Domain\Core\Agents\Data;
+namespace Domain\Chat\Data;
 
 use App\Engine\Data\JournalData;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
+use Domain\Core\Agents\Data\StartFailureData;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
@@ -27,4 +28,20 @@ final class AgentStartFailureData extends JournalData
         #[DataCollectionOf(PageActionData::class)]
         public readonly array $actions,
     ) {}
+
+    /**
+     * The recorded failure with the available actions.
+     *
+     * @param  StartFailureData  $failure
+     * @param  list<PageActionData>  $actions
+     * @return self
+     */
+    public static function forStart(StartFailureData $failure, array $actions): self
+    {
+        return self::from([
+            'reason' => $failure->reason,
+            'output' => $failure->output,
+            'actions' => $actions,
+        ]);
+    }
 }

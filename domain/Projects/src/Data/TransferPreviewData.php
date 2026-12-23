@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Data;
 
 use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
 use Domain\Projects\Enums\TransferDirection;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\Validation\Present;
@@ -69,6 +70,23 @@ final class TransferPreviewData extends JournalData
         $paths = array_map(self::pathOf(...), $defaults);
 
         return array_values($paths);
+    }
+
+    /**
+     * The paths the owner chose, or the default paths when they have made no choice.
+     *
+     * @param  list<string>  $chosen
+     * @param  TransferDirection  $direction
+     * @param  Option<TransferPreviewData>  $preview
+     * @return list<string>
+     */
+    public static function selectedPaths(array $chosen, TransferDirection $direction, Option $preview): array
+    {
+        if ($chosen !== []) {
+            return $chosen;
+        }
+
+        return $preview->map(static fn (self $value): array => $value->defaultPathsToward($direction))->getOrElse([]);
     }
 
     /**
