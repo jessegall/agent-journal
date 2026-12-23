@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Http\Data\ReaderStateData;
+use App\Http\Support\PanelListEntry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Tasks\Data\TaskPanelItemData;
@@ -22,6 +23,21 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class TaskPanelItemSource implements PanelItemSource
 {
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function entriesOf(array $recordIds): array
+    {
+        $entries = [];
+
+        foreach (Task::query()->forPanelList()->findMany($recordIds) as $task) {
+            $entries[] = PanelListEntry::ofRecord($task, TaskPanelItemData::groupOf($task->status));
+        }
+
+        return $entries;
+    }
+
     /**
      * {@inheritDoc}
      */

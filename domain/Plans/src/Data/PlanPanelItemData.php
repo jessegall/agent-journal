@@ -11,6 +11,7 @@ use App\Http\Data\PanelItemData;
 use App\Http\Menus\RecordMenu;
 use Domain\Plans\Enums\PlanStatus;
 use Domain\Plans\Models\Plan;
+use Illuminate\Support\Carbon;
 
 /**
  * A plan as an item of the Plans tab beside a chat, built from the model.
@@ -47,13 +48,15 @@ final class PlanPanelItemData extends PanelItemData
             return $item;
         }
 
-        return $item->withLine("{$plan->progressLine()} · {$plan->updated_at?->ago()}");
+        $changedAt = $plan->updated_at ?? Carbon::now();
+
+        return $item->withLine("{$plan->progressLine()} · {$changedAt->ago()}")->sayingAgeOf($changedAt);
     }
 
     /**
      * The group a plan of the status stands in.
      */
-    private static function groupOf(PlanStatus $status): ListItemGroupData
+    public static function groupOf(PlanStatus $status): ListItemGroupData
     {
         $group = $status->isEnded() ? PlanStatus::Completed : $status;
 

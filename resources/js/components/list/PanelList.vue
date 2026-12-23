@@ -51,7 +51,7 @@ const isResizing = ref(false);
 
 const PLACE = usePanelListPlace();
 const settled = useSettledItems(() => props.items.filter((item) => !isBeingDeleted(item.key)));
-const { showOlder } = usePanelListPages(PLACE.valueName("items"));
+const { showOlder } = usePanelListPages(() => props.items, PLACE.valueName("items"));
 const { size, parts, options } = usePanelListView(PLACE.name, () => props.items);
 
 // ----------[ Computed ]----------

@@ -47,6 +47,7 @@ use Domain\Core\Agents\Support\AgentStartsReader;
 use Domain\Core\Agents\Support\OwnerInboxReader;
 use Domain\Core\Agents\Support\SubagentMessageReader;
 use Domain\Core\Agents\Support\SubagentProgressReader;
+use Domain\Core\Agents\Support\SubagentStandingReader;
 use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Support\Collection;
 use Override;
@@ -69,6 +70,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         private AgentRunnerResolver $runners,
         private LinkReader $links,
         private SubagentProgressReader $subagents,
+        private SubagentStandingReader $standings,
         private OwnerInboxReader $ownerInboxes,
         private AssignmentReader $assignments,
         private AgentAccountAccess $access,
@@ -282,6 +284,15 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
         $agents = Agent::query()->findMany($agentIds);
 
         return $this->subagents->progressOf($agents);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function subagentStandingsUnder(string $subject): array
+    {
+        return $this->standings->standingsUnder($subject);
     }
 
     /**

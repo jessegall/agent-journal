@@ -5,35 +5,44 @@ declare(strict_types=1);
 namespace App\Http\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
-use App\Engine\Options\Option;
-use App\Engine\Options\Some;
+use Inertia\MergeProp;
+use Inertia\PropertyContext;
+use Inertia\ProvidesInertiaProperty;
+use Override;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * The list of a panel beside a page: the first items of each of its groups, with how many older ones each group has.
+ * The list of a panel beside a page: which items it shows, group by group, with how many older ones each group has. Of
+ * the items themselves it brings only those the panel does not hold yet, which the page merges with the ones it has.
  */
 #[TypeScript]
-final class PanelListData extends JournalData
+final class PanelListData extends JournalData implements ProvidesInertiaProperty
 {
     /**
-     * @param  list<PanelItemData>  $items  group by group
+     * @param  list<PanelItemData>  $items
+     * @param  list<string>  $keys  the keys of every item it shows, group by group
      * @param  array<string, int>  $olderCounts  how many items each group leaves out, by its key; 0 for one shown whole
-     * @param  Option<ListPagePagerData>  $pager  the way to the other pages; none for a list of one page
      */
     public function __construct(
         #[DataCollectionOf(PanelItemData::class)]
         public readonly array $items,
+        public readonly array $keys,
         public readonly array $olderCounts,
-        public readonly Option $pager = new None(),
     ) {}
 
     /**
-     * The list as one page of a longer one.
+     * The list as a page is sent it, its items merged by their keys. The prop around it stays live, as only the items
+     * within it merge.
+     *
+     * @param  PropertyContext  $prop
+     * @return array<string, mixed>
      */
-    public function withPager(ListPagePagerData $pager): self
+    #[Override]
+    public function toInertiaProperty(PropertyContext $prop): array
     {
-        return clone ($this, ['pager' => new Some($pager)]);
+        $list = $this->toArray();
+
+        return [...$list, 'items' => new MergeProp($list['items'])->matchOn('key')];
     }
 }

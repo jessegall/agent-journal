@@ -77,6 +77,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> containingWords(string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> forPanelList()
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
  * @method static \App\Engine\Domains\ModelQuery<static> lastChangedFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> namedFirst(string $words)
@@ -526,5 +527,16 @@ final class Plan extends RootModel implements ActionableRecord, AddressedRecord,
     protected function lastChangedFirst(Builder $query, int $count): void
     {
         $query->latest('updated_at')->limit($count);
+    }
+
+    /**
+     * Gives the plans with only what an item of a list shows, the last changed first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function forPanelList(Builder $query): void
+    {
+        $query->select(['id', 'number', 'title', 'status', 'updated_at'])->latest('updated_at');
     }
 }

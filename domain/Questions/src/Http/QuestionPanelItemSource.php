@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Http\Data\ReaderStateData;
+use App\Http\Support\PanelListEntry;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\PanelItemSource;
 use Domain\Questions\Data\QuestionPanelItemData;
@@ -21,6 +22,21 @@ use Override;
 #[RequiresOptionalDomain(ChatDomain::class)]
 final readonly class QuestionPanelItemSource implements PanelItemSource
 {
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function entriesOf(array $recordIds): array
+    {
+        $entries = [];
+
+        foreach (Question::query()->forPanelList()->findMany($recordIds) as $question) {
+            $entries[] = PanelListEntry::ofRecord($question, QuestionPanelItemData::groupOf($question->status));
+        }
+
+        return $entries;
+    }
+
     /**
      * {@inheritDoc}
      */
