@@ -46,7 +46,7 @@ use Tests\Support\EngineTestCase;
  * pieces read again that show it.
  */
 #[Tests(ChatPageLayout::class)]
-final class ChatPageRequestsTest extends EngineTestCase
+final class ChatPageLayoutTest extends EngineTestCase
 {
     use RecordsNativeChildren;
     use SeedsToolCalls;

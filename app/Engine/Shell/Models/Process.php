@@ -863,14 +863,14 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Says of every process that waits behind this one that it stands a place further, as this one left the line.
+     * Lets every process that waits behind this one report that it stands a place further, as this one left the line.
      */
     private function moveUpNextInLine(): void
     {
         $behind = self::query()->queuedInBackground()->where('queue_order', '>', $this->queue_order);
 
-        foreach ($behind->pluck('actor_id', 'id') as $id => $actorId) {
-            $this->raise(new ProcessMovedUp($id, $actorId));
+        foreach ($behind->get() as $process) {
+            $process->raise(new ProcessMovedUp($process->id, $process->actor_id));
         }
     }
 

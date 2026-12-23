@@ -169,7 +169,7 @@ final readonly class ChatChangeCursor
             $this->checkedAt->getTimestamp(),
             $agent,
             $this->membersKey,
-            implode('', $this->heldKeys),
+            implode($this->heldKeys),
         ]);
     }
 
