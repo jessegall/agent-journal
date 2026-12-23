@@ -89,6 +89,7 @@ use Domain\Core\Agents\Overview\JournalOverviewSection;
 use Domain\Core\Agents\States\AgentsRootState;
 use Domain\Core\Agents\States\ClassifyCommandsState;
 use Domain\Core\Agents\States\HeldNoticesState;
+use Domain\Core\Agents\States\LoadedToolsState;
 use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
@@ -158,6 +159,7 @@ use Override;
         ReplyToMessageState::class,
         PublishedTextState::class,
         ReadOverviewState::class,
+        LoadedToolsState::class,
         HeldNoticesState::class,
         ScriptPromptState::class,
         SubagentNoticeState::class,
