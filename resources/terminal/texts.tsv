@@ -163,6 +163,7 @@ launcher.continuation_refused	The journal did not let this terminal go on with t
 launcher.copy_failed	journal: a separate copy of this folder could not be made. Nothing was started.
 launcher.driver_unknown	journal: this version of the journal command cannot start that driver; link the folder again to update it.
 launcher.gone	this is no longer there
+launcher.login_unsent	The journal did not send the sign-in of its account.
 launcher.no_driver	journal: there is no driver called :driver. Run journal to choose one.
 launcher.no_panic	journal: no panic started. An agent that works on the journal itself runs it alone on the line: journal panic "<why>"
 launcher.no_run	journal: no conversation runs in this folder; start one with journal.

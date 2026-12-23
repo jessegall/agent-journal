@@ -36,35 +36,29 @@ use Domain\Delegation\Commands\DispatchAgent\DispatchAgentCommand;
 use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Delegation\Exceptions\DelegationRefused;
-use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
-use Domain\Profiles\Data\CreateProfileData;
-use Domain\Profiles\Data\ProfileAccessData;
 use Domain\Projects\Enums\DispatchMode;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Terminals\Commands\DisconnectTerminalChat\DisconnectTerminalChatCommand;
 use Domain\Terminals\Commands\StartLocalSubagentAgain\StartLocalSubagentAgainCommand;
-use Domain\Terminals\Data\TerminalSubagentStartData;
 use Domain\Terminals\Models\TerminalChat;
 use Domain\Terminals\Runners\LocalSubagentRunner;
-use Domain\Terminals\Support\LocalSubagentQueue;
-use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
+use Domain\Terminals\Tests\Concerns\DispatchesLocalSubagents;
 use Domain\Toolkits\Tests\Support\SeedsToolkitImages;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
-use Spatie\LaravelData\Optional;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
 #[Tests(LocalSubagentRunner::class)]
 final class LocalSubagentRunnerTest extends EngineTestCase
 {
+    use DispatchesLocalSubagents;
     use ReadsOverview;
     use RecordsNativeChildren;
     use ResolvesMessages;
     use SeedsToolkitImages;
-    use StartsTerminalChats;
 
     /**
      * The migration that gives a subagent on the user's machine its own driver.
@@ -272,7 +266,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertEquals($first->toArray(), $again->toArray());
     }
 
-    public function test_a_subagent_that_had_to_stop_tells_its_parent_why(): void
+    public function test_a_subagent_that_had_to_stop_writes_its_parent_why(): void
     {
         $parent = $this->startedParent();
         $receipt = $this->dispatchedBy($parent);
@@ -285,7 +279,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->assertStringContainsString('Not signed in.', $this->bodiesWrittenBy($receipt->inboxId, Agent::query()->findOrFail($receipt->agentId)->actor_id)[0]);
     }
 
-    public function test_a_subagent_whose_session_ended_first_still_tells_its_parent_why_it_stopped_once(): void
+    public function test_a_subagent_whose_session_ended_first_still_writes_its_parent_why_it_stopped_once(): void
     {
         $parent = $this->startedParent();
         $receipt = $this->dispatchedBy($parent);
@@ -322,11 +316,11 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $this->assertSame(['I had to stop.'], $this->bodiesWrittenBy($receipt->inboxId, $child));
 
-        $answers = $this->domain(InboxesApi::class)->messageHeaders(
+        $replies = $this->domain(InboxesApi::class)->messageHeaders(
             MessageFilters::inInbox($receipt->inboxId)->answering($work->message_id),
         );
 
-        $this->assertCount(1, $answers);
+        $this->assertCount(1, $replies);
     }
 
     public function test_a_subagent_that_reported_does_not_say_afterwards_that_it_stopped(): void
@@ -353,15 +347,15 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
         $this->closeWith($child, 'The plan is fine.');
 
-        $answer = $this->domain(InboxesApi::class)
+        $reply = $this->domain(InboxesApi::class)
             ->findMessages(MessageFilters::inInbox($receipt->inboxId)->withQuoteAndFiles()->last(1))
             ->first();
 
-        $this->assertSame('The plan is fine.', $answer->body);
-        $this->assertSame($work->message_id, $answer->quotedMessage()->get()->id);
+        $this->assertSame('The plan is fine.', $reply->body);
+        $this->assertSame($work->message_id, $reply->quotedMessage()->get()->id);
     }
 
-    public function test_a_subagent_runs_on_the_login_its_user_has_on_that_computer(): void
+    public function test_a_subagent_runs_on_the_login_its_user_has_on_that_machine(): void
     {
         $parent = $this->startedParent();
         $login = (string) Str::ulid();
@@ -492,7 +486,7 @@ final class LocalSubagentRunnerTest extends EngineTestCase
 
     #[TestWith(['/Users/ada/.local/share/journal/worktrees/ada-builder/project', '/domain/Plugins'])]
     #[TestWith(['/Users/ada/project', '/src'])]
-    public function test_a_subagent_that_went_into_a_folder_of_its_own_can_go_back_and_no_further(string $own, string $inside): void
+    public function test_a_subagent_that_went_into_a_folder_of_its_own_can_go_back_and_no_further(string $folder, string $inside): void
     {
         $parent = $this->startedParent();
         $receipt = $this->dispatchedBy($parent);
@@ -508,17 +502,17 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $this->readOverviewAs($this->domain(ActorResolver::class)->actorOf($agent->actor_id));
         DriverRun::query()->where('actor_id', $agent->actor_id)->sole()->forceFill(['working_folder' => '/Users/ada/project'])->save();
 
-        $answer = fn (string $command): string => (string) $this->withToken($start->token)->postJson("/hooks/{$start->driver}", [
+        $reply = fn (string $command): string => (string) $this->withToken($start->token)->postJson("/hooks/{$start->driver}", [
             'hook_event_name' => 'PreToolUse',
             'session_id' => 'a-session',
-            'cwd' => $own.$inside,
+            'cwd' => $folder.$inside,
             'tool_name' => 'Bash',
             'tool_use_id' => Str::random(8),
             'tool_input' => ['command' => $command],
         ])->assertOk()->getContent();
 
-        $this->assertStringNotContainsString('outside your own folder', $answer("cd {$own}"));
-        $this->assertStringContainsString('outside your own folder', $answer('cat /Users/ada/notes.txt'));
+        $this->assertStringNotContainsString('outside your own folder', $reply("cd {$folder}"));
+        $this->assertStringContainsString('outside your own folder', $reply('cat /Users/ada/notes.txt'));
     }
 
     public function test_a_terminal_that_cannot_start_a_subagent_says_so_to_the_parent(): void
@@ -606,54 +600,5 @@ final class LocalSubagentRunnerTest extends EngineTestCase
         $response = $this->dispatch(new ListenHookCommand($childId, $ended));
 
         $this->assertSame(HookDecision::Neutral, $response->decision, $response->reason->getOrElse(''));
-    }
-
-    /**
-     * The chat of an agent that works in a terminal.
-     */
-    private function startedParent(): TerminalChat
-    {
-        $run = $this->startedClaudeChat();
-
-        return TerminalChat::query()->forAgent($run->actorId)->sole();
-    }
-
-    /**
-     * @param  TerminalChat  $parent
-     * @param  list<string>  $tools
-     * @return DispatchedAgentData
-     */
-    private function dispatchedBy(
-        TerminalChat $parent,
-        array $tools = ['read'],
-        string|Optional $imageId = new Optional(),
-    ): DispatchedAgentData {
-        $profile = $this->dispatch(new CreateProfileCommand(CreateProfileData::new(
-            name: 'Critic',
-            driver: new CodexAccountProvider(),
-            model: 'gpt-6-luna',
-            brief: 'Judge it.',
-            effort: 'low',
-            access: ProfileAccessData::from(['tools' => $tools]),
-        )));
-
-        $data = DispatchAgentData::new('Ada', 'Judge the plan.', image: $imageId);
-
-        return $this->asActor($parent->agent_actor_id, function () use ($parent, $profile, $data): DispatchedAgentData {
-            $this->app->make(CurrentRun::class)->enter($parent->driverRun->asResource());
-
-            return $this->dispatch(new DispatchAgentCommand($profile->id, $data));
-        });
-    }
-
-    /**
-     * The subagents that wait for the parent's terminal to start them.
-     *
-     * @param  TerminalChat  $parent
-     * @return list<TerminalSubagentStartData>
-     */
-    private function startsOf(TerminalChat $parent): array
-    {
-        return $this->app->make(LocalSubagentQueue::class)->take($parent->agent_actor_id);
     }
 }

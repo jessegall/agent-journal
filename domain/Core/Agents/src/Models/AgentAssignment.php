@@ -62,6 +62,7 @@ use Override;
  * @property-read Agent $parent
  * @property-read Actor $parentActor
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> childIds()
  * @method static \App\Engine\Domains\ModelQuery<static> existingForAgents()
  * @method static \App\Engine\Domains\ModelQuery<static> forChildActor(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> forChildren(list<string> $childIds)
@@ -415,6 +416,17 @@ final class AgentAssignment extends RootModel
     protected function forInboxes(Builder $query, array $inboxIds): void
     {
         $query->whereIn('inbox_id', $inboxIds);
+    }
+
+    /**
+     * Gives only the ids of the agents that were given the work.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function childIds(Builder $query): void
+    {
+        $query->select('child_id');
     }
 
     /**

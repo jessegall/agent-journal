@@ -60,6 +60,10 @@ readonly notices: MenuNoticeData[],
 readonly values: Record<string, string>,
 readonly refreshValues: Record<string, string>,
 };
+export type SubagentLoginData = {
+readonly refusal: string,
+readonly token: string | null,
+};
 export type TerminalAgentData = {
 readonly name: string,
 readonly driver: string,
@@ -115,6 +119,7 @@ readonly effort: string,
 readonly skipFlag: string,
 readonly branch: string,
 readonly previousRun: string,
+readonly loginKey: string | null,
 };
 export type TransferChoice = {
 readonly change: TransferChangeData,

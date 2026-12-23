@@ -4,13 +4,21 @@ declare(strict_types=1);
 
 namespace Domain\Terminals\Data;
 
+use App\Engine\Data\Attributes\Buildable;
 use App\Engine\Data\JournalData;
+use App\Engine\Options\None;
+use App\Engine\Options\Option;
+use Domain\Terminals\Data\Builders\TerminalSubagentStartDataBuilder;
+use SensitiveParameter;
 
 /**
  * A subagent the waiter beside its parent's terminal starts without a window: the values the launcher starts a chat with.
  */
+#[Buildable]
 final class TerminalSubagentStartData extends JournalData
 {
+    use TerminalSubagentStartDataBuilder;
+
     /**
      * @param  string  $session  the run its hooks and tools report to
      * @param  string  $token  the key they report with
@@ -21,6 +29,7 @@ final class TerminalSubagentStartData extends JournalData
      * @param  string  $skipFlag  the driver's own flag to skip its permission questions; blank when it keeps them
      * @param  string  $branch  the branch of its own copy of the project; blank to work in the folder of its parent
      * @param  string  $previousRun  the run whose session it goes on with; blank for a new one
+     * @param  Option<string>  $loginKey  the key with which its launcher alone gets the login of its account
      */
     public function __construct(
         public readonly string $session,
@@ -32,5 +41,7 @@ final class TerminalSubagentStartData extends JournalData
         public readonly string $skipFlag,
         public readonly string $branch,
         public readonly string $previousRun,
+        #[SensitiveParameter]
+        public readonly Option $loginKey = new None(),
     ) {}
 }
