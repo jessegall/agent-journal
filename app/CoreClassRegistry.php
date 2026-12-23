@@ -149,6 +149,7 @@ use App\Mcp\Tools\DeleteLinkTool;
 use App\Mcp\Tools\IndexSystemLogTool;
 use App\Mcp\Tools\LearnShellClassificationTool;
 use App\Mcp\Tools\ReadProcessTool;
+use App\Mcp\Tools\ReadToolDescriptionTool;
 use App\Mcp\Tools\ResetSettingTool;
 use App\Mcp\Tools\SearchTool;
 use App\Mcp\Tools\StartProcessTool;
@@ -284,6 +285,7 @@ final class CoreClassRegistry
         ReadProcessTool::class,
         StopProcessTool::class,
         UpdateProcessTool::class,
+        ReadToolDescriptionTool::class,
     ];
 
     /**

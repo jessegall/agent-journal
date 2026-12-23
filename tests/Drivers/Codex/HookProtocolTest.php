@@ -39,6 +39,15 @@ final class HookProtocolTest extends EngineTestCase
         $this->assertFalse($response->isMovedToBackground);
     }
 
+    public function test_only_a_used_tool_of_the_journal_shows_what_the_agent_loaded(): void
+    {
+        $hooks = new HookProtocol();
+        $use = ['hook_event_name' => 'PostToolUse', 'tool_name' => 'mcp__journal__tasks_create'];
+
+        $this->assertSame(['tasks_create'], $hooks->callOf($use)->loadedTools);
+        $this->assertSame([], $hooks->callOf([...$use, 'tool_name' => 'Bash'])->loadedTools);
+    }
+
     public function test_a_resumed_session_is_read_as_a_resume_and_every_other_start_as_a_start(): void
     {
         $hooks = new HookProtocol();

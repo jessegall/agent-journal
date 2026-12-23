@@ -160,17 +160,18 @@ final class AgentsRootState extends ActorState
 
     /**
      * Keeps the Git branch the agent works on once a tool finished, as that tool may have switched it, and lets go of what
-     * the agent wrote right before its reply when the tool sent one.
+     * the agent wrote right before its reply when the tool sent one. The first tool of the journal the session loads starts
+     * the state that follows those.
      *
      * @param  HookCall  $call
-     * @return list<RecordAgentBranchCommand>
+     * @return list<RecordAgentBranchCommand|StartWithHook>
      */
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): array
     {
         $this->shownTexts->dropReplaced($call);
 
-        return $this->branchChangeOf($call);
+        return [...$this->branchChangeOf($call), ...$this->loadedToolsOf($call)];
     }
 
     // ----------[ Events ]----------
@@ -434,6 +435,30 @@ final class AgentsRootState extends ActorState
             ->map(
                 static fn (Agent $agent): RecordAgentBranchCommand => new RecordAgentBranchCommand($agent->id, $branch),
             );
+    }
+
+    /**
+     * The state that keeps which tools of the journal the session loaded, for a call that loaded one while the agent has no
+     * such state.
+     *
+     * @param  HookCall  $call
+     * @return list<StartWithHook>
+     */
+    private function loadedToolsOf(HookCall $call): array
+    {
+        if ($call->loadedTools === [] || $this->isFollowingTools()) {
+            return [];
+        }
+
+        return [new StartWithHook($this->states->build(LoadedToolsState::class, [], $this->actorId))];
+    }
+
+    /**
+     * Whether the state that keeps the loaded tools runs already.
+     */
+    private function isFollowingTools(): bool
+    {
+        return $this->frames->holdersOf(LoadedToolsState::class, [$this->actorId]) !== [];
     }
 
     /**

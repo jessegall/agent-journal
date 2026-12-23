@@ -72,6 +72,11 @@ final readonly class HookProtocol extends JsonHookProtocol
     private const string SHELL_TOOL = 'Bash';
 
     /**
+     * The tool that loads the descriptions of other tools into the conversation.
+     */
+    private const string SEARCH_TOOL = 'ToolSearch';
+
+    /**
      * The names Claude has used for the tool that stops a background command.
      */
     private const array STOP_TOOLS = ['TaskStop', 'KillShell', 'KillBash'];
@@ -172,6 +177,19 @@ final readonly class HookProtocol extends JsonHookProtocol
         }
 
         return $reported;
+    }
+
+    /**
+     * Claude loads the description of a tool with a search of its own, before it uses that tool.
+     */
+    #[Override]
+    protected function loadedToolsOf(HookPayload $hook): array
+    {
+        if ($hook->toolName()->select(self::SEARCH_TOOL)->isDefined()) {
+            return $hook->foundTools();
+        }
+
+        return parent::loadedToolsOf($hook);
     }
 
     /**

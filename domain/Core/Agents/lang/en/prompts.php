@@ -163,6 +163,18 @@ return [
 
     'subagent_words' => "Your subagent :name wrote this while it works, not as its answer [inbox=:inbox, message=:message]:\n\n:body",
 
+    // ----------[ Tools Changed ]----------
+
+    'tools_changed' => "These tools of the journal changed since you loaded them, and the description you have stays the old one. Go by this:\n:changes",
+
+    // ----------[ Tools Changed More ]----------
+
+    'tools_changed_more' => 'These tools changed since you loaded them, and :count others: :names. Read how one works now with :tool before you use it.',
+
+    // ----------[ Tools Changed Names ]----------
+
+    'tools_changed_names' => 'These tools changed since you loaded them: :names. Read how one works now with :tool before you use it.',
+
     // ----------[ Turn Stopped ]----------
 
     'turn_stopped' => 'Your turn was stopped. Stop working now and wait for the next message.',
