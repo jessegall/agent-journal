@@ -92,7 +92,11 @@ final class DeclarationAttributeCollection
      */
     public function attribute(string $type): object
     {
-        return $this->findAttribute($type)->getOrThrow(AttributeMissing::on($this->label, $type));
+        foreach ($this->findAttribute($type) as $attribute) {
+            return $attribute;
+        }
+
+        throw AttributeMissing::on($this->label, $type);
     }
 
     /**

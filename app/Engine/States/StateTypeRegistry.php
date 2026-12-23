@@ -59,9 +59,11 @@ final class StateTypeRegistry
      */
     public function classOf(string $name): string
     {
-        $found = Option::fromArraysValue($this->statesByName(), $name);
+        foreach (Option::fromArraysValue($this->statesByName(), $name) as $found) {
+            return $found->name;
+        }
 
-        return $found->getOrThrow(StateRefused::unknownType($name))->name;
+        throw StateRefused::unknownType($name);
     }
 
     /**

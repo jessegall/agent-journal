@@ -168,7 +168,11 @@ final readonly class DeclaredType
      */
     public function name(): string
     {
-        return $this->name->getOrThrow(TypeNotNamed::for($this->text));
+        foreach ($this->name as $name) {
+            return $name;
+        }
+
+        throw TypeNotNamed::for($this->text);
     }
 
     /**
