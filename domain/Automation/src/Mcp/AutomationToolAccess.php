@@ -88,16 +88,22 @@ final readonly class AutomationToolAccess
         $home = $this->home();
         $homeText = $home->toText();
         $given = $arguments['place'] ?? $homeText;
-        $given = is_string($given) ? Option::fromValue($given)->getOrElse($homeText) : $given;
+
+        if (is_string($given)) {
+            $given = Option::fromValue($given)->getOrElse($homeText);
+        }
+
         $arguments['place'] = $homeText;
 
         if ($given === $homeText || $given === $home->id) {
             return $arguments;
         }
 
-        $other = Str::isUlid($given)
-            ? RecordReference::to(Inbox::class, $given)
-            : RecordReference::findInText($given)->getOrThrow(AutomationRefused::outsideHome());
+        if (Str::isUlid($given)) {
+            $other = RecordReference::to(Inbox::class, $given);
+        } else {
+            $other = RecordReference::findInText($given)->getOrThrow(AutomationRefused::outsideHome());
+        }
 
         if (! $other->isOf(Inbox::class)) {
             throw AutomationRefused::outsideHome();

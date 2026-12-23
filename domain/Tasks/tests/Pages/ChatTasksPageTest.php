@@ -357,10 +357,10 @@ final class ChatTasksPageTest extends EngineTestCase
         foreach (range(1, 2 * $count) as $offset) {
             $task = RecordReference::to(Task::class, (string) Str::ulid());
             $status = $offset % 2 === 0 ? TaskStatus::Open : TaskStatus::Completed;
-            $row = ['actor_id' => $actorId, 'created_at' => now(), 'updated_at' => now()];
+            $metadata = ['actor_id' => $actorId, 'created_at' => now(), 'updated_at' => now()];
 
             $tasks[] = [
-                ...$row,
+                ...$metadata,
                 'id' => $task->id,
                 'number' => $from + $offset,
                 'title' => 'Many',
@@ -368,7 +368,7 @@ final class ChatTasksPageTest extends EngineTestCase
             ];
 
             $links[] = [
-                ...$row,
+                ...$metadata,
                 'id' => (string) Str::ulid(),
                 'source_type' => $chat->type,
                 'source_id' => $chat->id,

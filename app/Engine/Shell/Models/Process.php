@@ -131,9 +131,9 @@ use Override;
  */
 #[Table('processes')]
 #[KeepsNewest(self::KEPT)]
+#[Searchable('name', 'command')]
 #[SequenceNumber('number', isAutomatic: false)]
 #[SequenceNumber('queue_order', isAutomatic: false)]
-#[Searchable('name', 'command')]
 final class Process extends RootModel implements
     AddressedRecord,
     NumberedReference,
@@ -291,7 +291,9 @@ final class Process extends RootModel implements
         $process->id = $process->newUniqueId();
         $process->tool_call_id = $process->id;
         $process->status = ProcessStatus::Queued;
+
         $queue = new SequenceNumber('queue_order', isAutomatic: false);
+
         $queue->assignTo($process);
 
         $process->saveIn($actor, $run);
@@ -326,14 +328,17 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Finishes the process with its output and the code it ended with; one that was asked to end is stopped by that.
+     * Records the output and exit code, using the stopped status when a stop was requested.
      */
     public function finish(FinishProcessData $data): void
     {
         $this->assertRunning();
+
         $this->fillFromData($data);
 
-        $this->endAs($this->isStopRequested() ? ProcessStatus::Stopped : ProcessStatus::Finished);
+        $status = $this->isStopRequested() ? ProcessStatus::Stopped : ProcessStatus::Finished;
+
+        $this->endAs($status);
     }
 
     /**
@@ -539,8 +544,7 @@ final class Process extends RootModel implements
     }
 
     /**
-     * Whether nobody will ever report the end of the process: it was asked to end long enough ago, and the run whose
-     * terminal ran it is over.
+     * Whether the stop request has expired and the terminal run no longer exists.
      */
     public function isLostWithTerminal(): bool
     {
@@ -640,6 +644,7 @@ final class Process extends RootModel implements
         return $this->name->getOrElse($this->command);
     }
 
+    /** The process address supplied by the first extension that can open it. */
     #[Override]
     public function address(): string
     {
@@ -663,11 +668,14 @@ final class Process extends RootModel implements
     #[Override]
     public function searchHit(): SearchHit
     {
-        $reference = RecordReference::of($this);
+        $record = RecordReference::of($this);
         $number = __('core.process.number', ['number' => $this->number->get()]);
-        $title = __('core.process.search_title', ['process' => $number, 'name' => $this->shownName()]);
+        $title = __('core.process.search_title', [
+            'process' => $number,
+            'name' => $this->shownName(),
+        ]);
 
-        return new SearchHit($reference, $title, $this->address());
+        return new SearchHit($record, $title, $this->address());
     }
 
     #[Override]
@@ -853,6 +861,7 @@ final class Process extends RootModel implements
 
         foreach ($this->name as $name) {
             $exitCode = Option::fromValue($this->exit_code->getOrElse(null));
+
             $event = new BackgroundProcessEnded(
                 $this->id,
                 $this->actor_id,
@@ -897,12 +906,14 @@ final class Process extends RootModel implements
     private function assignNumber(): void
     {
         $sequence = new SequenceNumber('number', isAutomatic: false);
+
         $sequence->assignTo($this);
     }
 
     /**
      * The number in a reference such as 12, #12, process 12 or process:12.
      *
+     * @param  string  $reference
      * @return Option<int>
      */
     private static function numberNamedBy(string $reference): Option

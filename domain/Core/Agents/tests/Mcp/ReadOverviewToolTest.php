@@ -92,10 +92,11 @@ final class ReadOverviewToolTest extends EngineTestCase
         }
 
         $tasks->insert($openTasks);
+        $leftOut = __('tasks.overview.left_out', ['count' => 2, 'status' => TaskStatus::Open->label()]);
 
         $this->asActor(
             $agent,
-            fn () => JournalServer::tool(ReadOverviewTool::class)->assertSee('And 2 more with status Open'),
+            fn () => JournalServer::tool(ReadOverviewTool::class)->assertSee($leftOut),
         );
     }
 }
