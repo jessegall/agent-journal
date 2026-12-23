@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Tests\Listeners;
 
+use App\Drivers\Claude\HookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -140,13 +141,13 @@ final class ShowBackgroundProcessTest extends EngineTestCase
      */
     private function finishShellCommand(string $runId, string $toolUseId, string|array $answer): void
     {
-        $call = new HookCall(
-            'PostToolUse',
-            ['tool_use_id' => $toolUseId, 'tool_response' => $answer],
-            ToolType::Shell,
-            toolName: new Some('Bash'),
-            shellCall: new Some(new ShellCall('sleep', new Some(is_string($answer) ? $answer : ''))),
-        );
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_use_id' => $toolUseId,
+            'tool_name' => 'Bash',
+            'tool_input' => ['command' => 'sleep'],
+            'tool_response' => $answer,
+        ]);
 
         $recorded = $call->withHookId((string) Str::ulid());
 

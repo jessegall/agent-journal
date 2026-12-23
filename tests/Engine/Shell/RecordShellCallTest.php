@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Engine\Shell;
 
+use App\Drivers\Claude\HookProtocol;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\HookResponse;
@@ -123,7 +124,7 @@ final class RecordShellCallTest extends EngineTestCase
         $notice = "<task-notification>\n<task-id>b1</task-id>\n<tool-use-id>call-1</tool-use-id>\n"
             ."<status>failed</status>\n<summary>Background command \"x\" failed (exit code 2)</summary>\n"
             .'</task-notification>';
-        $prompt = new HookCall('UserPromptSubmit', ['prompt' => $notice], ToolType::Other, shellCall: None::create());
+        $prompt = new HookProtocol()->callOf(['hook_event_name' => 'UserPromptSubmit', 'prompt' => $notice]);
 
         $recorded = $prompt->withHookId((string) Str::ulid());
 
@@ -253,8 +254,13 @@ final class RecordShellCallTest extends EngineTestCase
      */
     private function finish(string $runId, array $payload): void
     {
-        $shell = new ShellCall(self::COMMAND, new Some(self::OUTPUT));
-        $call = new HookCall('PostToolUse', $payload, ToolType::Shell, toolName: new Some('Bash'), shellCall: new Some($shell), toolSummary: None::create());
+        $call = new HookProtocol()->callOf([
+            'hook_event_name' => 'PostToolUse',
+            'tool_name' => 'Bash',
+            'tool_input' => ['command' => self::COMMAND],
+            'tool_response' => ['stdout' => self::OUTPUT],
+            ...$payload,
+        ]);
         $hookId = (string) Str::ulid();
 
         $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));

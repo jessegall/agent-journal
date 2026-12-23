@@ -69,6 +69,20 @@ final readonly class AccountProviderRegistry extends KeyedClassRegistry implemen
     }
 
     /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function homeCacheFolders(): array
+    {
+        $folders = array_map(
+            static fn (AccountProvider $provider): array => $provider->homeCacheFolders(),
+            $this->all(),
+        );
+
+        return array_merge(...$folders);
+    }
+
+    /**
      * The drivers of every provider.
      *
      * @return list<class-string<Driver>>

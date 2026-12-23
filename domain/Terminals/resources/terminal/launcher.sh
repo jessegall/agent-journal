@@ -10,6 +10,7 @@ set -u
 . "$JOURNAL_BUNDLE/lib/screen-requests.sh"
 . "$JOURNAL_BUNDLE/lib/switch-key.sh"
 . "$JOURNAL_BUNDLE/lib/transfer-files.sh"
+. "$JOURNAL_BUNDLE/lib/agent-guides.sh"
 . "$JOURNAL_BUNDLE/lib/headless.sh"
 
 # The addresses of the start screen, the folder's conversations and its files, shown on their own.
@@ -45,7 +46,7 @@ main() {
         exit $?
     fi
     keep_work_folder
-    remove_journal_skills "$JOURNAL_PROJECT_ROOT"
+    remove_journal_skills "$JOURNAL_PROJECT_ROOT" "$(read_project_guides)" ignored
     if [ "${1:-}" = subagent ]; then
         start_subagent "$origin"
     fi
@@ -734,7 +735,7 @@ make_copy_folder() {
     copy="$parent/$(basename "$JOURNAL_PROJECT_ROOT")"
     mkdir -p "$parent" || return 1
     git -C "$JOURNAL_PROJECT_ROOT" worktree add --detach "$copy" HEAD > /dev/null 2>&1 || return 1
-    copy_agent_guides "$JOURNAL_PROJECT_ROOT" "$copy"
+    copy_terminal_guides "$JOURNAL_PROJECT_ROOT" "$copy"
     printf '%s\n' "$copy"
 }
 

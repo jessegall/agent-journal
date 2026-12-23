@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use App\Engine\Shell\Parsing\Dto\Argument;
 use App\Engine\Shell\Parsing\Dto\CommandSegment;
 use App\Engine\Shell\Parsing\Dto\Redirect;
@@ -51,7 +53,7 @@ final readonly class FolderReach
     /**
      * Folders in the user's home a subagent's tools keep their caches and settings in.
      */
-    private const array HOME_CACHES = ['.cache', '.codex', '.claude', '.npm', '.composer', '.config'];
+    private const array HOME_CACHES = ['.cache', '.npm', '.composer', '.config'];
 
     /**
      * The folder in the user's home that holds the copies of a project, each at <branch>/<project>.
@@ -61,24 +63,39 @@ final readonly class FolderReach
     /**
      * @param  string  $folder  the subagent's own folder
      * @param  string  $currentFolder  the folder its shell stands in now, from which a path such as ../src is read
+     * @param  list<string>  $driverCaches  home folders contributed by the installed drivers
      */
-    public function __construct(public string $folder, private string $currentFolder) {}
+    public function __construct(
+        public string $folder,
+        private string $currentFolder,
+        private array $driverCaches = [],
+    ) {}
 
     /**
      * The reach of a subagent whose shell stands in the folder: its copy of the project, or else the folder its run
      * started in. A subagent that went into a folder of its own keeps the whole.
      *
      * @param  string  $currentFolder
+     * @param  list<string>  $driverCaches
      * @param  Option<string>  $startFolder
      * @return self
      */
-    public static function from(string $currentFolder, Option $startFolder): self
+    public static function from(string $currentFolder, array $driverCaches = [], Option $startFolder = new None()): self
     {
-        $isAbove = static fn (string $folder): bool => str_starts_with("{$currentFolder}/", rtrim($folder, '/').'/');
+        $start = $startFolder->filter(self::contains(?, $currentFolder));
+        $own = self::copyAround($currentFolder)->orElse($start)->getOrElse($currentFolder);
 
-        $own = self::copyAround($currentFolder)->orElse($startFolder->filter($isAbove))->getOrElse($currentFolder);
+        return new self($own, $currentFolder, $driverCaches);
+    }
 
-        return new self($own, $currentFolder);
+    /**
+     * Whether the path is the folder itself or is inside it.
+     */
+    private static function contains(string $folder, string $path): bool
+    {
+        $prefix = rtrim($folder, '/').'/';
+
+        return str_starts_with("{$path}/", $prefix);
     }
 
     /**
@@ -90,13 +107,20 @@ final readonly class FolderReach
     private static function copyAround(string $folder): Option
     {
         if (! str_contains($folder, self::COPIES_FOLDER)) {
-            return Option::fromValue(null);
+            return new None();
         }
 
         [$home, $rest] = explode(self::COPIES_FOLDER, $folder, 2);
-        $parts = array_slice(explode('/', $rest), 0, 2);
+        $folders = explode('/', $rest);
+        $parts = array_slice($folders, 0, 2);
 
-        return Option::fromValue(count($parts) === 2 ? $home.self::COPIES_FOLDER.implode('/', $parts) : null);
+        if (count($parts) !== 2) {
+            return new None();
+        }
+
+        $copy = $home.self::COPIES_FOLDER.implode('/', $parts);
+
+        return new Some($copy);
     }
 
     /**
@@ -137,10 +161,10 @@ final readonly class FolderReach
             [...$segment->arguments, ...$targets],
         );
 
-        return array_values(array_map(
-            static fn (Option $literal): string => $literal->get(),
-            array_filter($literals, static fn (Option $literal): bool => $literal->isDefined()),
-        ));
+        $defined = array_filter($literals, static fn (Option $literal): bool => $literal->isDefined());
+        $words = array_map(static fn (Option $literal): string => $literal->get(), $defined);
+
+        return array_values($words);
     }
 
     /**
@@ -151,24 +175,32 @@ final readonly class FolderReach
      */
     private function pathIn(string $word): Option
     {
-        $value = str_starts_with($word, '-') && str_contains($word, '=') ? substr($word, strpos($word, '=') + 1) : $word;
+        $value = $word;
+
+        if (str_starts_with($word, '-') && str_contains($word, '=')) {
+            $value = substr($word, strpos($word, '=') + 1);
+        }
 
         if ($value === '~' || str_starts_with($value, '~/')) {
-            return Option::fromValue(self::normalized($this->home().substr($value, 1)));
+            $path = $this->home().substr($value, 1);
+
+            return new Some(self::normalized($path));
         }
 
         $isComputerPath = str_starts_with($value, '/')
             && ($value === '/' || in_array(explode('/', ltrim($value, '/'))[0], self::COMPUTER_ROOTS, true));
 
         if ($isComputerPath) {
-            return Option::fromValue(self::normalized($value));
+            return new Some(self::normalized($value));
         }
 
         if ($value === '..' || str_starts_with($value, '../') || str_contains($value, '/../')) {
-            return Option::fromValue(self::normalized("{$this->currentFolder}/{$value}"));
+            $path = "{$this->currentFolder}/{$value}";
+
+            return new Some(self::normalized($path));
         }
 
-        return Option::fromValue(null);
+        return new None();
     }
 
     /**
@@ -176,7 +208,8 @@ final readonly class FolderReach
      */
     private function mayReach(string $path): bool
     {
-        $caches = array_map(fn (string $cache): string => "{$this->home()}/{$cache}", self::HOME_CACHES);
+        $folders = [...self::HOME_CACHES, ...$this->driverCaches];
+        $caches = array_map(fn (string $cache): string => "{$this->home()}/{$cache}", $folders);
 
         foreach ([rtrim($this->folder, '/'), ...self::SHARED_FOLDERS, ...$caches] as $allowed) {
             if ($path === $allowed || str_starts_with($path, "{$allowed}/")) {

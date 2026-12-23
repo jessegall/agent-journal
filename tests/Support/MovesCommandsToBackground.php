@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Support;
 
-use App\Engine\Drivers\Enums\ToolType;
-use App\Engine\Drivers\HookCall;
+use App\Drivers\Claude\HookProtocol;
 use App\Engine\Drivers\HookResponse;
-use App\Engine\Drivers\ShellCall;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Commands\RecordHookCall\RecordHookCallCommand;
 use App\Engine\Shell\Models\Process;
 use Illuminate\Support\Str;
@@ -48,7 +45,7 @@ trait MovesCommandsToBackground
     {
         $notice = '<task-notification><tool-use-id>'.self::MOVED_CALL.'</tool-use-id>'
             ."<status>{$status}</status><summary>Background command ended (exit code {$exitCode})</summary></task-notification>";
-        $prompt = new HookCall('UserPromptSubmit', ['prompt' => $notice], ToolType::Other);
+        $prompt = new HookProtocol()->callOf(['hook_event_name' => 'UserPromptSubmit', 'prompt' => $notice]);
 
         $this->dispatch(new RecordHookCallCommand(
             $runId,
@@ -103,13 +100,12 @@ trait MovesCommandsToBackground
     private function recordShellHook(string $runId, string $event, array $payload, string $command): string
     {
         $hookId = (string) Str::ulid();
-        $call = new HookCall(
-            $event,
-            $payload,
-            ToolType::Shell,
-            toolName: new Some('Bash'),
-            shellCall: new Some(new ShellCall($command)),
-        );
+        $call = new HookProtocol()->callOf([
+            ...$payload,
+            'hook_event_name' => $event,
+            'tool_name' => 'Bash',
+            'tool_input' => ['command' => $command],
+        ]);
 
         $this->dispatch(new RecordHookCallCommand($runId, $call->withHookId($hookId), HookResponse::neutral()));
 

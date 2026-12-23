@@ -8,10 +8,12 @@ use App\Engine\Docker\Contracts\ShortLivedContainerRunner;
 use App\Engine\Docker\Dto\ContainerResult;
 use App\Engine\Docker\Dto\EnvironmentVariableBag;
 use App\Engine\Docker\Dto\Mount;
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Domain\Projects\Data\StorageContentsData;
 use Domain\Projects\Dto\CheckoutStart;
 use Domain\Projects\Dto\GitFolder;
 use Domain\Projects\Exceptions\ProjectRefused;
+use Illuminate\Filesystem\Filesystem;
 
 /**
  * Reads where a folder of the agents' Docker starts, or makes a separate copy of it in a volume, in a short-lived container.
@@ -53,7 +55,11 @@ final readonly class CheckoutGitRunner
      */
     private const string CHANGED = 'changed ';
 
-    public function __construct(private ShortLivedContainerRunner $containers) {}
+    public function __construct(
+        private ShortLivedContainerRunner $containers,
+        private AccountProviderRegistry $providers,
+        private Filesystem $files,
+    ) {}
 
     /**
      * The commit and branch the folder holds now; a worktree is refused unless it is still the locked worktree of its
@@ -173,10 +179,29 @@ final readonly class CheckoutGitRunner
     ): ContainerResult {
         $wholeEnvironment = $folder->environment()->merge($environment)->with('MODE', $mode);
 
+        if (in_array($mode, ['copy', 'worktree'], true)) {
+            $guides = $this->projectGuides();
+            $wholeEnvironment = $wholeEnvironment->with('PROJECT_GUIDES', $guides);
+        }
+
         return $this->containers->resultWithoutNetwork(self::IMAGE, self::DOCKERFILE, $wholeEnvironment, [
             ...$folder->mounts,
             ...$mounts,
         ], self::SECONDS_LIMIT);
+    }
+
+    /**
+     * The guide rules contributed by every registered driver.
+     */
+    private function projectGuides(): string
+    {
+        $guides = [];
+
+        foreach ($this->providers->all() as $provider) {
+            $guides[] = $this->files->get($provider->projectGuidesFile());
+        }
+
+        return implode("\n", $guides);
     }
 
     /**

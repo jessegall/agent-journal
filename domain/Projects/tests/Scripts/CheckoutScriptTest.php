@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Tests\Scripts;
 
+use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Process;
@@ -81,7 +82,7 @@ final class CheckoutScriptTest extends EngineTestCase
 
     public function test_a_worktree_gets_the_instructions_and_skills_for_agents_that_git_leaves_out(): void
     {
-        File::put("{$this->root}/project/.git/info/exclude", "AGENTS.md\n/.claude\n");
+        File::put("{$this->root}/project/.git/info/exclude", "AGENTS.md\n/.claude\n/.agents\n/.codex\n");
         File::put("{$this->root}/project/AGENTS.md", "the guidelines\n");
         File::put("{$this->root}/project/NOTES.md", "the user's own work\n");
         File::ensureDirectoryExists("{$this->root}/project/.claude/skills/memory");
@@ -89,13 +90,23 @@ final class CheckoutScriptTest extends EngineTestCase
         File::ensureDirectoryExists("{$this->root}/project/.claude/skills/journal-old");
         File::put("{$this->root}/project/.claude/skills/journal-old/SKILL.md", "an old journal skill\n");
         File::put("{$this->root}/project/.claude/settings.local.json", "{}\n");
+        File::put("{$this->root}/project/.claude/settings.lock", "lock\n");
+        File::ensureDirectoryExists("{$this->root}/project/.claude/worktrees/other");
+        File::ensureDirectoryExists("{$this->root}/project/.agents/skills/journal-old");
+        File::ensureDirectoryExists("{$this->root}/project/.codex");
+        File::put("{$this->root}/project/.codex/config.toml", "codex guide\n");
 
         $this->runScript('worktree', self::LOCK_REASON)->throw();
 
         $this->assertSame("the guidelines\n", File::get("{$this->root}/tree/AGENTS.md"));
         $this->assertFileExists("{$this->root}/tree/.claude/skills/memory/SKILL.md");
         $this->assertFileDoesNotExist("{$this->root}/tree/.claude/settings.local.json");
+        $this->assertFileDoesNotExist("{$this->root}/tree/.claude/settings.lock");
+        $this->assertDirectoryDoesNotExist("{$this->root}/tree/.claude/worktrees");
         $this->assertFileDoesNotExist("{$this->root}/tree/.claude/skills/journal-old");
+        $this->assertDirectoryDoesNotExist("{$this->root}/tree/.agents/skills/journal-old");
+        $this->assertDirectoryExists("{$this->root}/project/.agents/skills/journal-old");
+        $this->assertFileExists("{$this->root}/tree/.codex/config.toml");
         $this->assertFileDoesNotExist("{$this->root}/tree/NOTES.md");
     }
 
@@ -186,6 +197,12 @@ final class CheckoutScriptTest extends EngineTestCase
      */
     private function runScript(string $mode, string $lockReason): ProcessResult
     {
+        $guides = [];
+
+        foreach ($this->app->make(AccountProviderRegistry::class)->all() as $provider) {
+            $guides[] = File::get($provider->projectGuidesFile());
+        }
+
         return Process::env([
             'MODE' => $mode,
             'COMMON' => "{$this->root}/project/.git",
@@ -194,6 +211,7 @@ final class CheckoutScriptTest extends EngineTestCase
             'BRANCH' => self::BRANCH,
             'LOCK_REASON' => $lockReason,
             'AGENT_OWNER' => '0:0',
+            'PROJECT_GUIDES' => implode("\n", $guides),
         ])->run(['sh', base_path(self::SCRIPT)]);
     }
 
