@@ -114,6 +114,32 @@ final class WaitingStateTest extends EngineTestCase
         $this->assertSame(0, $this->waitCountOf($agent));
     }
 
+    public function test_the_wait_lasts_when_the_process_ends_while_the_agent_asks_to_wait(): void
+    {
+        $agent = $this->agentActor();
+        $processId = $this->suiteOf($agent);
+
+        $this->waitFor($agent, $processId);
+        $this->finishProcess($processId, 0);
+
+        $asked = new HookCall(
+            'PostToolUse',
+            [],
+            ToolType::Other,
+            shellCall: None::create(),
+            toolName: new Some('mcp__journal__processes_await'),
+        );
+
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $asked));
+
+        $this->assertSame(1, $this->waitCountOf($agent));
+        $this->assertSame(HookDecision::Allow, $this->hookOf($agent, 'Stop')->decision);
+
+        $this->hookOf($agent, 'UserPromptSubmit');
+
+        $this->assertSame(0, $this->waitCountOf($agent));
+    }
+
     public function test_a_new_turn_leaves_the_wait_while_the_process_runs(): void
     {
         $agent = $this->agentActor();

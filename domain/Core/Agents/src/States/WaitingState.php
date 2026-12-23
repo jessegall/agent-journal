@@ -6,6 +6,7 @@ namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Drivers\HookCall;
+use App\Engine\Drivers\JournalTool;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\Shell\Events\BackgroundProcessEnded;
@@ -17,6 +18,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\StateResponse;
 use Domain\Core\Agents\Events\AgentWaitEnded;
+use Domain\Core\Agents\Mcp\Tools\AwaitProcessTool;
 use Generator;
 use Override;
 
@@ -140,7 +142,8 @@ final class WaitingState extends ActorState
     }
 
     /**
-     * Ends the wait when a tool of the agent finished after the end of the process.
+     * Ends the wait when a tool of the agent finished after the end of the process; not when that is the tool that began
+     * the wait, as the process may end while it answers.
      *
      * @param  HookCall  $call
      * @return list<never>
@@ -148,6 +151,10 @@ final class WaitingState extends ActorState
     #[Hook(HookType::ToolFinished, includesSubagents: false)]
     public function onToolFinished(HookCall $call): array
     {
+        if ($call->toolName->filter(self::beginsWait(...))->isDefined()) {
+            return [];
+        }
+
         return $this->goOn();
     }
 
@@ -195,5 +202,13 @@ final class WaitingState extends ActorState
         $this->isDone = $this->hasProcessEnded;
 
         return [];
+    }
+
+    /**
+     * Whether the tool is the one an agent says with that it waits.
+     */
+    private static function beginsWait(string $toolName): bool
+    {
+        return JournalTool::isNamed($toolName) && JournalTool::nameOf($toolName) === AwaitProcessTool::NAME;
     }
 }
