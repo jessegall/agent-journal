@@ -92,6 +92,24 @@ final class RecordShellCallTest extends EngineTestCase
         $this->assertSame(__('core.engine.shell.unreported_end'), $process->output->get());
     }
 
+    public function test_a_shell_call_that_was_refused_after_the_journal_allowed_it_ends_with_the_next_hook(): void
+    {
+        $runId = $this->workInRun($this->actor(), 'x')->id;
+        $refusedId = $this->request($runId, ['tool_use_id' => 'call-1']);
+        $runningId = $this->request($runId, ['tool_use_id' => 'call-2']);
+
+        $next = new HookCall('PreToolUse', [], ToolType::Read)->withRefusedCalls(['call-1']);
+        $recorded = $next->withHookId((string) Str::ulid());
+
+        $this->dispatch(new RecordHookCallCommand($runId, $recorded, HookResponse::neutral()));
+
+        $refused = $this->processOf($runId, $refusedId);
+
+        $this->assertSame(ProcessStatus::Finished, $refused->status);
+        $this->assertSame(__('core.engine.shell.refused_call'), $refused->output->get());
+        $this->assertSame(ProcessStatus::Running, $this->processOf($runId, $runningId)->status);
+    }
+
     public function test_a_command_its_driver_moved_to_the_background_goes_on_named_and_outlives_the_turn(): void
     {
         $runId = $this->workInRun($this->actor(), 'x')->id;
