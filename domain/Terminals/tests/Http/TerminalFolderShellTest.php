@@ -191,7 +191,7 @@ final class TerminalFolderShellTest extends EngineTestCase
         $ended = $this->checkOf($run->id);
 
         $this->assertSame([CheckRunState::Failed, PluginCheckRun::GRANT_CHANGED], [$ended->state, $ended->reason]);
-        $this->assertSame([], $this->takenStarts());
+        $this->withToken('a-terminal-token')->post(route('terminals.processes'))->assertNoContent();
     }
 
     public function test_a_folder_without_git_ends_the_check_with_that_reason(): void

@@ -42,6 +42,14 @@ final class ScheduleAdvisoryCheckData extends CommandData
 
     /**
      * The values, checked by their rules.
+     *
+     * @param  string  $runId
+     * @param  string  $projectId
+     * @param  string  $checkKey
+     * @param  int  $grantRevision
+     * @param  CheckoutScope  $checkoutScope
+     * @param  string|Option<string>|null  $checkoutId
+     * @return static
      */
     public static function new(
         string $runId,
