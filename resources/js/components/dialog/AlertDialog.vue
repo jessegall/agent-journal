@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import AlertHeader from "@components/dialog/AlertHeader.vue";
 import DialogFooter from "@components/dialog/DialogFooter.vue";
+import DialogHeader from "@components/dialog/DialogHeader.vue";
 import DialogPanel from "@components/dialog/DialogPanel.vue";
 import DialogRoot from "@components/dialog/DialogRoot.vue";
 import Scrim from "@components/dialog/Scrim.vue";
 
 /**
- * The last check before something that cannot be undone. Escape and the page behind it are the way out.
+ * The last check before something that cannot be undone. Escape, the cross and the page behind it are the way out.
  */
 
 // ----------[ Setup ]----------
@@ -24,7 +24,7 @@ defineEmits<{
 </script>
 
 <template>
-    <DialogRoot :open="open" position="top-180" :initial-focus="initialFocus" @close="$emit('close')">
+    <DialogRoot :open="open" :initial-focus="initialFocus" is-sheet-on-phone @close="$emit('close')">
         <Scrim @close="$emit('close')" />
         <DialogPanel
             size="xs"
@@ -34,17 +34,15 @@ defineEmits<{
             :described="description !== undefined"
             class="mx-4"
         >
-            <template #header="{ titleId, descriptionId }">
-                <AlertHeader
-                    :title-id="titleId"
+            <template #header="{ descriptionId }">
+                <DialogHeader
                     :title="title"
                     :description="description"
                     :description-id="descriptionId"
-                >
-                    <template #mark><slot name="mark" /></template>
-                </AlertHeader>
+                    @close="$emit('close')"
+                />
             </template>
-            <DialogFooter><slot name="footer" /></DialogFooter>
+            <DialogFooter class="pt-5.5"><slot name="footer" /></DialogFooter>
         </DialogPanel>
     </DialogRoot>
 </template>

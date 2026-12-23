@@ -17,10 +17,10 @@ withDefaults(defineProps<FramedButtonProps & { colors: string }>(), {
 });
 
 const SIZE_CLASSES = {
-    small: "h-6 px-[9px] text-small",
-    touch: "h-6 px-[9px] text-small pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.25 pointer-coarse:after:inset-x-0",
-    normal: "h-7 px-[11px] text-field",
-    large: "h-9 px-3 text-field",
+    small: "h-6 rounded-button px-[9px] text-small",
+    touch: "h-6 rounded-button px-[9px] text-small pointer-coarse:h-9 pointer-coarse:px-3 pointer-coarse:after:absolute pointer-coarse:after:-inset-y-1.25 pointer-coarse:after:inset-x-0",
+    normal: "framed-button",
+    large: "h-9 rounded-button px-3 text-field",
 } as const;
 </script>
 
@@ -32,7 +32,7 @@ const SIZE_CLASSES = {
         :pending-label="pendingLabel"
         :disabled="disabled"
         :download="download"
-        class="relative inline-flex items-center justify-center rounded-button border whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45"
+        class="relative inline-flex items-center justify-center border whitespace-nowrap transition-colors duration-(--duration-hover) focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:pointer-events-none disabled:opacity-45"
         :class="[colors, SIZE_CLASSES[size], { 'w-full': isWide }]"
     >
         <template #default="{ isBusy }">

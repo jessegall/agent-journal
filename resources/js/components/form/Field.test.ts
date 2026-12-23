@@ -41,7 +41,7 @@ describe("Field", () => {
         expect(input.attributes("aria-describedby")).toBe("goal-hint goal-error");
         expect(view.get("#goal-hint").text()).toBe("One line");
         expect(view.get("#goal-error").text()).toBe("Required");
-        expect(view.get("#goal-error").classes()).toContain("text-danger");
+        expect(view.get("#goal-error").classes()).toContain("text-danger-text");
     });
 
     it("has no description and is not invalid without a hint or an error", () => {
@@ -63,7 +63,7 @@ describe("Field", () => {
             mount(Field, { props: { label: "A", modelValue: "", size: "sm" } })
                 .get("input")
                 .classes(),
-        ).toContain("h-7");
+        ).toContain("small-input");
 
         const area = mount(Field, {
             props: { label: "A", modelValue: "", multiline: true, rows: 7 },

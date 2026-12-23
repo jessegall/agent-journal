@@ -8,7 +8,7 @@ import { useDialog, type DialogValues } from "@shared/useDialog";
 import type { PageComponentData, StepProgressData } from "@generated/types/core";
 
 /**
- * The frame of a dialog of several steps, with its bars on top and one footer for the buttons of every step, which stays
+ * The frame of a dialog of several steps, with one footer for its dots and the buttons of every step, which stays
  * while one step fades into the next. A dialog that made something the
  * page behind it takes, such as a project for a new agent, closes by itself and opens that page with it.
  */

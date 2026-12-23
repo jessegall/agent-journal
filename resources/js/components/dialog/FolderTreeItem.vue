@@ -31,8 +31,8 @@ const emit = defineEmits<{
                 role="treeitem"
                 :aria-expanded="entry.isOpen"
                 :aria-selected="isPicked"
-                class="flex w-full items-center gap-1.5 py-1.5 pr-3 text-left text-field text-text"
-                :class="isPicked ? 'bg-sel font-medium' : 'hover:bg-hover'"
+                class="flex min-h-8.5 w-full items-center gap-1.5 rounded-control pr-3 text-left text-card focus-visible:-outline-offset-2 max-[759px]:min-h-11"
+                :class="isPicked ? 'bg-sel font-medium text-text' : 'text-text-2 hover:bg-hover'"
                 :style="{ paddingLeft: `${12 + entry.depth * 16}px` }"
                 :title="entry.path"
                 data-path-picker-folder
@@ -41,7 +41,7 @@ const emit = defineEmits<{
                 <span class="text-text-3 transition-transform" :class="{ 'rotate-90': entry.isOpen }">
                     <Icon name="chevron" :size="12" />
                 </span>
-                <span class="text-text-2"><Icon name="folder" :size="14" /></span>
+                <span class="text-text-3"><Icon name="folder" :size="14" /></span>
                 <span class="min-w-0 truncate">{{ folderNameOf(entry.path) }}</span>
             </BaseButton>
         </template>
