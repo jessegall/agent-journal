@@ -150,6 +150,24 @@ describe("useChatEntries", () => {
         expect(chat.generation.value).toBe(1);
     });
 
+    it("reads the newest page whole when an entry it should hold never came with the changes", async () => {
+        const chat = used(list([entry(1)]));
+        reload.mockClear();
+
+        chat.props.newestEntries = changes([entry(3)], ["e1", "e2", "e3"]);
+        await nextTick();
+
+        expect(reload).toHaveBeenCalledWith({ only: ["newestEntries"], preserveErrors: true });
+        expect(headersOfRead("newestEntries")?.["Journal-Chat-Change-Cursor"]).toBeUndefined();
+
+        reload.mockClear();
+        chat.props.newestEntries = changes([entry(1), entry(2), entry(3)], ["e1", "e2", "e3"]);
+        await nextTick();
+
+        expect(chat.ids()).toEqual(["e1", "e2", "e3"]);
+        expect(reload).not.toHaveBeenCalled();
+    });
+
     it("sends its cursor with a read of the newest entries alone, the newer one once changes are joined", async () => {
         const chat = used(list([entry(1)]));
 
