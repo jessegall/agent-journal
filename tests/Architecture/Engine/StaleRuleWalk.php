@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Architecture\Engine;
 
 use Illuminate\Process\Pool;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -16,9 +17,10 @@ use RuntimeException;
 final class StaleRuleWalk
 {
     /**
-     * How many processes share the files: one, as each takes about 400 MB and a core from everything else on the computer.
+     * The environment variable with how many processes share the files. One without it, as each takes about 400 MB and a
+     * core from everything else on the computer.
      */
-    private const int WALKERS = 1;
+    private const string WALKERS_VARIABLE = 'ARCHITECTURE_WALKERS';
 
     /**
      * Reads every file for the rules; nothing starts when there are none.
@@ -41,7 +43,7 @@ final class StaleRuleWalk
         $command = [PHP_BINARY, 'tests/bin/walk-rules.php', ...$rules];
 
         $results = Process::pool(static function (Pool $pool) use ($environment, $command): void {
-            foreach (range(1, self::WALKERS) as $number) {
+            foreach (range(1, (int) Env::get(self::WALKERS_VARIABLE, 1)) as $number) {
                 $pool->as("walker {$number}")->path(base_path())->forever()->env($environment)->command($command);
             }
         })->start()->wait();
