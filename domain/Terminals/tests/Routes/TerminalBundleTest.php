@@ -56,17 +56,32 @@ final class TerminalBundleTest extends EngineTestCase
         }
     }
 
+    public function test_no_function_of_the_launcher_or_the_files_it_loads_takes_the_name_of_another(): void
+    {
+        $sources = $this->bundledSources();
+        $launcher = Facades\File::get($sources['launcher.sh']);
+        $loaded = Str::matchAll('/^\. "\$JOURNAL_BUNDLE\/(.+)"$/m', $launcher)->all();
+        $names = [];
+
+        foreach (['launcher.sh', ...$loaded] as $file) {
+            $names[] = Str::matchAll('/^([a-z_]+)\(\) [{(]$/m', Facades\File::get($sources[$file]))->all();
+        }
+
+        $counts = array_count_values(array_merge(...$names));
+
+        $this->assertArrayHasKey('run_screen', $counts);
+        $this->assertSame([], array_filter($counts, static fn (int $count): bool => $count > 1));
+    }
+
     public function test_an_installed_client_makes_the_same_digest_of_its_files_as_the_journal(): void
     {
         $bundle = $this->app->make(TerminalBundle::class);
         $client = Facades\File::name((string) tempnam(sys_get_temp_dir(), 'client'));
         $folder = sys_get_temp_dir()."/files-{$client}";
 
-        foreach (array_filter(explode("\n", $bundle->releaseList())) as $line) {
-            [$name, $source] = explode("\t", $line);
-
+        foreach ($this->bundledSources() as $name => $path) {
             Facades\File::ensureDirectoryExists(dirname("{$folder}/{$name}"));
-            Facades\File::copy(base_path($source), "{$folder}/{$name}");
+            Facades\File::copy($path, "{$folder}/{$name}");
         }
 
         Facades\File::put("{$folder}/repository", "https://example.test\n");
@@ -345,6 +360,24 @@ final class TerminalBundleTest extends EngineTestCase
         $this->assertStringNotContainsString('files=@', $calls);
         $this->assertStringNotContainsString('/done', $calls);
         $this->assertSame(["mine\n", "mine\n"], [$secret, $config]);
+    }
+
+    /**
+     * Where each file of the bundle stands in the repository, by its name in the bundle.
+     *
+     * @return array<string, string>
+     */
+    private function bundledSources(): array
+    {
+        $sources = [];
+
+        foreach (array_filter(explode("\n", $this->app->make(TerminalBundle::class)->releaseList())) as $line) {
+            [$name, $source] = explode("\t", $line);
+
+            $sources[$name] = base_path($source);
+        }
+
+        return $sources;
     }
 
     /**

@@ -1,0 +1,141 @@
+# Goes on with an earlier chat of this folder: the list of them, the one named or the newest, and the owner's yes.
+
+# The address of the folder's conversations.
+CHATS_SCREEN=/terminal/menus/v1/chats
+
+# The earlier conversations of this folder; a chosen one goes on here once its owner allows it on the project page.
+# Prints its values with the new run's session and token as JSON, or nothing when none was chosen.
+continue_chat() {
+    local origin=$1 key=$2 folder status=0 CHATS_FOLDER
+    folder=$(mktemp -d) || return 1
+    CHATS_FOLDER=$folder
+    fetch_screen "$origin" "$key" "$CHATS_SCREEN" "$folder/screen.json" 20 || status=$?
+    [ "$status" -ne 0 ] || run_screen "$folder/screen.json" || :
+    [ ! -f "$folder/continued" ] || cat "$folder/continued"
+    rm -rf -- "$folder"
+}
+
+# Goes on with the chat once the journal and its owner allow it; prints its values with the new run's session, its way
+# of waking the driver and its token.
+go_on_with_chat() {
+    local origin=$1 key=$2 chat=$3 folder=$4
+    request_continuation "$origin" "$key" "$chat" "$folder" || return $?
+    wait_for_owner "$origin" "$key" "$chat" "$folder" || return 1
+    jq -c --slurpfile run "$folder/run.json" --arg token "$(cat "$folder/token")" \
+        '.values + {session: $run[0].session, driverLabel: $run[0].driverLabel,
+            deliveryMethod: $run[0].deliveryMethod, token: $token}' "$folder/continue.json"
+}
+
+# journal chat <id>: the chat with that id, as its page names it, goes on at once without the start screen.
+continue_named_chat() {
+    local origin=$1 key=$2 chat=${3:-} folder chosen
+    case "$chat" in
+        '' | *[!0-9A-Za-z]*) print_text launcher.chat_unnamed >&2 && exit 1 ;;
+    esac
+    shift 3
+    folder=$(mktemp -d) || exit 1
+    chosen=$(go_on_with_chat "$origin" "$key" "$chat" "$folder") || chosen=
+    rm -rf -- "$folder"
+    [ -n "$chosen" ] || exit 1
+    refuse_shared_connection
+    start_driver "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
+}
+
+# journal --continue or journal resume --last, with either driver's spelling: the newest chat of this folder, on the
+# driver named or else on the one it ran on, goes on at once without the start screen. When none can, one line says
+# so and the start screen opens.
+is_continuation() {
+    [ "${1:-}" = resume ] && [ "${2:-}" = --last ] && return 0
+    while [ "$#" -gt 0 ]; do
+        case "$1" in
+            --) return 1 ;;
+            --continue | -c) return 0 ;;
+        esac
+        shift
+    done
+    return 1
+}
+
+continue_latest_chat() {
+    local origin=$1 key=$2 driver=$3 folder chat chosen=
+    shift 3
+    folder=$(mktemp -d) || return 0
+    if fetch_screen "$origin" "$key" "$(build_chats_address "$driver")" "$folder/screen.json" 20; then
+        chat=$(jq -r '[.sections[] | select(.type == "list") | .items[]][0].key // ""' "$folder/screen.json")
+        [ -z "$chat" ] || chosen=$(go_on_with_chat "$origin" "$key" "$chat" "$folder") || chosen=
+    fi
+    rm -rf -- "$folder"
+    if [ -n "$chosen" ]; then
+        refuse_shared_connection
+        start_driver "$origin" "$chosen" "$(start_value "$chosen" token)" "$@"
+    fi
+    print_text launcher.nothing_to_continue >&2
+}
+
+# The address of the folder's chats, only those of the driver when one is named.
+build_chats_address() {
+    printf '%s\n' "$CHATS_SCREEN" | jq -rR --arg driver "$1" --arg model '' --arg effort '' --arg notice '' \
+        -f "$JOURNAL_BUNDLE/screen-address.jq"
+}
+
+# Asks the journal to let this terminal go on with the chat; a refusal, such as a chat open in another terminal, is
+# shown until Esc. A chat that is gone ends with 4, and shows nothing for a caller that goes on without it.
+request_continuation() {
+    local origin=$1 key=$2 chat=$3 folder=$4 status
+    status=$(send_signed "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
+        --data-urlencode "machine=$(hostname)" \
+        --output "$folder/continue.json" --write-out '%{http_code}' "$origin/terminal/chats/$chat/continue") || status=000
+    [ "$status" = 200 ] && return 0
+    [ "$status" != 404 ] || [ "${MISSING_CHAT_IS_QUIET:-}" != yes ] || return 4
+    show_refusal "$folder/continue.json"
+    return 1
+}
+
+# Shows the code and where to allow this terminal, and asks the journal every two seconds whether it may go on. Ends
+# with 0 once a new run of the chat's agent is bound to it, written to run.json, and with 1 when it was not allowed.
+wait_for_owner() {
+    local origin=$1 key=$2 chat=$3 folder=$4 poller choice
+    make_secret > "$folder/token"
+    jq --arg project "$(basename "$JOURNAL_PROJECT_ROOT")" '{code, address, project: $project, started: (now | floor)}' \
+        "$folder/continue.json" > "$folder/waiting.json" || return 1
+    poll_reconnect "$origin" "$key" "$chat" "$folder" &
+    poller=$!
+    choice=$(run_one_screen "$JOURNAL_BUNDLE/continue/waiting-for-owner.json" "$folder/waiting.json" < /dev/tty 2> /dev/tty) ||
+        choice=
+    kill "$poller" 2> /dev/null
+    [ "$(printf '%s\n' "$choice" | jq -r '.action // ""' 2> /dev/null)" = finished ] || return 1
+    [ "$(jq -r '.ended' "$folder/waiting.json")" = 0 ] && return 0
+    show_refusal "$folder/run.json"
+    return 1
+}
+
+# Asks to go on with the chat until the owner allows it; then ends the waiting screen, with 0 for a run bound to the
+# chat and 1 for a refusal.
+poll_reconnect() {
+    local origin=$1 key=$2 chat=$3 folder=$4 secret version digest status ended
+    secret=$(jq -r '.secret' "$folder/continue.json")
+    version=$(jq -r '.version' "$folder/continue.json")
+    digest=$(sha256_of < "$folder/token")
+    while :; do
+        sleep 2
+        status=$(send_signed "$key" --max-time 20 --max-filesize 65536 --header 'Accept: application/json' \
+            --data-urlencode "secret=$secret" \
+            --data-urlencode "version=$version" --data-urlencode "token_digest=$digest" --output "$folder/run.json" \
+            --write-out '%{http_code}' "$origin/terminal/chats/$chat/reconnect") || status=000
+        case "$status" in
+            202 | 000 | 429 | 503) continue ;;
+            200) ended=0 ;;
+            *) ended=1 ;;
+        esac
+        jq --argjson ended "$ended" '. + {finished: "yes", ended: $ended}' "$folder/waiting.json" > "$folder/waiting.new" &&
+            mv "$folder/waiting.new" "$folder/waiting.json"
+        return 0
+    done
+}
+
+# Shows the journal's message of a refused request on the failure screen until Esc.
+show_refusal() {
+    local message
+    message=$(jq -r '.message // empty' "$1" 2> /dev/null) || message=
+    show_failure "$(print_text launcher.refused_title)" "${message:-$(print_text launcher.continuation_refused)}"
+}
