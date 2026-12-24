@@ -23,12 +23,14 @@ final class SecretsApiTest extends EngineTestCase
         $token = $this->savedSecret('first value')->token();
         $secrets = $this->domain(SecretsApi::class);
 
-        $this->assertSame('Build server', $secrets->findFirst(SecretFilters::standingFor($token)->ownedBy($ownerId))->get()->name);
+        $standingFor = SecretFilters::standingFor($token);
+
+        $this->assertSame('Build server', $secrets->findFirst($standingFor->ownedBy($ownerId))->get()->name);
         $this->assertSame('first value', $secrets->valueOf($token, $ownerId)->get());
 
         $otherId = $this->newActor()->actorId();
 
-        $this->assertTrue($secrets->findFirst(SecretFilters::standingFor($token)->ownedBy($otherId))->isEmpty());
+        $this->assertTrue($secrets->findFirst($standingFor->ownedBy($otherId))->isEmpty());
         $this->assertTrue($secrets->valueOf($token, $otherId)->isEmpty());
         $this->assertTrue($secrets->valueOf("login {$token}", $ownerId)->isEmpty());
     }
