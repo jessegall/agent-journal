@@ -45,6 +45,7 @@ final class IntegrationAccountResource extends JournalResource
      * @param  Option<string>  $name
      * @param  Option<IntegrationDefinitionData>  $definition
      * @param  Option<string>  $inboxId
+     * @param  Option<string>  $signInRefusedAt
      * @param  Option<string>  $connectCommand
      * @param  string  $recipientName
      * @param  string  $serviceName
@@ -72,6 +73,7 @@ final class IntegrationAccountResource extends JournalResource
         public readonly Option $name,
         public readonly Option $definition,
         public readonly Option $inboxId,
+        public readonly Option $signInRefusedAt,
         public readonly Option $connectCommand,
         public readonly string $recipientName,
         public readonly string $serviceName,

@@ -91,6 +91,17 @@ final class IntegrationActionData extends JournalData
     }
 
     /**
+     * Whether it tells if a sign-in works without changing or asking anything.
+     */
+    public function canTrySignIn(): bool
+    {
+        return $this->isRead && $this->signIn !== [] && ! array_any(
+            $this->fields,
+            static fn (ActionFieldData $field): bool => $field->isRequired,
+        );
+    }
+
+    /**
      * What its request does, such as GET /items; the name of a remote tool.
      */
     public function request(): string

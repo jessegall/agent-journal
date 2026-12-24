@@ -24,6 +24,14 @@ final class RemoteMcpRefused extends DomainRefusal
     private const string ADDRESS = 'spec';
 
     /**
+     * Whether the server wants another sign-in than it got.
+     */
+    public function isSignedOut(): bool
+    {
+        return $this->refusal === self::SIGN_IN_NEEDED;
+    }
+
+    /**
      * A server that shows its tools only to who is signed in.
      */
     public static function signInNeeded(AuthorizationRequiredException $required): self

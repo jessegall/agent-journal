@@ -31,6 +31,7 @@ final class ServiceSignInFormData extends JournalData
      * @param  string  $submit
      * @param  string  $pageHref  where the browser is sent to that page
      * @param  Option<string>  $skipLabel  none when the service needs a new sign-in
+     * @param  Option<string>  $cancelLabel  closes the form; only when signing in is all it does
      * @param  Option<string>  $refuseHref  where the change of an agent is refused; none for any other service
      * @param  Option<string>  $pageLabel  none for a service without a sign-in page
      * @param  Option<GivenClientFormData>  $givenClient  none when the page needs no client of the user's
@@ -46,6 +47,7 @@ final class ServiceSignInFormData extends JournalData
         public readonly string $submit,
         public readonly string $pageHref,
         public readonly Option $skipLabel,
+        public readonly Option $cancelLabel,
         public readonly Option $refuseHref,
         public readonly Option $pageLabel,
         #[WithCastAndTransformer(OptionCast::class, GivenClientFormData::class)]
@@ -66,7 +68,7 @@ final class ServiceSignInFormData extends JournalData
             'wayLabel' => __('integrations.service_sign_in.way'),
             'ways' => SignInWayData::collect($draft->reading->signIns),
             'storeHref' => route('integrations.services.sign-in', $draft->id),
-            'submit' => __('integrations.service_sign_in.submit'),
+            'submit' => __('integrations.service_sign_in.'.($draft->isSignInOnly ? 'sign_in' : 'submit')),
             'pageHref' => route('integrations.services.remote-sign-in', $draft->id),
             ...self::skipOf($draft),
             ...self::pageOf($draft, $host),
@@ -94,7 +96,8 @@ final class ServiceSignInFormData extends JournalData
     }
 
     /**
-     * Refusing the change of an agent; keep for a service that is signed in already, and going on without a sign-in for one with public actions.
+     * Refusing the change of an agent, closing the form when it only signs in again, keeping the sign-in of a service that
+     * has one, or going on without one when some actions are public; nothing for a version that needs its key again.
      *
      * @param  ServiceDraftData  $draft
      * @return array<string, string>
@@ -105,6 +108,14 @@ final class ServiceSignInFormData extends JournalData
             $proposalId = $draft->proposalId->get();
 
             return ['refuseHref' => ReaderActionAddress::of(RefuseIntegrationProposalCommand::class, $proposalId)];
+        }
+
+        if ($draft->isSignInOnly) {
+            return ['cancelLabel' => __('integrations.service_sign_in.cancel')];
+        }
+
+        if ($draft->restoredNumber->isDefined()) {
+            return [];
         }
 
         if ($draft->isReplacement) {

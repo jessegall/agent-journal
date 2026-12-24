@@ -12,6 +12,8 @@ import SaveServiceController from './SaveServiceController'
 import ApproveServiceController from './ApproveServiceController'
 import ApproveChangeController from './ApproveChangeController'
 import ReviewProposalController from './ReviewProposalController'
+import StartSignInAgainController from './StartSignInAgainController'
+import UndoIntegrationVersionController from './UndoIntegrationVersionController'
 import FinishRemoteSignInController from './FinishRemoteSignInController'
 import ConnectGithubTokenSetupController from './ConnectGithubTokenSetupController'
 import CreateRepositoryImportSetupController from './CreateRepositoryImportSetupController'
@@ -37,6 +39,8 @@ const Controllers = {
     ApproveServiceController: Object.assign(ApproveServiceController, ApproveServiceController),
     ApproveChangeController: Object.assign(ApproveChangeController, ApproveChangeController),
     ReviewProposalController: Object.assign(ReviewProposalController, ReviewProposalController),
+    StartSignInAgainController: Object.assign(StartSignInAgainController, StartSignInAgainController),
+    UndoIntegrationVersionController: Object.assign(UndoIntegrationVersionController, UndoIntegrationVersionController),
     FinishRemoteSignInController: Object.assign(FinishRemoteSignInController, FinishRemoteSignInController),
     ConnectGithubTokenSetupController: Object.assign(ConnectGithubTokenSetupController, ConnectGithubTokenSetupController),
     CreateRepositoryImportSetupController: Object.assign(CreateRepositoryImportSetupController, CreateRepositoryImportSetupController),

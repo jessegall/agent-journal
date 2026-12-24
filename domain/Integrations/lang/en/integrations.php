@@ -11,8 +11,9 @@ return [
     'account.from_integration_account.with_field_when_set.run_this_line' => 'Run this command to connect',
     'account.from_integration_account.with_meta' => 'Integration :number',
     'account.imports' => 'Imports',
-    'account.profiles_hint' => 'Actions require profile permission',
+    'account.proposed' => 'Set up by :agent · Approved by :name',
     'account.recipient' => 'For',
+    'account.set_up' => 'Set up by :name',
     'account.state' => 'State',
     'account.title' => ':service',
     'account.title_with_login' => ':service · :login',
@@ -91,6 +92,17 @@ return [
 
     'attributes.repository_name.validate' => 'Enter repository as owner/name',
 
+    // ----------[ Call Outcome ]----------
+
+    'call_outcome.denied' => 'Denied',
+    'call_outcome.done' => 'Done',
+    'call_outcome.no_answer' => 'No answer',
+    'call_outcome.refused' => 'Refused',
+
+    // ----------[ Calls ]----------
+
+    'calls.all' => 'All calls',
+
     // ----------[ Change ]----------
 
     'change.allow' => 'Allow once',
@@ -109,6 +121,7 @@ return [
 
     // ----------[ Frontend ]----------
 
+    'frontend.calls.title' => 'Calls',
     'frontend.change_review.close' => 'Close',
     'frontend.change_review.ends_allow_all' => 'Turns off Allow all',
     'frontend.exports.card_body.request' => 'Request',
@@ -128,6 +141,13 @@ return [
     'frontend.chat_panel.empty.title' => 'No integrations',
     'frontend.chat_panel.empty.text' => 'Connect one to let agents use it.',
     'frontend.chat_panel.empty.action' => 'Open Integrations',
+    'frontend.overview.actions' => 'Actions',
+    'frontend.overview.address' => 'Address',
+    'frontend.overview.all_calls' => 'All',
+    'frontend.overview.calls' => 'Calls',
+    'frontend.overview.history' => 'History',
+    'frontend.overview.sign_in' => 'Sign-in',
+    'frontend.overview.state' => 'State',
     'frontend.proposal_review.address' => 'Requests go to',
     'frontend.proposal_review.approve' => 'Approve',
     'frontend.proposal_review.more' => 'More of :name',
@@ -217,6 +237,19 @@ return [
 
     'grants.asks.label' => 'Actions requiring approval',
     'grants.reads.label' => 'Integration reads',
+
+    // ----------[ History ]----------
+
+    'history.added' => 'Added',
+    'history.by' => 'By :name',
+    'history.new_sign_in' => 'New sign-in',
+    'history.proposed' => 'By :agent · Approved by :name',
+    'history.restored' => 'Version :number restored',
+    'history.unchanged' => 'Unchanged',
+    'history.undo' => 'Undo',
+    'history.undo_line' => 'Version :number comes back.',
+    'history.undo_question' => 'Undo version :number?',
+    'history.version' => 'Version :number',
 
     // ----------[ Installation Address Refused ]----------
 
@@ -325,7 +358,12 @@ return [
     'not_ready.connected' => 'This service offers no lists.',
     'not_ready.missing' => 'Connect :provider first: create an account and send its link to a user.',
     'not_ready.ready' => 'Ready to read.',
+    'not_ready.sign_in_refused' => 'The service refused the saved sign-in. Sign in again.',
     'not_ready.waiting' => 'Open the account link to finish signing in.',
+
+    // ----------[ Overview ]----------
+
+    'overview.refused' => ':sign_in refused',
 
     // ----------[ Pages ]----------
 
@@ -472,6 +510,7 @@ return [
     'readiness.changed' => 'Connect again',
     'readiness.connected' => 'Connected',
     'readiness.ready' => 'Ready',
+    'readiness.sign_in_refused' => 'Sign in again',
     'readiness.waiting' => 'Waiting to connect',
 
     // ----------[ Reclone Menu ]----------
@@ -542,15 +581,18 @@ return [
     'service_draft_refused.actions' => 'Choose at least one action.',
     'service_draft_refused.expired' => 'This took too long, or was started in another browser. Start again.',
     'service_draft_refused.sign_in' => 'This address is new. Sign in again.',
+    'service_draft_refused.sign_in_refused' => 'Refused by :host',
     'service_draft_refused.sign_in_values' => 'Fill in every field, without line breaks.',
     'service_draft_refused.source' => 'Give a spec, an address or a file: one of them.',
 
     // ----------[ Service Sign In ]----------
 
     'service_sign_in.address' => 'Address',
+    'service_sign_in.cancel' => 'Cancel',
     'service_sign_in.keep' => 'Keep sign-in',
     'service_sign_in.note' => 'Only for :host · Hidden from agents',
     'service_sign_in.page' => 'Sign in at :host',
+    'service_sign_in.sign_in' => 'Sign in',
     'service_sign_in.submit' => 'Continue',
     'service_sign_in.title' => 'Sign in to :name',
     'service_sign_in.way' => 'Sign in with',
@@ -560,6 +602,9 @@ return [
 
     'settings.agents_propose.description' => 'You approve each one before it works.',
     'settings.agents_propose.label' => 'Agents propose integrations',
+    'settings.calls_kept.description' => 'The newest calls agents made of integrations. Older ones are deleted.',
+    'settings.calls_kept.label' => 'Integration calls kept',
+    'settings.calls_kept.unit' => 'calls',
     'settings.proposals_kept.description' => 'The newest proposals that were denied, expired or replaced. Older ones are deleted.',
     'settings.proposals_kept.label' => 'Ended proposals kept',
     'settings.proposals_kept.unit' => 'proposals',
@@ -577,6 +622,14 @@ return [
     'sign_in_fields.password' => 'Password',
     'sign_in_fields.query' => 'Key for :name',
     'sign_in_fields.user' => 'User name',
+
+    // ----------[ Sign In Names ]----------
+
+    'sign_in_names.basic' => 'User name and password',
+    'sign_in_names.bearer' => 'Token',
+    'sign_in_names.header' => 'Key',
+    'sign_in_names.none' => 'None',
+    'sign_in_names.query' => 'Key in the address',
 
     // ----------[ Sign In Types ]----------
 

@@ -9,17 +9,20 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Models;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Http\Data\RecordActionsData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ActionableRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Integrations\Data\CreateIntegrationCallData;
 use Domain\Integrations\Data\CreateIntegrationChangeData;
 use Domain\Integrations\Data\FinishIntegrationChangeData;
 use Domain\Integrations\Data\IntegrationChangeActionsData;
 use Domain\Integrations\Data\IntegrationChangeReaderData;
 use Domain\Integrations\Data\PreparedRequestData;
+use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Events\IntegrationChangeCreated;
 use Domain\Integrations\Events\IntegrationChangeDecided;
@@ -176,6 +179,16 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
         $this->save();
 
         $this->raise(new IntegrationChangeFinished($this->id, $this->actor_id));
+    }
+
+    /**
+     * The call the change was, as it is kept.
+     */
+    public function callThatWas(CallOutcome $outcome, bool $isSignInRefused = false): CreateIntegrationCallData
+    {
+        $inboxId = Option::fromOption($this->inbox_id);
+
+        return CreateIntegrationCallData::new($this->actor_id, $this->title, $outcome, $inboxId, $isSignInRefused);
     }
 
     /**

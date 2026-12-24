@@ -8,10 +8,13 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Mcp\JournalServer;
 use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionCommand;
 use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
+use Domain\Integrations\Enums\CallOutcome;
+use Domain\Integrations\Enums\IntegrationReadiness;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Mcp\Tools\CallIntegrationActionTool;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Illuminate\Support\Facades\Http;
@@ -126,6 +129,61 @@ final class CallIntegrationActionToolTest extends EngineTestCase
         ]);
 
         $this->assertSame(1, IntegrationChange::query()->count());
+    }
+
+    public function test_each_call_is_kept_with_what_came_of_it_and_nothing_of_its_contents(): void
+    {
+        [$agent, $account] = $this->reader();
+        $forecast = $this->nameOf($account, 'forecast');
+
+        Http::fakeSequence()
+            ->push(['sky' => 'clear'])
+            ->push(['error' => 'No such city'], 404)
+            ->push('', 503);
+
+        $this->readAs($agent, $forecast)->assertHasNoErrors();
+        $this->readAs($agent, $forecast)->assertHasNoErrors();
+        $this->readAs($agent, $forecast)->assertHasErrors([ActionRefused::unreachable()->getMessage()]);
+
+        $calls = IntegrationCall::query()->orderBy('id')->get();
+
+        $this->assertSame(
+            [CallOutcome::Done, CallOutcome::Refused, CallOutcome::NoAnswer],
+            $calls->pluck('outcome')->all(),
+        );
+
+        $this->assertSame(['Read the forecast'], $calls->pluck('action')->unique()->all());
+        $this->assertSame([$agent->actorId()], $calls->pluck('actor_id')->unique()->all());
+        $this->assertStringNotContainsString('Gent', $calls->toJson());
+    }
+
+    public function test_a_refused_key_asks_for_a_new_one_until_a_call_goes_well(): void
+    {
+        [$agent, $account] = $this->reader();
+        $forecast = $this->nameOf($account, 'forecast');
+
+        Http::fakeSequence()->push('', 401)->push('', 429)->push(['sky' => 'clear']);
+
+        $this->readAs($agent, $forecast)->assertHasErrors([ActionRefused::signedOut()->getMessage()]);
+        $this->readAs($agent, $forecast)->assertHasErrors([ActionRefused::throttled()->getMessage()]);
+
+        $this->assertSame(IntegrationReadiness::SignInRefused, $account->fresh()->readiness());
+
+        $this->readAs($agent, $forecast)->assertHasNoErrors();
+
+        $this->assertSame(IntegrationReadiness::Connected, $account->fresh()->readiness());
+    }
+
+    public function test_an_argument_that_does_not_fit_is_no_call(): void
+    {
+        [$agent, $account] = $this->reader();
+
+        $this->asActor($agent, fn (): TestResponse => JournalServer::tool(CallIntegrationActionTool::class, [
+            'action' => $this->nameOf($account, 'forecast'),
+            'arguments' => ['town' => 'Gent'],
+        ]))->assertHasErrors();
+
+        $this->assertSame(0, IntegrationCall::query()->count());
     }
 
     /**

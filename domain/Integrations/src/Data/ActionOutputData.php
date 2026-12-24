@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Data;
 
 use App\Engine\Data\JournalData;
+use Domain\Integrations\Enums\CallOutcome;
 
 /**
  * What a service answered to an action, checked and cut to what an agent can read.
@@ -21,4 +22,12 @@ final class ActionOutputData extends JournalData
         public readonly bool $isFailure,
         public readonly bool $isCut,
     ) {}
+
+    /**
+     * What came of the call that gave this answer.
+     */
+    public function callOutcome(): CallOutcome
+    {
+        return $this->isFailure ? CallOutcome::Refused : CallOutcome::Done;
+    }
 }

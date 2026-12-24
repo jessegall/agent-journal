@@ -21,9 +21,11 @@ use Domain\Integrations\Http\Controllers\ShowCloneCredentialsController;
 use Domain\Integrations\Http\Controllers\ShowConnectScriptController;
 use Domain\Integrations\Http\Controllers\ShowPushCredentialsController;
 use Domain\Integrations\Http\Controllers\StartRemoteSignInController;
+use Domain\Integrations\Http\Controllers\StartSignInAgainController;
 use Domain\Integrations\Http\Controllers\StopAllowingAllActionsInChatController;
 use Domain\Integrations\Http\Controllers\StoreIntegrationTokenController;
 use Domain\Integrations\Http\Controllers\StoreServiceSignInController;
+use Domain\Integrations\Http\Controllers\UndoIntegrationVersionController;
 use Domain\Integrations\Http\Controllers\UpdateIntegrationAccountController;
 use Domain\Integrations\Http\Middleware\ActAsGitCaller;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -108,6 +110,11 @@ Route::post('/integrations/services/{draft}/approve-change', ApproveChangeContro
 Route::post('/integrations/proposals/{proposal}/review', ReviewProposalController::class)
     ->middleware('throttle:30,1')
     ->name('integrations.proposals.review');
+Route::post('/integrations/{integration}/sign-in-again', StartSignInAgainController::class)
+    ->name('integrations.sign-in-again');
+Route::post('/integrations/{integration}/versions/{version}/undo', UndoIntegrationVersionController::class)
+    ->whereNumber('version')
+    ->name('integrations.versions.undo');
 Route::get('/integrations/remote-sign-in/return', FinishRemoteSignInController::class)
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('integrations.remote-sign-in.return');

@@ -11,12 +11,14 @@ use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use Domain\Integrations\Data\CallIntegrationActionData;
+use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Profiles\ProfilesDomain;
 
 /**
- * Sends an offered action or prepares it for its owner's approval.
+ * Sends an offered action or prepares it for its owner's approval. What the service does not do comes back as the
+ * refusal, so the call is still kept.
  *
- * @extends Command<array<string, mixed>>
+ * @extends Command<ActionRefused|array<string, mixed>>
  */
 #[Atomic]
 #[InternalCommand]

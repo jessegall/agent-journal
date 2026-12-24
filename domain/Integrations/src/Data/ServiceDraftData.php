@@ -8,6 +8,7 @@ use App\Casts\OptionCast;
 use App\Engine\Data\JournalData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use App\Engine\Options\Some;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -31,6 +32,8 @@ final class ServiceDraftData extends JournalData
      * @param  Option<string>  $signInKey  the way to sign in that was chosen
      * @param  Option<SavedSignInData>  $signIn  none for a public service, and to keep the sign-in the account has
      * @param  Option<string>  $proposalId  the proposal of an agent it is the review of
+     * @param  Option<int>  $restoredNumber  the version it brings back
+     * @param  bool  $isSignInOnly  whether it signs the account in again and leaves everything else
      */
     public function __construct(
         #[Ulid]
@@ -45,6 +48,8 @@ final class ServiceDraftData extends JournalData
         #[WithCastAndTransformer(OptionCast::class, SavedSignInData::class)]
         public readonly Option $signIn = new None(),
         public readonly Option $proposalId = new None(),
+        public readonly Option $restoredNumber = new None(),
+        public readonly bool $isSignInOnly = false,
     ) {}
 
     /**
@@ -68,6 +73,34 @@ final class ServiceDraftData extends JournalData
             'id' => $id,
             'reading' => $reading,
             ...$account->getOrElse(['accountId' => $id]),
+        ]);
+    }
+
+    /**
+     * The draft that signs the account in again and changes nothing else.
+     */
+    public static function ofSignIn(IntegrationAccount $account): self
+    {
+        $reading = ServiceReadingData::ofDefinition($account->displayName(), $account->describedDefinition());
+
+        return self::from([
+            ...self::ofReading($reading, new Some($account))->all(),
+            'isSignInOnly' => true,
+        ]);
+    }
+
+    /**
+     * The draft that brings an earlier version back, for one that needs the key again.
+     */
+    public static function ofRestored(DescribedServiceData $service): self
+    {
+        return self::from([
+            'id' => Str::lower((string) Str::ulid()),
+            'reading' => ServiceReadingData::ofDefinition($service->name, $service->definition),
+            'accountId' => $service->accountId,
+            'isReplacement' => true,
+            'version' => $service->version,
+            'restoredNumber' => $service->restoredNumber,
         ]);
     }
 
@@ -248,6 +281,7 @@ final class ServiceDraftData extends JournalData
             'signIn' => $this->signIn,
             'version' => $this->version,
             'inboxId' => $inboxId,
+            'restoredNumber' => $this->restoredNumber,
         ]);
     }
 

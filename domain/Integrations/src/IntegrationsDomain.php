@@ -27,6 +27,7 @@ use Domain\Integrations\Commands\CallIntegrationAction\CallIntegrationActionComm
 use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateDescribedAccount\CreateDescribedAccountCommand;
 use Domain\Integrations\Commands\CreateIntegrationAccount\CreateIntegrationAccountCommand;
+use Domain\Integrations\Commands\CreateIntegrationCall\CreateIntegrationCallCommand;
 use Domain\Integrations\Commands\CreateIntegrationChange\CreateIntegrationChangeCommand;
 use Domain\Integrations\Commands\CreateIntegrationProposal\CreateIntegrationProposalCommand;
 use Domain\Integrations\Commands\CreateRepositoryImport\CreateRepositoryImportCommand;
@@ -40,6 +41,7 @@ use Domain\Integrations\Commands\RenameIntegrationAccount\RenameIntegrationAccou
 use Domain\Integrations\Commands\RenewConnectCode\RenewConnectCodeCommand;
 use Domain\Integrations\Commands\RenewIntegrationAccount\RenewIntegrationAccountCommand;
 use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
+use Domain\Integrations\Commands\RestoreIntegrationDefinition\RestoreIntegrationDefinitionCommand;
 use Domain\Integrations\Commands\StartCloneAttempt\StartCloneAttemptCommand;
 use Domain\Integrations\Commands\StartPushAttempt\StartPushAttemptCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
@@ -56,6 +58,7 @@ use Domain\Integrations\Http\Menus\GithubRepositoriesMenu;
 use Domain\Integrations\Http\Menus\ProjectGithubAccountMenuExtension;
 use Domain\Integrations\Http\Menus\PublishProjectMenuExtension;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
+use Domain\Integrations\Http\Pages\IntegrationCallsPage;
 use Domain\Integrations\Http\Pages\IntegrationChangePage;
 use Domain\Integrations\Http\Pages\IntegrationListPage;
 use Domain\Integrations\Http\Pages\IntegrationProposalPage;
@@ -85,6 +88,7 @@ use Domain\Integrations\Mcp\Tools\ReadIntegrationDefinitionTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationProposalTool;
 use Domain\Integrations\Mcp\Tools\ReadIntegrationTool;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
@@ -102,6 +106,7 @@ use Override;
 #[Registers(
     models: [
         'integration' => IntegrationAccount::class,
+        'integration_call' => IntegrationCall::class,
         'integration_change' => IntegrationChange::class,
         'integration_proposal' => IntegrationProposal::class,
     ],
@@ -116,7 +121,9 @@ use Override;
         DeleteIntegrationAccountCommand::class,
         CreateDescribedAccountCommand::class,
         UpdateDescribedAccountCommand::class,
+        RestoreIntegrationDefinitionCommand::class,
         RenewSignInCommand::class,
+        CreateIntegrationCallCommand::class,
         CreateIntegrationChangeCommand::class,
         CallIntegrationActionCommand::class,
         AllowIntegrationChangeCommand::class,
@@ -154,6 +161,7 @@ use Override;
         IntegrationsCard::class,
         IntegrationListPage::class,
         IntegrationShowPage::class,
+        IntegrationCallsPage::class,
         IntegrationChangePage::class,
         IntegrationProposalPage::class,
         GithubSetupPage::class,
@@ -181,6 +189,7 @@ use Override;
         IntegrationProposalCard::class,
         DeleteOldIntegrationChange::class,
         IntegrationProposal::class,
+        IntegrationCall::class,
     ],
 )]
 final readonly class IntegrationsDomain implements Domain, GithubKeySource
@@ -241,6 +250,13 @@ final readonly class IntegrationsDomain implements Domain, GithubKeySource
                 __('integrations.settings.proposals_kept.description'),
                 IntegrationProposal::KEPT_DEFAULT,
                 __('integrations.settings.proposals_kept.unit'),
+            ),
+            SettingDeclaration::number(
+                IntegrationCall::KEPT,
+                __('integrations.settings.calls_kept.label'),
+                __('integrations.settings.calls_kept.description'),
+                IntegrationCall::KEPT_DEFAULT,
+                __('integrations.settings.calls_kept.unit'),
             ),
         ];
     }

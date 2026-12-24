@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Exceptions;
 
 use App\Engine\Bus\Exceptions\DomainRefusal;
+use Throwable;
 
 /**
  * Thrown when a service that is being added or replaced cannot go on to its next step.
@@ -33,6 +34,16 @@ final class ServiceDraftRefused extends DomainRefusal
     public static function signInMissing(): self
     {
         return new self('service_draft.sign_in', __('integrations.service_draft_refused.sign_in'));
+    }
+
+    /**
+     * A sign-in the service turned down when it was tried.
+     */
+    public static function signInRefused(string $host, Throwable $cause): self
+    {
+        $message = __('integrations.service_draft_refused.sign_in_refused', ['host' => $host]);
+
+        return new self('service_draft.sign_in_refused', $message, 'values', previous: $cause);
     }
 
     /**

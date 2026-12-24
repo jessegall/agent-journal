@@ -36,6 +36,8 @@ use Domain\Core\Inboxes\Attributes\Mentionable;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
 use Domain\Integrations\Actions\ActionReference;
 use Domain\Integrations\Actions\OfferedAction;
+use Domain\Integrations\Data\CreateIntegrationCallData;
+use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Data\IntegrationAccountActionsData;
 use Domain\Integrations\Data\IntegrationAccountListItemData;
 use Domain\Integrations\Data\IntegrationAccountReaderData;
@@ -101,6 +103,7 @@ use Override;
  * @property ClearableOption<IntegrationDefinitionData> $definition
  * @property array<array-key, mixed> $allowed_chats
  * @property ClearableOption<string> $inbox_id
+ * @property ClearableOption<string> $sign_in_refused_at
  * @property-read Option<string> $connect_command
  * @property-read Collection<int, RepositoryImport> $imports
  * @property-read int|null $imports_count
@@ -216,6 +219,7 @@ final class IntegrationAccount extends RootModel implements
             'definition' => ClearableOption::asCast(IntegrationDefinitionData::class),
             'allowed_chats' => 'array',
             'inbox_id' => ClearableOption::class,
+            'sign_in_refused_at' => ClearableOption::class,
         ];
     }
 
@@ -419,10 +423,33 @@ final class IntegrationAccount extends RootModel implements
         $this->assertHoldsSignIn($data->previousReference);
 
         $this->secret_reference = $data->reference;
+        $this->sign_in_refused_at->clear();
 
         $this->save();
 
         $this->raise(new IntegrationAccountRenewed($this->id, $this->number, $this->actor_id));
+    }
+
+    /**
+     * Keeps since when the service turns the saved sign-in down, until a call goes well again.
+     */
+    public function noteSignInOf(CreateIntegrationCallData $call): void
+    {
+        $isRefused = $this->sign_in_refused_at->isDefined();
+
+        if ($call->isSignInRefused === $isRefused || ! $call->tellsOfSignIn()) {
+            return;
+        }
+
+        if ($isRefused) {
+            $this->sign_in_refused_at->clear();
+        } else {
+            $this->sign_in_refused_at = now()->toIso8601String();
+        }
+
+        $this->save();
+
+        $this->raise(new IntegrationAccountUpdated($this->id, $this->number, $this->actor_id));
     }
 
     /**
@@ -741,6 +768,38 @@ final class IntegrationAccount extends RootModel implements
     }
 
     /**
+     * The service as it was before the version, to bring back under the name it has now unless that version renamed it;
+     * refused unless the account still has the version, and there is one before it.
+     */
+    public function serviceBefore(int $number): DescribedServiceData
+    {
+        $this->assertVersion($number);
+
+        $undone = $this->versionAt($number);
+        $before = $this->versionAt($number - 1);
+
+        return DescribedServiceData::validateAndCreate([
+            'accountId' => $this->id,
+            'name' => $undone->name === $before->name ? $this->displayName() : $before->name,
+            'definition' => $before->definition,
+            'signIn' => new None(),
+            'version' => $number,
+            'restoredNumber' => $before->number,
+        ]);
+    }
+
+    /**
+     * The version with the number; refused when it was not kept.
+     */
+    private function versionAt(int $number): IntegrationVersion
+    {
+        return $this->versions()
+            ->withNumber($number)
+            ->option()
+            ->getOrThrow(IntegrationAccountRefused::approvalChanged());
+    }
+
+    /**
      * The address the described service answers at.
      */
     public function describedAddress(): string
@@ -773,6 +832,23 @@ final class IntegrationAccount extends RootModel implements
         return $this->describedDefinition()->find($reference->key, $reference->version)->map(
             $this->offerOf(?, $needsApproval),
         );
+    }
+
+    /**
+     * An action that only reads and takes nothing, to try another sealed sign-in with; none when the service has none
+     * that signs in.
+     *
+     * @param  string  $reference
+     * @return Option<OfferedAction>
+     */
+    public function offerToTry(string $reference): Option
+    {
+        $action = array_find(
+            $this->describedDefinition()->actions,
+            static fn (IntegrationActionData $action): bool => $action->canTrySignIn(),
+        );
+
+        return Option::fromValue($action)->map($this->offerSignedWith(?, new Some($reference)));
     }
 
     /**
@@ -816,8 +892,12 @@ final class IntegrationAccount extends RootModel implements
      */
     public function readiness(): IntegrationReadiness
     {
+        if ($this->sign_in_refused_at->isDefined()) {
+            return IntegrationReadiness::SignInRefused;
+        }
+
         if ($this->definition->isDefined()) {
-            return IntegrationReadiness::Ready;
+            return IntegrationReadiness::Connected;
         }
 
         foreach ($this->approvedService() as $service) {
@@ -1093,7 +1173,7 @@ final class IntegrationAccount extends RootModel implements
         IntegrationDefinitionData $previous,
         IntegrationDefinitionData $next,
     ): void {
-        if ($next->signIn !== [] && ! $next->signsInAs($previous)) {
+        if (! $next->takesSignInOf($previous)) {
             throw ServiceDraftRefused::signInMissing();
         }
     }
@@ -1124,6 +1204,7 @@ final class IntegrationAccount extends RootModel implements
         $unused = Option::fromOption($this->secret_reference);
 
         $this->secret_reference->clear();
+        $this->sign_in_refused_at->clear();
 
         foreach ($sealed->signInReference as $reference) {
             $this->secret_reference = $reference;
@@ -1137,14 +1218,32 @@ final class IntegrationAccount extends RootModel implements
      */
     private function offerOf(IntegrationActionData $action, bool $needsApproval): OfferedAction
     {
+        $offer = $this->offerSignedWith($action, Option::fromOption($this->secret_reference));
+
+        if ($needsApproval || ! $action->isRead) {
+            return $offer;
+        }
+
+        return $offer->withoutApproval();
+    }
+
+    /**
+     * The action with the sealed sign-in the reference names, which waits for approval.
+     *
+     * @param  IntegrationActionData  $action
+     * @param  Option<string>  $reference
+     * @return OfferedAction
+     */
+    private function offerSignedWith(IntegrationActionData $action, Option $reference): OfferedAction
+    {
         return new OfferedAction(
             $this->id,
             $this->service_name,
             $this->describedDefinition(),
             $action,
-            Option::fromOption($this->secret_reference),
+            $reference,
             $this->secretOwner(),
-            $needsApproval || ! $action->isRead,
+            needsApproval: true,
         );
     }
 

@@ -1,0 +1,104 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Support;
+
+use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Secrets\Contracts\SecretStorage;
+use Domain\Integrations\Actions\ActionRequestBuilder;
+use Domain\Integrations\Actions\ActionSender;
+use Domain\Integrations\Commands\RenewSignIn\RenewSignInCommand;
+use Domain\Integrations\Data\RenewSignInData;
+use Domain\Integrations\Data\SavedSignInData;
+use Domain\Integrations\Enums\IntegrationSource;
+use Domain\Integrations\Exceptions\ActionRefused;
+use Domain\Integrations\Exceptions\RemoteMcpRefused;
+use Domain\Integrations\Exceptions\ServiceDraftRefused;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\RemoteMcp\RemoteToolReader;
+use SensitiveParameter;
+
+/**
+ * Signs an integration in again with a new key, once its service took that key.
+ */
+final readonly class SignInRenewer
+{
+    public function __construct(
+        private SignInSeal $signIns,
+        private SecretStorage $secrets,
+        private RemoteToolReader $tools,
+        private ActionRequestBuilder $requests,
+        private ActionSender $sender,
+        private CommandBus $commands,
+    ) {}
+
+    /**
+     * Tries the sign-in and gives it to the integration; refused when the service turns it down.
+     *
+     * @param  IntegrationAccount  $account
+     * @param  SavedSignInData  $signIn
+     *
+     * @throws ServiceDraftRefused
+     */
+    public function renew(IntegrationAccount $account, #[SensitiveParameter] SavedSignInData $signIn): void
+    {
+        $reference = $this->signIns->seal($signIn, $account->secretOwner());
+
+        try {
+            $this->assertTaken($account, $signIn, $reference);
+        } catch (ServiceDraftRefused $refused) {
+            $this->secrets->erase($reference);
+
+            throw $refused;
+        }
+
+        $this->save($account, $reference);
+    }
+
+    /**
+     * Gives the integration a sign-in its service just gave out itself.
+     */
+    public function keep(IntegrationAccount $account, #[SensitiveParameter] SavedSignInData $signIn): void
+    {
+        $this->save($account, $this->signIns->seal($signIn, $account->secretOwner()));
+    }
+
+    /**
+     * Puts the sealed sign-in in the place of the one the integration had.
+     */
+    private function save(IntegrationAccount $account, string $reference): void
+    {
+        $previous = $account->secret_reference->getOrThrow(ServiceDraftRefused::signInMissing());
+
+        $this->commands->dispatch(new RenewSignInCommand($account->id, RenewSignInData::new($previous, $reference)));
+    }
+
+    /**
+     * Refuses a sign-in the service turns down: it reads the tools of an MCP server, or does an action that only reads
+     * and takes nothing. A service without such an action, or one that does not answer now, is not tried.
+     *
+     * @throws ServiceDraftRefused
+     */
+    private function assertTaken(
+        IntegrationAccount $account,
+        #[SensitiveParameter] SavedSignInData $signIn,
+        string $reference,
+    ): void {
+        $definition = $account->describedDefinition();
+
+        try {
+            if ($definition->source->is(IntegrationSource::Mcp)) {
+                $this->tools->read($definition->destination, $definition->signIn, $signIn);
+
+                return;
+            }
+
+            foreach ($account->offerToTry($reference) as $offer) {
+                $this->sender->send($offer, $this->requests->build($offer->action, []), static fn (): bool => true);
+            }
+        } catch (ActionRefused|RemoteMcpRefused $refused) {
+            throw_if($refused->isSignedOut(), ServiceDraftRefused::signInRefused($definition->host(), $refused));
+        }
+    }
+}

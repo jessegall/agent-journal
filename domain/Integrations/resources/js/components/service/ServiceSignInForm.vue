@@ -9,7 +9,6 @@ import PrimaryButton from "@components/button/PrimaryButton.vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import CopyableText from "@components/display/CopyableText.vue";
 import Field from "@components/form/Field.vue";
-import FieldNote from "@components/form/FieldNote.vue";
 import Select from "@components/form/Select.vue";
 import { translate } from "@shared/translate";
 import { useDialog } from "@shared/useDialog";
@@ -62,8 +61,14 @@ function store(): void {
         only: ["errors"],
         preserveScroll: true,
         preserveState: true,
-        onFinish: () => form.reset("values"),
+        onSuccess: finish,
     });
+}
+
+function finish(): void {
+    form.reset("values");
+
+    if (props.signInForm.cancelLabel) close();
 }
 
 function skip(): void {
@@ -121,19 +126,20 @@ function openPage(): void {
             <Field
                 v-model="form.values[field.name]"
                 :label="field.label"
-                :hint="field.isSecret ? signInForm.note : undefined"
+                :hint="field.isSecret && !form.errors.values ? signInForm.note : undefined"
+                :error="field.isSecret ? form.errors.values : undefined"
                 :secret="field.isSecret"
                 @submit="store"
             />
-        </template>
-        <template v-if="form.errors.values">
-            <FieldNote tone="error" role="alert">{{ form.errors.values }}</FieldNote>
         </template>
         <StepButtons class="ml-auto">
             <template v-if="signInForm.refuseHref">
                 <GhostButton :disabled="refusal.processing" data-service-sign-in-refuse @click="refuse">
                     {{ translate("integrations.frontend.proposal_review.refuse") }}
                 </GhostButton>
+            </template>
+            <template v-if="signInForm.cancelLabel">
+                <GhostButton data-service-sign-in-cancel @click="close">{{ signInForm.cancelLabel }}</GhostButton>
             </template>
             <template v-if="signInForm.skipLabel">
                 <GhostButton data-service-sign-in-skip @click="skip">{{ signInForm.skipLabel }}</GhostButton>

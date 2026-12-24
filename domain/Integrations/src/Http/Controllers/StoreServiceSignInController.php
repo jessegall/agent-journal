@@ -14,6 +14,7 @@ use Domain\Integrations\Http\Support\ServiceStep;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
+use Domain\Integrations\Support\SignInRenewer;
 use Domain\Integrations\Support\SignInSeal;
 use Illuminate\Http\RedirectResponse;
 
@@ -26,11 +27,13 @@ final readonly class StoreServiceSignInController
         private ServiceDraftCache $drafts,
         private ServiceReader $services,
         private SignInSeal $signIns,
+        private SignInRenewer $renewer,
         private PageActionResponder $responses,
     ) {}
 
     /**
-     * Goes on to the review with the way and values that were typed, or without a new sign-in.
+     * Goes on to the review with the way and values that were typed, or without a new sign-in; one that only signs in
+     * again ends here.
      */
     public function __invoke(StoreServiceSignInRequest $request, string $draft): RedirectResponse
     {
@@ -44,6 +47,10 @@ final readonly class StoreServiceSignInController
             ))
             ->getOrCall(fn (): ServiceDraftData => $this->withoutNewSignIn($kept));
 
+        if ($signedIn->isSignInOnly) {
+            return $this->signInAgain($signedIn);
+        }
+
         if ($signedIn->waitsForTools()) {
             $signIn = $signedIn->signIn->getOrCall(fn (): SavedSignInData => $this->savedSignInOf($kept->accountId));
             $signedIn = $this->services->withTools($signedIn, $signIn);
@@ -52,6 +59,20 @@ final readonly class StoreServiceSignInController
         $this->drafts->keep($signedIn);
 
         return $this->responses->backWithDialog(ServiceStep::reviewOf($signedIn));
+    }
+
+    /**
+     * Gives the account the new sign-in once its service took it, and closes the form.
+     */
+    private function signInAgain(ServiceDraftData $draft): RedirectResponse
+    {
+        $account = IntegrationAccount::query()->findOrFail($draft->accountId);
+
+        $this->renewer->renew($account, $draft->signIn->getOrThrow(ServiceDraftRefused::signInMissing()));
+
+        $this->drafts->forget($draft->id);
+
+        return $this->responses->back();
     }
 
     /**

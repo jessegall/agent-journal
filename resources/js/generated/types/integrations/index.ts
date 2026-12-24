@@ -1,4 +1,4 @@
-import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, PageLinkData, CodeBlockData, RecordReaderData, ListResultsData, ListFrameData, ListLandingData, ListFiltersData, DialogDraftData, ListDetailData, ReaderLineData } from '../core';
+import { PageComponentData, StepProgressData, DialogChoiceData, PageActionData, SetupStepLayoutData, NextStepData, SetupHeaderData, BreadcrumbData, Icon, CreationFormData, IconStatus, MenuReferenceData, MenuData, ReaderFieldData, ReaderSettingData, TextBlockData, ReaderSectionData, ReaderNoticeData, ReaderOutlineData, ReaderStateData, ReaderTextPartData, ReaderSectionPartData, BadgeData, ListFiltersData, ListPagePagerData, ListResultsData, ListFrameData, ListLandingData, DialogDraftData, ListDetailData, PageLinkData, CodeBlockData, RecordReaderData, ReaderLineData } from '../core';
 import { RecordCardStatus, RecordCardValueData, ChatPanelData } from '../chat';
 export type AccountTokenDialog = {
 tokenForm: IntegrationTokenFormData,
@@ -57,10 +57,12 @@ label: string,
 searchLabel: string,
 readonly branches: RepositoryBranchData[],
 };
+export type CallFilter = 'all' | 'done' | 'refused' | 'denied' | 'no_answer';
 export type CallIntegrationActionData = {
 readonly action: string,
 readonly arguments: Record<string | number, any>,
 };
+export type CallOutcome = 'done' | 'refused' | 'denied' | 'no_answer';
 export type ChangeNoticeData = {
 readonly text: string,
 readonly time: string | null,
@@ -137,6 +139,13 @@ readonly token: string | null,
 readonly approval?: string,
 readonly name: string | null,
 };
+export type CreateIntegrationCallData = {
+readonly actorId: string,
+readonly action: string,
+readonly outcome: CallOutcome,
+readonly inboxId: string | null,
+readonly isSignInRefused: boolean,
+};
 export type CreateIntegrationChangeData = {
 readonly title: string,
 readonly action: string,
@@ -174,6 +183,8 @@ readonly restoredNumber: number | null,
 export type FinishIntegrationChangeData = {
 readonly outcome: IntegrationChangeStatus,
 readonly output: string,
+readonly call: CallOutcome | null,
+readonly isSignInRefused: boolean,
 };
 export type GitAccountChoice = {
 readonly accounts: undefined[],
@@ -431,6 +442,7 @@ readonly version: number,
 readonly name: string | null,
 readonly definition: IntegrationDefinitionData | null,
 readonly inboxId: string | null,
+readonly signInRefusedAt: string | null,
 readonly connectCommand: string | null,
 readonly recipientName: string,
 readonly serviceName: string,
@@ -450,6 +462,50 @@ readonly fields: ActionFieldData[],
 readonly signIn: SignInCredentialData[],
 readonly version: number,
 readonly description: string | null,
+};
+export type IntegrationActionLineData = {
+readonly key: string,
+readonly label: string,
+readonly request: string,
+readonly permission: string,
+};
+export type IntegrationCallLineData = {
+readonly id: string,
+readonly action: string,
+readonly place: string,
+readonly outcome: CallOutcome,
+readonly outcomeLabel: string,
+readonly at: string,
+};
+export type IntegrationCallListData = {
+readonly backHref: string,
+readonly backLabel: string,
+readonly calls: IntegrationCallLineData[],
+readonly filters: ListFiltersData,
+readonly pager: ListPagePagerData,
+};
+export type IntegrationCallResource = {
+readonly id: string,
+readonly accountId: string,
+readonly actorId: string,
+readonly inboxId: string | null,
+readonly action: string,
+readonly outcome: CallOutcome,
+readonly createdAt: string,
+readonly account: IntegrationAccountResource | null,
+};
+export type IntegrationCallsPage = {
+callList: IntegrationCallListData,
+results: ListResultsData,
+frame: ListFrameData,
+landing: ListLandingData | null,
+filters: ListFiltersData,
+dialogDraft: DialogDraftData | null,
+pendingAction: PageActionData | null,
+detail: ListDetailData | null,
+selectedKey: string | null,
+breadcrumbs: BreadcrumbData[],
+hasTopBar: boolean,
 };
 export type IntegrationChangeActionsData = {
 readonly actions: PageActionData[],
@@ -586,6 +642,19 @@ readonly account?: string,
 readonly accountHref?: string,
 readonly reads: string[],
 };
+export type IntegrationOverviewData = {
+readonly state: string,
+readonly refusal: string | null,
+readonly refusedAt: string | null,
+readonly address: string,
+readonly signIn: string,
+readonly actions: IntegrationActionLineData[],
+readonly versions: IntegrationVersionLineData[],
+readonly versionCount: number,
+readonly calls: IntegrationCallLineData[],
+readonly callCount: number,
+readonly callsHref: string,
+};
 export type IntegrationPagesData = {
 readonly connect: IntegrationConnect,
 readonly lists: string[],
@@ -689,9 +758,10 @@ readonly service: IntegrationManifestData,
 readonly tokenReference: string,
 readonly tokenOwner: string,
 };
-export type IntegrationReadiness = 'waiting' | 'changed' | 'connected' | 'approval_needed' | 'ready';
+export type IntegrationReadiness = 'waiting' | 'changed' | 'connected' | 'approval_needed' | 'ready' | 'sign_in_refused';
 export type IntegrationShowPage = {
 reader: RecordReaderData,
+overview: IntegrationOverviewData | null,
 results: ListResultsData,
 frame: ListFrameData,
 landing: ListLandingData | null,
@@ -728,6 +798,14 @@ readonly purpose: string,
 readonly source: string,
 readonly title: string,
 readonly detail: string,
+};
+export type IntegrationVersionLineData = {
+readonly number: number,
+readonly title: string,
+readonly change: string,
+readonly people: string,
+readonly at: string,
+readonly undo: PageActionData | null,
 };
 export type IntegrationVersionResource = {
 readonly id: string,
@@ -960,6 +1038,9 @@ readonly account: IntegrationAccountResource | null,
 };
 export type RepositoryPublicationStatus = 'creating' | 'pushing' | 'published' | 'failed';
 export type RepositoryVisibility = 'private' | 'public';
+export type RestoreIntegrationDefinitionData = {
+readonly version: number,
+};
 export type ReviewedActionItemData = {
 readonly key: string,
 readonly label: string,
@@ -994,6 +1075,8 @@ readonly version: number,
 readonly signInKey: string | null,
 readonly signIn: SavedSignInData | null,
 readonly proposalId: string | null,
+readonly restoredNumber: number | null,
+readonly isSignInOnly: boolean,
 };
 export type ServiceReadingData = {
 readonly source: IntegrationSource,
@@ -1046,6 +1129,7 @@ readonly storeHref: string,
 readonly submit: string,
 readonly pageHref: string,
 readonly skipLabel: string | null,
+readonly cancelLabel: string | null,
 readonly refuseHref: string | null,
 readonly pageLabel: string | null,
 readonly givenClient: GivenClientFormData | null,

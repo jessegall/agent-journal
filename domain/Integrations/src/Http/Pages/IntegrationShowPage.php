@@ -4,22 +4,30 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Pages;
 
+use App\Engine\Options\Option;
+use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\RecordReader;
+use App\Http\Data\PageComponentData;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
 use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
+use Domain\Integrations\Data\IntegrationOverviewData;
+use Domain\Integrations\Events\IntegrationAccountEvent;
+use Domain\Integrations\Events\IntegrationCallEvent;
 use Domain\Integrations\Http\Layouts\IntegrationsPageLayout;
 use Domain\Integrations\Http\Requests\IntegrationRequest;
 use Domain\Integrations\Http\Requests\IntegrationShowRequest;
+use Domain\Integrations\Http\Resolvers\IntegrationOverviewResolver;
 use Inertia\LiveProp;
+use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
- * One integration account beside the list, with the line that connects it while it waits and its imports. Opening it
- * changes nothing.
+ * One integration account beside the list: with the line that connects it while it waits and its imports, or with what a
+ * described one offers, its history and its last calls. Opening it changes nothing.
  */
 #[TypeScript]
 #[Route('/integrations/{integration}', 'integrations.show')]
@@ -33,4 +41,30 @@ final class IntegrationShowPage extends IntegrationsPageLayout
 
     #[RecordReader(IntegrationRequest::class)]
     public LiveProp|RecordReaderData $reader;
+
+    /**
+     * What a described integration offers, its history and its last calls; none for any other.
+     *
+     * @var LiveProp|Option<IntegrationOverviewData>
+     */
+    #[DataResolver(IntegrationOverviewResolver::class, reloadSignals: [
+        IntegrationAccountEvent::class,
+        IntegrationCallEvent::class,
+    ])]
+    public LiveProp|Option $overview;
+
+    /**
+     * The reader of a described integration, which shows its overview; the library's record reader for any other.
+     *
+     * @return Option<PageComponentData>
+     */
+    #[Override]
+    protected function slotComponent(): Option
+    {
+        if ($this->request->account()->definition->isEmpty()) {
+            return self::recordReader();
+        }
+
+        return self::relativeComponent('components/reader/IntegrationReader');
+    }
 }

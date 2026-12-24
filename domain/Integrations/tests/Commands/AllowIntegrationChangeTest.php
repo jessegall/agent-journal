@@ -7,10 +7,12 @@ namespace Domain\Integrations\Tests\Commands;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Integrations\Commands\AllowIntegrationChange\AllowIntegrationChangeCommand;
+use Domain\Integrations\Enums\CallOutcome;
 use Domain\Integrations\Enums\IntegrationChangeStatus;
 use Domain\Integrations\Events\IntegrationChangeDecided;
 use Domain\Integrations\Exceptions\IntegrationChangeRefused;
 use Domain\Integrations\Jobs\SendIntegrationChange;
+use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
 use Domain\Profiles\Data\ProfileAccessData;
@@ -38,6 +40,7 @@ final class AllowIntegrationChangeTest extends EngineTestCase
 
         $this->assertSame(IntegrationChangeStatus::Sent, $change->fresh()->status);
         $this->assertRaised(IntegrationChangeDecided::class);
+        $this->assertSame(CallOutcome::Done, IntegrationCall::query()->sole()->outcome);
 
         Http::assertSentCount(1);
 
