@@ -119,7 +119,7 @@ final readonly class PageCommandAccess
      */
     private function policiesOf(string $command): array
     {
-        return array_values([...$this->reflectors->make($command)->attributes(Policy::class)]);
+        return [...$this->reflectors->make($command)->attributes(Policy::class)];
     }
 
     /**
@@ -129,6 +129,6 @@ final readonly class PageCommandAccess
      */
     private function guards(): array
     {
-        return array_values([...$this->journal->extensions()->implementing(PageCommandGuard::class)->make()]);
+        return [...$this->journal->extensions()->implementing(PageCommandGuard::class)->make()];
     }
 }

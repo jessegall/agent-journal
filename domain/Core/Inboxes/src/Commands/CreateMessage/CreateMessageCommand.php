@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Commands\CreateMessage;
 
-use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Child;
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;

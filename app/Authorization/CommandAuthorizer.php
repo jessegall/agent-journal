@@ -56,19 +56,27 @@ final readonly class CommandAuthorizer
      */
     private static function recordIdsIn(Command $command): array
     {
-        $ids = [];
+        $named = [];
 
         foreach (Reflector::of($command)->properties() as $property) {
             foreach ($property->findAttribute(Target::class) as $target) {
-                $ids[] = $target->rootIdsIn($command);
+                $named[] = $target->rootIdsIn($command);
             }
 
             foreach ($property->findAttribute(Child::class) as $child) {
-                $ids[] = $child->childIdsIn($command);
+                $named[] = $child->childIdsIn($command);
             }
         }
 
-        return array_map(array_unique(...), array_merge_recursive([], ...$ids));
+        $ids = [];
+
+        foreach ($named as $idsByModel) {
+            foreach ($idsByModel as $model => $recordIds) {
+                $ids[$model] = [...$ids[$model] ?? [], ...$recordIds];
+            }
+        }
+
+        return $ids;
     }
 
     /**
@@ -76,7 +84,7 @@ final readonly class CommandAuthorizer
      *
      * @param  class-string<Model>  $model
      * @param  array<class-string<Model>, list<string>>  $idsByModel
-     * @return Builder<Model>
+     * @return Builder<covariant Model>
      */
     private static function queryOf(string $model, array $idsByModel): Builder
     {

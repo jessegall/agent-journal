@@ -26,7 +26,6 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
-use Domain\Memory\Models\Memory;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Models\Plan;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
