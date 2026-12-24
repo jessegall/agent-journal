@@ -6,6 +6,7 @@ namespace Tests\Http;
 
 use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use App\Engine\Presence\Commands\MarkActorOffline\MarkActorOfflineCommand;
@@ -33,15 +34,22 @@ use Domain\Core\Inboxes\Mcp\Tools\ReadUploadTool;
 use Domain\Core\Inboxes\Mcp\Tools\UpdateMessageTool;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
+use Domain\JournalLinks\Enums\InviteRefusal;
+use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
 use Domain\Memory\Data\CreateMemoryData;
 use Domain\Memory\Mcp\Tools\DeleteMemoryTool;
 use Domain\Memory\Mcp\Tools\UpdateMemoryTool;
 use Domain\Profiles\Mcp\Tools\AddProfileAgentTool;
+use Domain\Profiles\Models\Profile;
 use Domain\Profiles\Tests\Support\SeedsProfiles;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
+use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Data\CreateProjectData;
+use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Mcp\Tools\RestoreProjectBackupTool;
+use Domain\Projects\Tests\Support\SeedsStorage;
 use Domain\Questions\Commands\CreateQuestion\CreateQuestionCommand;
 use Domain\Questions\Data\CreateQuestionData;
 use Domain\Questions\Mcp\Tools\AnswerQuestionTool;
@@ -53,6 +61,7 @@ use Domain\Scripts\Data\StoreValueData;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Domain\Tasks\Mcp\Tools\AssignTaskTool;
+use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -66,7 +75,9 @@ final class SecondUserAccessTest extends EngineTestCase
 {
     use SeedsAccounts;
     use SeedsInbox;
+    use SeedsJournalLinks;
     use SeedsProfiles;
+    use SeedsStorage;
     use StartsBackgroundProcesses;
 
     private const string WORDS = 'Lighthouse';
@@ -256,6 +267,41 @@ final class SecondUserAccessTest extends EngineTestCase
         ]);
     }
 
+    public function test_the_folder_an_agent_works_in_is_left_by_its_user_alone(): void
+    {
+        $project = $this->readyProject();
+        $command = new CreateProjectCheckoutCommand($project->id, new CreateProjectCheckoutData(FolderMode::ProjectFolder));
+        $checkoutId = $this->asActor($this->agent, fn (): string => $this->dispatch($command)->id);
+
+        foreach (['ChooseProjectCheckoutCommand', 'EndProjectCheckoutCommand'] as $name) {
+            $address = "/actions/{$name}/{$project->id}";
+
+            $this->assertRefused(fn () => $this->post($address, ['checkout' => $checkoutId]));
+        }
+
+        $this->enter($this->first);
+
+        $this->post("/actions/EndProjectCheckoutCommand/{$project->id}", ['checkout' => $checkoutId])->assertRedirect();
+    }
+
+    public function test_what_an_agent_makes_is_decided_by_its_user(): void
+    {
+        $profile = $this->asActor($this->agent, fn () => $this->profile());
+        $invite = $this->invite($this->app->make(ActorResolver::class)->actorOf($this->agent->actorId));
+        $managed = Profile::query()->findOrFail($profile->id);
+
+        $this->assertFalse($managed->isManagedBy($this->newActor()));
+        $this->assertTrue($managed->isManagedBy($this->first));
+
+        $address = "/journal-invites/{$invite->id}/withdraw";
+
+        $this->assertRefused(fn () => $this->post($address));
+
+        $this->enter($this->first);
+        $this->post($address)->assertRedirect();
+        $this->assertEquals(new Some(InviteRefusal::Cancelled), $invite->refresh()->refusal());
+    }
+
     public function test_an_agent_is_put_to_work_by_its_user_and_an_owner_alone(): void
     {
         $agentId = $this->agent->actorId;
@@ -305,6 +351,8 @@ final class SecondUserAccessTest extends EngineTestCase
         ]);
 
         $this->assertDatabaseMissing('tasks', ['holder_actor_id' => $agentId]);
+
+        Queue::fake();
 
         $this->actingOwner();
 

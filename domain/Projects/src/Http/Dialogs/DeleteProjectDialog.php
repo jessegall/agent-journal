@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Dialogs;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Http\Data\DeletionData;
 use App\Http\Dialogs\DeleteDialog;
 use App\Http\Requests\DialogRequest;
@@ -14,6 +16,7 @@ use Override;
 /**
  * What would be lost with a project, and the Delete that agrees to lose exactly that.
  */
+#[Policy(Project::class, Authorize::Delete)]
 final readonly class DeleteProjectDialog extends DeleteDialog
 {
     public function __construct(private DialogRequest $request, private ProjectDeletionReader $deletions) {}

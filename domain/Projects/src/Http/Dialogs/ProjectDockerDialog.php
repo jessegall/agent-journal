@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Dialogs;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Http\Attributes\DialogComponent;
 use App\Http\Dialogs\Contracts\PageDialog;
 use App\Http\Requests\DialogRequest;
@@ -19,6 +21,7 @@ use Override;
 /**
  * The project's own Docker, read when its dialog opens: each folder's daemon as Docker reports it now, and the disk.
  */
+#[Policy(Project::class, Authorize::Update)]
 #[DialogComponent('components/docker/ProjectDockerDialog')]
 final readonly class ProjectDockerDialog implements PageDialog
 {

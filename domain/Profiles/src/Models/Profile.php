@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Profiles\Models;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\JournalOwners;
 use App\Engine\Actors\Models;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Data\DataCollection;
@@ -210,6 +210,7 @@ final class Profile extends RootModel implements
         $profile->keepAddressPermission($actor, ProfileAccessData::from());
         $profile->keepAddresses($actor, ProfileAccessData::from());
         $profile->keepGrants($actor, ProfileAccessData::from());
+
         $profile->setActor($actor);
         $profile->saveWhenValid();
 
@@ -327,6 +328,7 @@ final class Profile extends RootModel implements
         $access = $this->access;
 
         $this->fillFromData($data, self::columnValueOf(...));
+
         $this->keepAddressPermission($actor, $access);
         $this->keepAddresses($actor, $access);
 
@@ -517,7 +519,8 @@ final class Profile extends RootModel implements
     }
 
     /**
-     * Whether the actor decides what the profile may reach: an owner of the journal, or the user who made the profile.
+     * Whether the actor decides what the profile may reach: an owner of the journal, or the user who made the profile
+     * or whose agent made it.
      */
     public function isManagedBy(Actor $actor): bool
     {
@@ -525,7 +528,7 @@ final class Profile extends RootModel implements
             return false;
         }
 
-        return $this->actor_id === $actor->actorId() || app(JournalOwners::class)->includes($actor);
+        return app(ActorUserReader::class)->manages($actor, $this->actor_id);
     }
 
     /**

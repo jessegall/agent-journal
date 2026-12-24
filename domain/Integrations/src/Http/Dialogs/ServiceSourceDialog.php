@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Dialogs;
 
+use App\Authorization\Authorize;
 use App\Engine\Options\Option;
 use App\Http\Attributes\StepComponent;
 use App\Http\Dialogs\StepDialog;
@@ -11,6 +12,7 @@ use App\Http\Requests\DialogRequest;
 use Domain\Integrations\Data\ServiceSourceFormData;
 use Domain\Integrations\Enums\IntegrationSource;
 use Domain\Integrations\Models\DescribedService;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
 use Spatie\LaravelData\Attributes\FromContainer;
@@ -28,6 +30,9 @@ final class ServiceSourceDialog extends StepDialog
 {
     #[Hidden, FromContainer(DialogRequest::class)]
     public DialogRequest $request;
+
+    #[Hidden, FromContainer(Gate::class)]
+    public Gate $gate;
 
     /**
      * What the service is read from.
@@ -65,11 +70,15 @@ final class ServiceSourceDialog extends StepDialog
     }
 
     /**
-     * The source the account of the dialog was read from.
+     * The source the account of the dialog was read from; not found for who may not change it.
      */
     private function sourceOfAccount(): IntegrationSource
     {
-        return DescribedService::ofAccount($this->request->recordId())->definition->source;
+        $service = DescribedService::ofAccount($this->request->recordId());
+
+        abort_unless($this->gate->allows(Authorize::Update, $service), 404);
+
+        return $service->definition->source;
     }
 
     /**

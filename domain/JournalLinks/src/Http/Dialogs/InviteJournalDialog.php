@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Dialogs;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Options\Option;
@@ -27,6 +28,7 @@ final readonly class InviteJournalDialog implements PageDialog
         private InviteAddress $address,
         private CurrentActor $current,
         private JournalOwners $owners,
+        private ActorUserReader $users,
         private JournalLinksDomain $domain,
     ) {}
 
@@ -37,7 +39,8 @@ final readonly class InviteJournalDialog implements PageDialog
     public function content(): InviteJournalContentData
     {
         $actor = $this->current->actor();
-        $invites = JournalInvite::query()->forActor($actor)->open()->newestFirst()->get();
+        $actorIds = $this->users->idsUnder($actor->actorId());
+        $invites = JournalInvite::query()->forActorIds($actorIds)->open()->newestFirst()->get();
         $settingsHref = Option::when($this->owners->includes($actor), DomainSettingsAddress::of($this->domain));
 
         return InviteJournalContentData::from([

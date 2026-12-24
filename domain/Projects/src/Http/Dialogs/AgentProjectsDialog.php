@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Dialogs;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Http\Attributes\DialogComponent;
@@ -16,6 +18,7 @@ use Domain\Chat\ChatDomain;
 use Domain\Chat\Data\ProjectChoiceData;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
+use Domain\Core\Agents\Models\Agent;
 use Domain\Projects\Commands\EndProjectCheckout\EndProjectCheckoutCommand;
 use Domain\Projects\Data\AgentProjectsData;
 use Domain\Projects\Enums\FolderMode;
@@ -26,6 +29,7 @@ use Override;
 /**
  * Reads the projects an agent holds, the one it works in first, and then every other project with the way to add it.
  */
+#[Policy(Agent::class, Authorize::Update)]
 #[RequiresOptionalDomain(ChatDomain::class)]
 #[DialogComponent('components/project/AgentProjectsDialog')]
 final readonly class AgentProjectsDialog implements PageDialog

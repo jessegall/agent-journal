@@ -37,6 +37,14 @@ final readonly class ChatPolicy
     }
 
     /**
+     * Whether the viewer may see the chat.
+     */
+    public function isVisibleTo(Actor $viewer, string $chatId): bool
+    {
+        return $this->visibleInboxes($viewer, [$chatId])->isNotEmpty();
+    }
+
+    /**
      * The chat with its members when it exists and the acting user may see it.
      *
      * @param  string  $chatId

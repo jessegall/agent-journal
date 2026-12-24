@@ -9,6 +9,7 @@ use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
 use App\Http\Menus\MenuRequest;
 use Domain\Chat\Models\DockItem;
+use Domain\Chat\Policies\ChatPolicy;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -16,19 +17,19 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class DockMenuReader
 {
-    public function __construct(private RecordTypeRegistry $records) {}
+    public function __construct(private RecordTypeRegistry $records, private ChatPolicy $policy) {}
 
     /**
-     * The docked card and its record; none for a card or a record that is gone.
+     * The docked card and its record; none for one that is gone, or that stands in a chat the viewer may not see.
      *
      * @param  MenuRequest  $request
      * @return Option<array{DockItem, Model}>
      */
     public function cardOf(MenuRequest $request): Option
     {
-        $item = DockItem::findById($request->subject);
-
-        return $item->flatMap($this->withRecord(...));
+        return DockItem::findById($request->subject)
+            ->filter(fn (DockItem $item): bool => $this->policy->isVisibleTo($request->actor, $item->inbox_id))
+            ->flatMap($this->withRecord(...));
     }
 
     /**

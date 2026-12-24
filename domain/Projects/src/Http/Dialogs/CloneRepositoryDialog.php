@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Dialogs;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Options\Option;
 use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\CreationFieldData;
@@ -22,6 +24,7 @@ use Override;
  * Clones the repository of a project whose files are only on the user's machine, on the branch chosen from those the
  * repository has now.
  */
+#[Policy(Project::class, Authorize::Update)]
 final readonly class CloneRepositoryDialog extends FormDialog
 {
     public function __construct(private DialogRequest $request, private TransferApplier $applier) {}

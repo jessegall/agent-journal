@@ -17,8 +17,8 @@ use App\Http\Menus\Data\MenuGroupData;
 use App\Http\Menus\Data\MenuItemData;
 use Domain\Chat\Data\ChatTerminalLineData;
 use Domain\Chat\Http\Menus\Actions\SetExpandedMenuActionData;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatTerminalReader;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
 
 /**
@@ -32,9 +32,9 @@ final readonly class TerminalCommandMenu extends ChatItemMenu
 {
     public const string KEY = 'chat.command';
 
-    public function __construct(InboxesApi $inboxes, private DriverRunStore $runs, private ProcessReader $processes)
+    public function __construct(ChatPolicy $policy, private DriverRunStore $runs, private ProcessReader $processes)
     {
-        parent::__construct($inboxes);
+        parent::__construct($policy);
     }
 
     /**

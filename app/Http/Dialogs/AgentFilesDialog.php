@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Dialogs;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Projects\Models\ScratchVolume;
 use App\Http\Data\DeletionData;
 use App\Http\Data\DialogReferenceData;
@@ -15,6 +17,7 @@ use Override;
 /**
  * The files an agent keeps in its own folder, and the Delete that agrees to lose exactly those.
  */
+#[Policy(ScratchVolume::class, Authorize::Delete)]
 final readonly class AgentFilesDialog extends DeleteDialog
 {
     public function __construct(private DialogRequest $request, private AgentFilesDeletionReader $files) {}
