@@ -19,7 +19,9 @@ defineProps<{
     <template v-if="checks.length > 0">
         <PluginSection :title="translate('plugins.frontend.plugin_checks.title')" :count="checks.length">
             <ul>
-                <PluginCheckLine v-for="check in checks" :key="check.id" :check="check" />
+                <template v-for="check in checks" :key="check.id">
+                    <PluginCheckLine :check="check" />
+                </template>
             </ul>
         </PluginSection>
     </template>

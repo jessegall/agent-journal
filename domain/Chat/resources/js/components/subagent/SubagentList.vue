@@ -30,23 +30,27 @@ const several = computed(() => translate("chat.frontend.list.subagent.reports", 
     >
         <SubagentHead class="px-3" :entry="entries[0]" :several="several" />
         <ul class="mt-1.5">
-            <li v-for="entry in entries" :key="entry.id" class="border-t border-line">
-                <Link
-                    :href="entry.href"
-                    preserve-scroll
-                    preserve-state
-                    class="flex min-h-9 items-center gap-2 px-3 py-1 text-field hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
-                    :class="{ 'rounded-b-[9px]': entry === entries.at(-1) }"
-                    data-subagent-row
-                >
-                    <SubagentMark />
-                    <span class="max-w-1/2 min-w-0 flex-none truncate font-medium text-text">
-                        {{ entry.message.name }}
-                    </span>
-                    <span class="min-w-0 flex-1 truncate">{{ entry.text }}</span>
-                    <AnswerRequested v-if="entry.requestsAnswer" class="flex-none" />
-                </Link>
-            </li>
+            <template v-for="entry in entries" :key="entry.id">
+                <li class="border-t border-line">
+                    <Link
+                        :href="entry.href"
+                        preserve-scroll
+                        preserve-state
+                        class="flex min-h-9 items-center gap-2 px-3 py-1 text-field hover:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
+                        :class="{ 'rounded-b-[9px]': entry === entries.at(-1) }"
+                        data-subagent-row
+                    >
+                        <SubagentMark />
+                        <span class="max-w-1/2 min-w-0 flex-none truncate font-medium text-text">
+                            {{ entry.message.name }}
+                        </span>
+                        <span class="min-w-0 flex-1 truncate">{{ entry.text }}</span>
+                        <template v-if="entry.requestsAnswer">
+                            <AnswerRequested class="flex-none" />
+                        </template>
+                    </Link>
+                </li>
+            </template>
         </ul>
     </article>
 </template>

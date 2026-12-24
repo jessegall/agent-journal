@@ -87,29 +87,34 @@ function toggle(): void {
             </template>
         </template>
         <template #detail>
-            <div
-                v-if="needsDetails"
-                class="flex items-center gap-2 border-t border-line px-4 py-2 text-small text-text-3"
-            >
-                <template v-if="failed">
-                    <span role="status">{{ translate("chat.frontend.list.file_edit.load_failed") }}</span>
-                    <BaseButton class="text-field underline" @click="emit('retry')">
-                        {{ translate("core.frontend.words.retry") }}
-                    </BaseButton>
-                </template>
-                <span v-else class="flex items-center gap-2" role="status">
-                    <Spinner />
-                    {{ translate("chat.frontend.list.file_edit.loading") }}
-                </span>
-            </div>
-            <p v-if="details && showsWholeFile" class="border-t border-line px-4 py-1 text-small text-text-3">
-                {{ translate("chat.frontend.list.file_edit.recorded_lines") }}
-            </p>
-            <ol v-if="details" class="border-t border-line [&>li:last-child]:border-b-0">
-                <template v-for="edit in details.edits" :key="edit.key">
-                    <ChatFileEdit :edit="edit" :shows-whole-file="showsWholeFile" />
-                </template>
-            </ol>
+            <template v-if="needsDetails">
+                <div class="flex items-center gap-2 border-t border-line px-4 py-2 text-small text-text-3">
+                    <template v-if="failed">
+                        <span role="status">{{ translate("chat.frontend.list.file_edit.load_failed") }}</span>
+                        <BaseButton class="text-field underline" @click="emit('retry')">
+                            {{ translate("core.frontend.words.retry") }}
+                        </BaseButton>
+                    </template>
+                    <template v-else>
+                        <span class="flex items-center gap-2" role="status">
+                            <Spinner />
+                            {{ translate("chat.frontend.list.file_edit.loading") }}
+                        </span>
+                    </template>
+                </div>
+            </template>
+            <template v-if="details && showsWholeFile">
+                <p class="border-t border-line px-4 py-1 text-small text-text-3">
+                    {{ translate("chat.frontend.list.file_edit.recorded_lines") }}
+                </p>
+            </template>
+            <template v-if="details">
+                <ol class="border-t border-line [&>li:last-child]:border-b-0">
+                    <template v-for="edit in details.edits" :key="edit.key">
+                        <ChatFileEdit :edit="edit" :shows-whole-file="showsWholeFile" />
+                    </template>
+                </ol>
+            </template>
         </template>
     </DisclosureItem>
 </template>

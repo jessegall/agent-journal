@@ -150,14 +150,9 @@ function reopen(talk: CommentTalk): void {
                         {{ translate("comments.frontend.section.resolved_count", { count: settled.length }) }}
                     </BaseButton>
                     <template v-if="areSettledShown">
-                        <RecordTalk
-                            v-for="talk in settled"
-                            :key="talk.key"
-                            :talk="talk"
-                            :is-answering="false"
-                            @reopen="reopen(talk)"
-                            @show="showQuote"
-                        />
+                        <template v-for="talk in settled" :key="talk.key">
+                            <RecordTalk :talk="talk" :is-answering="false" @reopen="reopen(talk)" @show="showQuote" />
+                        </template>
                     </template>
                 </template>
                 <CommentField

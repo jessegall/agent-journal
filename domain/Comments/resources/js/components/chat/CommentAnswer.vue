@@ -29,22 +29,26 @@ defineEmits<{
 
 <template>
     <div class="grid min-w-0 gap-1.75" data-comment-answer>
-        <p v-if="moment.comment.quote" class="min-w-0 truncate leading-5 text-text-2" :title="moment.comment.quote">
-            <mark class="comment-quote px-0.5 py-px text-inherit">{{ moment.comment.quote }}</mark>
-        </p>
+        <template v-if="moment.comment.quote">
+            <p class="min-w-0 truncate leading-5 text-text-2" :title="moment.comment.quote">
+                <mark class="comment-quote px-0.5 py-px text-inherit">{{ moment.comment.quote }}</mark>
+            </p>
+        </template>
         <p class="flex min-w-0 items-center gap-1.75 text-text-2">
             <ActorAvatar :name="moment.comment.writerName" />
             <span class="max-w-1/2 shrink-0 truncate font-medium text-text">{{ moment.comment.writerName }}</span>
-            <time
-                v-if="moment.isUserComment"
-                class="ml-auto flex-none pl-2 text-small text-text-3 tabular-nums"
-                :datetime="at"
-            >
-                {{ clockTime(at) }}
-            </time>
-            <span v-else class="min-w-0 truncate" :title="moment.comment.text">{{ moment.comment.text }}</span>
+            <template v-if="moment.isUserComment">
+                <time class="ml-auto flex-none pl-2 text-small text-text-3 tabular-nums" :datetime="at">
+                    {{ clockTime(at) }}
+                </time>
+            </template>
+            <template v-else>
+                <span class="min-w-0 truncate" :title="moment.comment.text">{{ moment.comment.text }}</span>
+            </template>
         </p>
-        <CommentText v-if="moment.isUserComment" :text="moment.comment.text" />
+        <template v-if="moment.isUserComment">
+            <CommentText :text="moment.comment.text" />
+        </template>
         <div class="flex min-w-0 items-center gap-1.75">
             <template v-if="moment.answer">
                 <template v-if="!moment.isUserComment && mark">
@@ -52,19 +56,21 @@ defineEmits<{
                         <DriverMark :mark="mark" :size="16" />
                     </span>
                 </template>
-                <ActorAvatar v-else :name="moment.answer.writerName" />
+                <template v-else>
+                    <ActorAvatar :name="moment.answer.writerName" />
+                </template>
                 <span class="min-w-0 truncate font-medium">{{ moment.answer.writerName }}</span>
             </template>
-            <p v-else class="text-small text-text-3" data-comment-no-answer>
-                {{ translate("comments.frontend.chat.no_answer") }}
-            </p>
-            <time
-                v-if="!moment.isUserComment"
-                class="ml-auto flex-none pl-2 text-small text-text-3 tabular-nums"
-                :datetime="at"
-            >
-                {{ clockTime(at) }}
-            </time>
+            <template v-else>
+                <p class="text-small text-text-3" data-comment-no-answer>
+                    {{ translate("comments.frontend.chat.no_answer") }}
+                </p>
+            </template>
+            <template v-if="!moment.isUserComment">
+                <time class="ml-auto flex-none pl-2 text-small text-text-3 tabular-nums" :datetime="at">
+                    {{ clockTime(at) }}
+                </time>
+            </template>
             <Link
                 :href="href"
                 preserve-scroll
@@ -78,7 +84,9 @@ defineEmits<{
                 <Icon name="chevron" :size="12" />
             </Link>
         </div>
-        <CommentText v-if="moment.answer" :text="moment.answer.text" />
+        <template v-if="moment.answer">
+            <CommentText :text="moment.answer.text" />
+        </template>
     </div>
 </template>
 

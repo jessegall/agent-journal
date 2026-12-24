@@ -93,7 +93,9 @@ function openSwitcherFromKeyboard(): void {
                     </ChatHeader>
                     <template v-if="layout.offlineNotice">
                         <NoticeBar :text="layout.offlineNotice">
-                            <CopyableText v-if="layout.offlineCommand" :text="layout.offlineCommand" />
+                            <template v-if="layout.offlineCommand">
+                                <CopyableText :text="layout.offlineCommand" />
+                            </template>
                         </NoticeBar>
                     </template>
                     <slot name="pins" />

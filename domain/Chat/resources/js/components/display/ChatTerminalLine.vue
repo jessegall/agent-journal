@@ -77,7 +77,9 @@ watch(
             @click="emit('turn')"
         >
             <span class="shrink-0 text-term-dim select-none">{{ line.prompt }}</span>
-            <span v-if="line.processLabel" class="shrink-0 text-term-dim">{{ line.processLabel }}</span>
+            <template v-if="line.processLabel">
+                <span class="shrink-0 text-term-dim">{{ line.processLabel }}</span>
+            </template>
             <span
                 class="min-w-0 flex-1"
                 :class="isOpen ? 'break-words whitespace-pre-wrap' : 'truncate'"

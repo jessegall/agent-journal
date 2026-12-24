@@ -79,12 +79,12 @@ const cardMenu = useMenuTarget(() => ({
                 <div class="mt-2 grid gap-1 border-t border-line pt-2" data-account-sharing>
                     <ReaderSettingSelect :setting="account.sharing.everyone" data-account-everyone />
                     <template v-if="!account.sharing.isForEveryone">
-                        <ReaderSettingSelect
+                        <template
                             v-for="user in account.sharing.users"
                             :key="user.choices[0].action.href ?? user.title"
-                            :setting="user"
-                            data-account-user
-                        />
+                        >
+                            <ReaderSettingSelect :setting="user" data-account-user />
+                        </template>
                     </template>
                 </div>
             </template>

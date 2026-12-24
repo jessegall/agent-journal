@@ -21,20 +21,18 @@ defineProps<{
         <ul
             class="m-0 max-h-64 list-none divide-y divide-line overflow-y-auto rounded-field border border-border-2 p-0"
         >
-            <li
-                v-for="rule in rules"
-                :key="rule.value"
-                class="flex min-h-9.5 items-center gap-2.5 px-3 text-body text-text"
-            >
-                <span class="truncate" :title="rule.label">{{ rule.label }}</span>
-                <template v-if="rule.skill">
-                    <span class="flex min-w-0 items-center gap-1.75 text-text-3">
-                        <Icon name="book" :size="13" class="flex-none" />
-                        <span class="truncate">{{ rule.skill }}</span>
-                    </span>
-                </template>
-                <span class="ml-auto font-medium tabular-nums">{{ numberText(rule.count) }}</span>
-            </li>
+            <template v-for="rule in rules" :key="rule.value">
+                <li class="flex min-h-9.5 items-center gap-2.5 px-3 text-body text-text">
+                    <span class="truncate" :title="rule.label">{{ rule.label }}</span>
+                    <template v-if="rule.skill">
+                        <span class="flex min-w-0 items-center gap-1.75 text-text-3">
+                            <Icon name="book" :size="13" class="flex-none" />
+                            <span class="truncate">{{ rule.skill }}</span>
+                        </span>
+                    </template>
+                    <span class="ml-auto font-medium tabular-nums">{{ numberText(rule.count) }}</span>
+                </li>
+            </template>
         </ul>
     </div>
 </template>

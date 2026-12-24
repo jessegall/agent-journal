@@ -19,15 +19,20 @@ defineProps<{
 </script>
 
 <template>
-    <MarkFrame v-if="author.mark">
-        <DriverMark :mark="author.mark" :size="11" />
-    </MarkFrame>
-    <MarkFrame v-else-if="author.journalName && !author.isPerson">
-        <Icon name="agents" :size="10" />
-    </MarkFrame>
-    <InitialsAvatar
-        v-else
-        :initials="author.initials"
-        class="-mx-px size-4.5 bg-chip text-[9px] font-semibold text-text-2"
-    />
+    <template v-if="author.mark">
+        <MarkFrame>
+            <DriverMark :mark="author.mark" :size="11" />
+        </MarkFrame>
+    </template>
+    <template v-else-if="author.journalName && !author.isPerson">
+        <MarkFrame>
+            <Icon name="agents" :size="10" />
+        </MarkFrame>
+    </template>
+    <template v-else>
+        <InitialsAvatar
+            :initials="author.initials"
+            class="-mx-px size-4.5 bg-chip text-[9px] font-semibold text-text-2"
+        />
+    </template>
 </template>

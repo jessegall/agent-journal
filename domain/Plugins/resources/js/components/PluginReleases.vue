@@ -27,7 +27,9 @@ defineProps<{
             </GhostButton>
         </template>
         <ul>
-            <PluginReleaseLine v-for="release in releases" :key="release.id" :release="release" />
+            <template v-for="release in releases" :key="release.id">
+                <PluginReleaseLine :release="release" />
+            </template>
         </ul>
     </PluginSection>
 </template>

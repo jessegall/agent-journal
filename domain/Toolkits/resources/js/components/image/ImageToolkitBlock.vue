@@ -37,9 +37,11 @@ const isOpen = ref(false);
             >
                 <Icon name="toolbox" :size="16" class="flex-none text-text-3" />
                 <span class="truncate text-field text-text">{{ toolkit.name }}</span>
-                <span v-if="toolkit.isCustom" class="text-small text-text-3">
-                    {{ translate("toolkits.frontend.image_editor.custom") }}
-                </span>
+                <template v-if="toolkit.isCustom">
+                    <span class="text-small text-text-3">
+                        {{ translate("toolkits.frontend.image_editor.custom") }}
+                    </span>
+                </template>
             </button>
             <CommandChips :commands="toolkit.commands.split(/\s+/).filter(Boolean)" />
             <IconButton
@@ -50,11 +52,17 @@ const isOpen = ref(false);
                 @click="emit('remove', props.toolkit.key)"
             />
         </div>
-        <div v-if="isOpen" class="flex flex-col gap-3 border-t border-line px-3 py-3">
-            <div v-for="tool in toolkit.tools" :key="tool.name" class="flex flex-col gap-1">
-                <span class="text-small text-text-2">{{ tool.name }}</span>
-                <pre class="overflow-x-auto rounded-control bg-bg-2 px-2 py-1.5 text-small text-text">{{ tool.recipe }}</pre>
+        <template v-if="isOpen">
+            <div class="flex flex-col gap-3 border-t border-line px-3 py-3">
+                <template v-for="tool in toolkit.tools" :key="tool.name">
+                    <div class="flex flex-col gap-1">
+                        <span class="text-small text-text-2">{{ tool.name }}</span>
+                        <pre class="overflow-x-auto rounded-control bg-bg-2 px-2 py-1.5 text-small text-text">{{
+                            tool.recipe
+                        }}</pre>
+                    </div>
+                </template>
             </div>
-        </div>
+        </template>
     </div>
 </template>
