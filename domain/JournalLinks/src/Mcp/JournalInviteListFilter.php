@@ -35,7 +35,7 @@ enum JournalInviteListFilter: string implements ListFilter
     public function filter(Builder $query): void
     {
         if ($this->is(self::Open)) {
-            $query->open();
+            $query->scopes(['open']);
         }
     }
 }

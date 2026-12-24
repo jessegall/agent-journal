@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Tasks\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Projects\Commands\CreateProject\CreateProjectCommand;
 use Domain\Projects\Data\CreateProjectData;
 use Domain\Tasks\Commands\ChooseTaskProjects\ChooseTaskProjectsCommand;
@@ -22,6 +23,8 @@ use Tests\Support\EngineTestCase;
 #[CommandTest(UndoTaskProjectsCommand::class)]
 final class UndoTaskProjectsTest extends EngineTestCase
 {
+    use SeedsAccounts;
+
     public function test_the_tasks_have_no_project_again_and_an_agent_cannot_undo_a_choice(): void
     {
         $user = $this->actor();

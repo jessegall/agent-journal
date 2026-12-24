@@ -44,7 +44,7 @@ final class FinishJoiningTest extends EngineTestCase
         $this->assertSame($inboxId, $link->inbox_id->get());
         $this->assertSame('Website', $this->domain(InboxesApi::class)->findOrFailById($inboxId)->label);
         $this->assertSame('Journal of Grace', $link->journal_name);
-        $this->assertSame(['message.written'], $link->known_kinds);
+        $this->assertSame(['message.written', 'screen.shared'], $link->known_kinds);
         $this->assertSame(['Grace'], $link->members()->pluck('name')->all());
     }
 

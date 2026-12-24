@@ -82,12 +82,4 @@ final class ContainerState extends JournalDto
 
         return false;
     }
-
-    /**
-     * Whether the container is running.
-     */
-    private function isRunning(): bool
-    {
-        return $this->isRunning;
-    }
 }

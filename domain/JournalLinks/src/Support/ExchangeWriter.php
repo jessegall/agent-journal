@@ -9,7 +9,6 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
-use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
@@ -145,12 +144,24 @@ final readonly class ExchangeWriter
             ->pluck('message_id')
             ->all();
 
-        return new Some($messages->only($newIds)->map(
-            static fn (MessageContract $message): array => $message->attachedUploads()
-                ->map(static fn (UploadContract $file): array => FileData::of($file)->toArray())
-                ->values()
-                ->all(),
-        )->all());
+        return new Some($messages->only($newIds)->map(self::toldFilesOf(...))->all());
+    }
+
+    /**
+     * What is told of the files of the message.
+     *
+     * @param  MessageContract  $message
+     * @return list<array<string, mixed>>
+     */
+    private static function toldFilesOf(MessageContract $message): array
+    {
+        $told = [];
+
+        foreach ($message->attachedUploads() as $file) {
+            $told[] = FileData::of($file)->toArray();
+        }
+
+        return $told;
     }
 
     /**
