@@ -807,6 +807,7 @@ panel: ChatPanelData,
 };
 export type ChatSettingsData = {
 readonly letsSubagentsReadOutside: boolean,
+readonly notifiesWhenBehind: boolean,
 readonly isEditable: boolean,
 readonly href: string,
 };
