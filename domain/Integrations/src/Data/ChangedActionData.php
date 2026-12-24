@@ -83,7 +83,7 @@ final class ChangedActionData extends JournalData
 
         return [
             ...ChangedLineData::ofTexts($action->description, $action->description),
-            ...ChangedLineData::ofFields(ActionFieldLineData::collect($action->fields), LineChange::Kept),
+            ...ChangedLineData::ofFields(array_values(ActionFieldLineData::collect($action->fields)), LineChange::Kept),
         ];
     }
 

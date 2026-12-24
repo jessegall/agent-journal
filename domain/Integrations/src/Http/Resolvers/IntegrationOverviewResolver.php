@@ -86,7 +86,7 @@ final readonly class IntegrationOverviewResolver implements PageResolver
             signInKey: $this->keyOf($account),
             usedIn: $this->reaches->usedIn($account),
             reaches: $this->reaches->choicesOf($account),
-            actions: IntegrationActionLineData::collect($definition->actions),
+            actions: array_values(IntegrationActionLineData::collect($definition->actions)),
             versions: $this->history->linesOf($account),
             versionCount: $account->versions()->count(),
             calls: $this->calls->linesOf($shown),

@@ -104,6 +104,6 @@ final readonly class LinkedKeys
      */
     private function sources(): array
     {
-        return array_values($this->journal->extensions()->implementing(KeySource::class)->make());
+        return $this->journal->extensions()->implementing(KeySource::class)->make();
     }
 }

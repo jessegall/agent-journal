@@ -50,7 +50,7 @@ final class ReviewProposalControllerTest extends EngineTestCase
 
         $this->actingAs($this->user);
 
-        $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id));
+        $this->asActor($this->user, fn (): mixed => $this->dispatch(new RefuseIntegrationProposalCommand($proposal->id)));
 
         $this->post($address)->assertSessionHasErrors();
     }

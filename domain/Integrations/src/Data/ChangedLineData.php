@@ -52,8 +52,8 @@ final class ChangedLineData extends JournalData
      */
     public static function ofChangedFields(array $before, array $after): array
     {
-        $old = ActionFieldLineData::collect($before);
-        $new = ActionFieldLineData::collect($after);
+        $old = array_values(ActionFieldLineData::collect($before));
+        $new = array_values(ActionFieldLineData::collect($after));
 
         return [
             ...self::ofFields(self::missingFrom($new, $old), LineChange::Removed),
