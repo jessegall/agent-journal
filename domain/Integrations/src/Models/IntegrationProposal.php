@@ -241,6 +241,17 @@ final class IntegrationProposal extends RootModel implements Prunable
     // ----------[ Scopes ]----------
 
     /**
+     * Orders the proposals newest first.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query): void
+    {
+        $query->orderByDesc('id');
+    }
+
+    /**
      * Limits the query to the proposals a user can still decide.
      *
      * @param  Builder<self>  $query

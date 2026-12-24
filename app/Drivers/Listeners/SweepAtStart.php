@@ -6,6 +6,7 @@ namespace App\Drivers\Listeners;
 
 use App\Drivers\Jobs\SweepAgentContainers;
 use Illuminate\Console\Events\CommandStarting;
+use Illuminate\Contracts\Bus\Dispatcher;
 
 /**
  * Has the containers of agents swept once the journal starts, as what they ran may have lost its command meanwhile.
@@ -17,6 +18,8 @@ final readonly class SweepAtStart
      */
     private const string SCHEDULER = 'schedule:work';
 
+    public function __construct(private Dispatcher $jobs) {}
+
     /**
      * Sends the job when the command is that of the scheduler. The scheduler starts also when the queue takes no job yet;
      * its own round follows within minutes.
@@ -24,7 +27,7 @@ final readonly class SweepAtStart
     public function handle(CommandStarting $event): void
     {
         if ($event->command === self::SCHEDULER) {
-            rescue(static fn () => SweepAgentContainers::dispatch());
+            rescue(fn (): mixed => $this->jobs->dispatch(new SweepAgentContainers()));
         }
     }
 }

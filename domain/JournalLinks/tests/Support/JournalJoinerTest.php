@@ -91,7 +91,10 @@ final class JournalJoinerTest extends EngineTestCase
 
         $this->seedAsCommand($this->invite($host, $withdrawn)->withdraw(...));
         $this->invite($host, $expired, now()->subMinute());
-        $this->seedAsCommand(fn () => $this->invite($host, $used)->useFor($this->hostLink($host)));
+        $usedInvite = $this->invite($host, $used);
+        $link = $this->hostLink($host);
+
+        $this->seedAsCommand(static fn () => $usedInvite->useFor($link));
 
         $this->assertRefused('journal_link.withdrawn', $this->linkOf($withdrawn));
         $this->assertRefused('journal_link.expired', $this->linkOf($expired));

@@ -57,7 +57,9 @@ final class ChooseProjectGithubAccountTest extends EngineTestCase
         $projectId = $import->projectId->get();
         $account = IntegrationAccount::query()->connectedToGithub($this->current()->actor())->sole();
 
-        ProjectGithubAccount::create($account, $projectId, 'octo-test/out-of-reach');
+        $this->seedAsCommand(
+            static fn () => ProjectGithubAccount::create($account, $projectId, 'octo-test/out-of-reach'),
+        );
 
         $this->expectException(RepositoryImportRefused::class);
 

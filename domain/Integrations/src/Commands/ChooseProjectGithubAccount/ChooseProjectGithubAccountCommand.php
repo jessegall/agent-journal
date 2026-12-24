@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Commands\ChooseProjectGithubAccount;
 
+use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
 use App\Engine\Bus\Concerns\HasAuthenticatedActor;
 use App\Engine\Bus\Contracts\AuthenticatedCommand;
@@ -17,6 +18,7 @@ use Domain\Projects\Models\Project;
  *
  * @extends IntegrationAccountCommand<ProjectGithubAccountResource>
  */
+#[PageCommand]
 final readonly class ChooseProjectGithubAccountCommand extends IntegrationAccountCommand implements AuthenticatedCommand
 {
     use HasAuthenticatedActor;

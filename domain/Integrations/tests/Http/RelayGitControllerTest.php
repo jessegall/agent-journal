@@ -431,11 +431,11 @@ final class RelayGitControllerTest extends EngineTestCase
     {
         $project = $this->dispatch(new CreateProjectCommand(CreateProjectData::new(name: 'Garden planner')));
 
-        ProjectGithubAccount::create(
+        $this->seedAsCommand(static fn () => ProjectGithubAccount::create(
             IntegrationAccount::query()->findOrFail($accountId),
             $project->id,
             $repository,
-        );
+        ));
 
         $working = $this->createStub(WorkingProjectReader::class);
 

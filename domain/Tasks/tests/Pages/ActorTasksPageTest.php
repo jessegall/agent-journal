@@ -73,7 +73,7 @@ final class ActorTasksPageTest extends EngineTestCase
     {
         $this->actor();
 
-        $accountId = $this->accountId();
+        $accountId = $this->codexAccount('Host');
         $parent = $this->agentOn($accountId);
         $uri = "/tasks/actors/{$parent->actorId()}";
 

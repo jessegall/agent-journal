@@ -30,7 +30,7 @@ final readonly class StartJoiningHandler extends CommandHandler
 
         $known = JournalLink::query()->forActor($actor)->withCode($command->invite->code)->option();
 
-        return $known->getOrElse(fn (): JournalLink => $this->newLink($actor, $command->invite));
+        return $known->getOrCall(fn (): JournalLink => $this->newLink($actor, $command->invite));
     }
 
     /**

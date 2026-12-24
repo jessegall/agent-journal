@@ -33,7 +33,7 @@ final class IndexIntegrationsTool extends JournalTool
     public function __construct(
         private readonly IntegrationRegistry $services,
         private readonly InstallationAddress $address,
-        private readonly ChatOwnerAccounts $connectederAccounts,
+        private readonly ChatOwnerAccounts $ownerAccounts,
         private readonly ActorResolver $actors,
     ) {}
 
@@ -117,13 +117,13 @@ final class IndexIntegrationsTool extends JournalTool
      */
     private function ownerOfferOf(IntegrationAccount $account): IntegrationOffer
     {
-        $connecteder = $this->actors->actorOf($account->owner_actor_id)->name();
+        $owner = $this->actors->actorOf($account->owner_actor_id)->name();
 
         return new IntegrationOffer(
             provider: $account->provider,
             name: __('integrations.mcp.tools.index.for_owner', [
                 'service' => $account->service_name,
-                'owner' => $connecteder,
+                'owner' => $owner,
             ]),
             state: $account->readiness()->value,
             account: $account->id,

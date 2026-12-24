@@ -27,7 +27,9 @@ final class DockerProgramScriptTest extends EngineTestCase
     /**
      * The labels a container of the command gets, and those that name its chat and its folder.
      */
-    private const string LABEL = '--label journal.segment='.self::COMMAND.' --label journal.machine=<machine>';
+    private const string LABEL = '--label journal.segment='.self::COMMAND.' '.self::MACHINE;
+
+    private const string MACHINE = '--label journal.machine=<machine>';
 
     private const string PLACE = '--label journal.chat=<chat> --label journal.folder=<folder>';
 
@@ -102,7 +104,7 @@ final class DockerProgramScriptTest extends EngineTestCase
 
         yield 'run of a service that goes on by itself' => [
             'line' => 'compose run -dT web ls',
-            'given' => 'compose run -dT '.self::PLACE.' web ls',
+            'given' => 'compose run -dT '.self::MACHINE.' '.self::PLACE.' web ls',
             'record' => '',
         ];
 
