@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Layouts\Settings;
 
+use App\Engine\Bus\Contracts\BusMessage;
+use App\Engine\Data\JournalData;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -13,13 +15,13 @@ use App\Http\Attributes\DataResolver;
 use App\Http\Data\DomainSwitchData;
 use App\Http\Data\PageComponentData;
 use App\Http\Pages\Contracts\DomainSettingsBlock;
-use App\Http\Pages\Settings\DomainSettingsBlockReader;
 use App\Http\Pages\Settings\DomainSettingsPage;
 use App\Http\Pages\Settings\DomainSwitchDataResolver;
 use App\Http\Pages\Settings\SettingGroupData;
 use App\Http\Requests\DomainRequest;
 use App\Http\Screens\Attributes\SettingsOf;
 use App\Http\Screens\Data\ChildScreenTabData;
+use App\Http\Support\DomainSettingsBlockReader;
 use Illuminate\Support\Collection;
 use Inertia\LiveProp;
 use Override;
@@ -53,12 +55,7 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     #[Computed]
     #[LiteralTypeScriptType('Record<string, unknown> | null')]
     public LiveProp $settingsBlock {
-        get => DataResolver::liveReadOfLate(
-            fn (): Option => $this->openBlock()->flatMap(static fn (DomainSettingsBlock $block): Option => $block->content()),
-            fn (): array => $this->openBlock()
-                ->map(static fn (DomainSettingsBlock $block): array => $block->reloadSignals())
-                ->getOrElse([]),
-        );
+        get => DataResolver::liveReadOfLate($this->blockContent(...), $this->blockReloadSignals(...));
     }
 
     /**
@@ -149,6 +146,28 @@ abstract class DomainSettingsPageLayout extends SettingsPageLayout
     private function openBlock(): Option
     {
         return $this->blocks->blockOf($this->request->domain());
+    }
+
+    /**
+     * What the block of the open domain shows; none when it shows nothing.
+     *
+     * @return Option<JournalData>
+     */
+    private function blockContent(): Option
+    {
+        return $this->openBlock()->flatMap(static fn (DomainSettingsBlock $block): Option => $block->content());
+    }
+
+    /**
+     * The events after which the block of the open domain is read again.
+     *
+     * @return list<class-string<BusMessage>>
+     */
+    private function blockReloadSignals(): array
+    {
+        return $this->openBlock()
+            ->map(static fn (DomainSettingsBlock $block): array => $block->reloadSignals())
+            ->getOrElse([]);
     }
 
     /**

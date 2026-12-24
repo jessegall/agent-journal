@@ -8,7 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
 use Domain\JournalLinks\Enums\TunnelProvider;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Illuminate\Support\Carbon;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Attributes\MapInputName;
@@ -28,7 +28,7 @@ final class JournalTunnelResource extends JournalResource
      * @param  Option<string>  $server
      * @param  Option<string>  $keyReference  names the sealed key; it is never sent out
      * @param  bool  $isChosen
-     * @param  TunnelState  $state
+     * @param  TunnelStatus  $state
      * @param  Option<string>  $address
      * @param  bool  $isAddressKept
      * @param  Option<string>  $changedAt
@@ -43,7 +43,7 @@ final class JournalTunnelResource extends JournalResource
         #[Hidden]
         public readonly Option $keyReference,
         public readonly bool $isChosen,
-        public readonly TunnelState $state,
+        public readonly TunnelStatus $state,
         public readonly Option $address,
         public readonly bool $isAddressKept,
         public readonly Option $changedAt,

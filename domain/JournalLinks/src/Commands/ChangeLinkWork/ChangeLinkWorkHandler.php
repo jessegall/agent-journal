@@ -17,6 +17,6 @@ final readonly class ChangeLinkWorkHandler extends CommandHandler
      */
     public function handle(JournalLink $link, ChangeLinkWorkData $data): void
     {
-        $link->letAgentsWork($data->mayWork);
+        $link->changeWork($data);
     }
 }

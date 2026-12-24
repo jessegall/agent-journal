@@ -11,7 +11,7 @@ use Domain\JournalLinks\Models\JournalLink;
 
 /**
  * What an agent may do about a chat with another journal in which its user lets it only talk: read that chat and answer
- * there, and take in what the journal itself asks of it. Everything else is refused, so the words of someone from
+ * there, and take in what the journal itself requests. Everything else is refused, so the words of someone from
  * elsewhere can make it do nothing.
  */
 final readonly class OnlyTalk
@@ -30,13 +30,13 @@ final readonly class OnlyTalk
     /**
      * The tools the journal itself has an agent use, which change nothing for anyone else.
      */
-    private const array OWN_TOOLS = ['overview_read', 'skills_read', 'memory_weigh'];
+    private const array JOURNAL_TOOLS = ['overview_read', 'skills_read', 'memory_weigh'];
 
     public function __construct(private LinkedJournalsCache $links) {}
 
     /**
-     * Whether agents only talk in the chat of the inbox: it is shared with another journal, and the user did not let them
-     * work there.
+     * Whether agents only talk in the chat of the inbox: it is shared with another journal, and the user did not let
+     * them work there.
      */
     public function holdsIn(string $inboxId): bool
     {
@@ -52,16 +52,23 @@ final readonly class OnlyTalk
             return false;
         }
 
-        $name = $call->toolName
+        return $call->toolName
             ->filter(static fn (): bool => $call->toolType->is(ToolType::Journal))
             ->map(JournalTool::nameOf(...))
-            ->getOrElse('');
+            ->filter(self::isAllowed(?, $call, $inboxId))
+            ->isEmpty();
+    }
 
-        return match (true) {
-            in_array($name, self::OWN_TOOLS, true) => false,
-            in_array($name, self::CHAT_TOOLS, true) => ! $call->isJournalToolWith($inboxId),
-            default => true,
-        };
+    /**
+     * Whether the tool is one of the journal itself, or one of the chat used on this chat.
+     */
+    private static function isAllowed(string $name, HookCall $call, string $inboxId): bool
+    {
+        if (in_array($name, self::JOURNAL_TOOLS, true)) {
+            return true;
+        }
+
+        return in_array($name, self::CHAT_TOOLS, true) && $call->isJournalToolWith($inboxId);
     }
 
     /**

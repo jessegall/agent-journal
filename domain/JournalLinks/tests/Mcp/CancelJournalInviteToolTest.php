@@ -1,0 +1,31 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Tests\Mcp;
+
+use App\Mcp\JournalServer;
+use Domain\JournalLinks\Mcp\Tools\CancelJournalInviteTool;
+use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
+use Tests\Support\Attributes\ToolTest;
+use Tests\Support\EngineTestCase;
+
+#[ToolTest(CancelJournalInviteTool::class)]
+final class CancelJournalInviteToolTest extends EngineTestCase
+{
+    use SeedsJournalLinks;
+
+    public function test_an_agent_cancels_an_invite_it_made_and_none_of_another(): void
+    {
+        $other = $this->invite($this->newActor());
+        $invite = $this->invite($this->actor());
+
+        JournalServer::tool(CancelJournalInviteTool::class, ['invite' => $invite->id])->assertHasNoErrors();
+
+        JournalServer::tool(CancelJournalInviteTool::class, ['invite' => $other->id])
+            ->assertHasErrors([__('core.policy.unavailable')]);
+
+        $this->assertTrue($invite->refresh()->refusal()->isDefined());
+        $this->assertTrue($other->refresh()->refusal()->isEmpty());
+    }
+}

@@ -20,7 +20,7 @@ final class MadeInviteData extends JournalData
      * @param  string  $label
      * @param  string  $link
      * @param  Carbon  $expiresAt
-     * @param  bool  $mayBreak  whether the link stops working once the tunnel starts again
+     * @param  bool  $isTemporary  whether the link stops working once the tunnel starts again
      */
     public function __construct(
         public readonly string $id,
@@ -28,6 +28,6 @@ final class MadeInviteData extends JournalData
         #[SensitiveParameter]
         public readonly string $link,
         public readonly Carbon $expiresAt,
-        public readonly bool $mayBreak,
+        public readonly bool $isTemporary,
     ) {}
 }

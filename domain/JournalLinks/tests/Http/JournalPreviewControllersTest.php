@@ -48,15 +48,18 @@ final class JournalPreviewControllersTest extends EngineTestCase
 
         $invite = $this->invite($this->newActor(), $code);
 
-        $this->seedAsCommand(static fn () => $invite->withdraw());
+        $this->seedAsCommand(static fn () => $invite->cancel());
 
         $this->withExceptionHandling();
+
         $this->post('/journal-links/preview', ['link' => $this->linkOf($code)])->assertSessionHasErrors([
             'link' => 'Withdrawn',
         ]);
+
         $this->post('/journal-links/preview', ['link' => 'https://host.example'])->assertSessionHasErrors([
             'link' => 'Not an invite link',
         ]);
+
         $this->post('/journal-links/preview', ['link' => $this->linkOf(LinkSecret::make())])->assertSessionHasErrors([
             'link' => 'Not found',
         ]);

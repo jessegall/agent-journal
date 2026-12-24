@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Refuses a question of another journal that is larger than the route reads, and answers it as a program and not as a
- * browser, whatever it asked for.
+ * browser, whatever it requested.
  */
 final readonly class ContractSizeMiddleware
 {

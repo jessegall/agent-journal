@@ -39,7 +39,7 @@ final readonly class LeaveChatMenuExtension implements MenuExtension
         }
 
         $link = JournalLink::query()->notEnded()->forInbox($request->subject)->option()
-            ->filter(fn (JournalLink $link): bool => $this->policy->delete($request->actor, $link));
+            ->filter($this->policy->delete($request->actor, ?));
 
         foreach ($link as $shared) {
             return $menu->withGroup(MenuGroupData::ofActions('leave', [self::leaving($shared)]));

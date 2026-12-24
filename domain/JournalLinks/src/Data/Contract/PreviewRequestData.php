@@ -25,4 +25,12 @@ final class PreviewRequestData extends CommandData
         public readonly string $code,
         public readonly array $speaks = ContractVersion::SPOKEN,
     ) {}
+
+    /**
+     * The request for the invite with the code.
+     */
+    public static function new(#[SensitiveParameter] string $code): static
+    {
+        return self::validateAndCreate(['code' => $code]);
+    }
 }

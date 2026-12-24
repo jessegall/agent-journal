@@ -12,10 +12,10 @@ use Domain\Core\Inboxes\UploadFilters;
 use Domain\JournalLinks\Http\Controllers\GiveLinkFileController;
 use Domain\JournalLinks\Http\Controllers\KeepLinkFileController;
 use Domain\JournalLinks\Models\JournalLink;
-use Domain\JournalLinks\Support\HeldFiles;
+use Domain\JournalLinks\Support\LinkFileStore;
 use Domain\JournalLinks\Support\LinkSecret;
-use Domain\JournalLinks\Tests\Support\AsksTheHost;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
+use Domain\JournalLinks\Tests\Support\SendsContractRequests;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -28,8 +28,8 @@ use Tests\Support\EngineTestCase;
 #[Tests(GiveLinkFileController::class)]
 final class LinkFileControllersTest extends EngineTestCase
 {
-    use AsksTheHost;
     use SeedsJournalLinks;
+    use SendsContractRequests;
 
     private const string ID = '01MAHFKM28G9R3SVPBA2RK6HR5';
 
@@ -48,12 +48,14 @@ final class LinkFileControllersTest extends EngineTestCase
         parent::setUp();
 
         Storage::fake('uploads');
-        Storage::fake(HeldFiles::DISK);
+        Storage::fake(LinkFileStore::DISK);
 
         $this->key = LinkSecret::make();
         $this->user = $this->actor();
         $this->link = $this->hostLink($this->user, $this->key);
-        $this->link->known_kinds = ['message.written', 'message.files'];
+
+        $this->link->known_types = ['message.written', 'message.files'];
+
         $this->link->save();
     }
 
@@ -61,9 +63,9 @@ final class LinkFileControllersTest extends EngineTestCase
     {
         $this->give(UploadedFile::fake()->createWithContent('log.txt', 'line 1'))->assertNoContent();
 
-        $held = $this->app->make(HeldFiles::class);
+        $held = $this->app->make(LinkFileStore::class);
 
-        $this->assertSame('line 1', Storage::disk(HeldFiles::DISK)->get("{$this->link->id}/".self::ID));
+        $this->assertSame('line 1', Storage::disk(LinkFileStore::DISK)->get("{$this->link->id}/".self::ID));
         $this->assertSame(0, RequestLogEntry::query()->count());
 
         $held->dropOld();
@@ -71,6 +73,7 @@ final class LinkFileControllersTest extends EngineTestCase
         $this->assertTrue($held->has($this->link->id, self::ID));
 
         $this->travel(25)->hours();
+
         $held->dropOld();
 
         $this->assertFalse($held->has($this->link->id, self::ID));
@@ -87,7 +90,8 @@ final class LinkFileControllersTest extends EngineTestCase
             ->increment("journal-link:{$this->link->id}:file-bytes", 86_400, 1_073_741_824);
 
         $this->give($file)->assertStatus(413);
-        $this->assertSame([], Storage::disk(HeldFiles::DISK)->allFiles());
+
+        $this->assertSame([], Storage::disk(LinkFileStore::DISK)->allFiles());
     }
 
     public function test_only_a_file_of_a_message_the_other_journal_does_not_have_yet_is_given(): void
@@ -98,13 +102,14 @@ final class LinkFileControllersTest extends EngineTestCase
         $waiting = $this->write($here);
         $private = $this->write($elsewhere);
 
-        $this->assertSame('line 1', $this->ask($waiting)->assertOk()->streamedContent());
-        $this->ask($private)->assertNotFound();
-        $this->ask($waiting, LinkSecret::make())->assertUnauthorized();
+        $this->assertSame('line 1', $this->requestFile($waiting)->assertOk()->streamedContent());
+
+        $this->requestFile($private)->assertNotFound();
+        $this->requestFile($waiting, LinkSecret::make())->assertUnauthorized();
 
         $this->seedAsCommand(fn () => $this->link->refresh()->acknowledge($this->link->last_number));
 
-        $this->ask($waiting)->assertNotFound();
+        $this->requestFile($waiting)->assertNotFound();
     }
 
     /**
@@ -128,13 +133,16 @@ final class LinkFileControllersTest extends EngineTestCase
         $this->leave();
 
         return $this->withToken($this->key)
-            ->post("/journal-links/{$this->link->id}/files", ['id' => $id, 'file' => $file]);
+            ->post("/journal-links/{$this->link->id}/files", [
+                'id' => $id,
+                'file' => $file,
+            ]);
     }
 
     /**
-     * The answer to the other journal that asks for a file.
+     * The answer to the other journal that requests a file.
      */
-    private function ask(string $fileId, string $key = ''): TestResponse
+    private function requestFile(string $fileId, string $key = ''): TestResponse
     {
         $this->leave();
 

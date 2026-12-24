@@ -6,7 +6,6 @@ namespace Domain\JournalLinks\Support;
 
 use Closure;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\Contracts\UploadContract;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Dto\LinkFile;
 use Domain\JournalLinks\Enums\FileCarriage;
@@ -15,9 +14,9 @@ use Illuminate\Contracts\Cache\Repository;
 use SensitiveParameter;
 
 /**
- * Brings the files of messages over a link, for its guest: those from here before the host hears of their message, and
- * those of the host before their message is written here. A file that fails time after time while the line works is left
- * behind, so it never holds up the messages; its name then stands in the text.
+ * Brings the files of messages over a link, for its guest: those from here before the host gets their message, and
+ * those of the host before their message is written here. A file that fails time after time while the line works is
+ * left behind, so it never holds up the messages; its name then stands in the text.
  */
 final readonly class LinkFileCarrier
 {
@@ -27,13 +26,13 @@ final readonly class LinkFileCarrier
     private const int TRIES = 3;
 
     /**
-     * After how many seconds no next file is begun, so the messages behind it are not kept waiting.
+     * After how many seconds no next file is started, so the messages behind it are not kept waiting.
      */
     private const int SECONDS = 10;
 
     public function __construct(
         private JournalLinkClient $client,
-        private HeldFiles $held,
+        private LinkFileStore $held,
         private InboxesApi $inboxes,
         private Repository $cache,
     ) {}
@@ -48,9 +47,7 @@ final readonly class LinkFileCarrier
      */
     public function send(JournalLink $link, #[SensitiveParameter] string $key, array $changes): FileCarriage
     {
-        return $this->carry($link, $changes, fn (LinkFile $file): bool => $this->inboxes->findUploadById($file->id)
-            ->map(fn (UploadContract $upload): bool => $this->client->sendFile($link, $key, $upload))
-            ->getOrElse(false));
+        return $this->carry($link, $changes, $this->sendOne($link, $key, ?));
     }
 
     /**
@@ -63,12 +60,35 @@ final readonly class LinkFileCarrier
      */
     public function fetch(JournalLink $link, #[SensitiveParameter] string $key, array $changes): FileCarriage
     {
-        return $this->carry($link, $changes, fn (LinkFile $file): bool => $this->held->has($link->id, $file->id)
-            || $this->held->hasRoomFor($link->id, $file->size) && $this->held->keep(
-                $link->id,
-                $file->id,
-                fn (string $path): bool => $this->client->fetchFile($link, $key, $file, $path),
-            ));
+        return $this->carry($link, $changes, $this->fetchOne($link, $key, ?));
+    }
+
+    /**
+     * Gives the host one file, and gives whether it took it.
+     */
+    private function sendOne(JournalLink $link, #[SensitiveParameter] string $key, LinkFile $file): bool
+    {
+        return $this->inboxes->findUploadById($file->id)
+            ->filter($this->client->sendFile($link, $key, ?))
+            ->isDefined();
+    }
+
+    /**
+     * Fetches one file of the host, unless it is here already; gives whether it is here now.
+     */
+    private function fetchOne(JournalLink $link, #[SensitiveParameter] string $key, LinkFile $file): bool
+    {
+        if ($this->held->has($link->id, $file->id)) {
+            return true;
+        }
+
+        if (! $this->held->isBelowDailyLimit($link->id, $file->size)) {
+            return false;
+        }
+
+        $fetch = $this->client->fetchFile($link, $key, $file, ?);
+
+        return $this->held->keep($link->id, $file->id, $fetch);
     }
 
     /**
@@ -123,10 +143,9 @@ final readonly class LinkFileCarrier
     {
         $files = array_merge(...array_map(LinkFile::listOf(...), $changes));
 
-        return array_values(array_filter(
-            $files,
-            fn (LinkFile $file): bool => $this->triesOf($link, $file) < self::TRIES,
-        ));
+        $open = array_filter($files, fn (LinkFile $file): bool => $this->triesOf($link, $file) < self::TRIES);
+
+        return array_values($open);
     }
 
     /**
@@ -138,7 +157,7 @@ final readonly class LinkFileCarrier
     }
 
     /**
-     * Notes how often the file was tried, for as long as its message can be asked again.
+     * Notes how often the file was tried, for as long as its message can be requested again.
      */
     private function note(JournalLink $link, LinkFile $file, int $tries): void
     {

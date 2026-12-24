@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Events;
 
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 
 /**
- * The other journal is not heard any more.
+ * Nothing comes from the other journal any more.
  */
 final readonly class JournalWentAway implements JournalLinkEvent, SharedChatEvent
 {
@@ -16,5 +17,5 @@ final readonly class JournalWentAway implements JournalLinkEvent, SharedChatEven
      * @param  string  $actorId
      * @param  Option<string>  $inboxId
      */
-    public function __construct(public string $linkId, public string $actorId, public Option $inboxId) {}
+    public function __construct(public string $linkId, public string $actorId, public Option $inboxId = new None()) {}
 }

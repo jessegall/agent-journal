@@ -7,7 +7,7 @@ namespace Domain\JournalLinks\Dto;
 use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 
 /**
  * How a tunnel is by what its program printed, with the address it gave when it gave one.
@@ -15,11 +15,11 @@ use Domain\JournalLinks\Enums\TunnelState;
 final class TunnelReading extends JournalDto
 {
     /**
-     * @param  TunnelState  $state
+     * @param  TunnelStatus  $state
      * @param  Option<string>  $address
      */
     public function __construct(
-        public readonly TunnelState $state,
+        public readonly TunnelStatus $state,
         public readonly Option $address = new None(),
     ) {}
 }

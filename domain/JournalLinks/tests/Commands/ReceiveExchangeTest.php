@@ -11,7 +11,7 @@ use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
 use Domain\JournalLinks\Data\Contract\JournalNameData;
 use Domain\JournalLinks\Data\Contract\MemberData;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -26,6 +26,7 @@ final class ReceiveExchangeTest extends EngineTestCase
     public function test_a_change_that_comes_twice_is_written_once(): void
     {
         $link = $this->hostLink($this->actor());
+
         $written = new ChangeData(
             1,
             'message.written',
@@ -49,7 +50,7 @@ final class ReceiveExchangeTest extends EngineTestCase
 
         $this->dispatch(new ReceiveExchangeCommand($link->id, $this->exchangeWith(ChangeData::ended(1))));
 
-        $this->assertSame(JournalLinkState::Ended, $link->refresh()->state);
+        $this->assertSame(JournalLinkStatus::Ended, $link->refresh()->state);
     }
 
     /**

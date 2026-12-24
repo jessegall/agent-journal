@@ -8,7 +8,7 @@ use App\Engine\Data\JournalDto;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Enums\Reaction;
-use Domain\JournalLinks\Enums\LinkChangeKind;
+use Domain\JournalLinks\Enums\LinkChangeType;
 
 /**
  * What changed about a message here, and which version of its words that made or is about.
@@ -16,14 +16,14 @@ use Domain\JournalLinks\Enums\LinkChangeKind;
 final class NewLinkChange extends JournalDto
 {
     /**
-     * @param  LinkChangeKind  $kind
+     * @param  LinkChangeType  $type
      * @param  string  $messageId
      * @param  int  $revision
      * @param  Option<string>  $actorId  who reacted or read it; none for a change of the message itself
      * @param  Option<Reaction>  $reaction
      */
     public function __construct(
-        public readonly LinkChangeKind $kind,
+        public readonly LinkChangeType $type,
         public readonly string $messageId,
         public readonly int $revision,
         public readonly Option $actorId = new None(),

@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Tunnels;
 
+use App\Engine\Options\Option;
 use Domain\JournalLinks\Dto\TunnelReading;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use SensitiveParameter;
 
 /**
@@ -25,17 +26,21 @@ final class TunnelLineReader
      */
     private array $unfinished = [];
 
-    public function __construct(private readonly TunnelProgram $program)
+    public function __construct(private readonly TunnelClient $client)
     {
-        $this->newest = new TunnelReading(TunnelState::Starting);
+        $this->newest = new TunnelReading(TunnelStatus::Starting);
     }
 
     /**
      * Reads the lines that are whole now.
      */
-    public function take(string $stream, #[SensitiveParameter] string $printed): void
+    public function record(string $stream, #[SensitiveParameter] string $printed): void
     {
-        $lines = explode("\n", ($this->unfinished[$stream] ?? '').$printed);
+        $text = Option::fromArraysValue($this->unfinished, $stream)
+            ->map(static fn (string $start): string => $start.$printed)
+            ->getOrElse($printed);
+
+        $lines = explode("\n", $text);
 
         $this->unfinished[$stream] = array_pop($lines);
 
@@ -61,7 +66,7 @@ final class TunnelLineReader
      */
     private function read(#[SensitiveParameter] string $line): void
     {
-        foreach ($this->program->read(trim($line)) as $reading) {
+        foreach ($this->client->read(trim($line)) as $reading) {
             $this->follow($reading);
         }
     }
@@ -73,7 +78,7 @@ final class TunnelLineReader
     {
         $address = $reading->address->orElse($this->newest->address);
 
-        if ($reading->state->is(TunnelState::Open) && $address->isEmpty()) {
+        if ($reading->state->is(TunnelStatus::Open) && $address->isEmpty()) {
             return;
         }
 

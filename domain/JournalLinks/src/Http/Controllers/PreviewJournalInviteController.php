@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Http\Controllers;
 
-use Domain\JournalLinks\Data\Contract\JournalNameData;
-use Domain\JournalLinks\Data\Contract\PreviewAnswerData;
+use Domain\JournalLinks\Data\Contract\PreviewResponseData;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Http\ContractRefused;
 use Domain\JournalLinks\Http\Requests\JournalInvitePreviewRequest;
@@ -13,7 +12,7 @@ use Domain\JournalLinks\Support\JournalName;
 use Illuminate\Http\JsonResponse;
 
 /**
- * Tells a journal that has the code of an invite which chat it opens. It uses nothing up.
+ * Shows a journal that has the code of an invite which chat it opens. It uses nothing up.
  */
 final readonly class PreviewJournalInviteController
 {
@@ -32,8 +31,12 @@ final readonly class PreviewJournalInviteController
             throw ContractRefused::because($refused);
         }
 
-        $name = new JournalNameData($this->name->value());
+        $response = PreviewResponseData::from([
+            'journal' => $this->name->toContract(),
+            'label' => $invite->label,
+            'until' => $invite->expires_at,
+        ]);
 
-        return new JsonResponse(new PreviewAnswerData($name, $invite->label, $invite->expires_at->toIso8601String()));
+        return new JsonResponse($response);
     }
 }

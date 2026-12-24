@@ -38,10 +38,10 @@ final readonly class StartJoiningHandler extends CommandHandler
      */
     private function newLink(Actor $actor, InviteLink $invite): JournalLink
     {
-        $reference = $this->secrets->seal(LinkSecret::make(), $actor->actorId());
-        $name = OutsideName::of($invite->host);
+        $keyReference = $this->secrets->seal(LinkSecret::make(), $actor->actorId());
+        $journalName = OutsideName::of($invite->host);
 
-        $new = new NewGuestLink($invite->address(), $name, LinkSecret::digestOf($invite->code), $reference);
+        $new = new NewGuestLink($invite->address(), $journalName, LinkSecret::digestOf($invite->code), $keyReference);
 
         return JournalLink::createForGuest($actor, $new);
     }

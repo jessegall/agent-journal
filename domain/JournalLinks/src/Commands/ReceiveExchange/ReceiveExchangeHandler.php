@@ -9,6 +9,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\None;
+use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -17,17 +18,17 @@ use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
-use Domain\JournalLinks\Dto\HeardJournal;
 use Domain\JournalLinks\Dto\IncomingMessage;
+use Domain\JournalLinks\Dto\JournalReport;
 use Domain\JournalLinks\Dto\LinkFile;
-use Domain\JournalLinks\Enums\LinkChangeKind;
+use Domain\JournalLinks\Enums\LinkChangeType;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\LinkedMessage;
+use Domain\JournalLinks\Support\ChangeTypeFilter;
 use Domain\JournalLinks\Support\ExchangeWriter;
 use Domain\JournalLinks\Support\FileNameText;
-use Domain\JournalLinks\Support\HeldFiles;
-use Domain\JournalLinks\Support\IncomingMarks;
-use Domain\JournalLinks\Support\KnownKinds;
+use Domain\JournalLinks\Support\IncomingMarkWriter;
+use Domain\JournalLinks\Support\LinkFileStore;
 use Psr\Log\LoggerInterface;
 
 #[Handles(ReceiveExchangeCommand::class)]
@@ -38,8 +39,8 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
         private CurrentActor $current,
         private InboxesApi $inboxes,
         private ExchangeWriter $writer,
-        private IncomingMarks $marks,
-        private HeldFiles $held,
+        private IncomingMarkWriter $marks,
+        private LinkFileStore $held,
         private LoggerInterface $log,
     ) {}
 
@@ -52,13 +53,16 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
         $new = $data->changesAfter($link->received_number);
         $received = max($link->received_number, $data->newestNumber());
 
-        $link->hear(new HeardJournal($data->journal->safeName(), KnownKinds::of($data->knows), $received));
+        $report = new JournalReport($data->journal->safeName(), ChangeTypeFilter::of($data->knows), $received);
+
+        $link->recordContact($report);
+
         $link->acknowledge($data->received);
 
         $this->commands->dispatch(new SyncRemoteMembersCommand($link->id, $data->remoteMembers()));
 
         foreach ($new as $change) {
-            $this->take($link, $change);
+            $this->apply($link, $change);
         }
 
         return $this->writer->of($link);
@@ -67,15 +71,15 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
     /**
      * Does here what changed there.
      */
-    private function take(JournalLink $link, ChangeData $change): void
+    private function apply(JournalLink $link, ChangeData $change): void
     {
-        match (LinkChangeKind::tryFrom($change->kind)) {
-            LinkChangeKind::Written => $this->write($link, $change),
-            LinkChangeKind::Deleted => $this->delete($link, $change),
-            LinkChangeKind::ReactionAdded => $this->marks->addReaction($link, $change),
-            LinkChangeKind::ReactionRemoved => $this->marks->removeReaction($link, $change),
-            LinkChangeKind::Read => $this->marks->read($link, $change),
-            LinkChangeKind::Ended => $this->commands->dispatch(new EndJournalLinkCommand($link->id)),
+        match (LinkChangeType::tryFrom($change->type)) {
+            LinkChangeType::Written => $this->write($link, $change),
+            LinkChangeType::Deleted => $this->delete($link, $change),
+            LinkChangeType::ReactionAdded => $this->marks->addReaction($link, $change),
+            LinkChangeType::ReactionRemoved => $this->marks->removeReaction($link, $change),
+            LinkChangeType::Read => $this->marks->read($link, $change),
+            LinkChangeType::Ended => $this->commands->dispatch(new EndJournalLinkCommand($link->id)),
             default => null,
         };
     }
@@ -86,7 +90,7 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
     private function write(JournalLink $link, ChangeData $change): void
     {
         foreach (IncomingMessage::of($change) as $message) {
-            foreach ($link->members()->where('remote_id', $message->writerId)->option() as $writer) {
+            foreach ($link->memberWithRemoteId($message->writerId) as $writer) {
                 $this->current->actingAs(
                     $writer->actor_id,
                     fn (): MessageHeader => $this->send($link, $message),
@@ -103,14 +107,14 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
     }
 
     /**
-     * Sends the message in the chat, once for each version of its words, with its files. One that did not cross is named in
-     * the text.
+     * Sends the message in the chat, once for each version of its words, with its files. One that did not cross is
+     * named in the text.
      */
     private function send(JournalLink $link, IncomingMessage $message): MessageHeader
     {
         $repliesTo = $message->repliesTo
-            ->flatMap(static fn (string $sharedId) => $link->linkedMessages()->withSharedId($sharedId)->option())
-            ->map(static fn (LinkedMessage $answered): string => $answered->message_id);
+            ->flatMap($link->messageWithSharedId(...))
+            ->map(static fn (LinkedMessage $original): string => $original->message_id);
 
         $key = hash('sha256', "{$link->id}:{$message->sharedId}");
 
@@ -119,16 +123,19 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
             fn (LinkFile $file): bool => ! $this->held->has($link->id, $file->id),
         );
 
+        $body = FileNameText::under($message->body, array_column($lost, 'name'));
+        $copy = MessageCopy::keyed($key, $message->revision, $message->needsReply);
+
         $sent = $this->inboxes->send(
             $link->inbox_id->get(),
-            FileNameText::under($message->body, array_column($lost, 'name')),
+            $body,
             $repliesTo,
             new None(),
-            new Some(MessageCopy::keyed($key, $message->revision, $message->requestsAnswer)),
+            new Some($copy),
             $this->held->allOf($link->id, $message->files),
         );
 
-        $link->linkTheirs($sent->id, $message->sharedId, $message->revision);
+        $link->linkRemote($sent->id, $message->sharedId, $message->revision);
 
         return $sent;
     }
@@ -142,10 +149,8 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
             return;
         }
 
-        $theirs = $link->linkedMessages()->withSharedId($change->message)->where('is_ours', false)->option();
-
-        $message = $theirs->flatMap(
-            fn (LinkedMessage $linked) => $this->inboxes->findMessageById($linked->message_id),
+        $message = $link->remoteMessage($change->message)->flatMap(
+            fn (LinkedMessage $linked): Option => $this->inboxes->findMessageById($linked->message_id),
         );
 
         foreach ($message as $gone) {

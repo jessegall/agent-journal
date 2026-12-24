@@ -52,8 +52,6 @@ final class OutsiderTurnState extends ActorState
         return $this->isOver;
     }
 
-    // ----------[ Hooks ]----------
-
     /**
      * Ends with the turn, as a new prompt starts the next one.
      *

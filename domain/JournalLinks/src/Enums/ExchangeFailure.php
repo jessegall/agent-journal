@@ -19,7 +19,7 @@ enum ExchangeFailure
     case Ended;
 
     /**
-     * It is off, busy or updating, or it did not know the key: it may answer later.
+     * It is off, busy or updating, or the key opened nothing there: it may answer later.
      */
     case NotReached;
 }

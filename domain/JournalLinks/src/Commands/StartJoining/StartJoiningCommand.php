@@ -13,7 +13,7 @@ use Domain\JournalLinks\Resources\JournalLinkResource;
 
 /**
  * Keeps that the actor joins another journal with an invite, with a sealed key for the link, before that journal is
- * asked. The same invite gives the same link again, with the same key.
+ * contacted. The same invite gives the same link again, with the same key.
  *
  * @extends JournalLinkCommand<JournalLinkResource>
  */

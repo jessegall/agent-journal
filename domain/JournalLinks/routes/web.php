@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Middleware\MachineRoute;
 use App\Http\Middleware\SensitiveRoute;
 use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
+use Domain\JournalLinks\Http\Controllers\CancelJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\CreateJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
 use Domain\JournalLinks\Http\Controllers\GiveLinkFileController;
@@ -15,7 +16,6 @@ use Domain\JournalLinks\Http\Controllers\PreviewJournalController;
 use Domain\JournalLinks\Http\Controllers\PreviewJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\ShowJournalInviteController;
 use Domain\JournalLinks\Http\Controllers\UpdateTunnelAccessController;
-use Domain\JournalLinks\Http\Controllers\WithdrawJournalInviteController;
 use Domain\JournalLinks\Http\Middleware\ActAsJournalLinkMiddleware;
 use Domain\JournalLinks\Http\Middleware\ContractSizeMiddleware;
 use Domain\JournalLinks\Support\LinkSecret;
@@ -28,7 +28,7 @@ Route::post('/journal-invites', CreateJournalInviteController::class)
     ->middleware('throttle:20,1,journal-invites')
     ->defaults(SensitiveRoute::DEFAULT, true)
     ->name('journal-invites.store');
-Route::post('/journal-invites/{invite}/withdraw', WithdrawJournalInviteController::class)
+Route::post('/journal-invites/{invite}/withdraw', CancelJournalInviteController::class)
     ->name('journal-invites.withdraw');
 Route::post('/journal-links', JoinJournalController::class)
     ->middleware('throttle:20,1,journal-links')

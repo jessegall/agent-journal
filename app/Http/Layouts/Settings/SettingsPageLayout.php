@@ -22,6 +22,7 @@ use App\Http\Screens\Contracts\ChildScreenRegistry;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\ChildScreenTabData;
 use App\Http\Screens\Data\PagePanelData;
+use App\Http\Support\DomainSettingsAddress;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
@@ -292,7 +293,7 @@ abstract class SettingsPageLayout extends PageObject implements Screen
      */
     private function domainLinkOf(Domain $domain): SectionLinkData
     {
-        $href = route('settings.domains.show', DomainRegistry::keyOf($domain));
+        $href = DomainSettingsAddress::of($domain);
         $isCurrent = $href === $this->openHref();
 
         return SectionLinkData::of($domain->title(), $href, $isCurrent);

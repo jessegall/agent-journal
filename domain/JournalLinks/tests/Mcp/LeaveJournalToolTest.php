@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Mcp;
 
 use App\Mcp\JournalServer;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Mcp\Tools\LeaveJournalTool;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Tests\Support\Attributes\ToolTest;
@@ -22,7 +22,7 @@ final class LeaveJournalToolTest extends EngineTestCase
 
         JournalServer::tool(LeaveJournalTool::class, ['inbox' => $link->inbox_id->get()])->assertHasNoErrors();
 
-        $this->assertTrue($link->refresh()->state->is(JournalLinkState::Ended));
+        $this->assertTrue($link->refresh()->state->is(JournalLinkStatus::Ended));
     }
 
     public function test_the_shared_chat_of_somebody_else_is_not_left(): void
@@ -34,6 +34,6 @@ final class LeaveJournalToolTest extends EngineTestCase
         JournalServer::tool(LeaveJournalTool::class, ['inbox' => $link->inbox_id->get()])
             ->assertHasErrors([__('journal-links.mcp.leave.none')]);
 
-        $this->assertTrue($link->refresh()->state->is(JournalLinkState::Active));
+        $this->assertTrue($link->refresh()->state->is(JournalLinkStatus::Active));
     }
 }

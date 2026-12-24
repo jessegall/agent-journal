@@ -22,15 +22,15 @@ final class ChangeLinkWorkTest extends EngineTestCase
 
         $this->recordEvents();
 
-        $this->assertFalse($link->may_work);
+        $this->assertFalse($link->is_work_allowed);
 
         $this->dispatch(new ChangeLinkWorkCommand($link->id, ChangeLinkWorkData::new(true)));
 
-        $this->assertTrue($link->refresh()->may_work);
+        $this->assertTrue($link->refresh()->is_work_allowed);
 
         $this->dispatch(new ChangeLinkWorkCommand($link->id, ChangeLinkWorkData::new(false)));
 
-        $this->assertFalse($link->refresh()->may_work);
+        $this->assertFalse($link->refresh()->is_work_allowed);
         $this->assertRaisedTimes(LinkWorkChanged::class, 2);
     }
 }

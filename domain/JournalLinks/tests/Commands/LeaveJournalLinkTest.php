@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Commands;
 
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Events\JournalLinkEnded;
 use Domain\JournalLinks\Jobs\ExchangeWithHost;
@@ -30,7 +30,7 @@ final class LeaveJournalLinkTest extends EngineTestCase
         $this->dispatch(new LeaveJournalLinkCommand($link->id));
         $this->dispatch(new LeaveJournalLinkCommand($link->id));
 
-        $this->assertSame(JournalLinkState::Ended, $link->refresh()->state);
+        $this->assertSame(JournalLinkStatus::Ended, $link->refresh()->state);
         $this->assertSame(LinkEnding::Here, $link->ending->get());
         $this->assertRaisedTimes(JournalLinkEnded::class, 1);
 

@@ -1,5 +1,5 @@
 import CreateJournalInviteController from './CreateJournalInviteController'
-import WithdrawJournalInviteController from './WithdrawJournalInviteController'
+import CancelJournalInviteController from './CancelJournalInviteController'
 import JoinJournalController from './JoinJournalController'
 import PreviewJournalController from './PreviewJournalController'
 import LeaveJournalLinkController from './LeaveJournalLinkController'
@@ -13,7 +13,7 @@ import GiveLinkFileController from './GiveLinkFileController'
 
 const Controllers = {
     CreateJournalInviteController: Object.assign(CreateJournalInviteController, CreateJournalInviteController),
-    WithdrawJournalInviteController: Object.assign(WithdrawJournalInviteController, WithdrawJournalInviteController),
+    CancelJournalInviteController: Object.assign(CancelJournalInviteController, CancelJournalInviteController),
     JoinJournalController: Object.assign(JoinJournalController, JoinJournalController),
     PreviewJournalController: Object.assign(PreviewJournalController, PreviewJournalController),
     LeaveJournalLinkController: Object.assign(LeaveJournalLinkController, LeaveJournalLinkController),

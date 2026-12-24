@@ -7,6 +7,7 @@ namespace Domain\JournalLinks\Support;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Secrets\Contracts\SecretStorage;
 use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
+use Domain\JournalLinks\Commands\JournalLinkCommand;
 use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
@@ -16,8 +17,8 @@ use Domain\JournalLinks\Models\JournalLink;
 use SensitiveParameter;
 
 /**
- * Asks the host of a link what is new there and tells it what is new here. It is no command, so nothing here waits in
- * the database while the host answers.
+ * Gets from the host of a link what is new there and sends it what is new here. It is no command, so nothing here waits
+ * in the database while the host answers.
  */
 final readonly class HostExchanger
 {
@@ -27,18 +28,18 @@ final readonly class HostExchanger
         private JournalLinkClient $client,
         private SecretStorage $secrets,
         private LinkFileCarrier $files,
-        private HeldFiles $held,
+        private LinkFileStore $held,
     ) {}
 
     /**
-     * Asks once, and says whether either side has more, so it is asked again at once. An answer that is lost is asked for
-     * again: the host knows by the numbers what it has already.
+     * Exchanges once, and gives whether either side has more, so the next exchange follows at once. A lost answer is
+     * requested again: the host sees by the numbers what it has already.
      */
     public function exchange(string $linkId): bool
     {
-        foreach (JournalLink::query()->withHostToAsk()->whereKey($linkId)->option() as $link) {
+        foreach (JournalLink::query()->withHostToReach()->whereKey($linkId)->option() as $link) {
             if ($link->hasEnded()) {
-                $this->tellGoodbye($link);
+                $this->sendGoodbye($link);
 
                 return false;
             }
@@ -51,16 +52,10 @@ final readonly class HostExchanger
                 return true;
             }
 
-            $answer = $this->client->exchange(
-                $link,
-                $key,
-                $sent->is(FileCarriage::Failed) ? $question->withoutChanges() : $question,
-            );
+            $response = $this->client->exchange($link, $key, self::carriedOf($question, $sent));
 
-            if ($answer instanceof ExchangeFailure) {
-                $this->commands->dispatch($answer->is(ExchangeFailure::Ended)
-                    ? new EndJournalLinkCommand($link->id)
-                    : new NoteFailedExchangeCommand($link->id));
+            if ($response instanceof ExchangeFailure) {
+                $this->commands->dispatch(self::commandAfter($response, $link));
 
                 return false;
             }
@@ -69,18 +64,42 @@ final readonly class HostExchanger
                 $this->files->countTries($link, $question->changes);
             }
 
-            return $this->take($link, $key, $answer) || $question->more || $sent->is(FileCarriage::Failed);
+            return $this->receive($link, $key, $response) || $question->hasMore || $sent->is(FileCarriage::Failed);
         }
 
         return false;
     }
 
     /**
-     * Takes in what the host answered, once the files that go with it are here; says whether there is more to ask for.
+     * The question as it goes: without its changes when their files did not come through.
      */
-    private function take(JournalLink $link, #[SensitiveParameter] string $key, ExchangeData $answer): bool
+    private static function carriedOf(ExchangeData $question, FileCarriage $sent): ExchangeData
     {
-        $new = $answer->changesAfter($link->received_number);
+        if ($sent->is(FileCarriage::Failed)) {
+            return $question->withoutChanges();
+        }
+
+        return $question;
+    }
+
+    /**
+     * What a failed exchange needs: the end of a link the host ended, or a count of the try.
+     */
+    private static function commandAfter(ExchangeFailure $failure, JournalLink $link): JournalLinkCommand
+    {
+        if ($failure->is(ExchangeFailure::Ended)) {
+            return new EndJournalLinkCommand($link->id);
+        }
+
+        return new NoteFailedExchangeCommand($link->id);
+    }
+
+    /**
+     * Takes in what the host answered, once the files that go with it are here; gives whether there is more to get.
+     */
+    private function receive(JournalLink $link, #[SensitiveParameter] string $key, ExchangeData $response): bool
+    {
+        $new = $response->changesAfter($link->received_number);
         $fetched = $this->files->fetch($link, $key, $new);
 
         if ($fetched->is(FileCarriage::Failed)) {
@@ -91,21 +110,24 @@ final readonly class HostExchanger
             return true;
         }
 
-        $this->commands->dispatch(new ReceiveExchangeCommand($link->id, $answer));
+        $this->commands->dispatch(new ReceiveExchangeCommand($link->id, $response));
+
         $this->held->drop($link->id, $new);
 
-        return $answer->more;
+        return $response->hasMore;
     }
 
     /**
-     * Tells the host that someone here left, and closes the link once it knows, or after a day without an answer. A
-     * chat that was deleted counts as left.
+     * Notifies the host that someone here left, and closes the link once it answered, or after a day without an answer.
+     * A chat that was deleted counts as left.
      */
-    private function tellGoodbye(JournalLink $link): void
+    private function sendGoodbye(JournalLink $link): void
     {
-        $answer = $this->client->exchange($link, $this->keyOf($link), $this->writer->goodbye($link));
+        $response = $this->client->exchange($link, $this->keyOf($link), $this->writer->goodbye($link));
 
-        if ($answer !== ExchangeFailure::NotReached || $link->isLeftLongAgo()) {
+        $isReached = ! $response instanceof ExchangeFailure || $response->isNot(ExchangeFailure::NotReached);
+
+        if ($isReached || $link->isLeftLongAgo()) {
             $this->commands->dispatch(new EndJournalLinkCommand($link->id));
         }
     }

@@ -6,11 +6,13 @@ namespace Domain\JournalLinks\Models;
 
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
+use Domain\JournalLinks\Data\UpdateTunnelAccessData;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelProvider;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Events\JournalTunnelChanged;
 use Domain\JournalLinks\Events\JournalTunnelEvent;
 use Domain\JournalLinks\Resources\JournalTunnelResource;
@@ -31,7 +33,7 @@ use Override;
  * @property ClearableOption<string> $server
  * @property ClearableOption<string> $key_reference
  * @property bool $is_chosen
- * @property TunnelState $state
+ * @property TunnelStatus $state
  * @property ClearableOption<string> $address
  * @property bool $is_address_kept
  * @property ClearableOption<string> $changed_at
@@ -62,7 +64,7 @@ final class JournalTunnel extends RootModel
      */
     protected $attributes = [
         'is_chosen' => false,
-        'state' => TunnelState::Starting->value,
+        'state' => TunnelStatus::Starting,
         'is_address_kept' => false,
     ];
 
@@ -77,7 +79,7 @@ final class JournalTunnel extends RootModel
             'server' => ClearableOption::class,
             'key_reference' => ClearableOption::class,
             'is_chosen' => 'boolean',
-            'state' => TunnelState::class,
+            'state' => TunnelStatus::class,
             'address' => ClearableOption::class,
             'is_address_kept' => 'boolean',
             'changed_at' => ClearableOption::class,
@@ -92,14 +94,10 @@ final class JournalTunnel extends RootModel
      */
     public static function of(TunnelProvider $provider): self
     {
-        return self::query()->forProvider($provider)->option()->getOrCall(static fn (): self => self::create($provider));
-    }
+        foreach (self::query()->forProvider($provider)->option() as $known) {
+            return $known;
+        }
 
-    /**
-     * A tunnel of the service that is not chosen and has no key.
-     */
-    private static function create(TunnelProvider $provider): self
-    {
         $tunnel = new self();
 
         $tunnel->provider = $provider;
@@ -135,23 +133,24 @@ final class JournalTunnel extends RootModel
     }
 
     /**
-     * Opens the tunnel through another server from now on.
+     * Opens the tunnel with the server that was typed and the key that was sealed from now on; what is left out stays.
+     *
+     * @param  UpdateTunnelAccessData  $access
+     * @param  Option<string>  $keyReference
      */
-    public function moveTo(string $server): void
+    public function updateAccess(UpdateTunnelAccessData $access, Option $keyReference = new None()): void
     {
-        $this->server = $server;
+        foreach ($access->serverName() as $server) {
+            $this->server = $server;
+        }
 
-        $this->startAnew();
-    }
+        foreach ($keyReference as $reference) {
+            $this->key_reference = $reference;
+        }
 
-    /**
-     * Opens the tunnel with another sealed key from now on.
-     */
-    public function useKey(string $reference): void
-    {
-        $this->key_reference = $reference;
-
-        $this->startAnew();
+        if ($this->isDirty()) {
+            $this->startAnew();
+        }
     }
 
     /**
@@ -163,32 +162,11 @@ final class JournalTunnel extends RootModel
         foreach ($reading->address as $address) {
             $isSame = $this->address->select($address)->isDefined();
 
-            $this->is_address_kept = $isSame && ($this->is_address_kept || $this->state->is(TunnelState::Starting));
+            $this->is_address_kept = $isSame && ($this->is_address_kept || $this->state->is(TunnelStatus::Starting));
             $this->address = $address;
         }
 
         $this->enter($reading->state);
-    }
-
-    /**
-     * Has the program of the tunnel start again, whatever it said before.
-     */
-    private function startAnew(): void
-    {
-        $this->enter(TunnelState::Starting);
-    }
-
-    /**
-     * Saves the tunnel in the state, with since when it is in it.
-     */
-    private function enter(TunnelState $state): void
-    {
-        $this->state = $state;
-        $this->changed_at = now();
-
-        $this->save();
-
-        $this->raise(new JournalTunnelChanged($this->id));
     }
 
     // ----------[ Predicates ]----------
@@ -222,13 +200,15 @@ final class JournalTunnel extends RootModel
      */
     public function differsFrom(TunnelReading $reading): bool
     {
-        return $reading->state->isNot($this->state) || ! $reading->address->orElse($this->address)->isSameAs($this->address);
+        $address = $reading->address->orElse($this->address);
+
+        return $reading->state->isNot($this->state) || ! $address->isSameAs($this->address);
     }
 
     /**
      * Whether a link with the address may stop working: the service gave another one before, or gave only one so far.
      */
-    public function mayChangeAddress(): bool
+    public function isAddressTemporary(): bool
     {
         return $this->provider->is(TunnelProvider::Ngrok) && ! $this->is_address_kept;
     }
@@ -242,7 +222,7 @@ final class JournalTunnel extends RootModel
      */
     public function openAddress(): Option
     {
-        return $this->address->filter(fn (): bool => $this->is_chosen && $this->state->is(TunnelState::Open));
+        return $this->address->filter(fn (): bool => $this->is_chosen && $this->state->is(TunnelStatus::Open));
     }
 
     /**
@@ -252,6 +232,29 @@ final class JournalTunnel extends RootModel
     public function asResource(): JournalTunnelResource
     {
         return JournalTunnelResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Has the program of the tunnel start again, however it was before.
+     */
+    private function startAnew(): void
+    {
+        $this->enter(TunnelStatus::Starting);
+    }
+
+    /**
+     * Saves the tunnel in the state, with since when it is in it.
+     */
+    private function enter(TunnelStatus $state): void
+    {
+        $this->state = $state;
+        $this->changed_at = now();
+
+        $this->save();
+
+        $this->raise(new JournalTunnelChanged($this->id));
     }
 
     // ----------[ Scopes ]----------

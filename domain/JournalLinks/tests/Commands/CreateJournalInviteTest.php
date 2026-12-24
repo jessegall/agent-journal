@@ -26,6 +26,7 @@ final class CreateJournalInviteTest extends EngineTestCase
         config(['app.url' => 'https://journal.example']);
 
         $this->actor();
+
         $this->recordEvents();
 
         $made = $this->made();
@@ -33,9 +34,9 @@ final class CreateJournalInviteTest extends EngineTestCase
         $this->assertStringStartsWith('https://journal.example/journal-invites/', $made->link);
 
         $code = basename($made->link);
-        $row = json_encode(DB::table('journal_invites')->sole(), JSON_THROW_ON_ERROR);
+        $stored = json_encode(DB::table('journal_invites')->sole(), JSON_THROW_ON_ERROR);
 
-        $this->assertStringNotContainsString($code, $row);
+        $this->assertStringNotContainsString($code, $stored);
         $this->assertSame($made->id, JournalInvite::query()->withCode($code)->sole()->id);
         $this->assertRaised(JournalInviteCreated::class);
     }
@@ -69,6 +70,7 @@ final class CreateJournalInviteTest extends EngineTestCase
         config(['app.url' => 'https://journal.example']);
 
         $this->actor();
+
         $this->freezeSecond();
 
         if ($set !== null) {

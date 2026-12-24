@@ -14,13 +14,21 @@ enum JoinRefusal: string
     use ComparesSelf;
 
     case Used = 'used';
-    case Withdrawn = 'withdrawn';
+    case Cancelled = 'withdrawn';
     case Expired = 'expired';
     case NotFound = 'not_found';
     case NotPublic = 'not_public';
     case NotAccepted = 'not_accepted';
     case NewerVersion = 'newer_version';
     case NotReached = 'not_reached';
+
+    /**
+     * Whether it is a reason for which an invite opens nothing any more.
+     */
+    public function closesInvite(): bool
+    {
+        return $this->isOneOf(self::Used, self::Cancelled, self::Expired);
+    }
 
     /**
      * Whether trying again cannot help. A journal that was not reached may have made the chat already, so the same key

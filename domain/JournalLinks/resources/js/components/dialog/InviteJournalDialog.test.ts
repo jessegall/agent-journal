@@ -32,7 +32,7 @@ const made: MadeInviteData = {
     label: "Website",
     link: "https://journal.example/journal-invites/secret",
     expiresAt: TOMORROW,
-    mayBreak: false,
+    isTemporary: false,
 };
 
 let view: VueWrapper;
@@ -121,7 +121,7 @@ describe("inviting a journal", () => {
         await write("Website");
         button("Invite").click();
 
-        submitted[0].options.onSuccess!({ flash: { madeJournalInvite: { ...made, mayBreak: true } } });
+        submitted[0].options.onSuccess!({ flash: { madeJournalInvite: { ...made, isTemporary: true } } });
         await flushPromises();
 
         expect(document.body.querySelector("[data-invite-breaks]")?.textContent).toContain(

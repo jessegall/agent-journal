@@ -9,7 +9,7 @@ use Domain\JournalLinks\Commands\ChooseTunnel\ChooseTunnelCommand;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelProvider;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Http\Settings\AddressSettingsBlock;
 use Domain\JournalLinks\Tests\Support\SeedsJournalTunnels;
 use Illuminate\Testing\TestResponse;
@@ -67,11 +67,12 @@ final class AddressSettingsBlockTest extends EngineTestCase
     public function test_an_open_tunnel_shows_its_address_and_never_its_key(): void
     {
         $this->actingOwner();
+
         $this->fakeSecrets();
 
         $tunnel = $this->chosenTunnel(TunnelProvider::Ngrok, 'the-key');
 
-        $reading = new TunnelReading(TunnelState::Open, new Some('https://3f9a.ngrok.example'));
+        $reading = new TunnelReading(TunnelStatus::Open, new Some('https://3f9a.ngrok.example'));
 
         $this->dispatch(new RecordTunnelStateCommand($tunnel->id, $reading));
 
@@ -81,7 +82,7 @@ final class AddressSettingsBlockTest extends EngineTestCase
             ->assertInertia(fn (AssertableInertia $page) => $page
                 ->where('settingsBlock.address', 'https://3f9a.ngrok.example')
                 ->where('settingsBlock.state', 'open')
-                ->where('settingsBlock.mayChange', true)
+                ->where('settingsBlock.isTemporary', true)
                 ->where('settingsBlock.access.hasKey', true)
                 ->whereNot('settingsBlock.changedAt', null)
                 ->etc());

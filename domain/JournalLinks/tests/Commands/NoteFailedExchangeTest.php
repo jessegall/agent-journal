@@ -6,7 +6,7 @@ namespace Domain\JournalLinks\Tests\Commands;
 
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -22,13 +22,13 @@ final class NoteFailedExchangeTest extends EngineTestCase
 
         $this->dispatch(new NoteFailedExchangeCommand($link->id));
 
-        $this->assertSame(JournalLinkState::Active, $link->refresh()->state);
+        $this->assertSame(JournalLinkStatus::Active, $link->refresh()->state);
 
         for ($tried = 0; $tried < 5; $tried++) {
             $this->dispatch(new NoteFailedExchangeCommand($link->id));
         }
 
-        $this->assertSame(JournalLinkState::Away, $link->refresh()->state);
+        $this->assertSame(JournalLinkStatus::Away, $link->refresh()->state);
     }
 
     public function test_a_link_that_ended_counts_no_tries(): void

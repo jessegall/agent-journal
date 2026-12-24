@@ -14,13 +14,13 @@ use App\Engine\Secrets\Exceptions\SecretUnreadable;
 use Carbon\CarbonImmutable;
 use Domain\JournalLinks\Commands\RecordTunnelState\RecordTunnelStateCommand;
 use Domain\JournalLinks\Dto\TunnelReading;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Override;
 
 /**
- * Keeps the tunnel the user chose open: it starts its program, follows what that prints, starts one that ended again and
- * closes it once the user does. While no tunnel is chosen, nothing runs.
+ * Keeps the tunnel the user chose open: it starts its program, follows what that prints, starts one that ended again
+ * and closes it once the user does. While no tunnel is chosen, nothing runs.
  */
 final class TunnelKeeper implements BackgroundWork
 {
@@ -74,7 +74,7 @@ final class TunnelKeeper implements BackgroundWork
     public function stop(): void
     {
         foreach ($this->running as $running) {
-            $this->record($running->tunnel, TunnelState::Starting);
+            $this->record($running->tunnel, TunnelStatus::Starting);
         }
 
         $this->close();
@@ -93,7 +93,7 @@ final class TunnelKeeper implements BackgroundWork
             return;
         }
 
-        if ($this->mayStart($tunnel)) {
+        if ($this->isDue($tunnel)) {
             $this->start($tunnel);
         }
     }
@@ -102,12 +102,12 @@ final class TunnelKeeper implements BackgroundWork
      * Whether the program starts now: at once when the user has it start, and otherwise after a rest. A key the service
      * refused is not tried again.
      */
-    private function mayStart(JournalTunnel $tunnel): bool
+    private function isDue(JournalTunnel $tunnel): bool
     {
         return match ($tunnel->state) {
-            TunnelState::Starting, TunnelState::Open => true,
-            TunnelState::Refused => false,
-            TunnelState::Stopped => $this->restsUntil->isPast(),
+            TunnelStatus::Starting, TunnelStatus::Open => true,
+            TunnelStatus::Refused => false,
+            TunnelStatus::Stopped => $this->restsUntil->isPast(),
         };
     }
 
@@ -120,16 +120,16 @@ final class TunnelKeeper implements BackgroundWork
 
         $this->rest();
 
-        if ($tunnel->state->isNot(TunnelState::Starting)) {
-            $this->record($tunnel, TunnelState::Starting);
+        if ($tunnel->state->isNot(TunnelStatus::Starting)) {
+            $this->record($tunnel, TunnelStatus::Starting);
         }
 
         try {
             $this->running = new Some($this->starter->start($tunnel));
         } catch (SecretUnreadable) {
-            $this->record($tunnel, TunnelState::Refused);
+            $this->record($tunnel, TunnelStatus::Refused);
         } catch (SecretServiceUnreachable) {
-            $this->record($tunnel, TunnelState::Stopped);
+            $this->record($tunnel, TunnelStatus::Stopped);
         }
     }
 
@@ -174,7 +174,7 @@ final class TunnelKeeper implements BackgroundWork
     /**
      * Keeps that the tunnel is in the state, with the address it had.
      */
-    private function record(JournalTunnel $tunnel, TunnelState $state): void
+    private function record(JournalTunnel $tunnel, TunnelStatus $state): void
     {
         $this->commands->dispatch(new RecordTunnelStateCommand($tunnel->id, new TunnelReading($state)));
     }

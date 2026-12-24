@@ -6,13 +6,13 @@ namespace Domain\JournalLinks\Tests\Http;
 
 use App\Engine\RequestLog\Models\RequestLogEntry;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Http\Controllers\ExchangeController;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\ContractVersion;
 use Domain\JournalLinks\Support\LinkSecret;
-use Domain\JournalLinks\Tests\Support\AsksTheHost;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
+use Domain\JournalLinks\Tests\Support\SendsContractRequests;
 use Illuminate\Cache\RateLimiter;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -20,10 +20,10 @@ use Tests\Support\EngineTestCase;
 #[Tests(ExchangeController::class)]
 final class ExchangeControllerTest extends EngineTestCase
 {
-    use AsksTheHost;
     use SeedsJournalLinks;
+    use SendsContractRequests;
 
-    public function test_the_journal_with_the_key_hears_who_takes_part_and_nothing_else(): void
+    public function test_the_journal_with_the_key_gets_the_members_and_nothing_else(): void
     {
         config(['app.url' => 'https://journal.example']);
 
@@ -35,9 +35,13 @@ final class ExchangeControllerTest extends EngineTestCase
 
         $this->exchange($link, $key, $this->question('exchange-question'))->assertOk()->assertExactJson([
             'speaks' => [1],
-            'knows' => ContractVersion::KNOWN_KINDS,
+            'knows' => ContractVersion::KNOWN_TYPES,
             'journal' => ['name' => 'journal.example'],
-            'members' => [['id' => $user->actorId(), 'name' => 'Tester', 'kind' => 'user']],
+            'members' => [[
+                'id' => $user->actorId(),
+                'name' => 'Tester',
+                'kind' => 'user',
+            ]],
             'received' => 0,
             'changes' => [],
             'more' => false,
@@ -54,7 +58,11 @@ final class ExchangeControllerTest extends EngineTestCase
         $question = $this->question('exchange-question-from-the-future');
 
         $this->exchange($link, $key, $question)->assertOk()->assertJsonPath('received', 8);
-        $this->exchange($link, $key, [...$question, 'changes' => []])->assertOk()->assertJsonPath('received', 8);
+
+        $this->exchange($link, $key, [
+            ...$question,
+            'changes' => [],
+        ])->assertOk()->assertJsonPath('received', 8);
 
         $this->assertSame(8, $link->refresh()->received_number);
     }
@@ -67,15 +75,15 @@ final class ExchangeControllerTest extends EngineTestCase
         $other = $this->hostLink($user);
         $question = $this->question('exchange-question');
 
-        $answers = [
+        $responses = [
             $this->exchange($link, LinkSecret::make(), $question),
             $this->exchange($other, $key, $question),
             $this->exchange($link, '', $question),
             $this->withToken($key)->postJson('/journal-links/01MAHFKM28G9R3SVPBA2RK6HR3/exchange', $question),
         ];
 
-        foreach ($answers as $answer) {
-            $this->assertSame('{}', $answer->assertUnauthorized()->getContent());
+        foreach ($responses as $response) {
+            $this->assertSame('{}', $response->assertUnauthorized()->getContent());
         }
     }
 
@@ -86,7 +94,8 @@ final class ExchangeControllerTest extends EngineTestCase
         $ended = $this->hostLink($user, $key);
         $deleted = $this->hostLink($user, $key);
 
-        JournalLink::query()->whereKey($ended->id)->update(['state' => JournalLinkState::Ended]);
+        JournalLink::query()->whereKey($ended->id)->update(['state' => JournalLinkStatus::Ended]);
+
         $this->domain(InboxesApi::class)->delete($deleted->inbox_id->get());
 
         foreach ([$ended, $deleted] as $link) {
@@ -101,16 +110,38 @@ final class ExchangeControllerTest extends EngineTestCase
         $key = LinkSecret::make();
         $link = $this->hostLink($this->actor(), $key);
         $question = $this->question('exchange-question');
-        $change = ['number' => 1, 'kind' => 'message.written'];
 
-        $this->exchange($link, $key, [...$question, 'members' => []])->assertUnprocessable();
-        $this->exchange($link, $key, [...$question, 'changes' => array_fill(0, 21, $change)])->assertUnprocessable();
+        $change = [
+            'number' => 1,
+            'kind' => 'message.written',
+        ];
+
+        $this->exchange($link, $key, [
+            ...$question,
+            'members' => [],
+        ])->assertUnprocessable();
+
+        $this->exchange($link, $key, [
+            ...$question,
+            'changes' => array_fill(0, 21, $change),
+        ])->assertUnprocessable();
+
         $this->exchange(
             $link,
             $key,
-            [...$question, 'changes' => [['number' => 0, 'kind' => 'a']]],
+            [
+                ...$question,
+                'changes' => [[
+                    'number' => 0,
+                    'kind' => 'a',
+                ]],
+            ],
         )->assertUnprocessable();
-        $this->exchange($link, $key, [...$question, 'speaks' => [2]])
+
+        $this->exchange($link, $key, [
+            ...$question,
+            'speaks' => [2],
+        ])
             ->assertStatus(426)
             ->assertExactJson(['speaks' => [1]]);
 
@@ -125,7 +156,7 @@ final class ExchangeControllerTest extends EngineTestCase
         $this->exchange($this->hostLink($this->actor(), $key), $key, $question)->assertStatus(413);
     }
 
-    public function test_a_link_asks_a_hundred_and_twenty_times_a_minute(): void
+    public function test_a_link_may_send_a_hundred_and_twenty_requests_a_minute(): void
     {
         $key = LinkSecret::make();
         $link = $this->hostLink($this->actor(), $key);

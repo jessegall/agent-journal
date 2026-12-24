@@ -10,17 +10,15 @@ use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
-use Domain\JournalLinks\Data\Contract\AcceptAnswerData;
 use Domain\JournalLinks\Data\Contract\AcceptRequestData;
-use Domain\JournalLinks\Data\Contract\JournalNameData;
+use Domain\JournalLinks\Data\Contract\AcceptResponseData;
 use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
-use Domain\JournalLinks\Support\ChatHosts;
-use Domain\JournalLinks\Support\ContractVersion;
+use Domain\JournalLinks\Support\ChatHostFinder;
 use Domain\JournalLinks\Support\JournalName;
-use Domain\JournalLinks\Support\LocalMembers;
+use Domain\JournalLinks\Support\LocalMemberReader;
 
 #[Handles(AcceptJournalInviteCommand::class)]
 final readonly class AcceptJournalInviteHandler extends CommandHandler
@@ -28,27 +26,27 @@ final readonly class AcceptJournalInviteHandler extends CommandHandler
     public function __construct(
         private CommandBus $commands,
         private InboxesApi $inboxes,
-        private ChatHosts $hosts,
+        private ChatHostFinder $hosts,
         private JournalName $name,
-        private LocalMembers $members,
+        private LocalMemberReader $members,
         private ActorResolver $actors,
     ) {}
 
     /**
-     * Makes the shared chat; a journal that asks again with the same key, since the first answer was lost, gets the same
-     * answer and no second chat.
+     * Makes the shared chat; a journal that tries again with the same key, since the first answer was lost, gets the
+     * same answer and no second chat.
      */
-    public function handle(JournalInvite $invite, AcceptRequestData $data): AcceptAnswerData
+    public function handle(JournalInvite $invite, AcceptRequestData $data): AcceptResponseData
     {
         foreach ($invite->journalLink()->option() as $link) {
             if ($link->isOpenedBy($data->key) && ! $link->hasEnded()) {
-                return $this->answerOf($invite, $link);
+                return $this->responseOf($invite, $link);
             }
         }
 
         $invite->assertOpen();
 
-        return $this->answerOf($invite, $this->openedLink($invite, $data));
+        return $this->responseOf($invite, $this->openedLink($invite, $data));
     }
 
     /**
@@ -58,12 +56,13 @@ final readonly class AcceptJournalInviteHandler extends CommandHandler
     {
         $host = $this->hosts
             ->of($invite->actor_id)
-            ->getOrThrow(JournalLinkRefused::inviteClosed(InviteRefusal::Withdrawn));
-        $inbox = $this->inboxes->createFor($host->owner, $invite->label, $host->members);
-        $maker = $this->actors->actorOf($invite->actor_id);
-        $link = JournalLink::createForHost($maker, $inbox, $data->link());
+            ->getOrThrow(JournalLinkRefused::inviteClosed(InviteRefusal::Cancelled));
 
-        $invite->useFor($link);
+        $inbox = $this->inboxes->createFor($host->owner, $invite->label, $host->members);
+        $inviter = $this->actors->actorOf($invite->actor_id);
+        $link = JournalLink::createForHost($inviter, $inbox, $data->link());
+
+        $invite->assignJournalLink($link);
 
         $this->commands->dispatch(new SyncRemoteMembersCommand($link->id, $data->remoteMembers()));
 
@@ -71,17 +70,15 @@ final readonly class AcceptJournalInviteHandler extends CommandHandler
     }
 
     /**
-     * What the other journal is told of the chat.
+     * What the other journal gets of the chat.
      */
-    private function answerOf(JournalInvite $invite, JournalLink $link): AcceptAnswerData
+    private function responseOf(JournalInvite $invite, JournalLink $link): AcceptResponseData
     {
-        return new AcceptAnswerData(
+        return AcceptResponseData::ofLink(
             $link->id,
-            new JournalNameData($this->name->value()),
+            $this->name->toContract(),
             $this->members->of($link),
             $invite->label,
-            ContractVersion::SPOKEN,
-            ContractVersion::KNOWN_KINDS,
         );
     }
 }

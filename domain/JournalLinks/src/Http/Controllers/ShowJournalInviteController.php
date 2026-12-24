@@ -9,8 +9,8 @@ use Illuminate\Http\Response;
 use Illuminate\View\Factory;
 
 /**
- * What a person sees who opens the link of an invite in a browser: what to do with it. It uses nothing up and says the
- * same for every code, so it tells nobody whether an invite exists.
+ * What a person sees who opens the link of an invite in a browser: what to do with it. It uses nothing up and shows the
+ * same for every code, so nobody learns from it whether an invite exists.
  */
 final readonly class ShowJournalInviteController
 {

@@ -25,9 +25,9 @@ final class JournalInviteTest extends EngineTestCase
         $code = LinkSecret::make();
         $invite = $this->invite($this->actor(), $code);
 
-        $row = json_encode(DB::table('journal_invites')->sole(), JSON_THROW_ON_ERROR);
+        $stored = json_encode(DB::table('journal_invites')->sole(), JSON_THROW_ON_ERROR);
 
-        $this->assertStringNotContainsString($code, $row);
+        $this->assertStringNotContainsString($code, $stored);
         $this->assertTrue($invite->is(JournalInvite::query()->withCode($code)->sole()));
         $this->assertFalse(JournalInvite::query()->withCode(LinkSecret::make())->exists());
     }
@@ -41,7 +41,7 @@ final class JournalInviteTest extends EngineTestCase
         $this->travel(61)->minutes();
 
         $this->assertEquals(new Some(InviteRefusal::Expired), $invite->refusal());
-        $this->assertThrows($invite->withdraw(...), JournalLinkRefused::class);
+        $this->assertThrows($invite->cancel(...), JournalLinkRefused::class);
     }
 
     public function test_an_invite_is_used_once(): void
@@ -51,21 +51,21 @@ final class JournalInviteTest extends EngineTestCase
 
         $link = $this->hostLink($user);
 
-        $this->seedAsCommand(static fn () => $invite->useFor($link));
+        $this->seedAsCommand(static fn () => $invite->assignJournalLink($link));
 
         $this->assertEquals(new Some(InviteRefusal::Used), $invite->refresh()->refusal());
-        $this->assertThrows(fn () => $invite->useFor($this->hostLink($user)), JournalLinkRefused::class);
+        $this->assertThrows(fn () => $invite->assignJournalLink($this->hostLink($user)), JournalLinkRefused::class);
     }
 
-    public function test_a_withdrawn_invite_opens_nothing(): void
+    public function test_a_cancelled_invite_opens_nothing(): void
     {
         $user = $this->actor();
         $invite = $this->invite($user);
 
-        $this->seedAsCommand($invite->withdraw(...));
+        $this->seedAsCommand($invite->cancel(...));
 
-        $this->assertEquals(new Some(InviteRefusal::Withdrawn), $invite->refresh()->refusal());
-        $this->assertThrows(fn () => $invite->useFor($this->hostLink($user)), JournalLinkRefused::class);
+        $this->assertEquals(new Some(InviteRefusal::Cancelled), $invite->refresh()->refusal());
+        $this->assertThrows(fn () => $invite->assignJournalLink($this->hostLink($user)), JournalLinkRefused::class);
     }
 
     public function test_an_actor_has_ten_invites_open_at_most(): void
@@ -79,7 +79,7 @@ final class JournalInviteTest extends EngineTestCase
         $this->assertThrows(fn () => $this->invite($user), JournalLinkRefused::class);
 
         $this->invite($this->newActor());
-        $this->seedAsCommand($invite->withdraw(...));
+        $this->seedAsCommand($invite->cancel(...));
         $this->invite($user);
 
         $this->assertSame(10, JournalInvite::query()->forActor($user)->open()->count());

@@ -8,6 +8,7 @@ use App\Engine\Data\Attributes\Trimmed;
 use App\Engine\Data\CommandData;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
+use Illuminate\Support\Str;
 use SensitiveParameter;
 use Spatie\LaravelData\Attributes\Validation\Max;
 use Spatie\LaravelData\Attributes\Validation\Regex;
@@ -34,11 +35,11 @@ final class UpdateTunnelAccessData extends CommandData
     public function __construct(
         #[Trimmed]
         #[Max(200), Regex(self::SERVER)]
-        public readonly Option $server = new None(),
+        public readonly Option $server,
         #[Trimmed]
         #[SensitiveParameter]
         #[Max(500), Regex(self::KEY)]
-        public readonly Option $key = new None(),
+        public readonly Option $key,
     ) {}
 
     /**
@@ -61,7 +62,7 @@ final class UpdateTunnelAccessData extends CommandData
     public function serverName(): Option
     {
         return $this->server->map(
-            static fn (string $typed): string => strtolower(rtrim(preg_replace('~^https://~i', '', $typed), '/')),
+            static fn (string $typed): string => Str::of($typed)->lower()->chopStart('https://')->chopEnd('/')->toString(),
         );
     }
 }

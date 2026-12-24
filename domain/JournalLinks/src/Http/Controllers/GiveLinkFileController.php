@@ -22,7 +22,9 @@ final readonly class GiveLinkFileController
      */
     public function __invoke(string $link, string $file): StreamedResponse
     {
-        return $this->files->find(JournalLink::query()->findOrFail($link), $file)
+        $journalLink = JournalLink::query()->findOrFail($link);
+
+        return $this->files->find($journalLink, $file)
             ->filter(static fn (UploadContract $upload): bool => $upload->isStored())
             ->getOrThrow(ContractRefused::unknownFile())
             ->download();

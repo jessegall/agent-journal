@@ -495,6 +495,14 @@ final readonly class FrontendImportValidator extends CodeValidator
     }
 
     /**
+     * The folder the types of the owner are written to: its name in small letters, without a dash between its words.
+     */
+    private static function typesFolderOf(string $owner): string
+    {
+        return str_replace('-', '', $owner);
+    }
+
+    /**
      * @param  string  $owner
      * @param  string  $file
      * @param  string  $specifier
@@ -512,7 +520,7 @@ final readonly class FrontendImportValidator extends CodeValidator
         return match (true) {
             str_starts_with($specifier, '.') => self::leavesFolder($owner, $file, $specifier, $owners),
             $first === '@domain' => $isLocalOrExported ? null : "another domain's files (@domain/{$second})",
-            $first === '@generated' => $second === self::ROUTES || in_array($third, [$owner, self::CORE], true)
+            $first === '@generated' => $second === self::ROUTES || in_array($third, [$owner, self::typesFolderOf($owner), self::CORE], true)
                 ? null
                 : "another owner's generated {$second}",
             in_array($first, self::SHARED, true) => in_array('..', $pieces, true)

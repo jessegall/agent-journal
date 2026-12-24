@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Domain\JournalLinks\Tests\Models;
 
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\JournalLinks\Dto\HeardJournal;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Dto\JournalReport;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\LinkSecret;
@@ -32,21 +32,21 @@ final class JournalLinkTest extends EngineTestCase
         $this->assertStringNotContainsString($key, $link->toJson());
     }
 
-    public function test_a_journal_that_was_away_is_back_when_it_is_heard(): void
+    public function test_a_journal_that_was_away_is_back_at_its_next_contact(): void
     {
         $link = $this->hostLink($this->actor());
 
-        $link->state = JournalLinkState::Away;
+        $link->state = JournalLinkStatus::Away;
 
-        $heard = new HeardJournal('Journal of Grace', ['message.written'], 4);
+        $report = new JournalReport('Journal of Grace', ['message.written'], 4);
 
-        $this->seedAsCommand(static fn () => $link->hear($heard));
+        $this->seedAsCommand(static fn () => $link->recordContact($report));
 
         $link->refresh();
 
-        $this->assertSame(JournalLinkState::Active, $link->state);
+        $this->assertSame(JournalLinkStatus::Active, $link->state);
         $this->assertSame('Journal of Grace', $link->journal_name);
-        $this->assertSame(['message.written'], $link->known_kinds);
+        $this->assertSame(['message.written'], $link->known_types);
         $this->assertSame(4, $link->received_number);
     }
 
@@ -54,10 +54,10 @@ final class JournalLinkTest extends EngineTestCase
     {
         $link = $this->hostLink($this->actor());
 
-        $link->state = JournalLinkState::Ended;
+        $link->state = JournalLinkStatus::Ended;
 
         $this->assertTrue($link->hasEnded());
-        $this->assertThrows(fn () => $link->hear(new HeardJournal('Journal of Ada', [], 0)), JournalLinkRefused::class);
+        $this->assertThrows(fn () => $link->recordContact(new JournalReport('Journal of Ada', [], 0)), JournalLinkRefused::class);
     }
 
     public function test_a_link_outlives_its_chat_and_is_ended_then(): void

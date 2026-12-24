@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Background\Console;
 
-use App\Engine\Background\BackgroundRounds;
+use App\Engine\Background\BackgroundWorker;
 use App\Engine\Queue\RecordWorkerHeartbeat;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Cache\Repository;
@@ -44,25 +44,33 @@ final class BackgroundRunner extends Command
     /**
      * Runs round after round and touches the heartbeat; once stopped, ends what the work started.
      */
-    public function handle(BackgroundRounds $rounds, RecordWorkerHeartbeat $heartbeat, Repository $cache): int
+    public function handle(BackgroundWorker $worker, RecordWorkerHeartbeat $heartbeat, Repository $cache): int
     {
         $this->trap([SIGTERM, SIGINT], $this->requestStop(...));
 
         $this->info(__('core.engine.background.console.background_runner.started'));
 
+        $this->runUntilStopped($worker, $heartbeat, $cache);
+
+        $worker->stop();
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * Runs a round each second, until a stop or a restart of the workers is requested.
+     */
+    private function runUntilStopped(BackgroundWorker $worker, RecordWorkerHeartbeat $heartbeat, Repository $cache): void
+    {
         $restart = $cache->get(self::RESTART_KEY);
 
         while (! $this->isStopping && $cache->get(self::RESTART_KEY) === $restart) {
-            $rounds->run();
+            $worker->run();
 
             $heartbeat->touch();
 
             Sleep::for(1)->second();
         }
-
-        $rounds->stop();
-
-        return self::SUCCESS;
     }
 
     /**

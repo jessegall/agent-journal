@@ -12,7 +12,7 @@ use Domain\JournalLinks\Data\CreateJournalInviteData;
 use Domain\JournalLinks\Data\MadeInviteData;
 use Domain\JournalLinks\Dto\TunnelReading;
 use Domain\JournalLinks\Enums\TunnelProvider;
-use Domain\JournalLinks\Enums\TunnelState;
+use Domain\JournalLinks\Enums\TunnelStatus;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\JournalTunnel;
 use Domain\JournalLinks\Support\InviteAddress;
@@ -44,7 +44,7 @@ final class InviteAddressTest extends EngineTestCase
         $made = $this->made();
 
         $this->assertStringStartsWith(self::TUNNEL.'/journal-invites/', $made->link);
-        $this->assertFalse($made->mayBreak);
+        $this->assertFalse($made->isTemporary);
     }
 
     public function test_the_tunnel_goes_before_a_public_address(): void
@@ -66,7 +66,7 @@ final class InviteAddressTest extends EngineTestCase
 
         $this->openTunnel(TunnelProvider::Ngrok);
 
-        $this->assertTrue($this->made()->mayBreak);
+        $this->assertTrue($this->made()->isTemporary);
     }
 
     public function test_a_tunnel_that_stopped_leads_to_no_invite(): void
@@ -75,7 +75,7 @@ final class InviteAddressTest extends EngineTestCase
 
         $tunnel = $this->openTunnel(TunnelProvider::Tunler);
 
-        $this->dispatch(new RecordTunnelStateCommand($tunnel->id, new TunnelReading(TunnelState::Stopped)));
+        $this->dispatch(new RecordTunnelStateCommand($tunnel->id, new TunnelReading(TunnelStatus::Stopped)));
 
         $this->assertThrows($this->made(...), JournalLinkRefused::class);
     }
@@ -86,7 +86,7 @@ final class InviteAddressTest extends EngineTestCase
     private function openTunnel(TunnelProvider $provider): JournalTunnel
     {
         $tunnel = $this->chosenTunnel($provider);
-        $reading = new TunnelReading(TunnelState::Open, new Some(self::TUNNEL));
+        $reading = new TunnelReading(TunnelStatus::Open, new Some(self::TUNNEL));
 
         $this->dispatch(new RecordTunnelStateCommand($tunnel->id, $reading));
 

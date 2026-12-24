@@ -18,7 +18,7 @@ use Laravel\Mcp\Server\Attributes\Name;
 use Override;
 
 /**
- * Joins another journal, which is asked while no command waits for it.
+ * Joins another journal, which gets its request while no command waits for it.
  */
 #[SensitiveTool]
 #[Name('journal_links_join')]
@@ -26,6 +26,9 @@ use Override;
 #[Description('journal-links.mcp.join.description')]
 final class JoinJournalTool extends JournalTool
 {
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function schema(JsonSchema $schema): array
     {

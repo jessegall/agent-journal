@@ -15,6 +15,8 @@ use Illuminate\Foundation\Http\FormRequest;
 final class JournalInviteStoreRequest extends FormRequest
 {
     /**
+     * That the chat has a name.
+     *
      * @return array<string, list<string>>
      */
     public function rules(): array

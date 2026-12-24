@@ -10,7 +10,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
 use Domain\JournalLinks\Dto\ChatHost;
 use Domain\JournalLinks\Models\JournalLink;
-use Domain\JournalLinks\Support\ChatHosts;
+use Domain\JournalLinks\Support\ChatHostFinder;
 
 /**
  * A shared chat is left by the user it is for.
@@ -20,7 +20,7 @@ final readonly class JournalLinkPolicy
     public function __construct(
         private InboxesApi $inboxes,
         private UserReader $users,
-        private ChatHosts $hosts,
+        private ChatHostFinder $hosts,
     ) {}
 
     /**
@@ -46,10 +46,10 @@ final readonly class JournalLinkPolicy
      */
     public function delete(Actor $actor, JournalLink $link): bool
     {
-        $owned = InboxFilters::ownedBy([$actor->actorId()]);
+        $filters = InboxFilters::ownedBy([$actor->actorId()]);
 
         return $link->inbox_id
-            ->flatMap(fn (string $inboxId) => $this->inboxes->findFirst($owned->only($inboxId)))
+            ->flatMap(fn (string $inboxId) => $this->inboxes->findFirst($filters->only($inboxId)))
             ->isDefined();
     }
 }

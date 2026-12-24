@@ -24,7 +24,7 @@ use Override;
  * @property string $journal_link_id
  * @property string $message_id
  * @property string $shared_id
- * @property bool $is_ours
+ * @property bool $is_local
  * @property int $revision
  * @property ClearableOption<string> $delivered_at
  * @property Carbon|null $created_at
@@ -54,7 +54,7 @@ final class LinkedMessage extends ChildModel
     protected function casts(): array
     {
         return [
-            'is_ours' => 'boolean',
+            'is_local' => 'boolean',
             'delivered_at' => ClearableOption::class,
         ];
     }
@@ -74,6 +74,18 @@ final class LinkedMessage extends ChildModel
         $linked->save();
 
         return $linked;
+    }
+
+    // ----------[ Mutations ]----------
+
+    /**
+     * Notes that the words of this version over there stand here now.
+     */
+    public function keepRevision(int $revision): void
+    {
+        $this->revision = max($this->revision, $revision);
+
+        $this->save();
     }
 
     // ----------[ Relations ]----------
@@ -96,18 +108,6 @@ final class LinkedMessage extends ChildModel
     public function asResource(): LinkedMessageResource
     {
         return LinkedMessageResource::from($this);
-    }
-
-    // ----------[ Domain ]----------
-
-    /**
-     * Notes that the words of this version over there stand here now.
-     */
-    public function keepRevision(int $revision): void
-    {
-        $this->revision = max($this->revision, $revision);
-
-        $this->save();
     }
 
     // ----------[ Scopes ]----------
@@ -144,7 +144,7 @@ final class LinkedMessage extends ChildModel
     #[Scope]
     protected function notDelivered(Builder $query): void
     {
-        $query->where('is_ours', true)->whereNull('delivered_at');
+        $query->writtenHere()->whereNull('delivered_at');
     }
 
     /**
@@ -156,6 +156,52 @@ final class LinkedMessage extends ChildModel
     #[Scope]
     protected function waitingAmong(Builder $query, array $messageIds): void
     {
-        $query->whereIn('message_id', $messageIds)->whereNull('delivered_at');
+        $query->amongMessages($messageIds)->whereNull('delivered_at');
+    }
+
+    /**
+     * Limits the query to the messages written here.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function writtenHere(Builder $query): void
+    {
+        $query->where('is_local', true);
+    }
+
+    /**
+     * Limits the query to the messages the other journal wrote.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function writtenThere(Builder $query): void
+    {
+        $query->where('is_local', false);
+    }
+
+    /**
+     * Limits the query to the newest messages, the newest first.
+     *
+     * @param  Builder<self>  $query
+     * @param  int  $limit
+     */
+    #[Scope]
+    protected function newestFirst(Builder $query, int $limit): void
+    {
+        $query->latest()->limit($limit);
+    }
+
+    /**
+     * Limits the query to the messages here that have one of the ids.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $messageIds
+     */
+    #[Scope]
+    protected function amongMessages(Builder $query, array $messageIds): void
+    {
+        $query->whereIn('message_id', $messageIds);
     }
 }

@@ -9,11 +9,11 @@ use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
 use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
-use Domain\JournalLinks\Data\Contract\AcceptAnswerData;
+use Domain\JournalLinks\Data\Contract\AcceptResponseData;
 use Domain\JournalLinks\Data\Contract\JournalNameData;
 use Domain\JournalLinks\Data\Contract\MemberData;
 use Domain\JournalLinks\Dto\InviteLink;
-use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Enums\JournalLinkStatus;
 use Domain\JournalLinks\Enums\LinkEnding;
 use Domain\JournalLinks\Jobs\ExchangeWithHost;
 use Domain\JournalLinks\Models\JournalLink;
@@ -36,7 +36,7 @@ final class EndJournalLinkTest extends EngineTestCase
 
         $link->refresh();
 
-        $this->assertSame(JournalLinkState::Ended, $link->state);
+        $this->assertSame(JournalLinkStatus::Ended, $link->state);
         $this->assertSame(LinkEnding::Here, $link->ending->get());
         $this->assertTrue($link->key_reference->isEmpty());
         $this->assertSame(0, $this->app->make(SecretStorage::class)->count());
@@ -53,9 +53,10 @@ final class EndJournalLinkTest extends EngineTestCase
 
         $link = JournalLink::query()->sole();
         $members = [new MemberData('01MAHFKM28G9R3SVPBA2RK6HR3', 'Grace')];
-        $answer = new AcceptAnswerData('01MAHFKM28G9R3SVPBA2RK6HR9', new JournalNameData('Journal of Grace'), $members);
+        $name = new JournalNameData('Journal of Grace');
+        $response = AcceptResponseData::ofLink('01MAHFKM28G9R3SVPBA2RK6HR9', $name, $members, 'Website');
 
-        $this->dispatch(new FinishJoiningCommand($link->id, $answer));
+        $this->dispatch(new FinishJoiningCommand($link->id, $response));
 
         return $link;
     }

@@ -76,11 +76,11 @@ final class OnlyTalkTest extends EngineTestCase
     {
         $this->workOn($this->inboxId());
 
-        $answer = $this->request(ToolType::Journal, 'mcp__journal__messages_create', ['to' => $this->inboxId()]);
+        $response = $this->request(ToolType::Journal, 'mcp__journal__messages_create', ['to' => $this->inboxId()]);
         $elsewhere = $this->request(ToolType::Journal, 'mcp__journal__messages_create', ['to' => 'agent:3']);
         $overview = $this->request(ToolType::Journal, 'mcp__journal__overview_read');
 
-        $this->assertNotSame(HookDecision::Deny, $answer->decision);
+        $this->assertNotSame(HookDecision::Deny, $response->decision);
         $this->assertSame(HookDecision::Deny, $elsewhere->decision);
         $this->assertNotSame(HookDecision::Deny, $overview->decision);
     }
@@ -129,10 +129,10 @@ final class OnlyTalkTest extends EngineTestCase
         $this->assertTrue($policy->update($this->user, $this->link));
 
         $this->from("/chats/{$this->inboxId()}")
-            ->post(ReaderActionAddress::of(ChangeLinkWorkCommand::class, $this->link->id, ['mayWork' => 1]))
+            ->post(ReaderActionAddress::of(ChangeLinkWorkCommand::class, $this->link->id, ['isWorkAllowed' => 1]))
             ->assertRedirect("/chats/{$this->inboxId()}");
 
-        $this->assertTrue($this->link->refresh()->may_work);
+        $this->assertTrue($this->link->refresh()->is_work_allowed);
         $this->assertNotSame(HookDecision::Deny, $this->request(ToolType::Shell, 'Bash')->decision);
     }
 
@@ -158,7 +158,7 @@ final class OnlyTalkTest extends EngineTestCase
     }
 
     /**
-     * The answer to the agent's driver that asks to use a tool.
+     * The answer to the agent's driver that wants to use a tool.
      *
      * @param  ToolType  $type
      * @param  string  $tool

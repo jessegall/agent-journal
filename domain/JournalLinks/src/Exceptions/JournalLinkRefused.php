@@ -9,7 +9,7 @@ use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Enums\JoinRefusal;
 
 /**
- * Thrown when an invite or a link to another journal cannot do what is asked.
+ * Thrown when an invite or a link to another journal cannot do what was requested.
  */
 final class JournalLinkRefused extends DomainRefusal
 {
@@ -82,7 +82,7 @@ final class JournalLinkRefused extends DomainRefusal
     /**
      * An agent that works for nobody, so there is nobody here the chat would be for.
      */
-    public static function nobodyToJoin(): self
+    public static function withoutOwner(): self
     {
         return new self('journal_link.nobody', __('journal-links.join_refused.nobody'));
     }

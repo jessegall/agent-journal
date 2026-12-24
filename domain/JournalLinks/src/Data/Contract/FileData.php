@@ -8,7 +8,7 @@ use App\Engine\Data\JournalData;
 use Domain\Core\Inboxes\Contracts\UploadContract;
 
 /**
- * A file of a message, as another journal is told of it before it gets it.
+ * A file of a message, as another journal gets it announced.
  */
 final class FileData extends JournalData
 {
@@ -20,7 +20,7 @@ final class FileData extends JournalData
     ) {}
 
     /**
-     * What is told of the file.
+     * What is announced of the file.
      */
     public static function of(UploadContract $file): self
     {

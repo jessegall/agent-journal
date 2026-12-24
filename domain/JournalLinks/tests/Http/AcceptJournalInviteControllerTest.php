@@ -10,14 +10,14 @@ use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
-use Domain\JournalLinks\Enums\RemoteMemberKind;
+use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\RemoteMember;
 use Domain\JournalLinks\Support\ContractVersion;
 use Domain\JournalLinks\Support\LinkSecret;
-use Domain\JournalLinks\Tests\Support\AsksTheHost;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
+use Domain\JournalLinks\Tests\Support\SendsContractRequests;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -27,9 +27,9 @@ use Tests\Support\EngineTestCase;
 #[Tests(AcceptJournalInviteController::class)]
 final class AcceptJournalInviteControllerTest extends EngineTestCase
 {
-    use AsksTheHost;
     use SeedsAccounts;
     use SeedsJournalLinks;
+    use SendsContractRequests;
 
     public function test_a_journal_that_joins_gets_one_new_chat_with_who_invited_it(): void
     {
@@ -41,17 +41,24 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $this->invite($user, $code);
 
-        $answer = $this->accept($this->question('accept-question', ['code' => $code, 'key' => $key]));
+        $response = $this->accept($this->question('accept-question', [
+            'code' => $code,
+            'key' => $key,
+        ]));
 
         $link = JournalLink::query()->sole();
 
-        $answer->assertCreated()->assertExactJson([
+        $response->assertCreated()->assertExactJson([
             'speaks' => [1],
-            'knows' => ContractVersion::KNOWN_KINDS,
+            'knows' => ContractVersion::KNOWN_TYPES,
             'link' => $link->id,
             'label' => 'Website',
             'journal' => ['name' => 'journal.example'],
-            'members' => [['id' => $user->actorId(), 'name' => 'Tester', 'kind' => 'user']],
+            'members' => [[
+                'id' => $user->actorId(),
+                'name' => 'Tester',
+                'kind' => 'user',
+            ]],
         ]);
 
         $members = $link->members()->get();
@@ -59,12 +66,14 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
         $inbox = $this->domain(InboxesApi::class)->findMany($filters)->sole();
 
         $this->assertSame('Journal of Grace', $link->journal_name);
-        $this->assertSame(['message.written', 'message.deleted', 'link.ended'], $link->known_kinds);
+        $this->assertSame(['message.written', 'message.deleted', 'link.ended'], $link->known_types);
         $this->assertSame([$user->actorId()], $inbox->ownerActorId->map(static fn (string $id): array => [$id])->get());
+
         $this->assertEqualsCanonicalizing(
             [$user->actorId(), ...$members->pluck('actor_id')],
             $inbox->memberActorIds(),
         );
+
         $this->assertSame([], $this->app->make(UserReader::class)->among($members->pluck('actor_id')->all()));
     }
 
@@ -73,22 +82,30 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
         [$code, $key] = [LinkSecret::make(), LinkSecret::make()];
 
         $this->invite($this->actor(), $code);
-        $this->accept($this->question('accept-question', ['code' => $code, 'key' => $key]))->assertCreated();
 
-        $rows = json_encode(
+        $this->accept($this->question('accept-question', [
+            'code' => $code,
+            'key' => $key,
+        ]))->assertCreated();
+
+        $storeds = json_encode(
             [DB::table('journal_invites')->get(), DB::table('journal_links')->get()],
             JSON_THROW_ON_ERROR,
         );
 
-        $this->assertStringNotContainsString($code, $rows);
-        $this->assertStringNotContainsString($key, $rows);
+        $this->assertStringNotContainsString($code, $storeds);
+        $this->assertStringNotContainsString($key, $storeds);
         $this->assertSame(0, RequestLogEntry::query()->count());
     }
 
     public function test_the_same_key_gets_the_same_answer_again_and_another_key_none(): void
     {
         $code = LinkSecret::make();
-        $question = $this->question('accept-question', ['code' => $code, 'key' => LinkSecret::make()]);
+
+        $question = $this->question('accept-question', [
+            'code' => $code,
+            'key' => LinkSecret::make(),
+        ]);
 
         $this->invite($this->actor(), $code);
 
@@ -96,25 +113,40 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $this->assertSame($first->json(), $this->accept($question)->assertCreated()->json());
 
-        $this->accept([...$question, 'key' => LinkSecret::make()])->assertGone()->assertExactJson(['reason' => 'used']);
+        $this->accept([
+            ...$question,
+            'key' => LinkSecret::make(),
+        ])->assertGone()->assertExactJson(['reason' => 'used']);
 
         $this->assertSame(1, JournalLink::query()->count());
     }
 
     public function test_an_invite_that_is_over_says_why(): void
     {
-        [$withdrawn, $expired] = [LinkSecret::make(), LinkSecret::make()];
+        [$cancelled, $expired] = [LinkSecret::make(), LinkSecret::make()];
 
         $user = $this->actor();
 
-        $this->seedAsCommand($this->invite($user, $withdrawn)->withdraw(...));
+        $this->seedAsCommand($this->invite($user, $cancelled)->cancel(...));
+
         $this->invite($user, $expired, now()->subMinute());
 
         $question = $this->question('accept-question', ['key' => LinkSecret::make()]);
 
-        $this->accept([...$question, 'code' => $withdrawn])->assertGone()->assertExactJson(['reason' => 'withdrawn']);
-        $this->accept([...$question, 'code' => $expired])->assertGone()->assertExactJson(['reason' => 'expired']);
-        $this->accept([...$question, 'code' => LinkSecret::make()])->assertNotFound();
+        $this->accept([
+            ...$question,
+            'code' => $cancelled,
+        ])->assertGone()->assertExactJson(['reason' => 'withdrawn']);
+
+        $this->accept([
+            ...$question,
+            'code' => $expired,
+        ])->assertGone()->assertExactJson(['reason' => 'expired']);
+
+        $this->accept([
+            ...$question,
+            'code' => LinkSecret::make(),
+        ])->assertNotFound();
 
         $this->assertSame(0, JournalLink::query()->count());
     }
@@ -126,14 +158,17 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
         $this->invite($this->actor(), $code);
 
         $this->accept(
-            $this->question('accept-question-from-the-future', ['code' => $code, 'key' => LinkSecret::make()]),
+            $this->question('accept-question-from-the-future', [
+                'code' => $code,
+                'key' => LinkSecret::make(),
+            ]),
         )
             ->assertCreated();
 
         $link = JournalLink::query()->sole();
 
-        $this->assertSame(['message.written', 'screen.shared'], $link->known_kinds);
-        $this->assertSame([RemoteMemberKind::User], $link->members()->pluck('kind')->all());
+        $this->assertSame(['message.written', 'screen.shared'], $link->known_types);
+        $this->assertSame([RemoteMemberType::User], $link->members()->pluck('type')->all());
     }
 
     public function test_a_journal_without_a_version_in_common_is_told_which_there_are(): void
@@ -146,7 +181,10 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
     #[TestWith([['key' => 'short']])]
     #[TestWith([['code' => null]])]
     #[TestWith([['members' => []]])]
-    #[TestWith([['members' => [['id' => '../etc', 'name' => 'Ada']]]])]
+    #[TestWith([['members' => [[
+        'id' => '../etc',
+        'name' => 'Ada',
+    ]]]])]
     #[TestWith([['members' => 'Ada']])]
     #[TestWith([['journal' => 'Ada']])]
     public function test_a_question_that_is_not_valid_opens_nothing(array $values): void
@@ -155,7 +193,11 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $this->invite($this->actor(), $code);
 
-        $question = $this->question('accept-question', ['code' => $code, 'key' => LinkSecret::make(), ...$values]);
+        $question = $this->question('accept-question', [
+            'code' => $code,
+            'key' => LinkSecret::make(),
+            ...$values,
+        ]);
 
         $this->accept($question)->assertUnprocessable();
 
@@ -165,16 +207,26 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
     public function test_a_journal_joins_with_twenty_members_at_most(): void
     {
         $code = LinkSecret::make();
-        $question = $this->question('accept-question', ['code' => $code, 'key' => LinkSecret::make()]);
+
+        $question = $this->question('accept-question', [
+            'code' => $code,
+            'key' => LinkSecret::make(),
+        ]);
 
         $members = array_map(
-            static fn (int $number): array => ['id' => (string) Str::ulid(), 'name' => "Member {$number}"],
+            static fn (int $number): array => [
+                'id' => (string) Str::ulid(),
+                'name' => "Member {$number}",
+            ],
             range(1, 21),
         );
 
         $this->invite($this->actor(), $code);
 
-        $this->accept([...$question, 'members' => $members])->assertUnprocessable();
+        $this->accept([
+            ...$question,
+            'members' => $members,
+        ])->assertUnprocessable();
     }
 
     public function test_a_question_that_is_too_large_is_not_read(): void
@@ -203,7 +255,10 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $this->invite($agent, $code);
 
-        $question = $this->question('accept-question', ['code' => $code, 'key' => LinkSecret::make()]);
+        $question = $this->question('accept-question', [
+            'code' => $code,
+            'key' => LinkSecret::make(),
+        ]);
 
         $this->accept($question)
             ->assertCreated()
@@ -224,7 +279,10 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $this->invite($agent, $code);
 
-        $question = $this->question('accept-question', ['code' => $code, 'key' => LinkSecret::make()]);
+        $question = $this->question('accept-question', [
+            'code' => $code,
+            'key' => LinkSecret::make(),
+        ]);
 
         $this->accept($question)->assertGone()->assertExactJson(['reason' => 'withdrawn']);
     }
@@ -233,19 +291,26 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
     {
         $code = LinkSecret::make();
         $user = $this->actor();
-        $row = DB::table('journal_links')->where('id', $this->hostLink($user)->id)->first();
+        $stored = DB::table('journal_links')->where('id', $this->hostLink($user)->id)->first();
 
         foreach (range(2, JournalLink::LIMIT) as $number) {
             $inbox = $this->domain(InboxesApi::class)->createFor($user, "Chat {$number}", $user);
 
             DB::table('journal_links')->insert(
-                [...(array) $row, 'id' => (string) Str::ulid(), 'inbox_id' => $inbox->id],
+                [
+                    ...(array) $stored,
+                    'id' => (string) Str::ulid(),
+                    'inbox_id' => $inbox->id,
+                ],
             );
         }
 
         $this->invite($user, $code);
 
-        $question = $this->question('accept-question', ['code' => $code, 'key' => LinkSecret::make()]);
+        $question = $this->question('accept-question', [
+            'code' => $code,
+            'key' => LinkSecret::make(),
+        ]);
 
         $this->accept($question)->assertServiceUnavailable();
 

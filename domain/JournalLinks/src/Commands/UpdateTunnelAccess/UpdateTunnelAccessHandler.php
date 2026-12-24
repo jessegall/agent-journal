@@ -26,18 +26,13 @@ final readonly class UpdateTunnelAccessHandler extends CommandHandler
     {
         $tunnel = JournalTunnel::of($command->provider);
 
-        foreach ($command->data->serverName() as $server) {
-            $tunnel->moveTo($server);
-        }
+        $sealed = $command->data->key->map($this->keys->seal($tunnel, ?));
+        $replaced = $tunnel->key_reference->filter(static fn (): bool => $sealed->isDefined());
 
-        foreach ($command->data->key as $key) {
-            $replaced = $tunnel->key_reference;
+        $tunnel->updateAccess($command->data, $sealed);
 
-            $tunnel->useKey($this->keys->seal($tunnel, $key));
-
-            foreach ($replaced as $reference) {
-                yield new EraseLinkKey($reference);
-            }
+        foreach ($replaced as $reference) {
+            yield new EraseLinkKey($reference);
         }
 
         return $tunnel;

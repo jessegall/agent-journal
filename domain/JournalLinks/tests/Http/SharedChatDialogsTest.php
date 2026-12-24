@@ -7,7 +7,7 @@ namespace Domain\JournalLinks\Tests\Http;
 use App\Http\Data\DialogReferenceData;
 use Domain\JournalLinks\Http\Dialogs\InviteJournalDialog;
 use Domain\JournalLinks\Http\Dialogs\JoinJournalDialog;
-use Domain\JournalLinks\Http\Extensions\NewSharedChatEntries;
+use Domain\JournalLinks\Http\Extensions\SharedChatEntrySource;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
 use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\Tests;
@@ -15,7 +15,7 @@ use Tests\Support\EngineTestCase;
 
 #[Tests(InviteJournalDialog::class)]
 #[Tests(JoinJournalDialog::class)]
-#[Tests(NewSharedChatEntries::class)]
+#[Tests(SharedChatEntrySource::class)]
 final class SharedChatDialogsTest extends EngineTestCase
 {
     use SeedsJournalLinks;
@@ -38,9 +38,9 @@ final class SharedChatDialogsTest extends EngineTestCase
 
         $actor = $this->actor();
         $open = $this->invite($actor);
-        $withdrawn = $this->invite($actor);
+        $cancelled = $this->invite($actor);
 
-        $this->seedAsCommand(static fn () => $withdrawn->withdraw());
+        $this->seedAsCommand(static fn () => $cancelled->cancel());
 
         $this->invite($actor, expiresAt: now()->subMinute());
         $this->invite($this->newActor());

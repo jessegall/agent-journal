@@ -6,6 +6,8 @@ namespace Domain\JournalLinks\Support;
 
 use App\Engine\Actors\JournalOwners;
 use App\Engine\Settings\Contracts\Settings;
+use Domain\JournalLinks\Data\Contract\JournalNameData;
+use Illuminate\Support\Str;
 
 /**
  * What this journal calls itself to another one: the name in its settings, else the name of its address, or whose it is
@@ -25,14 +27,22 @@ final readonly class JournalName
     ) {}
 
     /**
+     * The name as another journal gets it.
+     */
+    public function toContract(): JournalNameData
+    {
+        return JournalNameData::from(['name' => $this->value()]);
+    }
+
+    /**
      * The name.
      */
     public function value(): string
     {
-        $given = trim($this->settings->textOf(self::SETTING));
+        $given = Str::of($this->settings->textOf(self::SETTING))->trim();
 
-        if ($given !== '') {
-            return OutsideName::of($given);
+        if ($given->isNotEmpty()) {
+            return OutsideName::of($given->toString());
         }
 
         foreach ($this->address->host() as $host) {

@@ -7,13 +7,13 @@ namespace Domain\JournalLinks\Enums;
 use App\Engine\Domains\Concerns\ComparesSelf;
 
 /**
- * Why an invite opens nothing any more, in the words the other journal is told.
+ * Why an invite opens nothing any more, in the words the other journal gets.
  */
 enum InviteRefusal: string
 {
     use ComparesSelf;
 
     case Used = 'used';
-    case Withdrawn = 'withdrawn';
+    case Cancelled = 'withdrawn';
     case Expired = 'expired';
 }

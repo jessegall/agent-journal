@@ -10,7 +10,7 @@ use Domain\JournalLinks\Commands\JournalLinkCommand;
 use Domain\JournalLinks\Models\JournalLink;
 
 /**
- * Removes a link of which the other journal said no, and erases its key. One that has its chat already stays.
+ * Removes a link which the other journal refused, and erases its key. One that has its chat already stays.
  *
  * @extends JournalLinkCommand<null>
  */

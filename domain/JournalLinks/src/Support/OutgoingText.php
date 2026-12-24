@@ -13,7 +13,7 @@ use Domain\Core\Inboxes\Contracts\MessageContract;
 final class OutgoingText
 {
     /**
-     * Each thing that stays here with what stands in its place.
+     * The ids and tokens that stay here, with what stands in their place.
      */
     private const array STAYS = [
         '/\[\[\w+:[0-9a-z]{26}\]\]/i' => '[key]',

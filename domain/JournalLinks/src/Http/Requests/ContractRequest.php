@@ -14,6 +14,8 @@ use Illuminate\Foundation\Http\FormRequest;
 abstract class ContractRequest extends FormRequest
 {
     /**
+     * Checked by the values of each request, once the version is known.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
@@ -22,7 +24,7 @@ abstract class ContractRequest extends FormRequest
     }
 
     /**
-     * What was sent, by a journal this one shares a version with; a field this one does not know is left alone.
+     * What was sent, by a journal this one shares a version with; a field this one has no use for is left alone.
      *
      * @return array<string, mixed>
      */

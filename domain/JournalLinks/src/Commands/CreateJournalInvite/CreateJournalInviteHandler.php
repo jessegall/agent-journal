@@ -32,12 +32,12 @@ final readonly class CreateJournalInviteHandler extends CommandHandler
         $new = new NewInvite($data->label, LinkSecret::digestOf($code), $this->lifetime->end());
         $invite = JournalInvite::create($actor, $new);
 
-        return new MadeInviteData(
-            $invite->id,
-            $invite->label,
-            $link,
-            $invite->expires_at,
-            $this->address->mayChange(),
-        );
+        return MadeInviteData::from([
+            'id' => $invite->id,
+            'label' => $invite->label,
+            'link' => $link,
+            'expiresAt' => $invite->expires_at,
+            'isTemporary' => $this->address->isTemporary(),
+        ]);
     }
 }

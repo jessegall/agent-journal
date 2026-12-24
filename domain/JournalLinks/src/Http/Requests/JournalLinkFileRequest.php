@@ -10,12 +10,14 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 
 /**
- * A file of a message the other journal of a link is about to tell of.
+ * A file of a message the other journal of a link is about to send.
  */
 #[Scoped]
 final class JournalLinkFileRequest extends FormRequest
 {
     /**
+     * What the file and its id may be.
+     *
      * @return array<string, mixed>
      */
     public function rules(): array
