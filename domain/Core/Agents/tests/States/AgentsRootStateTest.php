@@ -31,7 +31,11 @@ use App\Engine\States\Commands\ListenHook\ListenHookCommand;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Domain\Core\Agents\Commands\CreateAgent\CreateAgentCommand;
+use Domain\Core\Agents\Commands\RecordUsedChoice\RecordUsedChoiceCommand;
+use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Data\CreateAgentData;
+use Domain\Core\Agents\Data\UpdateAgentData;
+use Domain\Core\Agents\Data\UsedChoiceData;
 use Domain\Core\Agents\Jobs\DeliverNotice;
 use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Models\Agent;
@@ -158,14 +162,9 @@ final class AgentsRootStateTest extends EngineTestCase
         string $event,
         array $payload,
     ): void {
-        $this->actor();
+        $agent = $this->terminalAgent();
 
-        $data = CreateAgentData::new(driver: TerminalDriver::class, model: 'opus', effort: 'low', name: 'Ada');
-        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
-
-        $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
-
-        $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+        $this->report($agent, $event, $payload);
 
         $kept = Agent::query()->forActorIds([$agent->actorId()])->sole();
 
@@ -173,24 +172,31 @@ final class AgentsRootStateTest extends EngineTestCase
         $this->assertSame('opus', $kept->model->key());
     }
 
+    public function test_a_choice_made_in_the_journal_waits_while_the_terminal_still_runs_on_the_one_before(): void
+    {
+        $agent = $this->terminalAgent();
+        $inboxId = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$agent])->id;
+
+        $used = UsedChoiceData::ofAgent($agent);
+        $this->dispatch(new RecordUsedChoiceCommand($agent->id, $used, $inboxId));
+        $this->dispatch(new UpdateAgentCommand($agent->id, UpdateAgentData::new(effort: 'high')));
+
+        $this->report($agent, 'UserPromptSubmit', ['journal_effort' => 'low']);
+
+        $this->assertSame('high', $this->effortOf($agent));
+
+        $this->report($agent, 'UserPromptSubmit', ['journal_effort' => 'medium']);
+
+        $this->assertSame('medium', $this->effortOf($agent));
+    }
+
     public function test_an_effort_the_provider_does_not_know_changes_nothing(): void
     {
-        $this->actor();
+        $agent = $this->terminalAgent();
 
-        $data = CreateAgentData::new(driver: TerminalDriver::class, model: 'opus', effort: 'low', name: 'Ada');
-        $agent = $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+        $this->report($agent, 'UserPromptSubmit', ['journal_effort' => 'as hard as it can']);
 
-        $call = new HookCall(
-            'UserPromptSubmit',
-            ['journal_effort' => 'as hard as it can'],
-            ToolType::Other,
-            shellCall: None::create(),
-            toolSummary: None::create(),
-        );
-
-        $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
-
-        $this->assertSame('low', Agent::query()->forActorIds([$agent->actorId()])->sole()->effort->key());
+        $this->assertSame('low', $this->effortOf($agent));
     }
 
     public function test_the_git_branch_an_agent_works_on_is_saved_when_its_driver_reports_it(): void
@@ -452,6 +458,40 @@ final class AgentsRootStateTest extends EngineTestCase
         $notice = __('agents.prompts.reply_dropped', ['message' => $question->id]);
 
         $this->assertStringContainsString($notice, $this->toolRequestOf($agent->actorId())->context->getOrElse(''));
+    }
+
+    /**
+     * An agent the user runs in a terminal of their own, on opus with little effort.
+     */
+    private function terminalAgent(): AgentResource
+    {
+        $this->actor();
+
+        $data = CreateAgentData::new(driver: TerminalDriver::class, model: 'opus', effort: 'low', name: 'Ada');
+
+        return $this->dispatch(new CreateAgentCommand($this->accountId(), $data));
+    }
+
+    /**
+     * Has the driver of the agent call the hook.
+     *
+     * @param  AgentResource  $agent
+     * @param  string  $event
+     * @param  array<string, mixed>  $payload
+     */
+    private function report(AgentResource $agent, string $event, array $payload): void
+    {
+        $call = new HookCall($event, $payload, ToolType::Other, shellCall: None::create(), toolSummary: None::create());
+
+        $this->dispatch(new ListenHookCommand($agent->actorId(), $call));
+    }
+
+    /**
+     * How hard the agent thinks from its next start on.
+     */
+    private function effortOf(AgentResource $agent): string
+    {
+        return Agent::query()->forActorIds([$agent->actorId()])->sole()->effort->key();
     }
 
     /**

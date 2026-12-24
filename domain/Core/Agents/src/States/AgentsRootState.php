@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\States;
 
 use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\Contracts\DriverEffort;
+use App\Engine\Drivers\Contracts\DriverModel;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
@@ -435,8 +437,8 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * The changes that give the agent what its driver reports, so its next start uses that and its chat shows it. None
-     * when it reports what the agent has.
+     * The changes that give the agent what its driver reports, so its next start uses that and its chat shows it. While
+     * the driver still reports what it ran on before, nothing changes: a choice made in the journal then waits for it.
      *
      * @param  Agent  $agent
      * @param  HookCall  $call
@@ -444,30 +446,50 @@ final class AgentsRootState extends ActorState
      */
     private function settingsChangesFor(Agent $agent, HookCall $call): array
     {
-        $provider = new ($agent->driver::provider())();
+        $current = UsedChoiceData::ofAgent($agent->asResource());
+        $reported = self::reportedChoice($agent, $agent->used_choice->getOrElse($current), $call);
 
-        $model = $call->reportedModel()->flatMap($provider->modelReportedAs(...))->getOrElse($agent->model);
-        $effort = $call->reportedEffort()->flatMap($provider->effortReportedAs(...))->getOrElse($agent->effort);
-
-        $used = UsedChoiceData::ofAgent($agent->asResource());
-        $choice = new UsedChoiceData($agent->account_id, $provider->key(), $model->key(), $effort->key());
-
-        if ($choice->isSameAs($used)) {
+        if ($agent->used_choice->filter($reported->isSameAs(...))->isDefined()) {
             return [];
         }
 
-        $data = UpdateAgentData::new(model: $model->key(), effort: $effort->key());
-        $recordOf = static fn (UsedChoiceData $kept, string $inboxId): RecordUsedChoiceCommand
-            => new RecordUsedChoiceCommand($agent->id, $kept, $inboxId);
+        $recordOf = static fn (UsedChoiceData $choice, string $inboxId): RecordUsedChoiceCommand
+            => new RecordUsedChoiceCommand($agent->id, $choice, $inboxId);
+
+        $records = [...$this->inbox->id()->map($recordOf($reported, ?))];
+
+        if ($reported->isSameAs($current)) {
+            return $records;
+        }
 
         // The chat shows a change only from a choice the agent used before.
         $first = $this->inbox->id()->filter(static fn (): bool => $agent->used_choice->isEmpty());
+        $data = UpdateAgentData::new(model: $reported->model, effort: $reported->effort);
 
-        return [
-            ...$first->map($recordOf($used, ?)),
-            new UpdateAgentCommand($agent->id, $data),
-            ...$this->inbox->id()->map($recordOf($choice, ?)),
-        ];
+        return [...$first->map($recordOf($current, ?)), new UpdateAgentCommand($agent->id, $data), ...$records];
+    }
+
+    /**
+     * What the driver of the agent runs on by its report; what it does not report is as it was before.
+     */
+    private static function reportedChoice(Agent $agent, UsedChoiceData $before, HookCall $call): UsedChoiceData
+    {
+        $provider = new ($agent->driver::provider())();
+
+        $model = $call->reportedModel()
+            ->flatMap($provider->modelReportedAs(...))
+            ->map(static fn (DriverModel $model): string => $model->key());
+
+        $effort = $call->reportedEffort()
+            ->flatMap($provider->effortReportedAs(...))
+            ->map(static fn (DriverEffort $effort): string => $effort->key());
+
+        return new UsedChoiceData(
+            $agent->account_id,
+            $provider->key(),
+            $model->getOrElse($before->model),
+            $effort->getOrElse($before->effort),
+        );
     }
 
     /**
