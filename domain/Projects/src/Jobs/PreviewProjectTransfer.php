@@ -17,6 +17,7 @@ use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Resources\ProjectStorageResource;
 use Domain\Projects\Support\FileLister;
 use Domain\Projects\Support\TransferPreviewer;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -26,6 +27,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class PreviewProjectTransfer implements BusMessage, ShouldQueue
 {
     public int $tries = 1;
+
+    /**
+     * Listing many files takes longer than the worker of the short jobs allows.
+     */
+    public string $connection = 'long';
 
     public function __construct(
         public readonly string $projectId,
@@ -49,6 +55,19 @@ final class PreviewProjectTransfer implements BusMessage, ShouldQueue
             $data = self::outcomeOf($machineFiles, $serverFiles);
 
             $commands->dispatch(new UpdateProjectTransferCommand($project->id, $transfer->id, $data));
+        }
+    }
+
+    /**
+     * Fails the transfer when its files could not be listed, so its window never goes on waiting.
+     */
+    public function failed(): void
+    {
+        $commands = Container::getInstance()->make(CommandBus::class);
+        $data = UpdateProjectTransferData::failed();
+
+        foreach (Project::findById($this->projectId) as $project) {
+            $commands->dispatch(new UpdateProjectTransferCommand($project->id, $this->transferId, $data));
         }
     }
 

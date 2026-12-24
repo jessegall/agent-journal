@@ -24,12 +24,16 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Str;
 
 /**
- * Makes the publication's repository on GitHub, unless it is made already, and pushes the project's files to it.
+ * Makes the publication's repository on GitHub, unless it is made already, and pushes the project's files to it, on the
+ * worker for long jobs.
  */
+#[Queue('long'), Connection('long')]
 final class PublishRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     use InteractsWithQueue;

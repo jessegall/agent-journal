@@ -62,6 +62,17 @@ final class DiskSpaceReaderTest extends EngineTestCase
         new DiskSpaceReader($docker)->read(MountSource::of('/projects/atlas'));
     }
 
+    public function test_a_disk_is_not_measured_when_the_image_that_measures_it_cannot_be_built(): void
+    {
+        $docker = $this->dockerPrinting(self::REPORT);
+
+        $docker->brokenImages = ['journal-disk-space'];
+
+        $this->expectExceptionObject(DiskUnreachable::of('/projects/atlas'));
+
+        new DiskSpaceReader($docker)->read(MountSource::of('/projects/atlas'));
+    }
+
     private function dockerPrinting(string $output): SeenDocker
     {
         $docker = new SeenDocker();

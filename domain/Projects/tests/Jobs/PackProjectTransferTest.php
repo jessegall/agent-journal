@@ -100,6 +100,27 @@ final class PackProjectTransferTest extends EngineTestCase
         $this->assertSame("README\n", $entries);
     }
 
+    public function test_a_pack_that_breaks_off_fails_the_transfer(): void
+    {
+        $this->actor();
+
+        $project = $this->readyProject();
+
+        $transfer = $this->previewedTransferOf(
+            $project,
+            self::MACHINE_LIST,
+            self::MACHINE_LIST,
+            TransferDirection::Get,
+        );
+
+        $job = new PackProjectTransfer($project->id, $transfer->id);
+
+        $job->failed();
+
+        $this->assertSame('long', $job->connection);
+        $this->assertSame(ProjectTransferStatus::Failed, $project->fresh()->getTransfer($transfer->id)->status);
+    }
+
     /**
      * Whether the container packs a transfer's files.
      */

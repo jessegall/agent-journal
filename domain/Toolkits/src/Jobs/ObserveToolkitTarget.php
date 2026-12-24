@@ -7,10 +7,14 @@ namespace Domain\Toolkits\Jobs;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Events\DriverImageBuildFailed;
 use Domain\Toolkits\Commands\RequestToolkitBuild\RequestToolkitBuildCommand;
 use Domain\Toolkits\Images\BuildTargetResolver;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Throwable;
 
 /**
  * Observes a driver's target from Docker for toolkits whose build waits for it, and requests the build on what was
@@ -49,5 +53,15 @@ final class ObserveToolkitTarget implements BusMessage, ShouldBeUnique, ShouldQu
         $observation = $targets->observe($this->providerKey);
 
         $commands->dispatch(new RequestToolkitBuildCommand($this->pins, $this->providerKey, new Some($observation)));
+    }
+
+    /**
+     * Says that the driver's image could not be made, so no start goes on waiting for the toolkits on it.
+     */
+    public function failed(Throwable $error): void
+    {
+        $events = Container::getInstance()->make(Dispatcher::class);
+
+        $events->dispatch(new DriverImageBuildFailed($this->providerKey, $error->getMessage()));
     }
 }

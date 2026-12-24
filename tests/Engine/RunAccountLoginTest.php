@@ -8,6 +8,7 @@ use App\Drivers\Claude\ClaudeAccountProvider;
 use App\Drivers\Codex\CodexAccountProvider;
 use App\Drivers\Contracts\LockedFileSource;
 use App\Drivers\Jobs\BuildEveryAgentImage;
+use App\Drivers\Jobs\RunDriverUpdate;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Docker\Contracts\DockerService;
 use App\Engine\Drivers\Accounts\Commands\StartAccountLogin\StartAccountLoginCommand;
@@ -44,6 +45,11 @@ final class RunAccountLoginTest extends EngineTestCase
 
         $this->assertGreaterThan(
             new PrepareProviderImage('claude')->timeout,
+            config('queue.connections.images.retry_after'),
+        );
+
+        $this->assertGreaterThan(
+            new RunDriverUpdate()->timeout,
             config('queue.connections.images.retry_after'),
         );
 

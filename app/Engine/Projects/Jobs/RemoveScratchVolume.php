@@ -19,6 +19,11 @@ final class RemoveScratchVolume implements BusMessage, ShouldQueue
 {
     public int $tries = 1;
 
+    /**
+     * Reading what the volume holds takes longer than the worker of the short jobs allows.
+     */
+    public string $connection = 'long';
+
     public function __construct(public readonly VolumeInspectionData $volume, public readonly string $agreedDigest) {}
 
     /**

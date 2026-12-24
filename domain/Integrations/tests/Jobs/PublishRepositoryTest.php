@@ -18,6 +18,7 @@ use Domain\Projects\Contracts\ProjectsApi;
 use Domain\Projects\Models\Project;
 use Domain\Projects\ProjectFilters;
 use Domain\Projects\Resources\ProjectResource;
+use Illuminate\Contracts\Bus\Dispatcher;
 use Illuminate\Http\Client\Request;
 use Illuminate\Process\ProcessResult;
 use Illuminate\Support\Facades\File;
@@ -208,6 +209,15 @@ final class PublishRepositoryTest extends EngineTestCase
 
         $this->assertSame("file://{$host}/".self::MADE_REPOSITORY.'.git', trim($origin));
         $this->assertDirectoryDoesNotExist("{$host}/".self::MADE_REPOSITORY.'.git');
+    }
+
+    public function test_a_publication_waits_for_the_worker_of_long_jobs(): void
+    {
+        Queue::fake();
+
+        $this->app->make(Dispatcher::class)->dispatch(new PublishRepository('publication'));
+
+        Queue::assertPushedOn('long', PublishRepository::class);
     }
 
     /**

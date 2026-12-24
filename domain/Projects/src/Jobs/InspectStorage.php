@@ -19,6 +19,11 @@ final class InspectStorage implements BusMessage, ShouldQueue
 {
     public int $tries = 1;
 
+    /**
+     * A project with many volumes takes longer than the worker of the short jobs allows.
+     */
+    public string $connection = 'long';
+
     public function __construct(public readonly string $projectId) {}
 
     /**

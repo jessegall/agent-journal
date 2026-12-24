@@ -21,14 +21,17 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Str;
 
 /**
  * Clones a waiting import's repository into its project's volume once Projects made it, at the commit and branch the
- * preview showed. An attempt is written down before its container starts, so after a crash the job finds that container
- * and reads its result before it tries again.
+ * preview showed, on the worker for long jobs. An attempt is written down before its container starts, so after a crash
+ * the job finds that container and reads its result before it tries again.
  */
+#[Queue('long'), Connection('long')]
 final class CloneRepository implements BusMessage, ShouldBeUnique, ShouldQueue
 {
     use InteractsWithQueue;

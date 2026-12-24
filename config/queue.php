@@ -78,23 +78,24 @@ return [
         ],
 
         // Image builds and their checks, on workers of their own so a long build never holds ordinary jobs. A job is
-        // given to a second worker only after retry_after, kept above the job's own limit of 1830 seconds.
+        // given to a second worker only after retry_after, kept above the longest limit of a job: the 3600 seconds of a
+        // driver update.
         'images' => [
             'driver' => env('IMAGE_QUEUE_DRIVER', 'redis'),
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => 'images',
-            'retry_after' => 1920,
+            'retry_after' => 3720,
             'block_for' => null,
             'after_commit' => true,
         ],
 
         // Long work such as copying or backing up a project and changes sent to other services, on a worker of its own so
-        // the short jobs never wait behind it.
+        // the short jobs never wait behind it. Its retry_after is above the 10800 seconds work on storage may take.
         'long' => [
             'driver' => env('LONG_QUEUE_DRIVER', 'redis'),
             'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
             'queue' => 'long',
-            'retry_after' => 1920,
+            'retry_after' => 10920,
             'block_for' => null,
             'after_commit' => true,
         ],

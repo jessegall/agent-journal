@@ -16,6 +16,7 @@ use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectStorage;
 use Domain\Projects\Support\FolderInspector;
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -24,6 +25,11 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 final class InspectFolder implements BusMessage, ShouldQueue
 {
     public int $tries = 1;
+
+    /**
+     * A check that builds its image first takes longer than the worker of the short jobs allows.
+     */
+    public string $connection = 'long';
 
     public function __construct(
         public readonly string $projectId,
@@ -46,17 +52,29 @@ final class InspectFolder implements BusMessage, ShouldQueue
     }
 
     /**
+     * Says that the folder is not checked when the check broke off, so it never looks as if it still goes on.
+     */
+    public function failed(): void
+    {
+        $commands = Container::getInstance()->make(CommandBus::class);
+
+        foreach (Project::findById($this->projectId) as $project) {
+            foreach ($project->getStorages([$this->storageId]) as $storage) {
+                $unchecked = self::uncheckedOf($storage, __('projects.folder_check.broke_off'));
+                $data = RecordStorageInspectionData::new([$unchecked]);
+
+                $commands->dispatch(new RecordStorageInspectionCommand($project->id, $data));
+            }
+        }
+    }
+
+    /**
      * How the folder stands after the check.
      */
     private static function inspectionOf(ProjectStorage $storage, FolderInspection $found): StorageInspectionData
     {
         if (! $found->isFinished) {
-            return StorageInspectionData::of(
-                $storage->asResource(),
-                ProjectStorageStatus::NotChecked,
-                None::create(),
-                new Some(__('projects.folder_check.slow')),
-            );
+            return self::uncheckedOf($storage, __('projects.folder_check.slow'));
         }
 
         if ($found->faults === []) {
@@ -68,5 +86,18 @@ final class InspectFolder implements BusMessage, ShouldQueue
 
         return StorageInspectionData::of($storage->asResource(), ProjectStorageStatus::Refused, None::create(), $note)
             ->withIdentity($found->identity);
+    }
+
+    /**
+     * The folder as not checked, with why.
+     */
+    private static function uncheckedOf(ProjectStorage $storage, string $reason): StorageInspectionData
+    {
+        return StorageInspectionData::of(
+            $storage->asResource(),
+            ProjectStorageStatus::NotChecked,
+            None::create(),
+            new Some($reason),
+        );
     }
 }
