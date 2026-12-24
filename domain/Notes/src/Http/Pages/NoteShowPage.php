@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Notes\Http\Pages;
 
-use App\Engine\Options\Option;
 use App\Http\Attributes\RecordReader;
 use App\Http\Data\RecordReaderData;
 use App\Http\Layouts\Concerns\HasRecordReader;
@@ -14,7 +13,6 @@ use Domain\Notes\Http\Layouts\NotesPageLayout;
 use Domain\Notes\Http\Requests\NoteRequest;
 use Domain\Notes\Http\Requests\NoteShowRequest;
 use Inertia\LiveProp;
-use Override;
 use Spatie\LaravelData\Attributes\FromContainer;
 use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -34,13 +32,4 @@ final class NoteShowPage extends NotesPageLayout
 
     #[RecordReader(NoteRequest::class)]
     public LiveProp|RecordReaderData $reader;
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    protected function shownProject(): Option
-    {
-        return Option::fromValue($this->request->record()->project_id->getOrElse(null));
-    }
 }
