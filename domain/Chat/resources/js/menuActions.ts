@@ -50,10 +50,10 @@ function setExpanded(action: SetExpandedMenuActionData, context: Execution): voi
 
 /** Opens the chat over the page, or the list to choose one from. */
 function openChat(action: OpenChatMenuActionData): void {
-    const { open, isChooserOpen } = useOpenChats();
+    const { undock, isChooserOpen } = useOpenChats();
 
     if (action.chat === null) isChooserOpen.value = true;
-    else open(action.chat);
+    else undock(action.chat);
 }
 
 /** Updates the visible tab at once and lets Inertia restore it if the change is refused. */

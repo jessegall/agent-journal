@@ -11,7 +11,8 @@ import { router } from "@inertiajs/vue3";
 /**
  * The buttons of the floating cards of a page, for the right end of its bar, each opening its card where the viewer wants
  * it: under the button, as a window or as a tab of the panel beside the page. The domains register the cards; one with
- * nothing to show yet has no button, unless it is open. What the cards hold is missing until the first one opens.
+ * nothing to show yet has no button, and one in the menu only while it needs the viewer, unless it is open. What the
+ * cards hold is missing until the first one opens.
  */
 
 // ----------[ Setup ]----------
@@ -34,7 +35,11 @@ const { isOpen, setOpen, opensAt } = useChildCards(
 // ----------[ Methods ]----------
 
 function isShown(card: ChildCardData): boolean {
-    return isOpen(card) || props.openTab === card.key || props.badges[card.key]?.isHidden !== true;
+    const badge = props.badges[card.key];
+
+    if (isOpen(card) || props.openTab === card.key) return true;
+
+    return card.isInMenu ? badge?.needsViewer === true : badge?.isHidden !== true;
 }
 
 function toggleTab(card: ChildCardData): void {

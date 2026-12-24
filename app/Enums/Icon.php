@@ -14,6 +14,7 @@ enum Icon: string
     use ComparesSelf;
     case Home = 'home';
     case Speech = 'speech';
+    case Float = 'float';
     case Reply = 'reply';
     case Copy = 'copy';
     case React = 'smile';

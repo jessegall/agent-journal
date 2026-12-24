@@ -32,7 +32,7 @@ function cardOf(key: string, given: Partial<ChildCardData> = {}): ChildCardData 
         icon: "agents",
         href: `/pages/1/${key}`,
         component: { owner: null, path: "" },
-        staysOnPhone: true,
+        isInMenu: false,
         opensWithPage: false,
         place: "button",
         placeHref: `/cards/${key}/place`,
@@ -57,6 +57,16 @@ beforeEach(() => {
 });
 
 afterEach(() => (document.body.innerHTML = ""));
+
+it("gives a card in the menu a button only while it needs the viewer", async () => {
+    const shown = draw([cardOf("services", { isInMenu: true })], { services: badgeOf({ count: 2 }) });
+
+    expect(shown.find("[data-child-card]").exists()).toBe(false);
+
+    await shown.setProps({ badges: { services: badgeOf({ needsViewer: true }) } });
+
+    expect(shown.find("[data-child-card]").exists()).toBe(true);
+});
 
 it("draws a button for each card with something to show, with its number and its mark", () => {
     const shown = draw([cardOf("agents"), cardOf("guests"), cardOf("empty")], {

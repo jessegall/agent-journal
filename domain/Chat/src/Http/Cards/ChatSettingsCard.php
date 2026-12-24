@@ -25,7 +25,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[PageRequest(ChatSettingsRequest::class)]
 #[PanelComponent('components/panel/ChatSettingsPanel')]
 #[EmptyNotice('chat.settings_card.empty.title', 'chat.settings_card.empty.text')]
-#[ChildCard('settings', 'chats.settings', 'chat.settings_card.label', Icon::Settings, 90, staysOnPhone: false)]
+#[ChildCard('settings', 'chats.settings', 'chat.settings_card.label', Icon::Settings, 90, isInMenu: true)]
 final class ChatSettingsCard extends ChatCard
 {
     /**

@@ -30,7 +30,7 @@ final class ChildCardData extends JournalData
      * @param  Icon  $icon
      * @param  string  $href
      * @param  PageComponentData  $component
-     * @param  bool  $staysOnPhone  whether its button stays in the bar on a phone
+     * @param  bool  $isInMenu  whether it opens from the menu of the page, with a button only while it is open or needs the viewer
      * @param  bool  $opensWithPage  whether the address of the page names it, so it is open from the start
      * @param  CardPlace  $place  where it opens
      * @param  string|Optional  $placeHref  the address that moves it to another place; left out where it always hangs under
@@ -42,7 +42,7 @@ final class ChildCardData extends JournalData
         public readonly Icon $icon,
         public readonly string $href,
         public readonly PageComponentData $component,
-        public readonly bool $staysOnPhone,
+        public readonly bool $isInMenu,
         public readonly bool $opensWithPage,
         public readonly CardPlace $place = CardPlace::Button,
         public readonly string|Optional $placeHref = new Optional(),
@@ -93,7 +93,7 @@ final class ChildCardData extends JournalData
             $card->icon,
             route($card->route, $parameters),
             PanelComponent::of($class),
-            $card->staysOnPhone,
+            $card->isInMenu,
             opensWithPage: $openKey->select($card->key)->isDefined(),
         );
     }
