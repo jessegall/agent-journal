@@ -198,10 +198,33 @@ final readonly class MachineShares
      */
     public function totalBytes(): Option
     {
-        $wanted = $this->chosenBytes(self::TOTAL)->orElse($this->calculatedTotalBytes());
+        $wanted = $this->wantedTotalBytes();
 
         return $this->machine->memory()->map(
             static fn (MachineMemory $memory): int => min($memory->totalBytes, $wanted->getOrElse($memory->totalBytes)),
+        );
+    }
+
+    /**
+     * What Docker should have: what a user chose, or else what is calculated.
+     *
+     * @return Option<int>
+     */
+    public function wantedTotalBytes(): Option
+    {
+        return $this->chosenBytes(self::TOTAL)->orElse($this->calculatedTotalBytes());
+    }
+
+    /**
+     * What the machine of Docker was given. It tells a little less than that, as its system keeps some.
+     *
+     * @return Option<int>
+     */
+    public function givenTotalBytes(): Option
+    {
+        return $this->machine->memory()->map(
+            static fn (MachineMemory $memory): int => (int) ceil($memory->totalBytes / self::TOTAL_STEP_BYTES)
+                * self::TOTAL_STEP_BYTES,
         );
     }
 

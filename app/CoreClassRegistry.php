@@ -61,6 +61,8 @@ use App\Engine\Sessions\Models\DriverRunHookCall;
 use App\Engine\Settings\Commands\ResetSetting\ResetSettingCommand;
 use App\Engine\Settings\Commands\ResetSettings\ResetSettingsCommand;
 use App\Engine\Machine\Commands\ApplyResources\ApplyResourcesCommand;
+use App\Engine\Updates\Commands\CancelDockerMemory\CancelDockerMemoryCommand;
+use App\Engine\Updates\Commands\RequestDockerMemory\RequestDockerMemoryCommand;
 use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
 use App\Engine\Setups\Commands\RecordSetupProgress\RecordSetupProgressCommand;
 use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
@@ -230,6 +232,8 @@ final class CoreClassRegistry
         CancelAccountLoginCommand::class,
         UpdateSettingCommand::class,
         ApplyResourcesCommand::class,
+        RequestDockerMemoryCommand::class,
+        CancelDockerMemoryCommand::class,
         ResetSettingCommand::class,
         ResetSettingsCommand::class,
         CloseWorkScopeCommand::class,

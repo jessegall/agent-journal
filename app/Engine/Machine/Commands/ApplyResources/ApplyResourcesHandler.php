@@ -6,6 +6,7 @@ namespace App\Engine\Machine\Commands\ApplyResources;
 
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
+use App\Engine\Machine\Events\ResourcesApplied;
 use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Events\SettingUpdated;
@@ -39,6 +40,8 @@ final readonly class ApplyResourcesHandler extends CommandHandler
         foreach ($choices as $key => $chosen) {
             yield from $this->apply($key, $chosen);
         }
+
+        yield new ResourcesApplied();
     }
 
     /**

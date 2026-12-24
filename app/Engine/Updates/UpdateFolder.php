@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates;
 
-use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
 use App\Engine\Settings\Contracts\Settings;
 use App\Engine\Updates\Dto\ContainerUsage;
@@ -46,7 +45,6 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     public function __construct(
         private Filesystem $files,
         private Settings $settings,
-        private MachineShares $shares,
         #[Config('journal.updates.folder')]
         private string $folder,
     ) {}
@@ -76,18 +74,6 @@ final readonly class UpdateFolder implements Contracts\UpdateFolder
     public function writeHotReload(): void
     {
         $this->writeSwitch(self::HOT_RELOAD, 'hot-reload', 'on', 'off');
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    #[Override]
-    public function writeAgentMemory(): void
-    {
-        foreach ($this->shares->agentBytes() as $bytes) {
-            $this->files->ensureDirectoryExists($this->folder);
-            $this->files->put("{$this->folder}/agent-memory", $bytes.PHP_EOL);
-        }
     }
 
     /**

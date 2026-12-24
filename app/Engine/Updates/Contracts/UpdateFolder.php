@@ -35,11 +35,6 @@ interface UpdateFolder
     public function writeHotReload(): void;
 
     /**
-     * Writes the most memory agents and their commands may use together, as the settings and the machine say now.
-     */
-    public function writeAgentMemory(): void;
-
-    /**
      * The status the updater last wrote; before it wrote one, only the commit the installer wrote down.
      */
     public function status(): UpdateStatus;

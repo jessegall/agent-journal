@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Updates\Listeners;
 
-use App\Engine\Machine\MachineShares;
 use App\Engine\Settings\Events\SettingUpdated;
 use App\Engine\Updates\UpdateFolder;
 
@@ -25,7 +24,6 @@ final readonly class WriteUpdateSwitch
             UpdateFolder::AUTOMATIC => $this->folder->writeAutomatic(),
             UpdateFolder::CLEAR_BUILD_CACHE => $this->folder->writeBuildCache(),
             UpdateFolder::HOT_RELOAD => $this->folder->writeHotReload(),
-            MachineShares::TOTAL, MachineShares::AGENT_MEMORY => $this->folder->writeAgentMemory(),
             default => null,
         };
     }

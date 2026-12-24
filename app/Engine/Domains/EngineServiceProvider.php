@@ -77,6 +77,8 @@ use App\Engine\States\StateTypeRegistry;
 use App\Engine\Updates\Console\BuildCacheChoiceWriter;
 use App\Engine\Updates\Console\GithubKeyPrinter;
 use App\Engine\Updates\Console\UpdateChangeNotifier;
+use App\Engine\Machine\Events\ResourcesApplied;
+use App\Engine\Updates\Listeners\DivideMemory;
 use App\Engine\Updates\Listeners\WriteUpdateSwitch;
 use App\Events\ActorLeft;
 use App\Mcp\Events\ToolRefused;
@@ -142,7 +144,8 @@ final class EngineServiceProvider extends ServiceProvider
         DriverRunStarted::class => [RecordRunStartSign::class, UpdateFilesAtStart::class, CompareChange::class],
         DriverRunEnded::class => [StopProcessesOfEndedRun::class],
         FileChangesRecorded::class => [PublishChange::class, CompareChange::class],
-        SettingUpdated::class => [WriteUpdateSwitch::class, FillRaisedProcessLine::class],
+        SettingUpdated::class => [WriteUpdateSwitch::class, DivideMemory::class, FillRaisedProcessLine::class],
+        ResourcesApplied::class => [DivideMemory::class],
         ActorLeft::class => [GiveAccountsOfDeletedUser::class],
         Looping::class => [RecordWorkerHeartbeat::class],
         ShellSegmentStopped::class => [FinishBackgroundProcess::class],
