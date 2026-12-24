@@ -434,9 +434,9 @@ final class ProjectPlugin extends ChildModel
 
         return PluginManifest::of($this->release->manifest)->dashboard
             ->flatMap(static fn (DashboardDescription $dashboard): Option => $dashboard->everyMinutes)
-            ->filter(static fn (int $minutes): bool => $lastTry->forAll(
-                static fn (CarbonImmutable $tried): bool => $tried <= $now->subMinutes($minutes),
-            ))
+            ->filter(static fn (int $minutes): bool => $lastTry
+                ->map(static fn (CarbonImmutable $tried): bool => $tried <= $now->subMinutes($minutes))
+                ->getOrElse(true))
             ->isDefined();
     }
 
