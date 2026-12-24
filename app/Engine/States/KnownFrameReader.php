@@ -47,8 +47,9 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
 
         $top = Option::fromValue($frames->last())->map(static fn (ActorFrame $frame): int => $frame->depth);
 
-        $known = $this->knownAmong($frames->all());
-        $childCounts = self::childCountsAmong($frames->all());
+        $fromBottom = array_values($frames->all());
+        $known = $this->knownAmong($fromBottom);
+        $childCounts = self::childCountsAmong($fromBottom);
 
         return new KnownStack($known, $childCounts, FramePosition::above($top));
     }
@@ -84,8 +85,7 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
             ->forTypes([$type])
             ->forActors($actorIds)
             ->distinct()
-            ->pluck('actor_id')
-            ->all();
+            ->textsOf('actor_id');
     }
 
     /**

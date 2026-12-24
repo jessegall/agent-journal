@@ -8,6 +8,7 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Options\None;
 use App\Engine\Options\Some;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
@@ -18,10 +19,13 @@ use Domain\JournalLinks\Data\Contract\ChangeData;
 use Domain\JournalLinks\Data\Contract\ExchangeData;
 use Domain\JournalLinks\Dto\HeardJournal;
 use Domain\JournalLinks\Dto\IncomingMessage;
+use Domain\JournalLinks\Dto\LinkFile;
 use Domain\JournalLinks\Enums\LinkChangeKind;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\LinkedMessage;
 use Domain\JournalLinks\Support\ExchangeWriter;
+use Domain\JournalLinks\Support\FileNameText;
+use Domain\JournalLinks\Support\HeldFiles;
 use Domain\JournalLinks\Support\IncomingMarks;
 use Domain\JournalLinks\Support\KnownKinds;
 use Psr\Log\LoggerInterface;
@@ -35,6 +39,7 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
         private InboxesApi $inboxes,
         private ExchangeWriter $writer,
         private IncomingMarks $marks,
+        private HeldFiles $held,
         private LoggerInterface $log,
     ) {}
 
@@ -98,7 +103,8 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
     }
 
     /**
-     * Sends the message in the chat, once for each version of its words.
+     * Sends the message in the chat, once for each version of its words, with its files. One that did not cross is named in
+     * the text.
      */
     private function send(JournalLink $link, IncomingMessage $message): MessageHeader
     {
@@ -108,11 +114,18 @@ final readonly class ReceiveExchangeHandler extends CommandHandler
 
         $key = hash('sha256', "{$link->id}:{$message->sharedId}");
 
+        $lost = array_filter(
+            $message->files,
+            fn (LinkFile $file): bool => ! $this->held->has($link->id, $file->id),
+        );
+
         $sent = $this->inboxes->send(
             $link->inbox_id->get(),
-            $message->body,
+            FileNameText::under($message->body, array_column($lost, 'name')),
             $repliesTo,
-            copy: new Some(MessageCopy::keyed($key, $message->revision, $message->requestsAnswer)),
+            new None(),
+            new Some(MessageCopy::keyed($key, $message->revision, $message->requestsAnswer)),
+            $this->held->allOf($link->id, $message->files),
         );
 
         $link->linkTheirs($sent->id, $message->sharedId, $message->revision);

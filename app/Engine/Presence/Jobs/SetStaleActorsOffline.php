@@ -39,9 +39,7 @@ final readonly class SetStaleActorsOffline
 
         $since = Carbon::now()->subMinutes($offlineAfterMinutes);
         $staleActorIds = ActorPresence::query()->onlineWithoutSignSince($since)
-            ->pluck('actor_id')
-            ->map(strval(...))
-            ->all();
+            ->textsOf('actor_id');
 
         $inContainers = DriverRun::query()->newestOfActors($staleActorIds)->get()
             ->filter(static fn (DriverRun $run): bool => $run->worksInAgentContainer())

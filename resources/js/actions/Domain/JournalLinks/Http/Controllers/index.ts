@@ -8,6 +8,8 @@ import ShowJournalInviteController from './ShowJournalInviteController'
 import AcceptJournalInviteController from './AcceptJournalInviteController'
 import PreviewJournalInviteController from './PreviewJournalInviteController'
 import ExchangeController from './ExchangeController'
+import KeepLinkFileController from './KeepLinkFileController'
+import GiveLinkFileController from './GiveLinkFileController'
 
 const Controllers = {
     CreateJournalInviteController: Object.assign(CreateJournalInviteController, CreateJournalInviteController),
@@ -20,6 +22,8 @@ const Controllers = {
     AcceptJournalInviteController: Object.assign(AcceptJournalInviteController, AcceptJournalInviteController),
     PreviewJournalInviteController: Object.assign(PreviewJournalInviteController, PreviewJournalInviteController),
     ExchangeController: Object.assign(ExchangeController, ExchangeController),
+    KeepLinkFileController: Object.assign(KeepLinkFileController, KeepLinkFileController),
+    GiveLinkFileController: Object.assign(GiveLinkFileController, GiveLinkFileController),
 }
 
 export default Controllers

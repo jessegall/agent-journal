@@ -36,6 +36,12 @@ final class RunTextPieceData extends CommandData
 
     /**
      * The values, checked by their rules.
+     *
+     * @param  string  $textId
+     * @param  int  $index
+     * @param  string  $words
+     * @param  Option<string>  $writtenAt
+     * @return static
      */
     public static function new(string $textId, int $index, string $words, Option $writtenAt = new None()): static
     {

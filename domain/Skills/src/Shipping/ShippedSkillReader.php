@@ -48,7 +48,9 @@ final readonly class ShippedSkillReader
     {
         $folder = DomainFolder::pathOf($domain).'/'.self::DOMAIN_FOLDER;
 
-        return array_map($this->skillIn(...), $this->files->glob("{$folder}/*/".SkillFileSource::FILE_NAME));
+        $paths = array_values($this->files->glob("{$folder}/*/".SkillFileSource::FILE_NAME));
+
+        return array_map($this->skillIn(...), $paths);
     }
 
     /**

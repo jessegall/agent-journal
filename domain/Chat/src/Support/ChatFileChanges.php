@@ -35,7 +35,7 @@ final readonly class ChatFileChanges
      */
     public function rows(): array
     {
-        return $this->files->map(ChatEditedFileData::fromChanges(...))->all();
+        return $this->files->map(ChatEditedFileData::fromChanges(...))->values()->all();
     }
 
     /**

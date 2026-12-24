@@ -83,9 +83,9 @@ use Override;
  * @property ClearableOption<string> $opened_record
  * @property ClearableOption<ChatSearchData> $search
  * @property ClearableOption<AgentChangeData> $agent_change
- * @property-read mixed $boxed_inbox_id
- * @property-read mixed $boxed_from
- * @property-read mixed $subagent_message_id
+ * @property ClearableOption<string> $boxed_inbox_id
+ * @property ClearableOption<string> $boxed_from
+ * @property ClearableOption<string> $subagent_message_id
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage

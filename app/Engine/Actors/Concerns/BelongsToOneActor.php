@@ -22,7 +22,7 @@ trait BelongsToOneActor
      */
     public function ownerActorId(): Option
     {
-        return Option::fromValue($this->actor_id, '');
+        return Option::ensure($this->actor_id);
     }
 
     /**

@@ -18,7 +18,6 @@ use Domain\Terminals\Menus\SettingsMenuReader;
 use Domain\Terminals\Support\LostProcesses;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Support\TurnInterrupts;
-use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Sleep;
 
@@ -97,7 +96,7 @@ final readonly class WakeTerminalDriverController
     /**
      * The immediate wake answer for an older terminal bundle.
      *
-     * @param  Request  $request
+     * @param  WakeTerminalDriverOnceRequest  $request
      * @return Response
      *
      * @deprecated New terminal bundles use the long poll.

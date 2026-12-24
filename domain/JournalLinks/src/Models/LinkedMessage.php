@@ -14,18 +14,27 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 use Override;
 
 /**
  * A message that stands in both journals: its id here, and the id the journal has for it where it was written.
  *
- * @property-read mixed $delivered_at
+ * @property string $id
+ * @property string $journal_link_id
+ * @property string $message_id
+ * @property string $shared_id
+ * @property bool $is_ours
+ * @property int $revision
+ * @property ClearableOption<string> $delivered_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property-read JournalLink $root
- * @property-read bool $is_ours
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forMessage(string $messageId)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
+ * @method static \App\Engine\Domains\ModelQuery<static> notDelivered()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> waitingAmong(list<string> $messageIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withSharedId(string $sharedId)

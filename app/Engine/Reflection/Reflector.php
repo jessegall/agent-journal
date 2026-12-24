@@ -469,7 +469,7 @@ final class Reflector implements InstanceComparator
      * @param  class-string<S>  $type
      * @return bool
      *
-     * @phpstan-assert-if-true self<S> $this
+     * @phpstan-assert-if-true =self<S> $this
      */
     public function is(string $type): bool
     {
@@ -513,7 +513,7 @@ final class Reflector implements InstanceComparator
      * @param  class-string<S>  $type
      * @return bool
      *
-     * @phpstan-assert-if-true self<S> $this
+     * @phpstan-assert-if-true =self<S> $this
      */
     public function isSubclassOf(string $type): bool
     {
@@ -572,7 +572,7 @@ final class Reflector implements InstanceComparator
      * @param  class-string<S>  $interface
      * @return bool
      *
-     * @phpstan-assert-if-true self<S> $this
+     * @phpstan-assert-if-true =self<S> $this
      */
     public function implements(string $interface): bool
     {

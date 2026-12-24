@@ -281,15 +281,4 @@ final class ContainerStart extends JournalDto
     {
         return array_map(fn (string $name) => $name.$separator.$values[$name], array_keys($values));
     }
-
-    /**
-     * Whether the container reports exactly the mounts the start names.
-     */
-    private function hasMatchingMounts(ContainerInspection $inspection): bool
-    {
-        $reported = $inspection->reportedMounts();
-        $matches = array_all($this->mounts, fn (Mount $mount) => array_any($reported, $mount->isReportedAs(...)));
-
-        return count($reported) === count($this->mounts) && $matches;
-    }
 }

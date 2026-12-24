@@ -14,6 +14,7 @@ use Domain\JournalLinks\Enums\RemoteMemberKind;
 use Domain\JournalLinks\Http\Controllers\AcceptJournalInviteController;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Models\RemoteMember;
+use Domain\JournalLinks\Support\ContractVersion;
 use Domain\JournalLinks\Support\LinkSecret;
 use Domain\JournalLinks\Tests\Support\AsksTheHost;
 use Domain\JournalLinks\Tests\Support\SeedsJournalLinks;
@@ -46,7 +47,7 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $answer->assertCreated()->assertExactJson([
             'speaks' => [1],
-            'knows' => ['message.written', 'message.deleted', 'link.ended'],
+            'knows' => ContractVersion::KNOWN_KINDS,
             'link' => $link->id,
             'label' => 'Website',
             'journal' => ['name' => 'journal.example'],

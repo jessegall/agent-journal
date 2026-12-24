@@ -21,7 +21,7 @@ final readonly class PanelItemSourceRegistry
     /**
      * The source of each class of record.
      *
-     * @var array<class-string, JournalClass<PanelItemSource>>
+     * @var array<string, JournalClass<PanelItemSource>>
      */
     private array $sources;
 

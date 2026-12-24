@@ -13,6 +13,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Events\HookCalled;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Sessions\Resources\DriverRunFileChangeResource;
+use App\Engine\Sessions\Resources\DriverRunHookCallResource;
 use Carbon\CarbonInterface;
 use Illuminate\Container\Attributes\Bind;
 

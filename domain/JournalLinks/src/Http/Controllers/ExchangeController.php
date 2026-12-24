@@ -9,6 +9,7 @@ use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Http\ContractRefused;
 use Domain\JournalLinks\Http\Requests\JournalLinkExchangeRequest;
+use Domain\JournalLinks\Support\HeldFiles;
 use Illuminate\Http\JsonResponse;
 
 /**
@@ -16,7 +17,7 @@ use Illuminate\Http\JsonResponse;
  */
 final readonly class ExchangeController
 {
-    public function __construct(private CommandBus $commands) {}
+    public function __construct(private CommandBus $commands, private HeldFiles $held) {}
 
     /**
      * Answers one question over the link in the address.
@@ -24,9 +25,14 @@ final readonly class ExchangeController
     public function __invoke(JournalLinkExchangeRequest $request, string $link): JsonResponse
     {
         try {
-            return new JsonResponse($this->commands->dispatch(new ReceiveExchangeCommand($link, $request->question())));
+            $question = $request->question();
+            $answer = $this->commands->dispatch(new ReceiveExchangeCommand($link, $question));
         } catch (JournalLinkRefused $refused) {
             throw ContractRefused::because($refused);
         }
+
+        $this->held->drop($link, $question->changes);
+
+        return new JsonResponse($answer);
     }
 }

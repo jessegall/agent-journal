@@ -44,7 +44,7 @@ trait WritesCustomTool
             $saved[] = $entry;
         }
 
-        return end($saved);
+        return array_last($saved);
     }
 
     /**
@@ -65,6 +65,6 @@ trait WritesCustomTool
             $saved[] = ToolkitEntry::create($reviewer->written($entry));
         }
 
-        return end($saved);
+        return array_last($saved);
     }
 }

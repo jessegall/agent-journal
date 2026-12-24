@@ -176,7 +176,7 @@ final readonly class PluginUpdateReader
             ->prepend($choice);
 
         $names = $this->projects
-            ->findMany(ProjectFilters::all()->only($choices->pluck('project_id')->all()))
+            ->findMany(ProjectFilters::all()->only(array_map(strval(...), array_values($choices->pluck('project_id')->all()))))
             ->mapWithKeys(static fn (ProjectContract $project): array => [$project->id => $project->name]);
 
         return $choices->map(static fn (ProjectPlugin $other): PluginUpdateProjectData => PluginUpdateProjectData::from([

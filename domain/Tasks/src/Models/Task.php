@@ -86,16 +86,14 @@ use ValueError;
  * @property int $priority
  * @property ClearableOption<int> $complexity
  * @property ClearableOption<string> $holder_actor_id
- * @property bool $needs_holder
  * @property ClearableOption<string> $started_at
  * @property ClearableOption<string> $project_id
- * @property bool $is_project_known
  * @property int $project_changes
  * @property ClearableOption<string> $giver_actor_id
  * @property int $holder_revision
  * @property TaskStart $start
- * @property-read mixed $holding
- * @property-read mixed $place
+ * @property TaskHolding $holding
+ * @property TaskPlace $place
  * @property-read Models\Actor|null $holder
  * @property-read Collection<int, TaskLog> $importantLogs
  * @property-read int|null $important_logs_count

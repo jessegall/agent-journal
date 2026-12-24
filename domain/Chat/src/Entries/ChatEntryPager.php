@@ -53,8 +53,8 @@ final readonly class ChatEntryPager
     {
         $filters = MessageFilters::inInbox($inbox->id)->only($page->messageIds())->changedSince($time);
         $messageIds = $this->inboxes->messageHeaders($filters)->keys()->all();
-        $pageMarkIds = $page->marks()->pluck('id')->all();
-        $markIds = ChatMark::query()->withIds($pageMarkIds)->changedSince($time)->pluck('id')->all();
+        $pageMarkIds = array_map(strval(...), array_values($page->marks()->pluck('id')->all()));
+        $markIds = ChatMark::query()->withIds($pageMarkIds)->changedSince($time)->textsOf('id');
 
         return $page->keeping([...$messageIds, ...$markIds]);
     }

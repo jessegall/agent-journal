@@ -95,6 +95,13 @@ interface UploadContract extends ApiRecord
     public function textStart(int $bytes): Option;
 
     /**
+     * The stored file, opened to be read from its start; none when its copy is gone.
+     *
+     * @return Option<resource>
+     */
+    public function openStored(): Option;
+
+    /**
      * The stored file for the browser to show: an image or a PDF in place under its own type, any other file as a
      * download.
      */

@@ -86,7 +86,7 @@ final readonly class SubagentProgressReader
     public function possiblyAtWorkUnder(string $subject): array
     {
         $shown = Agent::query()->underSubject($subject)->undismissed();
-        $actorIds = $shown->clone()->pluck('actor_id')->all();
+        $actorIds = $shown->clone()->textsOf('actor_id');
 
         if ($actorIds === []) {
             return [];
@@ -467,7 +467,7 @@ final readonly class SubagentProgressReader
      */
     private function waitSources(): array
     {
-        return array_values($this->journal->extensions()->implementing(SubagentWaitSource::class)->make());
+        return $this->journal->extensions()->implementing(SubagentWaitSource::class)->make();
     }
 
     /**

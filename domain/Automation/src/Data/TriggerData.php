@@ -94,7 +94,11 @@ abstract class TriggerData extends JournalData implements PropertyMorphableData
      */
     abstract public function listLabel(array $names, array $events = []): string;
 
-    /** The command checked by the trigger, if any. @return Option<CheckTriggerData> */
+    /**
+     * The command checked by the trigger; none for any other trigger.
+     *
+     * @return Option<CheckTriggerData>
+     */
     public function check(): Option
     {
         return new None();

@@ -93,6 +93,6 @@ final readonly class SubagentWorkReader
      */
     private function sources(): array
     {
-        return array_values($this->journal->extensions()->implementing(SubagentWorkSource::class)->make());
+        return $this->journal->extensions()->implementing(SubagentWorkSource::class)->make();
     }
 }

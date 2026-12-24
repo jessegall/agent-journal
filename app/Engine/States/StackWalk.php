@@ -24,7 +24,7 @@ final class StackWalk
     /**
      * The hook method of each receiver class per hook type, found once per worker; empty for a class that answers none.
      *
-     * @var array<class-string, array<string, array{method?: string, includesSubagents?: bool}>>
+     * @var array<class-string, array<string, array{}|array{method: string, includesSubagents: bool}>>
      */
     private static array $hookMethods = [];
 
@@ -198,19 +198,20 @@ final class StackWalk
     {
         $found = self::$hookMethods[$reflector->name()][$type->value] ??= self::findHookMethod($reflector, $type);
 
-        foreach (Option::fromArraysValue($found, 'method') as $method) {
-            return Option::when(! $isSubagentTool || $found['includesSubagents'], $method);
+        if ($found === [] || ($isSubagentTool && ! $found['includesSubagents'])) {
+            return None::create();
         }
 
-        return None::create();
+        return new Some($found['method']);
     }
 
     /**
-     * The receiver's method marked for the hook type, with whether it reaches the tools of subagents; empty when none is.
+     * The receiver's method marked for the hook type, with whether it reaches the tools of subagents; empty when none
+     * is.
      *
      * @param  Reflector<object>  $reflector
      * @param  HookType  $type
-     * @return array{method?: string, includesSubagents?: bool}
+     * @return array{}|array{method: string, includesSubagents: bool}
      */
     private static function findHookMethod(Reflector $reflector, HookType $type): array
     {

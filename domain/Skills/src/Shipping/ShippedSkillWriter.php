@@ -33,7 +33,7 @@ final readonly class ShippedSkillWriter
         $shipped = $this->reader->all();
         $changed = array_values(array_filter($shipped, self::isChanged(...)));
         $keys = array_map(static fn (ShippedSkillData $skill): string => $skill->key, $shipped);
-        $stale = Skill::query()->shippedOutside($keys)->pluck('id')->all();
+        $stale = Skill::query()->shippedOutside($keys)->textsOf('id');
 
         if ($changed === [] && $stale === []) {
             return;

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Engine\Records\Contracts;
 
 use App\Engine\Domains\DomainModel;
-use App\Engine\Domains\RootModel;
 use App\Engine\Records;
 use App\Engine\Records\RecordReference;
 use Illuminate\Container\Attributes\Bind;
@@ -38,7 +37,7 @@ interface LinkReader
      * mentions it is left out.
      *
      * @param  RecordReference  $subject
-     * @param  class-string<RootModel>  $class
+     * @param  class-string<DomainModel>  $class
      * @return list<string>
      */
     public function idsWithSubject(RecordReference $subject, string $class): array;
@@ -47,7 +46,7 @@ interface LinkReader
      * The ids of the records of the class that are linked to the record, either way round, in the order of their links.
      *
      * @param  RecordReference  $record
-     * @param  class-string<RootModel>  $class
+     * @param  class-string<DomainModel>  $class
      * @return list<string>
      */
     public function idsLinkedTo(RecordReference $record, string $class): array;
@@ -58,7 +57,7 @@ interface LinkReader
      *
      * @param  class-string<DomainModel>  $type
      * @param  list<string>  $ids
-     * @param  class-string<RootModel>  $class
+     * @param  class-string<DomainModel>  $class
      * @return list<string>
      */
     public function idsLinkedToAny(string $type, array $ids, string $class): array;

@@ -91,6 +91,17 @@ final class NewChatFormDataBuilding extends ValueBuilding
     }
 
     /**
+     * The builder with the entries set.
+     *
+     * @param  array<mixed>  $entries
+     * @return self
+     */
+    public function entries(array $entries): self
+    {
+        return $this->with('entries', $entries);
+    }
+
+    /**
      * The builder with the account dialog set.
      *
      * @param  DialogReferenceData  $accountDialog

@@ -32,7 +32,7 @@ final readonly class ShippedProfileWriter
     {
         $shipped = $this->shipped->all();
         $changed = array_filter($shipped, self::isChanged(...), ARRAY_FILTER_USE_BOTH);
-        $stale = Profile::query()->shippedOutside(array_keys($shipped))->pluck('id')->all();
+        $stale = Profile::query()->shippedOutside(array_keys($shipped))->textsOf('id');
 
         if ($changed === [] && $stale === []) {
             return;

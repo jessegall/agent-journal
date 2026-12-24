@@ -160,7 +160,7 @@ final class CurrentTaskResolver implements PageResolver
     {
         $startedAt = $task->started_at->map(Carbon::parse(...))->getOrElse($task->created_at);
 
-        return Option::fromValue($task->holder_wrote_at)
+        return Option::fromValue($task->getAttribute('holder_wrote_at'))
             ->map(static fn (Carbon $wroteAt): Carbon => $wroteAt->max($startedAt))
             ->getOrElse($startedAt);
     }

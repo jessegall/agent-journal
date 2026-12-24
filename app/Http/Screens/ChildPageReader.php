@@ -204,7 +204,7 @@ final readonly class ChildPageReader
     private function isTyped(ReflectedProperty $property, array $types): bool
     {
         foreach ($property->type() as $type) {
-            return array_any($type->classNames(), $this->isOneOf(?, $types));
+            return array_any($type->classNames(), fn (string $name): bool => $this->isOneOf($name, $types));
         }
 
         return false;

@@ -36,7 +36,7 @@ final readonly class SpokenWords
         $normal = (string) Normalizer::normalize(implode("\n", (array) $own), Normalizer::NFKC);
         $folded = mb_convert_case($normal, MB_CASE_FOLD);
 
-        return new self((array) preg_split(self::BETWEEN_WORDS, $folded, flags: PREG_SPLIT_NO_EMPTY));
+        return new self(preg_split(self::BETWEEN_WORDS, $folded, flags: PREG_SPLIT_NO_EMPTY) ?: []);
     }
 
     /**

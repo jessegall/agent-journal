@@ -112,6 +112,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> due(\Carbon\CarbonInterface $time)
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> heldBack()
  * @method static \App\Engine\Domains\ModelQuery<static> in(\App\Engine\Records\RecordReference $place)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
@@ -825,7 +826,11 @@ final class Automation extends RootModel implements ApiRecordProvider
         return self::RUN_NOW."{$this->version}:{$newest}";
     }
 
-    /** The start time of the currently reserved check. @return Option<string> */
+    /**
+     * When the check that runs now began; none while none runs.
+     *
+     * @return Option<string>
+     */
     public function checkStartedAt(): Option
     {
         return $this->check_at->filter(fn (): bool => $this->check_attempt->isDefined())

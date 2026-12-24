@@ -61,9 +61,11 @@ final readonly class JournalChatConnection implements ChatConnectionSource
     #[Override]
     public function eventsOf(string $inboxId): array
     {
-        return $this->linkOf($inboxId)
-            ->map(static fn (): array => [SharedChatEvent::class, MessageEvent::class])
-            ->getOrElse([]);
+        if ($this->linkOf($inboxId)->isEmpty()) {
+            return [];
+        }
+
+        return [SharedChatEvent::class, MessageEvent::class];
     }
 
     /**

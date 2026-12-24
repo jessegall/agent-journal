@@ -204,6 +204,7 @@ readonly hasFoldedBody: boolean,
 readonly textPart?: ReaderTextPartData,
 readonly sectionPart?: ReaderSectionPartData,
 readonly badge: BadgeData | null,
+readonly titleLine?: string[],
 };
 export type AgentResource = {
 readonly id: string,
@@ -345,6 +346,7 @@ export type HeldNoticeData = {
 readonly text: string,
 readonly inboxId: string | null,
 readonly version: number | null,
+readonly needsOwnTurn: boolean,
 };
 export type HoldAgentNoticeData = {
 readonly source: string,

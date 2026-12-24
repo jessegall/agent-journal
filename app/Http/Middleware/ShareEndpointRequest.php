@@ -18,11 +18,6 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final readonly class ShareEndpointRequest
 {
-    /**
-     * The bases nobody asks for by themselves.
-     */
-    private const array SHARED_BASES = [RecordRequest::class, FormRequest::class];
-
     public function __construct(private Container $app, private EndpointRequestReader $requests) {}
 
     /**
@@ -50,7 +45,7 @@ final readonly class ShareEndpointRequest
 
         foreach ($this->requests->requestOf($request->route()) as $own) {
             foreach (class_parents($own) as $base) {
-                if (in_array($base, self::SHARED_BASES, true)) {
+                if ($base === RecordRequest::class || ! is_subclass_of($base, FormRequest::class)) {
                     break;
                 }
 

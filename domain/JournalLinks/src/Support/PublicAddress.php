@@ -69,7 +69,7 @@ final readonly class PublicAddress
         $path = Option::fromArraysValue($parts, 'path')->getOrElse('/');
         $port = Option::fromArraysValue($parts, 'port')->getOrElse(self::HTTPS_PORT);
         $scheme = Option::fromArraysValue($parts, 'scheme')->getOrElse('');
-        $host = Option::fromArraysValue($parts, 'host')->getOrElse('');
+        $host = strval(Option::fromArraysValue($parts, 'host')->getOrElse(''));
         $extras = array_intersect_key($parts, array_flip(['user', 'pass', 'query', 'fragment']));
 
         $isPublic = $scheme === 'https'

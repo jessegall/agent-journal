@@ -51,6 +51,11 @@ final class OccurrenceData extends JournalData
 
     /**
      * The request of a user to run now, one for each key.
+     *
+     * @param  string  $requestKey
+     * @param  int  $version
+     * @param  Option<ChainData>  $chain
+     * @return self
      */
     public static function ofRequest(string $requestKey, int $version, Option $chain = new None()): self
     {

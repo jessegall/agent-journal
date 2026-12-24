@@ -36,6 +36,7 @@ use Domain\JournalLinks\Events\LinkWorkChanged;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\Concerns\Api\JournalLinkRelationApi;
 use Domain\JournalLinks\Resources\JournalLinkResource;
+use Domain\JournalLinks\Support\ContractVersion;
 use Domain\JournalLinks\Support\LinkedJournalsCache;
 use Domain\JournalLinks\Support\LinkSecret;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -71,6 +72,8 @@ use SensitiveParameter;
  * @property ClearableOption<string> $heard_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property ClearableOption<LinkEnding> $ending
+ * @property ClearableOption<string> $ended_at
  * @property-read Inbox|null $inbox
  * @property-read Collection<int, LinkChange> $linkChanges
  * @property-read int|null $link_changes_count
@@ -85,6 +88,7 @@ use SensitiveParameter;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notEnded()
+ * @method static \App\Engine\Domains\ModelQuery<static> onlyTalking()
  * @method static \App\Engine\Domains\ModelQuery<static> openAs(\Domain\JournalLinks\Enums\JournalLinkRole $role)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> unheardSince(\Domain\JournalLinks\Enums\JournalLinkState $state, \Carbon\CarbonInterface $time)
@@ -493,6 +497,14 @@ final class JournalLink extends RootModel
     public function chatId(): Option
     {
         return Option::fromValue($this->inbox_id->getOrElse(null));
+    }
+
+    /**
+     * Whether the other journal takes the files of a message.
+     */
+    public function takesFiles(): bool
+    {
+        return in_array(ContractVersion::FILES, $this->known_kinds, true);
     }
 
     /**

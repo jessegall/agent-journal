@@ -9,8 +9,11 @@ use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use Illuminate\Support\Str;
 use PhpParser\Node;
+use PhpParser\Node\Expr;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
+use PhpParser\Node\Expr\New_;
+use PhpParser\Node\Expr\StaticCall;
 use PhpParser\Node\Expr\Variable;
 use PhpParser\Node\Identifier;
 use PhpParser\Node\Name;
@@ -21,6 +24,7 @@ use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
 use PhpParser\Node\Stmt\Return_;
 use PhpParser\Node\UnionType;
+use PhpParser\NodeFinder;
 use Tools\Refactoring\PHP\Support\Exceptions\ParameterNameMissing;
 use Tools\Refactoring\PHP\Tools\CodeGenerator;
 use Tools\Refactoring\PHP\Tools\Models\RelationApi;
@@ -957,6 +961,7 @@ final class RelationApiWriter
 
         if ($parameter->default !== null) {
             $default = $this->defaultCode($parameter, $child);
+            $imports = [...$imports, ...self::classesNamedIn($parameter->default)];
 
             $pieces[] = " = {$default}";
         }
@@ -1014,6 +1019,28 @@ final class RelationApiWriter
         }
 
         return 'mixed';
+    }
+
+    /**
+     * The classes a default value makes or reads, such as of `new None()`.
+     *
+     * @param  Expr  $default
+     * @return list<string>
+     */
+    private static function classesNamedIn(Expr $default): array
+    {
+        $classes = [];
+
+        foreach (new NodeFinder()->find([$default], static fn (Node $node): bool => $node instanceof Name) as $name) {
+            $parent = $name->getAttribute('parent');
+            $isClass = $parent instanceof New_ || $parent instanceof ClassConstFetch || $parent instanceof StaticCall;
+
+            if ($isClass && ! $name->isSpecialClassName()) {
+                $classes[] = CodebaseTree::resolvedNameOf($name);
+            }
+        }
+
+        return $classes;
     }
 
     /**

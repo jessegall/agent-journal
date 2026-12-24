@@ -6,7 +6,6 @@ namespace Domain\Chat\Http\Middleware;
 
 use Closure;
 use Domain\Chat\Policies\ChatPolicy;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -28,7 +27,7 @@ final readonly class GuardChat
      */
     public const string WRITE = 'write';
 
-    public function __construct(private ChatPolicy $policy, private InboxesApi $inboxes) {}
+    public function __construct(private ChatPolicy $policy) {}
 
     /**
      * Lets the request through for a chat the user may see, and one that changes the chat only for a user who takes part.

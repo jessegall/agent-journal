@@ -38,15 +38,15 @@ final class ClassSelection
     private array $groups = [];
 
     /**
-     * @param  list<JournalClass<T>>  $classes
-     */
-    /**
      * The classes by the key their attribute gives in a field, kept per attribute and field.
      *
      * @var array<string, array<string, JournalClass<T>>>
      */
     private array $keyed = [];
 
+    /**
+     * @param  list<JournalClass<T>>  $classes
+     */
     public function __construct(private readonly array $classes) {}
 
     /**

@@ -43,7 +43,12 @@ trait NamesCheck
         return $properties;
     }
 
-    /** Validates the definition with the same generated name the pipeline uses. */
+    /**
+     * Validates the definition with the same generated name the pipeline uses.
+     *
+     * @param  Arrayable<string, mixed>|array<string, mixed>  $payload
+     * @return Arrayable<string, mixed>|array<string, mixed>
+     */
     #[Override]
     public static function validate(Arrayable|array $payload): Arrayable|array
     {

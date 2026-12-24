@@ -15,6 +15,9 @@ final class SingleProcessTestCommand extends TestCommand
 {
     /**
      * {@inheritDoc}
+     *
+     * @param  array<string>  $options
+     * @return array<string>
      */
     #[Override]
     protected function paratestArguments($options): array
