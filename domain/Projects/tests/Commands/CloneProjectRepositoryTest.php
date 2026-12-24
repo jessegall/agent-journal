@@ -5,9 +5,7 @@ declare(strict_types=1);
 namespace Domain\Projects\Tests\Commands;
 
 use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
-use Domain\Projects\Commands\LinkProjectFolder\LinkProjectFolderCommand;
 use Domain\Projects\Data\CloneProjectRepositoryData;
-use Domain\Projects\Data\LinkProjectFolderData;
 use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Enums\StorageType;
@@ -136,20 +134,6 @@ final class CloneProjectRepositoryTest extends EngineTestCase
             'ssh' => ['ssh://git@example.com/ada/atlas.git', 'https://example.com/ada/atlas.git'],
             'ssh in short' => ['git@example.com:ada/atlas.git', 'https://example.com/ada/atlas.git'],
         ];
-    }
-
-    /**
-     * A project whose folder on a machine is linked and reported the remote.
-     */
-    private function linkedProject(string|null $remote): Project
-    {
-        [$project, $code] = $this->waitingProjectWithoutFolder($this->actor());
-
-        $data = LinkProjectFolderData::new($code, 'laptop', '/Users/ada/atlas', $remote);
-
-        $this->dispatch(new LinkProjectFolderCommand($project->id, $data));
-
-        return $project->fresh();
     }
 
     /**

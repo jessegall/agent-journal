@@ -6,7 +6,9 @@ namespace Domain\Projects\Tests\Jobs;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Docker\Dto\MountSource;
+use Domain\Projects\Commands\CloneProjectRepository\CloneProjectRepositoryCommand;
 use Domain\Projects\Commands\CreateProjectCheckout\CreateProjectCheckoutCommand;
+use Domain\Projects\Data\CloneProjectRepositoryData;
 use Domain\Projects\Data\CreateProjectCheckoutData;
 use Domain\Projects\Enums\FolderMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
@@ -14,11 +16,16 @@ use Domain\Projects\Enums\ProjectStorageStatus;
 use Domain\Projects\Enums\StorageOperationStatus;
 use Domain\Projects\Exceptions\ProjectRefused;
 use Domain\Projects\Jobs\PrepareProjectCheckout;
+use Domain\Projects\Jobs\PrepareProjectRepository;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectCheckout;
 use Domain\Projects\Models\StorageOperation;
 use Domain\Projects\Support\WorktreeLayout;
+use Domain\Projects\Tests\Support\SeedsLinks;
 use Domain\Projects\Tests\Support\SeedsStorage;
+use Illuminate\Contracts\Bus\Dispatcher;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Tests\Drivers\SeenDocker;
 use Tests\Support\Attributes\Tests;
@@ -28,6 +35,7 @@ use Tests\Support\EngineTestCase;
 #[Tests(PrepareProjectCheckout::class)]
 final class PrepareProjectCheckoutTest extends EngineTestCase
 {
+    use SeedsLinks;
     use SeedsStorage;
 
     private const string COMMIT = '0123456789abcdef0123456789abcdef01234567';
@@ -97,6 +105,35 @@ final class PrepareProjectCheckoutTest extends EngineTestCase
         $this->assertSame('verify', $verified->environment->valueOf('MODE')->get());
         $this->assertSame(ProjectCheckoutStatus::Ready, $checkout->fresh()->status);
         $this->assertSame($branch, $checkout->fresh()->branch->get());
+    }
+
+    public function test_a_worktree_of_the_repository_the_journal_keeps_starts_from_its_newest_commit(): void
+    {
+        $project = $this->linkedProject('https://github.com/octo-test/atlas.git');
+        $docker = $this->agentsDocker();
+
+        Queue::fake([PrepareProjectRepository::class]);
+
+        $this->dispatch(new CloneProjectRepositoryCommand($project->id, CloneProjectRepositoryData::new('version-6')));
+
+        $preparation = new PrepareProjectRepository($project->id, $project->allOperations()->sole()->id);
+
+        $this->app->make(Dispatcher::class)->dispatchSync($preparation);
+
+        Bus::fake([PrepareProjectCheckout::class]);
+
+        $checkout = $this->createCheckoutFor($project->fresh(), FolderMode::Worktree);
+        $before = count($docker->startedContainers);
+
+        $docker->output = 'commit '.self::COMMIT."\nbranch version-6\n";
+
+        $this->runJob($project->fresh(), $checkout);
+
+        [$newest, $added] = array_slice($docker->startedContainers, $before);
+
+        $this->assertSame('newest', $newest->environment->valueOf('MODE')->get());
+        $this->assertFalse($newest->mounts[0]->isReadOnly);
+        $this->assertSame(self::COMMIT, $added->environment->valueOf('BASE')->get());
     }
 
     public function test_a_worktree_that_is_not_the_one_asked_for_fails_closed(): void
