@@ -198,11 +198,61 @@ save.post = (args: { draft: string | number } | [draft: string | number ] | stri
     method: 'post',
 })
 
+/**
+* @see \Domain\Integrations\Http\Controllers\ApproveServiceController::__invoke
+* @route '/integrations/services/{draft}/approve'
+*/
+export const approve = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: approve.url(args, options),
+    method: 'post',
+})
+
+approve.definition = {
+    methods: ["post"],
+    url: '/integrations/services/{draft}/approve',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ApproveServiceController::__invoke
+* @route '/integrations/services/{draft}/approve'
+*/
+approve.url = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { draft: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            draft: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        draft: args.draft,
+    }
+
+    return approve.definition.url
+            .replace('{draft}', parsedArgs.draft.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \Domain\Integrations\Http\Controllers\ApproveServiceController::__invoke
+* @route '/integrations/services/{draft}/approve'
+*/
+approve.post = (args: { draft: string | number } | [draft: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: approve.url(args, options),
+    method: 'post',
+})
+
 const services = {
     read: Object.assign(read, read),
     signIn: Object.assign(signIn, signIn),
     remoteSignIn: Object.assign(remoteSignIn, remoteSignIn),
     save: Object.assign(save, save),
+    approve: Object.assign(approve, approve),
 }
 
 export default services

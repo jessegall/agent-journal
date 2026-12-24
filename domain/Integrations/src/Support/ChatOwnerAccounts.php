@@ -33,6 +33,7 @@ final readonly class ChatOwnerAccounts
         return $this->accountsFor($actor)->described()
             ->withStatus(IntegrationAccountStatus::Connected)
             ->get()
+            ->values()
             ->all();
     }
 
@@ -65,6 +66,6 @@ final readonly class ChatOwnerAccounts
 
         return IntegrationAccount::query()
             ->forOwners($ownerIds)
-            ->usedInOneOf([...$chats->pluck('id')->all(), ...$shownIds]);
+            ->usedInOneOf(array_values([...$chats->pluck('id'), ...$shownIds]));
     }
 }

@@ -3989,6 +3989,64 @@ RenderPageControllere750b27339ca60f4a843033959adfa53.head = (args: { change: str
 
 /**
 * @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/proposals/{proposal}'
+*/
+const RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e.url(args, options),
+    method: 'get',
+})
+
+RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e.definition = {
+    methods: ["get","head"],
+    url: '/integrations/proposals/{proposal}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/proposals/{proposal}'
+*/
+RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e.url = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { proposal: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            proposal: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        proposal: args.proposal,
+    }
+
+    return RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e.definition.url
+            .replace('{proposal}', parsedArgs.proposal.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/proposals/{proposal}'
+*/
+RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e.get = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
+* @route '/integrations/proposals/{proposal}'
+*/
+RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e.head = (args: { proposal: string | number } | [proposal: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\RenderPageController::__invoke
 * @route '/setup/github'
 */
 const RenderPageController35144e75d0ac58218b89ea2dc690ea14 = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -7754,6 +7812,7 @@ const RenderPageController = {
     '/integrations/{integration}/lists/{tool}': RenderPageControllerc62ac3dca784b6b245dc521f59892ed5,
     '/integrations/{integration}': RenderPageControllerb8747c9ce612cefc7609a1ef6061afe1,
     '/integrations/changes/{change}': RenderPageControllere750b27339ca60f4a843033959adfa53,
+    '/integrations/proposals/{proposal}': RenderPageController6e7977f8dbaad4d62ad160e5daf4e92e,
     '/setup/github': RenderPageController35144e75d0ac58218b89ea2dc690ea14,
     '/setup/github/command': RenderPageController5edddc7a0bb3dd4415358ccaa59bc5bf,
     '/setup/github/token': RenderPageControllerd31c5ad855ed998d6333b6ff0a6f008a,

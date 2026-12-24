@@ -10,6 +10,7 @@ import Scripts from './Scripts'
 import Terminals from './Terminals'
 import Autofill from './Autofill'
 import Plugins from './Plugins'
+import JournalLinks from './JournalLinks'
 
 const Domain = {
     Chat: Object.assign(Chat, Chat),
@@ -24,6 +25,7 @@ const Domain = {
     Terminals: Object.assign(Terminals, Terminals),
     Autofill: Object.assign(Autofill, Autofill),
     Plugins: Object.assign(Plugins, Plugins),
+    JournalLinks: Object.assign(JournalLinks, JournalLinks),
 }
 
 export default Domain

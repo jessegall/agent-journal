@@ -5,6 +5,7 @@ import git from './git'
 import approve from './approve'
 import token from './token'
 import services from './services'
+import proposals from './proposals'
 import remoteSignIn from './remote-sign-in'
 import changes from './changes'
 /**
@@ -260,6 +261,7 @@ const integrations = {
     approve: Object.assign(approve, approve),
     token: Object.assign(token, token),
     services: Object.assign(services, services),
+    proposals: Object.assign(proposals, proposals),
     remoteSignIn: Object.assign(remoteSignIn, remoteSignIn),
     index: Object.assign(index, index),
     list: Object.assign(list, list),
