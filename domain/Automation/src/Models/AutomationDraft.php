@@ -29,6 +29,7 @@ use Override;
 
 /**
  * An automation that is not finished: it holds only what is known so far, saves every change, and never runs by itself.
+ *
  * It has no number until it is turned on. A draft is a root of its own in the Automation domain.
  *
  * @implements ApiRecordProvider<AutomationDraftResource>
