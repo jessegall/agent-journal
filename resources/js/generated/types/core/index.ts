@@ -2060,7 +2060,7 @@ readonly runningSince: string | null,
 readonly elapsedMs: number | null,
 };
 export type ProcessStatus = 'queued' | 'running' | 'finished' | 'stopped';
-export type ProcessType = 'test' | 'build' | 'server' | 'wait' | 'command';
+export type ProcessType = 'test' | 'build' | 'server' | 'monitor' | 'command';
 export type ProcessesPageLayout = {
 processes: ProcessListData,
 title: string,
