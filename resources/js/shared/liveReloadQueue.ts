@@ -2,23 +2,11 @@ import { router } from "@inertiajs/vue3";
 import { reloadAutomatically } from "./automaticRequests";
 import { belongsToTab } from "./tabProps";
 
-/** The props a reload is reading now. */
-const loading = new Map<string, number>();
-
 /** How long the queue gathers the updates that come close together before it reads them, in milliseconds. */
 const GATHER_MS = 250;
 
 /** The least time between two gathered reads, in milliseconds. */
 const SPACING_MS = 1000;
-
-/** The props live updates made stale, read together at the next gathered read. */
-const gathered = new Set<string>();
-
-let gatherTimer: ReturnType<typeof setTimeout> | undefined;
-
-let lastGatheredAt = 0;
-let address = "";
-let catchingUp = false;
 
 /**
  * Keeps one reload per prop on its way and at most one waiting: a live update for a prop that is still loading only
@@ -26,123 +14,154 @@ let catchingUp = false;
  * Updates that bring no values are gathered and read together in one reload at most once a second, so props that
  * different updates make stale do not each go out on their own.
  */
-export function queueLiveReloads(): void {
-    address = window.location.pathname;
-    router.on("live", (event) => takesOver(event.detail.props, event.detail.payload) && event.preventDefault());
-    router.on("start", (event) => noteLoading(event.detail.visit.only));
-    router.on("finish", (event) => readWaitingAfter(event.detail.visit.only));
-    router.on("navigate", ({ detail }) => {
-        const next = new URL(detail.page.url, window.location.origin).pathname;
+export class LiveReloadQueue {
+    /** The props a reload is reading now, each with how many reloads read it. */
+    private readonly loading = new Map<string, number>();
 
-        if (next === address) return;
+    /** The props live updates made stale, read together at the next gathered read. */
+    private readonly gathered = new Set<string>();
 
-        address = next;
-        [...gathered].filter((name) => !belongsToTab(name)).forEach((name) => gathered.delete(name));
-        clearTimeout(gatherTimer);
-        gatherTimer = undefined;
-        lastGatheredAt = 0;
-        catchingUp = false;
-        scheduleRead();
-    });
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden) catchingUp = true;
-        else readGathered();
-    });
-}
+    private gatherTimer: ReturnType<typeof setTimeout> | undefined;
 
-/**
- * Notes the props a reload is reading now.
- */
-export function noteLoading(props: string[]): void {
-    props.forEach((prop) => loading.set(prop, (loading.get(prop) ?? 0) + 1));
-}
+    private lastGatheredAt = 0;
 
-/**
- * Whether the live update may reload now; otherwise its props wait for the reload on its way.
- */
-function hasReloadInFlight(props: string[]): boolean {
-    return props.some((prop) => loading.has(prop));
-}
+    private address = "";
 
-/**
- * Reads once more the props that went stale while a reload was on its way, once nothing reads them any more.
- */
-export function readWaitingAfter(finished: string[]): void {
-    finished.forEach((prop) => {
-        const count = loading.get(prop) ?? 0;
+    private isCatchingUp = false;
 
-        if (count > 1) loading.set(prop, count - 1);
-        else loading.delete(prop);
-    });
-
-    if (gatherTimer === undefined) readGathered();
-}
-
-/**
- * Whether the queue reads the update's props itself, gathered with the others; an update that brings the values of
- * its props is left to Inertia, unless a reload of them is on its way.
- */
-export function takesOver(props: string[], payload: unknown): boolean {
-    if (bringsValues(payload) && !hasReloadInFlight(props)) {
-        props.forEach((prop) => gathered.delete(prop));
-        return false;
+    /**
+     * Follows the live updates, the reloads and the pages of this tab from now on.
+     */
+    start(): void {
+        this.address = window.location.pathname;
+        router.on("live", (event) => {
+            if (this.takesOver(event.detail.props, event.detail.payload)) event.preventDefault();
+        });
+        router.on("start", (event) => this.noteLoading(event.detail.visit.only));
+        router.on("finish", (event) => this.readWaitingAfter(event.detail.visit.only));
+        router.on("navigate", ({ detail }) => this.enter(new URL(detail.page.url, window.location.origin).pathname));
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) this.isCatchingUp = true;
+            else this.readGathered();
+        });
     }
 
-    gatherLiveProps(props);
-    return true;
-}
+    /**
+     * Notes the props a reload is reading now.
+     */
+    noteLoading(props: string[]): void {
+        props.forEach((prop) => this.loading.set(prop, (this.loading.get(prop) ?? 0) + 1));
+    }
 
-/** Queues props that a websocket update could only invalidate. */
-export function gatherLiveProps(props: string[]): void {
-    props.forEach((prop) => gathered.add(prop));
-    scheduleRead();
-}
+    /**
+     * Reads once more the props that went stale while a reload was on its way, once nothing reads them any more.
+     */
+    readWaitingAfter(finished: string[]): void {
+        finished.forEach((prop) => {
+            const count = this.loading.get(prop) ?? 0;
 
-/**
- * Gives the props of the page that wait for a gathered read, and forgets them; those of the tab wait on.
- */
-export function takeGathered(): string[] {
-    const names = [...gathered].filter((name) => !belongsToTab(name));
+            if (count > 1) this.loading.set(prop, count - 1);
+            else this.loading.delete(prop);
+        });
 
-    names.forEach((name) => gathered.delete(name));
-    clearTimeout(gatherTimer);
-    gatherTimer = undefined;
-    scheduleRead();
+        if (this.gatherTimer === undefined) this.readGathered();
+    }
 
-    return names;
-}
+    /**
+     * Whether the queue reads the update's props itself, gathered with the others; an update that brings the values of
+     * its props is left to Inertia, unless a reload of them is on its way.
+     */
+    takesOver(props: string[], payload: unknown): boolean {
+        if (bringsValues(payload) && !this.hasReloadInFlight(props)) {
+            props.forEach((prop) => this.gathered.delete(prop));
+            return false;
+        }
 
-function scheduleRead(): void {
-    if (document.hidden || ![...gathered].some((prop) => !loading.has(prop))) return;
+        this.gather(props);
+        return true;
+    }
 
-    gatherTimer ??= setTimeout(readGathered, Math.max(GATHER_MS, lastGatheredAt + SPACING_MS - Date.now()));
-}
+    /**
+     * Queues props that a websocket update could only invalidate.
+     */
+    gather(props: string[]): void {
+        props.forEach((prop) => this.gathered.add(prop));
+        this.scheduleRead();
+    }
 
-/**
- * Reads the gathered props in one reload; one still loading waits for the reload on its way.
- */
-export function readGathered(): void {
-    clearTimeout(gatherTimer);
-    gatherTimer = undefined;
+    /**
+     * Gives the props of the page that wait for a gathered read, and forgets them; those of the tab wait on.
+     */
+    takeGathered(): string[] {
+        const names = [...this.gathered].filter((name) => !belongsToTab(name));
 
-    if (document.hidden) return;
+        names.forEach((name) => this.gathered.delete(name));
+        this.stopTimer();
+        this.scheduleRead();
 
-    const pending = [...gathered];
+        return names;
+    }
 
-    if (catchingUp && hasReloadInFlight(pending)) return;
+    /**
+     * Reads the gathered props in one reload; one still loading waits for the reload on its way.
+     */
+    readGathered(): void {
+        this.stopTimer();
 
-    catchingUp = false;
-    const ready = pending.filter((prop) => !loading.has(prop));
-    ready.forEach((prop) => gathered.delete(prop));
+        if (document.hidden) return;
 
-    if (ready.length > 0) {
-        lastGatheredAt = Date.now();
-        // What belongs to the tab is read apart, as another page ends the reads of the page left.
-        [ready.filter(belongsToTab), ready.filter((name) => !belongsToTab(name))]
-            .filter((names) => names.length > 0)
-            .forEach((names) => reloadAutomatically({ only: names }));
+        const pending = [...this.gathered];
+
+        if (this.isCatchingUp && this.hasReloadInFlight(pending)) return;
+
+        this.isCatchingUp = false;
+        const ready = pending.filter((prop) => !this.loading.has(prop));
+        ready.forEach((prop) => this.gathered.delete(prop));
+
+        if (ready.length > 0) {
+            this.lastGatheredAt = Date.now();
+            // What belongs to the tab is read apart, as another page ends the reads of the page left.
+            [ready.filter(belongsToTab), ready.filter((name) => !belongsToTab(name))]
+                .filter((names) => names.length > 0)
+                .forEach((names) => reloadAutomatically({ only: names }));
+        }
+    }
+
+    /**
+     * Forgets what the page left still waited for, once the tab shows another page.
+     */
+    private enter(address: string): void {
+        if (address === this.address) return;
+
+        this.address = address;
+        [...this.gathered].filter((name) => !belongsToTab(name)).forEach((name) => this.gathered.delete(name));
+        this.stopTimer();
+        this.lastGatheredAt = 0;
+        this.isCatchingUp = false;
+        this.scheduleRead();
+    }
+
+    private hasReloadInFlight(props: string[]): boolean {
+        return props.some((prop) => this.loading.has(prop));
+    }
+
+    private scheduleRead(): void {
+        if (document.hidden || ![...this.gathered].some((prop) => !this.loading.has(prop))) return;
+
+        this.gatherTimer ??= setTimeout(
+            () => this.readGathered(),
+            Math.max(GATHER_MS, this.lastGatheredAt + SPACING_MS - Date.now()),
+        );
+    }
+
+    private stopTimer(): void {
+        clearTimeout(this.gatherTimer);
+        this.gatherTimer = undefined;
     }
 }
+
+/** The queue of this tab. */
+export const liveReloads = new LiveReloadQueue();
 
 function bringsValues(payload: unknown): boolean {
     const values = (payload as { __inertia?: { props?: unknown } } | null)?.__inertia?.props;

@@ -22,7 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
     },
 }));
 
-vi.mock("@shared/liveReloadQueue", () => ({ gatherLiveProps: channel.gather }));
+vi.mock("@shared/liveReloadQueue", () => ({ liveReloads: { gather: channel.gather } }));
 vi.mock("@shared/useViewerEvent", () => ({
     useViewerEvent: (_event: string, listener: (payload: unknown) => void) => {
         channel.take = listener;
