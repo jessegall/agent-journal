@@ -426,6 +426,7 @@ return [
     'frontend.plugin_rights.title' => 'May do',
     'frontend.plugin_settings.title' => 'Settings',
     'frontend.plugin_skills.title' => 'Skills',
+    'frontend.plugin_tools.title' => 'Tools',
     'frontend.plugin_steps.label' => 'Steps',
     'frontend.plugin_steps.project' => 'Project',
     'frontend.plugin_steps.review' => 'Review',

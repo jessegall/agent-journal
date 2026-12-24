@@ -10,7 +10,9 @@ use Domain\Plugins\Data\PluginCheckData;
 use Domain\Plugins\Data\PluginContentsData;
 use Domain\Plugins\Data\PluginFactData;
 use Domain\Plugins\Data\PluginRightData;
+use Domain\Plugins\Data\PluginToolData;
 use Domain\Plugins\Dto\PluginManifest;
+use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Models\PluginRelease;
 use Illuminate\Support\Str;
 
@@ -20,7 +22,7 @@ use Illuminate\Support\Str;
 final readonly class ReleaseWords
 {
     /**
-     * What the release brings: what it may do, its checks, its skills and its details.
+     * What the release brings: what it may do, its checks, its skills, the tools it adds and its details.
      */
     public static function contentsOf(PluginRelease $release): PluginContentsData
     {
@@ -40,7 +42,20 @@ final readonly class ReleaseWords
             'rights' => $rights,
             'checks' => $checks,
             'skills' => array_map(self::skillOf(...), $manifest->skills()),
+            'tools' => array_map(self::toolOf(...), $manifest->tools),
             'details' => self::detailsOf($release, $manifest->files),
+        ]);
+    }
+
+    /**
+     * A tool the release adds, as its page shows it.
+     */
+    private static function toolOf(PluginToolDescription $tool): PluginToolData
+    {
+        return PluginToolData::from([
+            'name' => $tool->name,
+            'title' => $tool->title,
+            'description' => $tool->description,
         ]);
     }
 
