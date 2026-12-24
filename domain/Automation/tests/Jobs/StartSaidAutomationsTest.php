@@ -18,11 +18,16 @@ use Domain\Automation\Enums\Limit;
 use Domain\Automation\Enums\RunCause;
 use Domain\Automation\Enums\RunStatus;
 use Domain\Automation\Jobs\StartSaidAutomations;
+use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Automation\Tests\Support\DeskCalled;
+use Domain\Automation\Tests\Support\DesksDomain;
 use Domain\Automation\Tests\Support\MakesAutomations;
+use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Engine\Fixtures\OutsidersDomain;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -32,6 +37,16 @@ use Tests\Support\EngineTestCase;
 final class StartSaidAutomationsTest extends EngineTestCase
 {
     use MakesAutomations;
+    use SeedsOutsiders;
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    protected function extraDomains(): array
+    {
+        return [DesksDomain::class, OutsidersDomain::class];
+    }
 
     public function test_an_automation_runs_once_each_time_its_words_are_said_and_goes_on_waiting(): void
     {
@@ -73,6 +88,24 @@ final class StartSaidAutomationsTest extends EngineTestCase
         $this->say('Blocked');
 
         $this->assertSame($forSam->id, AutomationRun::query()->sole()->automation_id);
+    }
+
+    public function test_the_words_of_someone_of_another_journal_set_off_only_what_names_them(): void
+    {
+        $outsider = $this->outsider();
+        $place = $this->deskOf($outsider);
+
+        $this->actor();
+
+        $this->automationOn(SaidTriggerData::word('blocked'), 'For anyone');
+
+        $named = $this->automationOn(SaidTriggerData::word('blocked')->by($outsider->actorId()), 'For Bolt');
+
+        Automation::query()->update(['place' => $place]);
+
+        $this->app->call([new StartSaidAutomations(new DeskCalled('1', $outsider->actorId(), 'Blocked')), 'handle']);
+
+        $this->assertSame($named->id, AutomationRun::query()->sole()->automation_id);
     }
 
     public function test_one_that_is_off_or_waits_for_other_words_by_now_does_not_run(): void

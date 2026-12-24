@@ -1376,6 +1376,18 @@ final class Automation extends RootModel implements ApiRecordProvider
     }
 
     /**
+     * Keeps automations that wait for the words of this speaker by name, and not for those of anyone.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $actorId
+     */
+    #[Scope]
+    protected function waitingForSpeaker(Builder $query, string $actorId): void
+    {
+        $query->where('said_actor_id', $actorId);
+    }
+
+    /**
      * Keeps automations in the place that listen for the named event.
      *
      * @param  Builder<self>  $query

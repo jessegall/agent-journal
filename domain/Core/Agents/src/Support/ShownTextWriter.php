@@ -25,7 +25,8 @@ use Generator;
 
 /**
  * Writes what an agent showed since its last message, so the text stands in the inbox where it was written, unless its
- * reply follows right after. A line that disturbs another agent, or a text that holds replies, waits for the turn's end.
+ * reply follows right after. A line that disturbs another agent, or a text that holds replies, waits for the turn's end;
+ * in a chat with someone of another journal none is written.
  */
 final readonly class ShownTextWriter
 {
@@ -35,6 +36,7 @@ final readonly class ShownTextWriter
         private InboxesApi $inboxes,
         private TaggedReply $replies,
         private RunDeliveries $deliveries,
+        private OutsiderReader $outsiders,
     ) {}
 
     /**
@@ -95,6 +97,7 @@ final readonly class ShownTextWriter
 
         return InboxSubject::inboxIdOf($origin->subject)
             ->filter($this->isWithoutOtherAgents(?, $origin->actorId))
+            ->filterNot($this->outsiders->isIn(...))
             ->map($this->batchIn(?, $origin));
     }
 

@@ -1,0 +1,10 @@
+{
+    "speaks": [1],
+    "knows": ["message.written", "message.deleted", "link.ended"],
+    "journal": { "name": "Journal of Grace" },
+    "members": [
+        { "id": "01MAHFKM28G9R3SVPBA2RK6HR3", "name": "Grace", "kind": "user" }
+    ],
+    "received": 0,
+    "changes": []
+}

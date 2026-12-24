@@ -29,7 +29,9 @@ final class KeepSensitiveResponsesPrivate
 
             $response->headers->set('Referrer-Policy', 'no-referrer');
 
-            $request->session()->forget('_old_input');
+            if ($request->hasSession()) {
+                $request->session()->forget('_old_input');
+            }
         }
 
         return $response;

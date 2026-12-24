@@ -19,6 +19,7 @@ use App\Engine\States\Attributes\State;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Contracts\TurnQuestionReader;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
@@ -72,6 +73,7 @@ final class ClosingWordsState extends ActorState
         private readonly DriverRunStore $runs,
         private readonly AnsweredMessageReader $answered,
         private readonly RunDeliveries $deliveries,
+        private readonly OutsiderReader $outsiders,
     ) {}
 
     // ----------[ Hooks ]----------
@@ -118,7 +120,14 @@ final class ClosingWordsState extends ActorState
 
             $subject = InboxSubject::of($chat->inbox_id);
             $hasJustAnswered = $this->questions->onlyCloseReply($words, $subject, $origin);
-            $body = $this->bodyOf($chat, $words, $hasJustAnswered);
+            $questions = $this->questions->questionFor(
+                $this->actorId,
+                $chat->inbox_id,
+                $this->isTyped,
+                $this->givenMessageIds,
+            );
+            $inboxId = $questions->map(self::inboxOf(...))->getOrElse($chat->inbox_id);
+            $body = $this->bodyIn($inboxId, $chat, $words, $hasJustAnswered);
 
             if (Option::fromValue($body)->isEmpty()) {
                 $this->closeTurn();
@@ -126,15 +135,8 @@ final class ClosingWordsState extends ActorState
                 return;
             }
 
-            $question = $this->questions->questionFor(
-                $this->actorId,
-                $chat->inbox_id,
-                $this->isTyped,
-                $this->givenMessageIds,
-            );
-
-            foreach ($question as $asked) {
-                yield new AtomicCommandBatch($this->answerTo($asked, $body));
+            foreach ($questions as $question) {
+                yield new AtomicCommandBatch($this->answerTo($question, $body));
 
                 return;
             }
@@ -234,6 +236,27 @@ final class ClosingWordsState extends ActorState
         }
 
         $this->closeTurn();
+    }
+
+    /**
+     * The inbox the question stands in.
+     */
+    private static function inboxOf(MessageContract $question): string
+    {
+        return $question->inboxId;
+    }
+
+    /**
+     * What the turn leaves in the inbox: every text of it, or only the closing words where someone of another journal
+     * reads along; empty when the agent just answered there.
+     */
+    private function bodyIn(string $inboxId, TerminalChat $chat, string $closingWords, bool $hasJustAnswered): string
+    {
+        if (! $this->outsiders->isIn($inboxId)) {
+            return $this->bodyOf($chat, $closingWords, $hasJustAnswered);
+        }
+
+        return $hasJustAnswered ? '' : $closingWords;
     }
 
     /**

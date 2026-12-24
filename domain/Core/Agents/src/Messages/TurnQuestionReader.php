@@ -14,6 +14,7 @@ use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\RunDeliveries;
 use Domain\Core\Agents\Contracts;
 use Domain\Core\Agents\InboxSubject;
+use Domain\Core\Agents\Support\OutsiderReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\MessageFilters;
@@ -29,6 +30,7 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
         private ActorResolver $actors,
         private DriverRunStore $runs,
         private RunDeliveries $deliveries,
+        private OutsiderReader $outsiders,
     ) {}
 
     /**
@@ -89,7 +91,10 @@ final readonly class TurnQuestionReader implements Contracts\TurnQuestionReader
                 && $message->quotedMessage()->isEmpty(),
         );
 
-        return Option::fromValue($questions->last());
+        $isGiven = $givenMessageIds !== [];
+
+        return Option::fromValue($questions->last())
+            ->filter(fn (MessageContract $question): bool => $isGiven || ! $this->outsiders->isIn($question->inboxId));
     }
 
     /**

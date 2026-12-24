@@ -12,6 +12,7 @@ use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
 use App\Engine\Sessions\Models\DriverRun;
 use Carbon\CarbonImmutable;
+use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Contracts\MessagePreparation;
@@ -22,7 +23,8 @@ use Override;
 
 /**
  * Writes what the agent of a terminal chat wrote in its turn so far as its message, before someone else's message comes
- * in, so each stands in the chat where it was written. Texts too long for one message wait for the end of the turn.
+ * in, so each stands in the chat where it was written. Texts too long for one message wait for the end of the turn,
+ * and none is written where someone of another journal reads along.
  */
 final readonly class UnsentTextWriter implements MessagePreparation
 {
@@ -30,6 +32,7 @@ final readonly class UnsentTextWriter implements MessagePreparation
         private CurrentActor $current,
         private RunTextLog $texts,
         private InboxesApi $inboxes,
+        private OutsiderReader $outsiders,
     ) {}
 
     /**
@@ -41,7 +44,8 @@ final readonly class UnsentTextWriter implements MessagePreparation
         $origins = TerminalChat::query()->with('driverRun')->inInbox($inboxId)->option()
             ->flatMap(static fn (TerminalChat $chat): Option => Option::fromValue($chat->driverRun))
             ->map(static fn (DriverRun $run): RunOrigin => $run->origin())
-            ->filterNot(fn (RunOrigin $origin): bool => $origin->actorId === $this->current->actor()->actorId());
+            ->filterNot(fn (RunOrigin $origin): bool => $origin->actorId === $this->current->actor()->actorId())
+            ->filterNot(fn (): bool => $this->outsiders->isIn($inboxId));
 
         foreach ($origins as $origin) {
             $this->writeTextsOf($origin, $inboxId);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Comments\Tests\Commands;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\Models;
 use App\Engine\Options\Some;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use Domain\Comments\Commands\CreateComment\CreateCommentCommand;
@@ -101,6 +102,20 @@ final class TellAgentsOfCommentsTest extends EngineTestCase
         $this->linkToChatOf($record, $user, $agent);
 
         $this->assertSame([$agent->actorId()], $this->toldOf($this->commentOf($user, $record)));
+    }
+
+    public function test_the_agent_of_a_chat_with_no_user_in_it_but_someone_unknown_is_not_told(): void
+    {
+        $user = $this->actor();
+        $stranger = new Models\Actor();
+        $stranger->name = 'Bolt';
+
+        $stranger->save();
+
+        $record = $this->taskOf($user);
+        $this->linkToChatOf($record, $stranger, $this->agentActor());
+
+        $this->assertSame([], $this->toldOf($this->commentOf($user, $record)));
     }
 
     public function test_an_agent_that_made_a_task_in_its_own_chat_is_told_only_once(): void

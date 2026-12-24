@@ -6,6 +6,7 @@ namespace Domain\Chat\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\UserActorType;
 use App\Engine\Domains\RootModel;
 use Domain\Chat\Data\CreateChatPinData;
 use Domain\Chat\Dto\PinDestination;
@@ -17,7 +18,6 @@ use Domain\Chat\Events\ChatPinUpdated;
 use Domain\Chat\Exceptions\ChatPinRefused;
 use Domain\Chat\Models\Concerns\Api\ChatPinRelationApi;
 use Domain\Chat\Resources\ChatPinResource;
-use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -215,11 +215,11 @@ final class ChatPin extends RootModel
     }
 
     /**
-     * Fails for an agent that did not pin it itself.
+     * Fails for who is no user and did not pin it.
      */
     private function assertChangeableBy(Actor $actor): void
     {
-        if ($this->actor_id !== $actor->actorId() && new AgentActorType()->includes($actor)) {
+        if ($this->actor_id !== $actor->actorId() && ! new UserActorType()->includes($actor)) {
             throw ChatPinRefused::ofAnother();
         }
     }

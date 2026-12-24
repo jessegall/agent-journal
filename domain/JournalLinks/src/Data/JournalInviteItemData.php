@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Data;
+
+use App\Engine\Data\JournalData;
+use App\Engine\Options\Option;
+use Domain\JournalLinks\Enums\InviteRefusal;
+use Domain\JournalLinks\Models\JournalInvite;
+use Illuminate\Support\Carbon;
+
+/**
+ * An invite in the list of who made it: the chat it opens, until when it works and why it no longer does.
+ */
+final class JournalInviteItemData extends JournalData
+{
+    /**
+     * @param  string  $id
+     * @param  string  $label
+     * @param  Carbon  $expiresAt
+     * @param  Option<InviteRefusal>  $closed  none for an invite that still works
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly string $label,
+        public readonly Carbon $expiresAt,
+        public readonly Option $closed,
+    ) {}
+
+    /**
+     * The invite as it stands now.
+     */
+    public static function fromModel(JournalInvite $invite): self
+    {
+        return new self($invite->id, $invite->label, $invite->expires_at, $invite->refusal());
+    }
+}

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Automation\Jobs;
 
+use App\Engine\Actors\Contracts\ActorOriginReader;
 use App\Engine\Bus\Contracts\BusMessage;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Bus\Contracts\RecoverableJob;
@@ -34,15 +35,17 @@ final readonly class StartSaidAutomations implements RecoverableJob, ShouldQueue
     public function __construct(public BusMessage $event) {}
 
     /**
-     * Finds the automations by the words of the text. One that cannot start holds up none of the others.
+     * Finds the automations by the words of the text. One that cannot start holds up none of the others. The words of
+     * someone of another journal start only those that name them.
      */
-    public function handle(EventSourceRegistry $sources, CommandBus $commands): void
+    public function handle(EventSourceRegistry $sources, CommandBus $commands, ActorOriginReader $origins): void
     {
         foreach ($sources->routesOf($this->event) as $route) {
             $body = SpokenWords::of($route->text);
+            $isOutsider = $origins->originsOf([$route->actorId]) !== [];
 
             foreach (array_chunk($body->distinct(), self::WORDS_AT_ONCE) as $words) {
-                self::startThoseWaitingFor($words, $route, $body, $commands);
+                self::startThoseWaitingFor($words, $route, $body, $isOutsider, $commands);
             }
         }
     }
@@ -53,15 +56,21 @@ final readonly class StartSaidAutomations implements RecoverableJob, ShouldQueue
      * @param  list<string>  $words
      * @param  EventRouteData  $route
      * @param  SpokenWords  $body
+     * @param  bool  $isOutsider
      * @param  CommandBus  $commands
      */
     private static function startThoseWaitingFor(
         array $words,
         EventRouteData $route,
         SpokenWords $body,
+        bool $isOutsider,
         CommandBus $commands,
     ): void {
         $waiting = Automation::query()->waitingForWords($route->place, $words, $route->actorId);
+
+        if ($isOutsider) {
+            $waiting->waitingForSpeaker($route->actorId);
+        }
 
         foreach ($waiting->lazyById(self::RULES_AT_ONCE) as $automation) {
             if ($automation->hears($route, $body)) {

@@ -1,0 +1,64 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Data\Contract;
+
+use App\Engine\Data\CommandData;
+use Domain\JournalLinks\Dto\NewRemoteMember;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\LaravelData\Attributes\Validation\Max;
+use Spatie\LaravelData\Attributes\Validation\Min;
+
+/**
+ * What one journal of a link tells the other, in a question and in its answer alike: who takes part there, how far it
+ * is with the changes of the other and what changed there itself.
+ */
+final class ExchangeData extends CommandData
+{
+    /**
+     * @param  JournalNameData  $journal
+     * @param  list<MemberData>  $members
+     * @param  list<int>  $speaks
+     * @param  list<mixed>  $knows  the kinds of change it understands
+     * @param  int  $received  the number of the newest change it has of the other
+     * @param  list<ChangeData>  $changes
+     * @param  bool  $more  whether there are more changes, so the other asks again at once
+     */
+    public function __construct(
+        public readonly JournalNameData $journal,
+        #[Min(1), Max(20)]
+        #[DataCollectionOf(MemberData::class)]
+        public readonly array $members,
+        public readonly array $speaks = [],
+        public readonly array $knows = [],
+        #[Min(0)]
+        public readonly int $received = 0,
+        #[Max(20)]
+        #[DataCollectionOf(ChangeData::class)]
+        public readonly array $changes = [],
+        public readonly bool $more = false,
+    ) {}
+
+    /**
+     * Who takes part from there.
+     *
+     * @return list<NewRemoteMember>
+     */
+    public function remoteMembers(): array
+    {
+        return array_map(static fn (MemberData $member): NewRemoteMember => $member->remoteMember(), $this->members);
+    }
+
+    /**
+     * The number of its newest change; 0 without any.
+     */
+    public function newestNumber(): int
+    {
+        return array_reduce(
+            $this->changes,
+            static fn (int $newest, ChangeData $change): int => max($newest, $change->number),
+            0,
+        );
+    }
+}

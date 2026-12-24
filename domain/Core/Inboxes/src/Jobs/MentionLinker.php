@@ -10,6 +10,7 @@ use App\Engine\Records\RecordReference;
 use Domain\Core\Inboxes\Contracts\NamedRecordLinker;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Models\Message;
+use Domain\Core\Inboxes\Support\OutsiderPlaces;
 use Illuminate\Contracts\Queue\ShouldQueue;
 
 /**
@@ -20,26 +21,28 @@ final readonly class MentionLinker implements Job, ShouldQueue
     public function __construct(public string $inboxId, public string $messageId) {}
 
     /**
-     * Links the records; nothing for a message that is gone.
+     * Links the records; nothing for a message that is gone or was written in another journal, whose words name no record
+     * here.
      */
-    public function handle(NamedRecordLinker $mentions): void
+    public function handle(NamedRecordLinker $mentions, OutsiderPlaces $places): void
     {
         $inbox = RecordReference::to(Inbox::class, $this->inboxId);
         $message = RecordReference::to(Message::class, $this->messageId);
 
-        foreach ($this->body() as $body) {
-            $mentions->linkNamedIn($body, [$message, $inbox]);
+        foreach ($this->message() as $written) {
+            if (! $places->isOutsider($written->actor_id)) {
+                $mentions->linkNamedIn($written->body, [$message, $inbox]);
+            }
         }
     }
 
     /**
-     * The words of the message; none for one that is gone.
+     * The message; none for one that is gone.
      *
-     * @return Option<string>
+     * @return Option<Message>
      */
-    private function body(): Option
+    private function message(): Option
     {
-        return Message::queryUnder(Inbox::query()->whereKey($this->inboxId))->whereKey($this->messageId)->option()
-            ->map(static fn (Message $message): string => $message->body);
+        return Message::queryUnder(Inbox::query()->whereKey($this->inboxId))->whereKey($this->messageId)->option();
     }
 }

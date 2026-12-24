@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Resources;
+
+use App\Engine\Attributes\Generated;
+use App\Engine\Data\Attributes\RelatedResourceOf;
+use App\Engine\Data\JournalResource;
+use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Resources\InboxResource;
+use Domain\JournalLinks\Enums\JournalLinkRole;
+use Domain\JournalLinks\Enums\JournalLinkState;
+use Domain\JournalLinks\Models\RemoteMember;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Spatie\LaravelData\Attributes\Hidden;
+use Spatie\LaravelData\Attributes\MapInputName;
+use Spatie\LaravelData\Mappers\SnakeCaseMapper;
+
+/**
+ * A chat shared with another journal as it is sent out, without anything of its key.
+ */
+#[Generated('resource-shapes')]
+#[MapInputName(SnakeCaseMapper::class)]
+final class JournalLinkResource extends JournalResource
+{
+    /**
+     * @param  string  $id
+     * @param  Option<string>  $inboxId
+     * @param  string  $actorId
+     * @param  JournalLinkRole  $role
+     * @param  JournalLinkState  $state
+     * @param  string  $journalName
+     * @param  Option<string>  $address
+     * @param  Option<string>  $hostLinkId
+     * @param  Option<string>  $keyDigest  names the key; it is never sent out
+     * @param  Option<string>  $keyReference  names the sealed key; it is never sent out
+     * @param  Option<string>  $codeDigest  names the code while the journal joins; it is never sent out
+     * @param  list<string>  $knownKinds
+     * @param  int  $lastNumber
+     * @param  int  $deliveredNumber
+     * @param  int  $receivedNumber
+     * @param  int  $failedTries
+     * @param  bool  $mayWork
+     * @param  Option<string>  $heardAt
+     * @param  Carbon  $createdAt
+     * @param  Carbon  $updatedAt
+     * @param  Option<InboxResource>  $inbox
+     * @param  Option<Collection<int, RemoteMemberResource>>  $members
+     */
+    public function __construct(
+        public readonly string $id,
+        public readonly Option $inboxId,
+        public readonly string $actorId,
+        public readonly JournalLinkRole $role,
+        public readonly JournalLinkState $state,
+        public readonly string $journalName,
+        public readonly Option $address,
+        public readonly Option $hostLinkId,
+        #[Hidden]
+        public readonly Option $keyDigest,
+        #[Hidden]
+        public readonly Option $keyReference,
+        #[Hidden]
+        public readonly Option $codeDigest,
+        public readonly array $knownKinds,
+        public readonly int $lastNumber,
+        public readonly int $deliveredNumber,
+        public readonly int $receivedNumber,
+        public readonly int $failedTries,
+        public readonly bool $mayWork,
+        public readonly Option $heardAt,
+        public readonly Carbon $createdAt,
+        public readonly Carbon $updatedAt,
+        #[RelatedResourceOf(Inbox::class)]
+        public readonly Option $inbox,
+        #[RelatedResourceOf(RemoteMember::class)]
+        public readonly Option $members,
+    ) {}
+}

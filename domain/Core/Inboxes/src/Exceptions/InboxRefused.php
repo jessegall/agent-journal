@@ -56,4 +56,12 @@ final class InboxRefused extends DomainRefusal
     {
         return new self('inbox.message_to_oneself', __('inboxes.inbox_refused.message_to_oneself'));
     }
+
+    /**
+     * The refusal for someone of another journal in any inbox but the one shared with that journal.
+     */
+    public static function outsiderElsewhere(string $name): self
+    {
+        return new self('inbox.outsider_elsewhere', __('inboxes.inbox_refused.outsider_elsewhere', ['name' => $name]));
+    }
 }

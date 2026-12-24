@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Tasks\Tests\Automation;
 
+use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Bus\CauseChain;
 use App\Engine\Bus\Data\ChainData;
 use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
@@ -15,6 +16,7 @@ use Domain\Automation\Jobs\StartEventAutomations;
 use Domain\Automation\Models\Automation;
 use Domain\Automation\Models\AutomationRun;
 use Domain\Chat\Tests\Support\AutomatesChats;
+use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Core\Inboxes\Tests\Support\SeedsInbox;
 use Domain\Tasks\Automation\CompletedTrigger;
@@ -26,6 +28,7 @@ use Domain\Tasks\Enums\TaskStatus;
 use Domain\Tasks\Models\Task;
 use Illuminate\Support\Facades\Bus;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Tests\Engine\Fixtures\KnownOrigins;
 use Tests\Support\EngineTestCase;
 
 #[CoversClass(CompletedTrigger::class)]
@@ -33,6 +36,7 @@ final class CompletedTriggerTest extends EngineTestCase
 {
     use AutomatesChats;
     use SeedsInbox;
+    use SeedsOutsiders;
 
     public function test_completion_reaches_each_linked_chat_once_and_can_happen_again_after_reopening(): void
     {
@@ -96,6 +100,24 @@ final class CompletedTriggerTest extends EngineTestCase
             ->during($cause, fn () => $this->changeStatus($task->id, TaskStatus::Completed));
 
         $this->assertSame('stopped', AutomationRun::query()->sole()->status->value);
+    }
+
+    public function test_a_completion_by_someone_of_another_journal_starts_nothing(): void
+    {
+        $actor = $this->actor();
+        $chat = $this->inboxWith($actor, $this->newActor());
+        $task = $this->dispatch(new CreateTaskCommand(CreateTaskData::new('Finish work')));
+        $subject = RecordReference::to(Task::class, $task->id);
+        $place = RecordReference::to(Inbox::class, $chat->id);
+
+        $this->dispatch(new CreateLinkCommand($subject->toText(), $place->toText()));
+        $this->sayingOn(new EventTriggerData('tasks.completed'), 'Finished', $chat->id);
+
+        KnownOrigins::$origins[$actor->actorId()] = new ActorOrigin('Journal of Ada', false);
+
+        $this->changeStatus($task->id, TaskStatus::Completed);
+
+        $this->assertDatabaseCount('automation_runs', 0);
     }
 
     public function test_removing_the_link_after_admission_cancels_the_action(): void

@@ -82,6 +82,26 @@ final class TurnCollectorTest extends EngineTestCase
         $this->assertSame('The kernel is Linux.', $collector->reply()->get());
     }
 
+    public function test_the_closing_words_of_a_reply_leave_out_what_was_written_on_the_way(): void
+    {
+        $collector = new TurnCollector();
+
+        $collector->openRun(new RunOrigin('run', 'actor', 'inbox:chat'), []);
+
+        foreach (['I open the key file.', 'Port 8080.'] as $text) {
+            $collector->startText(DriverTextType::Reply);
+            $collector->addWords($text);
+        }
+
+        $collector->output(new DriverOutput(DriverOutputType::TurnCompleted, new Some('Port 8080.')));
+
+        $this->assertSame('Port 8080.', $collector->turnReply()->get()->closingWords->get());
+
+        $collector->hasJustReplied = true;
+
+        $this->assertTrue($collector->turnReply()->get()->closingWords->isEmpty());
+    }
+
     public function test_a_turn_whose_only_words_close_an_answer_sent_with_a_tool_ends_without_a_reply(): void
     {
         $collector = new TurnCollector();
