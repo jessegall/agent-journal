@@ -50,7 +50,7 @@ final readonly class ProjectPolicy
     /**
      * The person an actor works for: the owner of the agent it is, or the actor itself.
      *
-     * @param  Collection<int, covariant AgentContract>  $agents
+     * @param  Collection<string, covariant AgentContract>  $agents
      * @param  string  $actorId
      * @return string
      */
