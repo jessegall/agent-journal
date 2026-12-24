@@ -50,14 +50,11 @@ final class AutomationRunMomentData extends RecordMomentData
     public static function of(AutomationRun $run, string $doneLabel): self
     {
         $automation = $run->automation;
+        $component = PageComponentData::ofPage(self::class, self::COMPONENT);
+        $about = RecordReference::of($automation)->toText();
+        $shownRun = ChatAutomationRunData::ofRun($run->asResource(), $doneLabel);
+        $panelHref = AutomationsCard::hrefIn($automation->homeReference()->id);
 
-        return new self(
-            PageComponentData::ofPage(self::class, self::COMPONENT),
-            RecordReference::of($automation)->toText(),
-            $automation->title,
-            $automation->id,
-            ChatAutomationRunData::ofRun($run->asResource(), $doneLabel),
-            AutomationsCard::hrefIn($automation->homeReference()->id),
-        );
+        return new self($component, $about, $automation->title, $automation->id, $shownRun, $panelHref);
     }
 }

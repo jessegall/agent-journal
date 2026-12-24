@@ -62,6 +62,7 @@ const agentMessage: ChatMessageEntryData = {
         initials: "A",
         mark: { label: "Claude", markUrl: "/claude.svg", hasBrandColours: true },
         isPerson: false,
+        journalName: null,
     },
     isByViewer: false,
     text: "**Done**",

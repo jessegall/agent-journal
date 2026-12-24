@@ -31,6 +31,7 @@ use Domain\JournalLinks\Events\JournalLinkEvent;
 use Domain\JournalLinks\Events\JournalWentAway;
 use Domain\JournalLinks\Events\LinkedMessageHeld;
 use Domain\JournalLinks\Events\LinkedMessagesDelivered;
+use Domain\JournalLinks\Events\LinkWorkChanged;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\Concerns\Api\JournalLinkRelationApi;
 use Domain\JournalLinks\Resources\JournalLinkResource;
@@ -449,6 +450,18 @@ final class JournalLink extends RootModel
     // ----------[ Getters ]----------
 
     /**
+     * Keeps whether the agents here may work for what is asked in the chat.
+     */
+    public function letAgentsWork(bool $mayWork): void
+    {
+        $this->may_work = $mayWork;
+
+        $this->save();
+
+        $this->raise(new LinkWorkChanged($this->id, $this->actor_id, $this->chatId()));
+    }
+
+    /**
      * The inbox of the chat here; none once it was deleted.
      *
      * @return Option<string>
@@ -532,6 +545,17 @@ final class JournalLink extends RootModel
     protected function notEnded(Builder $query): void
     {
         $query->whereNotNull('inbox_id')->whereNot('state', JournalLinkState::Ended);
+    }
+
+    /**
+     * Limits the query to the links in whose chat the agents here may only talk.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function onlyTalking(Builder $query): void
+    {
+        $query->where('may_work', false);
     }
 
     /**

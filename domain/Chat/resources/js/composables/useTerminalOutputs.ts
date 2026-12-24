@@ -4,22 +4,22 @@ import type { TerminalOutputData } from "@generated/types/chat";
 
 /**
  * What the lines of a terminal printed, read from the server once a line wants it. Lines that come in sight together, as
- * when all are open, are read together: the browser tells of each in a turn of its own, so a read waits for the last.
+ * when all are open, are read together: the browser reports each in a turn of its own, so a read waits for the last.
  */
 export function useTerminalOutputs() {
     const outputs = reactive(new Map<string, string | null>());
     const failedKeys = reactive(new Set<string>());
-    const askedKeys = new Set<string>();
+    const requestedKeys = new Set<string>();
 
     let waitingKeys: string[] = [];
     let readTimer: number | undefined;
 
     function readOutput(key: string): void {
-        if (outputs.has(key) || askedKeys.has(key)) return;
+        if (outputs.has(key) || requestedKeys.has(key)) return;
 
         if (waitingKeys.length === 0) readTimer = window.setTimeout(readWaiting);
 
-        askedKeys.add(key);
+        requestedKeys.add(key);
         failedKeys.delete(key);
         waitingKeys.push(key);
     }
@@ -41,7 +41,7 @@ export function useTerminalOutputs() {
             },
             onFinish: () => {
                 for (const key of keys) {
-                    askedKeys.delete(key);
+                    requestedKeys.delete(key);
 
                     if (!outputs.has(key)) failedKeys.add(key);
                 }

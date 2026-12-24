@@ -8,8 +8,8 @@ use App\Engine\Options\Option;
 use Domain\Chat\Data\ChatCardEntryData;
 use Domain\Chat\Data\RecordCardData;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
-use Domain\Chat\Entries\EntryAuthors;
-use Domain\Chat\Entries\EntryRecords;
+use Domain\Chat\Entries\EntryAuthorList;
+use Domain\Chat\Entries\EntryRecordList;
 use Domain\Chat\Models\ChatMark;
 use Override;
 
@@ -18,7 +18,7 @@ use Override;
  */
 final readonly class CardEntryFactory implements MarkEntryFactory
 {
-    public function __construct(private EntryAuthors $authors, private EntryRecords $records) {}
+    public function __construct(private EntryAuthorList $authors, private EntryRecordList $records) {}
 
     /**
      * {@inheritDoc}

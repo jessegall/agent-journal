@@ -3,11 +3,13 @@ import Icon from "@components/icon/Icon.vue";
 import ToolButton from "@components/button/ToolButton.vue";
 import ChatAgentBar from "../display/ChatAgentBar.vue";
 import ChatAgentMenu from "../display/ChatAgentMenu.vue";
+import ChatWorkMenu from "./ChatWorkMenu.vue";
 import type { ShownAgentBar } from "../../exports/shownAgentBar";
-import type { ChatShowPage } from "@generated/types/chat";
+import type { ChatShowPage, ChatWorkOptionData } from "@generated/types/chat";
 
 /**
- * The line under a chat's composer: what its agent does, the project it works in with the Git branch it is on, and the agent's menu at the end.
+ * The line under a chat's composer: what its agent does, the project it works in with the Git branch it is on, what its
+ * agents may do in a chat shared with another place, and the agent's menu at the end.
  */
 
 // ----------[ Setup ]----------
@@ -18,6 +20,7 @@ defineProps<{
     menu: ChatShowPage["agentMenu"];
     usage: ChatShowPage["agentUsage"];
     isStartInSight?: boolean;
+    workOptions?: ChatWorkOptionData[];
 }>();
 </script>
 
@@ -42,8 +45,17 @@ defineProps<{
                 <span class="truncate">{{ bar.branch }}</span>
             </span>
         </template>
+        <template v-if="workOptions?.length">
+            <span class="flex flex-none" :class="{ 'ml-auto': !bar.location }">
+                <ChatWorkMenu :options="workOptions" />
+            </span>
+        </template>
         <template v-if="menu">
-            <span class="flex flex-none" :class="{ 'ml-auto': !bar.location }" data-chat-agent-menu>
+            <span
+                class="flex flex-none"
+                :class="{ 'ml-auto': !bar.location && !workOptions?.length }"
+                data-chat-agent-menu
+            >
                 <ChatAgentMenu :menu="menu" :usage="usage" />
             </span>
         </template>

@@ -30,14 +30,14 @@ final readonly class EntryRecordReader
      * @param  InboxContract  $inbox
      * @param  list<RecordReference>  $records
      * @param  list<string>  $messageIds
-     * @return EntryRecords
+     * @return EntryRecordList
      */
-    public function recordsOf(InboxContract $inbox, array $records, array $messageIds): EntryRecords
+    public function recordsOf(InboxContract $inbox, array $records, array $messageIds): EntryRecordList
     {
         $madeRecords = $this->links->subjectsOfAll(Message::class, $messageIds);
         $cards = $this->cards->cardsOf([...$records, ...array_merge(...array_values($madeRecords))]);
         $cardsByInbox = $this->cardAuthors->inInboxes($cards, [$inbox]);
 
-        return new EntryRecords($cardsByInbox[$inbox->id], $madeRecords, $this->panels);
+        return new EntryRecordList($cardsByInbox[$inbox->id], $madeRecords, $this->panels);
     }
 }

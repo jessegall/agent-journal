@@ -63,19 +63,21 @@ final readonly class ChatEntryFactoryReader
         $talks = $this->talks->talksOf($page->marks());
 
         $shownRecords = $page->shownRecords();
-        $texts = $this->textsOf($messages, $talks);
+        $shownTexts = $this->textsOf($messages, $talks);
         $authors = $this->authors->authorsOf(self::actorIdsOf($page, $messages, $boxes, $talks), $viewerId);
         $records = $this->records->recordsOf($inbox, $shownRecords, array_keys($messages->all()));
+        $isMember = in_array($viewerId, $inbox->memberActorIds(), true);
+        $moments = $this->moments->momentsOf($shownRecords);
 
         return new ChatEntryFactory(
-            new MessageEntryFactory($authors, $records, $texts, $isAgentAway, $missedIds),
+            new MessageEntryFactory($authors, $records, $shownTexts, $isAgentAway, $missedIds),
             new AgentMessageEntryFactory($authors, $boxes),
-            new SubagentMessageEntryFactory($authors, $talks, $texts),
+            new SubagentMessageEntryFactory($authors, $talks, $shownTexts),
             new AgentChangeEntryFactory($authors),
-            new MomentEntryFactory($authors, $records, $this->moments->momentsOf($shownRecords)),
+            new MomentEntryFactory($authors, $records, $moments),
             new CardEntryFactory($authors, $records),
             new LineEntryFactory($authors, $records, $this->summaries, $this->marks),
-            in_array($viewerId, $inbox->memberActorIds(), true),
+            $isMember,
         );
     }
 

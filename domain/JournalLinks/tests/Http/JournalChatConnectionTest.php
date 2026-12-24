@@ -56,13 +56,16 @@ final class JournalChatConnectionTest extends EngineTestCase
         $actor = $this->actor();
         $link = $this->linkOf($actor);
 
-        $this->assertSame(
-            ['name' => 'Journal of Ada', 'state' => 'connected', 'since' => null, 'waitingIds' => [], 'ending' => null],
-            $this->connectionOf($link),
-        );
+        $connected = $this->connectionOf($link);
+
+        $this->assertSame('Journal of Ada', $connected['name']);
+        $this->assertSame('connected', $connected['state']);
+        $this->assertSame([], $connected['waitingIds']);
+        $this->assertNull($connected['held']);
+        $this->assertNull($connected['ending']);
 
         $messageId = $this->writeAs($actor, $link, 'Are you there?');
-        $link->refresh()->markAway();
+        $this->seedAsCommand(static fn () => $link->refresh()->markAway());
 
         $connection = $this->connectionOf($link);
 
@@ -83,9 +86,11 @@ final class JournalChatConnectionTest extends EngineTestCase
 
         $this->remoteMember($there, 'Tobias');
 
-        $here->leave();
-        $there->end(LinkEnding::There);
-        $quiet->end(LinkEnding::Quiet);
+        $this->seedAsCommand(static function () use ($here, $there, $quiet): void {
+            $here->leave();
+            $there->end(LinkEnding::There);
+            $quiet->end(LinkEnding::Quiet);
+        });
 
         $ending = $this->connectionOf($there)['ending'];
 

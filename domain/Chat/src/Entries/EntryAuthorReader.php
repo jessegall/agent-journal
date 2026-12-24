@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Chat\Entries;
 
-use App\Engine\Actors\ActorOrigin;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\ActorOriginReader;
+use App\Engine\Actors\Dto\ActorOrigin;
 use App\Engine\Actors\Contracts\UserReader;
 use App\Engine\Actors\JournalActor;
 use App\Engine\Drivers\Contracts\DriverRegistry;
@@ -34,9 +34,9 @@ final readonly class EntryAuthorReader
      *
      * @param  list<string>  $actorIds
      * @param  string  $viewerId
-     * @return EntryAuthors
+     * @return EntryAuthorList
      */
-    public function authorsOf(array $actorIds, string $viewerId): EntryAuthors
+    public function authorsOf(array $actorIds, string $viewerId): EntryAuthorList
     {
         $authors = [];
 
@@ -56,7 +56,7 @@ final readonly class EntryAuthorReader
             $authors[$agent->actorId] = ChatAuthorData::ofAgent($agent->name, $this->drivers->markOf($agent->driver));
         }
 
-        return new EntryAuthors($authors, $viewerId);
+        return new EntryAuthorList($authors, $viewerId);
     }
 
     /**

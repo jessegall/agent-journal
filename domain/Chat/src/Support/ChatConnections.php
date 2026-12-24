@@ -36,16 +36,17 @@ final readonly class ChatConnections
     }
 
     /**
-     * The event groups after which a connection is read again.
+     * The event groups after which the connection of the chat is read again.
      *
+     * @param  string  $inboxId
      * @return list<class-string>
      */
-    public function events(): array
+    public function eventsOf(string $inboxId): array
     {
         $events = [];
 
         foreach ($this->sources() as $source) {
-            array_push($events, ...$source->events());
+            array_push($events, ...$source->eventsOf($inboxId));
         }
 
         return $events;

@@ -75,18 +75,15 @@ final readonly class AutomationMessageMenuExtension implements MenuExtension
     }
 
     /**
-     * Opens a new automation that waits for the phrase, said by who wrote the message while they are in the chat.
+     * Opens a new automation that waits for the phrase from who wrote the message, while they are in the chat.
      */
     private function actionOf(MessageContract $message, string $phrase): AutomateMessageMenuActionData
     {
         $isMember = in_array($message->actorId, $this->inboxes->findMemberIds($message->inboxId), true);
+        $speakerId = Option::when($isMember, static fn (): string => $message->actorId);
+        $chat = RecordReference::to(Inbox::class, $message->inboxId)->toText();
 
-        return new AutomateMessageMenuActionData(
-            $phrase,
-            Option::when($isMember, static fn (): string => $message->actorId),
-            RecordReference::to(Inbox::class, $message->inboxId)->toText(),
-            AutomationsCard::hrefIn($message->inboxId),
-        );
+        return new AutomateMessageMenuActionData($phrase, $speakerId, $chat, AutomationsCard::hrefIn($message->inboxId));
     }
 
     /**

@@ -10,7 +10,7 @@ use Domain\Chat\Data\AgentMessageEntryData;
 use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
 use Domain\Chat\Entries\Dto\MessageBox;
-use Domain\Chat\Entries\EntryAuthors;
+use Domain\Chat\Entries\EntryAuthorList;
 use Domain\Chat\Http\Requests\AgentMessagesRequest;
 use Domain\Chat\Models\ChatMark;
 use Override;
@@ -26,10 +26,10 @@ final readonly class AgentMessageEntryFactory implements MarkEntryFactory
     private const int BOX_CHARACTERS = 280;
 
     /**
-     * @param  EntryAuthors  $authors
+     * @param  EntryAuthorList  $authors
      * @param  array<string, MessageBox>  $boxes  by the id of their mark
      */
-    public function __construct(private EntryAuthors $authors, private array $boxes) {}
+    public function __construct(private EntryAuthorList $authors, private array $boxes) {}
 
     /**
      * {@inheritDoc}

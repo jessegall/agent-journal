@@ -60,6 +60,16 @@ return [
     'invite_refused.used' => 'Already used',
     'invite_refused.withdrawn' => 'Withdrawn',
 
+    // ----------[ Held ]----------
+
+    'held.answer' => 'Answer',
+
+    // ----------[ Leave ]----------
+
+    'leave.confirm' => 'Leave this chat?',
+    'leave.label' => 'Leave',
+    'leave.line' => 'Ends it for both. Each keeps a copy.',
+
     // ----------[ Join Refused ]----------
 
     'join_refused.expired' => 'Expired',
@@ -113,4 +123,9 @@ return [
     // ----------[ Unnamed ]----------
 
     'unnamed' => 'Unnamed',
+
+    // ----------[ Work ]----------
+
+    'work.may_work' => 'May work',
+    'work.only_talk' => 'Only talk',
 ];

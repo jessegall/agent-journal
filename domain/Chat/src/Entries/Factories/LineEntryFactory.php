@@ -9,8 +9,8 @@ use App\Engine\Options\Some;
 use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\ChatMarkEntryData;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
-use Domain\Chat\Entries\EntryAuthors;
-use Domain\Chat\Entries\EntryRecords;
+use Domain\Chat\Entries\EntryAuthorList;
+use Domain\Chat\Entries\EntryRecordList;
 use Domain\Chat\Models\ChatMark;
 use Domain\Chat\Support\MarkRegistry;
 use Domain\Chat\Support\MarkSummary;
@@ -23,8 +23,8 @@ use Override;
 final readonly class LineEntryFactory implements MarkEntryFactory
 {
     public function __construct(
-        private EntryAuthors $authors,
-        private EntryRecords $records,
+        private EntryAuthorList $authors,
+        private EntryRecordList $records,
         private MarkSummary $summaries,
         private MarkRegistry $marks,
     ) {}

@@ -29,6 +29,7 @@ use Domain\Core\Agents\Jobs\ReplyToMessage;
 use Domain\Core\Agents\Jobs\StartWithNotice;
 use Domain\Core\Agents\States\HeldNoticesState;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
+use Domain\Core\Agents\Tests\Support\SeedsOutsiders;
 use Domain\Core\Inboxes\Commands\DeleteMessage\DeleteMessageCommand;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Commands\UpdateMessage\UpdateMessageCommand;
@@ -44,6 +45,7 @@ use Tests\Support\EngineTestCase;
 final class HeldNoticesStateTest extends EngineTestCase
 {
     use RecordsNativeChildren;
+    use SeedsOutsiders;
 
     private const string INBOX_ID = '01JBBBBBBBBBBBBBBBBBBBBBBB';
 
@@ -272,6 +274,41 @@ final class HeldNoticesStateTest extends EngineTestCase
     private function wakeOf(string $actorId): HookResponse
     {
         return $this->dispatch(new ListenHookCommand($actorId, HookCall::ofHookType(HookType::WakeRequested)));
+    }
+
+    public function test_a_message_of_a_chat_with_an_outsider_waits_for_a_turn_of_its_own(): void
+    {
+        $agent = $this->agentActor();
+        $inbox = $this->sharedInbox($this->outsider(), $this->actor(), $agent);
+
+        $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), new HoldAgentNoticeData(
+            'message:8',
+            'Words from elsewhere.',
+            new Some($inbox->id),
+            new Some(1),
+        )));
+
+        $this->dispatch(new HoldAgentNoticeCommand($agent->actorId(), HoldAgentNoticeData::new('task:1', 'Own work.')));
+
+        $duringTurn = $this->toolRequestOf($agent->actorId())->context->getOrElse('');
+
+        $this->assertStringContainsString('Own work.', $duringTurn);
+        $this->assertStringNotContainsString('Words from elsewhere.', $duringTurn);
+        $this->assertStringNotContainsString('elsewhere', $this->promptOf($agent->actorId(), 'Go on.'));
+
+        $woken = $this->promptOf($agent->actorId(), $this->wakeOf($agent->actorId())->context->get());
+
+        $this->assertStringContainsString('Words from elsewhere.', $woken);
+    }
+
+    /**
+     * What the actor's driver adds to the prompt.
+     */
+    private function promptOf(string $actorId, string $prompt): string
+    {
+        $call = new HookCall('UserPromptSubmit', ['prompt' => $prompt], ToolType::Other);
+
+        return $this->dispatch(new ListenHookCommand($actorId, $call))->context->getOrElse('');
     }
 
     /**

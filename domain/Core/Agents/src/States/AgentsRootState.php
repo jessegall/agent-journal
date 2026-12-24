@@ -28,6 +28,7 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
 use Domain\Core\Agents\Contracts\CurrentInbox;
+use Domain\Core\Agents\Contracts\OutsiderReader;
 use Domain\Core\Agents\Data\HeldNoticeData;
 use Domain\Core\Agents\Data\UpdateAgentData;
 use Domain\Core\Agents\Events\AgentNoticeHeld;
@@ -66,6 +67,7 @@ final class AgentsRootState extends ActorState
         private readonly ManifestCommandReader $manifestCommands,
         private readonly WalkedAgentReader $agents,
         private readonly ProcessEndPrompt $processEnds,
+        private readonly OutsiderReader $outsiders,
     ) {}
 
     // ----------[ Lifecycle ]----------
@@ -211,7 +213,11 @@ final class AgentsRootState extends ActorState
     public function onAgentNoticeHeld(AgentNoticeHeld $event): Generator
     {
         if ($event->actorId === $this->actorId) {
-            yield $this->holding($event->source, new HeldNoticeData($event->text, $event->inboxId, $event->version));
+            $needsOwnTurn = $event->inboxId->filter($this->outsiders->isIn(...))->isDefined();
+
+            $notice = new HeldNoticeData($event->text, $event->inboxId, $event->version, $needsOwnTurn);
+
+            yield $this->holding($event->source, $notice);
         }
     }
 

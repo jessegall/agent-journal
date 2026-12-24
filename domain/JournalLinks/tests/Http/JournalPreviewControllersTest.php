@@ -46,7 +46,9 @@ final class JournalPreviewControllersTest extends EngineTestCase
 
         $code = LinkSecret::make();
 
-        $this->invite($this->newActor(), $code)->withdraw();
+        $invite = $this->invite($this->newActor(), $code);
+
+        $this->seedAsCommand(static fn () => $invite->withdraw());
 
         $this->withExceptionHandling();
         $this->post('/journal-links/preview', ['link' => $this->linkOf($code)])->assertSessionHasErrors([

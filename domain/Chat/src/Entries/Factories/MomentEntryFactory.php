@@ -9,8 +9,8 @@ use App\Engine\Records\RecordReference;
 use Domain\Chat\Data\ChatMomentEntryData;
 use Domain\Chat\Data\RecordMomentData;
 use Domain\Chat\Entries\Contracts\MarkEntryFactory;
-use Domain\Chat\Entries\EntryAuthors;
-use Domain\Chat\Entries\EntryRecords;
+use Domain\Chat\Entries\EntryAuthorList;
+use Domain\Chat\Entries\EntryRecordList;
 use Domain\Chat\Models\ChatMark;
 use Override;
 
@@ -20,13 +20,13 @@ use Override;
 final readonly class MomentEntryFactory implements MarkEntryFactory
 {
     /**
-     * @param  EntryAuthors  $authors
-     * @param  EntryRecords  $records
+     * @param  EntryAuthorList  $authors
+     * @param  EntryRecordList  $records
      * @param  array<string, RecordMomentData>  $moments  by the reference of their record
      */
     public function __construct(
-        private EntryAuthors $authors,
-        private EntryRecords $records,
+        private EntryAuthorList $authors,
+        private EntryRecordList $records,
         private array $moments,
     ) {}
 

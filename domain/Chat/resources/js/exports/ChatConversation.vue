@@ -573,6 +573,7 @@ defineExpose({
                                 :arrived-ids="arrivedIds"
                                 :card-places="cardPlaces"
                                 :waiting-ids="connection?.waitingIds"
+                                :held="connection?.held"
                                 @toggle-card="toggleCard"
                                 @read-again="readAgain"
                                 @reply-to="replyTo"
@@ -728,6 +729,7 @@ defineExpose({
                 :menu="agentMenu"
                 :usage="agentUsage"
                 :is-start-in-sight="areStartsInSight"
+                :work-options="connection?.workOptions"
             />
         </div>
     </div>
