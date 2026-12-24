@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
+use Domain\JournalLinks\Enums\LinkChangeKind;
 use Domain\JournalLinks\Http\ContractRefused;
 
 /**
@@ -19,11 +20,11 @@ final class ContractVersion
     public const array SPOKEN = [1];
 
     /**
-     * The kinds of change this journal understands: none yet, so nothing is sent to it.
+     * The kinds of change this journal understands.
      *
      * @var list<string>
      */
-    public const array KNOWN_KINDS = [];
+    public const array KNOWN_KINDS = [LinkChangeKind::Written->value, LinkChangeKind::Deleted->value];
 
     /**
      * Refuses a journal that speaks no version this one does.

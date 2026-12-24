@@ -8,19 +8,26 @@ use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
+use App\Engine\Options\None;
 use App\Engine\Records\Attributes\ReloadSignal;
+use Carbon\CarbonInterface;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\JournalLinks\Dto\HeardJournal;
 use Domain\JournalLinks\Dto\JoinedHost;
 use Domain\JournalLinks\Dto\NewGuestLink;
 use Domain\JournalLinks\Dto\NewHostLink;
+use Domain\JournalLinks\Dto\NewLinkChange;
+use Domain\JournalLinks\Dto\NewLinkedMessage;
 use Domain\JournalLinks\Enums\JournalLinkRole;
 use Domain\JournalLinks\Enums\JournalLinkState;
 use Domain\JournalLinks\Events\JournalHeard;
 use Domain\JournalLinks\Events\JournalJoined;
 use Domain\JournalLinks\Events\JournalLinkCreated;
+use Domain\JournalLinks\Events\JournalLinkEnded;
 use Domain\JournalLinks\Events\JournalLinkEvent;
+use Domain\JournalLinks\Events\JournalWentAway;
+use Domain\JournalLinks\Events\LinkedMessagesDelivered;
 use Domain\JournalLinks\Exceptions\JournalLinkRefused;
 use Domain\JournalLinks\Models\Concerns\Api\JournalLinkRelationApi;
 use Domain\JournalLinks\Resources\JournalLinkResource;
@@ -84,6 +91,11 @@ final class JournalLink extends RootModel
      * How many chats the journal shares with others at once.
      */
     public const int LIMIT = 20;
+
+    /**
+     * How many tries in a row fail before the other journal counts as away.
+     */
+    private const int TRIES_BEFORE_AWAY = 3;
 
     /**
      * The values a new row starts with.
@@ -211,6 +223,7 @@ final class JournalLink extends RootModel
 
         $this->fillFromData($heard);
 
+        $this->failed_tries = 0;
         $this->heard_at = now();
 
         $isShown = $this->isDirty(['state', 'journal_name']);
@@ -220,6 +233,102 @@ final class JournalLink extends RootModel
         if ($isShown) {
             $this->raise(new JournalHeard($this->id, $this->actor_id));
         }
+    }
+
+    /**
+     * Keeps that a message changed here until the other journal has it; nothing when it waits already, or when the other
+     * journal does not understand such a change.
+     */
+    public function noteChange(NewLinkChange $new): void
+    {
+        $isKnown = in_array($new->kind->value, $this->known_kinds, true);
+
+        if (! $isKnown || $this->changes()->sameAs($new)->exists()) {
+            return;
+        }
+
+        if ($this->linkedMessages()->forMessage($new->messageId)->doesntExist()) {
+            $this->createLinkedMessage(NewLinkedMessage::ours($new->messageId));
+        }
+
+        $this->last_number++;
+
+        $this->save();
+
+        $this->createChange($new);
+    }
+
+    /**
+     * Forgets the changes the other journal has, up to the number. One that was put back from an older copy of itself
+     * may be asked for a number it gave before, so the count here never stays behind.
+     */
+    public function acknowledge(int $received): void
+    {
+        $delivered = $this->changes()->upTo($received)->pluck('message_id')->values()->all();
+
+        $this->linkedMessages()->waitingAmong($delivered)->update(['delivered_at' => now()]);
+        $this->changes()->upTo($received)->delete();
+
+        $this->last_number = max($this->last_number, $received);
+        $this->delivered_number = max($this->delivered_number, $received);
+
+        $this->save();
+
+        if ($delivered !== []) {
+            $this->raise(new LinkedMessagesDelivered($this->id, $this->actor_id));
+        }
+    }
+
+    /**
+     * Keeps which message here is the one of the other journal.
+     */
+    public function linkTheirs(string $messageId, string $sharedId): void
+    {
+        if ($this->linkedMessages()->withSharedId($sharedId)->doesntExist()) {
+            $this->createLinkedMessage(NewLinkedMessage::theirs($messageId, $sharedId));
+        }
+    }
+
+    /**
+     * Counts a try that did not reach the other journal, which is away after a few in a row.
+     */
+    public function noteFailedTry(): void
+    {
+        $this->failed_tries++;
+
+        $this->save();
+
+        if ($this->failed_tries >= self::TRIES_BEFORE_AWAY && $this->state->is(JournalLinkState::Active)) {
+            $this->markAway();
+        }
+    }
+
+    /**
+     * Keeps that the other journal is not heard now.
+     */
+    public function markAway(): void
+    {
+        $this->changeState(JournalLinkState::Away);
+
+        $this->save();
+
+        $this->raise(new JournalWentAway($this->id, $this->actor_id));
+    }
+
+    /**
+     * Closes the link for good. What still waited goes, and the chat stays.
+     */
+    public function end(): void
+    {
+        $this->changeState(JournalLinkState::Ended);
+
+        $this->key_reference = None::create();
+
+        $this->save();
+
+        $this->changes()->delete();
+
+        $this->raise(new JournalLinkEnded($this->id, $this->actor_id));
     }
 
     // ----------[ Relations ]----------
@@ -244,6 +353,26 @@ final class JournalLink extends RootModel
         return $this->hasMany(RemoteMember::class);
     }
 
+    /**
+     * What changed here and waits for the other journal, the first one first.
+     *
+     * @return HasMany<LinkChange, $this>
+     */
+    public function changes(): HasMany
+    {
+        return $this->hasMany(LinkChange::class)->orderBy('number');
+    }
+
+    /**
+     * The messages that stand in both journals.
+     *
+     * @return HasMany<LinkedMessage, $this>
+     */
+    public function linkedMessages(): HasMany
+    {
+        return $this->hasMany(LinkedMessage::class);
+    }
+
     // ----------[ Predicates ]----------
 
     /**
@@ -263,6 +392,27 @@ final class JournalLink extends RootModel
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * At which seconds of this minute the other journal is asked: every ten while it answers, once a minute while it is
+     * away, and once in ten minutes after a day.
+     *
+     * @param  CarbonInterface  $now
+     * @return list<int>
+     */
+    public function triesIn(CarbonInterface $now): array
+    {
+        if ($this->state->is(JournalLinkState::Active)) {
+            return range(0, 50, 10);
+        }
+
+        $isLongAway = $this->heard_at
+            ->map(Carbon::parse(...))
+            ->filter(static fn (Carbon $heard): bool => $heard->isAfter($now->subDay()))
+            ->isEmpty();
+
+        return $isLongAway && $now->minute % 10 !== 0 ? [] : [0];
+    }
 
     /**
      * {@inheritDoc}
@@ -306,6 +456,43 @@ final class JournalLink extends RootModel
     protected function notEnded(Builder $query): void
     {
         $query->whereNotNull('inbox_id')->whereNot('state', JournalLinkState::Ended);
+    }
+
+    /**
+     * Limits the query to the link of the chat.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function forInbox(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * Limits the query to the links this journal has the role in that were let in and did not end.
+     *
+     * @param  Builder<self>  $query
+     * @param  JournalLinkRole  $role
+     */
+    #[Scope]
+    protected function openAs(Builder $query, JournalLinkRole $role): void
+    {
+        $query->notEnded()->where('role', $role)->whereNot('state', JournalLinkState::Joining);
+    }
+
+    /**
+     * Limits the query to the links in the state whose other journal was not heard since the time.
+     *
+     * @param  Builder<self>  $query
+     * @param  JournalLinkState  $state
+     * @param  CarbonInterface  $time
+     */
+    #[Scope]
+    protected function unheardSince(Builder $query, JournalLinkState $state, CarbonInterface $time): void
+    {
+        $query->where('state', $state)->where('heard_at', '<', $time);
     }
 
     /**
