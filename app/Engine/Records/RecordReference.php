@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Engine\Records;
 
-use App\Engine\Actors\Models\Actor;
 use App\Engine\Domains\Concerns\ComparesInstances;
 use App\Engine\Domains\Contracts\InstanceComparator;
 use App\Engine\Domains\DomainModel;
@@ -27,6 +26,11 @@ final readonly class RecordReference implements InstanceComparator
      * The separator.
      */
     private const string SEPARATOR = ':';
+
+    /**
+     * The type of a reference to an actor, which is no record of its own.
+     */
+    private const string ACTOR = 'actor';
 
     public function __construct(public string $type, public string $id) {}
 
@@ -81,11 +85,11 @@ final readonly class RecordReference implements InstanceComparator
     }
 
     /**
-     * The reference to the actor with the id.
+     * The reference to the actor with the id, of whatever type it is: a user or an agent.
      */
     public static function toActor(string $actorId): self
     {
-        return self::to(Actor::class, $actorId);
+        return new self(self::ACTOR, $actorId);
     }
 
     /**
