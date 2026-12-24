@@ -35,7 +35,18 @@ final readonly class TaskTimelineResolver implements PageResolver, PlacedResolve
         $view = $this->request->logView();
         $logs = $task->getLogsShownIn($view);
 
-        return TimelineData::builder()->title(__('tasks.reader_log'))->entries($this->entriesOf($logs))->count($task->countLogs())->hasImportant($task->hasImportantLogs())->isImportantOnly($view->isImportantOnly)->nextLineCount($view->nextLineCount($logs->count()))->moreLabel(__('tasks.reader.more_log'))->importantLabel(__('tasks.reader.important'))->importantOnlyLabel(__('tasks.reader.important_only'))->emptyText(__('tasks.reader.empty_log'))->build();
+        return TimelineData::builder()
+            ->title(__('tasks.reader_log'))
+            ->entries($this->entriesOf($logs))
+            ->count($task->countLogs())
+            ->hasImportant($task->hasImportantLogs())
+            ->isImportantOnly($view->isImportantOnly)
+            ->nextLineCount($view->nextLineCount($logs->count()))
+            ->moreLabel(__('tasks.reader.more_log'))
+            ->importantLabel(__('tasks.reader.important'))
+            ->importantOnlyLabel(__('tasks.reader.important_only'))
+            ->emptyText(__('tasks.reader.empty_log'))
+            ->build();
     }
 
     /**

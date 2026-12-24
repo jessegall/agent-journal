@@ -57,7 +57,19 @@ final readonly class UsersDataResolver implements PageResolver
     {
         $isOther = ! $this->isViewer($user);
 
-        return UserItemData::builder()->id($user->id)->name($user->name)->email($user->email)->firstName($user->first_name ?: $user->name)->role(self::roleOf($user))->isYou(! $isOther)->joinedOn(Option::fromValue($user->joined_at?->isoFormat('D MMMM YYYY')))->belongings($belongings)->joinHref($this->joinHrefOf($user))->changeRole(Option::when($isOther, fn () => $this->changeRole($user)))->delete(Option::when($isOther, fn () => $this->delete($user, $belongings)))->build();
+        return UserItemData::builder()
+            ->id($user->id)
+            ->name($user->name)
+            ->email($user->email)
+            ->firstName($user->first_name ?: $user->name)
+            ->role(self::roleOf($user))
+            ->isYou(! $isOther)
+            ->joinedOn(Option::fromValue($user->joined_at?->isoFormat('D MMMM YYYY')))
+            ->belongings($belongings)
+            ->joinHref($this->joinHrefOf($user))
+            ->changeRole(Option::when($isOther, fn () => $this->changeRole($user)))
+            ->delete(Option::when($isOther, fn () => $this->delete($user, $belongings)))
+            ->build();
     }
 
     /**

@@ -1,0 +1,47 @@
+# Adds, checks and unregisters the worktree SOURCE of the repository at COMMON on BRANCH. Sourced by prepare.sh, whose
+# copy_checkout_guides it uses.
+
+# A worktree of the repository in the empty SOURCE on BRANCH at BASE, locked so no prune removes it; one added before
+# is only checked.
+add_worktree() {
+    local contents
+    git --git-dir="$COMMON" cat-file -e "$BASE^{commit}" 2>/dev/null || exit 4
+    if [ ! -f "$SOURCE/.git" ]; then
+        contents=$(ls -A "$SOURCE") || exit 5
+        [ -z "$contents" ] || exit 5
+        git --git-dir="$COMMON" worktree add --quiet \
+            --lock --reason "$LOCK_REASON" -b "$BRANCH" "$SOURCE" "$BASE" || exit 5
+    fi
+    copy_checkout_guides "$(dirname "$COMMON")" "$SOURCE"
+    verify_worktree
+}
+
+# Exits 5 unless SOURCE is the locked worktree of the repository at COMMON on BRANCH, still at BASE until it commits.
+verify_worktree() {
+    local common entry branch
+    [ -d "$COMMON" ] && [ ! -L "$COMMON" ] || exit 5
+    common=$(git -C "$SOURCE" rev-parse --path-format=absolute --git-common-dir) || exit 5
+    [ "$common" = "$COMMON" ] || exit 5
+    entry=$(git -C "$SOURCE" rev-parse --absolute-git-dir) || exit 5
+    case "$entry" in
+        "$COMMON"/worktrees/*) ;;
+        *) exit 5 ;;
+    esac
+    [ "$(cat "$entry/gitdir")" = "$SOURCE/.git" ] || exit 5
+    [ "$(cat "$entry/locked")" = "$LOCK_REASON" ] || exit 5
+    branch=$(git -C "$SOURCE" symbolic-ref HEAD) || exit 5
+    [ "$branch" = "refs/heads/$BRANCH" ] || exit 5
+    [ -z "${BASE:-}" ] || git -C "$SOURCE" merge-base --is-ancestor "$BASE" HEAD || exit 5
+}
+
+# Takes the worktree's folder entry out of the repository once it is proved to be this worktree; its branch stays. An entry
+# already gone, after an earlier try, is done.
+unregister_worktree() {
+    local entry
+    [ -f "$SOURCE/.git" ] || return 0
+    entry=$(sed -n 's/^gitdir: //p' "$SOURCE/.git")
+    [ -d "$entry" ] || return 0
+    verify_worktree
+    entry=$(git -C "$SOURCE" rev-parse --absolute-git-dir)
+    rm -r "$entry"
+}

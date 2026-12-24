@@ -130,9 +130,27 @@ final readonly class ProjectPageReader
         $hasAgentSection = $files->isDefined() || $agents !== [];
         $isEmpty = $project->storages->isEmpty() && ! $project->isLinked();
 
-        return ProjectPageData::builder()->state($this->stateOf($project))->facts($isWorkedIn ? self::factsOf($project, $agents) : [])->notices($this->notices->noticesOf($project))->waysTitle(__('projects.page.ways.title'))->ways($isEmpty ? self::waysOf($project) : [])->files($files->getOrCall(Optional::create(...)))->agents($hasAgentSection ? self::agentSectionOf($agents) : Optional::create())->chats(Optional::create())->docker($hasFiles ? $this->dockerSectionOf($project) : Optional::create())->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))->momentsTitle(__('projects.page.moments.title'))->factsTitle(__('projects.page.about.title'))->fields($this->fieldsOf($project))->removal(self::removalSectionOf($project))->hasWatchedComputer(Option::fromValue($project->link)
+        $hasWatchedComputer = Option::fromValue($project->link)
             ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents())
-            ->isDefined())->build();
+            ->isDefined();
+
+        return ProjectPageData::builder()
+            ->state($this->stateOf($project))
+            ->facts($isWorkedIn ? self::factsOf($project, $agents) : [])
+            ->notices($this->notices->noticesOf($project))
+            ->waysTitle(__('projects.page.ways.title'))
+            ->ways($isEmpty ? self::waysOf($project) : [])
+            ->files($files->getOrCall(Optional::create(...)))
+            ->agents($hasAgentSection ? self::agentSectionOf($agents) : Optional::create())
+            ->chats(Optional::create())
+            ->docker($hasFiles ? $this->dockerSectionOf($project) : Optional::create())
+            ->backups(self::backupSectionOf($project)->getOrCall(Optional::create(...)))
+            ->momentsTitle(__('projects.page.moments.title'))
+            ->factsTitle(__('projects.page.about.title'))
+            ->fields($this->fieldsOf($project))
+            ->removal(self::removalSectionOf($project))
+            ->hasWatchedComputer($hasWatchedComputer)
+            ->build();
     }
 
     /**
