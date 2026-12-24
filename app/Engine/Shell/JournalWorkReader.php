@@ -6,6 +6,7 @@ namespace App\Engine\Shell;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Contracts\Journal;
+use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Contracts\JournalWork;
@@ -48,7 +49,7 @@ final readonly class JournalWorkReader
      * @param  Process  $process
      * @param  Option<Actor>  $actor  none for a stop the journal decides on itself
      */
-    public function requireStoppable(Process $process, Option $actor): void
+    public function requireStoppable(Process $process, Option $actor = new None()): void
     {
         foreach ($this->workOf($process) as $work) {
             if ($actor->filter(static fn (Actor $stopper): bool => ! $work->isStoppableBy($stopper))->isDefined()) {

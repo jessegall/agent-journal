@@ -8,7 +8,8 @@ use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
 use App\Engine\Shell\Contracts\JournalWork;
-use Domain\Core\Agents\Models\Agent;
+use Domain\Core\Agents\AgentFilters;
+use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Plugins\Enums\CheckRunState;
 use Domain\Plugins\Http\Support\CheckOutputWriter;
 use Domain\Plugins\Jobs\RunPluginCheck;
@@ -22,7 +23,11 @@ use Override;
  */
 final readonly class CheckWork implements JournalWork
 {
-    public function __construct(private Dispatcher $jobs, private CheckOutputWriter $output) {}
+    public function __construct(
+        private Dispatcher $jobs,
+        private CheckOutputWriter $output,
+        private AgentsApi $agents,
+    ) {}
 
     /**
      * {@inheritDoc}
@@ -61,9 +66,9 @@ final readonly class CheckWork implements JournalWork
     #[Override]
     public function isStoppableBy(RecordReference $work, Actor $actor): bool
     {
-        $isAgent = Agent::query()->forActorId($actor->actorId())->exists();
+        $isUser = $this->agents->findMany(AgentFilters::forActors([$actor->actorId()]))->isEmpty();
 
-        return ! $isAgent || self::runOf($work)
+        return $isUser || self::runOf($work)
             ->filter(static fn (PluginCheckRun $run): bool => ! $run->state->isEnded())
             ->filter(static fn (PluginCheckRun $run): bool => $run->actor_id !== $actor->actorId())
             ->isEmpty();

@@ -57,6 +57,9 @@ LAG_FILES=20
 
 main() {
     local protocol hook_type failure limit origin folder status
+    HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_TOOL='' HOOK_CALL=''
+    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false SHELL_LOOK=''
+    REPLY_CODE='' REPLY_IS_READ_ONLY=false REPLY_PRINTS=false REPLY_WARNS=false
     protocol=$1
     hook_type=$2
     failure=$(choose_failure_code "$hook_type")
@@ -108,8 +111,6 @@ clean_up() {
 
 # Every fact is empty for a hook that is no JSON; the journal then answers what is wrong with it.
 read_facts() {
-    HOOK_MOMENT='' HOOK_AGENT='' HOOK_SESSION='' HOOK_TRANSCRIPT='' HOOK_FOLDER='' HOOK_TOOL='' HOOK_CALL=''
-    HOOK_NAMES_OUTPUT=false HOOK_NAMES_PANIC=false
     eval "$(jq -r "$HOOK_FACTS" "$1" 2> /dev/null)"
 }
 
@@ -355,7 +356,6 @@ start_file_scan() {
 # it finished. The look before starts beside the question to the journal, so the command waits for the longer of the two
 # only: start_shell_look <moment> <payload file>
 start_shell_look() {
-    SHELL_LOOK=''
     [ "$1" = PreToolUse ] && follows_shell || return 0
     sh "$JOURNAL_BUNDLE/shell-changes.sh" before "$2" > /dev/null 2>&1 &
     SHELL_LOOK=$!
@@ -377,7 +377,7 @@ end_shell_look() {
 
 # Stops the look for a command that does not run or only reads, and removes what it kept.
 drop_shell_look() {
-    [ -n "${SHELL_LOOK:-}" ] || return 0
+    [ -n "$SHELL_LOOK" ] || return 0
     kill "$SHELL_LOOK" 2> /dev/null || :
     wait "$SHELL_LOOK" 2> /dev/null || :
     sh "$JOURNAL_BUNDLE/shell-changes.sh" forget "$HOOK_CALL" > /dev/null 2>&1 || :
@@ -436,7 +436,6 @@ verify_status() {
 
 # Reads what the journal answered, and fails when that is no reply.
 read_reply() {
-    REPLY_CODE='' REPLY_IS_READ_ONLY=false REPLY_PRINTS=false REPLY_WARNS=false
     eval "$(jq -r --slurp "$REPLY_FACTS" "$1" 2> /dev/null)"
     [ -n "$REPLY_CODE" ]
 }
