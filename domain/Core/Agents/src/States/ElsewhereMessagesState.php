@@ -8,12 +8,15 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Models\Actor;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\Some;
+use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
+use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\States\Attributes\Hook;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\ContextLine;
 use App\Engine\States\Enums\HookType;
 use App\Engine\States\OnDelivery;
 use Domain\Core\Agents\Commands\ReadShownMessages\ReadShownMessagesCommand;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Messages\MessageTextWriter;
 use Domain\Core\Agents\Messages\ReplyTriggerResolver;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -30,6 +33,7 @@ final class ElsewhereMessagesState extends NewMessagesState
 {
     public function __construct(
         private readonly ReplyTriggerResolver $triggers,
+        private readonly DriverRunStore $runs,
         InboxesApi $inboxes,
         MessageTextWriter $writer,
         ActorResolver $actors,
@@ -61,14 +65,19 @@ final class ElsewhereMessagesState extends NewMessagesState
     // ----------[ Internals ]----------
 
     /**
-     * Lets go of the messages the agent was given, and records that it read those of a user.
+     * Lets go of the messages the agent was given, has its turn count for their chat too, and records that it read
+     * those of a user.
      *
      * @param  array<string, int>  $versions
-     * @return Generator<mixed, ReadShownMessagesCommand>
+     * @return Generator<mixed, AddRunSubjectCommand|ReadShownMessagesCommand>
      */
     private function handOver(array $versions): Generator
     {
         $this->numbers = array_diff_key($this->numbers, $versions);
+
+        foreach ($this->runs->openRunOfActor($this->actorId) as $run) {
+            yield new AddRunSubjectCommand($run->id, InboxSubject::of($this->inboxId));
+        }
 
         $filters = MessageFilters::inInbox($this->inboxId)->only(array_keys($versions));
         $ofUsers = $this->inboxes->messageHeaders($filters)->filter($this->isOfUser(...));

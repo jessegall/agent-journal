@@ -7,7 +7,9 @@ namespace Domain\Core\Agents\Tests\States;
 use App\Engine\Drivers\Enums\HookDecision;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Sessions\Enums\DriverRunType;
+use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\States\Enums\HookType;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\States\ElsewhereMessagesState;
 use Domain\Core\Agents\Tests\Support\OwesReplies;
 use Domain\Core\Inboxes\MessageFilters;
@@ -57,6 +59,7 @@ final class ElsewhereMessagesStateTest extends EngineTestCase
 
         $this->assertStringContainsString($messageId, $this->wordsAfterTool());
         $this->assertStringNotContainsString($messageId, $this->wordsAfterTool());
+        $this->assertContains(InboxSubject::of($this->inboxId), DriverRun::query()->sole()->subjects());
         $this->assertNotSame(HookDecision::Deny, $this->listen(HookType::StopRequested, ToolType::Other)->decision);
         $this->assertTrue($this->isWaiting($messageId));
     }

@@ -112,6 +112,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> withMember(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withSelectedMembers()
  * @method static \App\Engine\Domains\ModelQuery<static> withUnreadCount(\App\Engine\Actors\Contracts\Actor $actor)
+ * @method static \App\Engine\Domains\ModelQuery<static> withNobodyBut(list<string> $actorIds)
  * @method static \App\Engine\Domains\ModelQuery<static> withUsers()
  * @method static \App\Engine\Domains\ModelQuery<static> withWriter(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withoutUsers()
@@ -756,6 +757,18 @@ final class Inbox extends RootModel implements
         $query->where(static function (Builder $inboxes) use ($memberIds, $agentIds): void {
             $inboxes->withAnyMember($memberIds)->orWhere(self::keepAmongAgents(?, $agentIds));
         });
+    }
+
+    /**
+     * Limits the query to the inboxes in which nobody but these actors takes part.
+     *
+     * @param  Builder<self>  $query
+     * @param  list<string>  $actorIds
+     */
+    #[Scope]
+    protected function withNobodyBut(Builder $query, array $actorIds): void
+    {
+        $query->whereDoesntHave('members', static fn (Builder $members) => $members->whereNotIn('actor_id', $actorIds));
     }
 
     /**

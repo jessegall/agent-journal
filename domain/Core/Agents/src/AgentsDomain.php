@@ -71,6 +71,7 @@ use Domain\Core\Agents\Jobs\FailEachLostStart;
 use Domain\Core\Agents\Jobs\InterruptQuietSubagents;
 use Domain\Core\Agents\Jobs\NotifySubagentProgress;
 use Domain\Core\Agents\Jobs\ResumeCutOffTurns;
+use Domain\Core\Agents\Listeners\AddReadChatToRun;
 use Domain\Core\Agents\Listeners\CloseFinishedWork;
 use Domain\Core\Agents\Listeners\EndNativeSubagent;
 use Domain\Core\Agents\Listeners\FailStartsOfUnbuiltImage;
@@ -286,7 +287,7 @@ final readonly class AgentsDomain implements Domain
                 FinishAbandonedStart::class,
                 CloseFinishedWork::class,
             ],
-            MessageRead::class => [RecordReceivedInstruction::class],
+            MessageRead::class => [RecordReceivedInstruction::class, AddReadChatToRun::class],
             MessageCreated::class => [RecordAssignmentMessage::class],
             DriverRunStopRequested::class => [KeepStoppedText::class],
             DriverRunCutOff::class => [FollowCutOffTurn::class],

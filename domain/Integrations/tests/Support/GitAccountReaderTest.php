@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Support;
 
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\ChangeInboxAccess\ChangeInboxAccessCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -45,5 +46,10 @@ final class GitAccountReaderTest extends EngineTestCase
             [$written->id],
             array_map(static fn (IntegrationAccount $account): string => $account->id, $choice->accounts),
         );
+
+        $shared = $this->domain(InboxesApi::class)->createFor($writer, 'Shared', [$writer, $reader, $agent]);
+        $reached = new ContainerCaller($agent->actorId(), [InboxSubject::of($chat->id), InboxSubject::of($shared->id)]);
+
+        $this->assertSame([], $this->app->make(GitAccountReader::class)->accountsFor($reached, 'acme/shop')->accounts);
     }
 }

@@ -17,6 +17,7 @@ use Domain\Chat\Http\Requests\ChatRequest;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Data\ChatIntegrationData;
 use Domain\Integrations\Data\ChatIntegrationsData;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Enums\ChatIntegrationSwitch;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
@@ -112,7 +113,8 @@ final readonly class ChatIntegrationsResolver implements PageResolver
             $title = $account->title();
         }
 
-        $isOn = $service->map(static fn (DescribedService $found): bool => $found->allowsAllIn([$chatId]))
+        $chats = new TurnChats([$chatId]);
+        $isOn = $service->map(static fn (DescribedService $found): bool => $found->allowsAllIn($chats))
             ->getOrElse($chosenId->select($account->id)->isDefined());
 
         $reads = count(array_filter($actions, static fn ($action): bool => $action->isRead));

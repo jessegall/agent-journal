@@ -4,15 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
-use App\Engine\Actors\Contracts\ActorResolver;
-use App\Engine\Domains\Ids;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Core\Agents\Contracts\UserChats;
-use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Dto\ContainerCaller;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Models\ChatGithubAccount;
 use Domain\Integrations\Models\IntegrationAccount;
 
@@ -22,46 +17,61 @@ use Domain\Integrations\Models\IntegrationAccount;
 final readonly class ChatGithubAccountReader
 {
     public function __construct(
-        private UserChats $chats,
+        private TurnChatReader $turns,
+        private ChatLimits $limits,
         private InboxesApi $inboxes,
-        private ActorResolver $actors,
     ) {}
 
     /**
-     * The account the agent may work with in the chat its run or process began in; none without a choice, and none once
-     * its owner left the chat. A subagent works with the account of the chat its work is shown in.
+     * The account the agent may work with in the chat its run or process began in; none without a choice, none once its
+     * owner left the chat, and none once a chat that does not allow it reached the turn.
      *
      * @param  ContainerCaller  $caller
      * @return Option<IntegrationAccount>
      */
     public function accountOf(ContainerCaller $caller): Option
     {
-        $workedInId = $caller->subject->flatMap(InboxSubject::inboxIdOf(...));
-
-        return $this->chats->shownFor($caller->actorId, $workedInId)->flatMap($this->accountIn(...));
+        return Option::fromValue($this->accountsIn($this->turns->chatsOfCaller($caller))[0] ?? null);
     }
 
     /**
-     * The accounts of every chat the agent is in, and of the chat the work of a subagent is shown in, each once.
+     * Whether the chat the work began in has an account, and another chat that reached the turn does not allow it.
+     */
+    public function isHeldBack(ContainerCaller $caller): bool
+    {
+        $chats = $this->turns->chatsOfCaller($caller);
+
+        return $this->accountsIn($chats) === [] && $this->accountsIn(new TurnChats($chats->offeringIds)) !== [];
+    }
+
+    /**
+     * The accounts an agent may work with in a turn that counts for the chats and that can sign in to GitHub, each once.
      *
-     * @param  string  $actorId
+     * @param  TurnChats  $chats
      * @return list<IntegrationAccount>
      */
-    public function accountsFor(string $actorId): array
+    public function accountsFor(TurnChats $chats): array
     {
-        $filters = InboxFilters::forActor($this->actors->actorOf($actorId));
-        $chatIds = $this->inboxes->findMany($filters, new Ids());
+        return array_values(array_filter($this->accountsIn($chats), self::canClone(...)));
+    }
 
-        $shownIds = [...$chatIds, ...$this->chats->shownFor($actorId, new None())];
+    /**
+     * The accounts chosen in the chats that offer theirs, each once, that every other chat of the turn allows.
+     *
+     * @param  TurnChats  $chats
+     * @return list<IntegrationAccount>
+     */
+    private function accountsIn(TurnChats $chats): array
+    {
         $accounts = [];
 
-        foreach (ChatGithubAccount::query()->forChats($shownIds)->pluck('inbox_id') as $chatId) {
-            foreach ($this->accountIn($chatId)->filter(self::canClone(...)) as $account) {
+        foreach ($chats->offeringIds as $chatId) {
+            foreach ($this->accountIn($chatId) as $account) {
                 $accounts[$account->id] = $account;
             }
         }
 
-        return array_values($accounts);
+        return array_values(array_filter($accounts, $this->limits->allow(?, $chats->limitingIds)));
     }
 
     /**

@@ -60,6 +60,7 @@ use App\Engine\Records\Commands\CreateLink\CreateLinkCommand;
 use App\Engine\Records\Commands\DeleteLink\DeleteLinkCommand;
 use App\Engine\RequestLog\Commands\RecordServedRequest\RecordServedRequestCommand;
 use App\Engine\RequestLog\Models\RequestLogEntry;
+use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Commands\CloseWorkScope\CloseWorkScopeCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\CutOffDriverRun\CutOffDriverRunCommand;
@@ -264,6 +265,7 @@ final class CoreClassRegistry
         RecordAgentSessionCommand::class,
         RecordDriverImageCommand::class,
         ReuseRunTokenCommand::class,
+        AddRunSubjectCommand::class,
         StartFreshSessionCommand::class,
         CreateLocalAccountCommand::class,
         DeleteAccountCommand::class,

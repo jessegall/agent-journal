@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Support;
 
 use App\Engine\Options\Option;
-use App\Engine\Options\Some;
 use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Contracts\ProcessReader;
@@ -40,11 +39,11 @@ final readonly class ContainerCallerReader
     }
 
     /**
-     * The agent of the run, with what the run works on.
+     * The agent of the run, with everything its turn counts for.
      */
     private static function callerOfRun(DriverRun $run): ContainerCaller
     {
-        return new ContainerCaller($run->actor_id, new Some($run->subject));
+        return new ContainerCaller($run->actor_id, $run->subjects());
     }
 
     /**
@@ -52,8 +51,9 @@ final readonly class ContainerCallerReader
      */
     private function callerOfProcess(string $processId, string $actorId): ContainerCaller
     {
-        $origin = $this->processes->originOf($processId);
+        $subject = $this->processes->originOf($processId)
+            ->map(static fn (ProcessOrigin $found): string => $found->subject);
 
-        return new ContainerCaller($actorId, $origin->map(static fn (ProcessOrigin $found): string => $found->subject));
+        return new ContainerCaller($actorId, iterator_to_array($subject, preserve_keys: false));
     }
 }

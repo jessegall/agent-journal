@@ -31,6 +31,8 @@ final readonly class GitAccountReader
         private ActorResolver $actors,
         private InboxesApi $inboxes,
         private ChatGithubAccountReader $chatAccounts,
+        private TurnChatReader $turns,
+        private ChatLimits $limits,
     ) {}
 
     /**
@@ -44,10 +46,14 @@ final readonly class GitAccountReader
             $chosen = $this->chatAccounts->accountOf($caller)->orElse($this->accountOfProject($agent, $repository));
 
             foreach ($chosen as $account) {
-                return new GitAccountChoice(self::approvedOnly($account, $service), new Some($account));
+                $approved = $this->allowedOf(self::approvedOnly($account, $service), $caller);
+
+                return new GitAccountChoice($approved, new Some($account));
             }
 
-            return new GitAccountChoice($this->accountsNear($agent, $repository, $service));
+            return new GitAccountChoice(
+                $this->allowedOf($this->accountsNear($agent, $repository, $service), $caller),
+            );
         }
 
         return new GitAccountChoice([]);
@@ -69,6 +75,20 @@ final readonly class GitAccountReader
         }
 
         return new None();
+    }
+
+    /**
+     * Those of the accounts that every other chat which reached the turn allows.
+     *
+     * @param  list<IntegrationAccount>  $accounts
+     * @param  ContainerCaller  $caller
+     * @return list<IntegrationAccount>
+     */
+    private function allowedOf(array $accounts, ContainerCaller $caller): array
+    {
+        $limitingIds = $this->turns->chatsOfCaller($caller)->limitingIds;
+
+        return array_values(array_filter($accounts, $this->limits->allow(?, $limitingIds)));
     }
 
     /**

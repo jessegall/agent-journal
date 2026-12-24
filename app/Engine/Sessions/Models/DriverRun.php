@@ -67,6 +67,7 @@ use Override;
  * @property string $id
  * @property string $actor_id
  * @property string $subject
+ * @property list<string> $added_subjects
  * @property string $token_hash
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
@@ -190,12 +191,14 @@ final class DriverRun extends RootModel
         'is_in_turn' => false,
         'times_cut_off' => 0,
         'is_to_go_on' => false,
+        'added_subjects' => '[]',
     ];
 
     /**
      * @column driver_image \App\Engine\Options\ClearableOption<\App\Engine\Drivers\Data\DriverImageData>
      * @column driver class-string<\App\Engine\Drivers\Contracts\Driver>
      * @column context_percent \App\Engine\Options\ClearableOption<int>
+     * @column added_subjects list<string>
      *
      * @return array<string, string>
      */
@@ -211,6 +214,7 @@ final class DriverRun extends RootModel
             'is_in_turn' => 'boolean',
             'times_cut_off' => 'integer',
             'is_to_go_on' => 'boolean',
+            'added_subjects' => 'array',
             'reused_token_hash' => ClearableOption::class,
             'current_turn_id' => ClearableOption::class,
             'working_folder' => ClearableOption::class,
@@ -278,6 +282,7 @@ final class DriverRun extends RootModel
         $run->host_run_id = new Some($host->id);
         $run->native_key = new Some($nativeKey);
         $run->subject = $subject;
+        $run->added_subjects = $host->added_subjects;
         $run->token_hash = self::hashOf(Str::random(64));
         $run->driver = $host->driver;
         $run->type = DriverRunType::Observed;
@@ -332,6 +337,7 @@ final class DriverRun extends RootModel
         if (! $isLate) {
             $this->current_turn_id = Some::create($turnId)->filterNot($observed->endsTurn(...));
             $this->is_stop_requested = $this->is_stop_requested && ! $this->isNewTerminalTurn($call);
+            $this->added_subjects = $this->isNewTerminalTurn($call) ? [] : $this->added_subjects;
             $this->is_in_turn = $this->isInTurnAfter($observed);
 
             // What a native child reports is about its own context, never about that of the agent.
@@ -422,6 +428,20 @@ final class DriverRun extends RootModel
     public function leaveCutOff(): void
     {
         $this->is_to_go_on = false;
+
+        $this->save();
+    }
+
+    /**
+     * Has the turn count for one more subject, whose message the agent was given; a next turn starts without it.
+     */
+    public function addSubject(string $subject): void
+    {
+        if (in_array($subject, $this->subjects(), strict: true)) {
+            return;
+        }
+
+        $this->added_subjects = [...$this->added_subjects, $subject];
 
         $this->save();
     }
@@ -733,6 +753,16 @@ final class DriverRun extends RootModel
         return $this->is_in_turn && $this->newestCallMade()
             ->filter(static fn (DriverRunHookCall $call): bool => $silentSince->isBefore($call->created_at))
             ->isDefined();
+    }
+
+    /**
+     * Everything the turn counts for: what the run works on, first, and what else reached it.
+     *
+     * @return list<string>
+     */
+    public function subjects(): array
+    {
+        return [$this->subject, ...$this->added_subjects];
     }
 
     /**

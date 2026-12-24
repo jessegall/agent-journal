@@ -19,6 +19,7 @@ use Domain\Integrations\Data\DescribedServiceData;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Dto\SealedIntegration;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Enums\IntegrationReadiness;
@@ -234,14 +235,13 @@ final class DescribedService extends RootModel implements ConnectedService
     // ----------[ Predicates ]----------
 
     /**
-     * Whether the agents of one of the chats may do everything with the service without asking.
-     *
-     * @param  list<string>  $inboxIds
-     * @return bool
+     * Whether agents may do everything with the service without asking in a turn that counts for the chats: one of the
+     * chats that offer it allows that, and so does every other one that reached the turn.
      */
-    public function allowsAllIn(array $inboxIds): bool
+    public function allowsAllIn(TurnChats $chats): bool
     {
-        return array_intersect($this->allowed_chats, $inboxIds) !== [];
+        return array_intersect($this->allowed_chats, $chats->offeringIds) !== []
+            && array_diff($chats->limitingIds, $this->allowed_chats) === [];
     }
 
     /**

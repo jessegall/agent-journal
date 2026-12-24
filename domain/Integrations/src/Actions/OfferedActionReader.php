@@ -6,18 +6,18 @@ namespace Domain\Integrations\Actions;
 
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Domains\Contracts\Journal;
-use App\Engine\Domains\Ids;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Contracts\ActionOfferSource;
 use Domain\Integrations\Contracts\WorkAllowanceSource;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Dto\WorkAllowance;
 use Domain\Integrations\Exceptions\ActionRefused;
+use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Support\ChatOwnerAccounts;
+use Domain\Integrations\Support\TurnChatReader;
 
 /**
- * Says which actions an agent may use right now: those of the services the owners of its chats connected, and those
- * another part of the journal offers it, such as its profile.
+ * Says which actions an agent may use right now: those of the services the owners of the chats it works for connected,
+ * and those another part of the journal offers it, such as its profile.
  */
 final readonly class OfferedActionReader
 {
@@ -30,33 +30,43 @@ final readonly class OfferedActionReader
         private Journal $journal,
         private ChatOwnerAccounts $ownerAccounts,
         private ActorResolver $actors,
-        private InboxesApi $inboxes,
+        private TurnChatReader $turns,
     ) {}
 
     /**
-     * Every action the agent may use.
+     * Every action the agent may use in the turn it is in.
      *
      * @param  string  $actorId
      * @return list<OfferedAction>
      */
     public function all(string $actorId): array
     {
+        return $this->allIn($this->turns->chatsOf($actorId), $actorId);
+    }
+
+    /**
+     * Every action the agent may use in a turn that counts for the chats.
+     *
+     * @param  TurnChats  $chats
+     * @param  string  $actorId
+     * @return list<OfferedAction>
+     */
+    private function allIn(TurnChats $chats, string $actorId): array
+    {
         $offers = [];
 
         foreach ($this->journal->extensions()->implementing(ActionOfferSource::class)->make() as $source) {
-            foreach ($source->offersTo($actorId) as $offer) {
+            foreach ($source->offersTo($actorId, $chats) as $offer) {
                 $offers[$offer->reference()] = $offer;
             }
         }
 
         $agent = $this->actors->actorOf($actorId);
 
-        $chatIds = $this->inboxes->findMany(InboxFilters::forActor($agent), new Ids());
-
         $allowances = $this->allowancesFor($actorId);
 
-        foreach ($this->ownerAccounts->usableBy($agent) as $service) {
-            $isAllowed = $service->allowsAllIn($chatIds) || array_any($allowances, $service->isCoveredBy(...));
+        foreach ($this->ownerAccounts->usableBy($agent, $chats) as $service) {
+            $isAllowed = $service->allowsAllIn($chats) || array_any($allowances, $service->isCoveredBy(...));
 
             $helped = $isAllowed
                 ? $service->offersAllowedOutright()
@@ -88,7 +98,7 @@ final readonly class OfferedActionReader
     }
 
     /**
-     * The action with the name.
+     * The action with the name, for the turn the agent is in.
      *
      * @param  string  $actorId
      * @param  string  $reference
@@ -98,8 +108,38 @@ final readonly class OfferedActionReader
      */
     public function get(string $actorId, string $reference): OfferedAction
     {
+        return $this->getIn($this->turns->chatsOf($actorId), $actorId, $reference);
+    }
+
+    /**
+     * The action a change was prepared with, by the chat that change stands in: its user allows it at any time, also
+     * while the agent works for another chat.
+     *
+     * @throws ActionRefused when the agent may not use it, whatever the reason
+     */
+    public function getForChange(IntegrationChange $change): OfferedAction
+    {
+        $chats = $change->inbox_id
+            ->map(static fn (string $chatId): TurnChats => new TurnChats([$chatId]))
+            ->getOrCall(fn (): TurnChats => $this->turns->chatsOf($change->actor_id));
+
+        return $this->getIn($chats, $change->actor_id, $change->action);
+    }
+
+    /**
+     * The action with the name in a turn that counts for the chats.
+     *
+     * @param  TurnChats  $chats
+     * @param  string  $actorId
+     * @param  string  $reference
+     * @return OfferedAction
+     *
+     * @throws ActionRefused when the agent may not use it, whatever the reason
+     */
+    private function getIn(TurnChats $chats, string $actorId, string $reference): OfferedAction
+    {
         $offer = array_find(
-            $this->all($actorId),
+            $this->allIn($chats, $actorId),
             static fn (OfferedAction $offered): bool => $offered->reference() === $reference,
         );
 

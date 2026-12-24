@@ -6,7 +6,9 @@ namespace Domain\Integrations\Tests\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Options\Option;
+use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use Domain\Core\Agents\Contracts\UserChats;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Enums\IntegrationReach;
 use Domain\Integrations\Models\IntegrationAccount;
@@ -45,6 +47,30 @@ final class ChatOwnerAccountsTest extends EngineTestCase
         $this->assertFalse($this->isUsable($this->newActor(), $account));
     }
 
+    public function test_a_turn_uses_only_what_every_chat_that_reached_it_allows(): void
+    {
+        $account = $this->approvedIntegration(IntegrationReach::OneChat);
+        $inboxes = $this->domain(InboxesApi::class);
+        $shared = $inboxes->createFor($this->user, 'Shared', [$this->user, $this->newActor(), $this->agent]);
+        $run = $this->workInRun($this->agent, $this->chatId);
+
+        $this->assertTrue($this->isUsable($this->agent, $account));
+
+        $this->dispatch(new AddRunSubjectCommand($run->id, InboxSubject::of($shared->id)));
+
+        $this->assertFalse($this->isUsable($this->agent, $account));
+    }
+
+    public function test_a_turn_in_one_chat_does_not_use_what_another_chat_of_the_agent_allows(): void
+    {
+        $account = $this->approvedIntegration(IntegrationReach::OneChat);
+        $other = $this->domain(InboxesApi::class)->createFor($this->user, 'Garden', [$this->user, $this->agent]);
+
+        $this->workInRun($this->agent, $other->id);
+
+        $this->assertFalse($this->isUsable($this->agent, $account));
+    }
+
     /**
      * An agent that shares another chat with the same user.
      */
@@ -63,7 +89,7 @@ final class ChatOwnerAccountsTest extends EngineTestCase
     private function isUsable(Actor $actor, IntegrationAccount $account): bool
     {
         $isUsable = $this->app->make(IntegrationAccountPolicy::class)->use($actor, $account);
-        $found = array_column($this->app->make(ChatOwnerAccounts::class)->usableBy($actor), 'account_id');
+        $found = array_column($this->app->make(ChatOwnerAccounts::class)->usableNowBy($actor), 'account_id');
 
         $this->assertSame($isUsable, in_array($account->id, $found, true));
 

@@ -6,68 +6,85 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\ModelQuery;
-use App\Engine\Options\None;
-use Domain\Core\Agents\Contracts\UserChats;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Enums\IntegrationAccountStatus;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Integrations\Models\IntegrationAccount;
 
 /**
- * The connected accounts of described services that belong to the owners of the actor's chats, so an agent works with
- * what its user connected without a profile naming it.
+ * The connected accounts of described services that belong to the owners of the chats an agent works for, so it works
+ * with what its user connected without a profile naming it.
  */
 final readonly class ChatOwnerAccounts
 {
-    public function __construct(private InboxesApi $inboxes, private UserChats $userChats) {}
+    public function __construct(
+        private InboxesApi $inboxes,
+        private TurnChatReader $turns,
+        private ChatLimits $limits,
+    ) {}
 
     /**
-     * The described services the actor may use for the people its chats are for, other than its own, each with its account.
+     * The described services the actor may use in the turn it is in, other than its own, each with its account.
      *
      * @param  Actor  $actor
      * @return list<DescribedService>
      */
-    public function usableBy(Actor $actor): array
+    public function usableNowBy(Actor $actor): array
+    {
+        return $this->usableBy($actor, $this->turns->chatsOf($actor->actorId()));
+    }
+
+    /**
+     * The described services the actor may use in a turn that counts for the chats, other than its own.
+     *
+     * @param  Actor  $actor
+     * @param  TurnChats  $chats
+     * @return list<DescribedService>
+     */
+    public function usableBy(Actor $actor, TurnChats $chats): array
     {
         return DescribedService::query()
-            ->forAccounts($this->accountsFor($actor)->withStatus(IntegrationAccountStatus::Connected))
+            ->forAccounts($this->accountsIn($chats, $actor)->withStatus(IntegrationAccountStatus::Connected))
             ->byName()
             ->get()
+            ->filter(fn (DescribedService $service): bool => $this->limits->allow(
+                $service->account,
+                $chats->limitingIds,
+            ))
             ->values()
             ->all();
     }
 
     /**
-     * Whether the account is of someone a chat of the actor is for, and used in that chat.
+     * Whether the account is of someone the actor works for now, and used in that chat.
      */
     public function includes(Actor $actor, IntegrationAccount $account): bool
     {
-        return $this->accountsFor($actor)->whereKey($account->id)->exists();
+        $chats = $this->turns->chatsOf($actor->actorId());
+
+        return $this->accountsIn($chats, $actor)->whereKey($account->id)->exists()
+            && $this->limits->allow($account, $chats->limitingIds);
     }
 
     /**
-     * The accounts of the people the actor's chats are for, other than its own. One that is used in one chat counts for
-     * who is in that chat, and for a subagent whose work is shown there.
+     * The accounts of the people the offering chats are for, other than the actor's own, that are used in one of them.
      *
+     * @param  TurnChats  $chats
      * @param  Actor  $actor
      * @return ModelQuery<IntegrationAccount>
      */
-    private function accountsFor(Actor $actor): ModelQuery
+    private function accountsIn(TurnChats $chats, Actor $actor): ModelQuery
     {
-        $chats = $this->inboxes->findMany(InboxFilters::forActor($actor));
-        $shownIds = iterator_to_array($this->userChats->shownFor($actor->actorId(), new None()));
-
-        $ownerIds = $chats
+        $ownerIds = $this->inboxes->findMany(InboxFilters::all()->only($chats->offeringIds))
             ->flatMap(static fn (InboxContract $chat): array => iterator_to_array($chat->ownerActorId))
             ->reject(static fn (string $ownerId): bool => $ownerId === $actor->actorId())
             ->unique()
             ->values()
             ->all();
 
-        return IntegrationAccount::query()
-            ->forOwners($ownerIds)
-            ->usedInOneOf(array_values([...$chats->pluck('id'), ...$shownIds]));
+        return IntegrationAccount::query()->forOwners($ownerIds)->usedInOneOf($chats->offeringIds);
     }
 }

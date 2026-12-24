@@ -8,6 +8,7 @@ use Domain\Chat\Tests\Support\OpensCards;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Integrations\Actions\OfferedAction;
 use Domain\Integrations\Actions\OfferedActionReader;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Http\Cards\IntegrationsCard;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Integrations\Tests\Support\SeedsServices;
@@ -48,7 +49,7 @@ final class IntegrationsCardTest extends EngineTestCase
             ]))
             ->assertRedirect(route('chats.show', $chatId));
 
-        $this->assertTrue($this->serviceOf($account)->allowsAllIn([$chatId]));
+        $this->assertTrue($this->serviceOf($account)->allowsAllIn(new TurnChats([$chatId])));
         $this->assertFalse($this->offerOf($agent, 'createAlert')->needsApproval);
 
         $this->post(route('chats.integrations.stop', [
@@ -83,7 +84,7 @@ final class IntegrationsCardTest extends EngineTestCase
                 'integration' => $account->id,
             ]));
 
-        $this->assertFalse($this->serviceOf($account)->allowsAllIn([$chatId]));
+        $this->assertFalse($this->serviceOf($account)->allowsAllIn(new TurnChats([$chatId])));
     }
 
     public function test_the_owner_chooses_the_github_account_the_agents_of_the_chat_work_with(): void

@@ -53,11 +53,13 @@ final class SendIntegrationChange implements Job, ShouldQueue
         ActionSender $sender,
     ): FinishIntegrationChangeData {
         try {
-            $offer = $offers->get($change->actor_id, $change->action);
+            $offer = $offers->getForChange($change);
 
-            $sent = $sender->send($offer, $change->request, static fn (): OfferedAction => (
-                $offers->get($change->actor_id, $change->action)
-            ));
+            $sent = $sender->send(
+                $offer,
+                $change->request,
+                static fn (): OfferedAction => $offers->getForChange($change),
+            );
         } catch (ActionRefused $refused) {
             return FinishIntegrationChangeData::ofRefusal($refused);
         }

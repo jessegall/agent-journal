@@ -8,6 +8,7 @@ use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Contracts\ActionOfferSource;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Models\DescribedService;
 use Domain\Profiles\Contracts\ProfilesApi;
 use Domain\Profiles\ProfilesDomain;
@@ -25,7 +26,7 @@ final readonly class ProfileActionOffers implements ActionOfferSource
      * {@inheritDoc}
      */
     #[Override]
-    public function offersTo(string $actorId): array
+    public function offersTo(string $actorId, TurnChats $chats): array
     {
         $approved = $this->profiles->grantedValues($actorId, ActionApprovalGrant::KEY, OfferedActionReader::TOOL);
         $read = $this->profiles->grantedValues($actorId, ReadActionsGrant::KEY, OfferedActionReader::TOOL);

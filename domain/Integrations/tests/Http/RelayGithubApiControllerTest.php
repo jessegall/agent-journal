@@ -8,6 +8,7 @@ use App\Drivers\Claude\StreamJsonDriver;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Http\Contracts\DnsHostResolver;
 use App\Engine\Options\None;
+use App\Engine\Sessions\Commands\AddRunSubject\AddRunSubjectCommand;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
 use App\Engine\Sessions\CurrentRun;
@@ -17,6 +18,7 @@ use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCom
 use App\Engine\Shell\Contracts\ProcessLauncher;
 use App\Engine\Shell\Data\CreateBackgroundProcessData;
 use App\Engine\Shell\Segments\ShellSegmentCache;
+use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Commands\RemoveInboxMember\RemoveInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -128,6 +130,30 @@ final class RelayGithubApiControllerTest extends EngineTestCase
         $this->githubRequest('GET', self::ISSUES)->assertForbidden();
 
         $this->assertNothingReached('/issues');
+    }
+
+    public function test_a_turn_that_a_chat_with_somebody_else_reached_uses_the_account_once_that_chat_allows_it(): void
+    {
+        $this->chooseAccount();
+
+        $inboxes = $this->domain(InboxesApi::class);
+        $own = $inboxes->createFor($this->owner, 'Mine too', [$this->owner, $this->agent]);
+        $shared = $inboxes->createFor($this->owner, 'Shared', [$this->owner, $this->newActor(), $this->agent]);
+
+        $this->dispatch(new AddRunSubjectCommand($this->run->id, InboxSubject::of($own->id)));
+        $this->githubRequest('GET', self::ISSUES)->assertOk();
+
+        $this->dispatch(new AddRunSubjectCommand($this->run->id, InboxSubject::of($shared->id)));
+
+        $this->githubRequest('GET', self::ISSUES)
+            ->assertForbidden()
+            ->assertExactJson(['message' => __('integrations.prompts.github_api.held_back')]);
+
+        $this->asActor($this->owner, fn () => $this->dispatch(
+            new ChooseChatGithubAccountCommand($this->accountId, $shared->id),
+        ));
+
+        $this->githubRequest('GET', self::ISSUES)->assertOk();
     }
 
     public function test_a_background_process_keeps_the_account_of_the_chat_it_was_started_in_after_the_turn(): void

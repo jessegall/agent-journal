@@ -40,6 +40,10 @@ final readonly class RelayGithubApiController
             return $this->relayWith($account, $request);
         }
 
+        if ($this->accounts->isHeldBack($request->caller())) {
+            return self::refused(__('integrations.prompts.github_api.held_back'));
+        }
+
         return self::refused(__('integrations.prompts.github_api.no_account'));
     }
 

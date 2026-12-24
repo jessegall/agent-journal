@@ -12,6 +12,7 @@ use Domain\Integrations\Data\ActionFieldData;
 use Domain\Integrations\Data\IntegrationActionData;
 use Domain\Integrations\Data\IntegrationDefinitionData;
 use Domain\Integrations\Data\SignInCredentialData;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Enums\ActionMethod;
 use Domain\Integrations\Enums\ActionPosition;
 use Domain\Integrations\Enums\BodyFormat;
@@ -47,9 +48,9 @@ final readonly class GithubIssueOfferSource implements ActionOfferSource
      * {@inheritDoc}
      */
     #[Override]
-    public function offersTo(string $actorId): array
+    public function offersTo(string $actorId, TurnChats $chats): array
     {
-        return array_map(self::offerOf(...), $this->accounts->accountsFor($actorId));
+        return array_map(self::offerOf(...), $this->accounts->accountsFor($chats));
     }
 
     /**

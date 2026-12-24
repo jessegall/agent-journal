@@ -58,7 +58,7 @@ final class IndexIntegrationsTool extends JournalTool
             array_push($offers, ...$this->offersOf($service, $accounts->get($service->key, new Collection())));
         }
 
-        foreach ($this->ownerAccounts->usableBy($current->actor()) as $service) {
+        foreach ($this->ownerAccounts->usableNowBy($current->actor()) as $service) {
             $offers[] = $this->ownerOfferOf($service->account);
         }
 

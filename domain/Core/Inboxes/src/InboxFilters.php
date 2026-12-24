@@ -96,6 +96,17 @@ final readonly class InboxFilters extends ResourceFilters
     }
 
     /**
+     * Keeps the inboxes in which nobody but these actors takes part.
+     *
+     * @param  list<string>  $actorIds
+     * @return self
+     */
+    public function withNobodyBut(array $actorIds): self
+    {
+        return $this->where(static fn (ModelQuery $query): ModelQuery => $query->withNobodyBut($actorIds));
+    }
+
+    /**
      * Orders the inboxes with the given ids first, then each group newest first.
      *
      * @param  list<string>  $ids

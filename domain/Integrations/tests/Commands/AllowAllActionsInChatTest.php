@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -20,7 +21,7 @@ final class AllowAllActionsInChatTest extends EngineTestCase
 
         $this->dispatch(new AllowAllActionsInChatCommand($this->serviceOf($account)->id, $this->chatId));
 
-        $this->assertTrue($this->serviceOf($account)->allowsAllIn([$this->chatId]));
-        $this->assertFalse($this->serviceOf($account)->allowsAllIn(['another-chat']));
+        $this->assertTrue($this->serviceOf($account)->allowsAllIn(new TurnChats([$this->chatId])));
+        $this->assertFalse($this->serviceOf($account)->allowsAllIn(new TurnChats(['another-chat'])));
     }
 }

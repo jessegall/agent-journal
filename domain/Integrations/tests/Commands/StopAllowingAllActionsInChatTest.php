@@ -6,6 +6,7 @@ namespace Domain\Integrations\Tests\Commands;
 
 use Domain\Integrations\Commands\AllowAllActionsInChat\AllowAllActionsInChatCommand;
 use Domain\Integrations\Commands\StopAllowingAllActionsInChat\StopAllowingAllActionsInChatCommand;
+use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Tests\Support\SeedsChanges;
 use Tests\Support\Attributes\CommandTest;
 use Tests\Support\EngineTestCase;
@@ -23,6 +24,6 @@ final class StopAllowingAllActionsInChatTest extends EngineTestCase
 
         $this->dispatch(new StopAllowingAllActionsInChatCommand($this->serviceOf($account)->id, $this->chatId));
 
-        $this->assertFalse($this->serviceOf($account)->allowsAllIn([$this->chatId]));
+        $this->assertFalse($this->serviceOf($account)->allowsAllIn(new TurnChats([$this->chatId])));
     }
 }
