@@ -8,6 +8,7 @@ use App\Engine\Actors\Commands\ConfirmTwoStep\ConfirmTwoStepCommand;
 use App\Engine\Actors\Commands\CreateFirstUser\CreateFirstUserCommand;
 use App\Http\Controllers\Setup\EnableTwoStepController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
@@ -49,13 +50,14 @@ final class EnableTwoStepControllerTest extends EngineTestCase
         $this->assertSame($secret, $user->refresh()->two_factor_secret);
     }
 
-    public function test_the_package_has_no_address_of_its_own(): void
+    public function test_the_package_has_no_address_of_its_own_and_brings_no_passkeys(): void
     {
         $controllers = array_map(
             static fn ($route): string => (string) $route->getControllerClass(),
             Route::getRoutes()->getRoutes(),
         );
 
-        $this->assertSame([], preg_grep('/^Laravel\\\\Fortify/', $controllers));
+        $this->assertSame([], preg_grep('/^Laravel\\\\(Fortify|Passkeys)/', $controllers));
+        $this->assertFalse(Schema::hasTable('passkeys'));
     }
 }

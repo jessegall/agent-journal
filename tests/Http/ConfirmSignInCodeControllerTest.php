@@ -30,6 +30,22 @@ final class ConfirmSignInCodeControllerTest extends EngineTestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_the_apps_code_signs_in_once(): void
+    {
+        $this->withExceptionHandling();
+
+        $user = $this->userWaitingForTheCode();
+        $secret = Fortify::currentEncrypter()->decrypt($user->two_factor_secret);
+        $code = new Google2FA()->getCurrentOtp($secret);
+
+        $this->post('/login/code', ['code' => $code])->assertRedirect('/');
+        $this->post('/logout');
+        $this->givePassword();
+        $this->post('/login/code', ['code' => $code])->assertSessionHasErrors('code');
+
+        $this->assertGuest();
+    }
+
     public function test_a_backup_code_signs_in_once(): void
     {
         $user = $this->userWaitingForTheCode();
@@ -80,11 +96,19 @@ final class ConfirmSignInCodeControllerTest extends EngineTestCase
 
         $this->post('/logout');
 
+        $this->givePassword();
+
+        return $user->refresh();
+    }
+
+    /**
+     * Sends the sign-in form with the right password, after which the code is still to come.
+     */
+    private function givePassword(): void
+    {
         $this->post('/login', [
             'email' => 'ada@example.com',
             'password' => self::PASSWORD,
         ]);
-
-        return $user->refresh();
     }
 }

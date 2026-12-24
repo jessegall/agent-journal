@@ -34,6 +34,23 @@ final class SignInThrottleTest extends EngineTestCase
         $this->assertAuthenticated();
     }
 
+    public function test_capitals_and_spaces_in_the_email_give_no_more_guesses(): void
+    {
+        $this->user();
+        $this->withExceptionHandling();
+
+        $spellings = ['ada@example.com', 'ADA@example.com', 'Ada@Example.com', ' ada@example.com', "ada@example.com\u{00A0}"];
+
+        foreach ($spellings as $spelling) {
+            $this->signIn('wrong', $spelling)->assertSessionHasErrors('email');
+        }
+
+        $this->signIn('secret-words', 'adA@example.com ')->assertSessionHasErrors('tries');
+        $this->signIn('secret-words')->assertSessionHasErrors('tries');
+
+        $this->assertGuest();
+    }
+
     public function test_a_code_is_guessed_five_times_a_minute_from_any_address(): void
     {
         $user = $this->user();
@@ -107,12 +124,13 @@ final class SignInThrottleTest extends EngineTestCase
      * Sends the sign-in form with the password.
      *
      * @param  string  $password
+     * @param  string  $email
      * @return TestResponse
      */
-    private function signIn(string $password): TestResponse
+    private function signIn(string $password, string $email = 'ada@example.com'): TestResponse
     {
         return $this->post('/login', [
-            'email' => 'ada@example.com',
+            'email' => $email,
             'password' => $password,
         ]);
     }
