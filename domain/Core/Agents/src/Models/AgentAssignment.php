@@ -9,6 +9,7 @@ use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Data\AssignmentReceiptData;
 use Domain\Core\Agents\Events\SubagentAssigned;
 use Domain\Core\Agents\Exceptions\AgentRefused;
@@ -287,6 +288,14 @@ final class AgentAssignment extends RootModel
     }
 
     /**
+     * When the child was given the job it is on, for an assignment read with its job start.
+     */
+    public function jobStartedAt(): CarbonImmutable
+    {
+        return Option::fromValue($this->getAttribute('job_started_at'))->getOrElse($this->created_at->toImmutable());
+    }
+
+    /**
      * What the child wrote last; none while the newest message of the inbox is not its own.
      *
      * @return Option<string>
@@ -365,6 +374,34 @@ final class AgentAssignment extends RootModel
     protected function forChildren(Builder $query, array $childIds): void
     {
         $query->whereIn('child_id', $childIds);
+    }
+
+    /**
+     * Selects when each child was given the job it is on: the first message to it after its last report that got a reply.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withJobStart(Builder $query): void
+    {
+        $query
+            ->select('agent_assignments.*')
+            ->selectSub(<<<'SQL'
+                select min(given.created_at) from messages as given
+                where given.inbox_id = agent_assignments.inbox_id
+                    and given.actor_id is distinct from agent_assignments.child_actor_id
+                    and given.number > coalesce((
+                        select max(report.number) from messages as report
+                        where report.inbox_id = given.inbox_id
+                            and report.actor_id = agent_assignments.child_actor_id
+                            and report.number < (
+                                select max(reply.number) from messages as reply
+                                where reply.inbox_id = report.inbox_id
+                                    and reply.actor_id is distinct from agent_assignments.child_actor_id
+                            )
+                    ), 0)
+                SQL, 'job_started_at')
+            ->withCasts(['job_started_at' => 'immutable_datetime']);
     }
 
     /**

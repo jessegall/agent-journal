@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Tests\Commands;
 
 use App\Engine\Options\None;
+use Carbon\CarbonImmutable;
 use Domain\Core\Agents\Commands\DeleteAgent\DeleteAgentCommand;
 use Domain\Core\Agents\Commands\ObserveNativeSubagent\ObserveNativeSubagentCommand;
 use Domain\Core\Agents\Data\DeleteAgentData;
@@ -163,6 +164,10 @@ final class ObserveNativeSubagentTest extends EngineTestCase
 
         $this->play($runId, 'claude', 'subagent start');
         $this->play($runId, 'claude', 'subagent stop');
+
+        $calledBackAt = CarbonImmutable::now()->addHours(5)->startOfSecond();
+        $this->travelTo($calledBackAt);
+
         $this->play($runId, 'claude', 'subagent start');
 
         $this->assertDatabaseCount('agents', 2);
@@ -170,6 +175,7 @@ final class ObserveNativeSubagentTest extends EngineTestCase
         $this->assertDatabaseHas('native_occurrences', [
             'host_actor_id' => $host->actorId,
             'status' => NativeStatus::Running->value,
+            'started_at' => $calledBackAt->toDateTimeString(),
         ]);
     }
 }
