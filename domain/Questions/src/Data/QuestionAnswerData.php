@@ -46,7 +46,7 @@ final class QuestionAnswerData extends JournalData
             $question->answer,
             ReaderActionAddress::of(AnswerQuestionCommand::class, $question->id),
             ! $question->status->isEnded(),
-            $question->choices->values()->all(),
+            array_values([...$question->choices]),
             $question->takes_several,
         );
     }

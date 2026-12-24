@@ -41,6 +41,10 @@ final readonly class ScrollingTableExtension implements ExtensionInterface, Node
 
     /**
      * {@inheritDoc}
+     *
+     * @param  Table  $node
+     * @param  ChildNodeRendererInterface  $childRenderer
+     * @return Stringable
      */
     #[Override]
     public function render(Node $node, ChildNodeRendererInterface $childRenderer): Stringable

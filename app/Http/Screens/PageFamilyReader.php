@@ -52,7 +52,7 @@ final class PageFamilyReader
         foreach ($this->router->getRoutes()->getRoutes() as $route) {
             foreach (self::pageOf($route) as $page) {
                 if ($this->reflectors->make($page)->is($class)) {
-                    $pages[$page] = $route->parameterNames();
+                    $pages[$page] = array_values($route->parameterNames());
                 }
             }
         }

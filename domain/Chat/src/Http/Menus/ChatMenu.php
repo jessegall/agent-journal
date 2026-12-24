@@ -18,6 +18,7 @@ use Domain\Chat\Data\ChatActionsData;
 use Domain\Chat\Http\Dialogs\ChatUsersDialog;
 use Domain\Chat\Http\Layouts\ChatCard;
 use Domain\Chat\Policies\ChatPolicy;
+use Domain\Chat\Models\ChatPreference;
 use Domain\Chat\Support\ChatPreferences;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
@@ -66,8 +67,8 @@ final readonly class ChatMenu implements LazyMenu
     private function menuOf(InboxContract $chat, Actor $actor): MenuData
     {
         $preferences = Option::fromValue(ChatPreferences::ofChats($actor, [$chat->id])->get($chat->id));
-        $isFavorite = $preferences->filter(static fn (ChatPreferences $own): bool => $own->is_favorite)->isDefined();
-        $isPinned = $preferences->filter(static fn (ChatPreferences $own): bool => $own->isPinned())->isDefined();
+        $isFavorite = $preferences->filter(static fn (ChatPreference $own): bool => $own->is_favorite)->isDefined();
+        $isPinned = $preferences->filter(static fn (ChatPreference $own): bool => $own->isPinned())->isDefined();
         $tabs = ChatActionsData::tabActionsOf($chat, $isPinned);
         $open = $this->openingOf($chat);
         $cards = ChatCardActions::groupOf($this->cardsOutsideBarOf($chat));

@@ -552,7 +552,11 @@ final class Inbox extends RootModel implements
     public function asResource(): InboxResource
     {
         if ($this->hasAttribute('selected_members')) {
-            $members = $this->members()->getQuery()->hydrate($this->selected_members->toArray());
+            /**
+             * @var DataCollection<int, InboxMemberRow> $selected
+             */
+            $selected = $this->getAttribute('selected_members');
+            $members = $this->members()->getQuery()->hydrate($selected->toArray());
 
             $this->setRelation('members', $members);
         }

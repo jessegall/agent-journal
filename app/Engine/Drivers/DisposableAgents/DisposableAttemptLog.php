@@ -95,7 +95,7 @@ final readonly class DisposableAttemptLog
      */
     public function triedAccountIds(string $requestKey): array
     {
-        return $this->ofRequest($requestKey)->textsOf('account_id');
+        return array_map(strval(...), $this->ofRequest($requestKey)->pluck('account_id')->values()->all());
     }
 
     /**

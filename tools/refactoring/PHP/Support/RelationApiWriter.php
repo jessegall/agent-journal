@@ -1031,7 +1031,7 @@ final class RelationApiWriter
     {
         $classes = [];
 
-        foreach (new NodeFinder()->find([$default], static fn (Node $node): bool => $node instanceof Name) as $name) {
+        foreach (new NodeFinder()->findInstanceOf([$default], Name::class) as $name) {
             $parent = $name->getAttribute('parent');
             $isClass = $parent instanceof New_ || $parent instanceof ClassConstFetch || $parent instanceof StaticCall;
 

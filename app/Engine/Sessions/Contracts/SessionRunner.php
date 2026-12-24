@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Engine\Sessions\Contracts;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Drivers\Contracts\Driver;
 use App\Engine\Drivers\Enums\StartStep;
 use App\Engine\Drivers\Exceptions\StartNotReady;
@@ -41,6 +42,7 @@ interface SessionRunner
      * @param  class-string<Driver>  $driver
      *
      * @throws StartNotReady
+     * @throws DomainRefusal when the image cannot be built
      */
     public function assertImageReady(Actor $agent, string $driver): void;
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Core\Agents\Support;
 
+use App\Engine\Bus\Command;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\RunTextLog;
 use App\Engine\Sessions\Dto\RunOrigin;
@@ -25,8 +26,10 @@ final readonly class ShownTextKeeper
     public function keep(RunOrigin $origin): void
     {
         foreach ($this->texts->batchesOfStopped($origin) as $batch) {
-            foreach ($batch->steps as $command) {
-                $this->commands->dispatch($command);
+            foreach ($batch->steps as $message) {
+                if ($message instanceof Command) {
+                    $this->commands->dispatch($message);
+                }
             }
         }
     }
