@@ -9,12 +9,12 @@ use Domain\Plugins\Dto\PluginToolDescription;
 use Domain\Plugins\Enums\PluginToolRun;
 use Domain\Plugins\Exceptions\PluginRefused;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\EngineTestCase;
 
 #[Tests(PluginToolDescription::class)]
 #[Tests(PluginManifest::class)]
-final class PluginManifestToolsTest extends TestCase
+final class PluginManifestToolsTest extends EngineTestCase
 {
     private const array COUNT = [
         'id' => 'count',
