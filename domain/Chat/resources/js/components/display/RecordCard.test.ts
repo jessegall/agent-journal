@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { mount } from "@vue/test-utils";
+import { mount, shallowMount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vitest";
 import { shell } from "@shared/testing/shellTesting";
 import { defineComponent, h, nextTick, ref } from "vue";
@@ -28,6 +28,7 @@ const Body = defineComponent({
 vi.mock("@layouts/pageComponents", () => ({ pageComponent: () => Body }));
 
 const { default: RecordCard } = await import("./RecordCard.vue");
+const { mayWriteInChat } = await import("../../chatWriting");
 const { menuHosted } = await import("@shared/testing/pageActionHost");
 const { provideMenuHost } = await import("@shared/useContextMenu");
 
@@ -95,5 +96,19 @@ describe("RecordCard", () => {
 
         expect(host!.opened.value).toBeNull();
         view.unmount();
+    });
+
+    it("offers what only writers can do to who may write in the chat, and not to who reads along", () => {
+        const stoppable = { ...card, action: { label: "Stop" }, isActionForWriters: true } as RecordCardData;
+        const offered = (mayWrite: boolean) =>
+            shallowMount(RecordCard, {
+                props: { card: stoppable },
+                global: { provide: { [mayWriteInChat as symbol]: ref(mayWrite) } },
+            })
+                .find("[data-record-card-action]")
+                .exists();
+
+        expect(offered(true)).toBe(true);
+        expect(offered(false)).toBe(false);
     });
 });

@@ -18,6 +18,7 @@ use Domain\Chat\Data\ChatSubagentData;
 use Domain\Chat\Data\SubagentNowData;
 use Domain\Chat\Data\SubagentReaderData;
 use Domain\Chat\Http\Requests\ChatSubagentRequest;
+use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\AccountLabelReader;
 use Domain\Chat\Support\SubagentActivityReader;
 use Domain\Chat\Support\SubagentFacts;
@@ -46,6 +47,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         private DriverRunStore $runs,
         private SubagentActivityReader $activities,
         private AccountLabelReader $accounts,
+        private ChatPolicy $chats,
     ) {}
 
     /**
@@ -66,7 +68,7 @@ final readonly class ChatSubagentDataResolver implements PageResolver
             name: $agent->name,
             parentName: $parentName,
             reader: SubagentReaderData::ofSubagent($agent, $progress, $origin, $runsOn),
-            stop: $this->stopOf($run),
+            stop: $this->stopOf($run->filter($this->mayStop(...))),
             now: $this->nowOf($agent, $progress, $run),
         );
     }
@@ -155,6 +157,14 @@ final readonly class ChatSubagentDataResolver implements PageResolver
         }
 
         return $this->runs->openRunOfActor($agent->actorId);
+    }
+
+    /**
+     * Whether the viewer may stop what runs in the chat, which somebody who only reads along may not.
+     */
+    private function mayStop(): bool
+    {
+        return $this->chats->write((string) $this->request->route('inbox'));
     }
 
     /**

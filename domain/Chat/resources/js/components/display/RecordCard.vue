@@ -8,6 +8,7 @@ import ItemMenuButton from "@components/list/ItemMenuButton.vue";
 import RecordCardTitle from "./RecordCardTitle.vue";
 import { splitMark, useMenuTarget } from "@shared/useContextMenu";
 import { pageComponent } from "@layouts/pageComponents";
+import { useCardAction } from "../../chatWriting";
 import type { RecordCardData } from "@generated/types/chat";
 
 /**
@@ -28,6 +29,7 @@ defineEmits<{
 
 // ----------[ Composables ]----------
 
+const action = useCardAction(() => props.card);
 const cardTarget = useMenuTarget(() => ({
     ...splitMark(props.card.contextMenu?.mark ?? ""),
     version: `${props.card.status}:${props.card.badge.label}`,
@@ -52,8 +54,8 @@ const cardTarget = useMenuTarget(() => ({
             <template v-if="card.value">
                 <RecordCardValue :value="card.value" />
             </template>
-            <template v-if="card.action">
-                <PageActionButton :action="card.action" data-record-card-action />
+            <template v-if="action">
+                <PageActionButton :action="action" data-record-card-action />
             </template>
             <template v-if="card.contextMenu">
                 <ItemMenuButton :mark="cardTarget.mark" :subject="card.label" />

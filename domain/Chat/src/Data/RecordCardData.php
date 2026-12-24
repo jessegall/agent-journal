@@ -41,6 +41,7 @@ class RecordCardData extends JournalData implements Contextual
      * @param  RecordCardValueData|Optional  $value
      * @param  Option<IconStatus>  $iconStatus
      * @param  Option<PageActionData>  $action  what the viewer can do on the card's line, such as Stop
+     * @param  bool  $isActionForWriters  whether only who may write in the chat can do that
      * @param  bool|Optional  $standsInChat  whether it is a bar in a chat, which docks only off the screen
      * @param  Option<string>  $authorActorId
      * @param  PageLinkData|Optional  $author
@@ -58,6 +59,7 @@ class RecordCardData extends JournalData implements Contextual
         public readonly Option $iconStatus = new None(),
         public readonly Option $action = new None(),
         public readonly bool|Optional $standsInChat = new Optional(),
+        public readonly bool $isActionForWriters = false,
         #[Hidden]
         public readonly Option $authorActorId = new None(),
         public readonly PageLinkData|Optional $author = new Optional(),
@@ -104,6 +106,18 @@ class RecordCardData extends JournalData implements Contextual
     public function withAction(Option $action): static
     {
         return clone ($this, ['action' => $action]);
+    }
+
+    /**
+     * The same card with an action for who may write in the chat: it reaches every viewer at once, and the chat leaves it
+     * out for who only reads along.
+     *
+     * @param  Option<PageActionData>  $action
+     * @return static
+     */
+    public function withWritersAction(Option $action): static
+    {
+        return clone ($this, ['action' => $action, 'isActionForWriters' => true]);
     }
 
     /**

@@ -36,6 +36,18 @@ final class NoteRefused extends DomainRefusal
     }
 
     /**
+     * The refusal for a list of the notes without a project, in a project.
+     */
+    public static function filterAgainstProject(): self
+    {
+        return new self(
+            'note.filter_against_project',
+            __('notes.refused.filter_against_project'),
+            nextStep: __('notes.prompts.refused.leave_project_out'),
+        );
+    }
+
+    /**
      * The refusal for deleting a project with notes while no user chose where they go.
      */
     public static function projectInUse(int $count): self

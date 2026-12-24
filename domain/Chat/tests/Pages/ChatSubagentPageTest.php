@@ -26,7 +26,9 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Resources\AgentResource;
 use Domain\Core\Agents\Tests\Support\RecordsNativeChildren;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
+use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Tasks\Commands\CreateTask\CreateTaskCommand;
 use Domain\Tasks\Data\CreateTaskData;
 use Illuminate\Support\Collection;
@@ -223,6 +225,26 @@ final class ChatSubagentPageTest extends EngineTestCase
     }
 
     #[TimeLimit(seconds: 5, reason: 'Records subagent messages and tool calls and renders their child page together.')]
+    public function test_stop_of_a_running_subagent_is_there_for_who_writes_in_the_chat_and_not_for_who_reads_along(): void
+    {
+        Queue::fake();
+
+        [, $child, $inboxId, $chatId] = $this->familyInChat();
+        $reader = $this->newActor();
+
+        $this->dispatch(new AddInboxMemberCommand($chatId, $reader->actorId(), InboxAccess::Read));
+        $this->startChatRun($child, $inboxId);
+
+        $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagent.stop.label', __('chat.command_card.stop')));
+
+        $this->actingAs($reader);
+        $this->current()->actAs($reader);
+
+        $this->open($chatId, $child)->assertInertia(fn (AssertableInertia $page) => $page
+            ->where('subagent.stop', null));
+    }
+
     public function test_a_journal_subagents_chat_page_shows_its_cards_and_keeps_the_reader(): void
     {
         Queue::fake();

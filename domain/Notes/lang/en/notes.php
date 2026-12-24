@@ -99,6 +99,7 @@ return [
 
     // ----------[ Refused ]----------
 
+    'refused.filter_against_project' => 'These notes belong to no project.',
     'refused.project_gone' => 'There is no such project.',
     'refused.project_in_use' => '{1} This project still has a note. Only a user can delete it, and chooses where the note goes.|[2,*] This project still has :count notes. Only a user can delete it, and chooses where they go.',
     'refused.without_project' => 'Choose a project for the note.',

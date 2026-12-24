@@ -28,7 +28,7 @@ use Illuminate\Routing\Router;
 
 /**
  * Whether a viewer may take an action a page offers. The policies of the dialog, the command or the controller it reaches
- * decide, so nobody is offered what is not found once they choose it.
+ * decide. The guards of a command are not asked here, so a page leaves out by itself what only a guard refuses.
  */
 final readonly class PageActionAccess
 {

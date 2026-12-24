@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Profiles\Tests\Mcp;
 
 use App\Drivers\Claude\ClaudeAccountProvider;
+use App\Engine\Drivers\Accounts\AccountProviderRegistry;
 use App\Mcp\JournalServer;
 use Domain\Profiles\Commands\CreateProfile\CreateProfileCommand;
 use Domain\Profiles\Data\CreateProfileData;
@@ -34,6 +35,29 @@ final class UpdateProfileToolTest extends EngineTestCase
             'id' => $profile->id,
             'model' => 'opus',
         ]);
+    }
+
+    public function test_another_driver_brings_its_own_model_and_effort_unless_they_are_named(): void
+    {
+        $profile = $this->profile();
+        $codex = $this->app->make(AccountProviderRegistry::class)->of('codex');
+
+        JournalServer::tool(UpdateProfileTool::class, ['profile' => $profile->id, 'driver' => 'codex'])
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseHas('profiles', [
+            'id' => $profile->id,
+            'model' => $codex->modelKeys()[0],
+            'effort' => $codex->defaultEffort()->key(),
+        ]);
+
+        JournalServer::tool(UpdateProfileTool::class, [
+            'profile' => $profile->id,
+            'driver' => 'claude',
+            'model' => 'haiku',
+        ])->assertHasNoErrors();
+
+        $this->assertDatabaseHas('profiles', ['id' => $profile->id, 'model' => 'haiku']);
     }
 
     public function test_what_the_profile_allows_changes(): void

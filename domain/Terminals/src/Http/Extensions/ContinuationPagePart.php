@@ -9,10 +9,10 @@ use App\Http\Enums\StateTone;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectNoticeData;
 use Domain\Projects\Data\ProjectPageData;
-use Domain\Terminals\Commands\AllowTerminalChatContinuation\AllowTerminalChatContinuationCommand;
 use Domain\Terminals\Events\TerminalChatEvent;
 use Domain\Terminals\Menus\ChatAgentReader;
 use Domain\Terminals\Models\TerminalChat;
+use Domain\Terminals\Support\ContinuationApproval;
 use Override;
 
 /**
@@ -20,7 +20,7 @@ use Override;
  */
 final readonly class ContinuationPagePart implements ProjectPagePart
 {
-    public function __construct(private ChatAgentReader $chatAgents) {}
+    public function __construct(private ChatAgentReader $chatAgents, private ContinuationApproval $approval) {}
 
     /**
      * {@inheritDoc}
@@ -38,7 +38,7 @@ final readonly class ContinuationPagePart implements ProjectPagePart
         $shown = $page;
 
         foreach ($chats as $chat) {
-            foreach (self::noticesOf($chat, $agents[$chat->agent_actor_id]->name) as $notice) {
+            foreach ($this->noticesOf($chat, $agents[$chat->agent_actor_id]->name) as $notice) {
                 $shown = $shown->withNotice($notice);
             }
         }
@@ -56,19 +56,20 @@ final readonly class ContinuationPagePart implements ProjectPagePart
     }
 
     /**
-     * The notice of a waiting terminal; none when the chat holds no code or machine of a terminal.
+     * The notice of a waiting terminal, with its code and Allow; none for anyone but its owner, and when the chat holds no
+     * code or machine of a terminal.
      *
      * @param  TerminalChat  $chat
      * @param  string  $name
      * @return list<ProjectNoticeData>
      */
-    private static function noticesOf(TerminalChat $chat, string $name): array
+    private function noticesOf(TerminalChat $chat, string $name): array
     {
         $notices = [];
 
-        foreach ($chat->continue_code as $code) {
+        foreach ($this->approval->actionFor($chat) as $allow) {
             foreach ($chat->continue_machine as $machine) {
-                $notices[] = self::noticeOf($chat, $name, $code, $machine);
+                $notices[] = self::noticeOf($chat->continue_code->get(), $name, $machine, $allow);
             }
         }
 
@@ -78,19 +79,16 @@ final readonly class ContinuationPagePart implements ProjectPagePart
     /**
      * One waiting terminal: the chat it goes on with and its machine, the code it shows, and Allow.
      */
-    private static function noticeOf(TerminalChat $chat, string $name, string $code, string $machine): ProjectNoticeData
-    {
+    private static function noticeOf(
+        string $code,
+        string $name,
+        string $machine,
+        PageActionData $allow,
+    ): ProjectNoticeData {
         $words = [
             __('terminals.continuation.line', ['chat' => $name, 'machine' => $machine]),
             __('terminals.continuation.code', ['code' => $code]),
         ];
-
-        $allow = PageActionData::ofCommand(
-            __('terminals.continuation.allow'),
-            AllowTerminalChatContinuationCommand::class,
-            $chat->id,
-            ['continueCode' => $code],
-        );
 
         return ProjectNoticeData::from([
             'tone' => StateTone::Warn,

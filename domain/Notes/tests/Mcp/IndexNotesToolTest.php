@@ -6,6 +6,8 @@ namespace Domain\Notes\Tests\Mcp;
 
 use App\Engine\Options\Some;
 use App\Mcp\JournalServer;
+use Domain\Notes\Commands\MoveNotesOfProject\MoveNotesOfProjectCommand;
+use Domain\Notes\Http\Filters\NoteListFilter;
 use Domain\Notes\Mcp\Tools\IndexNotesTool;
 use Domain\Notes\Tests\Support\SeedsNotes;
 use Tests\Support\Attributes\ToolTest;
@@ -31,6 +33,27 @@ final class IndexNotesToolTest extends EngineTestCase
         JournalServer::tool(IndexNotesTool::class, ['page_size' => 1])
             ->assertSee(['"title":"Mail settings"', '"line":"smtp.shop.example"', '"project":"Webshop"', '"total":2'])
             ->assertDontSee(['test server', 'Staging database']);
+    }
+
+    public function test_an_agent_in_a_project_lists_the_notes_that_belong_to_none(): void
+    {
+        $this->actor();
+
+        $project = $this->project();
+        $gone = $this->project('Stock');
+
+        $this->note($project->id, 'Mail settings');
+        $this->note($gone->id, 'Who to call');
+        $this->dispatch(new MoveNotesOfProjectCommand($gone->id));
+        $this->workIn(new Some($project->id));
+
+        $withoutProject = ['filter' => NoteListFilter::WithoutProject->value];
+
+        JournalServer::tool(IndexNotesTool::class, $withoutProject)
+            ->assertSee(['"title":"Who to call"', '"total":1']);
+
+        JournalServer::tool(IndexNotesTool::class, [...$withoutProject, 'project' => $project->id])
+            ->assertHasErrors([__('notes.refused.filter_against_project')]);
     }
 
     public function test_another_project_or_a_number_finds_a_note_elsewhere(): void

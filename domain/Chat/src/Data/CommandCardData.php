@@ -82,7 +82,7 @@ final class CommandCardData extends RecordCardData
         return $card
             ->withValue($outcome->valueOf($observation, $now))
             ->withIconStatus($outcome->iconStatus())
-            ->withAction(self::stopOf($process));
+            ->withWritersAction(self::stopOf($process));
     }
 
     /**

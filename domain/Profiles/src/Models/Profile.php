@@ -328,6 +328,7 @@ final class Profile extends RootModel implements
         $access = $this->access;
 
         $this->fillFromData($data, self::columnValueOf(...));
+        $this->startOnChangedDriver($data);
 
         $this->keepAddressPermission($actor, $access);
         $this->keepAddresses($actor, $access);
@@ -826,6 +827,24 @@ final class Profile extends RootModel implements
         $this->validateChangedStart();
         $this->trackText();
         $this->save();
+    }
+
+    /**
+     * Gives a changed driver its own first model and usual effort, unless the change names them.
+     */
+    private function startOnChangedDriver(UpdateProfileData $data): void
+    {
+        if (! $this->isDirty('driver')) {
+            return;
+        }
+
+        if ($data->model instanceof Optional) {
+            $this->model = $this->driver->modelKeys()[0];
+        }
+
+        if ($data->effort instanceof Optional) {
+            $this->effort = $this->driver->defaultEffort()->key();
+        }
     }
 
     /**

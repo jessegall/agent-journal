@@ -25,6 +25,7 @@ import { useMissedReplies } from "../composables/useMissedReplies";
 import { isMessage, isOthersMessage, standsInChat, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
 import { newReplies } from "../newReplies";
+import { mayWriteInChat } from "../chatWriting";
 import MissedReplies from "../components/conversation/MissedReplies.vue";
 import AgentStarts from "../components/start/AgentStarts.vue";
 import ChatAgentText from "../components/display/ChatAgentText.vue";
@@ -207,6 +208,10 @@ const {
 });
 
 provide(newReplies, newIds);
+provide(
+    mayWriteInChat,
+    computed(() => props.conversation.mayWrite),
+);
 
 // ----------[ Computed ]----------
 

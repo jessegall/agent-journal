@@ -9,6 +9,7 @@ import Icon from "@components/icon/Icon.vue";
 import FoldRegion from "@components/layout/FoldRegion.vue";
 import TextLink from "@components/text/TextLink.vue";
 import { pageComponent } from "@layouts/pageComponents";
+import { useCardAction } from "../../chatWriting";
 import type { RecordCardData } from "@generated/types/chat";
 import type { StateTone } from "@generated/types/core";
 import { useShownPaths } from "@shared/shownPath";
@@ -49,6 +50,7 @@ const washes = ref(0);
 // ----------[ Composables ]----------
 
 const { shown } = useShownPaths();
+const action = useCardAction(() => props.card);
 const bodyId = useId();
 
 provide(recordCardOpenKey, isOpen);
@@ -151,8 +153,8 @@ function wash(): void {
                 </template>
             </div>
             <span class="flex h-9 flex-none items-center gap-0.5 @max-[480px]:h-11">
-                <template v-if="card.action">
-                    <PageActionButton class="mr-1 @max-[480px]:h-8" :action="card.action" data-record-card-action />
+                <template v-if="action">
+                    <PageActionButton class="mr-1 @max-[480px]:h-8" :action="action" data-record-card-action />
                 </template>
                 <slot name="controls" />
             </span>

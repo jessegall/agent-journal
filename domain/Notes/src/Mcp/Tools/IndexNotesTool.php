@@ -7,6 +7,7 @@ namespace Domain\Notes\Mcp\Tools;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Mcp\IndexTool;
+use Domain\Notes\Exceptions\NoteRefused;
 use Domain\Notes\Http\Filters\NoteListFilter;
 use Domain\Notes\Models\Note;
 use Domain\Notes\Support\NoteProjectFinder;
@@ -50,8 +51,13 @@ final class IndexNotesTool extends IndexTool
     protected function query(Request $request): Builder
     {
         $notes = Note::query()->withProject()->byTitle();
+        $isWithoutProject = $request->string('filter')->toString() === NoteListFilter::WithoutProject->value;
 
-        if (! $request->has('number')) {
+        if ($isWithoutProject && $request->filled('project')) {
+            throw NoteRefused::filterAgainstProject();
+        }
+
+        if (! $isWithoutProject && ! $request->has('number')) {
             foreach ($this->projectIn($request) as $projectId) {
                 $notes->forProject($projectId);
             }

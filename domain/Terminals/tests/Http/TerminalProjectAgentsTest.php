@@ -113,6 +113,12 @@ final class TerminalProjectAgentsTest extends EngineTestCase
             ->where('sections.notices.0.tone', StateTone::Warn->value)
             ->where('sections.notices.0.text', str_contains(?, 'ABC123'))
             ->where('sections.notices.0.actions.0.label', __('terminals.continuation.allow')));
+
+        $this->actingOwner();
+
+        $response = $this->get(route('projects.show', $chat->project_id))->assertOk();
+
+        $this->assertStringNotContainsString('ABC123', (string) $response->getContent());
     }
 
     /**

@@ -49,7 +49,7 @@ final class ProfileChangeRequest extends ProfileRequest
      */
     public function changes(): UpdateProfileData
     {
-        $changes = [...$this->validated(), ...$this->driverStart(), ...$this->imagePick()];
+        $changes = [...$this->validated(), ...$this->imagePick()];
 
         return UpdateProfileData::validateAndCreate($changes);
     }
@@ -66,24 +66,5 @@ final class ProfileChangeRequest extends ProfileRequest
         }
 
         return ['toolkitImageId' => $this->string('toolkitImageId')->toString()];
-    }
-
-    /**
-     * The model and effort a new driver starts on, when only the driver is sent.
-     *
-     * @return array<string, string>
-     */
-    private function driverStart(): array
-    {
-        if (! $this->filled('driver') || $this->filled('model')) {
-            return [];
-        }
-
-        $provider = $this->container->make(AccountProviderRegistry::class)->of($this->string('driver')->toString());
-
-        return [
-            'model' => $provider->modelKeys()[0],
-            'effort' => $provider->defaultEffort()->key(),
-        ];
     }
 }
