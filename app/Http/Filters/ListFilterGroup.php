@@ -44,7 +44,7 @@ final readonly class ListFilterGroup
         $choices = [];
 
         foreach ($type::cases() as $filter) {
-            $choices[$filter->value] = $filter->label();
+            $choices[strval($filter->value)] = $filter->label();
         }
 
         return new self(

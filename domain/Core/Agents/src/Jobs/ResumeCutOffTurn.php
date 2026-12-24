@@ -27,7 +27,9 @@ final readonly class ResumeCutOffTurn implements BusMessage, ShouldQueue
     public function handle(TurnQueue $turns, CutOffTurnRunner $runner): void
     {
         foreach ($this->run() as $run) {
-            $turns->run($run->actor_id, $this, fn () => $this->run()->forAll($runner->goOn(...)));
+            $turns->run($run->actor_id, $this, function () use ($runner): void {
+                $this->run()->forAll($runner->goOn(...));
+            });
         }
     }
 

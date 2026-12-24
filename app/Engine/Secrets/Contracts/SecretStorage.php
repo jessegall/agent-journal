@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Secrets\Contracts;
 
+use App\Engine\Secrets\Exceptions\SecretKeyMissing;
 use App\Engine\Secrets\Exceptions\SecretServiceUnreachable;
 use App\Engine\Secrets\Exceptions\SecretUnreadable;
 
@@ -20,6 +21,7 @@ interface SecretStorage
      * @param  string  $owner
      * @return string
      *
+     * @throws SecretKeyMissing
      * @throws SecretServiceUnreachable
      */
     public function seal(#[\SensitiveParameter] string $secret, string $owner): string;

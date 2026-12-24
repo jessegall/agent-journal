@@ -8,7 +8,6 @@ use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Chat\Data\UndockItemsData;
 use Domain\Chat\Models\DockItem;
-use Domain\Core\Inboxes\Contracts\InboxContract;
 
 #[Handles(UndockChatItemsCommand::class)]
 final readonly class UndockChatItemsHandler extends CommandHandler
@@ -17,7 +16,6 @@ final readonly class UndockChatItemsHandler extends CommandHandler
      * Closes the cards the data names that are open in the chat, and gives them back.
      *
      * @param  UndockChatItemsCommand  $command
-     * @param  InboxContract  $inbox
      * @param  UndockItemsData  $data
      * @return list<DockItem>
      */

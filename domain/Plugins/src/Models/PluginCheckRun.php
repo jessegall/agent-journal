@@ -37,8 +37,6 @@ use Illuminate\Database\Query;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Override;
-use Spatie\LaravelData\Contracts\BaseData;
-use Spatie\LaravelData\Contracts\TransformableData;
 
 /**
  * A manual check of a plugin in one folder of a project. Each change of state is one conditional update, so a job
@@ -130,6 +128,8 @@ final class PluginCheckRun extends ChildModel implements Prunable
 
     /**
      * @return array<string, string>
+     *
+     * @column coverage \Domain\Plugins\Data\CheckCoverageData
      */
     #[Override]
     protected function casts(): array

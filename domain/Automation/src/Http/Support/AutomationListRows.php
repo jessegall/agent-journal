@@ -134,7 +134,7 @@ final readonly class AutomationListRows
 
         $text = $record->action->input['text'] ?? '';
 
-        $line = is_string($text) && $text !== ''
+        $line = $text !== ''
             ? __('automation.page.action_with_text', [
                 'action' => $actionLabel,
                 'text' => $text,

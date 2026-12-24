@@ -18,7 +18,6 @@ use Domain\Chat\Http\Menus\Actions\OpenPinMenuActionData;
 use Domain\Chat\Models\ChatPin;
 use Domain\Chat\Policies\ChatPolicy;
 use Domain\Chat\Support\ChatPinReader;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Override;
 
 /**
@@ -32,7 +31,6 @@ final readonly class ChatPinMenu implements LazyMenu
 
     public function __construct(
         private ChatPinReader $pins,
-        private InboxesApi $inboxes,
         private ChatPolicy $policy,
     ) {}
 

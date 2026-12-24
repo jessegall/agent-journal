@@ -640,14 +640,6 @@ final class Inbox extends RootModel implements
     }
 
     /**
-     * Whether the actor may see the message here.
-     */
-    private function isShown(Actor $actor, string $messageId): bool
-    {
-        return $this->hasMember($actor) && $this->hasMessage($messageId);
-    }
-
-    /**
      * Limits the memberships to the actor's.
      *
      * @param  Builder<InboxMember>  $members
