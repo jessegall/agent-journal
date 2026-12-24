@@ -75,14 +75,15 @@ use Override;
  * @property-read PluginRelease $release
  * @property-read Plugin $root
  *
+ * @method static \App\Engine\Domains\ModelQuery<static> beforeRun(\Domain\Plugins\Models\PluginCheckRun $run)
  * @method static \App\Engine\Domains\ModelQuery<static> ended()
+ * @method static \App\Engine\Domains\ModelQuery<static> forWholeProject()
  * @method static \App\Engine\Domains\ModelQuery<static> forWorkingFolder(\Domain\Plugins\Dto\WorkingFolder $workingFolder)
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newestFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfEachProject()
  * @method static \App\Engine\Domains\ModelQuery<static> newestOfProject(string $projectId)
- * @method static \App\Engine\Domains\ModelQuery<static> ofWholeProject()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> queued()
  * @method static \App\Engine\Domains\ModelQuery<static> replaced()
