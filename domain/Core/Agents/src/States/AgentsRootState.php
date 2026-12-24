@@ -25,6 +25,7 @@ use App\Engine\States\OnDelivery;
 use App\Engine\States\StartWithHook;
 use Carbon\CarbonImmutable;
 use Domain\Core\Agents\AgentActorType;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Commands\RecordAgentBranch\RecordAgentBranchCommand;
 use Domain\Core\Agents\Commands\RecordCopyLag\RecordCopyLagCommand;
 use Domain\Core\Agents\Commands\UpdateAgent\UpdateAgentCommand;
@@ -464,10 +465,11 @@ final class AgentsRootState extends ActorState
     }
 
     /**
-     * How far the agent's own copy lies behind when that changed, with a line for the agent while it misses commits.
+     * How far the agent's own copy lies behind when that changed, with a line for the agent while it misses commits, and a
+     * notice for its parent once both sides changed another file.
      *
      * @param  HookCall  $call
-     * @return list<RecordCopyLagCommand|ContextLine>
+     * @return list<RecordCopyLagCommand|ContextLine|HoldAgentNoticeCommand>
      */
     private function lagChangeOf(HookCall $call): array
     {
@@ -480,6 +482,10 @@ final class AgentsRootState extends ActorState
                 }
 
                 $steps[] = new RecordCopyLagCommand($agent->id, $lag);
+
+                if ($lag->hasNewFilesSince($agent->copy_lag)) {
+                    array_push($steps, ...$this->lagPrompt->noticesForParent($agent, $lag));
+                }
 
                 foreach ($this->lagPrompt->forAgent($this->actorId, $lag) as $words) {
                     $steps[] = new ContextLine($words);

@@ -57,6 +57,8 @@ main() {
         last_sign=$(sign_when_due "$origin" "$last_sign")
         now=$(date +%s)
 
+        [ "$wake_retry" -ne 0 ] || take_newer_files "$times_reader" "$@"
+
         # A waiting line leaves room only for process work and interrupts.
         takes_wake=yes
         [ ! -s "${JOURNAL_DISPLAY_FOLDER:-}/wake-line" ] || takes_wake=no
@@ -123,6 +125,22 @@ main() {
         esac
         sleep "$delay"
     done
+}
+
+# Goes on as the waiter of the newest client on this computer when that is another than this one's, so a terminal that
+# stays open works with the files of the journal after an update, without a restart:
+#   take_newer_files <times reader> <driver> <chat folder> <project folder>
+take_newer_files() {
+    local clients newest
+    clients=${JOURNAL_BUNDLE%/*}
+    newest=
+    [ ! -f "$clients/current" ] || read -r newest < "$clients/current"
+    case "$newest" in '' | *[!0-9a-f]* | "${JOURNAL_BUNDLE##*/}") return 0 ;; esac
+    [ -f "$clients/$newest/wait-for-work.sh" ] || return 0
+    [ -z "$1" ] || kill "$1" 2> /dev/null
+    shift
+    release_lock "$2"
+    exec sh "$clients/$newest/wait-for-work.sh" "$@"
 }
 
 # Reads the file without sending the run's bearer.

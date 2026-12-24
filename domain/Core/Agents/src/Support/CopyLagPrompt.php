@@ -7,7 +7,10 @@ namespace Domain\Core\Agents\Support;
 use App\Engine\Domains\Contracts\Journal;
 use App\Engine\Drivers\Data\CopyLagData;
 use App\Engine\Options\Option;
+use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\CopyLagRule;
+use Domain\Core\Agents\Data\HoldAgentNoticeData;
+use Domain\Core\Agents\Models\Agent;
 
 /**
  * The words for an agent, and for its parent, when the agent's own copy of the project misses commits of the branch it was
@@ -31,7 +34,7 @@ final readonly class CopyLagPrompt
     }
 
     /**
-     * Whether the agent and its parent hear that the agent's copy is behind.
+     * Whether the agent and its parent get a notice when the agent's copy is behind.
      */
     public function isWantedBy(string $actorId): bool
     {
@@ -41,15 +44,31 @@ final readonly class CopyLagPrompt
     }
 
     /**
-     * What the parent of the agent reads when both sides changed files.
+     * The notice for the parent of the agent when both sides changed files; none for an agent without a parent, or whose copy
+     * is behind on purpose.
+     *
+     * @param  Agent  $agent
+     * @param  CopyLagData  $lag
+     * @return list<HoldAgentNoticeCommand>
      */
-    public static function forParent(string $name, CopyLagData $lag): string
+    public function noticesForParent(Agent $agent, CopyLagData $lag): array
     {
-        return trans_choice('agents.prompts.subagent_copy_behind', $lag->commits, [
-            'name' => $name,
+        if (! $this->isWantedBy($agent->actor_id)) {
+            return [];
+        }
+
+        $text = trans_choice('agents.prompts.subagent_copy_behind', $lag->commits, [
+            'name' => $agent->name,
             'base' => $lag->base,
             'files' => implode(', ', $lag->files),
         ]);
+
+        $notice = HoldAgentNoticeData::new("copy-lag:{$agent->id}:{$lag->commit}", $text);
+
+        return Agent::query()->parentOf($agent->actor_id)->get()
+            ->map(static fn (Agent $parent): HoldAgentNoticeCommand => new HoldAgentNoticeCommand($parent->actor_id, $notice))
+            ->values()
+            ->all();
     }
 
     /**

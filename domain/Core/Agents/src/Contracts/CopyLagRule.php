@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Contracts;
 
 /**
- * Says whether an agent hears that its copy of the project is behind, such as a setting of the chat it works in.
+ * Says whether the copy of an agent is behind on purpose, such as a setting of the chat it works in.
  */
 interface CopyLagRule
 {

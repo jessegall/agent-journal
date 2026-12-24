@@ -23,12 +23,16 @@ final readonly class UpdateChatSettingsController
      */
     public function __invoke(UpdateChatSettingsRequest $request): RedirectResponse
     {
-        foreach ($request->letsSubagentsReadOutside() as $isAllowed) {
-            $this->commands->dispatch(new LetSubagentsReadOutsideCommand($request->recordId(), $isAllowed));
+        $chatId = $request->recordId();
+
+        if ($request->changesReach()) {
+            $this->commands->dispatch(
+                new LetSubagentsReadOutsideCommand($chatId, $request->letsSubagentsReadOutside()),
+            );
         }
 
-        foreach ($request->notifiesWhenBehind() as $isNotified) {
-            $this->commands->dispatch(new NotifyWhenBehindCommand($request->recordId(), $isNotified));
+        if ($request->changesNotices()) {
+            $this->commands->dispatch(new NotifyWhenBehindCommand($chatId, $request->notifiesWhenBehind()));
         }
 
         return $this->redirect->back();

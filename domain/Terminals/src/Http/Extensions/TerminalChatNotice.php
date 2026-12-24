@@ -47,14 +47,18 @@ final readonly class TerminalChatNotice implements ChatNoticeSource
     }
 
     /**
-     * The chat whose terminal the agent works in: this one, or its newest when this one has no terminal, as an agent hears
+     * The chat whose terminal the agent works in: this one, or its newest when this one has no terminal, as an agent gets
      * the messages of every chat it is in.
      */
     private static function terminalInboxOf(string $agentActorId, string $inboxId): string
     {
         $inboxIds = TerminalChat::query()->forAgent($agentActorId)->latest('id')->pluck('inbox_id');
 
-        return $inboxIds->contains($inboxId) ? $inboxId : $inboxIds->first(default: $inboxId);
+        if ($inboxIds->contains($inboxId)) {
+            return $inboxId;
+        }
+
+        return $inboxIds->first(default: $inboxId);
     }
 
     /**

@@ -44,7 +44,10 @@ final class ChatSettings extends RootModel
     public $timestamps = false;
 
     /** @var array<string, mixed> */
-    protected $attributes = ['lets_subagents_read_outside' => false, 'notifies_when_behind' => true];
+    protected $attributes = [
+        'lets_subagents_read_outside' => false,
+        'notifies_when_behind' => true,
+    ];
 
     /**
      * {@inheritDoc}
@@ -52,7 +55,10 @@ final class ChatSettings extends RootModel
     #[Override]
     protected function casts(): array
     {
-        return ['lets_subagents_read_outside' => 'boolean', 'notifies_when_behind' => 'boolean'];
+        return [
+            'lets_subagents_read_outside' => 'boolean',
+            'notifies_when_behind' => 'boolean',
+        ];
     }
 
     // ----------[ Constructors ]----------
@@ -87,7 +93,7 @@ final class ChatSettings extends RootModel
     }
 
     /**
-     * Has the agent of the chat told that its copy of the project is behind, or keeps that quiet.
+     * Turns the notices that the copy of the chat's agent is behind on or off.
      */
     public function notifyWhenBehind(bool $isNotified): void
     {
@@ -147,7 +153,7 @@ final class ChatSettings extends RootModel
     }
 
     /**
-     * Keeps those whose agent is not told that its copy of the project is behind.
+     * Keeps those whose agent gets no notice that its copy of the project is behind.
      *
      * @param  Builder<self>  $query
      */
