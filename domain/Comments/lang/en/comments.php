@@ -117,7 +117,6 @@ return [
     'frontend.section.title' => 'Comments',
     'frontend.section.waiting' => 'Unread',
     'frontend.text.answer' => 'Answer',
-    'frontend.text.answer_count' => '{1} 1 answer|[2,*] :count answers',
     'frontend.text.before' => 'Comment before',
     'frontend.text.count' => '{1} 1 comment|[2,*] :count comments',
     'frontend.text.gone' => 'Text no longer in document',

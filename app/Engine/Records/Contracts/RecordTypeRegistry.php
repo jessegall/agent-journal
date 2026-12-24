@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Engine\Records\Contracts;
 
+use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\DomainModel;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\Option;

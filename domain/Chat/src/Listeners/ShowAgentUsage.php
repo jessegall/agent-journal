@@ -16,7 +16,8 @@ use Domain\Core\Agents\InboxSubject;
 use Illuminate\Contracts\Events\Dispatcher;
 
 /**
- * Sends the open chat what its agent has in use, each time the agent reports it and at the end of its turn.
+ * Sends the open chat what its agent has in use, each time the agent reports it, after a compaction and at the end of
+ * its turn.
  */
 #[DisplayOnly]
 final readonly class ShowAgentUsage
@@ -53,10 +54,14 @@ final readonly class ShowAgentUsage
     }
 
     /**
-     * Whether the event is a tool use that neither reports usage nor changes what a chat shows.
+     * Whether the event is a call that reports no usage, changes nothing a chat shows and follows no compaction.
      */
     private static function reportsNothing(HookCalled|DriverRunEnded $event): bool
     {
-        return $event instanceof HookCalled && $event->usageReport->isEmpty() && ! $event->changesWhatShows;
+        if (! $event instanceof HookCalled || $event->isAfterCompaction) {
+            return false;
+        }
+
+        return $event->usageReport->isEmpty() && ! $event->changesWhatShows;
     }
 }

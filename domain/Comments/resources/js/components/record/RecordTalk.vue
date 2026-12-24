@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import BaseButton from "@components/button/BaseButton.vue";
 import GhostButton from "@components/button/GhostButton.vue";
 import type { PanelCommentData } from "@generated/types/comments";
 import { translate } from "@shared/translate";
 import type { CommentTalk } from "../../commentTalks";
+import CommentAnswers from "../comment/CommentAnswers.vue";
 import CommentField from "../comment/CommentField.vue";
 import CommentQuote from "../comment/CommentQuote.vue";
 import CommentWords from "../comment/CommentWords.vue";
@@ -32,24 +32,14 @@ const emit = defineEmits<{
 
 const draft = defineModel<string>("draft", { default: "" });
 
-const MOST_ANSWERS = 3;
-const LAST_ANSWERS = 2;
-
 // ----------[ State ]----------
 
-const isWhole = ref(false);
 const freshKey = ref<string | null>(null);
 
 // ----------[ Computed ]----------
 
 const isSettled = computed(() => props.talk.start.isResolved);
 const newest = computed(() => props.talk.answers.at(-1) ?? props.talk.start);
-
-const hiddenCount = computed(() =>
-    isWhole.value || props.talk.answers.length <= MOST_ANSWERS ? 0 : props.talk.answers.length - LAST_ANSWERS,
-);
-
-const answers = computed(() => props.talk.answers.slice(hiddenCount.value));
 
 // ----------[ Watchers ]----------
 
@@ -70,21 +60,8 @@ watch(
                 <CommentQuote :words="talk.start.quote" @show="emit('show', talk.start)" />
             </template>
         </CommentWords>
-        <template v-if="answers.length > 0">
-            <div class="grid gap-2.5 pl-7.5" data-talk-answers>
-                <template v-if="hiddenCount > 0">
-                    <BaseButton
-                        class="flex h-7 items-center rounded-control text-small text-text-3 hover:text-text focus-visible:outline-2 focus-visible:outline-focus pointer-coarse:h-10"
-                        data-more-answers
-                        @click="isWhole = true"
-                    >
-                        {{ translate("comments.frontend.section.more_answers", { count: hiddenCount }) }}
-                    </BaseButton>
-                </template>
-                <template v-for="comment in answers" :key="comment.key">
-                    <CommentWords :comment="comment" :is-fresh="comment.key === freshKey" />
-                </template>
-            </div>
+        <template v-if="talk.answers.length > 0">
+            <CommentAnswers class="pl-7.5" :answers="talk.answers" :fresh-key="freshKey" />
         </template>
         <template v-if="isAnswering">
             <CommentField
