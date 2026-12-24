@@ -6,6 +6,8 @@ namespace Domain\Chat\Commands\UndockItem;
 
 use App\Engine\Bus\Attributes\PageCommand;
 use App\Engine\Bus\Attributes\Target;
+use App\Engine\Bus\Concerns\HasAuthenticatedActor;
+use App\Engine\Bus\Contracts\AuthenticatedCommand;
 use Domain\Chat\Commands\ChatCommand;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Models\DockItem;
@@ -18,8 +20,10 @@ use Domain\Core\Inboxes\Models\Inbox;
  * @extends ChatCommand<DockItemResource>
  */
 #[PageCommand]
-final readonly class UndockItemCommand extends ChatCommand
+final readonly class UndockItemCommand extends ChatCommand implements AuthenticatedCommand
 {
+    use HasAuthenticatedActor;
+
     public function __construct(
         #[Target(Inbox::class)]
         public string $inboxId,

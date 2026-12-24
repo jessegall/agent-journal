@@ -4,22 +4,55 @@ set -eu
 # shellcheck disable=SC1091
 . "$JOURNAL_BUNDLE/lib/texts.sh"
 . "$JOURNAL_BUNDLE/lib/private-paths.sh"
+. "$JOURNAL_BUNDLE/lib/signed-request.sh"
 
 fail() {
     printf 'journal: %s\n' "$1" >&2
     exit 2
 }
 
+# Makes the folder all temporary files stand in, which goes however the script ends.
+make_work_folder() {
+    WORK=$(mktemp -d)
+    trap 'rm -rf -- "$WORK"' EXIT
+    trap 'exit 143' HUP INT TERM
+}
+
+# Asks the journal something with the folder's key, which stands in no file, command line or log:
+#   ask_journal <address, from the first slash> <what curl takes...>
+ask_journal() {
+    local address=$1
+    shift
+    send_signed "$(cat "$JOURNAL_SERVER_FOLDER/key")" --fail --show-error "$@" \
+        "$(cat "$JOURNAL_SERVER_FOLDER/origin")$address"
+}
+
+# What the journal says of the transfer now.
+read_transfer() {
+    ask_journal "/projects/transfers/$1" || fail "$(print_text tools.journal_unreached)"
+}
+
+# Asks each second until the transfer is past the status, and prints what the journal says of it then:
+#   wait_past <status> <transfer> <the most seconds> <what to say after those>
+wait_past() {
+    local status=$1 transfer=$2 left=$3 too_late=$4 response
+    while [ "$left" -gt 0 ]; do
+        response=$(read_transfer "$transfer") || exit 2
+        case "$response" in
+            "status=$status"*) left=$((left - 1)); sleep 1 ;;
+            *) printf '%s\n' "$response"; return 0 ;;
+        esac
+    done
+    fail "$too_late"
+}
+
 # Sends the folder's file list, not its files, and prints the transfer the journal compares them in.
 start_transfer() {
-    local direction=$1 origin header list response transfer
+    local direction=$1 response transfer
     case "$direction" in send|get) ;; *) fail "$(print_text tools.choose_send_get)" ;; esac
-    origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
-    header=$(key_header)
-    list=$(list_project_files) || fail "$(print_text tools.files_not_listed)"
-    response=$(printf '%s\n' "$list" | curl -fsS -H "@$header" --data-urlencode "direction=$direction" \
-        --data-urlencode 'list@-' "$origin/projects/transfers") || fail "$(print_text tools.list_not_taken)"
-    rm -f "$header"
+    list_project_files > "$WORK/list" || fail "$(print_text tools.files_not_listed)"
+    response=$(ask_journal /projects/transfers --data-urlencode "direction=$direction" \
+        --data-urlencode "list@$WORK/list") || fail "$(print_text tools.list_not_taken)"
     transfer=$(printf '%s\n' "$response" | sed -n 's/^transfer=//p')
     case "$transfer" in '' | *[!0-9A-Za-z]*) fail "$(print_text tools.transfer_not_started)" ;; esac
     printf '%s\n' "$transfer"
@@ -27,42 +60,19 @@ start_transfer() {
 
 # Starts a transfer and prints what differs in both directions once the journal has looked.
 preview_transfer() {
-    local origin header transfer
+    local transfer response
     transfer=$(start_transfer "$1")
-    origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
-    header=$(key_header)
-    print_preview "$origin" "$header" "$transfer"
-}
-
-# The folder's key as a header in a file only the user reads, so it never stands in a command line or a log.
-key_header() {
-    local header
-    header=$(mktemp)
-    chmod 600 "$header"
-    printf 'Authorization: Bearer %s\n' "$(cat "$JOURNAL_SERVER_FOLDER/key")" > "$header"
-    printf '%s' "$header"
-}
-
-# Asks until the journal has listed its own files, for two minutes at most.
-print_preview() {
-    local origin=$1 header=$2 transfer=$3 tries=0 response
-    while [ "$tries" -lt 120 ]; do
-        response=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail "$(print_text tools.journal_unreached)"
-        case "$response" in
-            'status=previewing'*) tries=$((tries + 1)); sleep 1 ;;
-            'status=failed'*) rm -f "$header"; fail "$(print_text tools.journal_files_unlisted)" ;;
-            *) rm -f "$header"; printf 'transfer\t%s\n' "$transfer"; printf '%s\n' "$response" | sed 1d; return 0 ;;
-        esac
-    done
-    rm -f "$header"
-    fail "$(print_text tools.journal_still_listing_files)"
+    response=$(wait_past previewing "$transfer" 120 "$(print_text tools.journal_still_listing_files)")
+    case "$response" in 'status=failed'*) fail "$(print_text tools.journal_files_unlisted)" ;; esac
+    printf 'transfer\t%s\n' "$transfer"
+    printf '%s\n' "$response" | sed 1d
 }
 
 # Sends the chosen files of a transfer the journal previewed: the named paths, or else those chosen on the project page
 # or by default, with the history only after --history; then waits until they arrived, in the project's files or, with
 # --copy, in a separate copy.
 send_files() {
-    local transfer=$1 copy=0 history= origin header preview paths archive list digest response
+    local transfer=$1 copy=0 history= preview list digest response
     shift
     while [ "$#" -gt 0 ]; do
         case "$1" in
@@ -72,20 +82,19 @@ send_files() {
         esac
         shift
     done
-    origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
-    header=$(key_header)
-    preview=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail "$(print_text tools.journal_unreached)"
-    paths=$(mktemp)
-    archive=$(mktemp)
-    choose_paths "$preview" "$@" > "$paths"
-    [ -s "$paths" ] || fail "$(print_text tools.nothing_send)"
+    preview=$(read_transfer "$transfer")
+    choose_paths "$preview" "$@" > "$WORK/paths"
+    [ -s "$WORK/paths" ] || fail "$(print_text tools.nothing_send)"
     list=$(list_project_files) || fail "$(print_text tools.files_not_listed)"
     digest=$(printf '%s' "$list" | sha256_of)
-    refuse_unlisted_paths "$paths" "$list"
-    pack_files "$paths" "$archive"
-    response=$(post_files "$origin" "$header" "$transfer" "$digest" "$paths" "$archive" "$copy" "$history") || fail "$(print_text tools.files_not_taken)"
-    rm -f "$paths" "$archive" "$history"
-    wait_until_sent "$origin" "$header" "$transfer" "$copy"
+    refuse_unlisted_paths "$WORK/paths" "$list"
+    pack_files "$WORK/paths" "$WORK/archive"
+    post_files "$transfer" "$digest" "$copy" "$history" > /dev/null || fail "$(print_text tools.files_not_taken)"
+    response=$(wait_past sending "$transfer" 600 "$(print_text tools.journal_still_writing_files)")
+    case "$response" in
+        'status=completed'*) print_sent_message "$copy" ;;
+        *) fail "$(print_text tools.sending_failed_journal_keeps)" ;;
+    esac
 }
 
 # The paths named after the transfer, or else the ones chosen on the project page or by default.
@@ -103,14 +112,13 @@ choose_paths() {
 # the folder, and no private file, ever leaves it.
 refuse_unlisted_paths() {
     local paths=$1 list=$2 listed path
-    listed=$(mktemp)
+    listed=$WORK/listed
     printf '%s\n' "$list" | grep "^file	" | cut -f6 > "$listed"
     while IFS= read -r path; do
         refuse_unsafe_path "$path"
         { [ -e "$JOURNAL_PROJECT_ROOT/$path" ] || [ -L "$JOURNAL_PROJECT_ROOT/$path" ]; } || continue
         grep -qxF -- "$path" "$listed" || fail "$(print_text tools.journal_asked_for_file path "$path")"
     done < "$paths"
-    rm -f "$listed"
 }
 
 # A path from the journal stays inside the folder, also through a linked folder, and away from Git's and the journal's own
@@ -142,22 +150,20 @@ sha256_of() {
 # own ._ files out only with COPYFILE_DISABLE.
 pack_files() {
     local paths=$1 archive=$2 existing
-    existing=$(mktemp)
+    existing=$WORK/existing
     (cd "$JOURNAL_PROJECT_ROOT" && keep_existing_paths) < "$paths" > "$existing"
     if [ -s "$existing" ]; then
         env COPYFILE_DISABLE=1 tar -cf "$archive" -C "$JOURNAL_PROJECT_ROOT" -T "$existing"
-    else
-        rm -f "$archive"
     fi
-    rm -f "$existing"
 }
 
+# Sends the packed files, and the history when it goes along.
 post_files() {
-    local origin=$1 header=$2 transfer=$3 digest=$4 paths=$5 archive=$6 copy=$7 history=$8
-    set -- -fsS -H "@$header" -F "digest=$digest" -F "copy=$copy" -F "paths=<$paths"
-    [ -f "$archive" ] && set -- "$@" -F "files=@$archive"
+    local transfer=$1 digest=$2 copy=$3 history=$4
+    set -- -F "digest=$digest" -F "copy=$copy" -F "paths=<$WORK/paths"
+    [ -f "$WORK/archive" ] && set -- "$@" -F "files=@$WORK/archive"
     [ -n "$history" ] && set -- "$@" -F "history=@$history"
-    curl "$@" "$origin/projects/transfers/$transfer/files"
+    ask_journal "/projects/transfers/$transfer/files" "$@"
 }
 
 # A git bundle of the folder's whole history after showing its branches, commits, size and digest; refused with 1 when
@@ -169,7 +175,7 @@ pack_history() {
     if hold_private_path "$names" "$(cat "$JOURNAL_BUNDLE/private-files")"; then
         return 1
     fi
-    bundle=$(mktemp)
+    bundle=$WORK/history
     git -C "$JOURNAL_PROJECT_ROOT" bundle create -q "$bundle" --all > /dev/null 2>&1 || return 1
     {
         print_text tools.history_heading
@@ -200,60 +206,28 @@ print_sent_message() {
     esac
 }
 
-# Asks until the journal has the sent files, for ten minutes at most; a copy waits on the project page to be used.
-wait_until_sent() {
-    local origin=$1 header=$2 transfer=$3 copy=$4 tries=0 response
-    while [ "$tries" -lt 600 ]; do
-        response=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail "$(print_text tools.journal_unreached)"
-        case "$response" in
-            'status=sending'*) tries=$((tries + 1)); sleep 1 ;;
-            'status=completed'*) rm -f "$header"; print_sent_message "$copy"; return 0 ;;
-            *) rm -f "$header"; fail "$(print_text tools.sending_failed_journal_keeps)" ;;
-        esac
-    done
-    rm -f "$header"
-    fail "$(print_text tools.journal_still_writing_files)"
-}
-
 # Gets the chosen files of a transfer the journal previewed: the named paths, or else every change that only the journal
 # made to a tracked file. A replaced file is kept outside the project first; one edited here since the preview is named.
 fetch_files() {
-    local transfer=$1 origin header preview paths list digest response keep archive
+    local transfer=$1 preview list digest response keep
     shift
-    origin=$(cat "$JOURNAL_SERVER_FOLDER/origin")
-    header=$(key_header)
-    preview=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail "$(print_text tools.journal_unreached)"
-    paths=$(mktemp)
-    choose_paths "$preview" "$@" > "$paths"
-    [ -s "$paths" ] || fail "$(print_text tools.nothing_get)"
+    preview=$(read_transfer "$transfer")
+    choose_paths "$preview" "$@" > "$WORK/paths"
+    [ -s "$WORK/paths" ] || fail "$(print_text tools.nothing_get)"
     list=$(list_project_files) || fail "$(print_text tools.files_not_listed)"
     digest=$(printf '%s' "$list" | sha256_of)
-    curl -fsS -H "@$header" -F "digest=$digest" -F "paths=<$paths" "$origin/projects/transfers/$transfer/files" > /dev/null ||
+    ask_journal "/projects/transfers/$transfer/files" -F "digest=$digest" -F "paths=<$WORK/paths" > /dev/null ||
         fail "$(print_text tools.choice_not_taken)"
-    response=$(wait_until_ready "$origin" "$header" "$transfer")
+    response=$(wait_past sending "$transfer" 300 "$(print_text tools.journal_still_packing_files)")
+    case "$response" in 'status=ready'*) ;; *) fail "$(print_text tools.files_not_packed)" ;; esac
     keep="$JOURNAL_SERVER_FOLDER/kept/$transfer"
-    archive=$(mktemp)
-    curl -fsS -H "@$header" -o "$archive" "$origin/projects/transfers/$transfer/files" || fail "$(print_text tools.files_not_downloaded)"
-    replace_files "$response" "$archive" "$keep"
-    curl -fsS -H "@$header" -F "left=<$keep/left" "$origin/projects/transfers/$transfer/done" > /dev/null ||
+    ask_journal "/projects/transfers/$transfer/files" -o "$WORK/archive" ||
+        fail "$(print_text tools.files_not_downloaded)"
+    replace_files "$response" "$WORK/archive" "$keep"
+    ask_journal "/projects/transfers/$transfer/done" -F "left=<$keep/left" > /dev/null ||
         fail "$(print_text tools.arrival_not_told)"
-    rm -f "$header" "$paths" "$archive"
     [ -s "$keep/left" ] && fail "$(print_text tools.not_done_changed folder "$keep")"
     print_text tools.done folder "$keep"
-}
-
-# Asks until the journal packed the files, for five minutes at most, and prints its answer.
-wait_until_ready() {
-    local origin=$1 header=$2 transfer=$3 tries=0 response
-    while [ "$tries" -lt 300 ]; do
-        response=$(curl -fsS -H "@$header" "$origin/projects/transfers/$transfer") || fail "$(print_text tools.journal_unreached)"
-        case "$response" in
-            'status=sending'*) tries=$((tries + 1)); sleep 1 ;;
-            'status=ready'*) printf '%s\n' "$response"; return 0 ;;
-            *) fail "$(print_text tools.files_not_packed)" ;;
-        esac
-    done
-    fail "$(print_text tools.journal_still_packing_files)"
 }
 
 # Places each expected file: one edited here since the preview is left alone; any other is kept first, then replaced
@@ -281,7 +255,7 @@ replace_files() {
         replace_file "$path" "$archive"
         printf '%s\n' "$path" >> "$keep/log"
     done < "$keep/expected"
-    trap - TERM
+    trap 'exit 143' TERM
     [ "$is_stopped" = no ] || exit 143
 }
 
@@ -320,6 +294,7 @@ replace_file() {
 }
 
 main() {
+    make_work_folder
     case "${1:-}" in
         get)
             [ "$#" -ge 2 ] || fail "$(print_text tools.usage_journal_tools_get)"

@@ -12,7 +12,6 @@ use Domain\Chat\Data\CreateDockItemData;
 use Domain\Chat\Data\DockItemPinData;
 use Domain\Chat\Data\UndockItemData;
 use Domain\Chat\Data\UpdateDockItemData;
-use Domain\Chat\Enums\DockItemCloser;
 use Domain\Chat\Exceptions\DockItemRefused;
 use Domain\Chat\Models\DockItem;
 use Domain\Chat\Tests\Support\SeedsChatQuestions;
@@ -92,7 +91,7 @@ final class CreateDockItemTest extends EngineTestCase
         $inboxId = $this->dockChat();
         $item = $this->dockTask($inboxId);
 
-        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(DockItemCloser::User, 1)));
+        $this->dispatch(new UndockItemCommand($inboxId, $item->id, UndockItemData::new(1)));
 
         $this->dispatch(new CreateDockItemCommand($inboxId, CreateDockItemData::new($item->record)));
 
