@@ -22,6 +22,7 @@ vi.mock("@inertiajs/vue3", () => ({
 }));
 
 const { default: ContextMenu } = await import("./ContextMenu.vue");
+const { default: ItemMenuButton } = await import("@components/list/ItemMenuButton.vue");
 const { default: PageActionHost } = await import("@components/dialog/PageActionHost.vue");
 const { provideMenuHost } = await import("@shared/useContextMenu");
 
@@ -108,6 +109,7 @@ const Shell = defineComponent({
                     h("div", { "data-context-menu": "record/project:p2", id: "second" }, [h("span", "Borealis")]),
                     h("button", { id: "plain" }, "Plain"),
                     h("input", { id: "field", value: "Atlas notes" }),
+                    h(ItemMenuButton, { mark: "record/project:p1", subject: "this project", title: "Atlas" }),
                     h(ContextMenu),
                 ],
             });
@@ -269,6 +271,16 @@ describe("ContextMenu", () => {
         await answer(reloads[0], replyTo(reloads[0]!));
 
         expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Delete");
+        vi.unstubAllGlobals();
+    });
+
+    it("puts the name of the record above the sheet its dots open", async () => {
+        vi.stubGlobal("matchMedia", () => ({ matches: true }));
+        const view = drawShell();
+        await view.get("[data-item-menu]").trigger("click");
+        await answer(reloads[0], replyTo(reloads[0]!));
+
+        expect(document.querySelector('[role="dialog"] header')?.textContent?.trim()).toBe("Atlas");
         vi.unstubAllGlobals();
     });
 
