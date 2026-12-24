@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Documents\Http;
 
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\Contracts\LinkReader;
@@ -18,6 +19,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Documents\Events\DocumentEvent;
 use Domain\Documents\Models\Document;
@@ -76,7 +78,8 @@ final readonly class ChatDocumentSource implements ChatRecordSource
     private function agentsIn(string $inboxId): Collection
     {
         $subject = InboxSubject::of($inboxId);
-        $agents = $this->agents->findMany(AgentFilters::forActors($this->inboxes->findMemberIds($inboxId)));
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        $agents = $this->agents->findMany(AgentFilters::forActors($memberIds));
         $subagents = $this->agents->findMany(AgentFilters::startedIn($subject));
 
         return $agents->concat($subagents)->values();

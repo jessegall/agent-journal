@@ -7,7 +7,6 @@ namespace Domain\Chat\Listeners;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\CurrentActor;
-use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Domains\ChronologicalPosition;
 use Domain\Chat\Commands\CreateChatPin\CreateChatPinCommand;
@@ -20,6 +19,7 @@ use Domain\Core\Agents\AgentActorType;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Illuminate\Support\LazyCollection;
 
@@ -70,7 +70,7 @@ final readonly class PinMessageLinks
      */
     private function hasUser(string $inboxId): bool
     {
-        return new UserActorType()->includesAnyOf($this->inboxes->findMemberIds($inboxId));
+        return $this->inboxes->exists(InboxFilters::all()->withUsers()->only($inboxId));
     }
 
     /**

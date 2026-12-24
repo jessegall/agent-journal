@@ -8,6 +8,7 @@ use App\Engine\Attributes\Generated;
 use App\Engine\Data\Attributes\RelatedResourceOf;
 use App\Engine\Data\JournalResource;
 use App\Engine\Options\Option;
+use Domain\Core\Inboxes\Contracts\InboxMemberContract;
 use Domain\Core\Inboxes\Enums\InboxAccess;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Carbon;
@@ -19,7 +20,7 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
  */
 #[Generated('resource-shapes')]
 #[MapInputName(SnakeCaseMapper::class)]
-final class InboxMemberResource extends JournalResource
+final class InboxMemberResource extends JournalResource implements InboxMemberContract
 {
     /**
      * @param  string  $id

@@ -7,6 +7,7 @@ namespace Domain\Automation\Http\Resolvers;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Options\Option;
 use App\Engine\Records\RecordReference;
@@ -38,6 +39,7 @@ use Domain\Chat\Contracts\ChatApi;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Illuminate\Support\Collection;
 
 /**
@@ -72,7 +74,7 @@ final readonly class ChatAutomationReader
         $viewer = $this->current->actor();
         $actions = $this->actions->descriptions();
         $events = $this->triggers->labels();
-        $memberIds = $this->inboxes->findMemberIds($place->id);
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($place->id), new ActorIds());
         $names = $this->names->namesOf([...$memberIds, ...self::actorsIn($automations, $actions)]);
 
         $items = new ChatAutomationItemFactory(
@@ -102,7 +104,7 @@ final readonly class ChatAutomationReader
     public function choicesIn(RecordReference $place): ChatAutomationChoicesData
     {
         $viewer = $this->current->actor();
-        $memberIds = $this->inboxes->findMemberIds($place->id);
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($place->id), new ActorIds());
 
         return ChatAutomationChoicesData::from([
             'actions' => self::actionChoices($this->actions->descriptions(), $this->actions->forms()),

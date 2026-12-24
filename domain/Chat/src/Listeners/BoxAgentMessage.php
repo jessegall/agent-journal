@@ -9,6 +9,7 @@ use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\CurrentActor;
 use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\ChronologicalPosition;
 use App\Engine\Options\Option;
 use Domain\Chat\Commands\CreateMessageBox\CreateMessageBoxCommand;
@@ -19,6 +20,8 @@ use Domain\Core\Agents\Contracts\AgentUserChat;
 use Domain\Core\Agents\Contracts\CurrentInbox;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -42,7 +45,7 @@ final readonly class BoxAgentMessage
      */
     public function handle(MessageCreated $created): void
     {
-        $memberIds = $this->inboxes->findMemberIds($created->inboxId);
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($created->inboxId), new ActorIds());
 
         if (count($memberIds) < 2
             || new UserActorType()->includesAnyOf($memberIds)
@@ -116,7 +119,7 @@ final readonly class BoxAgentMessage
 
         $working = $this->currentInbox->id()
             ->filter(static fn (): bool => $isWriter)
-            ->filter(fn (string $id): bool => new UserActorType()->includesAnyOf($this->inboxes->findMemberIds($id)));
+            ->filter(fn (string $id): bool => $this->inboxes->exists(InboxFilters::all()->withUsers()->only($id)));
 
         if ($working->isDefined()) {
             return $working;

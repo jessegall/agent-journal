@@ -7,6 +7,7 @@ namespace Domain\Automation\Http;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Drivers\Contracts\DriverRegistry;
 use App\Engine\Drivers\Data\DriverMarkData;
@@ -25,6 +26,7 @@ use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentContract;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Collection;
 use Override;
@@ -99,7 +101,7 @@ final readonly class ChatAutomationPage implements AutomationHomePage
      */
     private function markOf(string $inboxId): Option
     {
-        $members = $this->inboxes->findMemberIds($inboxId);
+        $members = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
 
         return $this->agents->findFirst(AgentFilters::forActors($members))
             ->map(fn (AgentContract $agent): DriverMarkData => $this->drivers->markOf($agent->driver));

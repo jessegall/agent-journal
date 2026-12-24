@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Core\Agents\Support;
 
 use App\Engine\Bus\AtomicCommandBatch;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
@@ -18,6 +19,7 @@ use Domain\Core\Agents\InboxSubject;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Data\CreateMessageData;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Replies\TaggedReply;
 use Generator;
 
@@ -150,7 +152,8 @@ final readonly class ShownTextWriter
      */
     private function isWithoutOtherAgents(string $inboxId, string $actorId): bool
     {
-        $otherIds = array_values(array_diff($this->inboxes->findMemberIds($inboxId), [$actorId]));
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        $otherIds = array_values(array_diff($memberIds, [$actorId]));
 
         return Agent::query()->forActorIds($otherIds)->doesntExist();
     }

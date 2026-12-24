@@ -22,6 +22,7 @@ use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\Enums\ArchiveFilter;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 
@@ -139,7 +140,7 @@ final readonly class CommentAudienceReader
             return $agentIds;
         }
 
-        return $this->agentsAmong($this->inboxes->findMemberIds($inboxId));
+        return $this->agentsAmong($this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds()));
     }
 
     /**

@@ -6,9 +6,11 @@ namespace Domain\JournalLinks\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\ActorIds;
 use Domain\Core\Agents\AgentFilters;
 use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\JournalLinks\Data\Contract\MemberData;
 use Domain\JournalLinks\Enums\RemoteMemberType;
 use Domain\JournalLinks\Models\JournalLink;
@@ -38,7 +40,9 @@ final readonly class LocalMemberReader
      */
     public function of(JournalLink $link): array
     {
-        return $this->among($this->inboxes->findMemberIds($link->inbox_id->get()));
+        $members = InboxMemberFilters::inInbox($link->inbox_id->get());
+
+        return $this->among($this->inboxes->findMembers($members, new ActorIds()));
     }
 
     /**

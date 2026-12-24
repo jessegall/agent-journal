@@ -11,6 +11,7 @@ use App\Engine\Actors\UserActorType;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use App\Engine\Bus\Contracts\CommandBus;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Drivers\Accounts\Contracts\AccountProviderRegistry;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Drivers\Accounts\Providers\AccountProvider;
@@ -28,6 +29,7 @@ use Domain\Core\Agents\Contracts\AgentsApi;
 use Domain\Core\Agents\Data\StartedConversationData;
 use Domain\Core\Agents\Dto\AgentChoice;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Generator;
 
 #[Handles(StartChatCommand::class)]
@@ -125,7 +127,8 @@ final readonly class StartChatHandler extends CommandHandler
      */
     private function userOf(string $inboxId, string $accountId): Option
     {
-        $members = array_map($this->actors->actorOf(...), $this->inboxes->findMemberIds($inboxId));
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        $members = array_map($this->actors->actorOf(...), $memberIds);
 
         $users = array_values(array_filter($members, new UserActorType()->includes(...)));
         $account = Account::query()->findOrFail($accountId);

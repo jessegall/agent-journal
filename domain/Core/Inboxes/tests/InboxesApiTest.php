@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace Domain\Core\Inboxes\Tests;
 
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Domains\ActorIds;
 use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Contracts\InboxMemberContract;
+use Domain\Core\Inboxes\Enums\InboxAccess;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\Jobs\MentionLinker;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
@@ -41,10 +45,19 @@ final class InboxesApiTest extends EngineTestCase
 
         $this->assertEqualsCanonicalizing(
             array_map(static fn (Actor $member): string => $member->actorId(), $members),
-            $inboxes->findMemberIds($inboxId),
+            $inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds()),
         );
 
-        $this->assertSame([], $inboxes->findMemberIds('01jgone0000000000000000000'));
+        $this->assertSame(
+            [InboxAccess::Full, InboxAccess::Full],
+            $inboxes->findMembers(InboxMemberFilters::inInbox($inboxId))->map(
+                static fn (InboxMemberContract $member): InboxAccess => $member->access,
+            )->values()->all(),
+        );
+
+        $gone = InboxMemberFilters::inInbox('01jgone0000000000000000000');
+
+        $this->assertSame([], $inboxes->findMembers($gone, new ActorIds()));
     }
 
     public function test_sending_a_message_takes_no_more_queries_than_it_needs(): void

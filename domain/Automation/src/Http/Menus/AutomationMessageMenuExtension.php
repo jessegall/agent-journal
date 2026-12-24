@@ -24,6 +24,7 @@ use Domain\Chat\Data\ChatReplyData;
 use Domain\Chat\Http\Menus\MessageMenu;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageContract;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Illuminate\Support\Str;
 use Override;
@@ -79,7 +80,10 @@ final readonly class AutomationMessageMenuExtension implements MenuExtension
      */
     private function actionOf(MessageContract $message, string $phrase): AutomateMessageMenuActionData
     {
-        $isMember = in_array($message->actorId, $this->inboxes->findMemberIds($message->inboxId), true);
+        $isMember = $this->inboxes->exists(
+            InboxFilters::all()->only($message->inboxId)->withAnyOf([$message->actorId]),
+        );
+
         $speakerId = Option::when($isMember, static fn (): string => $message->actorId);
         $chat = RecordReference::to(Inbox::class, $message->inboxId)->toText();
 

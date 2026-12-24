@@ -33,6 +33,8 @@ use Override;
  *
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
+ * @method static \App\Engine\Domains\ModelQuery<static> inInbox(string $inboxId)
+ * @method static \App\Engine\Domains\ModelQuery<static> joinedFirst()
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> notReadersFor(\App\Engine\Actors\Contracts\Actor $viewer)
@@ -160,6 +162,29 @@ final class InboxMember extends ChildModel
     }
 
     // ----------[ Scopes ]----------
+
+    /**
+     * Limits the query to the members of the inbox.
+     *
+     * @param  Builder<self>  $query
+     * @param  string  $inboxId
+     */
+    #[Scope]
+    protected function inInbox(Builder $query, string $inboxId): void
+    {
+        $query->where('inbox_id', $inboxId);
+    }
+
+    /**
+     * The members in the order they joined.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function joinedFirst(Builder $query): void
+    {
+        $query->oldest()->orderBy('id');
+    }
 
     /**
      * Keeps the members who take part, and do not only read along.

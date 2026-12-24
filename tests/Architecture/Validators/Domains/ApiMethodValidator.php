@@ -64,7 +64,6 @@ final readonly class ApiMethodValidator extends CodeValidator
         'ChatApi::insertedTextNames',
         'ChatApi::visibleChats',
         'InboxesApi::causeOf',
-        'InboxesApi::findMemberIds',
         'InboxesApi::messageHeaders',
         'InboxesApi::sharedBy',
         'ProfilesApi::grantedValues',

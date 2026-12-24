@@ -6,6 +6,7 @@ namespace Domain\Integrations\Support;
 
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Integrations\Dto\ContainerCaller;
 use Domain\Integrations\Dto\TurnChats;
 use Domain\Integrations\Models\ChatGithubAccount;
@@ -90,10 +91,10 @@ final readonly class ChatGithubAccountReader
      */
     private function accountIn(string $inboxId): Option
     {
-        $memberIds = $this->inboxes->findMemberIds($inboxId);
-
         return ChatGithubAccount::query()->forChat($inboxId)->option()
             ->map(static fn (ChatGithubAccount $chosen): IntegrationAccount => $chosen->account)
-            ->filter(static fn (IntegrationAccount $account): bool => in_array($account->owner_actor_id, $memberIds, true));
+            ->filter(fn (IntegrationAccount $account): bool => $this->inboxes->exists(
+                InboxFilters::all()->only($inboxId)->withAnyOf([$account->owner_actor_id]),
+            ));
     }
 }

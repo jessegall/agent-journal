@@ -45,9 +45,11 @@ final readonly class OwnerInboxReader
      */
     public function isOwnerIn(string $inboxId, string $agentActorId): bool
     {
-        $memberIds = $this->inboxes->findMemberIds($inboxId);
+        $chat = InboxFilters::all()->only($inboxId);
 
-        return Agent::ownerIdOf($agentActorId)->filter(in_array(?, $memberIds, true))->isDefined();
+        return Agent::ownerIdOf($agentActorId)
+            ->filter(fn (string $ownerId): bool => $this->inboxes->exists($chat->withAnyOf([$ownerId])))
+            ->isDefined();
     }
 
     /**

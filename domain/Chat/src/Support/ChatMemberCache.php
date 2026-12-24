@@ -6,8 +6,10 @@ namespace Domain\Chat\Support;
 
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Actors\Contracts\UserReader;
+use App\Engine\Domains\ActorIds;
 use App\Engine\Options\Option;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Illuminate\Cache\CacheManager;
 use Illuminate\Contracts\Cache\Lock;
 
@@ -78,7 +80,8 @@ final readonly class ChatMemberCache
      */
     private function keepMembers(string $inboxId): array
     {
-        $users = $this->users->among($this->inboxes->findMemberIds($inboxId));
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        $users = $this->users->among($memberIds);
         $userIds = array_map(static fn (Actor $user): string => $user->actorId(), $users);
 
         $this->cache->put(self::keyOf($inboxId), $userIds, self::KEPT_SECONDS_LIMIT);

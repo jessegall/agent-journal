@@ -14,6 +14,7 @@ use Domain\Core\Agents\Resources\AgentAssignmentResource;
 use Domain\Core\Agents\States\WaitingState;
 use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\MessageFilters;
 
 /**
@@ -80,9 +81,12 @@ final readonly class AssignmentReader
             return false;
         }
 
-        $agentIds = [$assignment->parentActorId, $assignment->childActorId];
-
-        return array_diff($agentIds, $this->inboxes->findMemberIds($assignment->inboxId)) === [];
+        return $this->inboxes->exists(
+            InboxFilters::all()
+                ->only($assignment->inboxId)
+                ->withAnyOf([$assignment->parentActorId])
+                ->withAnyOf([$assignment->childActorId]),
+        );
     }
 
     /**

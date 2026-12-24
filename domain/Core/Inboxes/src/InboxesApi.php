@@ -47,8 +47,10 @@ use Domain\Core\Inboxes\Data\UpdateMessageData;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\Models\Inbox;
+use Domain\Core\Inboxes\Models\InboxMember;
 use Domain\Core\Inboxes\Models\Message;
 use Domain\Core\Inboxes\Models\Upload;
+use Domain\Core\Inboxes\Resources\InboxMemberResource;
 use Domain\Core\Inboxes\Resources\InboxResource;
 use Domain\Core\Inboxes\Resources\MessageResource;
 use Domain\Core\Inboxes\Support\InboxPreparer;
@@ -80,12 +82,15 @@ final readonly class InboxesApi implements Contracts\InboxesApi, DomainApi
      * {@inheritDoc}
      */
     #[Override]
-    public function findMemberIds(string $inboxId): array
-    {
-        return $this->findMany(InboxFilters::all()->withMembers()->only($inboxId))
-            ->flatMap(static fn (InboxContract $inbox): array => $inbox->memberActorIds())
-            ->values()
-            ->all();
+    public function findMembers(
+        InboxMemberFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array {
+        return $format->read(
+            $filters,
+            InboxMember::queryUnder(Inbox::query()),
+            static fn (InboxMember $member): InboxMemberResource => $member->asResource(),
+        );
     }
 
     /**

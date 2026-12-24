@@ -17,6 +17,7 @@ use Domain\Core\Inboxes;
 use Domain\Core\Inboxes\Dto\MessageCopy;
 use Domain\Core\Inboxes\Enums\Reaction;
 use Domain\Core\Inboxes\InboxFilters;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Core\Inboxes\MessageFilters;
 use Domain\Core\Inboxes\UploadFilters;
 use Illuminate\Container\Attributes\Bind;
@@ -44,12 +45,18 @@ interface InboxesApi extends ResourceApi
     // ----------[ Inboxes ]----------
 
     /**
-     * The ids of the actors in the inbox; empty for an inbox that is gone.
+     * The members the filters keep, in the format given.
      *
-     * @param  string  $inboxId
-     * @return list<string>
+     * @template TResult of Collection<string, mixed>|LengthAwarePaginator<int, mixed>|list<string>
+     *
+     * @param  InboxMemberFilters  $filters
+     * @param  ResultFormat<TResult>  $format
+     * @return ($format is ById ? Collection<string, covariant InboxMemberContract> : ($format is Paginated ? LengthAwarePaginator<int, covariant InboxMemberContract> : TResult))
      */
-    public function findMemberIds(string $inboxId): array;
+    public function findMembers(
+        InboxMemberFilters $filters,
+        ResultFormat $format = new ById(),
+    ): Collection|LengthAwarePaginator|array;
 
     /**
      * The id of the newest inbox only these two actors are in, made when they have none.

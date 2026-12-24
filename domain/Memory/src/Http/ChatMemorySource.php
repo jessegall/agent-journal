@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Memory\Http;
 
+use App\Engine\Domains\ActorIds;
 use App\Engine\Domains\Attributes\RequiresOptionalDomain;
 use App\Engine\Records\Attributes\ForRecord;
 use App\Engine\Records\RecordReference;
@@ -11,6 +12,7 @@ use App\Http\Attributes\DataResolver;
 use Domain\Chat\ChatDomain;
 use Domain\Chat\Contracts\ChatRecordSource;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\InboxMemberFilters;
 use Domain\Memory\Events\MemoryEvent;
 use Domain\Memory\Models\Memory;
 use Override;
@@ -30,7 +32,8 @@ final readonly class ChatMemorySource implements ChatRecordSource
     #[Override]
     public function recordIdsIn(string $inboxId): array
     {
-        $memories = Memory::query()->forActors($this->inboxes->findMemberIds($inboxId));
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        $memories = Memory::query()->forActors($memberIds);
         $ids = $memories->heaviestFirst()->pluck('id')->all();
 
         return array_map(strval(...), array_values($ids));
@@ -42,7 +45,8 @@ final readonly class ChatMemorySource implements ChatRecordSource
     #[Override]
     public function arrivalEventsIn(string $inboxId): array
     {
-        $actors = array_map(RecordReference::toActor(...), $this->inboxes->findMemberIds($inboxId));
+        $memberIds = $this->inboxes->findMembers(InboxMemberFilters::inInbox($inboxId), new ActorIds());
+        $actors = array_map(RecordReference::toActor(...), $memberIds);
 
         return DataResolver::broadcastNamesAt([MemoryEvent::class], $actors);
     }
