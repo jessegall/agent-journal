@@ -8,6 +8,8 @@ set -eu
 
 . "$(dirname "$0")/../../scripts/lib/update-status.sh"
 
+PAGE_FILES_SCRIPT=.docker/dev/page-files.sh
+
 main() {
     local updates
     updates=${JOURNAL_UPDATES_FOLDER:-storage/installation/updates}
@@ -66,29 +68,71 @@ read_newest_commit() {
     git rev-parse HEAD
 }
 
-# Puts the checkout on the commit, with the PHP packages it asks for; Vite's service installs its own. A checkout that
-# does not follow the project is on its commit already.
+# Gets the commit from the project, unless the checkout has it.
+fetch_commit() {
+    git cat-file -e "$1^{commit}" 2> /dev/null || git fetch --quiet "$JOURNAL_PROJECT_REPOSITORY" "$1"
+}
+
+# Builds the page files of the commit while the journal works on, with the script of that commit, which knows what it is
+# built from. The files of the project itself come from Vite's service, and so do those of a commit without the script.
+build_page_files() {
+    follows_project || return 0
+    fetch_commit "$1" || return 1
+    git cat-file -e "$1:$PAGE_FILES_SCRIPT" 2> /dev/null || return 0
+    git show "$1:$PAGE_FILES_SCRIPT" | sh -s build "$1"
+}
+
+# Has the journal serve the page files built for the commit the checkout is on now.
+serve_page_files() {
+    follows_project && [ -f "$PAGE_FILES_SCRIPT" ] || return 0
+    sh "$PAGE_FILES_SCRIPT" serve
+}
+
+# Waits for the process and writes the status every few seconds meanwhile, as the journal takes an update without a
+# recent status for one that stopped: wait_with_status <process> <arguments of write_status>
+wait_with_status() {
+    local process=$1
+    shift
+    while kill -0 "$process" 2> /dev/null; do
+        write_status "$@"
+        sleep "${UPDATER_BEAT_SECONDS:-5}"
+    done
+    wait "$process"
+}
+
+# Puts the checkout on the commit, with the PHP packages it asks for. A checkout that does not follow the project is on
+# its commit already.
 move_checkout() {
     local before key=
     follows_project || return 0
     before=$(git rev-parse HEAD) || return 1
-    git cat-file -e "$1^{commit}" 2> /dev/null || git fetch --quiet "$JOURNAL_PROJECT_REPOSITORY" "$1" || return 1
+    fetch_commit "$1" || return 1
     git diff --quiet "$before" "$1" -- composer.lock || key=$(php artisan journal:github-key 2> /dev/null) || :
     git checkout --quiet --force --detach "$1" || return 1
     git diff --quiet "$before" "$1" -- composer.lock ||
         printf '%s' "$key" | sh .docker/app/install-packages.sh /dev/stdin --no-interaction --quiet
 }
 
-# Moves a checkout of its own to the commit, refreshes the class map and migrates the database, with what it prints kept
-# for the settings, and on success writes the commit as installed; a checkout that moved goes back when that fails.
+# Builds the page files, and only then has requests wait: moves a checkout of its own to the commit, refreshes the class
+# map, migrates the database and serves the new page files. What it prints is kept for the settings. On success it writes
+# the commit as installed; a checkout that moved goes back when that fails.
 run_update() {
     local updates=$1 installed=$2 newest=$3 started result=updated step= before
     before=$(git rev-parse HEAD 2> /dev/null) || before=
     started=$(date +%s)
+    write_status "$updates" "$installed" "$newest" yes running build "$started" "$newest"
+    notify_update
+    build_page_files "$newest" > "$updates/last.log" 2>&1 &
+    if ! wait_with_status $! "$updates" "$installed" "$newest" yes running build "$started" "$newest"; then
+        write_status "$updates" "$installed" "$newest" no failed build "$started" "$newest" "$(date +%s)"
+        notify_update
+        return
+    fi
     write_status "$updates" "$installed" "$newest" yes running install "$started" "$newest"
     notify_update
     hold_requests
-    if move_checkout "$newest" > "$updates/last.log" 2>&1 && migrate_database >> "$updates/last.log" 2>&1; then
+    if move_checkout "$newest" >> "$updates/last.log" 2>&1 && migrate_database >> "$updates/last.log" 2>&1 &&
+        serve_page_files >> "$updates/last.log" 2>&1; then
         restart_on "$newest"
         installed=$newest
     else
