@@ -579,7 +579,6 @@ return [
     'frontend.users.fact_owns' => 'Owns',
     'frontend.users.fact_role' => 'Role',
     'frontend.users.first_name' => 'First name',
-    'frontend.users.join_link' => 'Join link',
     'frontend.users.join_link_of' => 'Join link of :name',
     'frontend.users.last_name' => 'Last name (optional)',
     'frontend.users.link_line' => 'Single use · Expires in one week',
