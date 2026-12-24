@@ -14,6 +14,7 @@ import { translate } from "@shared/translate";
 const props = withDefaults(
     defineProps<{
         label: string;
+        note?: string;
         stops: number[];
         calculated: number;
         write: (value: number) => string;
@@ -23,6 +24,7 @@ const props = withDefaults(
         disabled?: boolean;
     }>(),
     {
+        note: "",
         scale: null,
         warnFrom: null,
         disabled: false,
@@ -96,5 +98,6 @@ function goBack(): void {
             :warn-from="warnFrom"
             :disabled="disabled"
         />
+        <p v-if="note" class="text-small text-text-4" data-resource-note>{{ note }}</p>
     </div>
 </template>

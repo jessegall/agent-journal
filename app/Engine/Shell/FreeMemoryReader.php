@@ -59,6 +59,14 @@ final readonly class FreeMemoryReader
     }
 
     /**
+     * Whether the machine the journal runs on has the bytes free, or tells nothing about its memory.
+     */
+    public function hasRoomFor(int $bytes): bool
+    {
+        return $this->serverShortageFor($bytes)->isEmpty();
+    }
+
+    /**
      * What the machine the journal runs on is short of; none when it has the bytes free, or when that is unknown.
      *
      * @param  int  $needed

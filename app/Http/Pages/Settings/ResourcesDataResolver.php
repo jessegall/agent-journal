@@ -76,6 +76,7 @@ final readonly class ResourcesDataResolver implements PageResolver
         $counts = $this->countsUpTo($mostAgentMemory);
         $cores = $this->machine->cores()->getOrElse(1);
         $mostCommands = max(2, intdiv($cores, 2));
+        $mostAgents = $this->shares->agentsWithin($mostAgentMemory * MachineShares::MEGABYTE)->getOrElse(1);
 
         return ResourcesData::from([
             'isServer' => $this->shares->isOnServer,
@@ -96,7 +97,7 @@ final readonly class ResourcesDataResolver implements PageResolver
                 $mostAgentMemory,
                 self::AGENT_MEMORY_STEP,
             ),
-            'agents' => $this->choiceOf(MachineShares::AGENTS_AT_ONCE, 1, MachineShares::AGENTS_LIMIT, 1),
+            'agents' => $this->choiceOf(MachineShares::AGENTS_AT_ONCE, 1, $mostAgents, 1),
             'commands' => $this->choiceOf(ProcessQueue::LIMIT, 1, $mostCommands, 1),
             'divisions' => $divisions,
             'counts' => $counts,

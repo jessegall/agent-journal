@@ -51,14 +51,19 @@ final readonly class MachineShares
     public const int HEAVY_COMMAND_BYTES = 1536 * 1024 ** 2;
 
     /**
-     * The memory an agent at work counts for.
+     * The memory an agent at work counts for: its container, and the worker of the journal that runs its turn.
      */
-    private const int AGENT_BYTES = 768 * 1024 ** 2;
+    public const int AGENT_BYTES = 768 * 1024 ** 2;
 
     /**
-     * The most agents that work at once, however large the machine is.
+     * The connections the database takes, as compose.yaml and the chart start it.
      */
-    public const int AGENTS_LIMIT = 12;
+    private const int DATABASE_CONNECTIONS = 500;
+
+    /**
+     * The connections the services of the journal keep; each agent at work takes one of the others.
+     */
+    private const int SERVICE_CONNECTIONS = 100;
 
     /**
      * How many agents work at once on a machine that tells nothing about itself.
@@ -315,7 +320,7 @@ final readonly class MachineShares
 
     /**
      * How many agents work at once when they have that much memory, or the number the installation gives; none where the
-     * machine is unknown.
+     * machine is unknown. Processors do not count, as an agent mostly waits for its model.
      *
      * @param  int  $agentBytes
      * @return Option<int>
@@ -329,7 +334,9 @@ final readonly class MachineShares
 
             $left = $agentBytes - $commands * self::HEAVY_COMMAND_BYTES;
 
-            return max(1, min(self::AGENTS_LIMIT, intdiv($left, self::AGENT_BYTES)));
+            $connections = self::DATABASE_CONNECTIONS - self::SERVICE_CONNECTIONS;
+
+            return max(1, min($connections, intdiv($left, self::AGENT_BYTES)));
         });
     }
 

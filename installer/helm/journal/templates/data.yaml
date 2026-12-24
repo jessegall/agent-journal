@@ -31,7 +31,7 @@ spec:
       containers:
         - name: postgres
           image: {{ .Values.images.postgres | quote }}
-          args: ["postgres", "-c", "random_page_cost=1.1", "-c", "max_locks_per_transaction=512"]
+          args: ["postgres", "-c", "random_page_cost=1.1", "-c", "max_locks_per_transaction=512", "-c", "max_connections=500"]
           resources: {{ .Values.resources.postgres | toJson }}
           env:
             # The bootstrap superuser only the provisioning job uses; the journal works as its own two roles.

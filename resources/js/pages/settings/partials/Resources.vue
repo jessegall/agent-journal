@@ -195,7 +195,8 @@ function writeMemory(value: number): string {
                 <div class="grid grid-cols-1 gap-x-10 @2xl/page:grid-cols-2">
                     <ResourceSlider
                         v-model="form.agents"
-                        :label="translate('core.frontend.pages.settings.resources.agents')"
+                        :label="translate('core.frontend.pages.settings.resources.working_agents')"
+                        :note="translate('core.frontend.pages.settings.resources.working_agents_note')"
                         :stops="numbersBetween(resources.agents.least, resources.agents.most)"
                         :calculated="counts.agents"
                         :write="String"

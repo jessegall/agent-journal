@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
-use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
 
 /**
@@ -19,12 +18,10 @@ final class ApplyResourcesRequest extends SettingRequest
      */
     public function rules(): array
     {
-        $agentsLimit = MachineShares::AGENTS_LIMIT;
-
         return [
             'total' => ['present', 'nullable', 'integer', 'min:1024'],
             'agentMemory' => ['present', 'nullable', 'integer', 'min:1024'],
-            'agents' => ['present', 'nullable', 'integer', 'min:1', "max:{$agentsLimit}"],
+            'agents' => ['present', 'nullable', 'integer', 'min:1'],
             'commands' => ['present', 'nullable', 'integer', 'min:1'],
         ];
     }

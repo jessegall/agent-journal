@@ -22,10 +22,13 @@ use Illuminate\Support\Str;
 use Override;
 use Tests\Support\Attributes\EngineTest;
 use Tests\Support\EngineTestCase;
+use Tests\Support\WritesMachineFiles;
 
 #[EngineTest(TurnDispatcher::class)]
 final class TurnDispatcherTest extends EngineTestCase
 {
+    use WritesMachineFiles;
+
     /**
      * The rounds a worker runs for in a test that keeps it running.
      */
@@ -200,6 +203,42 @@ final class TurnDispatcherTest extends EngineTestCase
         foreach (range(1, 4) as $ignored) {
             $dispatcher->dispatch(self::ignoreOutput(...));
         }
+
+        Process::assertRanTimes(self::isTurnWorker(...), 3);
+    }
+
+    public function test_a_large_machine_runs_many_agents_at_once(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        config(['journal.turns.most' => 0, 'journal.on_server' => true]);
+
+        $this->writeMachine(120, 100, cores: 32);
+
+        $this->turns->pending = 40;
+
+        $this->dispatcher()->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 40);
+    }
+
+    public function test_a_turn_waits_while_the_machine_is_short_of_memory_but_one_always_runs(): void
+    {
+        Process::fake(['*' => Process::describe()->runsFor(self::LONG_RUN)]);
+
+        $this->writeMachine(16, 0.5);
+
+        $this->turns->pending = 5;
+
+        $dispatcher = $this->dispatcher();
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
+
+        Process::assertRanTimes(self::isTurnWorker(...), 1);
+
+        $this->writeMachine(16, 1.6);
+
+        $dispatcher->dispatch(self::ignoreOutput(...));
 
         Process::assertRanTimes(self::isTurnWorker(...), 3);
     }
