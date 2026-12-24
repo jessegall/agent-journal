@@ -200,6 +200,7 @@ final class TerminalWaiterScriptTest extends EngineTestCase
 
         $running = Process::env([
             'JOURNAL_ORIGIN_FILE' => "{$folder}/no-origin",
+            'JOURNAL_BUNDLE' => resource_path('terminal'),
             'JOURNAL_COMMANDS_FOLDER' => "{$folder}/chat/commands",
         ])
             ->start(

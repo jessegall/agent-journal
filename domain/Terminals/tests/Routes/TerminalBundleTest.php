@@ -8,6 +8,7 @@ use Domain\Terminals\Files\TerminalBundle;
 use Generator;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
@@ -32,9 +33,14 @@ final class TerminalBundleTest extends EngineTestCase
     private const string WORK_SIGNAL = 'hooks/journal/terminal-work/x';
 
     /**
-     * The curl reach.
+     * What a script sends a request with.
      */
-    private const int CURL_REACH = 5;
+    private const array SENDERS = ['curl', 'send_signed'];
+
+    /**
+     * How many lines after its sender an address may stand.
+     */
+    private const int SENDER_REACH = 5;
 
     public function test_every_address_a_terminal_or_hook_script_calls_has_a_route(): void
     {
@@ -380,7 +386,7 @@ final class TerminalBundleTest extends EngineTestCase
     }
 
     /**
-     * The paths one script calls: those on the journal's origin, and those on its first argument that follow a curl.
+     * The paths one script calls: those on the journal's origin, and those on its first argument that follow a sender.
      *
      * @param  string  $script
      * @return list<string>
@@ -388,17 +394,17 @@ final class TerminalBundleTest extends EngineTestCase
     private function addressesIn(string $script): array
     {
         $addresses = [];
-        $lastCurl = -self::CURL_REACH - 1;
+        $lastSender = -self::SENDER_REACH - 1;
 
         foreach (explode("\n", $script) as $index => $line) {
-            if (str_contains($line, 'curl')) {
-                $lastCurl = $index;
+            if (Str::contains($line, self::SENDERS)) {
+                $lastSender = $index;
             }
 
             preg_match_all('~"\$\{?(origin|1)\}?/([a-z][a-z0-9/$_{}-]*)"~', $line, $found, PREG_SET_ORDER);
 
             foreach ($found as [, $variable, $path]) {
-                if ($variable === 'origin' || $index - $lastCurl <= self::CURL_REACH) {
+                if ($variable === 'origin' || $index - $lastSender <= self::SENDER_REACH) {
                     $addresses[] = (string) preg_replace('~\$\{?\w+\}?~', 'x', $path);
                 }
             }

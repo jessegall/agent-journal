@@ -55,7 +55,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
-use Illuminate\Support\Str;
 use Override;
 
 /**
@@ -65,7 +64,7 @@ use Override;
  * @property string $inbox_id
  * @property string $actor_id
  * @property ChatMarkType $type
- * @property string $subject
+ * @property ClearableOption<string> $subject
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property ClearableOption<string> $icon
@@ -84,6 +83,9 @@ use Override;
  * @property ClearableOption<string> $opened_record
  * @property ClearableOption<ChatSearchData> $search
  * @property ClearableOption<AgentChangeData> $agent_change
+ * @property ClearableOption<string> $boxed_inbox_id
+ * @property ClearableOption<string> $boxed_from
+ * @property ClearableOption<string> $subagent_message_id
  * @property-read Inbox $inbox
  * @property-read Process|null $process
  * @property-read Message|null $replyMessage
@@ -163,6 +165,7 @@ final class ChatMark extends RootModel implements Prunable
     {
         return [
             'type' => ChatMarkType::class,
+            'subject' => ClearableOption::class,
             'icon' => ClearableOption::class,
             'tool_call_id' => ClearableOption::class,
             'reply_message_id' => ClearableOption::class,
@@ -179,6 +182,9 @@ final class ChatMark extends RootModel implements Prunable
             'opened_record' => ClearableOption::class,
             'search' => ClearableOption::asCast(ChatSearchData::class),
             'agent_change' => ClearableOption::asCast(AgentChangeData::class),
+            'boxed_inbox_id' => ClearableOption::class,
+            'boxed_from' => ClearableOption::class,
+            'subagent_message_id' => ClearableOption::class,
         ];
     }
 
@@ -269,8 +275,9 @@ final class ChatMark extends RootModel implements Prunable
         $box = self::linkedTo($agent, $chat);
 
         $box->type = ChatMarkType::AgentMessages;
-        $box->subject = $first->inboxId;
-        $box->occurrence = "{$chat->id}/".ChronologicalPosition::at($first->createdAt, $first->id)->toText();
+        $box->boxed_inbox_id = $first->inboxId;
+        $box->boxed_from = ChronologicalPosition::at($first->createdAt, $first->id)->toText();
+        $box->occurrence = "{$chat->id}/{$box->boxed_from->get()}";
 
         return $box->saveAsNew();
     }
@@ -283,7 +290,7 @@ final class ChatMark extends RootModel implements Prunable
         $mark = self::linkedTo($agent, $chat);
 
         $mark->type = ChatMarkType::SubagentMessage;
-        $mark->subject = $subagentMessageId;
+        $mark->subagent_message_id = $subagentMessageId;
 
         return $mark->saveAsNew();
     }
@@ -382,7 +389,7 @@ final class ChatMark extends RootModel implements Prunable
             return None::create();
         }
 
-        return new Some(RecordReference::fromText($this->subject));
+        return $this->subject->map(RecordReference::fromText(...));
     }
 
     /**
@@ -544,11 +551,27 @@ final class ChatMark extends RootModel implements Prunable
     }
 
     /**
+     * The inbox whose messages this box shows; only a box has one.
+     */
+    public function boxedInboxId(): string
+    {
+        return $this->boxed_inbox_id->get();
+    }
+
+    /**
+     * The message to or from a subagent this mark shows; only a mark of one has it.
+     */
+    public function subagentMessageId(): string
+    {
+        return $this->subagent_message_id->get();
+    }
+
+    /**
      * The first message of a box between agents.
      */
     public function firstMessagePosition(): ChronologicalPosition
     {
-        return ChronologicalPosition::fromText(Str::after($this->occurrence->get(), '/'));
+        return ChronologicalPosition::fromText($this->boxed_from->get());
     }
 
     /**
@@ -557,7 +580,7 @@ final class ChatMark extends RootModel implements Prunable
     public function text(): string
     {
         if ($this->type->is(ChatMarkType::Activity)) {
-            return $this->subject;
+            return $this->subject->get();
         }
 
         if ($this->isRefused()) {
@@ -568,7 +591,8 @@ final class ChatMark extends RootModel implements Prunable
             return self::goneTextOf($record);
         }
 
-        return trim("{$this->type->value} {$this->subject}");
+        return $this->subject->map(fn (string $subject): string => "{$this->type->value} {$subject}")
+            ->getOrElse($this->type->value);
     }
 
     /**
@@ -580,7 +604,7 @@ final class ChatMark extends RootModel implements Prunable
     {
         $isUse = $this->type->is(ChatMarkType::Using);
 
-        return Option::fromValue($this->subject)->filter(static fn (): bool => $isUse);
+        return $this->subject->filter(static fn (): bool => $isUse);
     }
 
     /**
@@ -900,6 +924,9 @@ final class ChatMark extends RootModel implements Prunable
             'opened_record',
             'search',
             'agent_change',
+            'boxed_inbox_id',
+            'boxed_from',
+            'subagent_message_id',
             'created_at',
             'updated_at',
         ]);
@@ -914,7 +941,7 @@ final class ChatMark extends RootModel implements Prunable
     #[Scope]
     protected function messageBoxesOf(Builder $query, string|array ...$inboxIds): void
     {
-        $query->messageBoxes()->whereIn('subject', Arr::flatten($inboxIds));
+        $query->messageBoxes()->whereIn('boxed_inbox_id', Arr::flatten($inboxIds));
     }
 
     /**
@@ -938,7 +965,7 @@ final class ChatMark extends RootModel implements Prunable
     #[Scope]
     protected function subagentMessages(Builder $query, array $messageIds): void
     {
-        $query->where('type', ChatMarkType::SubagentMessage)->whereIn('subject', $messageIds)->oldest()->oldest('id');
+        $query->whereIn('subagent_message_id', $messageIds)->oldest()->oldest('id');
     }
 
     /**

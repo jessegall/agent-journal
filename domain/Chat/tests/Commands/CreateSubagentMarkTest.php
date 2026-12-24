@@ -24,7 +24,7 @@ final class CreateSubagentMarkTest extends EngineTestCase
         $mark = $this->dispatch(new CreateSubagentMarkCommand($chatId, 'message-1'));
 
         $this->assertSame(ChatMarkType::SubagentMessage, $mark->type);
-        $this->assertSame([$chatId, 'message-1'], [$mark->inboxId, $mark->subject]);
+        $this->assertSame([$chatId, 'message-1'], [$mark->inboxId, $mark->subagentMessageId->get()]);
         $this->assertRaised(ChatMarkCreated::class);
     }
 }

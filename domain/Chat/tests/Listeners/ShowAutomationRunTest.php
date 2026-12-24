@@ -34,7 +34,7 @@ final class ShowAutomationRunTest extends EngineTestCase
         $run = AutomationRun::query()->sole();
         $mark = ChatMark::query()->inInbox($chat->id)->sole();
 
-        $this->assertSame(RecordReference::of($run)->toText(), $mark->subject);
+        $this->assertSame(RecordReference::of($run)->toText(), $mark->subject->get());
         $this->assertSame(JournalActor::ID, $mark->actor_id);
 
         $entries = $this->get(route('chats.show', $chat->id))->viewData('page')['props']['entries']['items'];

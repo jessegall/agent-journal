@@ -5,7 +5,7 @@ set -u
 
 main() {
     mkdir -p "$HOME/project"
-    sed '$d' "$RELEASE/domain/Projects/resources/terminal/project-tools.sh" | sed '/lib\/texts.sh/d' > "$HOME/functions.sh"
+    sed '$d' "$RELEASE/domain/Projects/resources/terminal/project-tools.sh" | sed '/^\. /d' > "$HOME/functions.sh"
     JOURNAL_BUNDLE=$HOME
     JOURNAL_PROJECT_ROOT=$HOME/project
     # shellcheck disable=SC1091

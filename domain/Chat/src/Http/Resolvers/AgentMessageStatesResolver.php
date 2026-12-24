@@ -80,7 +80,8 @@ final class AgentMessageStatesResolver implements PageResolver
             ->messageBoxes()
             ->latest('id')
             ->limit(self::BOXES_READ)
-            ->pluck('subject')
+            ->get(['id', 'boxed_inbox_id'])
+            ->map(static fn (ChatMark $box): string => $box->boxedInboxId())
             ->unique()
             ->values()
             ->all();

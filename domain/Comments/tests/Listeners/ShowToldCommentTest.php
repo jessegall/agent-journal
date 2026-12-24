@@ -57,7 +57,7 @@ final class ShowToldCommentTest extends EngineTestCase
         $mark = ChatMark::query()->inInbox($chat->id)->sole();
 
         $this->assertEqualsCanonicalizing([$agent->actorId(), $second->actorId()], $this->toldOf($comment));
-        $this->assertSame("comment:{$comment->id}", $mark->subject);
+        $this->assertSame("comment:{$comment->id}", $mark->subject->get());
         $this->assertSame($user->actorId(), $mark->actor_id);
         $this->assertDatabaseMissing('chat_marks', ['inbox_id' => $other->id]);
 

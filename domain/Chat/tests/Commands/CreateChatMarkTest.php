@@ -28,7 +28,7 @@ final class CreateChatMarkTest extends EngineTestCase
             new CreateChatMarkCommand($chat->id, CreateChatMarkData::new(ChatMarkType::Using, ' Bash ')),
         );
 
-        $this->assertSame([ChatMarkType::Using, 'Bash'], [$mark->type, $mark->subject]);
+        $this->assertSame([ChatMarkType::Using, 'Bash'], [$mark->type, $mark->subject->get()]);
         $this->assertRaised(ChatMarkCreated::class);
     }
 

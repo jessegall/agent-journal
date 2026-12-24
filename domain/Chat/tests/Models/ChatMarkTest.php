@@ -15,6 +15,9 @@ use Domain\Core\Inboxes\Contracts\InboxContract;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Contracts\MessageHeader;
 use Domain\Core\Inboxes\InboxFilters;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 use Tests\Support\PrunesRecords;
@@ -38,7 +41,7 @@ final class ChatMarkTest extends EngineTestCase
 
         $this->assertSame(
             ['done', 'second', 'third'],
-            ChatMark::query()->orderBy('id')->pluck('subject')->all(),
+            ChatMark::query()->orderBy('id')->toBase()->pluck('subject')->all(),
         );
     }
 
@@ -70,6 +73,18 @@ final class ChatMarkTest extends EngineTestCase
         );
     }
 
+    #[TestWith(['agent-messages'])]
+    #[TestWith(['subagent-message'])]
+    #[TestWith(['agent-change'])]
+    public function test_the_database_refuses_a_mark_without_what_its_type_shows(string $type): void
+    {
+        $mark = $this->mark($this->chat(), ChatMarkType::Done, 'done');
+
+        $this->expectException(QueryException::class);
+
+        DB::table('chat_marks')->where('id', $mark->id)->update(['type' => $type, 'subject' => null]);
+    }
+
     /**
      * A chat of the signed-in actor.
      */
@@ -99,7 +114,7 @@ final class ChatMarkTest extends EngineTestCase
     {
         return $page->records
             ->map(static fn (MessageHeader|ChatMark $record): string => $record instanceof ChatMark
-                ? $record->subject
+                ? $record->subject->get()
                 : 'message')
             ->all();
     }
