@@ -107,6 +107,7 @@ use App\Http\Pages\Settings\ProcessOutputPage;
 use App\Http\Pages\Settings\RequestLogEntryPage;
 use App\Http\Pages\Settings\RequestLogSettingsPage;
 use App\Http\Pages\Settings\ServiceLogPage;
+use App\Http\Pages\Settings\ResourcesSettingsPage;
 use App\Http\Pages\Settings\ServicesSettingsPage;
 use App\Http\Pages\Settings\SettingsPage;
 use App\Http\Pages\Settings\SystemLogEntryPage;
@@ -320,6 +321,7 @@ final class CoreClassRegistry
         UsersPage::class,
         JoinPage::class,
         ServicesSettingsPage::class,
+        ResourcesSettingsPage::class,
         ServiceLogPage::class,
         DomainSettingsPage::class,
         WelcomeSetupPage::class,

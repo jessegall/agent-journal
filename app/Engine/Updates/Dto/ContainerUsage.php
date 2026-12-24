@@ -44,4 +44,24 @@ final class ContainerUsage extends JournalDto
 
         return new Some(new self(ltrim($fields[0], '/'), $fields[1], trim($inUse)));
     }
+
+    /**
+     * The memory in use in bytes; zero for a report that names no amount.
+     */
+    public function memoryBytes(): int
+    {
+        if (preg_match('/^([\d.]+)\s*([KMGT]?)i?B$/i', $this->memory, $found) !== 1) {
+            return 0;
+        }
+
+        $power = match (strtoupper($found[2])) {
+            'K' => 1,
+            'M' => 2,
+            'G' => 3,
+            'T' => 4,
+            default => 0,
+        };
+
+        return (int) ((float) $found[1] * 1024 ** $power);
+    }
 }

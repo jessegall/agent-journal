@@ -23,11 +23,15 @@ final readonly class JournalSectionRegistry
     public function all(): array
     {
         if (! $this->environment->isDevelopment()) {
-            return ['settings' => SettingGroup::System];
+            return [
+                'settings' => SettingGroup::System,
+                'settings.resources' => SettingGroup::Resources,
+            ];
         }
 
         return [
             'settings' => SettingGroup::System,
+            'settings.resources' => SettingGroup::Resources,
             'settings.developer' => SettingGroup::Developer,
         ];
     }
