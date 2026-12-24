@@ -9,10 +9,12 @@ use App\Engine\Options\Option;
 use Domain\JournalLinks\Enums\InviteRefusal;
 use Domain\JournalLinks\Models\JournalInvite;
 use Illuminate\Support\Carbon;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
  * An invite in the list of who made it: the chat it opens, until when it works and why it no longer does.
  */
+#[TypeScript]
 final class JournalInviteItemData extends JournalData
 {
     /**

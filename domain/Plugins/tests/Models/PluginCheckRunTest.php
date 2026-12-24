@@ -216,6 +216,9 @@ final class PluginCheckRunTest extends EngineTestCase
         $this->assertDatabaseCount('plugin_findings', 0);
     }
 
+    /**
+     * @return CheckoutSnapshot
+     */
     private function snapshot(): CheckoutSnapshot
     {
         return CheckoutSnapshot::fromPrinted('folder', self::CAPTURED);

@@ -39,6 +39,9 @@ final class ChatProcessesPageTest extends EngineTestCase
      */
     private array $subagent;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

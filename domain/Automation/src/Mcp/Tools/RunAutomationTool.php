@@ -28,9 +28,6 @@ final class RunAutomationTool extends AutomationCommandTool
 {
     protected string $command = RunAutomationNowCommand::class;
 
-    /**
-     * The run of the action, or for a check the run of its command.
-     */
     #[Override]
     protected function commandFor(Request $request): Command
     {

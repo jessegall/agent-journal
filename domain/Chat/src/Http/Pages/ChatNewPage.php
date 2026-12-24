@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Chat\Http\Pages;
 
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\Journal;
 use App\Engine\Drivers\Accounts\Models\Account;
 use App\Engine\Options\Option;
 use App\Http\Attributes\DataResolver;
@@ -14,8 +15,10 @@ use App\Http\Screens\Attributes\PageRequest;
 use App\Http\Screens\Attributes\Route;
 use App\Http\Screens\Contracts\Screen;
 use App\Http\Screens\Data\PagePanelData;
+use Domain\Chat\Contracts\NewChatEntrySource;
 use Domain\Chat\Data\ChatLayoutData;
 use Domain\Chat\Data\ChatTabData;
+use Domain\Chat\Data\NewChatEntryData;
 use Domain\Chat\Data\NewChatFormData;
 use Domain\Chat\Data\NewChatStartData;
 use Domain\Chat\Data\ProjectChoiceData;
@@ -58,6 +61,9 @@ final class ChatNewPage extends PageObject implements Screen
 
     #[Hidden, FromContainer(InboxesApi::class)]
     public InboxesApi $inboxes;
+
+    #[Hidden, FromContainer(Journal::class)]
+    public Journal $journal;
 
     #[Hidden, FromContainer(NewChatRequest::class)]
     public NewChatRequest $request;
@@ -217,9 +223,26 @@ final class ChatNewPage extends PageObject implements Screen
             ->choices($this->choices->offers())
             ->start($this->startOf($projects, $accounts))
             ->startSection($this->projectChoices->startSection($this->request))
+            ->entries($this->entries())
             ->accountDialog(DialogReferenceData::to(AddAccountDialog::class))
             ->sendHref(route('chats.store'))
             ->build();
+    }
+
+    /**
+     * The other ways to start a chat that the domains which are switched on give.
+     *
+     * @return list<NewChatEntryData>
+     */
+    private function entries(): array
+    {
+        $entries = [];
+
+        foreach ($this->journal->extensions()->implementing(NewChatEntrySource::class)->make() as $source) {
+            array_push($entries, ...$source->entries());
+        }
+
+        return $entries;
     }
 
     /**

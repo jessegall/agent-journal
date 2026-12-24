@@ -24,6 +24,9 @@ final class MarkCutOffRunTest extends EngineTestCase
 
     private Actor $user;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

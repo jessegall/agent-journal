@@ -26,6 +26,7 @@ final class NewChatFormData extends JournalData
      * @param  list<NewAgentChoiceData>  $choices  what other domains let the user choose for the agent
      * @param  NewChatStartData  $start  what is chosen at first
      * @param  Option<NewChatStartSectionData>  $startSection  extra controls supplied by the project choice source
+     * @param  list<NewChatEntryData>  $entries  other ways to start a chat, of other domains
      * @param  DialogReferenceData  $accountDialog  the dialog that adds an account
      * @param  string  $sendHref
      */
@@ -39,6 +40,8 @@ final class NewChatFormData extends JournalData
         public readonly array $choices,
         public readonly NewChatStartData $start,
         public readonly Option $startSection,
+        #[DataCollectionOf(NewChatEntryData::class)]
+        public readonly array $entries,
         public readonly DialogReferenceData $accountDialog,
         public readonly string $sendHref,
     ) {}

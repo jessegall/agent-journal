@@ -31,12 +31,18 @@ final class IndexMessagesTool extends IndexTool
 
     public function __construct(private readonly CurrentActor $current) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function arguments(JsonSchema $schema): array
     {
         return ['inbox' => $schema->string()->description(__('inboxes.mcp.tools.index_messages.inbox'))->required()];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function query(Request $request): Builder
     {
@@ -80,6 +86,9 @@ final class IndexMessagesTool extends IndexTool
         return new LengthAwarePaginator($messages, $query->count(), $size, $page);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function itemOf(Model $record): array
     {
@@ -90,6 +99,9 @@ final class IndexMessagesTool extends IndexTool
         ];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function filterType(): string
     {

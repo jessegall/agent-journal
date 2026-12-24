@@ -25,6 +25,9 @@ final class BuildToolkitImageTest extends EngineTestCase
     use SeedsToolkitImages;
     use WorksToolkitAttempts;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

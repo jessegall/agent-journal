@@ -29,6 +29,9 @@ final class ProfileAddressExtensionTest extends EngineTestCase
         ['address' => 'db.example.com', 'port' => 5432],
     ];
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

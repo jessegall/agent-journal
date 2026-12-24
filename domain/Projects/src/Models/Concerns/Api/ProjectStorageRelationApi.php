@@ -13,4 +13,14 @@ use App\Engine\Attributes\Generated;
 trait ProjectStorageRelationApi
 {
     use ProjectStorageRootApi;
+    use ProjectStorageLocksOfApi;
+    use ProjectStorageTestedBackupsApi;
+    use ProjectStorageActiveCheckoutsApi;
+    use ProjectStorageActiveWorktreesApi;
+    use ProjectStorageUnsharedCheckoutsApi;
+    use ProjectStorageRunningOperationsApi;
+    use ProjectStorageRunningUnlinksApi;
+    use ProjectStorageVolumePreparationsApi;
+    use ProjectStorageFillsApi;
+    use ProjectStorageRunningFillsApi;
 }

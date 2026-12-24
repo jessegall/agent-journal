@@ -99,6 +99,9 @@ final readonly class WaitingTurnLine
         return "{$main}-waiting-{$actorId}";
     }
 
+    /**
+     * @return string
+     */
     private function agentsKey(RedisQueue $queue): string
     {
         return "{$queue->getQueue(null)}:waiting-agents";

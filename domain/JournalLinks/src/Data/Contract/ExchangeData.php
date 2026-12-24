@@ -51,6 +51,20 @@ final class ExchangeData extends CommandData
     }
 
     /**
+     * Its changes after the number, in their order.
+     *
+     * @return list<ChangeData>
+     */
+    public function changesAfter(int $number): array
+    {
+        $new = array_filter($this->changes, static fn (ChangeData $change): bool => $change->number > $number);
+
+        usort($new, static fn (ChangeData $one, ChangeData $other): int => $one->number <=> $other->number);
+
+        return $new;
+    }
+
+    /**
      * The number of its newest change; 0 without any.
      */
     public function newestNumber(): int

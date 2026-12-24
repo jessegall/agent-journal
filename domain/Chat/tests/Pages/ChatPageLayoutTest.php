@@ -272,11 +272,17 @@ final class ChatPageLayoutTest extends EngineTestCase
         $this->runCommand($this->run, 'toolu-reading');
     }
 
+    /**
+     * @return void
+     */
     private function runCommandHere(): void
     {
         $this->runCommand($this->run, 'toolu-second');
     }
 
+    /**
+     * @return void
+     */
     private function runCommandElsewhere(): void
     {
         $this->runCommand($this->outsideRun, 'toolu-second');
@@ -293,26 +299,41 @@ final class ChatPageLayoutTest extends EngineTestCase
         $this->play($runId, 'claude', 'tool finished', changes: [...$call, ...self::USAGE]);
     }
 
+    /**
+     * @return void
+     */
     private function useToolOfSubagent(): void
     {
         $this->play($this->run, 'claude', 'subagent tool call');
     }
 
+    /**
+     * @return void
+     */
     private function changeTaskHere(): void
     {
         $this->dispatch(new UpdateTaskCommand($this->taskId, UpdateTaskData::new(title: 'Sockets')));
     }
 
+    /**
+     * @return void
+     */
     private function changeTaskElsewhere(): void
     {
         $this->dispatch(new UpdateTaskCommand($this->outsideTaskId, UpdateTaskData::new(title: 'Sockets')));
     }
 
+    /**
+     * @return void
+     */
     private function writeDocumentElsewhere(): void
     {
         $this->dispatch(new CreateDocumentCommand(CreateDocumentData::new('Notes', 'Some words.')));
     }
 
+    /**
+     * @return void
+     */
     private function createQuestionElsewhere(): void
     {
         $question = CreateQuestionData::new('Which one?', 'It matters later.');
@@ -320,21 +341,33 @@ final class ChatPageLayoutTest extends EngineTestCase
         $this->asActor($this->outsideAgent, fn (): mixed => $this->dispatch(new CreateQuestionCommand($question)));
     }
 
+    /**
+     * @return void
+     */
     private function endProcessHere(): void
     {
         $this->dispatch(new FinishProcessCommand($this->processId, FinishProcessData::new(0, 'ok')));
     }
 
+    /**
+     * @return void
+     */
     private function endProcessElsewhere(): void
     {
         $this->dispatch(new FinishProcessCommand($this->outsideProcessId, FinishProcessData::new(0, 'ok')));
     }
 
+    /**
+     * @return void
+     */
     private function waitHere(): void
     {
         $this->waitIn($this->agent, $this->chatId, $this->processId);
     }
 
+    /**
+     * @return void
+     */
     private function waitElsewhere(): void
     {
         $this->waitIn($this->outsideAgent, $this->outsideChatId, $this->outsideProcessId);
@@ -348,21 +381,33 @@ final class ChatPageLayoutTest extends EngineTestCase
         $this->asActor($agent, fn (): mixed => $this->dispatch(new AwaitProcessCommand($processId, new Some($chatId))));
     }
 
+    /**
+     * @return void
+     */
     private function pinHere(): void
     {
         $this->pinIn($this->chatId);
     }
 
+    /**
+     * @return void
+     */
     private function pinElsewhere(): void
     {
         $this->pinIn($this->outsideChatId);
     }
 
+    /**
+     * @return void
+     */
     private function pinIn(string $chatId): void
     {
         $this->dispatch(new CreateChatPinCommand($chatId, CreateChatPinData::new('The page', 'https://example.com')));
     }
 
+    /**
+     * @return void
+     */
     private function writeElsewhere(): void
     {
         $this->domain(InboxesApi::class)->send($this->outsideChatId, 'Elsewhere');

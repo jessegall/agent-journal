@@ -55,6 +55,9 @@ final class StartChildState extends ActorState
         private readonly AutomationApi $automations,
     ) {}
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function combine(ActorState $incoming): void
     {
@@ -63,6 +66,9 @@ final class StartChildState extends ActorState
         }
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function isFinished(): bool
     {

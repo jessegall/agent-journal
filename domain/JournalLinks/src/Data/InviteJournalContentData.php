@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\JournalLinks\Data;
+
+use App\Engine\Data\JournalData;
+use Spatie\LaravelData\Attributes\DataCollectionOf;
+use Spatie\TypeScriptTransformer\Attributes\TypeScript;
+
+/**
+ * What the dialog that invites another journal shows: the invites that still work, and whether one can be made.
+ */
+#[TypeScript]
+final class InviteJournalContentData extends JournalData
+{
+    /**
+     * @param  string  $title
+     * @param  string  $address  the address of this journal as it is set
+     * @param  bool  $isPublic  whether another journal can reach it there
+     * @param  list<JournalInviteItemData>  $invites
+     */
+    public function __construct(
+        public readonly string $title,
+        public readonly string $address,
+        public readonly bool $isPublic,
+        #[DataCollectionOf(JournalInviteItemData::class)]
+        public readonly array $invites,
+    ) {}
+}

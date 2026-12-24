@@ -83,6 +83,23 @@ final class ResourcesSettingsPageTest extends EngineTestCase
         );
     }
 
+    public function test_memory_in_use_shows_only_while_the_updater_reports(): void
+    {
+        $this->actingOwner();
+        $this->writeUpdate('usage', "journal-app-1\t1.00%\t512MiB / 10GiB");
+        $this->writeUpdate('reported', (string) now()->timestamp);
+
+        $this->get(self::PAGE)->assertInertia(
+            static fn (AssertableInertia $page) => $page->where('resources.servicesInUse', 512)->etc(),
+        );
+
+        $this->travel(2)->minutes();
+
+        $this->get(self::PAGE)->assertInertia(
+            static fn (AssertableInertia $page) => $page->where('resources.servicesInUse', null)->etc(),
+        );
+    }
+
     public function test_apply_stores_what_was_chosen_together_and_tells_the_updater_the_memory_of_agents(): void
     {
         $this->actingOwner();

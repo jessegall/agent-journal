@@ -862,12 +862,18 @@ final class Process extends RootModel implements
         return url('/');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function openLabel(): string
     {
         return __('core.process.open');
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public function searchHit(): SearchHit
     {
@@ -882,6 +888,9 @@ final class Process extends RootModel implements
         return new SearchHit($record, $title, $this->address());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     public static function limitToViewer(ModelQuery $query, Actor $viewer): void
     {

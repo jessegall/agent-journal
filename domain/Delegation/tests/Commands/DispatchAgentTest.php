@@ -15,8 +15,8 @@ use Domain\Delegation\Data\DispatchAgentData;
 use Domain\Delegation\Data\DispatchedAgentData;
 use Domain\Profiles\Commands\AddProfileAgent\AddProfileAgentCommand;
 use Domain\Profiles\Support\ProfileAddressExtension;
-use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Enums\ProjectCheckoutStatus;
+use Domain\Projects\Enums\WorkspaceMode;
 use Domain\Projects\Tests\Support\SeedsNativeHosts;
 use Illuminate\Support\Facades\Queue;
 use Override;
@@ -28,6 +28,9 @@ final class DispatchAgentTest extends EngineTestCase
 {
     use SeedsNativeHosts;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

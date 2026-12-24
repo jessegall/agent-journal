@@ -47,24 +47,36 @@ final class AutomationShowPage extends AutomationsPageLayout
         get => DataResolver::liveReadOf($this->readerData(...), [AutomationEvent::class]);
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function selectedRecordKey(): Option
     {
         return new Some($this->request->recordId());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function slotComponent(): Option
     {
         return new Some($this->homePage()->readerComponent());
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function stepsAbove(): array
     {
         return [BreadcrumbData::to($this->title(), $this->listHref())];
     }
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function showsTopBar(): bool
     {

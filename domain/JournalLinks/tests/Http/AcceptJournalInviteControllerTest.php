@@ -46,7 +46,7 @@ final class AcceptJournalInviteControllerTest extends EngineTestCase
 
         $answer->assertCreated()->assertExactJson([
             'speaks' => [1],
-            'knows' => [],
+            'knows' => ['message.written', 'message.deleted', 'link.ended'],
             'link' => $link->id,
             'label' => 'Website',
             'journal' => ['name' => 'journal.example'],

@@ -8,9 +8,31 @@ return [
     'domain.description' => 'Share a chat with someone in another journal.',
     'domain.title' => 'Other journals',
 
+    // ----------[ Frontend ]----------
+
+    'frontend.invite.copy' => 'Copy link',
+    'frontend.invite.done' => 'Done',
+    'frontend.invite.kind' => 'Invite',
+    'frontend.invite.label' => 'Name of the chat',
+    'frontend.invite.link' => 'Link',
+    'frontend.invite.open' => 'Open invites',
+    'frontend.invite.rules' => 'Shown once · Works once',
+    'frontend.invite.send' => 'Invite',
+    'frontend.invite.unreachable' => 'Needs a public address',
+    'frontend.invite.withdraw' => 'Withdraw',
+    'frontend.join.chat' => 'Chat',
+    'frontend.join.journal' => 'Journal',
+    'frontend.join.paste' => 'Paste link',
+    'frontend.join.send' => 'Join',
+    'frontend.join.title' => 'Join a journal',
+    'frontend.until.later' => 'Until :time',
+    'frontend.until.today' => 'Until today :time',
+    'frontend.until.tomorrow' => 'Until tomorrow :time',
+
     // ----------[ Invite ]----------
 
     'invite.created' => 'Invite made',
+    'invite.title' => 'Invite a journal',
     'invite.withdrawn' => 'Invite withdrawn',
 
     // ----------[ Invite Filter ]----------
@@ -51,6 +73,7 @@ return [
     // ----------[ Link ]----------
 
     'link.joined' => 'Joined :journal',
+    'link.left' => 'Left',
 
     // ----------[ Link Refused ]----------
 
@@ -67,6 +90,10 @@ return [
     'mcp.withdraw.description' => 'Withdraws an invite nobody used yet, so its link opens nothing.',
     'mcp.withdraw.done' => 'Withdrew an invite',
     'mcp.withdraw.invite' => 'The id of the invite.',
+
+    // ----------[ Messages ]----------
+
+    'messages.file' => 'File: :name',
 
     // ----------[ Settings ]----------
 

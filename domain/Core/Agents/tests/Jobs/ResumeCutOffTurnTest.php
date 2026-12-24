@@ -37,6 +37,9 @@ final class ResumeCutOffTurnTest extends EngineTestCase
 
     private string $inboxId;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

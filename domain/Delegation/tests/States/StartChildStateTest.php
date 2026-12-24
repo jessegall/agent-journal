@@ -51,6 +51,9 @@ final class StartChildStateTest extends EngineTestCase
     use SeedsInbox;
     use SeedsProfiles;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

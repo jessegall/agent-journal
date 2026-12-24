@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\JournalLinks\Support;
 
+use App\Engine\Data\JournalData;
 use App\Engine\Http\Contracts\PrivateHttpClient;
 use App\Engine\Http\Exceptions\PublicAddressRefused;
 use App\Engine\Http\ResponseSizeLimit;
@@ -11,7 +12,12 @@ use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\JournalLinks\Data\Contract\AcceptAnswerData;
 use Domain\JournalLinks\Data\Contract\AcceptRequestData;
+use Domain\JournalLinks\Data\Contract\ExchangeData;
+use Domain\JournalLinks\Data\Contract\PreviewAnswerData;
+use Domain\JournalLinks\Data\Contract\PreviewRequestData;
+use Domain\JournalLinks\Enums\ExchangeFailure;
 use Domain\JournalLinks\Enums\JoinRefusal;
+use Domain\JournalLinks\Models\JournalLink;
 use GuzzleHttp\Exception\TransferException;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Http\Client\ConnectionException;
@@ -20,6 +26,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Http\Response as Status;
 use Illuminate\Validation\ValidationException;
+use SensitiveParameter;
 
 /**
  * Asks another journal, over https and on the public internet alone, and trusts nothing it answers.
@@ -54,7 +61,72 @@ final readonly class JournalLinkClient
             return JoinRefusal::NotPublic;
         }
 
-        return $response->map(self::acceptAnswerOf(...))->getOrElse(JoinRefusal::NotReached);
+        return $response
+            ->map(static fn (Response $given) => self::inviteAnswerOf($given, AcceptAnswerData::class))
+            ->getOrElse(JoinRefusal::NotReached);
+    }
+
+    /**
+     * Asks the journal at the address which chat an invite of it opens; gives why not when it opens none.
+     */
+    public function preview(string $address, PreviewRequestData $question): PreviewAnswerData|JoinRefusal
+    {
+        $path = $this->urls->route('journal-invites.preview', absolute: false);
+
+        try {
+            $response = $this->ask($address, static fn (PendingRequest $request): Response => $request->post(
+                $path,
+                $question->toArray(),
+            ));
+        } catch (PublicAddressRefused) {
+            return JoinRefusal::NotPublic;
+        }
+
+        return $response
+            ->map(static fn (Response $given) => self::inviteAnswerOf($given, PreviewAnswerData::class))
+            ->getOrElse(JoinRefusal::NotReached);
+    }
+
+    /**
+     * Tells the host of a link what this journal has, and gives what the host has.
+     */
+    public function exchange(
+        JournalLink $link,
+        #[SensitiveParameter]
+        string $key,
+        ExchangeData $question,
+    ): ExchangeData|ExchangeFailure {
+        $path = $this->urls->route('journal-links.exchange', ['link' => $link->host_link_id->get()], false);
+
+        try {
+            $response = $this->ask($link->address->get(), static fn (PendingRequest $request): Response => $request
+                ->withToken($key)
+                ->post($path, $question->toArray()));
+        } catch (PublicAddressRefused) {
+            return ExchangeFailure::NotReached;
+        }
+
+        return $response->map(self::exchangeAnswerOf(...))->getOrElse(ExchangeFailure::NotReached);
+    }
+
+    /**
+     * What the host of a link said; one that answers something else than the contract says was not reached.
+     */
+    private static function exchangeAnswerOf(Response $response): ExchangeData|ExchangeFailure
+    {
+        if ($response->status() === Status::HTTP_GONE) {
+            return ExchangeFailure::Ended;
+        }
+
+        if ($response->status() !== Status::HTTP_OK) {
+            return ExchangeFailure::NotReached;
+        }
+
+        try {
+            return ExchangeData::validateAndCreate(self::valuesOf($response));
+        } catch (ValidationException) {
+            return ExchangeFailure::NotReached;
+        }
     }
 
     /**
@@ -79,12 +151,18 @@ final readonly class JournalLinkClient
     }
 
     /**
-     * What the other journal said to a journal that joins.
+     * What the other journal said about an invite, as values of the class.
+     *
+     * @template TAnswer of JournalData
+     *
+     * @param  Response  $response
+     * @param  class-string<TAnswer>  $answer
+     * @return TAnswer|JoinRefusal
      */
-    private static function acceptAnswerOf(Response $response): AcceptAnswerData|JoinRefusal
+    private static function inviteAnswerOf(Response $response, string $answer): JournalData|JoinRefusal
     {
         return match ($response->status()) {
-            Status::HTTP_OK, Status::HTTP_CREATED => self::joinedWith($response),
+            Status::HTTP_OK, Status::HTTP_CREATED => self::given($response, $answer),
             Status::HTTP_NOT_FOUND => JoinRefusal::NotFound,
             Status::HTTP_GONE => self::reasonOf($response),
             Status::HTTP_REQUEST_ENTITY_TOO_LARGE, Status::HTTP_UNPROCESSABLE_ENTITY => JoinRefusal::NotAccepted,
@@ -95,11 +173,17 @@ final readonly class JournalLinkClient
 
     /**
      * What the other journal gave; one that answers something else than the contract says is no journal.
+     *
+     * @template TAnswer of JournalData
+     *
+     * @param  Response  $response
+     * @param  class-string<TAnswer>  $answer
+     * @return TAnswer|JoinRefusal
      */
-    private static function joinedWith(Response $response): AcceptAnswerData|JoinRefusal
+    private static function given(Response $response, string $answer): JournalData|JoinRefusal
     {
         try {
-            return AcceptAnswerData::validateAndCreate(self::valuesOf($response));
+            return $answer::validateAndCreate(self::valuesOf($response));
         } catch (ValidationException) {
             return JoinRefusal::NotReached;
         }

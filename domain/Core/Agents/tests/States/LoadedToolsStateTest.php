@@ -39,6 +39,9 @@ final class LoadedToolsStateTest extends EngineTestCase
 
     private string $agentId;
 
+    /**
+     * @return void
+     */
     protected function setUp(): void
     {
         parent::setUp();

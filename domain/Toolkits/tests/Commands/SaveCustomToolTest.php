@@ -28,6 +28,9 @@ final class SaveCustomToolTest extends EngineTestCase
 
     private ToolkitImageResource $image;
 
+    /**
+     * {@inheritDoc}
+     */
     #[Override]
     protected function setUp(): void
     {

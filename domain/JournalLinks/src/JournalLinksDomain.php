@@ -16,11 +16,19 @@ use Domain\Core\Inboxes\InboxesDomain;
 use Domain\JournalLinks\Commands\AcceptJournalInvite\AcceptJournalInviteCommand;
 use Domain\JournalLinks\Commands\CreateJournalInvite\CreateJournalInviteCommand;
 use Domain\JournalLinks\Commands\DropJoining\DropJoiningCommand;
+use Domain\JournalLinks\Commands\EndJournalLink\EndJournalLinkCommand;
 use Domain\JournalLinks\Commands\FinishJoining\FinishJoiningCommand;
+use Domain\JournalLinks\Commands\LeaveJournalLink\LeaveJournalLinkCommand;
+use Domain\JournalLinks\Commands\MarkLinkAway\MarkLinkAwayCommand;
+use Domain\JournalLinks\Commands\NoteFailedExchange\NoteFailedExchangeCommand;
 use Domain\JournalLinks\Commands\ReceiveExchange\ReceiveExchangeCommand;
+use Domain\JournalLinks\Commands\RecordLinkChange\RecordLinkChangeCommand;
 use Domain\JournalLinks\Commands\StartJoining\StartJoiningCommand;
 use Domain\JournalLinks\Commands\SyncRemoteMembers\SyncRemoteMembersCommand;
 use Domain\JournalLinks\Commands\WithdrawJournalInvite\WithdrawJournalInviteCommand;
+use Domain\JournalLinks\Http\Extensions\NewSharedChatEntries;
+use Domain\JournalLinks\Jobs\CheckQuietLinks;
+use Domain\JournalLinks\Jobs\StartExchanges;
 use Domain\JournalLinks\Mcp\Tools\CreateJournalInviteTool;
 use Domain\JournalLinks\Mcp\Tools\IndexJournalInvitesTool;
 use Domain\JournalLinks\Mcp\Tools\WithdrawJournalInviteTool;
@@ -28,6 +36,7 @@ use Domain\JournalLinks\Models\JournalInvite;
 use Domain\JournalLinks\Models\JournalLink;
 use Domain\JournalLinks\Support\InviteLifetime;
 use Domain\JournalLinks\Support\JournalName;
+use Domain\JournalLinks\Support\LookForLinkedMessages;
 use Domain\JournalLinks\Support\RemoteActorOrigins;
 use Override;
 
@@ -42,11 +51,22 @@ use Override;
         AcceptJournalInviteCommand::class,
         SyncRemoteMembersCommand::class,
         ReceiveExchangeCommand::class,
+        RecordLinkChangeCommand::class,
+        NoteFailedExchangeCommand::class,
+        MarkLinkAwayCommand::class,
+        EndJournalLinkCommand::class,
+        LeaveJournalLinkCommand::class,
         StartJoiningCommand::class,
         FinishJoiningCommand::class,
         DropJoiningCommand::class,
     ],
-    extensions: [RemoteActorOrigins::class],
+    extensions: [
+        RemoteActorOrigins::class,
+        LookForLinkedMessages::class,
+        StartExchanges::class,
+        CheckQuietLinks::class,
+        NewSharedChatEntries::class,
+    ],
     tools: [CreateJournalInviteTool::class, WithdrawJournalInviteTool::class, IndexJournalInvitesTool::class],
 )]
 final readonly class JournalLinksDomain implements Domain
