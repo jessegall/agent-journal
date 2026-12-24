@@ -19,6 +19,11 @@ enum ProcessType: string
     case Command = 'command';
 
     /**
+     * The types that need no place in the line: a server stays on for the others, and one that waits uses nothing.
+     */
+    public const array STARTING_AT_ONCE = [self::Server, self::Wait];
+
+    /**
      * The type in a word.
      */
     public function label(): string
