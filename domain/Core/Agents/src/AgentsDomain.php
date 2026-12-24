@@ -107,6 +107,7 @@ use Domain\Core\Agents\States\MessagesState;
 use Domain\Core\Agents\States\ProcessLineState;
 use Domain\Core\Agents\States\PublishedTextState;
 use Domain\Core\Agents\States\ReadOverviewState;
+use Domain\Core\Agents\States\ReplyDuringTurnState;
 use Domain\Core\Agents\States\ReplyToMessageState;
 use Domain\Core\Agents\States\ScriptPromptState;
 use Domain\Core\Agents\States\ShellLineState;
@@ -177,6 +178,7 @@ use Override;
         SubagentResultState::class,
         TurnMessagesState::class,
         ReplyToMessageState::class,
+        ReplyDuringTurnState::class,
         PublishedTextState::class,
         ReadOverviewState::class,
         LoadedToolsState::class,
@@ -359,7 +361,7 @@ final readonly class AgentsDomain implements Domain
                 __('agents.settings.own_script_lines.unit'),
             ),
             SettingDeclaration::number(
-                ReplyToMessageState::TOOL_USES_BEFORE_REPLYING,
+                ReplyDuringTurnState::TOOL_USES_BEFORE_REPLYING,
                 __('agents.settings.reply_within.label'),
                 __('agents.settings.reply_within.description'),
                 10,

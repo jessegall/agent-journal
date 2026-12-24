@@ -408,7 +408,7 @@ final class MessagesStateTest extends EngineTestCase
 
         $held = ActorFrame::query()
             ->forActor($this->agent->actorId())
-            ->forTypes(['agents.reply_to_message', 'agents.turn_messages']);
+            ->forTypes(['agents.reply_to_message', 'agents.reply_during_turn', 'agents.turn_messages']);
 
         $this->assertFalse($held->exists());
     }
@@ -458,7 +458,10 @@ final class MessagesStateTest extends EngineTestCase
             $actual,
         );
 
-        $owed = ActorFrame::query()->forActor($agentActor->actorId())->forTypes(['agents.reply_to_message'])->count();
+        $owed = ActorFrame::query()
+            ->forActor($agentActor->actorId())
+            ->forTypes(['agents.reply_to_message', 'agents.reply_during_turn'])
+            ->count();
 
         $this->assertSame(0, $owed);
     }

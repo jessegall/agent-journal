@@ -203,15 +203,16 @@ final class MessagesState extends ActorState
     }
 
     /**
-     * The reply the agent owes for the message.
+     * The reply the agent owes for the message: during its turn when a user wrote it meanwhile, else at the end of one.
      */
-    private function replyOwedFor(MessageCreated $event, bool $isWorking): ReplyToMessageState
+    private function replyOwedFor(MessageCreated $event, bool $isWorking): OwedReplyState
     {
-        return $this->states->build(ReplyToMessageState::class, [
+        $type = $isWorking && $this->isUrgent($event) ? ReplyDuringTurnState::class : ReplyToMessageState::class;
+
+        return $this->states->build($type, [
             'inboxId' => $event->inboxId,
             'messageId' => $event->messageId,
             'number' => $event->number,
-            'isUrgent' => $isWorking && $this->isUrgent($event),
         ], $this->actorId);
     }
 

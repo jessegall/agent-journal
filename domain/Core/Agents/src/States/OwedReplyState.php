@@ -1,0 +1,309 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Core\Agents\States;
+
+use App\Engine\Actors\Contracts\ActorResolver;
+use App\Engine\Drivers\HookCall;
+use App\Engine\States\ActorState;
+use App\Engine\States\Attributes\ForActor;
+use App\Engine\States\Attributes\Hook;
+use App\Engine\States\ContextLine;
+use App\Engine\States\Enums\HookType;
+use App\Engine\States\StateResponse;
+use Domain\Core\Agents\Messages\MessageTextWriter;
+use Domain\Core\Agents\Messages\ReplyTriggerResolver;
+use Domain\Core\Agents\States\Concerns\EndsWhenReplied;
+use Domain\Core\Agents\States\Contracts\ReplyOwingState;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
+use Domain\Core\Inboxes\Events\MessageCreated;
+use Domain\Core\Inboxes\Events\MessageDeleted;
+use Domain\Core\Inboxes\Events\MessageReactionAdded;
+use Domain\Core\Inboxes\Events\MessageRead;
+use Domain\Core\Inboxes\MessageFilters;
+use Generator;
+use Override;
+
+/**
+ * The answer an agent owes to one message, until it answers or reacts, or the message or its place in the inbox is gone.
+ * What waits for the answer is said by the state that extends this one.
+ */
+abstract class OwedReplyState extends ActorState implements ReplyOwingState
+{
+    use EndsWhenReplied {
+        onMessageCreated as private endWhenAnswered;
+        onMessageRead as private __onMessageRead;
+    }
+
+    /**
+     * The inbox of the message.
+     */
+    public string $inboxId;
+
+    /**
+     * The message the agent owes an answer.
+     */
+    public string $messageId;
+
+    /**
+     * The message's number.
+     */
+    public int $number = 0;
+
+    /**
+     * Whether the answer is no longer owed.
+     */
+    public bool $isDone = false;
+
+    /**
+     * Whether a later message came in the same inbox: an answer to that one covers this one too, so the agent is
+     * reminded of only that one.
+     */
+    public bool $isFollowed = false;
+
+    /**
+     * Whether an answer to a later message covered this one, of which the agent still gets a notice: a driver can lose the
+     * words of a message, and the agent then never knew of it.
+     */
+    public bool $isCovered = false;
+
+    /**
+     * Whether it is certain that the agent saw the message: it came with a prompt, or the agent used a tool of the journal
+     * that names it. One given beside another tool can be lost by the driver.
+     */
+    public bool $isSeen = false;
+
+    /**
+     * Whether the agent got a prompt and finished no tool since, so a message it takes now came with that prompt.
+     */
+    public bool $isAtPrompt = false;
+
+    public function __construct(
+        protected readonly InboxesApi $inboxes,
+        protected readonly ReplyTriggerResolver $triggers,
+        private readonly ActorResolver $actors,
+    ) {}
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function isFinished(): bool
+    {
+        return $this->isDone;
+    }
+
+    // ----------[ Lifecycle ]----------
+
+    /**
+     * Sees whether the agent took the message before this debt was noted, as that is reported only once.
+     *
+     * @return list<never>
+     */
+    #[Override]
+    public function onEnter(): array
+    {
+        $this->isTaken = $this->hasTakenMessage();
+
+        return [];
+    }
+
+    // ----------[ Hooks ]----------
+
+    /**
+     * Sees whether the prompt gives the agent this message.
+     *
+     * @param  HookCall  $call
+     * @return list<never>
+     */
+    #[Hook(HookType::PromptSubmitted)]
+    public function onPromptSubmitted(HookCall $call): array
+    {
+        $givenMessageIds = MessageTextWriter::messageIdsIn((string) $call->promptText());
+
+        $this->isAtPrompt = true;
+        $this->isSeen = $this->isSeen || in_array($this->messageId, $givenMessageIds, true);
+
+        return [];
+    }
+
+    /**
+     * Names a message that an answer to a later one covered once, so an agent that never saw it still answers it; about
+     * any other the state says what it has to say itself.
+     *
+     * @param  HookCall  $call
+     * @return Generator<mixed, ContextLine>
+     */
+    #[Hook(HookType::ToolFinished, includesSubagents: false)]
+    public function onToolFinished(HookCall $call): Generator
+    {
+        $this->isAtPrompt = false;
+        $this->isSeen = $this->isSeen || $call->isJournalToolWith($this->messageId);
+
+        if (! $this->isCovered) {
+            yield from $this->remindAfterTool();
+
+            return;
+        }
+
+        $this->isDone = true;
+
+        yield new ContextLine(__('agents.prompts.reply_covered', [
+            'number' => $this->number,
+            'message' => $this->messageId,
+        ]));
+    }
+
+    /**
+     * What the agent is told after a tool while it owes the answer; nothing unless the state says so.
+     *
+     * @return iterable<ContextLine>
+     */
+    protected function remindAfterTool(): iterable
+    {
+        return [];
+    }
+
+    // ----------[ Events ]----------
+
+    /**
+     * Ends the debt with the agent's answer, and leaves the telling to a later message of a user in the same inbox.
+     *
+     * @param  MessageCreated  $event
+     * @return list<never>
+     */
+    #[ForActor('memberActorIds')]
+    public function onMessageCreated(MessageCreated $event): array
+    {
+        if (! $this->isFollowed && $this->isFollowedBy($event)) {
+            $this->isFollowed = true;
+        }
+
+        $this->endWhenAnswered($event);
+
+        if ($this->isDone && ! $event->repliesToMessageId->filter($this->isOwedMessage(...))->isDefined()) {
+            $this->cover();
+        }
+
+        return [];
+    }
+
+    /**
+     * Notes that the agent took the message, and that it surely saw one that came with its prompt.
+     *
+     * @param  MessageRead  $event
+     * @return list<never>
+     */
+    #[ForActor('readerId')]
+    public function onMessageRead(MessageRead $event): array
+    {
+        $this->__onMessageRead($event);
+
+        $this->isSeen = $this->isSeen || ($this->isAtPrompt && $this->owesAs($event->readerId, $event->messageId));
+
+        return [];
+    }
+
+    /**
+     * Ends the debt once the agent reacted to the message, or to a later one after it took this one.
+     *
+     * @param  MessageReactionAdded  $event
+     * @return list<never>
+     */
+    #[ForActor('actorId')]
+    public function onMessageReactionAdded(MessageReactionAdded $event): array
+    {
+        if (
+            $event->actorId === $this->actorId
+            && $event->inboxId === $this->inboxId
+            && $this->isAnsweredWith($event->messageId)
+        ) {
+            $this->isOwedMessage($event->messageId) ? $this->isDone = true : $this->cover();
+        }
+
+        return [];
+    }
+
+    /**
+     * Ends the debt once the message was deleted.
+     *
+     * @param  MessageDeleted  $event
+     * @return list<never>
+     */
+    #[ForActor('memberActorIds')]
+    public function onMessageDeleted(MessageDeleted $event): array
+    {
+        if ($event->messageId === $this->messageId) {
+            $this->isDone = true;
+        }
+
+        return [];
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Whether a user wrote the new message after this one in the same inbox.
+     */
+    private function isFollowedBy(MessageCreated $event): bool
+    {
+        return $event->inboxId === $this->inboxId
+            && $event->messageId > $this->messageId
+            && $this->triggers->isUser($event->writerId);
+    }
+
+    /**
+     * The refused stop, with the words that name the message.
+     */
+    protected function refusalOf(string $prompt): StateResponse
+    {
+        return StateResponse::deny(__($prompt, [
+            'number' => $this->number,
+            'message' => $this->messageId,
+            'inbox' => $this->inboxId,
+        ]));
+    }
+
+    /**
+     * Whether the agent took the message, also when it read it before this debt was noted.
+     */
+    protected function hasTakenMessage(): bool
+    {
+        if ($this->isTaken) {
+            return true;
+        }
+
+        $reader = $this->actors->actorOf($this->actorId);
+        $filters = MessageFilters::inInbox($this->inboxId)->unreadBy($reader)->only($this->messageId);
+
+        return $this->inboxes->messageHeaders($filters)->isEmpty();
+    }
+
+    /**
+     * Ends the debt as an answer to a later message covered this one; one the agent may never have seen stays open until
+     * the agent got a notice of it.
+     */
+    private function cover(): void
+    {
+        $this->isDone = $this->isSeen;
+        $this->isCovered = ! $this->isSeen;
+    }
+
+    /**
+     * The message the agent owes an answer.
+     */
+    private function owedMessageId(): string
+    {
+        return $this->messageId;
+    }
+
+    /**
+     * Whether an answer on purpose to that message is the answer the agent owes: one to this message, or to a later one
+     * once the agent took this one, so one answer can cover several messages.
+     */
+    private function isAnsweredWith(string $messageId): bool
+    {
+        return $this->isOwedMessage($messageId) || ($this->isTaken && $messageId > $this->messageId);
+    }
+}
