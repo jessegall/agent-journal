@@ -1,0 +1,140 @@
+#!/bin/sh
+# Divides the memory of this machine as a user chose it on the Resources page: the limit of the agents' own Docker, and
+# the memory of Docker itself where its app takes a new amount. Runs on the machine, outside Docker.
+#   . scripts/lib/docker-memory.sh
+
+# How long the journal may take to answer after Docker restarted.
+JOURNAL_WAIT_SECONDS=${JOURNAL_WAIT_SECONDS:-300}
+
+# One round: divide_memory <folder of the journal> <updates folder>
+divide_memory() {
+    ! is_cluster_folder "$1" || return 0
+    report_docker_app "$2"
+    limit_agents "$1" "$2"
+    resize_docker "$1" "$2"
+}
+
+is_cluster_folder() {
+    command -v runs_in_cluster > /dev/null 2>&1 && runs_in_cluster "$1"
+}
+
+# Gives the agents' own Docker the most memory the journal chose for agents and their commands, when that changed; what
+# they use now stays below it, else a later round tries again.
+limit_agents() {
+    local folder=$1 updates=$2 bytes container used
+    bytes=$(head -n 1 "$updates/agent-memory" 2> /dev/null) || return 0
+    case $bytes in '' | *[!0-9]*) return 0 ;; esac
+    container=$(cd "$folder" && docker compose ps --quiet agent-docker 2> /dev/null) || return 0
+    [ -n "$container" ] || return 0
+    [ "$(docker inspect --format '{{.HostConfig.Memory}}' "$container" 2> /dev/null)" != "$bytes" ] || return 0
+    used=$(docker exec "$container" awk '$1 == "anon" { print $2 }' /sys/fs/cgroup/memory.stat 2> /dev/null) || used=0
+    [ "${used:-0}" -lt "$bytes" ] || return 0
+    docker update --memory "$bytes" --memory-swap "$bytes" "$container" > /dev/null 2>&1 || :
+}
+
+# Writes whether Docker's memory can be changed from here, and which projects stop with it; the journal reads both.
+report_docker_app() {
+    if ! can_resize_docker; then
+        rm -f -- "$1/docker-app" "$1/docker-projects"
+        return 0
+    fi
+    printf 'orbstack\n' > "$1/docker-app"
+    docker ps --format '{{.Label "com.docker.compose.project"}}' 2> /dev/null | sort -u | sed '/^$/d' > "$1/docker-projects.new" || return 0
+    mv -f "$1/docker-projects.new" "$1/docker-projects"
+}
+
+can_resize_docker() {
+    command -v orbctl > /dev/null 2>&1 && [ "$(read_docker_memory)" -gt 0 ] 2> /dev/null
+}
+
+# The megabytes Docker has now, as its app keeps them.
+read_docker_memory() {
+    orbctl config show 2> /dev/null | sed -n 's/^memory_mib: //p'
+}
+
+# Gives Docker the memory the journal asked for: agents finish first, then Docker restarts and starts everything that
+# ran. When the journal does not answer after that, Docker gets its old memory back.
+resize_docker() {
+    local folder=$1 updates=$2 wanted old started containers result=applied
+    wanted=$(head -n 1 "$updates/docker-memory" 2> /dev/null) || return 0
+    rm -f -- "$updates/docker-memory" "$updates/docker-memory-cancel"
+    case $wanted in '' | *[!0-9]*) return 0 ;; esac
+    can_resize_docker || return 0
+    old=$(read_docker_memory)
+    [ "$old" != "$wanted" ] || return 0
+    started=$(date +%s)
+    containers=$(docker ps --quiet)
+    : > "$updates/docker-resize.log"
+    if ! finish_agents "$folder" "$updates" "$old" "$wanted" "$started"; then
+        rm -f -- "$updates/docker-memory-cancel" "$updates/docker-resize"
+        return 0
+    fi
+    if ! restart_docker "$folder" "$updates" "$wanted" "$old" "$wanted" "$started" "$containers"; then
+        result=failed
+        restart_docker "$folder" "$updates" "$old" "$old" "$wanted" "$started" "$containers" || :
+    fi
+    write_resize "$updates" "$result" "" "$old" "$wanted" "$started" "$(date +%s)"
+}
+
+# Stops the service that starts turns, which ends once every turn is done; a cancel starts it again.
+finish_agents() {
+    local folder=$1 updates=$2 pid
+    (cd "$folder" && exec docker compose stop turns) >> "$updates/docker-resize.log" 2>&1 &
+    pid=$!
+    while kill -0 "$pid" 2> /dev/null; do
+        if [ -f "$updates/docker-memory-cancel" ]; then
+            kill "$pid" 2> /dev/null || :
+            wait "$pid" 2> /dev/null || :
+            (cd "$folder" && docker compose start turns) >> "$updates/docker-resize.log" 2>&1 || :
+            return 1
+        fi
+        write_resize "$updates" running agents "$3" "$4" "$5"
+        sleep 1
+    done
+    wait "$pid" || :
+}
+
+# Sets the memory and restarts Docker with every container that ran:
+#   restart_docker <folder> <updates> <megabytes> <old> <wanted> <started> <containers>
+restart_docker() {
+    local folder=$1 updates=$2 pid
+    write_resize "$updates" running docker "$4" "$5" "$6"
+    {
+        printf 'Docker gets %s MB\n' "$3"
+        orbctl config set memory_mib "$3" && orbctl stop && orbctl start
+    } >> "$updates/docker-resize.log" 2>&1 || return 1
+    write_resize "$updates" running journal "$4" "$5" "$6"
+    wait_for docker info || return 1
+    # The container ids are words of their digest.
+    # shellcheck disable=SC2086
+    docker start $7 >> "$updates/docker-resize.log" 2>&1 || :
+    wait_for is_journal_up "$folder"
+}
+
+is_journal_up() {
+    local web
+    web=$(cd "$1" && docker compose ps --quiet web 2> /dev/null) && [ -n "$web" ] \
+        && [ "$(docker inspect --format '{{.State.Health.Status}}' "$web" 2> /dev/null)" = healthy ]
+}
+
+# Tries a command each second until it succeeds: wait_for <command> [argument ...]
+wait_for() {
+    local left=$JOURNAL_WAIT_SECONDS
+    until "$@" > /dev/null 2>&1; do
+        left=$((left - 1))
+        [ "$left" -gt 0 ] || return 1
+        sleep 1
+    done
+}
+
+# The state the journal reads, one name=value line each, written whole:
+#   write_resize <updates> <state> <step> <old> <wanted> <started> [finished]
+write_resize() {
+    {
+        printf 'state=%s\nfrom=%s\nto=%s\nstarted=%s\n' "$2" "$4" "$5" "$6"
+        [ -z "$3" ] || printf 'step=%s\n' "$3"
+        [ -z "${7:-}" ] || printf 'finished=%s\n' "$7"
+        printf 'beat=%s\n' "$(date +%s)"
+    } > "$1/docker-resize.new"
+    mv -f "$1/docker-resize.new" "$1/docker-resize"
+}
