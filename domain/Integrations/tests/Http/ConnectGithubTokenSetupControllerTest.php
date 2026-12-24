@@ -86,6 +86,31 @@ final class ConnectGithubTokenSetupControllerTest extends EngineTestCase
         $this->assertDatabaseCount('integration_accounts', 1);
     }
 
+    public function test_another_account_is_connected_beside_the_first_by_token_and_by_command(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $first = $this->connectedAccount($this->actor());
+
+        $this->post(route('setup.connect.github.account.store'), [
+            'name' => 'Build checker',
+            'token' => self::PASTED_TOKEN,
+            'next' => '/setup/github/repositories',
+        ])->assertRedirect(route('setup.connect.github.repositories'));
+
+        $this->assertDatabaseHas('integration_accounts', ['name' => 'Build checker']);
+
+        $this->post(route('setup.connect.github.account.store'), ['next' => '/setup/github/command'])
+            ->assertRedirect(route('setup.connect.github.command'));
+
+        $this->assertDatabaseCount('integration_accounts', 3);
+        $this->assertDatabaseHas('integration_accounts', [
+            'id' => $first->id,
+            'status' => IntegrationAccountStatus::Connected->value,
+        ]);
+    }
+
     public function test_a_token_github_refuses_goes_back_with_why(): void
     {
         $this->withExceptionHandling();

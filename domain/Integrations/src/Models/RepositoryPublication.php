@@ -97,8 +97,8 @@ final class RepositoryPublication extends RootModel
     // ----------[ Constructors ]----------
 
     /**
-     * A publication of the project to a new repository of the account; refused for an account without Git access, a
-     * project that has a repository already and one that is being published now.
+     * A publication of the project to a new repository of the account; refused for an account of somebody else or
+     * without Git access, a project that has a repository already and one that is being published now.
      */
     public static function create(
         IntegrationAccount $account,
@@ -106,6 +106,7 @@ final class RepositoryPublication extends RootModel
         ProjectContract $project,
         CreateRepositoryPublicationData $data,
     ): self {
+        $account->assertUsedBy($actor);
         $account->assertCanClone();
 
         self::assertPublishable($project);

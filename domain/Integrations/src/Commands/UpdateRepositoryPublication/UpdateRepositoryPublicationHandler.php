@@ -7,6 +7,7 @@ namespace Domain\Integrations\Commands\UpdateRepositoryPublication;
 use App\Engine\Bus\Attributes\Handles;
 use App\Engine\Bus\CommandHandler;
 use Domain\Integrations\Data\UpdateRepositoryPublicationData;
+use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Projects\Contracts\ProjectsApi;
 
@@ -16,7 +17,8 @@ final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
     public function __construct(private ProjectsApi $projects) {}
 
     /**
-     * The publication with its new status; once its repository is made, the project's remote is that repository.
+     * The publication with its new status; once its repository is made, the project's remote is that repository, reached
+     * with the account it was made with.
      */
     public function handle(
         RepositoryPublication $publication,
@@ -26,6 +28,12 @@ final readonly class UpdateRepositoryPublicationHandler extends CommandHandler
 
         foreach ($publication->remoteAddress() as $remote) {
             $this->projects->changeRemote($publication->project_id, $remote);
+
+            ProjectGithubAccount::create(
+                $publication->account,
+                $publication->project_id,
+                $publication->repository->get(),
+            );
         }
 
         return $publication;

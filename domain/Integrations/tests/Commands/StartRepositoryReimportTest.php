@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Tests\Commands;
 
+use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
@@ -55,6 +56,21 @@ final class StartRepositoryReimportTest extends EngineTestCase
             'id' => $again->id,
             'branch' => self::SECOND_BRANCH,
             'commit' => self::SECOND_COMMIT,
+        ]);
+    }
+
+    public function test_it_clones_with_the_account_the_project_uses_by_now(): void
+    {
+        $failed = $this->failedImport();
+        $second = $this->namedAccount($this->current()->actor(), 'Build checker', 'a-second-fake-token');
+
+        $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $failed->projectId->get()));
+
+        $again = $this->dispatch(new StartRepositoryReimportCommand($failed->id));
+
+        $this->assertDatabaseHas('repository_imports', [
+            'id' => $again->id,
+            'account_id' => $second->id,
         ]);
     }
 

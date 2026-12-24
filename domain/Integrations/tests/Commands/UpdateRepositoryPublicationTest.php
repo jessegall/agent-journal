@@ -12,6 +12,7 @@ use Domain\Integrations\Enums\RepositoryPublicationStatus;
 use Domain\Integrations\Enums\RepositoryVisibility;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\Jobs\PublishRepository;
+use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Tests\Support\SeedsIntegrations;
 use Domain\Projects\Models\Project;
 use Illuminate\Support\Facades\Queue;
@@ -38,6 +39,12 @@ final class UpdateRepositoryPublicationTest extends EngineTestCase
 
         $this->assertSame(RepositoryPublicationStatus::Pushing, $updated->status);
         $this->assertSame('https://github.com/octo-test/garden-planner.git', $remote->get());
+
+        $this->assertDatabaseHas('project_github_accounts', [
+            'project_id' => $projectId,
+            'account_id' => RepositoryPublication::query()->findOrFail($publicationId)->account_id,
+            'repository' => 'octo-test/garden-planner',
+        ]);
     }
 
     public function test_a_publication_that_ended_is_not_changed_again(): void

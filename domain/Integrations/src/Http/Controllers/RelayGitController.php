@@ -4,27 +4,27 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
-use App\Engine\Actors\Contracts\Actor;
-use App\Engine\Actors\Contracts\ActorResolver;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
-use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Core\Inboxes\InboxFilters;
-use Domain\Integrations\Data\IntegrationManifestData;
+use App\Engine\Options\Some;
+use Domain\Integrations\Dto\GitAccountChoice;
+use Domain\Integrations\Enums\GitService;
+use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Http\Requests\IntegrationGitRelayRequest;
 use Domain\Integrations\Http\Requests\IntegrationGitTransferRequest;
 use Domain\Integrations\Http\Requests\RelayGitRequest;
-use Domain\Integrations\IntegrationRegistry;
 use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Support\GitAccountReader;
 use Domain\Integrations\Support\GitHttpRelay;
 use Domain\Integrations\Support\IntegrationSecretReader;
 use Illuminate\Contracts\Cache\Repository;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Lets Git in an agent's container reach GitHub through the journal, with the connected GitHub account of someone the
- * agent shares a chat with. The login is added here, so the container never holds it.
+ * Lets Git in an agent's container reach GitHub through the journal: with the GitHub account its project was given for
+ * the repository, or with that of someone the agent shares a chat with. The login is added here, so the container never
+ * holds it.
  */
 final readonly class RelayGitController
 {
@@ -36,106 +36,174 @@ final readonly class RelayGitController
     public function __construct(
         private GitHttpRelay $relay,
         private IntegrationSecretReader $credentials,
-        private IntegrationRegistry $services,
+        private GitAccountReader $accounts,
         private CurrentActor $current,
-        private ActorResolver $actors,
-        private InboxesApi $inboxes,
         private Repository $cache,
     ) {}
 
     /**
-     * Relays Git's discovery request to GitHub.
+     * Relays Git's discovery request to GitHub with the first account that reaches the repository, or as anyone when it
+     * is public, and keeps that account for the fetch or push that follows. When GitHub refuses them all, Git gets why.
      */
     public function discover(IntegrationGitRelayRequest $request): Response
     {
-        return $this->relay($request);
+        $service = self::serviceOf($request);
+        $accounts = $this->accountsFor($request);
+
+        foreach ($this->relayWithFirst($accounts, $request, $service) as $response) {
+            return $response;
+        }
+
+        $response = $this->relay->relay($request, $service);
+
+        if (self::isRefusal($response)) {
+            return self::refusalOf($accounts, $request, $service);
+        }
+
+        $this->keepAccount($request, $service, GitHttpRelay::ANYONE);
+
+        return $response;
     }
 
     /**
-     * Relays Git's transfer request to GitHub.
+     * Relays Git's transfer request to GitHub while the agent may still use the account that served discovery.
      */
     public function transfer(IntegrationGitTransferRequest $request): Response
     {
-        return $this->relay($request);
-    }
+        $service = self::serviceOf($request);
+        $keptId = $this->cache->get($this->keyOf($request, $service));
 
-    /**
-     * GitHub's answer while the caller still uses the account that served discovery.
-     */
-    private function relay(RelayGitRequest $request): Response
-    {
-        $service = $request->service()->getOrCall(static fn (): never => abort(404));
-        $agent = $this->current->actor();
-        $account = $this->connectedAccountNear($agent);
+        abort_unless(is_string($keptId), 404);
 
-        $this->keepAccount($request, $agent, $account);
-
-        $token = $account->map(
-            fn (IntegrationAccount $found): string => $this->credentials->open(
-                $found->githubReference(),
-                $found->secretOwner(),
-            ),
-        );
-
-        return $this->relay->relay($request, $service, $token);
-    }
-
-    /**
-     * Keeps the account a list of branches was read with, and refuses the fetch or push after it with any other.
-     *
-     * @param  RelayGitRequest  $request
-     * @param  Actor  $agent
-     * @param  Option<IntegrationAccount>  $account
-     */
-    private function keepAccount(RelayGitRequest $request, Actor $agent, Option $account = new None()): void
-    {
-        $key = "integrations.git.{$agent->actorId()}.{$request->repository()}";
-
-        $accountId = $account->map(
-            static fn (IntegrationAccount $found): string => $found->id,
-        )->getOrElse(GitHttpRelay::ANYONE);
-
-        if ($request->isDiscovery()) {
-            $this->cache->put($key, $accountId, now()->addMinutes(self::ACCOUNT_MINUTES));
-
-            return;
+        if ($keptId === GitHttpRelay::ANYONE) {
+            return $this->relay->relay($request, $service);
         }
 
-        abort_unless($this->cache->get($key) === $accountId, 404);
+        $account = $this->accountsFor($request)->find($keptId)->getOrCall(static fn (): never => abort(404));
+
+        return $this->relay->relay($request, $service, new Some($this->tokenOf($account)));
     }
 
     /**
-     * The connected GitHub account of someone who shares a chat with the agent.
+     * GitHub's response to the first account it does not refuse, which is kept for what follows; none when it refuses
+     * them all.
      *
-     * @param  Actor  $agent
-     * @return Option<IntegrationAccount>
+     * @param  GitAccountChoice  $accounts
+     * @param  RelayGitRequest  $request
+     * @param  GitService  $service
+     * @return Option<Response>
      */
-    private function connectedAccountNear(Actor $agent): Option
+    private function relayWithFirst(GitAccountChoice $accounts, RelayGitRequest $request, GitService $service): Option
     {
-        return $this->services->find(IntegrationManifestData::GITHUB)->flatMap($this->accountNear($agent, ?));
+        foreach ($accounts->accounts as $account) {
+            foreach ($this->relayWith($account, $request, $service) as $response) {
+                $this->keepAccount($request, $service, $account->id);
+
+                return new Some($response);
+            }
+        }
+
+        return new None();
     }
 
     /**
-     * The newest approved account of the service whose user shares a chat with the agent.
+     * GitHub's response to the account; none when GitHub refuses it, or its token can no longer be read.
      *
-     * @param  Actor  $agent
-     * @param  IntegrationManifestData  $service
-     * @return Option<IntegrationAccount>
+     * @param  IntegrationAccount  $account
+     * @param  RelayGitRequest  $request
+     * @param  GitService  $service
+     * @return Option<Response>
      */
-    private function accountNear(Actor $agent, IntegrationManifestData $service): Option
+    private function relayWith(IntegrationAccount $account, RelayGitRequest $request, GitService $service): Option
     {
-        $accounts = IntegrationAccount::query()->approvedFor($service)->newestNumberFirst()->get();
+        try {
+            $response = $this->relay->relay($request, $service, new Some($this->tokenOf($account)));
+        } catch (IntegrationAccountRefused $refused) {
+            report($refused);
 
-        return Option::fromValue($accounts->first($this->shareChat($agent, ?)));
+            return new None();
+        }
+
+        return new Some($response)->filterNot(self::isRefusal(...));
     }
 
     /**
-     * Whether the agent is in a chat with the user the account belongs to.
+     * The accounts the agent may use for the repository.
      */
-    private function shareChat(Actor $agent, IntegrationAccount $account): bool
+    private function accountsFor(RelayGitRequest $request): GitAccountChoice
     {
-        $filters = InboxFilters::forActor($agent)->alsoWith($this->actors->actorOf($account->actor_id))->limit(1);
+        return $this->accounts->accountsFor($this->current->actor(), $request->repository());
+    }
 
-        return $this->inboxes->findMany($filters)->isNotEmpty();
+    /**
+     * The token the account keeps sealed.
+     */
+    private function tokenOf(IntegrationAccount $account): string
+    {
+        return $this->credentials->open($account->githubReference(), $account->secretOwner());
+    }
+
+    /**
+     * Keeps the account a list of branches was read with, the only one for the fetch or push after it.
+     */
+    private function keepAccount(RelayGitRequest $request, GitService $service, string $accountId): void
+    {
+        $this->cache->put($this->keyOf($request, $service), $accountId, now()->addMinutes(self::ACCOUNT_MINUTES));
+    }
+
+    /**
+     * What the account is kept under: the agent, the repository, and whether it fetches or pushes.
+     */
+    private function keyOf(RelayGitRequest $request, GitService $service): string
+    {
+        return "integrations.git.{$this->current->actor()->actorId()}.{$request->repository()}.{$service->value}";
+    }
+
+    /**
+     * Whether Git wants to fetch or to push; not found for anything else.
+     */
+    private static function serviceOf(RelayGitRequest $request): GitService
+    {
+        return $request->service()->getOrCall(static fn (): never => abort(404));
+    }
+
+    /**
+     * Whether GitHub refuses the login, or hides the repository from it.
+     */
+    private static function isRefusal(Response $response): bool
+    {
+        return in_array($response->getStatusCode(), [Response::HTTP_FORBIDDEN, Response::HTTP_NOT_FOUND], true);
+    }
+
+    /**
+     * Why no account reaches the repository, as plain text, which Git prints.
+     */
+    private static function refusalOf(GitAccountChoice $accounts, RelayGitRequest $request, GitService $service): Response
+    {
+        $refusal = $accounts->ofProject
+            ->map(self::refusalFor(?, $request->repository(), $service))
+            ->getOrCall(static fn (): IntegrationAccountRefused => IntegrationAccountRefused::noneReaches(
+                $request->repository(),
+            ));
+
+        return new Response($refusal->getMessage()."\n", Response::HTTP_NOT_FOUND, [
+            'Content-Type' => 'text/plain',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /**
+     * Why the account of the agent's project does not reach the repository.
+     */
+    private static function refusalFor(
+        IntegrationAccount $account,
+        string $repository,
+        GitService $service,
+    ): IntegrationAccountRefused {
+        if ($service->is(GitService::ReceivePack)) {
+            return IntegrationAccountRefused::cannotPush($account->shortName(), $repository);
+        }
+
+        return IntegrationAccountRefused::cannotRead($account->shortName(), $repository);
     }
 }

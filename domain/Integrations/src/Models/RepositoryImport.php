@@ -135,10 +135,11 @@ final class RepositoryImport extends RootModel
     }
 
     /**
-     * A new waiting import of the repository a failed import could not clone, for the same account; refused unless the
-     * import failed and is still the newest import of its project.
+     * A new waiting import of the repository a failed import could not clone, with the account the project uses now;
+     * refused unless the import failed and is still the newest import of its project.
      *
      * @param  RepositoryImport  $failed
+     * @param  IntegrationAccount  $account
      * @param  Actor  $actor
      * @param  ImportOperation  $fill
      * @param  RepositoryPreviewData  $preview
@@ -146,6 +147,7 @@ final class RepositoryImport extends RootModel
      */
     public static function createRetryOf(
         RepositoryImport $failed,
+        IntegrationAccount $account,
         Actor $actor,
         ImportOperation $fill,
         RepositoryPreviewData $preview,
@@ -154,7 +156,7 @@ final class RepositoryImport extends RootModel
 
         $failed->assertRetryable($newest);
 
-        return self::create($failed->account, $actor, $fill, $preview);
+        return self::create($account, $actor, $fill, $preview);
     }
 
     // ----------[ Mutations ]----------

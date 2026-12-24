@@ -4,18 +4,24 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http;
 
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Enums\Icon;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Data\PageActionData;
+use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\WayData;
 use App\Http\Enums\StateTone;
+use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
 use Domain\Integrations\Enums\RepositoryImportStatus;
+use Domain\Integrations\Events\IntegrationAccountEvent;
 use Domain\Integrations\Events\RepositoryImportEvent;
 use Domain\Integrations\Events\RepositoryPublicationEvent;
 use Domain\Integrations\Http\Menus\RecloneMenuExtension;
 use Domain\Integrations\Http\Setups\GithubSetupOption;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\ProjectGithubAccount;
 use Domain\Integrations\Models\RepositoryImport;
 use Domain\Integrations\Models\RepositoryPublication;
 use Domain\Integrations\Support\PublishableProjectReader;
@@ -31,17 +37,43 @@ use Spatie\LaravelData\Optional;
 
 /**
  * The GitHub side of a project on its page: that its files are being brought in or could not be, the branch and commit
- * they came from, publishing a project that is on no repository yet, and GitHub as a way to get files.
+ * they came from, the connection it uses, publishing a project that is on no repository yet, and GitHub as a way to get
+ * files.
  */
 final readonly class ProjectRepositoryPart implements ProjectPagePart
 {
-    public function __construct(private PublishableProjectReader $publishable, private GithubSetupOption $github) {}
+    public function __construct(
+        private PublishableProjectReader $publishable,
+        private GithubSetupOption $github,
+        private CurrentActor $current,
+    ) {}
 
     /**
      * {@inheritDoc}
      */
     #[Override]
     public function addTo(ProjectPageData $page, string $projectId): ProjectPageData
+    {
+        return $this->withAccount($this->withRepository($page, $projectId), $projectId);
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function reloadSignals(): array
+    {
+        return [
+            RepositoryImportEvent::class,
+            RepositoryPublicationEvent::class,
+            IntegrationAccountEvent::class,
+        ];
+    }
+
+    /**
+     * The page with how the project came from GitHub, or how it can go there.
+     */
+    private function withRepository(ProjectPageData $page, string $projectId): ProjectPageData
     {
         foreach (RepositoryImport::query()->forProject($projectId)->newestNumberFirst()->option() as $newest) {
             return $this->withImport($page, $newest);
@@ -51,12 +83,57 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
     }
 
     /**
-     * {@inheritDoc}
+     * The page with the GitHub connection the project uses, or a notice that it was disconnected.
      */
-    #[Override]
-    public function reloadSignals(): array
+    private function withAccount(ProjectPageData $page, string $projectId): ProjectPageData
     {
-        return [RepositoryImportEvent::class, RepositoryPublicationEvent::class];
+        foreach (ProjectGithubAccount::query()->forProject($projectId)->option() as $chosen) {
+            return $chosen->findAccount()
+                ->map(static fn (IntegrationAccount $account): ProjectPageData => $page->withField(
+                    self::fieldOf($account),
+                ))
+                ->getOrCall(fn (): ProjectPageData => $page->withNotice($this->goneNoticeOf($chosen)));
+        }
+
+        return $page;
+    }
+
+    /**
+     * The connection by its name, which opens it.
+     */
+    private static function fieldOf(IntegrationAccount $account): ReaderFieldData
+    {
+        return ReaderFieldData::from([
+            'label' => __('integrations.project_account.label'),
+            'value' => $account->shortName(),
+            'href' => route('integrations.show', $account->id),
+        ]);
+    }
+
+    /**
+     * That the connection of the project was disconnected, with the choice of another when the viewer has one.
+     */
+    private function goneNoticeOf(ProjectGithubAccount $chosen): ProjectNoticeData
+    {
+        $choose = PageActionData::dialog(
+            __('integrations.project_account.choose'),
+            DialogReferenceData::to(ChooseProjectGithubAccountCommand::class),
+        );
+
+        return ProjectNoticeData::from([
+            'tone' => StateTone::Warn,
+            'title' => __('integrations.project_account.gone_title'),
+            'text' => __('integrations.project_account.gone_text', ['repository' => $chosen->repository]),
+            'actions' => $this->hasAccounts() ? [$choose] : [],
+        ]);
+    }
+
+    /**
+     * Whether the viewer connected a GitHub account.
+     */
+    private function hasAccounts(): bool
+    {
+        return $this->publishable->githubAccountsOf($this->current->actor()) !== [];
     }
 
     /**
@@ -171,7 +248,7 @@ final readonly class ProjectRepositoryPart implements ProjectPagePart
      */
     private function isPublishOffered(string $projectId): bool
     {
-        return $this->publishable->find($projectId)->isDefined() && $this->publishable->githubAccounts() !== [];
+        return $this->publishable->find($projectId)->isDefined() && $this->hasAccounts();
     }
 
     /**

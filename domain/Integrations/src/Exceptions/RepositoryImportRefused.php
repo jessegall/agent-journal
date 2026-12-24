@@ -63,6 +63,14 @@ final class RepositoryImportRefused extends DomainRefusal
     }
 
     /**
+     * The refusal of a token GitHub no longer accepts, such as one that expired.
+     */
+    public static function tokenExpired(): self
+    {
+        return new self('import.token_expired', __('integrations.repository_import_refused.token_expired'), 'repository');
+    }
+
+    /**
      * The refusal for a change the import's status does not allow.
      */
     public static function notAllowed(int $number, string $status): self

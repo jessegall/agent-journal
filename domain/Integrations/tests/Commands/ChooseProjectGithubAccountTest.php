@@ -1,0 +1,84 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Domain\Integrations\Tests\Commands;
+
+use App\Engine\Records\Exceptions\RecordMissing;
+use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
+use Domain\Integrations\Events\ProjectGithubAccountChosen;
+use Domain\Integrations\Exceptions\RepositoryImportRefused;
+use Domain\Integrations\Models\IntegrationAccount;
+use Domain\Integrations\Models\ProjectGithubAccount;
+use Domain\Integrations\Tests\Support\SeedsIntegrations;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Tests\Support\Attributes\CommandTest;
+use Tests\Support\EngineTestCase;
+
+#[CommandTest(ChooseProjectGithubAccountCommand::class)]
+final class ChooseProjectGithubAccountTest extends EngineTestCase
+{
+    use SeedsIntegrations;
+
+    /**
+     * The migration that gives each project the account it came in with.
+     */
+    private const string MIGRATION = 'domain/Integrations/database/migrations/2027_01_09_170100_create_project_github_accounts_table.php';
+
+    public function test_a_project_gets_another_account_of_the_user_for_the_same_repository(): void
+    {
+        $projectId = $this->failedImport()->projectId->get();
+        $second = $this->namedAccount($this->current()->actor(), 'Build checker', 'a-second-fake-token');
+
+        $this->recordEvents();
+
+        $chosen = $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $projectId));
+
+        $this->assertSame($second->id, $chosen->accountId->get());
+        $this->assertSame(self::READABLE_REPOSITORY, $chosen->repository);
+        $this->assertDatabaseCount('project_github_accounts', 1);
+        $this->assertRaised(ProjectGithubAccountChosen::class);
+    }
+
+    public function test_the_account_of_another_user_is_refused(): void
+    {
+        $projectId = $this->failedImport()->projectId->get();
+        $another = $this->connectedAccount($this->newActor());
+
+        $this->expectException(RecordMissing::class);
+
+        $this->dispatch(new ChooseProjectGithubAccountCommand($another->id, $projectId));
+    }
+
+    public function test_an_account_that_cannot_read_the_repository_is_refused(): void
+    {
+        $import = $this->failedImport();
+        $projectId = $import->projectId->get();
+        $account = IntegrationAccount::query()->connectedToGithub($this->current()->actor())->sole();
+
+        ProjectGithubAccount::create($account, $projectId, 'octo-test/out-of-reach');
+
+        $this->expectException(RepositoryImportRefused::class);
+
+        $this->dispatch(new ChooseProjectGithubAccountCommand($account->id, $projectId));
+    }
+
+    public function test_a_project_from_before_the_choice_keeps_the_account_it_came_in_with(): void
+    {
+        $projectId = $this->failedImport()->projectId->get();
+        $kept = DB::table('project_github_accounts')->where('project_id', $projectId)->sole();
+
+        Schema::drop('project_github_accounts');
+
+        $migration = require base_path(self::MIGRATION);
+
+        $migration->up();
+
+        $this->assertDatabaseHas('project_github_accounts', [
+            'project_id' => $projectId,
+            'account_id' => $kept->account_id,
+            'repository' => self::READABLE_REPOSITORY,
+        ]);
+    }
+}

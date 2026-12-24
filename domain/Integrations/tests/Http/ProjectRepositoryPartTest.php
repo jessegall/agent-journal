@@ -6,7 +6,9 @@ namespace Domain\Integrations\Tests\Http;
 
 use App\Http\Data\DialogReferenceData;
 use App\Http\Enums\StateTone;
+use Domain\Integrations\Commands\ChooseProjectGithubAccount\ChooseProjectGithubAccountCommand;
 use Domain\Integrations\Commands\CreateRepositoryPublication\CreateRepositoryPublicationCommand;
+use Domain\Integrations\Commands\DeleteIntegrationAccount\DeleteIntegrationAccountCommand;
 use Domain\Integrations\Commands\StartRepositoryReimport\StartRepositoryReimportCommand;
 use Domain\Integrations\Commands\UpdateRepositoryImport\UpdateRepositoryImportCommand;
 use Domain\Integrations\Data\UpdateRepositoryImportData;
@@ -105,6 +107,31 @@ final class ProjectRepositoryPartTest extends EngineTestCase
                     && $place['isEmpty']
                     && $place['actions'][0]['dialog']['key']
                         === DialogReferenceData::to(CreateRepositoryPublicationCommand::class)->key,
+            )));
+    }
+
+    public function test_a_project_names_its_github_connection_and_says_when_it_was_removed(): void
+    {
+        $failed = $this->failedImport();
+        $second = $this->namedAccount($this->current()->actor(), 'Build checker', 'a-second-fake-token');
+
+        $this->dispatch(new ChooseProjectGithubAccountCommand($second->id, $failed->projectId->get()));
+
+        $label = __('integrations.project_account.label');
+
+        $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
+            ->where('reader.fields', fn (Collection $fields): bool => $fields->contains(
+                static fn (array $field): bool => $field['label'] === $label && $field['value'] === 'Build checker',
+            )));
+
+        $this->dispatch(new DeleteIntegrationAccountCommand($second->id));
+
+        $this->showsPageOf($failed, fn (AssertableInertia $page) => $page
+            ->where('reader.fields', fn (Collection $fields): bool => ! $fields->contains('label', $label))
+            ->where('sections.notices', fn (Collection $notices): bool => $notices->contains(
+                static fn (array $notice): bool => $notice['title'] === __('integrations.project_account.gone_title')
+                    && $notice['actions'][0]['dialog']['key']
+                        === DialogReferenceData::to(ChooseProjectGithubAccountCommand::class)->key,
             )));
     }
 

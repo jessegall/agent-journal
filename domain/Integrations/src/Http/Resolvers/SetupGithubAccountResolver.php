@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Resolvers;
 
+use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Domains\ModelQuery;
+use App\Engine\Options\Option;
 use Domain\Integrations\Data\SetupGithubData;
 use Domain\Integrations\Data\StepLineData;
 use Domain\Integrations\Enums\RepositoryImportStatus;
@@ -18,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final readonly class SetupGithubAccountResolver
 {
-    public function __construct(private Request $request) {}
+    public function __construct(private Request $request, private CurrentActor $current) {}
 
     /**
      * The setup's account; not found before the setup made one.
@@ -28,6 +31,45 @@ final readonly class SetupGithubAccountResolver
         $accountId = $this->kept()->accountId;
 
         return IntegrationAccount::query()->findOrFail($accountId);
+    }
+
+    /**
+     * The connected account the next steps read with: the one chosen, or the one the viewer connected last when none was;
+     * not found without one.
+     */
+    public function connectedAccount(): IntegrationAccount
+    {
+        return once(fn (): IntegrationAccount => $this->chosenAccount()->getOrCall($this->newestAccount(...)));
+    }
+
+    /**
+     * The account an earlier step chose, while it is connected.
+     *
+     * @return Option<IntegrationAccount>
+     */
+    private function chosenAccount(): Option
+    {
+        return SetupGithubData::fromSession($this->request->session())->flatMap(
+            fn (SetupGithubData $kept): Option => $this->connectedAccounts()->whereKey($kept->accountId)->option(),
+        );
+    }
+
+    /**
+     * The account the viewer connected last.
+     */
+    private function newestAccount(): IntegrationAccount
+    {
+        return $this->connectedAccounts()->newestNumberFirst()->firstOrFail();
+    }
+
+    /**
+     * The connected GitHub accounts of the viewer.
+     *
+     * @return ModelQuery<IntegrationAccount>
+     */
+    private function connectedAccounts(): ModelQuery
+    {
+        return IntegrationAccount::query()->connectedToGithub($this->current->actor());
     }
 
     /**

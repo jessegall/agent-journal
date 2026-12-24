@@ -79,6 +79,7 @@ final readonly class GrowingTableValidator extends CodeValidator
             'Profile',
             'Project',
             'ProjectCheckout',
+            'ProjectGithubAccount',
             'ProjectLink',
             'ProjectPlugin',
             'Secret',

@@ -53,4 +53,21 @@ final class GithubRepositoriesDialogTest extends EngineTestCase
         ), fn (AssertableInertia $page) => $page
             ->where('dialog.listing.repositories.0.fullName', self::READABLE_REPOSITORY), only: 'listing');
     }
+
+    public function test_without_a_choice_it_shows_the_one_account_and_says_why_an_expired_token_lists_nothing(): void
+    {
+        $this->fakeSecrets();
+        Http::fake(['api.github.com/user/repos*' => Http::response(['message' => 'Bad credentials'], 401)]);
+        $this->fakeGithub();
+
+        $this->connectedAccount($this->actor());
+
+        $this->assertDialog(route('integrations.index'), DialogReferenceData::to(
+            GithubRepositoriesDialog::class,
+        ), fn (AssertableInertia $page) => $page
+            ->where(
+                'dialog.listing.failure',
+                __('integrations.repository_import_refused.token_expired'),
+            ), only: 'listing');
+    }
 }

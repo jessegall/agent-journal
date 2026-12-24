@@ -32,7 +32,7 @@ final readonly class RenewIntegrationAccountHandler extends CommandHandler
      */
     public function handle(IntegrationAccount $account, RenewIntegrationAccountData $data): Generator
     {
-        $service = $account->awaitingApproval($data);
+        $service = $account->takingToken($data);
         $identity = $this->client->identityOf($service, $data->token);
         $owner = $account->secretOwnerFor($identity);
         $reference = $this->secrets->seal($data->token, $owner);

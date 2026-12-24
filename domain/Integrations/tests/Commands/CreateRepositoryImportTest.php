@@ -50,6 +50,12 @@ final class CreateRepositoryImportTest extends EngineTestCase
         $this->assertSame('https://github.com/'.self::READABLE_REPOSITORY.'.git', $project->remote->get());
         $this->assertSame(self::READABLE_BRANCH, $project->branch->get());
 
+        $this->assertDatabaseHas('project_github_accounts', [
+            'project_id' => $project->id,
+            'account_id' => $account->id,
+            'repository' => self::READABLE_REPOSITORY,
+        ]);
+
         $this->get("/projects/{$project->id}")->assertInertia(fn (AssertableInertia $page) => $page
             ->where(
                 'reader.fields',

@@ -34,6 +34,21 @@ final class IndexIntegrationsToolTest extends EngineTestCase
             ->assertSee("\"account\":\"{$account->id}\"");
     }
 
+    public function test_each_account_of_a_service_is_named(): void
+    {
+        $this->fakeSecrets();
+        $this->fakeGithub();
+
+        $actor = $this->actor();
+        $first = $this->connectedAccount($actor);
+        $second = $this->namedAccount($actor, 'Build checker', 'a-second-fake-token');
+
+        JournalServer::tool(IndexIntegrationsTool::class, [])
+            ->assertSee("\"account\":\"{$first->id}\"")
+            ->assertSee("\"account\":\"{$second->id}\"")
+            ->assertSee('Build checker');
+    }
+
     public function test_an_argument_is_refused(): void
     {
         $this->actor();

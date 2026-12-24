@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Support;
 
+use App\Engine\Bus\Exceptions\DomainRefusal;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use Domain\Integrations\Data\IntegrationManifestData;
@@ -14,6 +15,7 @@ use Domain\Integrations\Exceptions\IntegrationAccountRefused;
 use Domain\Integrations\Exceptions\RepositoryImportRefused;
 use Domain\Integrations\Exceptions\RepositoryPublicationRefused;
 use Domain\Integrations\IntegrationRegistry;
+use Illuminate\Http\Client\Response;
 use SensitiveParameter;
 
 /**
@@ -38,6 +40,11 @@ final readonly class GithubClient
     private const int NAME_TAKEN_STATUS = 422;
 
     /**
+     * The status GitHub answers with when the token may not make a repository.
+     */
+    private const int NOT_ALLOWED_STATUS = 403;
+
+    /**
      * The most characters an owner/name of a repository holds.
      */
     private const int REPOSITORY_CHARACTER_LIMIT = 200;
@@ -58,11 +65,11 @@ final readonly class GithubClient
     ) {}
 
     /**
-     * Refuses a repository the token cannot read.
+     * Whether the token reads the repository.
      */
-    public function assertReadable(#[SensitiveParameter] string $token, string $repository): void
+    public function canRead(#[SensitiveParameter] string $token, string $repository): bool
     {
-        $this->repositoryOf($token, $repository);
+        return $this->client->get($this->github(), ServiceRequest::record("repos/{$repository}"), $token)->successful();
     }
 
     /**
@@ -116,7 +123,7 @@ final readonly class GithubClient
 
     /**
      * Creates an empty repository of the name for the token's user and gives its owner/name; refused when the user has
-     * one of that name already.
+     * one of that name already, and when the token may not make one.
      */
     public function createRepository(#[SensitiveParameter] string $token, string $name, bool $isPrivate): string
     {
@@ -128,17 +135,25 @@ final readonly class GithubClient
             'auto_init' => false,
         ]);
 
-        if ($response->status() === self::NAME_TAKEN_STATUS) {
-            throw RepositoryPublicationRefused::nameTaken($name);
-        }
-
         if (! $response->successful()) {
-            throw IntegrationAccountRefused::tokenRefused($github->name);
+            throw self::refusalOf($response, $name, $github);
         }
 
         $made = $this->client->objectOf($github, $response);
 
         return $this->client->textOf($github, $made['full_name'] ?? null, self::REPOSITORY_CHARACTER_LIMIT, $token);
+    }
+
+    /**
+     * Why GitHub did not make the repository of the name.
+     */
+    private static function refusalOf(Response $response, string $name, IntegrationManifestData $github): DomainRefusal
+    {
+        return match ($response->status()) {
+            self::NAME_TAKEN_STATUS => RepositoryPublicationRefused::nameTaken($name),
+            self::NOT_ALLOWED_STATUS => RepositoryPublicationRefused::notAllowed(),
+            default => IntegrationAccountRefused::tokenRefused($github->name),
+        };
     }
 
     /**
@@ -202,7 +217,8 @@ final readonly class GithubClient
     }
 
     /**
-     * GitHub's JSON answer to the read; refused with the refusal given when GitHub does not answer with success.
+     * GitHub's JSON answer to the read; refused when GitHub no longer accepts the token, and with the refusal given
+     * when it does not answer with success.
      *
      * @param  ServiceRequest  $read
      * @param  string  $token
@@ -216,6 +232,10 @@ final readonly class GithubClient
     ): array {
         $github = $this->github();
         $response = $this->client->get($github, $read, $token);
+
+        if ($response->unauthorized()) {
+            throw RepositoryImportRefused::tokenExpired();
+        }
 
         if (! $response->successful()) {
             throw $refusal;

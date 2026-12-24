@@ -26,7 +26,7 @@ final readonly class RepositoryPreviewResolver
     public function preview(): RepositoryPreviewData
     {
         return once(function (): RepositoryPreviewData {
-            $account = $this->setup->account();
+            $account = $this->setup->connectedAccount();
 
             return $this->previews->previewOf(
                 $account->githubReference(),
@@ -41,7 +41,7 @@ final readonly class RepositoryPreviewResolver
      */
     public function branchPicker(): BranchPickerData
     {
-        $account = $this->setup->account();
+        $account = $this->setup->connectedAccount();
 
         $branches = $this->previews->branchesOf(
             $account->githubReference(),

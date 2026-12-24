@@ -32,21 +32,24 @@ final readonly class IntegrationApprovalResolver implements PageResolver
     ) {}
 
     /**
-     * The approval of the account the address names; not found unless its reads wait for approval.
+     * The approval of the account the address names, or the new token of one whose reads are approved; not found for an
+     * account that takes no token now.
      */
     #[Override]
     public function resolve(): IntegrationTokenFormData
     {
         $account = IntegrationAccount::query()->findOrFail($this->request->recordId());
 
-        if ($account->readiness()->isNot(IntegrationReadiness::ApprovalNeeded)) {
+        if (! $account->takesNewToken()) {
             throw new NotFoundHttpException();
         }
 
         $service = $account->service();
         $login = $account->connectedLogin();
 
-        $line = __('integrations.approve.line', [
+        $texts = $account->readiness()->is(IntegrationReadiness::Ready) ? 'new_token' : 'approve';
+
+        $line = __("integrations.{$texts}.line", [
             'name' => $service->name,
             'login' => $login,
             'host' => $service->host,
@@ -58,7 +61,7 @@ final readonly class IntegrationApprovalResolver implements PageResolver
             __('integrations.approve.git_line'),
             __('integrations.approve.token_label'),
             __('integrations.approve.token_hint', ['login' => $login]),
-            __('integrations.approve.submit'),
+            __("integrations.{$texts}.submit"),
             $this->storeAddressOf($account, $service),
         );
     }

@@ -105,6 +105,38 @@ final class IntegrationAccountRefused extends DomainRefusal
     }
 
     /**
+     * The GitHub account of a project that cannot fetch its repository.
+     */
+    public static function cannotRead(string $account, string $repository): self
+    {
+        return new self('integration.cannot_read', __('integrations.account_refused.cannot_read', [
+            'account' => $account,
+            'repository' => $repository,
+        ]));
+    }
+
+    /**
+     * The GitHub account of a project that cannot push to its repository.
+     */
+    public static function cannotPush(string $account, string $repository): self
+    {
+        return new self('integration.cannot_push', __('integrations.account_refused.cannot_push', [
+            'account' => $account,
+            'repository' => $repository,
+        ]));
+    }
+
+    /**
+     * No GitHub account an agent may use reaches the repository.
+     */
+    public static function noneReaches(string $repository): self
+    {
+        return new self('integration.none_reaches', __('integrations.account_refused.none_reaches', [
+            'repository' => $repository,
+        ]));
+    }
+
+    /**
      * Refuses an account whose saved token can no longer be read, which only connecting it again repairs.
      */
     public static function reconnect(SecretUnreadable $cause): self

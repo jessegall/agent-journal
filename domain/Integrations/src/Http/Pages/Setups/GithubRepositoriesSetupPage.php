@@ -85,7 +85,7 @@ final class GithubRepositoriesSetupPage extends SetupStepPageLayout
     #[Override]
     protected function line(): string
     {
-        return RepositoryPickerData::lineOf($this->setup->account());
+        return RepositoryPickerData::lineOf($this->setup->connectedAccount());
     }
 
     /**
