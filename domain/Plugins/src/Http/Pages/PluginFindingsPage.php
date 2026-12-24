@@ -127,7 +127,7 @@ final class PluginFindingsPage extends PluginsPageLayout
     }
 
     /**
-     * Whether the viewer owns the journal and there are tasks to give the findings in.
+     * Whether the viewer is an owner of the journal and there are tasks to give the findings in.
      */
     private function canViewerGive(): bool
     {

@@ -63,6 +63,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> onUnderGrant(string $pluginId, string $projectId, int $revision)
  * @method static \App\Engine\Domains\ModelQuery<static> onWithoutRelease(string $releaseId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> switchedOn()
  *
  * @mixin \Eloquent
  */
@@ -322,6 +323,17 @@ final class ProjectPlugin extends ChildModel
     }
 
     /**
+     * Keeps the choices of projects their plugin is on for.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function switchedOn(Builder $query): void
+    {
+        $query->where('state', ProjectPluginState::On);
+    }
+
+    /**
      * Keeps the choice of the plugin for the project while it is on under that revision of its grant.
      *
      * @param  Builder<self>  $query
@@ -335,7 +347,7 @@ final class ProjectPlugin extends ChildModel
         $query->forProject($projectId)
             ->where('plugin_id', $pluginId)
             ->where('grant_revision', $revision)
-            ->where('state', ProjectPluginState::On);
+            ->switchedOn();
     }
 
     /**
@@ -347,7 +359,7 @@ final class ProjectPlugin extends ChildModel
     #[Scope]
     protected function onWithoutRelease(Builder $query, string $releaseId): void
     {
-        $query->with('release')->where('state', ProjectPluginState::On)->whereNot('release_id', $releaseId);
+        $query->with('release')->switchedOn()->whereNot('release_id', $releaseId);
     }
 
     // ----------[ Predicates ]----------

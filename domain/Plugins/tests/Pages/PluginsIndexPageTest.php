@@ -63,7 +63,7 @@ final class PluginsIndexPageTest extends PluginPageTestCase
             ->etc());
     }
 
-    public function test_a_search_and_a_filter_narrow_the_list_and_its_sections(): void
+    public function test_a_search_and_a_filter_keep_the_plugins_that_fit_and_count_only_those(): void
     {
         $release = $this->approvedImport($this->owner, '1.0.0', ['project.read'], ['name' => 'House rules']);
 

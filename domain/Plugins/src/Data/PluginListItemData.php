@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Domain\Plugins\Data;
 
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Enums\Icon;
 use App\Http\Data\ListPageItemData;
@@ -37,7 +36,7 @@ final class PluginListItemData extends ListPageItemData
         public readonly StateLabelData $state,
         Option $line,
         Option $href,
-        public readonly Option $step = new None(),
+        public readonly Option $step,
     ) {
         parent::__construct(key: $key, label: $label, line: $line, icon: $icon, href: $href);
     }

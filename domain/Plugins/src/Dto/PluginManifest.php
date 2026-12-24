@@ -38,7 +38,7 @@ final readonly class PluginManifest
     ];
 
     /**
-     * The permissions a release may ask for.
+     * The permissions a release may request.
      */
     private const array KNOWN_PERMISSIONS = ['project.read', 'checks.run', 'skills.publish'];
 
@@ -150,7 +150,11 @@ final readonly class PluginManifest
     {
         $name = Str::squish(self::textOf($manifest['name'] ?? ''));
 
-        return Str::limit($name === '' ? self::textOf($manifest['key'] ?? '') : $name, self::NAME_LIMIT);
+        if ($name === '') {
+            return Str::limit(self::textOf($manifest['key'] ?? ''), self::NAME_LIMIT);
+        }
+
+        return Str::limit($name, self::NAME_LIMIT);
     }
 
     /**

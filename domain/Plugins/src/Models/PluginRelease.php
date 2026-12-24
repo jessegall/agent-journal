@@ -199,6 +199,8 @@ final class PluginRelease extends ChildModel
 
     /**
      * Keeps the revoked releases no project uses or can restore, whose files nothing needs any more.
+     *
+     * @param  Builder<self>  $query
      */
     #[Scope]
     protected function retired(Builder $query): void

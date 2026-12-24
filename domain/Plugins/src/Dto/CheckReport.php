@@ -92,6 +92,7 @@ final readonly class CheckReport
         $rules = [...$this->coverage->checked, ...array_column($this->findings, 'rule')];
         $offRules = array_values(array_filter($rules, $isOff));
         $coverage = $this->coverage->withoutRules($offRules);
+
         $findings = array_values(array_filter(
             $this->findings,
             static fn (ReportedFinding $finding): bool => ! in_array($finding->rule, $offRules, true),
@@ -203,12 +204,28 @@ final readonly class CheckReport
      */
     private static function findingOf(array $row): ReportedFinding
     {
-        return new ReportedFinding(
-            self::textOf($row, 'rule'),
-            self::textOf($row, 'path'),
-            is_int($row['line'] ?? null) ? $row['line'] : 0,
-            self::textOf($row, 'text'),
-        );
+        $rule = self::textOf($row, 'rule');
+        $path = self::textOf($row, 'path');
+        $text = self::textOf($row, 'text');
+
+        return new ReportedFinding($rule, $path, self::lineOf($row), $text);
+    }
+
+    /**
+     * The line of the finding, or 0 without a number.
+     *
+     * @param  array<array-key, mixed>  $row
+     * @return int
+     */
+    private static function lineOf(array $row): int
+    {
+        $line = $row['line'] ?? 0;
+
+        if (! is_int($line)) {
+            return 0;
+        }
+
+        return $line;
     }
 
     /**

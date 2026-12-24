@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Plugins\Data;
 
 use App\Engine\Data\JournalData;
-use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 
@@ -30,9 +29,9 @@ final class SkippedRuleData extends JournalData
      * @param  Option<string>  $reason
      */
     public function __construct(
-        public readonly Option $rule = new None(),
-        public readonly Option $file = new None(),
-        public readonly Option $reason = new None(),
+        public readonly Option $rule,
+        public readonly Option $file,
+        public readonly Option $reason,
     ) {}
 
     /**
@@ -59,15 +58,11 @@ final class SkippedRuleData extends JournalData
     }
 
     /**
-     * What tells it from the others that were left out.
+     * Its file, rule and reason together, which no other one left out has.
      */
     public function identity(): string
     {
-        return implode("\n", [
-            $this->file->getOrElse(''),
-            $this->rule->getOrElse(''),
-            $this->reason->getOrElse(''),
-        ]);
+        return implode("\n", [$this->file->getOrElse(''), $this->rule->getOrElse(''), $this->reason->getOrElse('')]);
     }
 
     /**

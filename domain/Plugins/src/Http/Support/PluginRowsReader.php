@@ -36,8 +36,7 @@ final readonly class PluginRowsReader
     public function waitingIds(): array
     {
         return Plugin::query()
-            ->with(['releases', 'projectPlugins'])
-            ->whereHas('releases')
+            ->withStanding()
             ->limit(self::PLUGINS_LIMIT)
             ->get()
             ->toBase()
@@ -62,9 +61,9 @@ final readonly class PluginRowsReader
     }
 
     /**
-     * The row of the plugin.
+     * The plugin as the list shows it.
      */
-    public function rowOf(Plugin $plugin): PluginListItemData
+    public function itemOf(Plugin $plugin): PluginListItemData
     {
         $standing = ReleaseStanding::of($plugin);
         $current = $standing->current();

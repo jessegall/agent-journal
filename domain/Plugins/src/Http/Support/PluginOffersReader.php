@@ -68,7 +68,7 @@ final readonly class PluginOffersReader
      * The approved releases of the plugins with the keys, each as its key and version.
      *
      * @param  list<string>  $keys
-     * @return Collection<int, string>
+     * @return Collection<int, non-falsy-string>
      */
     private static function heldReleases(array $keys): Collection
     {
@@ -79,7 +79,7 @@ final readonly class PluginOffersReader
      * The approved releases of the plugin, each as the plugin's key and its version.
      *
      * @param  Plugin  $plugin
-     * @return Collection<int, string>
+     * @return Collection<int, non-falsy-string>
      */
     private static function heldOf(Plugin $plugin): Collection
     {

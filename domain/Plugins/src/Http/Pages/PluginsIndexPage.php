@@ -143,7 +143,9 @@ final class PluginsIndexPage extends ListPageLayout
 
         $this->waitingIds = $this->rows->waitingIds();
 
-        return new ListQuery(Plugin::query()->startingWith($this->waitingIds)->listed());
+        $encodedIds = json_encode($this->waitingIds, JSON_THROW_ON_ERROR);
+
+        return new ListQuery(Plugin::query()->startingWith($encodedIds)->listed());
     }
 
     /**
@@ -164,7 +166,7 @@ final class PluginsIndexPage extends ListPageLayout
     #[Override]
     protected function itemOf(object $record): ListPageItemData
     {
-        return $this->rows->rowOf($record);
+        return $this->rows->itemOf($record);
     }
 
     /**
@@ -194,9 +196,11 @@ final class PluginsIndexPage extends ListPageLayout
     #[Override]
     protected function sectionOf(object $record): Option
     {
-        $isWaiting = in_array($record->id, $this->waitingIds, true);
+        if (in_array($record->id, $this->waitingIds, true)) {
+            return new Some(PluginSection::NeedsYou);
+        }
 
-        return new Some($isWaiting ? PluginSection::NeedsYou : PluginSection::Installed);
+        return new Some(PluginSection::Installed);
     }
 
     /**

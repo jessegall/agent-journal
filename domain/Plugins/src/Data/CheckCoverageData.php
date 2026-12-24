@@ -27,14 +27,14 @@ final class CheckCoverageData extends JournalData
      * @param  Option<string>  $reason  why the check gave no report at all
      */
     public function __construct(
-        public readonly array $checked = [],
+        public readonly array $checked,
         #[DataCollectionOf(SkippedRuleData::class)]
-        public readonly array $skipped = [],
-        public readonly array $files = [],
-        public readonly bool $isComplete = false,
-        public readonly Option $checker = new None(),
-        public readonly Option $revision = new None(),
-        public readonly Option $reason = new None(),
+        public readonly array $skipped,
+        public readonly array $files,
+        public readonly bool $isComplete,
+        public readonly Option $checker,
+        public readonly Option $revision,
+        public readonly Option $reason,
     ) {}
 
     /**
@@ -136,9 +136,7 @@ final class CheckCoverageData extends JournalData
         return new Collection($this->skipped)
             ->filter(static fn (SkippedRuleData $skipped): bool => $skipped->isWholeFile())
             ->groupBy(static fn (SkippedRuleData $skipped): string => $skipped->reason->getOrElse(''))
-            ->map(static fn (Collection $files): Collection => $files->flatMap(
-                static fn (SkippedRuleData $skipped): array => [...$skipped->file],
-            ))
+            ->map(self::pathsOf(...))
             ->sortByDesc(static fn (Collection $files): int => $files->count());
     }
 
@@ -184,5 +182,16 @@ final class CheckCoverageData extends JournalData
         return new Collection($this->skipped)
             ->reject(static fn (SkippedRuleData $skipped): bool => $skipped->isWholeFile() || $skipped->isMissed())
             ->values();
+    }
+
+    /**
+     * The files that were left out.
+     *
+     * @param  Collection<int, SkippedRuleData>  $skipped
+     * @return Collection<int, string>
+     */
+    private static function pathsOf(Collection $skipped): Collection
+    {
+        return $skipped->flatMap(static fn (SkippedRuleData $item): array => [...$item->file]);
     }
 }

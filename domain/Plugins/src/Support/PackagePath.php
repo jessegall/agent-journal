@@ -10,17 +10,17 @@ namespace Domain\Plugins\Support;
 final class PackagePath
 {
     /**
-     * Whether the path stays inside its folder: relative, without a step up and without a hidden or empty part.
+     * Whether the path stays inside its folder: relative, without a step up and without a hidden or empty name.
      */
     public static function isSafe(string $path): bool
     {
-        if ($path === '' || str_starts_with($path, '/') || str_contains($path, '\\')) {
+        if (str_contains($path, '\\')) {
             return false;
         }
 
         return array_all(
             explode('/', $path),
-            static fn (string $part): bool => $part !== '' && ! str_starts_with($part, '.'),
+            static fn (string $name): bool => $name !== '' && ! str_starts_with($name, '.'),
         );
     }
 

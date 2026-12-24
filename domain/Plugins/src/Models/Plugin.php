@@ -62,9 +62,10 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newModelQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> newQuery()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
- * @method static \App\Engine\Domains\ModelQuery<static> startingWith(list<string> $ids)
+ * @method static \App\Engine\Domains\ModelQuery<static> startingWith(string $encodedIds)
  * @method static \App\Engine\Domains\ModelQuery<static> unused()
  * @method static \App\Engine\Domains\ModelQuery<static> withReleaseToReview()
+ * @method static \App\Engine\Domains\ModelQuery<static> withStanding()
  *
  * @mixin \Eloquent
  */
@@ -293,26 +294,37 @@ final class Plugin extends RootModel
     // ----------[ Scopes ]----------
 
     /**
-     * Keeps the plugins with a release, by their key, with all their rows on the list read.
+     * Keeps the plugins with a release, with what shows where each stands.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function withStanding(Builder $query): void
+    {
+        $query->with(['releases', 'projectPlugins'])->whereHas('releases');
+    }
+
+    /**
+     * Keeps the plugins with a release, by their key, with all the list shows of them.
      *
      * @param  Builder<self>  $query
      */
     #[Scope]
     protected function listed(Builder $query): void
     {
-        $query->with(['releases', 'projectPlugins', 'newestCheckRun'])->whereHas('releases')->orderBy('key');
+        $query->withStanding()->with('newestCheckRun')->orderBy('key');
     }
 
     /**
-     * Puts the plugins with the ids before the others.
+     * Puts the plugins with the ids, a JSON list, before the others.
      *
      * @param  Builder<self>  $query
-     * @param  list<string>  $ids
+     * @param  string  $encodedIds
      */
     #[Scope]
-    protected function startingWith(Builder $query, array $ids): void
+    protected function startingWith(Builder $query, string $encodedIds): void
     {
-        $query->orderByRaw('(plugins.id in (select jsonb_array_elements_text(?::jsonb))) desc', [json_encode($ids)]);
+        $query->orderByRaw('(plugins.id in (select jsonb_array_elements_text(?::jsonb))) desc', [$encodedIds]);
     }
 
     /**
@@ -335,7 +347,7 @@ final class Plugin extends RootModel
     #[Scope]
     protected function inUse(Builder $query): void
     {
-        $query->whereHas('projectPlugins', self::isOn(...));
+        $query->whereHas('projectPlugins', static fn (Builder $choices): Builder => $choices->switchedOn());
     }
 
     /**
@@ -346,7 +358,7 @@ final class Plugin extends RootModel
     #[Scope]
     protected function unused(Builder $query): void
     {
-        $query->whereDoesntHave('projectPlugins', self::isOn(...));
+        $query->whereDoesntHave('projectPlugins', static fn (Builder $choices): Builder => $choices->switchedOn());
     }
 
     /**
@@ -374,16 +386,6 @@ final class Plugin extends RootModel
     protected function named(Builder $query, string ...$keys): void
     {
         $query->with('releases')->whereIn('key', $keys);
-    }
-
-    /**
-     * Keeps the choices of projects the plugin is on for.
-     *
-     * @param  Builder<ProjectPlugin>  $choices
-     */
-    private static function isOn(Builder $choices): void
-    {
-        $choices->where('state', ProjectPluginState::On);
     }
 
     // ----------[ Getters ]----------
