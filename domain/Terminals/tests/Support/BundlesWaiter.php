@@ -34,6 +34,11 @@ trait BundlesWaiter
             "{$bundle}/lib/processor-times.sh",
         );
 
+        File::copy(
+            base_path('domain/Terminals/resources/terminal/lib/machine-memory.sh'),
+            "{$bundle}/lib/machine-memory.sh",
+        );
+
         File::copy(base_path('domain/Terminals/resources/terminal/lib/digest.sh'), "{$bundle}/lib/digest.sh");
 
         File::copy(

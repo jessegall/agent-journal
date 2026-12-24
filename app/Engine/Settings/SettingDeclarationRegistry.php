@@ -7,6 +7,7 @@ namespace App\Engine\Settings;
 use App\Engine\Domains\Contracts\Domain;
 use App\Engine\Domains\DomainRegistry;
 use App\Engine\Drivers\Contracts\ProviderHookProtocol;
+use App\Engine\Machine\MachineShares;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
 use App\Engine\RequestLog\Models\RequestLogEntry;
@@ -39,6 +40,7 @@ final class SettingDeclarationRegistry
         private readonly DomainRegistry $domains,
         #[Config('journal.developer.hot_reload')]
         private readonly bool $isHotReloadOn,
+        private readonly MachineShares $shares,
     ) {}
 
     /**
@@ -82,6 +84,8 @@ final class SettingDeclarationRegistry
      */
     private function engineSettings(): array
     {
+        $commandsAtOnce = $this->shares->commandsAtOnce()->getOrElse(ProcessQueue::DEFAULT_LIMIT);
+
         return [
             SettingDeclaration::switch(
                 UpdateFolder::AUTOMATIC,
@@ -152,10 +156,12 @@ final class SettingDeclarationRegistry
             new SettingDeclaration(
                 ProcessQueue::LIMIT,
                 __('core.engine.settings.declaration_registry.engine_settings.processes_at_once'),
-                __('core.engine.settings.declaration_registry.engine_settings.processes_at_once_description'),
+                __('core.engine.settings.declaration_registry.engine_settings.processes_at_once_description', [
+                    'count' => $commandsAtOnce,
+                ]),
                 SettingGroup::System,
                 SettingType::Number,
-                default: ProcessQueue::DEFAULT_LIMIT,
+                default: $commandsAtOnce,
             ),
             new SettingDeclaration(
                 ProcessQueue::WARN_AFTER_MINUTES,

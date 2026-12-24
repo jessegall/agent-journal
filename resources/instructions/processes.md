@@ -9,8 +9,8 @@ Use your shell for quick reads such as `ls` and `git status`.
 - Let the output stream, so the user sees it move: no quiet flag such as `--no-progress` or `--silent`, and nothing that
   holds lines back. A command that runs several after each other lets all of them write to this one output, each after a
   line that names it, never to files of their own.
-- Only a few run at once, counted over all agents. Yours waits its turn by itself: a queued one is no fault, so never
-  start it twice or run it in your shell instead. `processes_read` shows what runs before it.
+- Only a few run at once, counted over all agents. Yours waits its turn, and for enough free memory, by itself: a queued
+  one is no fault, so never start it twice or run it in your shell instead. `processes_read` shows what it waits for.
 - Set `isShort` for one that is done within a minute, such as the tests of one file. Short ones have a place of their
   own, so they do not wait for the long ones.
 - A shell command that takes long moves to the background. It holds no place in the line.

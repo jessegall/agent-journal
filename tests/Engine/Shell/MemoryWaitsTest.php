@@ -1,0 +1,140 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Engine\Shell;
+
+use App\Engine\Machine\Dto\ReportedMemory;
+use App\Engine\Machine\MachineShares;
+use App\Engine\Machine\ReportedMemoryCache;
+use App\Engine\Settings\Commands\UpdateSetting\UpdateSettingCommand;
+use App\Engine\Shell\Commands\CreateBackgroundProcess\CreateBackgroundProcessCommand;
+use App\Engine\Shell\Commands\RecordShellSegmentSignal\RecordShellSegmentSignalCommand;
+use App\Engine\Shell\Contracts\ProcessReader;
+use App\Engine\Shell\Data\CreateBackgroundProcessData;
+use App\Engine\Shell\Data\RecordShellSegmentSignalData;
+use App\Engine\Shell\Enums\ProcessStatus;
+use App\Engine\Shell\Enums\ProcessType;
+use App\Engine\Shell\Enums\ShellSegmentSignal;
+use App\Engine\Shell\Jobs\TryProcessLineAgain;
+use App\Engine\Shell\MemoryWaits;
+use App\Engine\Shell\Models\Process;
+use App\Engine\Shell\ProcessQueue;
+use App\Engine\Shell\Resources\ProcessResource;
+use Illuminate\Support\Facades\Queue;
+use Mockery;
+use Psr\Log\LoggerInterface;
+use Tests\Drivers\AgentContainerTestCase;
+use Tests\Support\Attributes\Tests;
+use Tests\Support\WritesMachineFiles;
+
+#[Tests(MemoryWaits::class)]
+final class MemoryWaitsTest extends AgentContainerTestCase
+{
+    use WritesMachineFiles;
+
+    public function test_the_next_long_command_waits_for_memory_says_why_and_starts_once_there_is_room(): void
+    {
+        $log = Mockery::spy(LoggerInterface::class);
+        $this->app->instance(LoggerInterface::class, $log);
+
+        $this->threePlacesAtOnce();
+        $this->writeMachine(14, 1.0);
+
+        $first = $this->startTest();
+        $start = RecordShellSegmentSignalData::new(ShellSegmentSignal::Started, now()->getTimestamp());
+        $this->dispatch(new RecordShellSegmentSignalCommand($first->id, $start));
+        $this->travel(2)->minutes();
+
+        $second = $this->startTest();
+        $third = $this->startTest();
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($first));
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($second));
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($third));
+
+        $receipt = $this->domain(ProcessReader::class)->progressOf($second)->receiptAt(now());
+        $place = ['place' => '1st'];
+        $amounts = ['free' => '1.0', 'needed' => '1.5'];
+
+        $this->assertSame(__('core.engine.shell.process_observation.queued_for_memory', $place), $receipt['statusLabel']);
+        $this->assertSame(__('core.engine.shell.memory_wait.containers', $amounts), $receipt['waitReason']);
+        Queue::assertPushed(TryProcessLineAgain::class, 1);
+
+        $this->travel(30)->seconds();
+        $this->writeMachine(14, 2.0);
+        $this->app->call([new TryProcessLineAgain(), 'handle']);
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($second));
+        // What the second will still take leaves no room for the third.
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($third));
+
+        $log->shouldHaveReceived('info')->withArgs(
+            static fn (string $message, array $context): bool => ($context['seconds'] ?? null) === 30
+                && $context['process'] === $second->number->get(),
+        )->once();
+    }
+
+    public function test_a_computer_short_of_memory_runs_one_long_command_at_a_time_and_still_a_short_one(): void
+    {
+        $this->threePlacesAtOnce();
+        $first = $this->startTest();
+        $actorId = Process::query()->findOrFail($first->id)->machineActorId();
+
+        $this->reportMemory($actorId, isShort: true);
+
+        $second = $this->startTest();
+        $short = $this->startTest(isShort: true);
+
+        $this->assertSame(ProcessStatus::Queued, $this->statusOf($second));
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($short));
+
+        $details = $this->domain(ProcessReader::class)->read($second->id, 1)->detailsAt(now());
+        $this->assertSame(__('core.engine.shell.memory_wait.computer'), $details['waitReason']);
+
+        // With the first gone it is the only long one, so it starts whatever the computer has.
+        $this->recordEnd($first, 0);
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($second));
+    }
+
+    public function test_a_report_that_is_two_minutes_old_holds_nothing_up(): void
+    {
+        $this->threePlacesAtOnce();
+        $first = $this->startTest();
+        $actorId = Process::query()->findOrFail($first->id)->machineActorId();
+
+        $this->reportMemory($actorId, isShort: true);
+        $this->travel(3)->minutes();
+
+        $this->assertSame(ProcessStatus::Running, $this->statusOf($this->startTest()));
+    }
+
+    private function threePlacesAtOnce(): void
+    {
+        // The queue of the tests has no later: it would try the line again in the middle of the command that filled it.
+        Queue::fake([TryProcessLineAgain::class]);
+
+        $this->workingAgent();
+        $this->dispatch(new UpdateSettingCommand(ProcessQueue::LIMIT, 3));
+    }
+
+    private function reportMemory(string $actorId, bool $isShort): void
+    {
+        $memory = new ReportedMemory(24 * MachineShares::GIGABYTE, $isShort);
+
+        $this->app->make(ReportedMemoryCache::class)->record($actorId, $memory);
+    }
+
+    private function startTest(bool $isShort = false): ProcessResource
+    {
+        $data = CreateBackgroundProcessData::new('tests', 'npm test', ProcessType::Test, isShort: $isShort);
+
+        return $this->dispatch(new CreateBackgroundProcessCommand($data));
+    }
+
+    private function statusOf(ProcessResource $process): ProcessStatus
+    {
+        return Process::query()->findOrFail($process->id)->status;
+    }
+}

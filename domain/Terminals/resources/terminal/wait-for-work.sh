@@ -10,6 +10,7 @@ JOURNAL_BUNDLE=$(cd "$(dirname "$0")" && pwd)
 . "$(dirname "$0")/lib/container-programs.sh"
 . "$(dirname "$0")/lib/command-times.sh"
 . "$(dirname "$0")/lib/processor-times.sh"
+. "$(dirname "$0")/lib/machine-memory.sh"
 . "$(dirname "$0")/lib/digest.sh"
 
 STOPPED_CODE=143
@@ -17,6 +18,8 @@ STOPPED_CODE=143
 OUTPUT_BYTES_LIMIT=262144
 # The seconds between two readings of the processor time that the agent's programs use.
 TIMES_SECONDS=60
+# The seconds between two readings of the memory of this computer.
+MEMORY_SECONDS=20
 # The most ids of commands one request holds, as they go in a header.
 COMMANDS_LIMIT=100
 # A missed file change is picked up by the next full check.
@@ -27,6 +30,7 @@ WAKE_RETRY_SECONDS=61
 main() {
     local driver folder root driver_pid origin response status delay takes_wake last_sign last_times times now
     local client_digest signal revision next_probe poll_fast last_poll wake_retry live interval times_reader
+    local memory last_memory
     driver=$1
     folder=$2
     root=$(real_folder "${3:-}")
@@ -41,6 +45,7 @@ main() {
     delay=2
     last_sign=0
     last_times=0
+    last_memory=0
     times_reader=
     signal=
     last_poll=0
@@ -82,9 +87,14 @@ main() {
             check_commands "$origin" "$folder"
         fi
         times=$(take_times "$folder")
+        memory=
+        if [ $(( now - last_memory )) -ge "$MEMORY_SECONDS" ]; then
+            memory=$(machine_memory)
+            last_memory=$now
+        fi
         last_poll=$now
         status=$(post_with_token "$origin/hooks/journal/processes" "$response" "$response.headers" \
-            "$live" "$times" "$takes_wake" "$(live_commands "$folder")") || status=000
+            "$live" "$times" "$takes_wake" "$(live_commands "$folder")" "$memory") || status=000
         case "$status" in
             200|204)
                 signal=$(signal_offer "$response.headers")
@@ -370,6 +380,7 @@ post_with_token() {
             printf 'header = "Journal-Work-Signal: yes"\n'
         fi
         [ -z "${7:-}" ] || printf 'header = "Journal-Live-Commands: %s"\n' "$7"
+        [ -z "${8:-}" ] || printf 'header = "Journal-Machine-Memory: %s"\n' "$8"
         printf 'header = "Journal-Takes-Interrupts: yes"\n'
         [ -z "${client_digest:-}" ] || printf 'header = "Journal-Client-Digest: %s"\n' "$client_digest"
     } | curl -q --config - --silent \

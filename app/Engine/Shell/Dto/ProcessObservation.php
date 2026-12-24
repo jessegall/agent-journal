@@ -27,6 +27,7 @@ final readonly class ProcessObservation
      * @param  int  $queuePosition
      * @param  list<QueueSlotHolder>  $slotHolders  what runs while the process waits in the line; none for any other
      * @param  Option<string>  $stopperName  none for a process nobody asked to stop
+     * @param  Option<string>  $memoryReason  why the line waits for free memory; none for a process it does not hold up
      */
     public function __construct(
         public ProcessResource $process,
@@ -34,6 +35,7 @@ final readonly class ProcessObservation
         public int $queuePosition,
         public array $slotHolders = [],
         public Option $stopperName = new None(),
+        public Option $memoryReason = new None(),
     ) {}
 
     /**
@@ -67,6 +69,7 @@ final readonly class ProcessObservation
             'number' => $process['number'],
             'status' => $this->stage()->value,
             'statusLabel' => $this->statusLabel($now),
+            'waitReason' => $this->memoryReason->getOrElse(null),
             'exitCode' => $process['exitCode'],
             'runningNow' => $this->holderLabels(),
             'output' => $process['output'],
@@ -85,7 +88,7 @@ final readonly class ProcessObservation
     {
         return [
             'id' => $this->process->id,
-            ...Arr::only($this->detailsAt($now), ['number', 'status', 'statusLabel']),
+            ...Arr::only($this->detailsAt($now), ['number', 'status', 'statusLabel', 'waitReason']),
         ];
     }
 
@@ -122,11 +125,15 @@ final readonly class ProcessObservation
     }
 
     /**
-     * The queued status with its place in the shared queue.
+     * The queued status with its place in the shared queue, and whether the line waits for free memory.
      */
     public function queuedLabel(): string
     {
         $place = Number::ordinal($this->queuePosition, app()->getLocale());
+
+        if ($this->memoryReason->isDefined()) {
+            return __('core.engine.shell.process_observation.queued_for_memory', ['place' => $place]);
+        }
 
         return __('core.engine.shell.process_observation.queued', ['place' => $place]);
     }

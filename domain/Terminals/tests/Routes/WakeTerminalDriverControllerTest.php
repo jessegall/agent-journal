@@ -12,6 +12,7 @@ use App\Engine\Drivers\Enums\DeliveryMethod;
 use App\Engine\Drivers\Enums\ToolType;
 use App\Engine\Drivers\HookCall;
 use App\Engine\Drivers\JournalPrompt;
+use App\Engine\Machine\ReportedMemoryCache;
 use App\Engine\Options\None;
 use App\Engine\Sessions\Commands\CreateDriverRun\CreateDriverRunCommand;
 use App\Engine\Sessions\Commands\EndDriverRun\EndDriverRunCommand;
@@ -41,6 +42,7 @@ use Domain\Core\Agents\Tests\Support\SeedsAccounts;
 use Domain\Terminals\Http\Controllers\TakeTerminalProcessWorkController;
 use Domain\Terminals\Http\Controllers\WakeTerminalDriverController;
 use Domain\Terminals\Support\LostProcesses;
+use Domain\Terminals\Support\MachineMemoryRecorder;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Tests\Concerns\StartsTerminalChats;
 use Illuminate\Support\Facades\DB;
@@ -281,6 +283,21 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->assertSame(ProcessorUse::Working, $times->useOf($run->actorId, [$id]));
         $this->assertSame(ProcessorUse::Unknown, $times->useOf($run->actorId, ['x', "{$id}x"]));
+    }
+
+    public function test_the_memory_the_waiter_sends_is_kept_and_what_is_no_memory_is_left_out(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $reports = $this->app->make(ReportedMemoryCache::class);
+
+        foreach (['total=25769803776,short=yes', 'total=1,short=no', 'nonsense'] as $header) {
+            $this->withToken(self::TOKEN)->withHeader(MachineMemoryRecorder::MEMORY_HEADER, $header)
+                ->post(route('terminals.processes'))
+                ->assertNoContent();
+        }
+
+        $this->assertTrue($reports->isShort($run->actorId));
+        $this->assertSame(25_769_803_776, $reports->totalBytes()->get());
     }
 
     public function test_a_command_the_driver_moved_to_the_background_is_no_lost_process_of_the_waiter(): void

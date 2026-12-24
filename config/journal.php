@@ -43,6 +43,11 @@ return [
     'on_server' => env('JOURNAL_ON_SERVER', 'no') === 'yes',
 
     /*
+     * The folder in which the system tells about itself: how much memory and how many processors the machine has.
+     */
+    'machine_folder' => env('JOURNAL_MACHINE_FOLDER', '/proc'),
+
+    /*
      * The code in the address a server's installer prints, without which nobody makes the first account; empty on your own
      * machine, where nothing asks for it. The installer writes JOURNAL_SETUP_CODE.
      */

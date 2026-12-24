@@ -13,6 +13,7 @@ use Domain\Terminals\Http\Requests\TakeTerminalProcessWorkLegacyRequest;
 use Domain\Terminals\Http\Requests\TerminalProcessesRequest;
 use Domain\Terminals\Support\LocalSubagentQueue;
 use Domain\Terminals\Support\LostProcesses;
+use Domain\Terminals\Support\MachineMemoryRecorder;
 use Domain\Terminals\Support\ProcessorTimeRecorder;
 use Domain\Terminals\Support\TerminalRunEnder;
 use Domain\Terminals\Support\TurnInterrupts;
@@ -49,6 +50,7 @@ final readonly class TakeTerminalProcessWorkController
         private TerminalProcessQueue $queue,
         private LostProcesses $lost,
         private ProcessorTimeRecorder $times,
+        private MachineMemoryRecorder $memory,
         private LocalSubagentQueue $subagents,
         private TerminalRunEnder $runs,
         private TurnInterrupts $interrupts,
@@ -97,6 +99,7 @@ final readonly class TakeTerminalProcessWorkController
         $work = $hasWork ? $this->processesFor($run, $request) : new TerminalProcessWorkData([], []);
         $this->lost->endFor($run, $request);
         $this->times->record($run->actor_id, $request);
+        $this->memory->record($run->actor_id, $request);
 
         $takesWake = $request->header(self::WAKE_HEADER);
         $isWorking = ($takesWake === null || $takesWake === 'yes') && $run->isWorkingOnTurn();

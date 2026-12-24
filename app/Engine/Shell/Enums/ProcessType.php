@@ -31,4 +31,12 @@ enum ProcessType: string
             self::Command => __('core.process.types.command'),
         };
     }
+
+    /**
+     * Whether one of this type mostly takes much memory, as tests and builds do.
+     */
+    public function isHeavy(): bool
+    {
+        return $this->isOneOf(self::Test, self::Build);
+    }
 }

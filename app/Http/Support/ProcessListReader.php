@@ -7,6 +7,7 @@ namespace App\Http\Support;
 use App\Engine\Actors\Contracts\ActorNameReader;
 use App\Engine\Domains\ModelQuery;
 use App\Engine\Shell\Dto\ProcessObservation;
+use App\Engine\Shell\MemoryWaits;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\ProcessQueue;
 use App\Http\Data\ProcessItemData;
@@ -35,6 +36,7 @@ final readonly class ProcessListReader
         private ActorNameReader $names,
         private ProcessQueue $queue,
         private PanelListRequest $request,
+        private MemoryWaits $waits,
     ) {}
 
     /**
@@ -84,6 +86,7 @@ final readonly class ProcessListReader
                 $process->tool_call_id,
                 $queuePosition,
                 stopperName: $stopperName,
+                memoryReason: $this->waits->reasonFor($process),
             );
 
             $agentName = $names[$process->actor_id] ?? $process->actor_id;
