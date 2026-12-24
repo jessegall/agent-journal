@@ -17,6 +17,8 @@ final class QuestionsIndexPageTest extends EngineTestCase
 {
     public function test_the_questions_show_newest_number_first(): void
     {
+        $this->actor();
+
         $this->question();
 
         $newest = $this->question();
@@ -34,6 +36,8 @@ final class QuestionsIndexPageTest extends EngineTestCase
 
     public function test_the_landing_lists_the_questions_that_wait_for_an_answer(): void
     {
+        $this->actor();
+
         $question = $this->question();
 
         $this->get('/questions')->assertInertia(fn (AssertableInertia $page) => $page
@@ -45,6 +49,8 @@ final class QuestionsIndexPageTest extends EngineTestCase
 
     public function test_the_landing_lists_a_few_questions_and_counts_all_of_them(): void
     {
+        $this->actor();
+
         foreach (range(1, 7) as $unused) {
             $this->question();
         }
@@ -57,8 +63,6 @@ final class QuestionsIndexPageTest extends EngineTestCase
 
     private function question(): QuestionResource
     {
-        $this->actor();
-
         return $this->dispatch(
             new CreateQuestionCommand(
                 CreateQuestionData::new(title: 'Which database?', context: 'Postgres or SQLite.'),

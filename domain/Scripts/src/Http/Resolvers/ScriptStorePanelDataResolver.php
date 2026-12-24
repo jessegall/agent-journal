@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Scripts\Http\Resolvers;
 
 use App\Engine\Actors\Contracts\ActorNameReader;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Http\Data\PageActionData;
 use App\Http\Pages\Contracts\PageResolver;
@@ -27,7 +28,7 @@ use Override;
  */
 final readonly class ScriptStorePanelDataResolver implements PageResolver
 {
-    public function __construct(private ScriptRequest $request, private ActorNameReader $names) {}
+    public function __construct(private ScriptRequest $request, private ActorNameReader $names, private CurrentActor $current) {}
 
     /**
      * The Store panel's content.
@@ -63,14 +64,14 @@ final readonly class ScriptStorePanelDataResolver implements PageResolver
     }
 
     /**
-     * The values of the script for every actor, then the shared values it names.
+     * The values of the script for each actor the viewer may see, then the shared values it names.
      *
      * @param  Script  $script
      * @return list<ScriptStoreItemData>
      */
     private function itemsOf(Script $script): array
     {
-        $scriptValues = $script->allStoreValues()->all();
+        $scriptValues = $script->storeValuesFor($this->current->actor())->all();
         $actorIds = array_merge(...array_map(self::actorIdsOf(...), $scriptValues));
         $actorNames = $this->names->namesOf($actorIds);
 

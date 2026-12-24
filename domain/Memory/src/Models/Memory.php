@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Domain\Memory\Models;
 
 use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Concerns\SharedWithItsUser;
 use App\Engine\Actors\Contracts\Actor;
 use App\Engine\Domains\Attributes\SequenceNumber;
 use App\Engine\Domains\Concerns\MatchesNumber;
@@ -12,6 +13,7 @@ use App\Engine\Domains\Concerns\MatchesWords;
 use App\Engine\Domains\RootModel;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -73,6 +75,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> outsideIds(list<string> $ids)
  * @method static \App\Engine\Domains\ModelQuery<static> permanent()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -83,11 +86,17 @@ use Override;
 #[SequenceNumber('number')]
 #[ReloadSignal(MemoryEvent::class)]
 #[Mentionable(['memory'], ['number' => ColumnMatch::Number])]
-final class Memory extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
+final class Memory extends RootModel implements
+    ActionableRecord,
+    ListedRecord,
+    PrivateRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
+    use SharedWithItsUser;
 
     protected const string WORDS_COLUMN = 'text';
 

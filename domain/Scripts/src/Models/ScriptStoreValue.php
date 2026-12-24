@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Scripts\Models;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Domains\RootModel;
 use App\Engine\Options\ClearableOption;
 use App\Engine\Options\None;
@@ -43,6 +45,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> of(string $name, \App\Engine\Options\Option<string> $scriptId, \App\Engine\Options\Option<string> $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> query()
  * @method static \App\Engine\Domains\ModelQuery<static> sharedNamed(list<string> $names)
+ * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  *
  * @mixin \Eloquent
  */
@@ -165,6 +168,27 @@ final class ScriptStoreValue extends RootModel
     protected function keptForActor(Builder $query, string $actorId): void
     {
         $query->where('actor_id', $actorId);
+    }
+
+    /**
+     * Keeps the values the actor may see: those kept for nobody, those of its user and of that user's agents, and all of
+     * them for an owner of the journal.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, Actor $actor): void
+    {
+        if (app(JournalOwners::class)->includes($actor)) {
+            return;
+        }
+
+        $actorIds = app(ActorUserReader::class)->idsBeside($actor);
+
+        $query->where(
+            static fn (Builder $values) => $values->whereNull('actor_id')->orWhereIn('actor_id', $actorIds),
+        );
     }
 
     /**

@@ -54,6 +54,15 @@ interface RecordTypeRegistry
     public function findShownRecord(RecordReference $reference): Option;
 
     /**
+     * The references without the private records the actor who acts now may not see, in the same order.
+     *
+     * @param  class-string<RootModel>  $class
+     * @param  list<RecordReference>  $references
+     * @return list<RecordReference>
+     */
+    public function withoutHidden(string $class, array $references): array;
+
+    /**
      * The records the references name, in the order of the references, each type read at once; one that is gone, or that no
      * domain offers, is left out.
      *

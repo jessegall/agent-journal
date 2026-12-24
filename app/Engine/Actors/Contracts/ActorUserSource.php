@@ -18,4 +18,12 @@ interface ActorUserSource
      * @return Option<string>
      */
     public function userIdOf(string $actorId): Option;
+
+    /**
+     * The actor ids of all that work for the user.
+     *
+     * @param  string  $userId
+     * @return list<string>
+     */
+    public function actorIdsOf(string $userId): array;
 }

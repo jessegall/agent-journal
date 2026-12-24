@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Projects\Http\Controllers;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Bus\Contracts\CommandBus;
 use App\Engine\Sessions\Contracts\DriverRunStore;
@@ -20,6 +22,7 @@ use Inertia\ResponseFactory;
 /**
  * Gives an agent the other folder choice in its project, as that agent, while it runs no turn.
  */
+#[Policy(ProjectCheckout::class, Authorize::Update)]
 final readonly class SwitchProjectCheckoutController
 {
     /**

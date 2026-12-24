@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Domain\Questions\Models;
 
+use App\Engine\Actors\ActorUserReader;
 use App\Engine\Actors\Concerns\BelongsToOneActor;
+use App\Engine\Actors\Concerns\SharedWithItsUser;
 use App\Engine\Actors\Contracts\Actor;
+use App\Engine\Actors\JournalOwners;
 use App\Engine\Bus\Data\EventOrigin;
 use App\Engine\Data\DataCollection;
 use App\Engine\Domains\Attributes\SequenceNumber;
@@ -16,6 +19,7 @@ use App\Engine\Options\ClearableOption;
 use App\Engine\Options\Option;
 use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
+use App\Engine\Search\Contracts\PrivateRecord;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
 use App\Http\Data\ListPageItemData;
@@ -26,7 +30,9 @@ use App\Http\Pages\Contracts\ListedRecord;
 use App\Http\Pages\Contracts\ReadableRecord;
 use Domain\Comments\Attributes\TakesComments;
 use Domain\Core\Inboxes\Attributes\Mentionable;
+use Domain\Core\Inboxes\Contracts\InboxesApi;
 use Domain\Core\Inboxes\Enums\ColumnMatch;
+use Domain\Core\Inboxes\InboxFilters;
 use Domain\Core\Inboxes\Models\Inbox;
 use Domain\Questions\Data\AnswerQuestionData;
 use Domain\Questions\Data\CreateQuestionData;
@@ -84,6 +90,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> newestOpenFirst(int $count)
  * @method static \App\Engine\Domains\ModelQuery<static> open()
  * @method static \App\Engine\Domains\ModelQuery<static> query()
+ * @method static \App\Engine\Domains\ModelQuery<static> visibleTo(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> withNumber(int $number)
  *
  * @mixin \Eloquent
@@ -97,12 +104,18 @@ use Override;
     'number' => ColumnMatch::Number,
     'title' => ColumnMatch::CloseText,
 ])]
-final class Question extends RootModel implements ActionableRecord, ListedRecord, ReadableRecord, SearchableRecord
+final class Question extends RootModel implements
+    ActionableRecord,
+    ListedRecord,
+    PrivateRecord,
+    ReadableRecord,
+    SearchableRecord
 {
     use BelongsToOneActor;
     use MatchesNumber;
     use MatchesWords;
     use QuestionRelationApi;
+    use SharedWithItsUser;
 
     protected const string WORDS_COLUMN = 'title';
 
@@ -364,6 +377,30 @@ final class Question extends RootModel implements ActionableRecord, ListedRecord
     {
         $query->where(static function (Builder $questions) use ($inboxId): void {
             $questions->where('inbox_id', $inboxId)->orWhere('shown_inbox_id', $inboxId);
+        });
+    }
+
+    /**
+     * Keeps the questions the actor may see: those in a chat it may read, those of the agents of its user, and all of them
+     * for an owner of the journal.
+     *
+     * @param  Builder<self>  $query
+     * @param  Actor  $actor
+     */
+    #[Scope]
+    protected function visibleTo(Builder $query, Actor $actor): void
+    {
+        if (app(JournalOwners::class)->includes($actor)) {
+            return;
+        }
+
+        $inboxIds = app(InboxesApi::class)->findMany(InboxFilters::visibleTo($actor))->pluck('id');
+        $actorIds = app(ActorUserReader::class)->idsBeside($actor);
+
+        $query->where(static function (Builder $questions) use ($inboxIds, $actorIds): void {
+            $questions->whereIn('actor_id', $actorIds)
+                ->orWhereIn('inbox_id', $inboxIds)
+                ->orWhereIn('shown_inbox_id', $inboxIds);
         });
     }
 

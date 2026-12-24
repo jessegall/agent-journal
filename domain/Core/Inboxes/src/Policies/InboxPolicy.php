@@ -22,6 +22,14 @@ final class InboxPolicy
     }
 
     /**
+     * Whether the actor may write in the chat and share its files.
+     */
+    public function use(Actor $actor, Inbox $inbox): bool
+    {
+        return $inbox->mayWrite($actor->actorId());
+    }
+
+    /**
      * Whether the actor may change the chat's name, members and settings.
      */
     public function update(Actor $actor, Inbox $inbox): bool

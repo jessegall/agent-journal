@@ -72,10 +72,7 @@ final class IntegrationCallsPageTest extends EngineTestCase
         $this->actingAs($this->newActor());
 
         $this->get(route('integrations.calls', $this->account->id))->assertNotFound();
-
-        $this->get(route('integrations.show', $this->account->id))->assertInertia(
-            fn (AssertableInertia $page) => $page->has('overview.calls', 0)->where('overview.callCount', 0),
-        );
+        $this->get(route('integrations.show', $this->account->id))->assertNotFound();
     }
 
     public function test_a_change_stands_in_the_history_with_undo_for_the_owner(): void
@@ -93,12 +90,6 @@ final class IntegrationCallsPageTest extends EngineTestCase
             ->where('overview.versions.0.credit', "By {$this->owner->name()}")
             ->where('overview.versions.0.undo.confirm', 'Undo version 2?')
             ->where('overview.versions.1.undo', null));
-
-        $this->actingAs($this->newActor());
-
-        $this->get($address)->assertInertia(
-            fn (AssertableInertia $page) => $page->where('overview.versions.0.undo', null),
-        );
     }
 
     /**

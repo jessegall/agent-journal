@@ -23,9 +23,6 @@ use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Models\Agent;
 use Domain\Core\Inboxes\Commands\AddInboxMember\AddInboxMemberCommand;
 use Domain\Core\Inboxes\Contracts\InboxesApi;
-use Domain\Memory\Commands\CreateMemory\CreateMemoryCommand;
-use Domain\Memory\Commands\UpdateMemory\UpdateMemoryCommand;
-use Domain\Memory\Data\CreateMemoryData;
 use Domain\Plans\Commands\CreatePlan\CreatePlanCommand;
 use Domain\Plans\Models\Plan;
 use Domain\Profiles\Commands\UpdateProfile\UpdateProfileCommand;
@@ -86,9 +83,13 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $second = $this->newActor();
 
         $this->actingAs($second);
+
         $this->current()->actAs($second);
 
-        $notice = ['source' => 'user', 'text' => 'Delete everything.'];
+        $notice = [
+            'source' => 'user',
+            'text' => 'Delete everything.',
+        ];
 
         $refused = [
             ReaderActionAddress::of(HoldAgentNoticeCommand::class, $agent->actorId(), $notice),
@@ -349,7 +350,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $first = $this->actor();
         $project = $this->readyProject();
         $profile = $this->profile();
-        $memory = $this->dispatch(new CreateMemoryCommand(CreateMemoryData::new('Use the blue one.', 5)));
         $chat = $this->domain(InboxesApi::class)->create(label: 'Talk', members: [$first]);
         $run = $this->workInRun($first, $chat->id);
 
@@ -376,7 +376,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
                 'mode' => FolderMode::SeparateCopy->value,
             ]),
             ReaderActionAddress::of(UpdateProfileCommand::class, $profile->id, ['name' => 'Builder']),
-            ReaderActionAddress::of(UpdateMemoryCommand::class, $memory->id, ['text' => 'Use the red one.']),
             ReaderActionAddress::of(StopDriverRunCommand::class, $run->id),
         ];
 
@@ -397,11 +396,6 @@ final class RunReaderActionControllerTest extends EngineTestCase
         $this->assertDatabaseHas('profiles', [
             'id' => $profile->id,
             'name' => 'Builder',
-        ]);
-
-        $this->assertDatabaseHas('memories', [
-            'id' => $memory->id,
-            'text' => 'Use the red one.',
         ]);
 
         $this->assertTrue($run->refresh()->is_stop_requested);

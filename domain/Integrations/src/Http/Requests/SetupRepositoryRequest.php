@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Domain\Integrations\Http\Requests;
 
 use App\Http\Requests\Setup\SetupStepRequest;
-use Domain\Integrations\Models\IntegrationAccount;
 use Illuminate\Container\Attributes\Scoped;
 
 /**
@@ -30,13 +29,5 @@ class SetupRepositoryRequest extends SetupStepRequest
     public function repository(): string
     {
         return (string) $this->validated('repository');
-    }
-
-    /**
-     * The integration account that offered the repository.
-     */
-    public function account(): IntegrationAccount
-    {
-        return IntegrationAccount::query()->findOrFail((string) $this->route('integration'));
     }
 }

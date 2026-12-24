@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Controllers;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Http\Data\DialogReferenceData;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\SetupGithubData;
@@ -15,6 +17,7 @@ use Illuminate\Http\RedirectResponse;
 /**
  * Keeps the connected GitHub account chosen for adding a project, and goes on to its repositories.
  */
+#[Policy(IntegrationAccount::class, Authorize::Use)]
 final readonly class ChooseGithubAccountSetupController
 {
     public function __construct(private PageActionResponder $responder) {}

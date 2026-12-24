@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 use App\Http\Middleware\SensitiveRoute;
+use Domain\Chat\Http\Middleware\GuardChat;
 use Domain\Integrations\Http\Controllers\AllowAllActionsInChatController;
 use Domain\Integrations\Http\Controllers\ApproveChangeController;
 use Domain\Integrations\Http\Controllers\ApproveServiceController;
@@ -67,6 +68,7 @@ Route::middleware([ActAsGitCaller::class, 'throttle:120,1'])
             ->where($parts)
             ->defaults(SensitiveRoute::DEFAULT, true)
             ->name('integrations.git.relay');
+
         Route::post('/git/github/{owner}/{repository}/{operation}', [RelayGitController::class, 'transfer'])
             ->where($parts)
             ->defaults(SensitiveRoute::DEFAULT, true)
@@ -145,6 +147,8 @@ Route::post('/actions/DeleteIntegrationAccountCommand/{target}', DeleteIntegrati
 
 // The owner of a chat lets its agents do everything with one of their integrations, or makes them ask again.
 Route::post('/chats/{inbox}/integrations/{integration}/allow-all', AllowAllActionsInChatController::class)
+    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
     ->name('chats.integrations.allow');
 Route::post('/chats/{inbox}/integrations/{integration}/ask-owner', StopAllowingAllActionsInChatController::class)
+    ->middleware(GuardChat::class.':'.GuardChat::WRITE)
     ->name('chats.integrations.stop');

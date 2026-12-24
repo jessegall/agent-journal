@@ -57,6 +57,7 @@ use Override;
  * @method static \App\Engine\Domains\ModelQuery<static> forActor(\App\Engine\Actors\Contracts\Actor $actor)
  * @method static \App\Engine\Domains\ModelQuery<static> forActorId(string $actorId)
  * @method static \App\Engine\Domains\ModelQuery<static> holdingWordsIn(list<string> $attributes, string $words)
+ * @method static \App\Engine\Domains\ModelQuery<static> inKeyOrder()
  * @method static \App\Engine\Domains\ModelQuery<static> inUse()
  * @method static \App\Engine\Domains\ModelQuery<static> listed()
  * @method static \App\Engine\Domains\ModelQuery<static> named(string ...$keys)
@@ -314,6 +315,17 @@ final class Plugin extends RootModel
     protected function withStanding(Builder $query): void
     {
         $query->with(['releases', 'projectPlugins'])->whereHas('releases');
+    }
+
+    /**
+     * Orders the plugins by their key.
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inKeyOrder(Builder $query): void
+    {
+        $query->orderBy('key');
     }
 
     /**

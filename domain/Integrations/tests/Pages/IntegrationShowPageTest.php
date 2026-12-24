@@ -104,35 +104,17 @@ final class IntegrationShowPageTest extends EngineTestCase
         $this->get('/integrations/01JABCDEFGHJKMNPQRSTVWXYZ0')->assertNotFound();
     }
 
-    public function test_everybody_sees_the_same_summary_and_the_receiver_alone_opens_its_lists(): void
+    public function test_another_user_finds_neither_the_account_nor_its_lists(): void
     {
         $this->fakeSecrets();
         $this->fakeGithub();
 
-        $receiver = $this->actor();
-        $account = $this->connectedAccount($receiver);
-        $listed = $this->readerOf($account->id);
+        $account = $this->connectedAccount($this->actor());
 
         $this->actor();
+        $this->withExceptionHandling();
 
-        $other = $this->readerOf($account->id);
-
-        $this->assertSame($listed['title'], $other['title']);
-        $this->assertSame($listed['fields'], $other['fields']);
-
-        $this->withExceptionHandling()
-            ->get(route('integrations.list', [$account->id, 'repositories']))
-            ->assertNotFound();
-    }
-
-    /**
-     * What the page shows of the account.
-     *
-     * @param  string  $accountId
-     * @return array<string, mixed>
-     */
-    private function readerOf(string $accountId): array
-    {
-        return $this->get(route('integrations.show', $accountId))->inertiaProps('reader');
+        $this->get(route('integrations.show', $account->id))->assertNotFound();
+        $this->get(route('integrations.list', [$account->id, 'repositories']))->assertNotFound();
     }
 }

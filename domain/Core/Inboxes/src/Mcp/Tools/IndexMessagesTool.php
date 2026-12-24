@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace Domain\Core\Inboxes\Mcp\Tools;
 
+use App\Authorization\Authorize;
+use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
+use App\Engine\Records\Exceptions\RecordMissing;
 use App\Mcp\IndexTool;
 use Domain\Core\Inboxes\Http\Filters\MessageListFilter;
 use Domain\Core\Inboxes\Models\Inbox;
@@ -26,6 +29,7 @@ use Override;
  */
 #[Name('messages_index')]
 #[Description('inboxes.mcp.tools.index_messages.description')]
+#[Policy(Inbox::class, Authorize::Read)]
 final class IndexMessagesTool extends IndexTool
 {
     private const int BODY_LENGTH = 200;
@@ -48,7 +52,10 @@ final class IndexMessagesTool extends IndexTool
     protected function query(Request $request): Builder
     {
         $inboxId = $request->string('inbox')->toString();
-        $inbox = Inbox::query()->findOrFail($inboxId);
+
+        $inbox = Inbox::findById($inboxId)
+            ->filter($this->allows(...))
+            ->getOrThrow(RecordMissing::of(Inbox::class));
 
         return $inbox->messages()->getQuery();
     }

@@ -38,15 +38,14 @@ final class IntegrationChangePageTest extends EngineTestCase
         Http::assertSentCount(1);
     }
 
-    public function test_someone_else_sees_no_buttons(): void
+    public function test_someone_else_does_not_find_it(): void
     {
         $change = $this->preparedChange();
 
-        $this->actingAs($this->newActor())
+        $this->withExceptionHandling()
+            ->actingAs($this->newActor())
             ->get("/integrations/changes/{$change->id}")
-            ->assertInertia(fn (AssertableInertia $page) => $page
-                ->where('reader.title', $change->title)
-                ->where('decision.allow', null));
+            ->assertNotFound();
     }
 
     public function test_it_waits_as_a_card_in_the_chat_of_its_agent(): void

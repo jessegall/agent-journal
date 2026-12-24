@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Http\Requests;
 
+use App\Authorization\Authorize;
+use App\Engine\Actors\Contracts\CurrentActor;
 use App\Engine\Options\Option;
 use App\Http\Requests\Concerns\ParsesOptionalInput;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Models\DescribedService;
 use Illuminate\Container\Attributes\Scoped;
+use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Http\UploadedFile;
+use Override;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * What a service is read from: a text or an address in the field, or a file.
@@ -18,6 +23,27 @@ use Illuminate\Http\UploadedFile;
 final class ReadServiceRequest extends IntegrationRequest
 {
     use ParsesOptionalInput;
+
+    /**
+     * Whether the viewer may describe the service again; a new one is for everyone.
+     */
+    public function authorize(Gate $gate, CurrentActor $current): bool
+    {
+        $viewer = $gate->forUser($current->actor());
+
+        return $this->replacedService()
+            ->filter($viewer->denies(Authorize::Update, ?))
+            ->isEmpty();
+    }
+
+    /**
+     * A service the viewer may not change is not found.
+     */
+    #[Override]
+    protected function failedAuthorization(): never
+    {
+        throw new NotFoundHttpException();
+    }
 
     /**
      * One of the two is given, and the address of the service may be.
