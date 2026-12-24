@@ -13,7 +13,6 @@ use App\Http\Data\PageActionData;
 use App\Http\Data\ReaderFieldData;
 use App\Http\Data\ReaderStateData;
 use App\Http\Data\WayData;
-use App\Http\Enums\StateTone;
 use Domain\Projects\Contracts\PlacedProjectPagePart;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectActionsData;
@@ -138,58 +137,17 @@ final readonly class ProjectPageReader
     }
 
     /**
-     * How the project stands: ready when agents can work in it, else what keeps them from it.
+     * How the files stand that should be on this server and are not ready, else how the project itself stands.
      */
     private function stateOf(Project $project): ReaderStateData
     {
-        if ($project->readySources->isNotEmpty()) {
-            return ReaderStateData::of(__('projects.page.state.ready'), StateTone::Good);
+        foreach ($project->awaitedStorage() as $storage) {
+            return ReaderStateData::of($storage->status->label(), $storage->status->tone());
         }
 
-        $expected = $project->storages->first(
-            static fn (ProjectStorage $storage): bool => ! ProjectPlaceReader::isOnlyOnComputer($project, $storage),
-        );
+        $state = $project->stateWhile($this->isMachineOnline($project));
 
-        foreach (Option::fromValue($expected) as $storage) {
-            return self::storageStateOf($storage);
-        }
-
-        if ($this->notices->offlineLinkOf($project)->isDefined()) {
-            return ReaderStateData::of(__('projects.page.state.computer_offline'), StateTone::Warn);
-        }
-
-        if ($project->isLinked()) {
-            return self::linkedStateOf($project);
-        }
-
-        return ReaderStateData::of(__('projects.page.state.no_files'), StateTone::Quiet);
-    }
-
-    /**
-     * How files that are not ready stand.
-     */
-    private static function storageStateOf(ProjectStorage $storage): ReaderStateData
-    {
-        $tone = $storage->status->isReconnectable() ? StateTone::Danger : StateTone::Waiting;
-
-        return ReaderStateData::of($storage->status->label(), $tone);
-    }
-
-    /**
-     * A project whose files are only on a user's own machine: ready when agents work there, else without files on this
-     * server.
-     */
-    private static function linkedStateOf(Project $project): ReaderStateData
-    {
-        $isWorkedIn = Option::fromValue($project->link)
-            ->filter(static fn (ProjectLink $link): bool => $link->allowsAgents() || $link->keeps_files)
-            ->isDefined();
-
-        if ($isWorkedIn) {
-            return ReaderStateData::of(__('projects.page.state.ready'), StateTone::Good);
-        }
-
-        return ReaderStateData::of(__('projects.page.state.no_server_files'), StateTone::Quiet);
+        return ReaderStateData::of($state->label(), $state->tone());
     }
 
     /**

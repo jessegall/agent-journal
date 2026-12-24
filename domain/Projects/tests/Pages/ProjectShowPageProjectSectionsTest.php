@@ -40,6 +40,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
 use Inertia\Testing\AssertableInertia;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
@@ -75,6 +76,25 @@ final class ProjectShowPageProjectSectionsTest extends EngineTestCase
                 DialogReferenceData::to(DeleteProjectDialog::class)->key,
             )
             ->where('sections.removal.rows.1.line', __('projects.page.removal.folder_stays')));
+    }
+
+    #[TestWith([ProjectStorageStatus::NotChecked, StateTone::Waiting])]
+    #[TestWith([ProjectStorageStatus::Missing, StateTone::Danger])]
+    public function test_files_that_are_not_ready_have_one_colour_on_the_whole_page(
+        ProjectStorageStatus $status,
+        StateTone $tone,
+    ): void {
+        $this->actor();
+
+        $project = $this->readyProject();
+
+        $project->storages()->update(['status' => $status]);
+
+        $this->showsSections($project, fn (AssertableInertia $page) => $page
+            ->where('sections.state.label', $status->label())
+            ->where('sections.state.tone', $tone->value)
+            ->where('sections.files.places.0.state.label', $status->label())
+            ->where('sections.files.places.0.state.tone', $tone->value));
     }
 
     public function test_a_project_without_files_shows_the_ways_to_give_it_some_and_no_empty_section(): void

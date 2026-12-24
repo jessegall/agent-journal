@@ -73,7 +73,7 @@ final readonly class ProjectPlaceReader
         $rows = $project->storages
             ->reject(static fn (ProjectStorage $kept): bool => $storage->filter($kept->is(...))->isDefined())
             ->reject(static fn (ProjectStorage $kept): bool => $kept->awaitsAccess())
-            ->reject(self::isOnlyOnComputer($project, ?))
+            ->reject($project->isOnlyOnComputer(...))
             ->reject(self::isUnfilled(...))
             ->map(self::rowOf($project, ?));
 
@@ -94,7 +94,7 @@ final readonly class ProjectPlaceReader
     private static function shownStorageOf(Project $project): Option
     {
         $expected = $project->storages
-            ->reject(self::isOnlyOnComputer($project, ?))
+            ->reject($project->isOnlyOnComputer(...))
             ->first(self::isPlace(...));
 
         return Option::fromValue($project->readySources->first())->orElse(Option::fromValue($expected));
@@ -119,16 +119,6 @@ final readonly class ProjectPlaceReader
         return $storage->type->is(StorageType::Volume)
             && $storage->purpose->is(StoragePurpose::Repository)
             && $storage->status->isOneOf(ProjectStorageStatus::NotChecked, ProjectStorageStatus::WaitingForFiles);
-    }
-
-    /**
-     * Whether the files are the linked folder on a user's own machine, which this server cannot reach.
-     */
-    public static function isOnlyOnComputer(Project $project, ProjectStorage $storage): bool
-    {
-        return $storage->status->is(ProjectStorageStatus::NotChecked) && Option::fromValue($project->link)
-            ->filter(static fn (ProjectLink $link): bool => $link->holdsFolderOf($storage))
-            ->isDefined();
     }
 
     /**
@@ -233,24 +223,14 @@ final readonly class ProjectPlaceReader
     {
         $label = $storage->status->label();
 
-        if ($storage->status->isReconnectable()) {
-            return ReaderStateData::of($label, StateTone::Danger);
-        }
-
-        if ($storage->status->isNot(ProjectStorageStatus::Ready)) {
-            return ReaderStateData::of($label, StateTone::Quiet);
-        }
-
-        foreach ($storage->checked_at as $checkedAt) {
-            $checked = __('projects.page.places.checked', [
+        $checked = $storage->checked_at
+            ->filter(static fn (): bool => $storage->status->is(ProjectStorageStatus::Ready))
+            ->map(static fn (string $checkedAt): string => __('projects.page.places.checked', [
                 'state' => $label,
                 'time' => CarbonImmutable::parse($checkedAt)->ago(),
-            ]);
+            ]));
 
-            return ReaderStateData::of($checked, StateTone::Good);
-        }
-
-        return ReaderStateData::of($label, StateTone::Good);
+        return ReaderStateData::of($checked->getOrElse($label), $storage->status->tone());
     }
 
     /**
