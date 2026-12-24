@@ -8,7 +8,6 @@ use App\Engine\Options\Option;
 use App\Http\Enums\StateTone;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectNoticeData;
-use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Enums\StorageOperationType;
 use Domain\Projects\Models\Project;
 use Domain\Projects\Models\ProjectLink;
@@ -21,6 +20,11 @@ use Domain\Projects\Support\FolderWorkQueue;
  */
 final readonly class ProjectNoticeReader
 {
+    /**
+     * The line that gives the server access to a folder that waits for it.
+     */
+    private const string ACCESS_LINE = './scripts/folder-access.sh';
+
     public function __construct(private FolderWorkQueue $queue) {}
 
     /**
@@ -116,7 +120,7 @@ final readonly class ProjectNoticeReader
                 'status' => $storage->status->label(),
             ]),
             'text' => __('projects.reader.run_on_server'),
-            'command' => ProjectReaderData::ACCESS_LINE,
+            'command' => self::ACCESS_LINE,
             'actions' => [ProjectActionsData::cancelActionOf($project, $storage)],
         ]);
     }

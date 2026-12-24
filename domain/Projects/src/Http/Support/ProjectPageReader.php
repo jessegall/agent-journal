@@ -17,7 +17,6 @@ use Domain\Projects\Contracts\PlacedProjectPagePart;
 use Domain\Projects\Contracts\ProjectPagePart;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectPageData;
-use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\ProjectRowData;
 use Domain\Projects\Data\ProjectSectionData;
 use Domain\Projects\Data\ProjectSwitchData;
@@ -307,7 +306,7 @@ final readonly class ProjectPageReader
      */
     private static function lastBackupRowOf(ProjectBackup $backup): ProjectRowData
     {
-        $tested = ProjectReaderData::restoreTestOf($backup);
+        $tested = self::restoreTestOf($backup);
 
         return ProjectRowData::from([
             'key' => $backup->id,
@@ -315,6 +314,18 @@ final readonly class ProjectPageReader
             'line' => "{$tested} {$backup->disk->label()}",
             'actions' => [ProjectActionsData::restoreActionOf($backup)],
         ]);
+    }
+
+    /**
+     * Whether a restore of the backup was tested, or why not.
+     */
+    private static function restoreTestOf(ProjectBackup $backup): string
+    {
+        if ($backup->is_restore_tested) {
+            return __('projects.reader.backup_tested');
+        }
+
+        return $backup->restore_fault->getOrElse(__('projects.reader.backup_not_tested'));
     }
 
     /**

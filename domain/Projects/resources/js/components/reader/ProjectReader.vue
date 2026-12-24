@@ -37,11 +37,6 @@ const titled = computed<RecordReaderData>(() => ({
     ...props.reader,
     state: props.sections.state,
     facts: props.sections.facts,
-    body: undefined,
-    fields: [],
-    notices: [],
-    sections: [],
-    factSections: [],
 }));
 
 const mainSections = computed(() =>

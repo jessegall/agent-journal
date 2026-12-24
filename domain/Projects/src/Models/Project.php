@@ -21,6 +21,7 @@ use App\Engine\Records\Attributes\ReloadSignal;
 use App\Engine\Search\Attributes\Searchable;
 use App\Engine\Search\Contracts\SearchableRecord;
 use App\Engine\Search\SearchHit;
+use App\Enums\Icon;
 use App\Http\Attributes\Dialog;
 use App\Http\Data\ListPageItemData;
 use App\Http\Data\RecordActionsData;
@@ -51,7 +52,6 @@ use Domain\Projects\Data\MoveProjectStorageData;
 use Domain\Projects\Data\ProjectActionsData;
 use Domain\Projects\Data\ProjectListItemData;
 use Domain\Projects\Data\ProjectPageData;
-use Domain\Projects\Data\ProjectReaderData;
 use Domain\Projects\Data\ReconnectProjectStorageData;
 use Domain\Projects\Data\RecordStorageInspectionData;
 use Domain\Projects\Data\StorageContentsData;
@@ -1626,13 +1626,14 @@ final class Project extends RootModel implements ActionableRecord, AddressedReco
     }
 
     /**
-     * The project with its folder, and the line that links a folder of the user's machine while its link waits, or the
-     * folder it is linked to.
+     * The head of the project's page: its name, its number and, added to it, its menu. The page reads its sections itself.
      */
     #[Override]
     public function toRecordReader(): RecordReaderData
     {
-        return ProjectReaderData::from($this);
+        return RecordReaderData::titled($this->name)
+            ->withIcon(Icon::Project)
+            ->withMeta(__('projects.from_project.with_meta', ['number' => $this->number]));
     }
 
     /**

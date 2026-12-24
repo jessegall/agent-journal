@@ -87,7 +87,6 @@ return [
 
     // ----------[ Agents Reader Extension ]----------
 
-    'agents_reader_extension.line' => ':place · :state',
     'agents_reader_extension.not_writing' => 'Not editing',
     'agents_reader_extension.section' => 'Agents working here',
     'agents_reader_extension.unknown_agent' => 'An agent',
@@ -440,27 +439,19 @@ return [
 
     // ----------[ Reader ]----------
 
-    'reader.agents' => 'Agents',
     'reader.agents_allowed' => 'Agents on the server work in this folder, on your computer.',
-    'reader.agents_offline' => 'Offline',
-    'reader.agents_online' => 'Online',
     'reader.backup_not_tested' => 'Not tested yet.',
     'reader.backup_running' => 'Backing up',
     'reader.backup_tested' => 'Tested.',
     'reader.backup_testing' => 'Verifying backup…',
     'reader.backup_writing' => 'Creating backup…',
     'reader.backups' => 'Backups',
-    'reader.computer' => 'Computer',
     'reader.files' => 'Files',
-    'reader.in_use' => 'In use',
     'reader.kept_on_machine' => 'The files stay on :machine. Agents work on them through a driver in your terminal there.',
     'reader.last_backup' => 'Last backup :time',
-    'reader.no_files' => 'No files yet. Choose :create for a folder on the server, or :connect for one on your computer.',
     'reader.notice.no_reason' => 'No reason provided',
     'reader.notice.reconnect' => 'Reconnect or choose another folder',
     'reader.notice.storage' => ':storage: :status',
-    'reader.on_machine' => 'On :machine',
-    'reader.on_server' => 'On this server',
     'reader.run_on_server' => 'Run this on the server',
     'reader.server_needs_files' => 'Agents on the server cannot reach this folder. Clone its repository or send the files.',
     'reader.space' => ':free of :total free',

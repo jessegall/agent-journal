@@ -14,7 +14,6 @@ return [
     'continuation.not_allowed' => 'This terminal may not continue this conversation.',
     'continuation.not_requested' => 'No terminal is waiting to continue this conversation. Try again from the terminal.',
     'continuation.notice_title' => 'Terminal waiting',
-    'continuation.section' => 'Terminals waiting to continue',
     'continuation.still_open' => 'Open in another terminal',
     'continuation.waiting' => 'Waiting',
 

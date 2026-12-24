@@ -513,9 +513,6 @@ return [
 
     // ----------[ Reader Extension ]----------
 
-    'reader_extension.clone_failed' => 'Clone failed',
-    'reader_extension.cloning' => 'Cloning',
-    'reader_extension.cloning_value' => ':repository, :branch at :commit',
 
     // ----------[ Reach ]----------
 
