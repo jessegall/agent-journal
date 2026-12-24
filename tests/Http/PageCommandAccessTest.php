@@ -74,7 +74,9 @@ final class PageCommandAccessTest extends EngineTestCase
         $known = [];
 
         foreach ($this->app->make(Journal::class)->commands()->names() as $command) {
-            $known[class_basename($command)] = $command;
+            if (! Reflector::of($command)->hasAttribute(InternalCommand::class)) {
+                $known[class_basename($command)] = $command;
+            }
         }
 
         $routes = array_map(
