@@ -105,9 +105,6 @@ return [
     'creation_form.name_label' => 'Name',
     'creation_form.rename.title' => 'Rename :name',
 
-    // ----------[ Dialog Choice ]----------
-
-
     // ----------[ Docker ]----------
 
     'docker.disk_unreachable' => 'Could not read the disk use of :source. Check that Docker is running.',
