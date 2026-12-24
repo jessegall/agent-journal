@@ -49,14 +49,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Override;
 use Tests\Support\Attributes\Tests;
+use Tests\Support\CountsDatabaseQueries;
 use Tests\Support\EngineTestCase;
 use Tests\Support\MovesCommandsToBackground;
 
 #[Tests(WakeTerminalDriverController::class)]
 final class WakeTerminalDriverControllerTest extends EngineTestCase
 {
+    use CountsDatabaseQueries;
     use MovesCommandsToBackground;
     use SeedsAccounts;
     use StartsTerminalChats;
@@ -566,6 +569,41 @@ final class WakeTerminalDriverControllerTest extends EngineTestCase
 
         $this->dispatch(new EndDriverRunCommand($run->id));
         $this->assertFileDoesNotExist($signal);
+    }
+
+    public function test_an_idle_poll_locks_nothing_and_reads_no_payload(): void
+    {
+        $run = $this->startedChat(self::TOKEN);
+        $this->report($run->id, 'UserPromptSubmit', ['prompt' => 'Go on.']);
+        $this->workSignal();
+
+        $this->travel(4)->minutes();
+
+        $poll = fn (): TestResponse => $this->withToken(self::TOKEN)
+            ->withHeader(TakeTerminalProcessWorkController::SIGNAL_HEADER, 'yes')
+            ->withHeader(TakeTerminalProcessWorkController::WAKE_HEADER, 'yes')
+            ->post(route('terminals.processes'))
+            ->assertNoContent();
+
+        $poll();
+
+        $runs = [];
+        $calls = [];
+
+        $countCalls = function () use ($poll, &$calls): void {
+            $calls = $this->queriesOn('driver_run_hook_calls', $poll);
+        };
+
+        $countRuns = function () use ($countCalls, &$runs): void {
+            $runs = $this->queriesOn('driver_runs', $countCalls);
+        };
+
+        $frames = $this->queriesOn('actor_frames', $countRuns);
+
+        $this->assertCount(1, $frames, implode("\n", $frames));
+        $this->assertSame([], array_filter($runs, static fn (string $sql): bool => str_contains($sql, 'for update')));
+        $this->assertNotSame([], $calls);
+        $this->assertSame([], array_filter($calls, static fn (string $sql): bool => str_contains($sql, 'select *')));
     }
 
     /**

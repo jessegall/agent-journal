@@ -10,6 +10,7 @@ use App\Engine\Reflection\Reflector;
 use App\Engine\States\Attributes\State;
 use App\Engine\States\Dto\FramePosition;
 use App\Engine\States\Dto\KnownStack;
+use App\Engine\States\Enums\HookType;
 use App\Engine\States\Models\ActorFrame;
 use Override;
 
@@ -97,6 +98,20 @@ final readonly class KnownFrameReader implements Contracts\KnownFrameReader
             ->distinct()
             ->pluck('actor_id')
             ->all();
+    }
+
+    /**
+     * {@inheritDoc}
+     */
+    #[Override]
+    public function canAnswer(string $actorId, HookType $hook): bool
+    {
+        $frames = ActorFrame::query()
+            ->forTypes($this->types->stateNamesAnswering($hook))
+            ->forActors([$actorId])
+            ->get();
+
+        return $frames->contains(fn (ActorFrame $frame): bool => $this->types->answers($this->stateOf($frame), $hook));
     }
 
     /**

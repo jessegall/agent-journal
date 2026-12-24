@@ -74,7 +74,7 @@ final readonly class PublishedFileReader implements Contracts\PublishedFileReade
      * @param  string  $actorId
      * @return Option<string>
      */
-    private function digestInUse(string $actorId): Option
+    public function digestInUse(string $actorId): Option
     {
         return AgentPublication::query()->forActor($actorId)->option()->flatMap(self::selectedDigestOf(...));
     }

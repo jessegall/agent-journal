@@ -13,7 +13,6 @@ use App\Engine\Drivers\ShellCall;
 use App\Engine\Options\None;
 use App\Engine\Options\Option;
 use App\Engine\Options\Some;
-use App\Engine\Sessions\Contracts\DriverRunStore;
 use App\Engine\Sessions\Models\DriverRun;
 use App\Engine\Shell\Classifying\Contracts\CommandClassifier;
 use App\Engine\Shell\Classifying\Dto\SegmentClassification;
@@ -62,7 +61,6 @@ final class ShellLineState extends ActorState
         private readonly StateBuilder $states,
         private readonly ActorDriverReader $drivers,
         private readonly WalkedAgentReader $agents,
-        private readonly DriverRunStore $runs,
         private readonly AccountProviderRegistry $providers,
         private readonly SubagentReach $subagentReach,
         private readonly OutsidePathReader $outsidePaths,
@@ -218,7 +216,7 @@ final class ShellLineState extends ActorState
      */
     private function machineActorId(): string
     {
-        return $this->runs->openRunOfActor($this->actorId)
+        return $this->agents->openRunOf($this->actorId)
             ->map(static fn (DriverRun $run): string => $run->machineRun()->actor_id)
             ->getOrElse($this->actorId);
     }
@@ -269,7 +267,7 @@ final class ShellLineState extends ActorState
      */
     private function startFolder(): Option
     {
-        return $this->runs->openRunOfActor($this->actorId)
+        return $this->agents->openRunOf($this->actorId)
             ->flatMap(static fn (DriverRun $run): Option => $run->machineRun()->working_folder);
     }
 
