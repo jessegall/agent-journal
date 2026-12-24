@@ -51,13 +51,13 @@ final readonly class ExchangeWriter
     }
 
     /**
-     * That someone here left. It has a number of its own, so the host takes it as news each time it is told.
+     * That who shared the chat here left. It has a number of its own, so the host takes it as news.
      */
     public function goodbye(JournalLink $link): ExchangeData
     {
         return new ExchangeData(
             new JournalNameData($this->name->value()),
-            [],
+            $this->members->tell([$link->actor_id]),
             ContractVersion::SPOKEN,
             ContractVersion::KNOWN_KINDS,
             $link->received_number,
