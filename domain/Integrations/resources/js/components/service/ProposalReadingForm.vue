@@ -33,7 +33,12 @@ const RETRY_LABEL = translate("integrations.frontend.proposal_reading.retry");
 
 // ----------[ State ]----------
 
-const reading = useForm<{ address: string }>({ address: props.readingForm.address });
+const reading = useForm<{
+    address: string;
+}>({
+    address: props.readingForm.address,
+});
+
 const refusal = useForm({});
 
 // ----------[ Composables ]----------
@@ -43,6 +48,10 @@ const { close } = useDialog();
 // ----------[ Computed ]----------
 
 const isReading = computed(() => reading.processing || reading.wasSuccessful);
+
+// ----------[ Lifecycle ]----------
+
+onMounted(read);
 
 // ----------[ Methods ]----------
 
@@ -58,8 +67,6 @@ function refuse(): void {
     reading.cancel();
     refusal.post(props.readingForm.refuseHref, { preserveScroll: true, preserveState: true, onSuccess: close });
 }
-
-onMounted(read);
 </script>
 
 <template>

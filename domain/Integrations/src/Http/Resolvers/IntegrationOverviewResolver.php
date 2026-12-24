@@ -20,7 +20,7 @@ use Domain\Integrations\Http\Support\IntegrationReachReader;
 use Domain\Integrations\Models\IntegrationAccount;
 use Domain\Integrations\Models\IntegrationCall;
 use Domain\Integrations\Policies\IntegrationAccountPolicy;
-use Domain\Integrations\Support\LinkedKeys;
+use Domain\Integrations\Support\LinkedKeyReader;
 use Illuminate\Support\Carbon;
 use Override;
 
@@ -41,7 +41,7 @@ final readonly class IntegrationOverviewResolver implements PageResolver
         private IntegrationHistoryReader $history,
         private IntegrationCallReader $calls,
         private IntegrationReachReader $reaches,
-        private LinkedKeys $keys,
+        private LinkedKeyReader $keys,
         private IntegrationAccountPolicy $policy,
         private CurrentActor $current,
     ) {}
@@ -56,9 +56,7 @@ final readonly class IntegrationOverviewResolver implements PageResolver
     {
         $account = $this->request->account();
 
-        return $account->definition->map(fn (IntegrationDefinitionData $definition): IntegrationOverviewData => (
-            $this->overviewOf($account, $definition)
-        ));
+        return $account->definition->map($this->overviewOf($account, ?));
     }
 
     /**
@@ -109,9 +107,7 @@ final readonly class IntegrationOverviewResolver implements PageResolver
             return new None();
         }
 
-        return Option::fromOption($account->key_token)->flatMap(fn (string $token): Option => (
-            $this->keys->linkTo($token, $ownerId)
-        ));
+        return Option::fromOption($account->key_token)->flatMap($this->keys->linkTo(?, $ownerId));
     }
 
     /**

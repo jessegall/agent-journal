@@ -13,7 +13,7 @@ use Domain\Integrations\Data\LinkedKeyData;
 use Domain\Integrations\Data\SavedSignInData;
 use Domain\Integrations\Exceptions\ActionRefused;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\LinkedKeys;
+use Domain\Integrations\Support\LinkedKeyReader;
 use Domain\Secrets\Commands\DeleteSecret\DeleteSecretCommand;
 use Domain\Secrets\Commands\ReplaceSecret\ReplaceSecretCommand;
 use Domain\Secrets\Data\SecretValueData;
@@ -24,8 +24,8 @@ use Illuminate\Support\Facades\Http;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(LinkedKeys::class)]
-final class LinkedKeysTest extends EngineTestCase
+#[Tests(LinkedKeyReader::class)]
+final class LinkedKeyReaderTest extends EngineTestCase
 {
     use SeedsSecrets;
     use SeedsServices;
@@ -77,7 +77,11 @@ final class LinkedKeysTest extends EngineTestCase
 
         $signIn = SavedSignInData::from([
             'values' => [],
-            'linkedKeys' => [new LinkedKeyData('key', $secret->token(), $owner->actorId())],
+            'linkedKeys' => [LinkedKeyData::from([
+                'credential' => 'key',
+                'token' => $secret->token(),
+                'ownerId' => $owner->actorId(),
+            ])],
         ]);
 
         $service = $draft->withSignIn($draft->reading->signIns[0]->key, $signIn)

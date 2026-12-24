@@ -95,7 +95,7 @@ use Domain\Integrations\Models\IntegrationChange;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\OwnerGithubKeyReader;
 use Domain\Integrations\Support\RunningCloneWork;
-use Domain\Integrations\Support\SavedSecretKeys;
+use Domain\Integrations\Support\SecretKeySource;
 use Domain\Integrations\Support\ServiceFileValidator;
 use Domain\Profiles\ProfilesDomain;
 use Domain\Projects\ProjectsDomain;
@@ -191,7 +191,7 @@ use Override;
         ReadActionsGrant::class,
         ActionApprovalGrant::class,
         ProfileActionOffers::class,
-        SavedSecretKeys::class,
+        SecretKeySource::class,
         IntegrationChangeCard::class,
         IntegrationProposalCard::class,
         DeleteOldIntegrationChange::class,

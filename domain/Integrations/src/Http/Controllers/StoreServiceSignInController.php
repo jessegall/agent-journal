@@ -13,7 +13,7 @@ use Domain\Integrations\Exceptions\ServiceDraftRefused;
 use Domain\Integrations\Http\Requests\StoreServiceSignInRequest;
 use Domain\Integrations\Http\Support\ServiceStep;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\LinkedKeys;
+use Domain\Integrations\Support\LinkedKeyReader;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Domain\Integrations\Support\ServiceReader;
 use Domain\Integrations\Support\SignInRenewer;
@@ -30,7 +30,7 @@ final readonly class StoreServiceSignInController
         private ServiceReader $services,
         private SignInSeal $signIns,
         private SignInRenewer $renewer,
-        private LinkedKeys $keys,
+        private LinkedKeyReader $keys,
         private PageActionResponder $responses,
         private CurrentActor $current,
     ) {}

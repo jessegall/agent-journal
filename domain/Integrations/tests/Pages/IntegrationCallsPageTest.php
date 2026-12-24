@@ -15,8 +15,8 @@ use Inertia\Testing\AssertableInertia;
 use Tests\Support\Attributes\PageTest;
 use Tests\Support\EngineTestCase;
 
-#[PageTest(IntegrationCallsPage::class)]
 #[PageTest(IntegrationShowPage::class)]
+#[PageTest(IntegrationCallsPage::class)]
 final class IntegrationCallsPageTest extends EngineTestCase
 {
     use SeedsChanges;
@@ -33,7 +33,7 @@ final class IntegrationCallsPageTest extends EngineTestCase
             ->where('detail.component.path', 'components/reader/CallsReader')
             ->has('callList.calls', 4)
             ->where('callList.calls.0.action', 'Call 4')
-            ->where('callList.calls.0.place', "{$agent} · Weather")
+            ->where('callList.calls.0.caller', "{$agent} · Weather")
             ->where('callList.calls.0.outcomeLabel', 'No answer')
             ->where('callList.filters.choices.0.isCurrent', true));
 
@@ -81,6 +81,7 @@ final class IntegrationCallsPageTest extends EngineTestCase
     public function test_a_change_stands_in_the_history_with_undo_for_the_owner(): void
     {
         $this->startChat();
+
         $this->replaceService($this->account, $this->draftWithChangedAlert($this->account));
 
         $address = route('integrations.show', $this->account->id);
@@ -89,7 +90,7 @@ final class IntegrationCallsPageTest extends EngineTestCase
             ->where('overview.versionCount', 2)
             ->where('overview.versions.0.title', 'Version 2')
             ->where('overview.versions.0.change', '1 changed')
-            ->where('overview.versions.0.people', "By {$this->owner->name()}")
+            ->where('overview.versions.0.credit', "By {$this->owner->name()}")
             ->where('overview.versions.0.undo.confirm', 'Undo version 2?')
             ->where('overview.versions.1.undo', null));
 
@@ -119,6 +120,7 @@ final class IntegrationCallsPageTest extends EngineTestCase
             );
 
             $this->travel(1)->seconds();
+
             $this->dispatch(new CreateIntegrationCallCommand($this->account->id, $data));
         }
     }

@@ -430,7 +430,7 @@ final class IntegrationAccount extends RootModel implements
         $this->assertHeldBy($this->owner_actor_id, $actor);
 
         if ($reach->is(IntegrationReach::OneChat)) {
-            $this->inbox_id = $this->ownInboxId()->getOrThrow(IntegrationAccountRefused::withoutChat());
+            $this->inbox_id = $this->firstInboxId()->getOrThrow(IntegrationAccountRefused::withoutChat());
         } else {
             $this->inbox_id->clear();
         }
@@ -448,6 +448,7 @@ final class IntegrationAccount extends RootModel implements
         $this->assertHoldsSignIn($data->previousReference);
 
         $this->secret_reference = $data->reference;
+
         $this->sign_in_refused_at->clear();
 
         $this->pointAtKey($data->keyToken);
@@ -464,14 +465,14 @@ final class IntegrationAccount extends RootModel implements
     {
         $isRefused = $this->sign_in_refused_at->isDefined();
 
-        if ($call->isSignInRefused === $isRefused || ! $call->tellsOfSignIn()) {
+        if ($call->isSignInRefused === $isRefused || ! $call->provesSignIn()) {
             return;
         }
 
         if ($isRefused) {
             $this->sign_in_refused_at->clear();
         } else {
-            $this->sign_in_refused_at = now()->toIso8601String();
+            $this->sign_in_refused_at = now();
         }
 
         $this->save();
@@ -724,7 +725,7 @@ final class IntegrationAccount extends RootModel implements
      *
      * @return Option<string>
      */
-    public function ownInboxId(): Option
+    public function firstInboxId(): Option
     {
         if ($this->inbox_id->isDefined()) {
             return Option::fromOption($this->inbox_id);
@@ -842,17 +843,6 @@ final class IntegrationAccount extends RootModel implements
             'version' => $number,
             'restoredNumber' => $before->number,
         ]);
-    }
-
-    /**
-     * The version with the number; refused when it was not kept.
-     */
-    private function versionAt(int $number): IntegrationVersion
-    {
-        return $this->versions()
-            ->withNumber($number)
-            ->option()
-            ->getOrThrow(IntegrationAccountRefused::approvalChanged());
     }
 
     /**
@@ -1235,6 +1225,17 @@ final class IntegrationAccount extends RootModel implements
     }
 
     // ----------[ Internals ]----------
+
+    /**
+     * The version with the number; refused when it was not kept.
+     */
+    private function versionAt(int $number): IntegrationVersion
+    {
+        return $this->versions()
+            ->withNumber($number)
+            ->option()
+            ->getOrThrow(IntegrationAccountRefused::approvalChanged());
+    }
 
     /**
      * The key of the service the account with the id describes.

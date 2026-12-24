@@ -41,6 +41,7 @@ final class StoreServiceSignInControllerTest extends EngineTestCase
     public function test_a_saved_secret_is_the_key_and_only_what_stands_for_it_is_kept(): void
     {
         $this->fakeSecrets();
+
         $this->actor();
 
         $token = $this->savedSecret(self::WEATHER_KEY)->token();

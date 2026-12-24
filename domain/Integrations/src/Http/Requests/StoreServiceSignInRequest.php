@@ -51,16 +51,26 @@ final class StoreServiceSignInRequest extends IntegrationRequest
 
         foreach ($choice->credentials as $credential) {
             $before = $this->userNameOf($credential);
-            $field = $before === '' ? $credential->name : $credential->name.SignInFieldData::PASSWORD;
-            $token = $this->string("keys.{$field}")->toString();
+            $field = $credential->name;
 
-            if ($token === '') {
-                $values[$credential->name] = $before.$this->typed($field);
-
-                continue;
+            if ($credential->type->is(SignInType::Basic)) {
+                $field .= SignInFieldData::PASSWORD;
             }
 
-            $linkedKeys[] = new LinkedKeyData($credential->name, $token, $ownerId, $before);
+            $tokens = $this->optionalString("keys.{$field}");
+
+            foreach ($tokens as $token) {
+                $linkedKeys[] = LinkedKeyData::from([
+                    'credential' => $credential->name,
+                    'token' => $token,
+                    'ownerId' => $ownerId,
+                    'before' => $before,
+                ]);
+            }
+
+            if ($tokens->isEmpty()) {
+                $values[$credential->name] = $before.$this->typed($field);
+            }
         }
 
         return SavedSignInData::from([

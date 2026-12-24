@@ -30,9 +30,9 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * Every call of an integration beside the integrations: which agent called what, in which chat, and what came of it.
  */
 #[TypeScript]
+#[PageRequest(IntegrationCallsRequest::class)]
 #[Policy(IntegrationAccount::class, Authorize::Read)]
 #[Route('/integrations/{integration}/calls', 'integrations.calls')]
-#[PageRequest(IntegrationCallsRequest::class)]
 final class IntegrationCallsPage extends IntegrationsPageLayout
 {
     use SelectsRecord;

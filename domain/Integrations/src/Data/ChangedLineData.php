@@ -70,11 +70,17 @@ final class ChangedLineData extends JournalData
      */
     public static function ofFields(array $fields, LineChange $change): array
     {
-        return array_map(static fn (ActionFieldLineData $field): self => self::from([
-            'text' => $field->type,
-            'change' => $change,
-            'name' => $field->name,
-        ]), $fields);
+        $lines = [];
+
+        foreach ($fields as $field) {
+            $lines[] = self::from([
+                'text' => $field->type,
+                'change' => $change,
+                'name' => $field->name,
+            ]);
+        }
+
+        return $lines;
     }
 
     /**

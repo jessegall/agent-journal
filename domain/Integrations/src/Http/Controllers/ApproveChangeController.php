@@ -9,6 +9,7 @@ use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Commands\AcceptIntegrationProposal\AcceptIntegrationProposalCommand;
 use Domain\Integrations\Data\ActionChoiceData;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
+use Domain\Integrations\Http\Requests\ApproveChangeRequest;
 use Domain\Integrations\Support\ServiceDraftCache;
 use Illuminate\Http\RedirectResponse;
 
@@ -26,15 +27,15 @@ final readonly class ApproveChangeController
     /**
      * Saves exactly what the draft holds, and goes back to the chat; refused when the integration changed since.
      */
-    public function __invoke(string $draft): RedirectResponse
+    public function __invoke(ApproveChangeRequest $request): RedirectResponse
     {
-        $kept = $this->drafts->get($draft);
+        $kept = $this->drafts->get($request->draftId());
         $proposalId = $kept->proposalId->getOrThrow(ServiceDraftRefused::expired());
         $data = $kept->toService($kept->reading->name, ActionChoiceData::from(['isAll' => true]));
 
         $this->commands->dispatch(new AcceptIntegrationProposalCommand($proposalId, $data));
 
-        $this->drafts->forget($draft);
+        $this->drafts->forget($kept->id);
 
         return $this->responses->back();
     }

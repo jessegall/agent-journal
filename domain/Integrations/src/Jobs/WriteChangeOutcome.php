@@ -27,9 +27,7 @@ final readonly class WriteChangeOutcome implements Job
         foreach (IntegrationChange::findById($this->changeId) as $change) {
             $record = RecordReference::to(IntegrationChange::class, $change->id);
 
-            $text = __("integrations.change_message.{$change->currentStatus()->value}", [
-                'title' => $change->title,
-            ]);
+            $text = __("integrations.change_message.{$change->currentStatus()->value}", ['title' => $change->title]);
 
             foreach ($change->inbox_id as $inboxId) {
                 $outcomes->write($inboxId, $change->getAccount()->owner_actor_id, $record, $text);

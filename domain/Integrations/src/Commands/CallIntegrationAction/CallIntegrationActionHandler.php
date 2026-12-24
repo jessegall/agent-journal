@@ -61,10 +61,8 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
             return $this->prepare($offer, $request);
         }
 
-        $assertOffered = fn (): OfferedAction => $this->offers->get($actor->actorId(), $reference);
-
         try {
-            $output = $this->sender->send($offer, $request, $assertOffered);
+            $output = $this->sender->send($offer, $request, fn (): OfferedAction => $this->offers->get($actor->actorId(), $reference));
         } catch (ActionRefused $refused) {
             foreach ($refused->callOutcome() as $outcome) {
                 yield from $this->keepCall($offer, $actor, $outcome, $refused->isSignedOut());
@@ -76,9 +74,9 @@ final readonly class CallIntegrationActionHandler extends CommandHandler
         yield from $this->keepCall($offer, $actor, $output->callOutcome());
 
         try {
-            $assertOffered();
-        } catch (ActionRefused $withdrawn) {
-            return $withdrawn;
+            $this->offers->get($actor->actorId(), $reference);
+        } catch (ActionRefused $cancelled) {
+            return $cancelled;
         }
 
         return [

@@ -30,13 +30,15 @@ final class ReadProposedServiceControllerTest extends EngineTestCase
     /**
      * Where the weather service keeps its spec.
      */
-    private const string SPEC_URL = 'https://api.weather.example/spec.json';
+    private const string SPECIFICATION_URL = 'https://api.weather.example/spec.json';
 
     public function test_a_spec_is_read_once_the_user_reviews_it_and_the_approved_actions_stand_in_the_proposal(): void
     {
-        Http::fake(['api.weather.example/spec.json' => Http::response($this->weatherSpecification(['security' => []]))]);
+        Http::fake([
+            'api.weather.example/spec.json' => Http::response($this->weatherSpecification(['security' => []])),
+        ]);
 
-        $draft = $this->reviewOf(['openapiUrl' => self::SPEC_URL]);
+        $draft = $this->reviewOf(['openapiUrl' => self::SPECIFICATION_URL]);
 
         Http::assertNothingSent();
 
@@ -60,6 +62,7 @@ final class ReadProposedServiceControllerTest extends EngineTestCase
             array_column($offered->actions, 'key'),
             array_column($proposal->reading->actions, 'key'),
         );
+
         $this->assertSame(self::WEATHER_URL, $proposal->reading->destination);
     }
 
@@ -95,7 +98,7 @@ final class ReadProposedServiceControllerTest extends EngineTestCase
             ->push('My weather service')
             ->push($this->weatherSpecification())]);
 
-        $draft = $this->reviewOf(['openapiUrl' => self::SPEC_URL]);
+        $draft = $this->reviewOf(['openapiUrl' => self::SPECIFICATION_URL]);
 
         $this->read($draft)->assertSessionHasErrors(['address' => __('integrations.proposal_reading.not_reached')]);
         $this->read($draft)->assertSessionHasErrors(['address' => __('integrations.proposal_reading.no_actions')]);
@@ -109,7 +112,7 @@ final class ReadProposedServiceControllerTest extends EngineTestCase
 
         $this->withExceptionHandling();
 
-        $draft = $this->reviewOf(['openapiUrl' => self::SPEC_URL]);
+        $draft = $this->reviewOf(['openapiUrl' => self::SPECIFICATION_URL]);
 
         $this->dispatch(new RefuseIntegrationProposalCommand(IntegrationProposal::query()->sole()->id));
 
@@ -127,6 +130,7 @@ final class ReadProposedServiceControllerTest extends EngineTestCase
     private function reviewOf(array $arguments): string
     {
         $this->startProposing();
+
         $this->drafts();
 
         $this->propose([

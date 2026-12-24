@@ -19,7 +19,7 @@ final class IntegrationVersionLineData extends JournalData
      * @param  int  $number
      * @param  string  $title
      * @param  string  $change  what differs from the version before
-     * @param  string  $people  who proposed it and who approved it
+     * @param  string  $credit  who proposed it and who approved it
      * @param  string  $at
      * @param  Option<PageActionData>  $undo  only on the newest, for the owner
      */
@@ -27,7 +27,7 @@ final class IntegrationVersionLineData extends JournalData
         public readonly int $number,
         public readonly string $title,
         public readonly string $change,
-        public readonly string $people,
+        public readonly string $credit,
         public readonly string $at,
         public readonly Option $undo,
     ) {}

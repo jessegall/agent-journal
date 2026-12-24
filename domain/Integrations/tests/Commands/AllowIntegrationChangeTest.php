@@ -69,7 +69,9 @@ final class AllowIntegrationChangeTest extends EngineTestCase
         $change = $this->preparedChange();
 
         $this->dispatch(new AllowIntegrationChangeCommand($change->id));
+
         $this->travel(6)->minutes();
+
         $this->app->call([new SendIntegrationChange($change->id), 'handle']);
 
         Http::assertNothingSent();
@@ -159,7 +161,10 @@ final class AllowIntegrationChangeTest extends EngineTestCase
     private function takeActionsAway(): void
     {
         $profile = Profile::query()->forAgent($this->agent->actorId())->sole();
-        $nothing = [ReadActionsGrant::KEY => [], ActionApprovalGrant::KEY => []];
+        $nothing = [
+            ReadActionsGrant::KEY => [],
+            ActionApprovalGrant::KEY => [],
+        ];
         $data = UpdateProfileData::new(access: ProfileAccessData::from(['grants' => $nothing]));
 
         $this->dispatch(new UpdateProfileCommand($profile->id, $data, changesGrants: true));

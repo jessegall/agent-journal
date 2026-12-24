@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Domain\Integrations\Enums;
 
+use App\Engine\Domains\Concerns\ComparesSelf;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 
 /**
@@ -12,6 +13,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
 #[TypeScript]
 enum LineChange: string
 {
+    use ComparesSelf;
+
     case Added = 'added';
     case Removed = 'removed';
     case Kept = 'kept';

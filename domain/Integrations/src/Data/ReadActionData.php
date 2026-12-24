@@ -103,16 +103,16 @@ final class ReadActionData extends JournalData
     }
 
     /**
-     * The action as one of a service that signs in one way only, which the spec knows by the other keys; one the journal
+     * The action as one of a service that signs in one way only, which the specification names with the replaced keys; one the journal
      * cannot do when it needs another way.
      *
      * @param  string  $key
-     * @param  list<string>  $otherKeys
+     * @param  list<string>  $replacedKeys
      * @return self
      */
-    public function signingInOnlyWith(string $key, array $otherKeys): self
+    public function signingInOnlyWith(string $key, array $replacedKeys): self
     {
-        if (array_intersect($this->signIns, $otherKeys) !== []) {
+        if (array_intersect($this->signIns, $replacedKeys) !== []) {
             return $this->signingInWithKeys([$key]);
         }
 

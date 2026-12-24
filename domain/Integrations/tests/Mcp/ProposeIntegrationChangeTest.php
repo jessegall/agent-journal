@@ -40,11 +40,17 @@ final class ProposeIntegrationChangeTest extends EngineTestCase
 
     public function test_an_action_is_removed_without_a_spec(): void
     {
-        $proposal = $this->proposedChange(['openapi' => null, 'removeActions' => ['createAlert']]);
+        $proposal = $this->proposedChange([
+            'openapi' => null,
+            'removeActions' => ['createAlert'],
+        ]);
 
         $this->assertSame(['forecast'], array_column($proposal->reading->actions, 'key'));
 
-        $this->proposeChange(['openapi' => null, 'removeActions' => ['gone']])
+        $this->proposeChange([
+            'openapi' => null,
+            'removeActions' => ['gone'],
+        ])
             ->assertHasErrors([IntegrationProposalRefused::unknownRemovedActions(['gone'])->getMessage()]);
     }
 
@@ -52,7 +58,10 @@ final class ProposeIntegrationChangeTest extends EngineTestCase
     {
         $this->startChanging();
 
-        $this->proposeChange(['openapi' => null, 'address' => 'https://tools.weather.example/v2'])
+        $this->proposeChange([
+            'openapi' => null,
+            'address' => 'https://tools.weather.example/v2',
+        ])
             ->assertHasNoErrors()
             ->assertSee('"needsKey":true');
 
@@ -79,7 +88,10 @@ final class ProposeIntegrationChangeTest extends EngineTestCase
         $this->proposeChange(['openapi' => null])
             ->assertHasErrors([IntegrationProposalRefused::withoutChange()->getMessage()]);
 
-        $this->proposeChange(['openapi' => null, 'name' => 'Forecasts'])->assertHasNoErrors();
+        $this->proposeChange([
+            'openapi' => null,
+            'name' => 'Forecasts',
+        ])->assertHasNoErrors();
     }
 
     public function test_an_integration_of_someone_else_is_not_found(): void
@@ -96,7 +108,10 @@ final class ProposeIntegrationChangeTest extends EngineTestCase
     {
         $first = $this->proposedChange();
 
-        $this->proposeChange(['openapi' => null, 'removeActions' => ['createAlert']])->assertHasNoErrors();
+        $this->proposeChange([
+            'openapi' => null,
+            'removeActions' => ['createAlert'],
+        ])->assertHasNoErrors();
 
         $newer = IntegrationProposal::query()->waiting()->sole();
 

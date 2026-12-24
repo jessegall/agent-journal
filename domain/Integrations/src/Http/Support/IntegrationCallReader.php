@@ -42,7 +42,7 @@ final readonly class IntegrationCallReader
         $names = $this->names->namesOfOwners($calls);
 
         return $calls
-            ->map(static fn (IntegrationCall $call): IntegrationCallLineData => self::lineOf($call, $names))
+            ->map(self::lineOf(?, $names))
             ->values()
             ->all();
     }
@@ -56,17 +56,16 @@ final readonly class IntegrationCallReader
      */
     private static function lineOf(IntegrationCall $call, array $names): IntegrationCallLineData
     {
-        $chat = Option::fromValue($call->inbox)
-            ->map(static fn (Inbox $inbox): string => $inbox->label)
-            ->getOrElse('');
+        $chat = Option::fromValue($call->inbox)->map(static fn (Inbox $inbox): string => $inbox->label);
+        $caller = [$names[$call->actor_id], ...$chat];
 
-        return new IntegrationCallLineData(
-            id: $call->id,
-            action: $call->action,
-            place: implode(' · ', array_filter([$names[$call->actor_id], $chat])),
-            outcome: $call->outcome,
-            outcomeLabel: $call->outcome->label(),
-            at: $call->created_at->toIso8601String(),
-        );
+        return IntegrationCallLineData::from([
+            'id' => $call->id,
+            'action' => $call->action,
+            'caller' => implode(' · ', $caller),
+            'outcome' => $call->outcome,
+            'outcomeLabel' => $call->outcome->label(),
+            'at' => $call->created_at->toIso8601String(),
+        ]);
     }
 }

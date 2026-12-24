@@ -13,7 +13,7 @@ const { default: CallsReader } = await import("./CallsReader.vue");
 const callAt = (id: string, at: string): IntegrationCallListData["calls"][number] => ({
     id,
     action: "Get stock",
-    place: "Wren · Restock",
+    caller: "Wren · Restock",
     outcome: "done",
     outcomeLabel: "Done",
     at,

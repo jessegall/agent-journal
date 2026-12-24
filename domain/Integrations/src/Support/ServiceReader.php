@@ -32,7 +32,7 @@ final readonly class ServiceReader
         private OpenApiReader $specs,
         private RemoteToolReader $tools,
         private RemoteSignIn $remote,
-        private LinkedKeys $keys,
+        private LinkedKeyReader $keys,
     ) {}
 
     /**

@@ -11,7 +11,7 @@ use App\Http\Actions\ReaderActionAddress;
 use App\Http\Data\PageComponentData;
 use Domain\Integrations\Commands\RefuseIntegrationProposal\RefuseIntegrationProposalCommand;
 use Domain\Integrations\Models\IntegrationAccount;
-use Domain\Integrations\Support\LinkedKeys;
+use Domain\Integrations\Support\LinkedKeyReader;
 use Illuminate\Container\Container;
 use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\LaravelData\Attributes\WithCastAndTransformer;
@@ -82,7 +82,7 @@ final class ServiceSignInFormData extends JournalData
             'pageHref' => route('integrations.services.remote-sign-in', $draft->id),
             ...self::skipOf($draft),
             ...self::pageOf($draft, $host),
-            'keyPicker' => Container::getInstance()->make(LinkedKeys::class)->picker(),
+            'keyPicker' => Container::getInstance()->make(LinkedKeyReader::class)->picker(),
             'givenClient' => Option::when(
                 $draft->reading->needsGivenClient,
                 static fn (): GivenClientFormData => GivenClientFormData::returningTo($returnAddress),

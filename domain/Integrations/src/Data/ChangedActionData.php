@@ -88,7 +88,7 @@ final class ChangedActionData extends JournalData
     }
 
     /**
-     * What the action was called, sent, said and took, and what of that it does now.
+     * What differs between the two versions of the action.
      *
      * @param  IntegrationActionData  $before
      * @param  IntegrationActionData  $after
@@ -105,7 +105,7 @@ final class ChangedActionData extends JournalData
 
         return array_values(array_filter(
             $lines,
-            static fn (ChangedLineData $line): bool => $line->change !== LineChange::Kept,
+            static fn (ChangedLineData $line): bool => $line->change->isNot(LineChange::Kept),
         ));
     }
 }

@@ -56,7 +56,7 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
         }
 
         $chat = $this->deciders->read();
-        $changed = $data->integration->map(fn (string $id): IntegrationAccount => $this->changedBy($actor, $chat, $id));
+        $changed = $data->integration->map($this->changedBy($actor, $chat, ?));
         $service = $this->services->read($data, $changed);
 
         $proposal = IntegrationProposal::create($actor, self::newProposalOf($data, $service, $chat, $changed));
@@ -76,7 +76,7 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
             ->forOwners([$chat->ownerActorId->get()])
             ->whereKey($accountId)
             ->option()
-            ->filter(fn (IntegrationAccount $account): bool => $this->accounts->includes($agent, $account))
+            ->filter($this->accounts->includes($agent, ?))
             ->getOrThrow(IntegrationProposalRefused::unknownIntegration());
     }
 
@@ -102,7 +102,14 @@ final readonly class CreateIntegrationProposalHandler extends CommandHandler
             static fn (IntegrationAccount $account): ProposedChange => new ProposedChange($account->id, $account->version),
         );
 
-        return new NewProposal($chat->ownerActorId->get(), $chat->id, $name, $reason, $service->reading, $change);
+        return new NewProposal(
+            $chat->ownerActorId->get(),
+            $chat->id,
+            $name,
+            $reason,
+            $service->reading,
+            $change,
+        );
     }
 
     /**

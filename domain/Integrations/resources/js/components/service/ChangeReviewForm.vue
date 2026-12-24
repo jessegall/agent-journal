@@ -39,7 +39,6 @@ const APPROVE_LABEL = translate("integrations.frontend.proposal_review.approve")
 // ----------[ State ]----------
 
 const showsUnchanged = ref(false);
-
 const approval = useForm({});
 const refusal = useForm({});
 

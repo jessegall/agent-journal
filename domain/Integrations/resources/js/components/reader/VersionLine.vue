@@ -23,7 +23,7 @@ const now = useNow();
 <template>
     <OverviewLine :name="version.title" data-integration-version>
         <p class="m-0 text-small text-text-3">{{ version.change }}</p>
-        <p class="m-0 text-small text-text-3">{{ version.people }} · {{ dayTime(version.at, now) }}</p>
+        <p class="m-0 text-small text-text-3">{{ version.credit }} · {{ dayTime(version.at, now) }}</p>
         <template v-if="version.undo" #end>
             <PageActionButton :action="version.undo" size="touch" data-version-undo />
         </template>

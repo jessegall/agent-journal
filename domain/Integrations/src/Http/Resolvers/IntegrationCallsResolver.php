@@ -60,13 +60,13 @@ final readonly class IntegrationCallsResolver implements PageResolver
         $page = max(1, (int) $this->address->groupValue(self::PAGE));
         $found = $calls->paginate(self::PAGE_SIZE, pageName: self::PAGE, page: $page)->withQueryString();
 
-        return new IntegrationCallListData(
-            backHref: route('integrations.show', $account->id),
-            backLabel: $account->displayName(),
-            calls: $this->calls->linesOf($found->getCollection()),
-            filters: $this->filters(),
-            pager: ListPagePagerData::fromPaginator($found),
-        );
+        return IntegrationCallListData::from([
+            'backHref' => route('integrations.show', $account->id),
+            'backLabel' => $account->displayName(),
+            'calls' => $this->calls->linesOf($found->getCollection()),
+            'filters' => $this->filters(),
+            'pager' => ListPagePagerData::fromPaginator($found),
+        ]);
     }
 
     /**

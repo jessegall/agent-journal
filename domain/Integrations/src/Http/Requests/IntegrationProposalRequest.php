@@ -12,7 +12,7 @@ use Override;
  * The request of a page or an action about one proposed integration.
  */
 #[Scoped]
-final class IntegrationProposalRequest extends IntegrationRequest
+class IntegrationProposalRequest extends IntegrationRequest
 {
     /**
      * The proposal the address names; not found when it does not exist.

@@ -191,16 +191,6 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
         $this->end(IntegrationProposalStatus::Denied);
     }
 
-    /**
-     * Ends the proposal when the new one is about the same service; one about another service goes on waiting.
-     */
-    private function makePlaceFor(NewProposal $new): void
-    {
-        if ($this->isAboutSameAs($new)) {
-            $this->end(IntegrationProposalStatus::Replaced);
-        }
-    }
-
     // ----------[ Relations ]----------
 
     /**
@@ -239,22 +229,6 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
         return $this->replacedDefinition()
             ->map(fn (IntegrationDefinitionData $replaced): bool => ! $this->reading->keepsSignInOf($replaced))
             ->getOrElse($this->reading->signIns !== []);
-    }
-
-    /**
-     * Whether the new one changes the same integration, or adds the same service.
-     */
-    private function isAboutSameAs(NewProposal $new): bool
-    {
-        foreach ($new->change as $change) {
-            return $this->isChange() && $this->account_id->isSameAs(new Some($change->accountId));
-        }
-
-        if ($this->isChange()) {
-            return false;
-        }
-
-        return $this->name === $new->name || $this->reading->destination === $new->reading->destination;
     }
 
     // ----------[ Getters ]----------
@@ -364,12 +338,38 @@ final class IntegrationProposal extends RootModel implements ActionableRecord, P
     // ----------[ Internals ]----------
 
     /**
+     * Ends the proposal when the new one is about the same service; one about another service goes on waiting.
+     */
+    private function makePlaceFor(NewProposal $new): void
+    {
+        if ($this->isForSameServiceAs($new)) {
+            $this->end(IntegrationProposalStatus::Replaced);
+        }
+    }
+
+    /**
+     * Whether the new one changes the same integration, or adds the same service.
+     */
+    private function isForSameServiceAs(NewProposal $new): bool
+    {
+        foreach ($new->change as $change) {
+            return $this->isChange() && $this->account_id->isSameAs(new Some($change->accountId));
+        }
+
+        if ($this->isChange()) {
+            return false;
+        }
+
+        return $this->name === $new->name || $this->reading->destination === $new->reading->destination;
+    }
+
+    /**
      * Gives the waiting proposal how it ended.
      */
     private function end(IntegrationProposalStatus $status): void
     {
         $this->status = $status;
-        $this->decided_at = now()->toIso8601String();
+        $this->decided_at = now();
 
         $this->save();
 

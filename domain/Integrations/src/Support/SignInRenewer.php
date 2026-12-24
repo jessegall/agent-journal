@@ -27,7 +27,7 @@ final readonly class SignInRenewer
     public function __construct(
         private SignInSeal $signIns,
         private SecretStorage $secrets,
-        private LinkedKeys $keys,
+        private LinkedKeyReader $keys,
         private RemoteToolReader $tools,
         private ActionRequestBuilder $requests,
         private ActionSender $sender,
@@ -83,6 +83,10 @@ final readonly class SignInRenewer
     /**
      * Refuses a sign-in the service turns down: it reads the tools of an MCP server, or does an action that only reads
      * and takes nothing. A service without such an action, or one that does not answer now, is not tried.
+     *
+     * @param  IntegrationAccount  $account
+     * @param  SavedSignInData  $signIn
+     * @param  string  $reference
      *
      * @throws ServiceDraftRefused
      */

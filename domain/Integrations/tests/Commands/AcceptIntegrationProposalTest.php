@@ -39,6 +39,7 @@ final class AcceptIntegrationProposalTest extends EngineTestCase
         $this->assertSame($this->chatId, $account->inbox_id->get());
         $this->assertSame(IntegrationProposalStatus::Approved, $proposal->fresh()->status);
         $this->assertSame($account->id, $proposal->fresh()->getAccount()->id);
+
         $this->assertSame(
             [__('integrations.proposal_message.approved', ['name' => 'Weather'])],
             $messages->pluck('body')->values()->all(),

@@ -53,7 +53,7 @@ final class CreateIntegrationCallData extends CommandData
     /**
      * Whether the call shows that the service takes the saved sign-in, or that it does not.
      */
-    public function tellsOfSignIn(): bool
+    public function provesSignIn(): bool
     {
         return $this->isSignInRefused || $this->outcome->is(CallOutcome::Done);
     }

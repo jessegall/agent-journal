@@ -28,6 +28,10 @@ final class ActionOutputData extends JournalData
      */
     public function callOutcome(): CallOutcome
     {
-        return $this->isFailure ? CallOutcome::Refused : CallOutcome::Done;
+        if ($this->isFailure) {
+            return CallOutcome::Refused;
+        }
+
+        return CallOutcome::Done;
     }
 }

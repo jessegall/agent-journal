@@ -14,7 +14,7 @@ const props = defineProps<{
     action: ChangedActionData;
 }>();
 
-const LOOKS: Record<LineChange, string> = {
+const STYLES: Record<LineChange, string> = {
     added: "added-words px-0.5",
     removed: "removed-words px-0.5",
     kept: "",
@@ -41,7 +41,7 @@ const isOpen = ref(props.action.isOpen);
                 <div class="flex flex-col gap-1.5 pt-2 pb-0.5 text-small text-text-2" data-action-details>
                     <template v-for="line in action.lines" :key="`${line.change} ${line.name} ${line.text}`">
                         <p class="m-0 wrap-anywhere">
-                            <span :class="LOOKS[line.change]">
+                            <span :class="STYLES[line.change]">
                                 <template v-if="line.name">
                                     <span class="font-mono text-meta">{{ line.name }}</span>
                                     &nbsp;

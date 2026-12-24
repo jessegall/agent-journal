@@ -23,7 +23,7 @@ const TONES: Record<CallOutcome, string> = {
 
 <template>
     <OverviewLine :name="call.action" data-integration-call>
-        <p class="m-0 truncate text-small text-text-3">{{ call.place }}</p>
+        <p class="m-0 truncate text-small text-text-3">{{ call.caller }}</p>
         <template #end>
             <span class="flex-none text-small" :class="TONES[call.outcome]" data-call-outcome>
                 {{ call.outcomeLabel }}

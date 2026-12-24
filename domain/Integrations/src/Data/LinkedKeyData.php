@@ -12,13 +12,13 @@ use App\Engine\Data\JournalData;
 final class LinkedKeyData extends JournalData
 {
     /**
-     * @param  string  $part  the name of the part it fills in
+     * @param  string  $credential  the name of the credential it fills in
      * @param  string  $token  what stands for the key
      * @param  string  $ownerId  whose key it is
      * @param  string  $before  what comes before the key in the part, such as a user name with its colon
      */
     public function __construct(
-        public readonly string $part,
+        public readonly string $credential,
         public readonly string $token,
         public readonly string $ownerId,
         public readonly string $before = '',

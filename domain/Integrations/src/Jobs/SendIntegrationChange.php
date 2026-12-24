@@ -62,6 +62,6 @@ final class SendIntegrationChange implements Job, ShouldQueue
             return FinishIntegrationChangeData::ofRefusal($refused);
         }
 
-        return FinishIntegrationChangeData::ofAnswer($sent);
+        return FinishIntegrationChangeData::ofOutput($sent);
     }
 }

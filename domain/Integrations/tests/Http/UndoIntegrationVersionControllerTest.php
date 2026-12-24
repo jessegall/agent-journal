@@ -128,6 +128,8 @@ final class UndoIntegrationVersionControllerTest extends EngineTestCase
     /**
      * Presses Undo on the version.
      *
+     * @param  IntegrationAccount  $account
+     * @param  int  $version
      * @return TestResponse<Response>
      */
     private function undo(IntegrationAccount $account, int $version): TestResponse

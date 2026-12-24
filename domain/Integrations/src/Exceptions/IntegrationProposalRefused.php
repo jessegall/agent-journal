@@ -62,7 +62,7 @@ final class IntegrationProposalRefused extends DomainRefusal
     /**
      * A spec for an integration whose actions are the tools of an MCP server.
      */
-    public static function otherSource(): self
+    public static function newSource(): self
     {
         return new self('integration_proposal.source', __('integrations.proposal_refused.source'));
     }

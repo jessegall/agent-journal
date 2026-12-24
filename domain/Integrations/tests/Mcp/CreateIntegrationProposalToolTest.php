@@ -116,7 +116,11 @@ final class CreateIntegrationProposalToolTest extends EngineTestCase
 
         $this->startProposing();
 
-        foreach (['https://inside.example/v1', 'https://10.0.0.5/v1', 'https://api.weather.example:8443/v1'] as $address) {
+        foreach ([
+            'https://inside.example/v1',
+            'https://10.0.0.5/v1',
+            'https://api.weather.example:8443/v1',
+        ] as $address) {
             $specification = $this->weatherSpecification(['servers' => [['url' => $address]]]);
 
             $this->propose(['openapi' => $specification])
@@ -149,6 +153,7 @@ final class CreateIntegrationProposalToolTest extends EngineTestCase
 
         $this->assertTrue($proposal->reading->isUnread());
         $this->assertSame('tools.weather.example', $proposal->name);
+
         $this->assertSame(
             __('integrations.proposal.source.mcp').' · '.__('integrations.proposal.not_read'),
             IntegrationProposalDecisionData::from($proposal)->facts,
@@ -167,6 +172,7 @@ final class CreateIntegrationProposalToolTest extends EngineTestCase
         $this->startProposing();
 
         $address = ['openapiUrl' => 'https://api.weather.example/spec.json'];
+
         $others = [
             ['openapi' => $this->weatherSpecification()],
             ['mcpUrl' => self::SERVER_URL],

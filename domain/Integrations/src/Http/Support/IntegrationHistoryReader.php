@@ -41,16 +41,16 @@ final readonly class IntegrationHistoryReader
         foreach ($versions->take(self::SHOWN_LIMIT) as $index => $version) {
             $previous = Option::fromValue($versions->get($index + 1));
 
-            $lines[] = new IntegrationVersionLineData(
-                number: $version->number,
-                title: __('integrations.history.version', ['number' => $version->number]),
-                change: self::changeOf($version, $previous),
-                people: self::creditOf($version, $names),
-                at: $version->created_at->toIso8601String(),
-                undo: $previous
+            $lines[] = IntegrationVersionLineData::from([
+                'number' => $version->number,
+                'title' => __('integrations.history.version', ['number' => $version->number]),
+                'change' => self::changeOf($version, $previous),
+                'credit' => self::creditOf($version, $names),
+                'at' => $version->created_at->toIso8601String(),
+                'undo' => $previous
                     ->filter(fn (): bool => $version->number === $account->version && $this->isOwner($account))
-                    ->map(static fn (IntegrationVersion $before): PageActionData => self::undoOf($version, $before)),
-            );
+                    ->map(self::undoOf($version, ?)),
+            ]);
         }
 
         return $lines;
@@ -117,7 +117,7 @@ final readonly class IntegrationHistoryReader
         foreach ($previous as $before) {
             $facts = Option::fromValue(self::differencesOf($version, $before));
 
-            return $facts->map(static fn (array $given): string => implode(' · ', $given))
+            return $facts->map(implode(' · ', ?))
                 ->getOrElse(__('integrations.history.unchanged'));
         }
 
@@ -134,10 +134,10 @@ final readonly class IntegrationHistoryReader
     private static function differencesOf(IntegrationVersion $version, IntegrationVersion $before): array
     {
         $definition = $version->definition;
-        $earlier = $before->definition;
+        $previous = $before->definition;
         $facts = [];
 
-        if ($definition->destination !== $earlier->destination) {
+        if ($definition->destination !== $previous->destination) {
             $facts[] = __('integrations.proposal.new_address');
         }
 
@@ -145,11 +145,11 @@ final readonly class IntegrationHistoryReader
             $facts[] = __('integrations.proposal.new_name');
         }
 
-        if ($definition->signInLabel() !== $earlier->signInLabel()) {
+        if ($definition->signInLabel() !== $previous->signInLabel()) {
             $facts[] = __('integrations.history.new_sign_in');
         }
 
-        return [...$facts, ...ServiceDifference::between($earlier->actions, $definition->actions)->facts()];
+        return [...$facts, ...ServiceDifference::between($previous->actions, $definition->actions)->facts()];
     }
 
     /**

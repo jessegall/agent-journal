@@ -25,15 +25,15 @@ const overview: IntegrationOverviewData = {
     reaches: [],
     actions: [{ key: "stock", label: "Get stock", request: "GET /stock", permission: "At once" }],
     versions: [
-        { number: 2, title: "Version 2", change: "1 new", people: "By Wren", at: new Date().toISOString(), undo },
-        { number: 1, title: "Version 1", change: "Added", people: "By Wren", at: new Date().toISOString(), undo: null },
+        { number: 2, title: "Version 2", change: "1 new", credit: "By Wren", at: new Date().toISOString(), undo },
+        { number: 1, title: "Version 1", change: "Added", credit: "By Wren", at: new Date().toISOString(), undo: null },
     ],
     versionCount: 2,
     calls: [
         {
             id: "one",
             action: "Get stock",
-            place: "Wren · Restock",
+            caller: "Wren · Restock",
             outcome: "refused",
             outcomeLabel: "Refused",
             at: new Date().toISOString(),

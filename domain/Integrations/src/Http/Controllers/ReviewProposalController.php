@@ -9,7 +9,7 @@ use App\Authorization\Policy;
 use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\ServiceDraftData;
-use Domain\Integrations\Http\Requests\IntegrationProposalRequest;
+use Domain\Integrations\Http\Requests\ReviewProposalRequest;
 use Domain\Integrations\Http\Support\ServiceStep;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\ServiceDraftCache;
@@ -30,7 +30,7 @@ final readonly class ReviewProposalController
     /**
      * Keeps the proposal as a draft of the user and goes on to signing in, or straight to the review.
      */
-    public function __invoke(IntegrationProposalRequest $request): RedirectResponse
+    public function __invoke(ReviewProposalRequest $request): RedirectResponse
     {
         $proposal = $request->record();
 

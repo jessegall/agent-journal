@@ -36,7 +36,7 @@ final class ActionDifference extends JournalDto
     public static function between(IntegrationActionData $action, Option $previous): self
     {
         $change = $previous
-            ->map(static fn (IntegrationActionData $before): ActionChange => self::changeOf($before, $action))
+            ->map(self::changeOf(?, $action))
             ->getOrElse(ActionChange::New);
 
         return new self($change, $action, $previous);

@@ -31,6 +31,8 @@ defineOptions({
 
 // ----------[ State ]----------
 
+const savedKeys = ref<Record<string, { name: string; token: string } | null>>({});
+
 const form = useForm({
     choice: props.signInForm.ways[0]?.key ?? "",
     values: {} as Record<string, string>,
@@ -44,8 +46,6 @@ const page = useForm({
 
 const refusal = useForm({});
 
-const savedKeys = ref<Record<string, { name: string; token: string } | null>>({});
-
 // ----------[ Composables ]----------
 
 const { close } = useDialog();
@@ -55,6 +55,7 @@ const { close } = useDialog();
 const ways = computed(() => props.signInForm.ways.map((offered) => ({ value: offered.key, label: offered.label })));
 const way = computed(() => props.signInForm.ways.find((offered) => offered.key === form.choice));
 const isPageReady = computed(() => !props.signInForm.givenClient || page.client.trim() !== "");
+
 const isFilled = computed(
     () => way.value?.fields.every((field) => form.values[field.name] || savedKeys.value[field.name]) ?? false,
 );

@@ -48,6 +48,7 @@ final class ApproveChangeControllerTest extends EngineTestCase
     public function test_a_change_of_a_version_that_is_no_longer_there_is_refused(): void
     {
         $draft = $this->changeDraft($this->proposedChange());
+
         $own = ServiceDraftData::from([
             ...$draft->all(),
             'proposalId' => null,
@@ -84,7 +85,10 @@ final class ApproveChangeControllerTest extends EngineTestCase
 
     public function test_another_address_asks_the_key_before_the_review(): void
     {
-        $proposal = $this->proposedChange(['openapi' => null, 'address' => 'https://tools.weather.example/v2']);
+        $proposal = $this->proposedChange([
+            'openapi' => null,
+            'address' => 'https://tools.weather.example/v2',
+        ]);
 
         $this->post(route('integrations.proposals.review', $proposal->id))
             ->assertInertiaFlash('dialog.key', DialogReferenceData::to(ServiceSignInDialog::class)->key);

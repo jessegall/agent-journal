@@ -111,6 +111,7 @@ final class ServiceDraftData extends JournalData
     public static function ofProposal(IntegrationProposal $proposal): self
     {
         $id = Str::lower((string) Str::ulid());
+
         $change = $proposal->base_version->map(static fn (int $version): array => [
             'accountId' => $proposal->account_id->get(),
             'isReplacement' => true,
@@ -137,9 +138,11 @@ final class ServiceDraftData extends JournalData
      */
     public function withReading(ServiceReadingData $reading): self
     {
+        $named = $this->proposalId->map(fn (): ServiceReadingData => $reading->named($this->reading->name));
+
         return self::from([
             ...$this->all(),
-            'reading' => $this->proposalId->isDefined() ? $reading->named($this->reading->name) : $reading,
+            'reading' => $named->getOrElse($reading),
         ]);
     }
 

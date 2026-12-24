@@ -21,8 +21,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Tests\Support\Attributes\Tests;
 use Tests\Support\EngineTestCase;
 
-#[Tests(StartSignInAgainController::class)]
 #[Tests(SignInRenewer::class)]
+#[Tests(StartSignInAgainController::class)]
 final class StartSignInAgainControllerTest extends EngineTestCase
 {
     use SeedsServices;
@@ -55,6 +55,7 @@ final class StartSignInAgainControllerTest extends EngineTestCase
         $this->assertSame(1, $signedIn->version);
         $this->assertFalse($secrets->holds($previous));
         Http::assertSentCount(2);
+
         Http::assertSent(static fn (Request $request): bool => (
             $request->url() === self::WEATHER_URL.'/status' && $request->hasHeader('Authorization', 'Bearer another-key')
         ));
@@ -143,6 +144,7 @@ final class StartSignInAgainControllerTest extends EngineTestCase
     /**
      * Fills in another key.
      *
+     * @param  ServiceDraftData  $draft
      * @return TestResponse<Response>
      */
     private function signIn(ServiceDraftData $draft): TestResponse

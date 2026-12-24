@@ -45,7 +45,7 @@ final class SpecificationRefused extends DomainRefusal
     /**
      * Whether what was read is no spec.
      */
-    public function isOtherText(): bool
+    public function isUnknownText(): bool
     {
         return in_array($this->refusal, [self::UNREADABLE, self::VERSION], true);
     }

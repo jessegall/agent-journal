@@ -30,7 +30,7 @@ final readonly class IntegrationReachReader
             return IntegrationReach::AllChats->label();
         }
 
-        return $this->ownChatOf($account)
+        return $this->chatOf($account)
             ->map(static fn (InboxContract $chat): string => $chat->label)
             ->getOrElse(__('integrations.reach.no_chat'));
     }
@@ -43,16 +43,18 @@ final readonly class IntegrationReachReader
      */
     public function choicesOf(IntegrationAccount $account): array
     {
-        $ownChat = $this->ownChatOf($account);
+        $chats = $this->chatOf($account);
         $isUsedInOne = $account->inbox_id->isDefined();
 
-        if (! $account->isOwnedBy($this->current->actor()) || ($ownChat->isEmpty() && ! $isUsedInOne)) {
+        $hasChoice = $chats->isDefined() || $isUsedInOne;
+
+        if (! $hasChoice || ! $account->isOwnedBy($this->current->actor())) {
             return [];
         }
 
         $choices = [];
 
-        foreach ($ownChat as $chat) {
+        foreach ($chats as $chat) {
             $choices[] = self::choice($account, $chat->label, IntegrationReach::OneChat, $isUsedInOne);
         }
 
@@ -67,9 +69,9 @@ final readonly class IntegrationReachReader
      * @param  IntegrationAccount  $account
      * @return Option<InboxContract>
      */
-    private function ownChatOf(IntegrationAccount $account): Option
+    private function chatOf(IntegrationAccount $account): Option
     {
-        return $account->ownInboxId()->flatMap(fn (string $inboxId): Option => $this->inboxes->findById($inboxId));
+        return $account->firstInboxId()->flatMap($this->inboxes->findById(?));
     }
 
     /**

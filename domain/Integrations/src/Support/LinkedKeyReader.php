@@ -19,7 +19,7 @@ use SensitiveParameter;
 /**
  * Finds the saved keys that sign-ins point at, wherever the journal keeps them.
  */
-final readonly class LinkedKeys
+final readonly class LinkedKeyReader
 {
     public function __construct(private Journal $journal) {}
 
@@ -65,7 +65,7 @@ final readonly class LinkedKeys
         $values = [];
 
         foreach ($signIn->linkedKeys as $key) {
-            $values[$key->part] = $key->before.$this->valueOf($key);
+            $values[$key->credential] = $key->before.$this->valueOf($key);
         }
 
         return $signIn->filledWith($values);

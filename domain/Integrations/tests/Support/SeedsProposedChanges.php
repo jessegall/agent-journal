@@ -82,6 +82,7 @@ trait SeedsProposedChanges
         $specification = json_decode($this->weatherSpecification(), true, flags: JSON_THROW_ON_ERROR);
 
         $specification['components']['schemas']['Alert']['properties']['level']['maximum'] = 9;
+
         $specification['paths'] = [
             '/alerts' => $specification['paths']['/alerts'],
             '/warnings' => ['get' => [

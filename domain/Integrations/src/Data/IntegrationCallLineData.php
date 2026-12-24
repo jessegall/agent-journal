@@ -17,7 +17,7 @@ final class IntegrationCallLineData extends JournalData
     /**
      * @param  string  $id
      * @param  string  $action
-     * @param  string  $place  the agent, and the chat it worked in
+     * @param  string  $caller  the agent, and the chat it worked in
      * @param  CallOutcome  $outcome
      * @param  string  $outcomeLabel
      * @param  string  $at
@@ -25,7 +25,7 @@ final class IntegrationCallLineData extends JournalData
     public function __construct(
         public readonly string $id,
         public readonly string $action,
-        public readonly string $place,
+        public readonly string $caller,
         public readonly CallOutcome $outcome,
         public readonly string $outcomeLabel,
         public readonly string $at,

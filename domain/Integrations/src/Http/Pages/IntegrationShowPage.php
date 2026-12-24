@@ -30,8 +30,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  * described one offers, its history and its last calls. Opening it changes nothing.
  */
 #[TypeScript]
-#[Route('/integrations/{integration}', 'integrations.show')]
 #[PageRequest(IntegrationShowRequest::class)]
+#[Route('/integrations/{integration}', 'integrations.show')]
 final class IntegrationShowPage extends IntegrationsPageLayout
 {
     use HasRecordReader;

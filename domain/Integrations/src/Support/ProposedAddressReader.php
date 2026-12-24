@@ -12,7 +12,7 @@ use Domain\Integrations\Exceptions\RemoteMcpRefused;
 use Domain\Integrations\Exceptions\SpecificationRefused;
 
 /**
- * Reads the address an agent gave in place of a description, once the user it waits for asks for that.
+ * Reads the address an agent gave in place of a description, once its user starts the review.
  */
 final readonly class ProposedAddressReader
 {
@@ -62,7 +62,7 @@ final readonly class ProposedAddressReader
     }
 
     /**
-     * What the user is told in the place of what went wrong.
+     * The refusal the user gets for what went wrong.
      */
     private static function refusalOf(RemoteMcpRefused|SpecificationRefused $refused): ProposedAddressRefused
     {
@@ -70,7 +70,7 @@ final readonly class ProposedAddressReader
             return ProposedAddressRefused::notReached($refused);
         }
 
-        if ($refused instanceof SpecificationRefused && $refused->isOtherText()) {
+        if ($refused instanceof SpecificationRefused && $refused->isUnknownText()) {
             return ProposedAddressRefused::withoutActions($refused);
         }
 

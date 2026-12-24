@@ -84,6 +84,7 @@ final class IntegrationProposalDecisionData extends JournalData
     private static function serviceFactsOf(ServiceReadingData $reading): array
     {
         $facts = [];
+
         $atOnce = count(array_filter(
             $reading->actions,
             static fn (ReadActionData $action): bool => $action->runsAtOnce(),

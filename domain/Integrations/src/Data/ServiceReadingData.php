@@ -91,20 +91,22 @@ final class ServiceReadingData extends JournalData
      */
     public function signingInAs(self $other): self
     {
-        foreach ($other->signIns as $own) {
-            $same = array_column(array_filter($this->signIns, $own->isSameWayAs(...)), 'key');
+        foreach ($other->signIns as $choice) {
+            $same = array_column(array_filter($this->signIns, $choice->isSameWayAs(...)), 'key');
 
             if ($same === []) {
                 continue;
             }
 
+            $actions = array_map(
+                static fn (ReadActionData $action): ReadActionData => $action->signingInOnlyWith($choice->key, $same),
+                $this->actions,
+            );
+
             return self::from([
                 ...$this->all(),
-                'signIns' => [$own],
-                'actions' => array_map(
-                    static fn (ReadActionData $action): ReadActionData => $action->signingInOnlyWith($own->key, $same),
-                    $this->actions,
-                ),
+                'signIns' => [$choice],
+                'actions' => $actions,
             ]);
         }
 
@@ -174,10 +176,19 @@ final class ServiceReadingData extends JournalData
             return true;
         }
 
-        return $this->destination === $definition->destination && array_any(
-            SignInChoiceData::choicesOf($definition->signIn),
-            fn (SignInChoiceData $own): bool => $this->signIn($own->key)->filter($own->isSameWayAs(...))->isDefined(),
-        );
+        if ($this->destination !== $definition->destination) {
+            return false;
+        }
+
+        return array_any(SignInChoiceData::choicesOf($definition->signIn), $this->offersSignIn(...));
+    }
+
+    /**
+     * Whether the service can still be signed in to the same way.
+     */
+    private function offersSignIn(SignInChoiceData $choice): bool
+    {
+        return $this->signIn($choice->key)->filter($choice->isSameWayAs(...))->isDefined();
     }
 
     /**

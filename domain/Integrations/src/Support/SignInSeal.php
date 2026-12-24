@@ -19,7 +19,7 @@ use SensitiveParameter;
  */
 final readonly class SignInSeal
 {
-    public function __construct(private SecretStorage $secrets, private LinkedKeys $keys) {}
+    public function __construct(private SecretStorage $secrets, private LinkedKeyReader $keys) {}
 
     /**
      * The reference of the sealed sign-in.
@@ -34,11 +34,10 @@ final readonly class SignInSeal
      */
     public function sealIntegration(DescribedServiceData $service, string $owner): SealedIntegration
     {
-        return new SealedIntegration(
-            $service,
-            $service->signIn->map($this->seal(?, $owner)),
-            $service->signIn->flatMap(static fn (SavedSignInData $signIn): Option => $signIn->keyToken()),
-        );
+        $reference = $service->signIn->map($this->seal(?, $owner));
+        $keyToken = $service->signIn->flatMap(static fn (SavedSignInData $signIn): Option => $signIn->keyToken());
+
+        return new SealedIntegration($service, $reference, $keyToken);
     }
 
     /**

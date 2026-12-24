@@ -51,9 +51,9 @@ final class FinishIntegrationChangeData extends CommandData
     /**
      * What came of a change the service answered.
      */
-    public static function ofAnswer(ActionOutputData $answer): self
+    public static function ofOutput(ActionOutputData $output): self
     {
-        return self::new(IntegrationChangeStatus::Sent, $answer->text, new Some($answer->callOutcome()));
+        return self::new(IntegrationChangeStatus::Sent, $output->text, new Some($output->callOutcome()));
     }
 
     /**
@@ -61,11 +61,6 @@ final class FinishIntegrationChangeData extends CommandData
      */
     public static function ofRefusal(ActionRefused $refused): self
     {
-        return self::new(
-            $refused->outcome(),
-            $refused->getMessage(),
-            $refused->callOutcome(),
-            $refused->isSignedOut(),
-        );
+        return self::new($refused->outcome(), $refused->getMessage(), $refused->callOutcome(), $refused->isSignedOut());
     }
 }

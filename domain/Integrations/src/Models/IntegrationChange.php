@@ -182,16 +182,6 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     }
 
     /**
-     * The call the change was, as it is kept.
-     */
-    public function callThatWas(CallOutcome $outcome, bool $isSignInRefused = false): CreateIntegrationCallData
-    {
-        $inboxId = Option::fromOption($this->inbox_id);
-
-        return CreateIntegrationCallData::new($this->actor_id, $this->title, $outcome, $inboxId, $isSignInRefused);
-    }
-
-    /**
      * How far the change is by now: one that was not decided in time is expired, and one that got no outcome in time is
      * unknown.
      */
@@ -241,6 +231,16 @@ final class IntegrationChange extends RootModel implements ActionableRecord, Rea
     }
 
     // ----------[ Getters ]----------
+
+    /**
+     * The call the change was, as it is kept.
+     */
+    public function callThatWas(CallOutcome $outcome, bool $isSignInRefused = false): CreateIntegrationCallData
+    {
+        $inboxId = Option::fromOption($this->inbox_id);
+
+        return CreateIntegrationCallData::new($this->actor_id, $this->title, $outcome, $inboxId, $isSignInRefused);
+    }
 
     /**
      * {@inheritDoc}

@@ -59,7 +59,7 @@ final class SignInChoiceData extends JournalData
      */
     public function isSameWayAs(self $other): bool
     {
-        return $this->places() === $other->places();
+        return $this->positions() === $other->positions();
     }
 
     /**
@@ -80,15 +80,15 @@ final class SignInChoiceData extends JournalData
      *
      * @return list<string>
      */
-    private function places(): array
+    private function positions(): array
     {
-        $places = array_map(
-            static fn (SignInCredentialData $credential): string => $credential->place(),
+        $positions = array_map(
+            static fn (SignInCredentialData $credential): string => $credential->position(),
             $this->credentials,
         );
 
-        sort($places);
+        sort($positions);
 
-        return $places;
+        return $positions;
     }
 }

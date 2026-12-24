@@ -46,7 +46,7 @@ final class ActionFieldLineData extends JournalData
     private static function typeOf(ActionFieldData $field): string
     {
         $type = Option::fromArraysValue($field->schema, 'type')
-            ->filter(static fn (mixed $named): bool => in_array($named, self::TYPES, true))
+            ->filter(in_array(?, self::TYPES, true))
             ->getOrElse('any');
 
         return __("integrations.field_types.{$type}");

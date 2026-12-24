@@ -478,7 +478,7 @@ readonly permission: string,
 export type IntegrationCallLineData = {
 readonly id: string,
 readonly action: string,
-readonly place: string,
+readonly caller: string,
 readonly outcome: CallOutcome,
 readonly outcomeLabel: string,
 readonly at: string,
@@ -812,7 +812,7 @@ export type IntegrationVersionLineData = {
 readonly number: number,
 readonly title: string,
 readonly change: string,
-readonly people: string,
+readonly credit: string,
 readonly at: string,
 readonly undo: PageActionData | null,
 };
@@ -866,7 +866,7 @@ readonly reason: string,
 };
 export type LineChange = 'added' | 'removed' | 'kept';
 export type LinkedKeyData = {
-readonly part: string,
+readonly credential: string,
 readonly token: string,
 readonly ownerId: string,
 readonly before: string,

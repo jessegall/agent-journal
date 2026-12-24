@@ -91,7 +91,7 @@ final class IntegrationActionData extends JournalData
     }
 
     /**
-     * Whether it tells if a sign-in works without changing or asking anything.
+     * Whether it shows that a sign-in works, without changing anything or taking a value.
      */
     public function canTrySignIn(): bool
     {

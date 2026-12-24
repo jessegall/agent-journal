@@ -8,6 +8,7 @@ use App\Engine\Actors\Contracts\CurrentActor;
 use App\Http\Responses\Contracts\PageActionResponder;
 use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Exceptions\ServiceDraftRefused;
+use Domain\Integrations\Http\Requests\ReadProposedServiceRequest;
 use Domain\Integrations\Http\Support\ServiceStep;
 use Domain\Integrations\Models\IntegrationProposal;
 use Domain\Integrations\Support\ProposedAddressReader;
@@ -29,9 +30,9 @@ final readonly class ReadProposedServiceController
     /**
      * Keeps what was read and goes on to signing in, or straight to the review.
      */
-    public function __invoke(string $draft): RedirectResponse
+    public function __invoke(ReadProposedServiceRequest $request): RedirectResponse
     {
-        $kept = $this->drafts->get($draft);
+        $kept = $this->drafts->get($request->draftId());
 
         $this->proposalOf($kept)->assertDecidableBy($this->current->actor());
 

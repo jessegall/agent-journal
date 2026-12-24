@@ -53,6 +53,7 @@ final readonly class OpenApiReader
     ): ServiceReadingData {
         $document = SpecificationDocument::of($text);
         $servers = new SpecificationServerReader($document, $source);
+
         $destination = $address->orElse($servers->address())
             ->orElse($fallback)
             ->getOrThrow(SpecificationRefused::withoutAddress());

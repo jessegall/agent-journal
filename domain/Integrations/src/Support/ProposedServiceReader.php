@@ -61,7 +61,7 @@ final readonly class ProposedServiceReader
         }
 
         $service = $changed
-            ->map(fn (IntegrationAccount $account): ProposedService => $this->changeOf($account, $data))
+            ->map($this->changeOf(?, $data))
             ->getOrCall(fn (): ProposedService => $this->newServiceOf($data));
 
         PublicLink::of($service->reading->destination, $this->hosts);
@@ -92,7 +92,7 @@ final readonly class ProposedServiceReader
     private static function unreadServiceOf(CreateIntegrationProposalData $data): ServiceReadingData
     {
         return $data->mcpUrl
-            ->map(static fn (string $url): ServiceReadingData => ServiceReadingData::unread(IntegrationSource::Mcp, $url))
+            ->map(ServiceReadingData::unread(IntegrationSource::Mcp, ?))
             ->getOrCall(static fn (): ServiceReadingData => ServiceReadingData::unread(
                 IntegrationSource::OpenApi,
                 $data->openapiUrl->get(),
@@ -110,8 +110,8 @@ final readonly class ProposedServiceReader
         self::assertRemovesActionsOf($current, $data->removeActions);
 
         $given = $data->openapi
-            ->map(fn (string $text): ProposedService => $this->givenChangeOf($current, $text, $data))
-            ->getOrCall(static fn (): ProposedService => self::changeWithoutSpec($current, $data));
+            ->map($this->givenChangeOf($current, ?, $data))
+            ->getOrCall(static fn (): ProposedService => self::changeWithoutSpecification($current, $data));
 
         $reading = $current->changedBy($given->reading, $data->removeActions);
 
@@ -129,7 +129,7 @@ final readonly class ProposedServiceReader
         CreateIntegrationProposalData $data,
     ): ProposedService {
         if ($current->source->is(IntegrationSource::Mcp)) {
-            throw IntegrationProposalRefused::otherSource();
+            throw IntegrationProposalRefused::newSource();
         }
 
         $reading = $this->specs->read(
@@ -146,7 +146,7 @@ final readonly class ProposedServiceReader
     /**
      * A change that only removes actions or gives another name or address.
      */
-    private static function changeWithoutSpec(
+    private static function changeWithoutSpecification(
         ServiceReadingData $current,
         CreateIntegrationProposalData $data,
     ): ProposedService {
@@ -235,12 +235,11 @@ final readonly class ProposedServiceReader
         $difference = ServiceDifference::between($definition->actions, $reading->offeredActions());
         $isRenamed = $data->name->filter(static fn (string $name): bool => $name !== $account->displayName())->isDefined();
         $isMoved = $reading->destination !== $definition->destination;
+        $isChanged = $isRenamed || $isMoved || $difference->changes() !== [];
 
-        if ($isRenamed || $isMoved || $difference->changes() !== [] || ! $reading->keepsSignInOf($definition)) {
-            return;
+        if (! $isChanged && $reading->keepsSignInOf($definition)) {
+            throw IntegrationProposalRefused::withoutChange();
         }
-
-        throw IntegrationProposalRefused::withoutChange();
     }
 
     /**
@@ -288,9 +287,6 @@ final readonly class ProposedServiceReader
      */
     private static function reasonsOf(array $leftOut): array
     {
-        return array_map(
-            static fn (LeftOutAction $action): string => "{$action->key}: {$action->reason}",
-            $leftOut,
-        );
+        return array_map(static fn (LeftOutAction $action): string => "{$action->key}: {$action->reason}", $leftOut);
     }
 }

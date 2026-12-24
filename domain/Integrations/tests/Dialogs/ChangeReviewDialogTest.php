@@ -51,7 +51,10 @@ final class ChangeReviewDialogTest extends EngineTestCase
     {
         $draft = $this->changeDraft($this->proposedChange());
 
-        $this->proposeChange(['openapi' => null, 'removeActions' => ['createAlert']])->assertHasNoErrors();
+        $this->proposeChange([
+            'openapi' => null,
+            'removeActions' => ['createAlert'],
+        ])->assertHasNoErrors();
 
         $this->assertReview($draft, static fn (AssertableInertia $page) => $page
             ->where('dialog.changeForm.canApprove', false)
@@ -70,7 +73,9 @@ final class ChangeReviewDialogTest extends EngineTestCase
 
         $this->assertReview($draft, static fn (AssertableInertia $page) => $page
             ->where('dialog.changeForm.canApprove', false)
-            ->where('dialog.changeForm.notice.text', __('integrations.change_review.you_changed', ['name' => 'Weather']))
+            ->where('dialog.changeForm.notice.text', __('integrations.change_review.you_changed', [
+                'name' => 'Weather',
+            ]))
             ->where('dialog.changeForm.notice.next', null)
             ->has('dialog.changeForm.notice.time'));
     }

@@ -18,7 +18,7 @@ use Override;
  * The saved secrets of a user as keys of an integration.
  */
 #[RequiresOptionalDomain(SecretsDomain::class)]
-final readonly class SavedSecretKeys implements KeySource
+final readonly class SecretKeySource implements KeySource
 {
     public function __construct(private SecretsApi $secrets) {}
 
@@ -38,7 +38,10 @@ final readonly class SavedSecretKeys implements KeySource
     public function linkTo(string $token, string $ownerId): Option
     {
         return $this->secrets->findOwned($token, $ownerId)->map(static fn (SecretContract $secret): KeyLinkData => (
-            new KeyLinkData($secret->name, route('secrets.show', $secret->id))
+            KeyLinkData::from([
+                'name' => $secret->name,
+                'href' => route('secrets.show', $secret->id),
+            ])
         ));
     }
 
