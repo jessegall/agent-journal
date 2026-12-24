@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import type { ReaderMark } from "@/generated/types/core";
 
 /**
@@ -8,7 +9,7 @@ import type { ReaderMark } from "@/generated/types/core";
 
 // ----------[ Setup ]----------
 
-defineProps<{
+const props = defineProps<{
     mark: ReaderMark;
     level: number | null;
     isLarge?: boolean;
@@ -23,16 +24,23 @@ const CHEVRONS = [
 const HIGH = 30;
 const HIGHEST = 40;
 const BARS = [1, 2, 3, 4, 5];
+
+// ----------[ Computed ]----------
+
+const priorityLook = computed(() => {
+    const level = props.level ?? 0;
+
+    if (level >= HIGHEST) return "bg-brand text-on-brand";
+
+    return level >= HIGH ? "text-text" : "text-text-3";
+});
 </script>
 
 <template>
     <template v-if="mark === 'priority'">
         <span
             class="inline-grid flex-none place-items-center rounded-[4px]"
-            :class="[
-                isLarge ? 'size-4.5' : 'size-4',
-                (level ?? 0) >= HIGHEST ? 'bg-brand text-on-brand' : (level ?? 0) >= HIGH ? 'text-text' : 'text-text-3',
-            ]"
+            :class="[isLarge ? 'size-4.5' : 'size-4', priorityLook]"
             :data-level-mark="level"
         >
             <svg
@@ -45,12 +53,9 @@ const BARS = [1, 2, 3, 4, 5];
                 stroke-linejoin="round"
                 aria-hidden="true"
             >
-                <path
-                    v-for="chevron in CHEVRONS"
-                    :key="chevron.from"
-                    :d="chevron.path"
-                    :opacity="(level ?? 0) >= chevron.from ? 1 : 0.25"
-                />
+                <template v-for="chevron in CHEVRONS" :key="chevron.from">
+                    <path :d="chevron.path" :opacity="(level ?? 0) >= chevron.from ? 1 : 0.25" />
+                </template>
             </svg>
         </span>
     </template>
@@ -62,16 +67,16 @@ const BARS = [1, 2, 3, 4, 5];
             aria-hidden="true"
             :data-level-mark="level"
         >
-            <rect
-                v-for="bar in BARS"
-                :key="bar"
-                :x="1.6 + (bar - 1) * 2.7"
-                :y="12 - bar * 2"
-                width="1.8"
-                :height="1 + bar * 2"
-                rx="0.6"
-                :class="bar <= (level ?? 0) ? 'fill-text-2' : 'fill-border-2 dark:fill-border-3'"
-            />
+            <template v-for="bar in BARS" :key="bar">
+                <rect
+                    :x="1.6 + (bar - 1) * 2.7"
+                    :y="12 - bar * 2"
+                    width="1.8"
+                    :height="1 + bar * 2"
+                    rx="0.6"
+                    :class="bar <= (level ?? 0) ? 'fill-text-2' : 'fill-border-2 dark:fill-border-3'"
+                />
+            </template>
         </svg>
     </template>
 </template>

@@ -38,7 +38,7 @@ final class MemoryPanelItemData extends PanelItemData
             return $item;
         }
 
-        return $item->withLine(__('memory.list_item.from_memory.standing', ['weight' => $memory->weight]));
+        return $item->withLine(__('memory.standing.weight', ['weight' => $memory->weight]));
     }
 
     /**

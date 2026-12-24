@@ -1,5 +1,5 @@
 import { ref, watch, type Ref } from "vue";
-import { gatherLiveProps } from "@shared/liveReloadQueue";
+import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
 import type { ChatAgentActivityData, ChatShowPage } from "@generated/types/chat";
 
@@ -30,7 +30,7 @@ export function useAgentActivity(
             return;
         }
 
-        gatherLiveProps(["agentActivity"]);
+        liveReloads.gather(["agentActivity"]);
     });
 
     return shown;

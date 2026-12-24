@@ -8,7 +8,6 @@ use App\Engine\Bus\Contracts\CommandBus;
 use Domain\Core\Agents\Commands\HoldAgentNotice\HoldAgentNoticeCommand;
 use Domain\Core\Agents\Contracts\AgentNotice;
 use Domain\Core\Agents\Contracts\AgentRunner;
-use Domain\Core\Agents\Data\HoldAgentNoticeData;
 use Domain\Core\Agents\Models\Agent;
 use Override;
 
@@ -35,8 +34,6 @@ final readonly class NativeAgentRunner implements AgentRunner
     #[Override]
     public function deliver(AgentNotice $notice): void
     {
-        $data = HoldAgentNoticeData::ofNotice($notice);
-
-        $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
+        $this->commands->dispatch(HoldAgentNoticeCommand::ofNotice($notice));
     }
 }

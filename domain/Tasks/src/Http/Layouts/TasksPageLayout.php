@@ -231,11 +231,7 @@ abstract class TasksPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Todos,
-            'title' => __('tasks.empty_notice.title'),
-            'text' => __('tasks.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Todos, __('tasks.empty_notice.title'), __('tasks.empty_notice.text'));
     }
 
     /**

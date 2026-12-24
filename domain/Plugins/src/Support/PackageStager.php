@@ -96,7 +96,7 @@ final readonly class PackageStager
     {
         $this->copyFile($folder, PluginPackage::MANIFEST, $staging);
 
-        $manifest = PluginManifest::fromJson((string) $this->disk->get("{$staging}/".PluginPackage::MANIFEST));
+        $manifest = PluginManifest::fromJson($this->disk->get("{$staging}/".PluginPackage::MANIFEST));
 
         foreach ($manifest->files as $path) {
             $this->copyFile($folder, $path, $staging);

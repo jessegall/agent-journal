@@ -6,18 +6,12 @@ namespace Domain\Integrations\Http\Dialogs;
 
 use App\Http\Attributes\DataResolver;
 use App\Http\Attributes\StepComponent;
-use App\Http\Dialogs\StepDialog;
-use App\Http\Requests\DialogRequest;
 use Domain\Integrations\Data\ReviewedActionListData;
-use Domain\Integrations\Data\ServiceDraftData;
 use Domain\Integrations\Data\ServiceReviewFormData;
 use Domain\Integrations\Http\Resolvers\ReviewedActionsResolver;
-use Domain\Integrations\Support\ServiceDraftCache;
 use Inertia\OptionalProp;
 use Override;
 use Spatie\LaravelData\Attributes\Computed;
-use Spatie\LaravelData\Attributes\FromContainer;
-use Spatie\LaravelData\Attributes\Hidden;
 use Spatie\LaravelData\Lazy;
 use Spatie\LaravelData\Support\Lazy\ClosureLazy;
 use Spatie\TypeScriptTransformer\Attributes\TypeScript;
@@ -27,14 +21,8 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScript;
  */
 #[TypeScript]
 #[StepComponent('components/service/ServiceReviewForm')]
-final class ServiceReviewDialog extends StepDialog
+final class ServiceReviewDialog extends ServiceDraftDialog
 {
-    #[Hidden, FromContainer(DialogRequest::class)]
-    public DialogRequest $request;
-
-    #[Hidden, FromContainer(ServiceDraftCache::class)]
-    public ServiceDraftCache $drafts;
-
     /**
      * The name, the address and the texts of the review.
      */
@@ -58,13 +46,5 @@ final class ServiceReviewDialog extends StepDialog
     protected function title(): string
     {
         return $this->draft()->reading->name;
-    }
-
-    /**
-     * The service the dialog is about.
-     */
-    private function draft(): ServiceDraftData
-    {
-        return $this->drafts->get($this->request->recordId());
     }
 }

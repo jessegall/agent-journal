@@ -88,10 +88,7 @@ final class ChatSettings extends RootModel
     public function letSubagentsReadOutside(bool $isAllowed): void
     {
         $this->lets_subagents_read_outside = $isAllowed;
-
-        $this->save();
-
-        $this->raise(new ChatSettingsUpdated($this->inbox_id));
+        $this->saveChange();
     }
 
     /**
@@ -100,10 +97,7 @@ final class ChatSettings extends RootModel
     public function notifyWhenBehind(bool $isNotified): void
     {
         $this->notifies_when_behind = $isNotified;
-
-        $this->save();
-
-        $this->raise(new ChatSettingsUpdated($this->inbox_id));
+        $this->saveChange();
     }
 
     // ----------[ Relations ]----------
@@ -127,6 +121,18 @@ final class ChatSettings extends RootModel
     public function asResource(): ChatSettingsResource
     {
         return ChatSettingsResource::from($this);
+    }
+
+    // ----------[ Internals ]----------
+
+    /**
+     * Saves the settings and announces that they changed.
+     */
+    private function saveChange(): void
+    {
+        $this->save();
+
+        $this->raise(new ChatSettingsUpdated($this->inbox_id));
     }
 
     // ----------[ Scopes ]----------

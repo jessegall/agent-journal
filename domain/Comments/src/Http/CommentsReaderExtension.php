@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Domain\Comments\Http;
 
-use App\Engine\Options\Option;
 use App\Engine\Records\Contracts\RecordTypeRegistry;
 use App\Engine\Records\RecordReference;
-use App\Engine\Reflection\Reflector;
 use App\Http\Data\RecordReaderData;
 use App\Http\Pages\Contracts\ReaderExtension;
 use App\Http\Support\TextWordsOfferReader;
@@ -41,7 +39,7 @@ final readonly class CommentsReaderExtension implements ReaderExtension
             return $reader;
         }
 
-        $taken = $this->commentsOf($record);
+        $taken = TakesComments::on($record, $this->recordTypes);
 
         if ($taken->getOrElse(new TakesComments())->isOnText) {
             return $reader->withTextPart($this->textCommentsOn($record));
@@ -76,18 +74,5 @@ final readonly class CommentsReaderExtension implements ReaderExtension
     private function textCommentsOn(RecordReference $record): TextCommentsData
     {
         return TextCommentsData::ofPanel($this->panels->panelOf($record), $this->offers->offersOn($record));
-    }
-
-    /**
-     * What the record's model says about its comments; none for a model that takes none.
-     *
-     * @param  RecordReference  $record
-     * @return Option<TakesComments>
-     */
-    private function commentsOf(RecordReference $record): Option
-    {
-        return $this->recordTypes->findClassOf($record->type)->flatMap(
-            static fn (string $model): Option => Reflector::of($model)->findAttribute(TakesComments::class),
-        );
     }
 }

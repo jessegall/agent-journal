@@ -2,7 +2,7 @@ import { http, router } from "@inertiajs/vue3";
 import { onScopeDispose, ref, shallowRef, toRaw, watch, type Ref, type ShallowRef } from "vue";
 import type { HttpRequestConfig } from "@inertiajs/core";
 import { requestedNames } from "@shared/automaticRequests";
-import { gatherLiveProps } from "@shared/liveReloadQueue";
+import { liveReloads } from "@shared/liveReloadQueue";
 import { useViewerEvent } from "@shared/useViewerEvent";
 import { joinChanges, joinEntries, joinStep, joinSteps, lacksEntries, type ChatEntry } from "../chatEntries";
 import { useConversationHost } from "../conversationHost";
@@ -111,7 +111,7 @@ export function useChatEntries(props: ChatEntryProps): {
         if (inboxId !== chatKey || !isAtEnd.value) return;
 
         if (entry === undefined) {
-            gatherLiveProps([newestName]);
+            liveReloads.gather([newestName]);
 
             return;
         }

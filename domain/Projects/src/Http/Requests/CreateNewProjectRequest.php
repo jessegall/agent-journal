@@ -53,6 +53,6 @@ final class CreateNewProjectRequest extends ProjectRequest
     {
         $remote = $this->validated('remote');
 
-        return is_string($remote) ? $remote : new Optional();
+        return is_string($remote) ? $remote : Optional::create();
     }
 }

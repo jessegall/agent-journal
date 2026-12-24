@@ -40,11 +40,7 @@ abstract class MemoryPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Bulb,
-            'title' => __('memory.empty_notice.title'),
-            'text' => __('memory.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Bulb, __('memory.empty_notice.title'), __('memory.empty_notice.text'));
     }
 
     #[Override]

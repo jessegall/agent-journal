@@ -52,7 +52,7 @@ final class MemoryCardData extends RecordCardData
         $badgeTone = $isFaded ? StateTone::Quiet : StateTone::Good;
 
         $badge = ReaderStateData::from([
-            'label' => self::badgeLabelOf($memory),
+            'label' => $memory->standing(),
             'tone' => $badgeTone,
         ]);
 
@@ -67,22 +67,6 @@ final class MemoryCardData extends RecordCardData
             $memory->text,
         );
 
-        return $card->withValue(RecordCardValueData::text(self::badgeLabelOf($memory)));
-    }
-
-    /**
-     * What the badge says: the memory's weight, or that it faded or is permanent.
-     */
-    private static function badgeLabelOf(Memory $memory): string
-    {
-        if ($memory->status->is(MemoryStatus::Faded)) {
-            return __('memory.card.from_memory.faded');
-        }
-
-        if ($memory->status->is(MemoryStatus::Permanent)) {
-            return $memory->status->label();
-        }
-
-        return __('memory.card.from_memory.weight', ['weight' => $memory->weight]);
+        return $card->withValue(RecordCardValueData::text($memory->standing()));
     }
 }

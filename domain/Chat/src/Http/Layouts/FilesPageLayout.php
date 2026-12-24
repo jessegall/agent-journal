@@ -183,11 +183,7 @@ abstract class FilesPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::File,
-            'title' => __('chat.files.empty_notice.title'),
-            'text' => __('chat.files.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::File, __('chat.files.empty_notice.title'), __('chat.files.empty_notice.text'));
     }
 
     /**

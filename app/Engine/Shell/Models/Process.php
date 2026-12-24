@@ -484,9 +484,7 @@ final class Process extends RootModel implements
      */
     public function stop(StopProcessData $data, bool $isEndUnknown = false): void
     {
-        if (! $this->status->isPending()) {
-            throw ProcessRefused::finished($this->id);
-        }
+        $this->assertPending();
 
         $this->fillFromData($data);
 
@@ -498,9 +496,7 @@ final class Process extends RootModel implements
      */
     public function updateWith(UpdateProcessData $data): void
     {
-        if (! $this->status->isPending()) {
-            throw ProcessRefused::finished($this->id);
-        }
+        $this->assertPending();
 
         $this->fillFromData($data);
         $this->save();
@@ -1097,6 +1093,16 @@ final class Process extends RootModel implements
 
     /**
      * Refuses a process that has ended already.
+     */
+    private function assertPending(): void
+    {
+        if (! $this->status->isPending()) {
+            throw ProcessRefused::finished($this->id);
+        }
+    }
+
+    /**
+     * Asserts that the process runs.
      */
     private function assertRunning(): void
     {

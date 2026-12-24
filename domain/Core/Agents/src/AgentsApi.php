@@ -209,9 +209,7 @@ final readonly class AgentsApi implements Contracts\AgentsApi, DomainApi
     #[Override]
     public function holdNotice(AgentNotice $notice): void
     {
-        $data = HoldAgentNoticeData::ofNotice($notice);
-
-        $this->commands->dispatch(new HoldAgentNoticeCommand($notice->actorId(), $data));
+        $this->commands->dispatch(HoldAgentNoticeCommand::ofNotice($notice));
     }
 
     /**

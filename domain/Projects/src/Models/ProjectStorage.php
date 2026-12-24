@@ -507,6 +507,14 @@ final class ProjectStorage extends ChildModel
     // ----------[ Predicates ]----------
 
     /**
+     * Whether it is a volume that holds its files.
+     */
+    public function isReadyVolume(): bool
+    {
+        return $this->type->is(StorageType::Volume) && $this->status->is(ProjectStorageStatus::Ready);
+    }
+
+    /**
      * Whether the volume is made and waits for its files.
      */
     public function isWaitingForFiles(): bool

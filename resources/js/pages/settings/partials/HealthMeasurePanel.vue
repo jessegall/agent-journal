@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { router } from "@inertiajs/vue3";
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import SecondaryButton from "@components/button/SecondaryButton.vue";
 import HealthMark from "@components/health/HealthMark.vue";
 import { messageTime, span } from "@shared/format";
 import { translate } from "@shared/translate";
 import { useNow } from "@shared/useNow";
+import { useQuietPost } from "@shared/useQuietPost";
 import HealthCauseCard from "./HealthCauseCard.vue";
 import HealthCauseList from "./HealthCauseList.vue";
 import HealthChart from "./HealthChart.vue";
@@ -34,10 +34,6 @@ const STATE_COLORS: Record<HealthStatus, string> = {
     ignored: "text-text-3",
     fine: "text-text-3",
 };
-
-// ----------[ State ]----------
-
-const isSending = ref(false);
 
 // ----------[ Composables ]----------
 
@@ -91,22 +87,6 @@ const footerAction = computed(() =>
         ? translate("core.frontend.shell.health.ignore")
         : translate("core.frontend.pages.settings.health.undo"),
 );
-
-// ----------[ Methods ]----------
-
-function send(href: string): void {
-    isSending.value = true;
-
-    router.post(
-        href,
-        {},
-        {
-            preserveScroll: true,
-            preserveState: true,
-            onFinish: () => (isSending.value = false),
-        },
-    );
-}
 </script>
 
 <template>

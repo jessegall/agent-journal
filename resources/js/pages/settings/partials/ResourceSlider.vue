@@ -98,6 +98,8 @@ function goBack(): void {
             :warn-from="warnFrom"
             :disabled="disabled"
         />
-        <p v-if="note" class="text-small text-text-4" data-resource-note>{{ note }}</p>
+        <template v-if="note">
+            <p class="text-small text-text-4" data-resource-note>{{ note }}</p>
+        </template>
     </div>
 </template>

@@ -37,15 +37,16 @@ function onPointerOver(event: PointerEvent): void {
 <template>
     <div ref="root" class="group/text relative" @pointerover="onPointerOver">
         <slot />
-        <Select
-            v-if="hovered !== null"
-            v-model="schemeKey"
-            class="absolute w-36 opacity-0 transition-opacity group-hover/text:opacity-100 focus-within:opacity-100"
-            :style="menuPlace"
-            :options="COLOR_SCHEME_CHOICES"
-            :aria-label="translate('core.frontend.text.code_text.code_colors')"
-            narrow
-            size="small"
-        />
+        <template v-if="hovered !== null">
+            <Select
+                v-model="schemeKey"
+                class="absolute w-36 opacity-0 transition-opacity group-hover/text:opacity-100 focus-within:opacity-100"
+                :style="menuPlace"
+                :options="COLOR_SCHEME_CHOICES"
+                :aria-label="translate('core.frontend.text.code_text.code_colors')"
+                narrow
+                size="small"
+            />
+        </template>
     </div>
 </template>

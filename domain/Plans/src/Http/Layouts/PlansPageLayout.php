@@ -81,11 +81,7 @@ abstract class PlansPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Flag,
-            'title' => __('plans.empty_notice.title'),
-            'text' => __('plans.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(Icon::Flag, __('plans.empty_notice.title'), __('plans.empty_notice.text'));
     }
 
     /**

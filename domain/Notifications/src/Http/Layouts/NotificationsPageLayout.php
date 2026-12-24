@@ -47,11 +47,11 @@ abstract class NotificationsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Activity,
-            'title' => __('notifications.empty_notice.title'),
-            'text' => __('notifications.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(
+            Icon::Activity,
+            __('notifications.empty_notice.title'),
+            __('notifications.empty_notice.text'),
+        );
     }
 
     #[Override]

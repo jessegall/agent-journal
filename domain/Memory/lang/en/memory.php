@@ -12,9 +12,7 @@ return [
 
     // ----------[ Card ]----------
 
-    'card.from_memory.faded' => 'Faded',
     'card.from_memory.label' => 'Memory :number',
-    'card.from_memory.weight' => 'Weight :weight',
 
     // ----------[ Chat Panel ]----------
 
@@ -51,7 +49,6 @@ return [
     // ----------[ List Item ]----------
 
     'list_item.from_memory.line' => 'Memory :number · :standing',
-    'list_item.from_memory.standing' => 'Weight :weight',
 
     // ----------[ Mark ]----------
 
@@ -128,6 +125,10 @@ return [
     'settings.unit.memories' => 'memories',
     'settings.unit.percent_full' => '% full',
     'settings.unit.steps' => 'steps',
+
+    // ----------[ Standing ]----------
+
+    'standing.weight' => 'Weight :weight',
 
     // ----------[ Status ]----------
 

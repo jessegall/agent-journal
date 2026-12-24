@@ -290,9 +290,7 @@ final class Task extends RootModel implements
      */
     public function handTo(Option $holder, Option $giver = new None()): Option
     {
-        if ($holder->isEmpty() && $this->status->is(TaskStatus::Blocked)) {
-            throw TaskRefused::blocked($this->number);
-        }
+        $this->assertCanGoTo($holder);
 
         $previousHolderId = $this->holder_actor_id;
 
@@ -728,6 +726,18 @@ final class Task extends RootModel implements
 
         if ($this->isChangedAfterEnd($status)) {
             throw TaskRefused::ended($this->number, $status->value);
+        }
+    }
+
+    /**
+     * Asserts that the task may go to the holder: a blocked one always keeps somebody.
+     *
+     * @param  Option<Actor>  $holder
+     */
+    private function assertCanGoTo(Option $holder): void
+    {
+        if ($holder->isEmpty() && $this->status->is(TaskStatus::Blocked)) {
+            throw TaskRefused::blocked($this->number);
         }
     }
 

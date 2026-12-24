@@ -11,7 +11,7 @@ import { PageReadsMiddleware } from "@/framework/pageReads";
 import { TabValuesMiddleware } from "@/framework/tabValues";
 import { useRouterMiddleware } from "@/framework/routerMiddleware";
 import { markLiveReloadsAutomatic } from "@shared/automaticRequests";
-import { queueLiveReloads, takeGathered } from "@shared/liveReloadQueue";
+import { liveReloads } from "@shared/liveReloadQueue";
 import { followWrittenLinks } from "@shared/writtenLinks";
 import { forgetPrivateAtSignOut } from "@shared/privateStorage";
 import { RequestBurstMiddleware } from "@/framework/requestBursts";
@@ -33,7 +33,7 @@ const browserErrors = watchBrowserErrors(window, import.meta.url, import.meta.en
 import.meta.hot?.dispose(browserErrors.stop);
 
 markLiveReloadsAutomatic();
-queueLiveReloads();
+liveReloads.start();
 pressedControlRegistry.watchPresses();
 historyClaimRegistry.watchHistory();
 followWrittenLinks();
@@ -42,7 +42,7 @@ forgetPrivateAtSignOut();
 
 const developmentMiddleware = import.meta.env.DEV ? [new RequestBurstMiddleware()] : [];
 
-const pageReads = new PageReadsMiddleware(takeGathered);
+const pageReads = new PageReadsMiddleware(() => liveReloads.takeGathered());
 const tabValues = new TabValuesMiddleware();
 
 tabValues.watchHistory();

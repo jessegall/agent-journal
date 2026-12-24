@@ -66,49 +66,53 @@ function close(): void {
 
 <template>
     <li data-disclosure-item>
-        <div v-if="variant === 'custom'" class="flex min-w-0 items-center" v-bind="rowAttributes">
-            <component
-                :is="canOpen ? BaseButton : 'div'"
-                :class="rowClass"
-                :aria-expanded="canOpen ? isOpen : undefined"
-                :aria-controls="canOpen ? detailId : undefined"
-                @click="canOpen && toggle()"
+        <template v-if="variant === 'custom'">
+            <div class="flex min-w-0 items-center" v-bind="rowAttributes">
+                <component
+                    :is="canOpen ? BaseButton : 'div'"
+                    :class="rowClass"
+                    :aria-expanded="canOpen ? isOpen : undefined"
+                    :aria-controls="canOpen ? detailId : undefined"
+                    @click="canOpen && toggle()"
+                >
+                    <span class="grid w-3 flex-none text-text-3">
+                        <template v-if="canOpen">
+                            <Icon
+                                name="chevron"
+                                :size="12"
+                                class="transition-transform duration-(--duration-hover) motion-reduce:transition-none"
+                                :class="{ 'rotate-90': isOpen }"
+                            />
+                        </template>
+                    </span>
+                    <slot name="row" />
+                </component>
+                <slot name="after-row" />
+            </div>
+        </template>
+        <template v-else>
+            <ListItem
+                :variant="variant"
+                :selected="isOpen"
+                :aria-expanded="isOpen"
+                :aria-controls="detailId"
+                @click="toggle"
             >
-                <span class="grid w-3 flex-none text-text-3">
-                    <Icon
-                        v-if="canOpen"
-                        name="chevron"
-                        :size="12"
-                        class="transition-transform duration-(--duration-hover) motion-reduce:transition-none"
-                        :class="{ 'rotate-90': isOpen }"
-                    />
-                </span>
-                <slot name="row" />
-            </component>
-            <slot name="after-row" />
-        </div>
-        <ListItem
-            v-else
-            :variant="variant"
-            :selected="isOpen"
-            :aria-expanded="isOpen"
-            :aria-controls="detailId"
-            @click="toggle"
-        >
-            <template #lead>
-                <span class="flex flex-none items-center gap-1.5">
-                    <Icon
-                        name="chevron"
-                        :size="12"
-                        class="text-text-3 transition-transform duration-(--duration-hover) motion-reduce:transition-none"
-                        :class="isOpen && 'rotate-90'"
-                    />
-                    <slot name="lead" />
-                </span>
-            </template>
-            <template #title><slot name="title" /></template>
-            <template v-if="$slots.subline" #subline><slot name="subline" /></template>
-        </ListItem>
+                <template #lead>
+                    <span class="flex flex-none items-center gap-1.5">
+                        <Icon
+                            name="chevron"
+                            :size="12"
+                            class="text-text-3 transition-transform duration-(--duration-hover) motion-reduce:transition-none"
+                            :class="isOpen && 'rotate-90'"
+                        />
+                        <slot name="lead" />
+                    </span>
+                </template>
+                <template #title><slot name="title" /></template>
+                <template v-if="$slots.subline" #subline><slot name="subline" /></template>
+            </ListItem>
+        </template>
         <template v-if="isOpen">
             <div
                 :id="detailId"

@@ -38,11 +38,11 @@ abstract class DocumentsPageLayout extends ListPageLayout
     #[Override]
     final protected function emptyNotice(): PageNoticeData
     {
-        return PageNoticeData::from([
-            'icon' => Icon::Documents,
-            'title' => __('documents.empty_notice.title'),
-            'text' => __('documents.empty_notice.text'),
-        ]);
+        return PageNoticeData::of(
+            Icon::Documents,
+            __('documents.empty_notice.title'),
+            __('documents.empty_notice.text'),
+        );
     }
 
     #[Override]

@@ -7,7 +7,7 @@ import type { ChatAgentTextData } from "@generated/types/chat";
 
 const channel = vi.hoisted(() => ({ take: (_: unknown): void => undefined, gather: vi.fn() }));
 
-vi.mock("@shared/liveReloadQueue", () => ({ gatherLiveProps: channel.gather }));
+vi.mock("@shared/liveReloadQueue", () => ({ liveReloads: { gather: channel.gather } }));
 vi.mock("@shared/useViewerEvent", () => ({
     useViewerEvent: (_event: string, listener: (payload: unknown) => void) => {
         channel.take = listener;

@@ -48,6 +48,8 @@ final readonly class JournalOwners
      */
     public function first(): Option
     {
-        return User::query()->firstOwner()->option();
+        $owner = User::query()->firstOwner()->first();
+
+        return Option::fromValue($owner);
     }
 }

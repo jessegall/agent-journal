@@ -10,6 +10,7 @@ use App\Engine\Shell\Contracts\ShellSegmentReader;
 use App\Engine\Shell\Models\Process;
 use App\Engine\Shell\Segments\Dto\ShellSegmentTime;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Symfony\Component\Uid\Ulid;
 
 /**
@@ -43,12 +44,12 @@ final readonly class EndedCommandReader
         $callIds = array_values(array_unique($calls));
 
         $processes = Process::query()->ofToolCalls($callIds);
-        $followed = $processes->clone()->pluck('tool_call_id')->all();
-        $ended = $processes->ended()->where('updated_at', '<=', $before)->pluck('tool_call_id')->all();
+        $followed = self::idsIn($processes->clone()->pluck('tool_call_id'));
+        $ended = self::idsIn($processes->ended()->where('updated_at', '<=', $before)->pluck('tool_call_id'));
 
         $requests = DriverRunHookCall::queryUnder(DriverRun::query())->whereKey(array_diff($callIds, $followed));
-        $kept = $requests->clone()->pluck('id')->all();
-        $over = $requests->overBy($before)->pluck('id')->all();
+        $kept = self::idsIn($requests->clone()->pluck('id'));
+        $over = self::idsIn($requests->overBy($before)->pluck('id'));
 
         $endedCalls = array_filter(
             $calls,
@@ -57,6 +58,17 @@ final readonly class EndedCommandReader
         );
 
         return array_map(strval(...), array_keys($endedCalls));
+    }
+
+    /**
+     * The ids a query gave, as a list of texts.
+     *
+     * @param  Collection<array-key, mixed>  $ids
+     * @return list<string>
+     */
+    private static function idsIn(Collection $ids): array
+    {
+        return $ids->map(strval(...))->values()->all();
     }
 
     /**

@@ -10,7 +10,6 @@ use App\Engine\Options\Some;
 use App\Engine\Parsing\SourceSpan;
 use App\Engine\Shell\Classifying\ArgumentCursor;
 use App\Engine\Shell\Classifying\Dto\ClassificationRuleSet;
-use App\Engine\Shell\Classifying\Dto\KnownOption;
 use App\Engine\Shell\Classifying\Dto\WrapperRule;
 use App\Engine\Shell\Contracts\ShellLineReader;
 use App\Engine\Shell\Parsing\Dto\Argument;
@@ -214,7 +213,7 @@ final readonly class ScriptRunReader
                 break;
             }
 
-            $takesNext = $cursor->text()->filter(self::takesNextArgument($wrapper, ?))->isDefined();
+            $takesNext = $cursor->text()->filter($wrapper->takesNextArgument(...))->isDefined();
 
             $count = $takesNext ? 2 : 1;
 
@@ -232,16 +231,6 @@ final readonly class ScriptRunReader
     private static function isAssignment(string $text): bool
     {
         return preg_match('/^[A-Za-z_]\w*=/', $text) === 1;
-    }
-
-    /**
-     * Whether the value of the wrapper's option is the next argument.
-     */
-    private static function takesNextArgument(WrapperRule $wrapper, string $option): bool
-    {
-        return $wrapper->optionFor($option)
-            ->filter(static fn (KnownOption $known): bool => $known->takesNextArgument($option))
-            ->isDefined();
     }
 
     /**
